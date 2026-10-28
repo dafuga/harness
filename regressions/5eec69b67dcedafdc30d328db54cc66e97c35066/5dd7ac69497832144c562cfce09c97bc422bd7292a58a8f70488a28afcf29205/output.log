@@ -1,0 +1,43 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-FTT81N
+
+ ↓ test/self-verify-runtime-state.test.ts (4 tests | 4 skipped)
+ ❯ test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts (6 tests | 1 failed | 5 skipped) 24ms
+   ↓ ModuleTaskCodexBrokerAdapter.ready from initialized state
+   ↓ ModuleTaskCodexBrokerAdapter.canRun from initialized state
+   ↓ ModuleTaskCodexBrokerAdapter.run from initialized state
+   ↓ Codex response headers supply provider identity when exec JSONL omits it
+   ↓ Codex body identity requires a matching native response pair
+   × ModuleTaskCodexBrokerAdapter.serve from initialized state 22ms
+     → expected { code: -32603, …(1) } to be undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts > ModuleTaskCodexBrokerAdapter.serve from initialized state
+AssertionError: expected { code: -32603, …(1) } to be undefined
+
+[32m- Expected:[39m 
+undefined
+
+[31m+ Received:[39m 
+{
+  "code": -32603,
+  "message": "Broker request rejected",
+}
+
+ ❯ test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts:40:29
+     38| test('ModuleTaskCodexBrokerAdapter.serve from initialized state', asyn…
+     39|  const toolFailure = await verifyBrokerProtocol(createAdapter());
+     40|  expect(toolFailure?.error).toBeUndefined();
+       |                             ^
+     41|  expect(toolFailure?.result).toMatchObject({ isError: true });
+     42| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 9 skipped (10)
+   Start at  03:36:27
+   Duration  4.24s (transform 262ms, setup 202ms, collect 246ms, tests 24ms, environment 0ms, prepare 67ms)
+
