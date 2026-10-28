@@ -1,0 +1,43 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 832 installs across 927 packages (no changes) [49.00ms]
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-BtdbzF
+
+ ❯ test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts (5 tests | 1 failed | 4 skipped) 18ms
+   ↓ ModuleTaskCodexBrokerAdapter.ready from initialized state
+   ↓ ModuleTaskCodexBrokerAdapter.canRun from initialized state
+   ↓ ModuleTaskCodexBrokerAdapter.run from initialized state
+   × Codex response headers supply provider identity when exec JSONL omits it 16ms
+     → expected null to be 'gpt-6-luna' // Object.is equality
+   ↓ ModuleTaskCodexBrokerAdapter.serve from initialized state
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts > Codex response headers supply provider identity when exec JSONL omits it
+AssertionError: expected null to be 'gpt-6-luna' // Object.is equality
+
+[32m- Expected:[39m 
+"gpt-6-luna"
+
+[31m+ Received:[39m 
+null
+
+ ❯ verifyProviderIdentityTrace test/adapters/agents-providers/module-task-codex-broker.runtime-client-fixtures.ts:136:34
+    134|  try {
+    135|   const accepted = await createWithStderr(trace).run(fixture.input() a…
+    136|   expect(accepted.reportedModel).toBe('gpt-6-luna');
+       |                                  ^
+    137|   expect(accepted.usage?.inputTokens).toBe(7);
+    138| 
+ ❯ test/adapters/agents-providers/module-task-codex-broker.e2e.test.ts:28:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  02:38:28
+   Duration  4.22s (transform 171ms, setup 152ms, collect 103ms, tests 18ms, environment 0ms, prepare 35ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
