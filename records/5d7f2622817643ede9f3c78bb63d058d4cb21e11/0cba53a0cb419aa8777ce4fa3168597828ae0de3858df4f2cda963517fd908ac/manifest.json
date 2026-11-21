@@ -1,0 +1,55 @@
+{
+	"schemaVersion": 1,
+	"record": "0cba53a0cb419aa8777ce4fa3168597828ae0de3858df4f2cda963517fd908ac",
+	"source": {
+		"commit": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+		"tree": "f4b91f76899f518f6bab1ff00695f7695a9bd02f"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "6ee8646e6c8920152ee5d30e528d48cf3251933e09fa2d29d1262a8535bf853e",
+			"bytes": 48344,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5d7f2622817643ede9f3c78bb63d058d4cb21e11/tracker-watchdog-parity/recovery-methods/watchdog-recovery.json",
+			"sha256": "bbf380272c98813f47a5e7733dbbadfd7a27445b5ab4bd6eae0bfe3a1b95578a",
+			"bytes": 60,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5d7f2622817643ede9f3c78bb63d058d4cb21e11/tracker-watchdog-parity/recovery-methods/watchdog-resume.json",
+			"sha256": "a401d27d397ae30144393084917c9db6531dd251dcf76b65a27d57c70fe030a9",
+			"bytes": 49,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "logs/tracker-watchdog-parity-idle-methods.log",
+			"sha256": "ccb05fcd1926f7e795ff96e26f4aa218d0323e869a007562cedb870743fbab01",
+			"bytes": 350,
+			"storage": "git"
+		},
+		{
+			"path": "logs/tracker-watchdog-parity-pane-methods.log",
+			"sha256": "0719d758e077a329d530824677f7fd56b995e3dccef96fe6d9a84885294ef5e5",
+			"bytes": 350,
+			"storage": "git"
+		},
+		{
+			"path": "logs/tracker-watchdog-parity-recovery-methods.log",
+			"sha256": "fe822db933bfd57babcd2754e170fed2f77463ded52c6e57daf9b3b84734da84",
+			"bytes": 356,
+			"storage": "git"
+		},
+		{
+			"path": "logs/tracker-watchdog-parity-startup-methods.log",
+			"sha256": "1f14ed74742c63310a3860a1d4c3ffb4f9de49a1a8ba22535e7a9e99be0a0d1f",
+			"bytes": 353,
+			"storage": "git"
+		}
+	]
+}

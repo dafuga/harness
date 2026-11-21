@@ -1,0 +1,1225 @@
+{
+	"id": "0cba53a0cb419aa8777ce4fa3168597828ae0de3858df4f2cda963517fd908ac",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/Users/danielfugere/projects/harness-tracker-watchdog-t6a8qh",
+	"source": {
+		"commit": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+		"tree": "f4b91f76899f518f6bab1ff00695f7695a9bd02f",
+		"base": null
+	},
+	"profile": {
+		"id": "fae395e860966b98",
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M1 Max",
+		"cores": 10,
+		"memoryBytes": 68719476736,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.4"
+		},
+		{
+			"id": "node",
+			"version": "v26.13.0"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.37.3"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-11-21T15:06:56.527Z",
+	"finishedAt": "2026-11-21T15:07:14.159Z",
+	"status": "failed",
+	"components": [
+		{
+			"unit": "function.record-capture",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "41e40bb7a2b44b7fa1da3881ebf1a687d3d8471d42fd0a7c44d584361255ff42",
+			"source": "142bfa1513b076860925e3bac72e4361c1edd5901abe0b7061ebac711646346a",
+			"contract": "025908d6c17bb9a51a22fa8f85c40b9ea26bb9161a5d016c554aa7e340c15a52",
+			"runtime": "a289759bf06513632380a5baa8ac1f6a9a916c1d1905e0de6a7be531f7936431",
+			"files": [
+				{
+					"path": "src/utils/reports-media/record-capture/recordCapture.ts",
+					"hash": "316c75b906d532b1a5b376f345b7de8e00da1f4d"
+				},
+				{
+					"path": "src/utils/reports-media/record-capture/recordCapture.types.ts",
+					"hash": "8e36a063513222284548df76d240d4a45f6626a9"
+				}
+			]
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-idle",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "14a985ed2e7954489eb8177bbb60fb906b5916a18612ef4187b5d547af28c5fd",
+			"source": "8b2e3f448cca8bc9d2292ae7c6c405d85bfe0ce7b6e04de81de9cf820c97abd3",
+			"contract": "c18156d40ce134c5ffe30c2b501010e306b19e6e68ef2df0a4aa0d11723dc724",
+			"runtime": "5e50bcc6a589a4e226e7d59db762ec6c6949abb769247988b8b9bb58630353bc",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/WatchdogIdleService.ts",
+					"hash": "6a25399d1ed81ba21ccd19f1be302c0f719f8ecd"
+				},
+				{
+					"path": "src/services/projects-sessions/WatchdogIdleService.types.ts",
+					"hash": "67ab995732d41d16c55d888295dc2191c37cca8b"
+				}
+			]
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "950c8c4d9478e902236552e7025a3ce94dae4f0a4ddd2c27cc9a53d1d5d3c943",
+			"source": "c789b15d99c95d0280481c0728bcb103b60f84fad2f1c580ef90fbebefaf34b8",
+			"contract": "053bbd416707711ba49f1478ba5093b873081938c44d1a5d0cd9d9475ced57c7",
+			"runtime": "c1c1d9bb9ba37ba56c2ea7c7bcede07bba1d6ea2b1bd24c501c39fd78c83c4ae",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+					"hash": "778ed4e293ed5bd264dbba021eb4e7fbee556f11"
+				},
+				{
+					"path": "src/services/projects-sessions/WatchdogPaneService.types.ts",
+					"hash": "22799e38e8a1fbc2ede0cf3fd230ab0f17c9545b"
+				}
+			]
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "9dac7c9491185d89cab27c76eba047aef13e094cb1752d0757f3e92ceca3e09c",
+			"source": "fe8a07c395c498c03a97b66fa114ddc29caeba86fc04b75da758ed84d8019a55",
+			"contract": "4726e5ef4b67373c95060c3aeae2755cecb7f44ffd912441d4af67a1d0f9c74d",
+			"runtime": "5aa1668f72e1f9a4c9f10a257874469b5c08f419b0723b774547a2182293f70b",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+					"hash": "7f085f0823ea328ceeb64c1eb8b10687b1b780fb"
+				},
+				{
+					"path": "src/services/projects-sessions/WatchdogRecoveryService.types.ts",
+					"hash": "f6fa6d7cf6d2a1a28f05c98840f45c915bd61bb3"
+				}
+			]
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "d6e0a9168b50dd8f7779e07c2bad09a3657335abe6c3da4f3a8678071bcb3ee3",
+			"source": "2c08ab2403ef38f984f6061121625f409bd7907952763b6a451d580a729c265a",
+			"contract": "6d185001d81852f987aadf07157447f3929a59103da4922e1c742369d5f32df6",
+			"runtime": "57c32e1363df3778cdc5aae15a7254411122be17a501889e8879f6efe995682e",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/watchdog-recovery-service/watchdogRecoverySessions.ts",
+					"hash": "3c2aa35e91c72d1d18b82bf6b58399cb570ffc27"
+				}
+			]
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-startup",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "2ad0bf9dcce6a591706b712d77562d23695ea072a54fba0dbcea2e5684e82c62",
+			"source": "3302957f49cf6c81d3b46810d0edca5110297e928afe581a97adfb99fd76c612",
+			"contract": "8212ec0d405b047d79a475100c49fd1a6f4b8d17fa5c72bba0e0de0c51af4c9d",
+			"runtime": "5ca3ba2794d100a706d74cdd93d5ba1a26e8fc180439aa18536635fe1615cab6",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/WatchdogStartupService.ts",
+					"hash": "b81ae4e8a3976a32e6ccd364bd2aea71ac4ae750"
+				},
+				{
+					"path": "src/services/projects-sessions/WatchdogStartupService.types.ts",
+					"hash": "fa3ec06393cfa40ac97fed2ff62b89d96ca2b4de"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.007716800000008561,
+			"method": "Arithmetic mean of 5 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 5,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90357760,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 5,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.004637399999992908,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90324992,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.04964822222222488,
+			"method": "Arithmetic mean of 9 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90357760,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.11333344444444846,
+			"method": "Arithmetic mean of 9 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90357760,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.010833374999997147,
+			"method": "Arithmetic mean of 8 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90374144,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-idle",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.15710399999999822,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-9041acb66ab7952d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-idle",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90324992,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-9041acb66ab7952d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.6384169999999756,
+			"method": "Arithmetic mean of 1 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90226688,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.01577050000000213,
+			"method": "Arithmetic mean of 2 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90357760,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.005890499999999577,
+			"method": "Arithmetic mean of 8 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90439680,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.08140840000000082,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90243072,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.12379155555554967,
+			"method": "Arithmetic mean of 9 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90210304,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 9,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.4697909999999865,
+			"method": "Arithmetic mean of 1 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90144768,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.010474999999996727,
+			"method": "Arithmetic mean of 5 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 5,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90308608,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 5,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0012857142857123044,
+			"method": "Arithmetic mean of 7 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 7,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90439680,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 7,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.06438699999999845,
+			"method": "Arithmetic mean of 7 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 7,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90439680,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 7,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0019997500000030755,
+			"method": "Arithmetic mean of 4 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-7b4f494a2c0e3c64-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 4,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90439680,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-7b4f494a2c0e3c64-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 4,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.005479250000004043,
+			"method": "Arithmetic mean of 8 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90095616,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.026141600000005382,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-5c3fe3020e4f1bef-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89882624,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-5c3fe3020e4f1bef-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0063207999999946194,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90030080,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.10634190000000956,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-a329b3e9abddc43e-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90062848,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-a329b3e9abddc43e-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0013957500000039147,
+			"method": "Arithmetic mean of 8 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-7b4f494a2c0e3c64-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90112000,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-7b4f494a2c0e3c64-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 8,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.03695440000000758,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-2672d01f883cc501-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90062848,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-2672d01f883cc501-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.4837500000000148,
+			"method": "Arithmetic mean of 2 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90079232,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.11622899999998992,
+			"method": "Arithmetic mean of 2 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90030080,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 2,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.2111250000000003,
+			"method": "Arithmetic mean of 3 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90046464,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-1a9521f9f154a67d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0021666666666722754,
+			"method": "Arithmetic mean of 3 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90046464,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.07781933333333768,
+			"method": "Arithmetic mean of 3 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90046464,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 3,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.021458299999991937,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-723dc13e36c5d46d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-recovery",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 90112000,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-723dc13e36c5d46d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.007958500000007973,
+			"method": "Arithmetic mean of 4 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 4,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89849856,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-190ecef516117d31-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 4,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.05366679999999917,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89784320,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-734f4b2fca7e9259-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.0035418999999990318,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89800704,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-fb6b84cee5372caa-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.01416659999999581,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89800704,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f4fc5b51e0f24099-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-startup",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.11845409999999959,
+			"method": "Arithmetic mean of 10 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-53a3fdaa1f0129bb-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-startup",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89800704,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-53a3fdaa1f0129bb-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 10,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.4947090000000003,
+			"method": "Arithmetic mean of 1 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "function.record-capture",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89653248,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-3002c2a5d724e55c-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "latency-observed-ms",
+			"unitOfMeasure": "ms",
+			"value": 0.03058299999997871,
+			"method": "Arithmetic mean of 1 successful synchronous returns; includes clock and observer overhead, with no replay or warmup.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-watchdog-pane",
+			"metric": "process-peak-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 89817088,
+			"method": "Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.",
+			"workload": "source-first-10-successes-node-26.13.0-f5d0b1a4a1dd040d-9e8c1385c0ee4d4f",
+			"target": "module",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"tests": [
+		{
+			"id": "tracker-watchdog-parity:idle-methods",
+			"kind": "unit",
+			"runner": "vitest",
+			"target": "test/services/projects-sessions/watchdog-idle.test.ts",
+			"status": "passed",
+			"durationMs": 4937,
+			"log": {
+				"path": "logs/tracker-watchdog-parity-idle-methods.log",
+				"bytes": 350,
+				"sha256": "ccb05fcd1926f7e795ff96e26f4aa218d0323e869a007562cedb870743fbab01"
+			}
+		},
+		{
+			"id": "tracker-watchdog-parity:pane-methods",
+			"kind": "unit",
+			"runner": "vitest",
+			"target": "test/services/projects-sessions/watchdog-pane.test.ts",
+			"status": "passed",
+			"durationMs": 1333,
+			"log": {
+				"path": "logs/tracker-watchdog-parity-pane-methods.log",
+				"bytes": 350,
+				"sha256": "0719d758e077a329d530824677f7fd56b995e3dccef96fe6d9a84885294ef5e5"
+			}
+		},
+		{
+			"id": "tracker-watchdog-parity:recovery-methods",
+			"kind": "unit",
+			"runner": "vitest",
+			"target": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"status": "passed",
+			"durationMs": 1291,
+			"log": {
+				"path": "logs/tracker-watchdog-parity-recovery-methods.log",
+				"bytes": 356,
+				"sha256": "fe822db933bfd57babcd2754e170fed2f77463ded52c6e57daf9b3b84734da84"
+			}
+		},
+		{
+			"id": "tracker-watchdog-parity:startup-methods",
+			"kind": "unit",
+			"runner": "vitest",
+			"target": "test/services/projects-sessions/watchdog-startup.test.ts",
+			"status": "passed",
+			"durationMs": 1289,
+			"log": {
+				"path": "logs/tracker-watchdog-parity-startup-methods.log",
+				"bytes": 353,
+				"sha256": "1f14ed74742c63310a3860a1d4c3ffb4f9de49a1a8ba22535e7a9e99be0a0d1f"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "tracker-watchdog-parity",
+			"status": "passed",
+			"testedRevision": "5d7f2622817643ede9f3c78bb63d058d4cb21e11",
+			"states": [
+				{
+					"id": "recovery",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "watchdog-decision",
+							"kind": "output",
+							"state": "recovery",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/5d7f2622817643ede9f3c78bb63d058d4cb21e11/tracker-watchdog-parity/recovery-methods/watchdog-recovery.json",
+							"sha256": "bbf380272c98813f47a5e7733dbbadfd7a27445b5ab4bd6eae0bfe3a1b95578a",
+							"bytes": 60,
+							"capturedAt": "2026-11-21T15:07:11.119Z"
+						}
+					]
+				},
+				{
+					"id": "resume",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "watchdog-decision",
+							"kind": "output",
+							"state": "resume",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/5d7f2622817643ede9f3c78bb63d058d4cb21e11/tracker-watchdog-parity/recovery-methods/watchdog-resume.json",
+							"sha256": "a401d27d397ae30144393084917c9db6531dd251dcf76b65a27d57c70fe030a9",
+							"bytes": 49,
+							"capturedAt": "2026-11-21T15:07:11.119Z"
+						}
+					]
+				}
+			]
+		}
+	],
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"shell-fixture",
+		"entity-preview"
+	],
+	"builds": [],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	},
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to service.projects-sessions-watchdog-recovery: only its scenario states ran, so this record is partial and never a full pass."
+	]
+}
