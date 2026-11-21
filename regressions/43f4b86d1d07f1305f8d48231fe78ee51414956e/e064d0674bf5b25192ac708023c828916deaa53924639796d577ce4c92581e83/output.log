@@ -1,0 +1,74 @@
+
+Running 70 tests using 1 worker
+
+[1/70] tests/e2e/account-projects.spec.ts:77:1 › the owner sees the Project overview link on /projects and it opens the overview
+[2/70] tests/e2e/account-projects.spec.ts:92:1 › the signed-in Projects link on /tracker-overview opens the /projects dashboard
+[3/70] tests/e2e/account-projects.spec.ts:104:1 › an unavailable owner read still offers the link on /projects
+[4/70] tests/e2e/account-projects.spec.ts:117:1 › a signed-in non-owner sees the project list and no overview link on /projects
+[5/70] tests/e2e/account-projects.spec.ts:136:1 › signed-out /projects shows Google sign-in and reads no owner endpoint
+[6/70] tests/e2e/account-projects.spec.ts:144:1 › switching accounts clears the owner link on /projects
+[7/70] tests/e2e/account-projects.spec.ts:165:1 › the verified GitHub callback status appears on the projects page
+[8/70] tests/e2e/account-projects.spec.ts:177:2 › owner /projects settles at desktop
+[9/70] tests/e2e/account-projects.spec.ts:194:2 › non-owner /projects settles at desktop
+[10/70] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at desktop
+[11/70] tests/e2e/account-projects.spec.ts:177:2 › owner /projects settles at tablet
+[12/70] tests/e2e/account-projects.spec.ts:194:2 › non-owner /projects settles at tablet
+[13/70] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at tablet
+[14/70] tests/e2e/account-projects.spec.ts:177:2 › owner /projects settles at mobile
+[15/70] tests/e2e/account-projects.spec.ts:194:2 › non-owner /projects settles at mobile
+[16/70] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at mobile
+[17/70] tests/e2e/hosted-access.spec.ts:7:1 › without configured sign-in the page says so and offers no login
+[18/70] tests/e2e/hosted-access.spec.ts:18:1 › Google sign-in uses the challenge nonce and posts the credential in a body
+[19/70] tests/e2e/hosted-access.spec.ts:46:1 › signed in without projects, the page explains how a project appears
+[20/70] tests/e2e/hosted-access.spec.ts:60:1 › a project is created from a repository the server listed
+[21/70] tests/e2e/hosted-access.spec.ts:72:1 › an owner invites by a link and a code that are shown apart, and no email is sent
+[22/70] tests/e2e/hosted-access.spec.ts:100:1 › an invitation asks for sign-in and the code, then opens the project
+[23/70] tests/e2e/hosted-access.spec.ts:129:1 › the same Google account automatically discovers owned and joined projects on another open device
+[24/70] tests/e2e/hosted-access.spec.ts:182:1 › an account changed in another tab replaces the identity and never retains the previous projects
+[25/70] tests/e2e/hosted-email.spec.ts:13:1 › the email input follows the server code contract
+[26/70] tests/e2e/hosted-email.spec.ts:38:1 › another address is pending and reads no project until its code is verified
+[27/70] tests/e2e/hosted-email.spec.ts:81:1 › cancel forgets the typed code and returns the Google button
+[28/70] tests/e2e/hosted-email.spec.ts:95:1 › a pending address opens no project, member list or desktop approval
+[29/70] tests/e2e/hosted-email.spec.ts:112:1 › a deployment that cannot send email says so and marks nothing as sent
+[30/70] tests/e2e/hosted-home.spec.ts:28:1 › a visitor reads the public homepage and Log in opens /projects
+[31/70] tests/e2e/hosted-home.spec.ts:46:1 › a signed-in person also gets the public homepage, with Your projects
+[32/70] tests/e2e/hosted-home.spec.ts:61:1 › a published Mac archive becomes the download link
+[33/70] tests/e2e/hosted-home.spec.ts:86:2 › a missing Mac archive keeps the download pending
+[34/70] tests/e2e/hosted-home.spec.ts:86:2 › a page Mac archive keeps the download pending
+[35/70] tests/e2e/hosted-home.spec.ts:109:3 › the homepage fits a phone and reads clearly in light
+[36/70] tests/e2e/hosted-home.spec.ts:109:3 › the homepage fits a phone and reads clearly in dark
+[37/70] tests/e2e/hosted-home.spec.ts:109:3 › the homepage fits a desktop and reads clearly in light
+[38/70] tests/e2e/hosted-home.spec.ts:109:3 › the homepage fits a desktop and reads clearly in dark
+[39/70] tests/e2e/hosted-tracker-overview-api.spec.ts:52:1 › the owner publishes natively; the page renders it with only GET calls and no credentials in logs
+[40/70] tests/e2e/hosted-tracker-overview-api.spec.ts:141:1 › the same handler answers 401, 403 and 503, and no answer carries a credential
+[41/70] tests/e2e/hosted-tracker-overview.spec.ts:49:1 › the owner sees the link on the projects page, opens it and reads with GET only
+[42/70] tests/e2e/hosted-tracker-overview.spec.ts:63:1 › an unavailable owner read still offers the link on the projects page
+[43/70] tests/e2e/hosted-tracker-overview.spec.ts:74:1 › a signed-in non-owner sees no link on the projects page
+[44/70] tests/e2e/hosted-tracker-overview.spec.ts:91:1 › phone chips and Open item are at least 44 pixels tall
+[45/70] tests/e2e/hosted-tracker-overview.spec.ts:105:2 › ready shows the five states and bands at desktop
+[46/70] tests/e2e/hosted-tracker-overview.spec.ts:120:2 › item-detail opens read-only and returns focus at desktop
+[47/70] tests/e2e/hosted-tracker-overview.spec.ts:143:2 › loading shows while the read is in flight at desktop
+[48/70] tests/e2e/hosted-tracker-overview.spec.ts:154:2 › empty says there are no projects at desktop
+[49/70] tests/e2e/hosted-tracker-overview.spec.ts:161:2 › unavailable shows no project at desktop
+[50/70] tests/e2e/hosted-tracker-overview.spec.ts:176:2 › denied shows the refusal and no data at desktop
+[51/70] tests/e2e/hosted-tracker-overview.spec.ts:189:2 › signed-out shows sign-in and no owner read at desktop
+[52/70] tests/e2e/hosted-tracker-overview.spec.ts:200:2 › switching accounts clears the owner data at desktop
+[53/70] tests/e2e/hosted-tracker-overview.spec.ts:105:2 › ready shows the five states and bands at tablet
+[54/70] tests/e2e/hosted-tracker-overview.spec.ts:120:2 › item-detail opens read-only and returns focus at tablet
+[55/70] tests/e2e/hosted-tracker-overview.spec.ts:143:2 › loading shows while the read is in flight at tablet
+[56/70] tests/e2e/hosted-tracker-overview.spec.ts:154:2 › empty says there are no projects at tablet
+[57/70] tests/e2e/hosted-tracker-overview.spec.ts:161:2 › unavailable shows no project at tablet
+[58/70] tests/e2e/hosted-tracker-overview.spec.ts:176:2 › denied shows the refusal and no data at tablet
+[59/70] tests/e2e/hosted-tracker-overview.spec.ts:189:2 › signed-out shows sign-in and no owner read at tablet
+[60/70] tests/e2e/hosted-tracker-overview.spec.ts:200:2 › switching accounts clears the owner data at tablet
+[61/70] tests/e2e/hosted-tracker-overview.spec.ts:105:2 › ready shows the five states and bands at mobile
+[62/70] tests/e2e/hosted-tracker-overview.spec.ts:120:2 › item-detail opens read-only and returns focus at mobile
+[63/70] tests/e2e/hosted-tracker-overview.spec.ts:143:2 › loading shows while the read is in flight at mobile
+[64/70] tests/e2e/hosted-tracker-overview.spec.ts:154:2 › empty says there are no projects at mobile
+[65/70] tests/e2e/hosted-tracker-overview.spec.ts:161:2 › unavailable shows no project at mobile
+[66/70] tests/e2e/hosted-tracker-overview.spec.ts:176:2 › denied shows the refusal and no data at mobile
+[67/70] tests/e2e/hosted-tracker-overview.spec.ts:189:2 › signed-out shows sign-in and no owner read at mobile
+[68/70] tests/e2e/hosted-tracker-overview.spec.ts:200:2 › switching accounts clears the owner data at mobile
+[69/70] tests/e2e/mac-download-release.spec.ts:17:1 › configured storage streams one vetted archive through the compiled Hub route
+[70/70] tests/e2e/mac-download-release.spec.ts:40:1 › the public homepage links to the live compiled download
+  70 passed (21.7s)
