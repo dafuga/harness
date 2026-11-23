@@ -19,18 +19,6 @@
 		writeFailureMessage,
 		writeSentMessage
 	} from '../../../lib/development-tooling/tracker-inbox/trackerInboxMessages';
-	import HtmlArticle from '$shared/shared-primitives/atoms/HtmlArticle.svelte';
-	import HtmlBlockquote from '$shared/shared-primitives/atoms/HtmlBlockquote.svelte';
-	import HtmlButton from '$shared/shared-primitives/atoms/HtmlButton.svelte';
-	import HtmlDiv from '$shared/shared-primitives/atoms/HtmlDiv.svelte';
-	import HtmlH2 from '$shared/shared-primitives/atoms/HtmlH2.svelte';
-	import HtmlHeader from '$shared/shared-primitives/atoms/HtmlHeader.svelte';
-	import HtmlLabel from '$shared/shared-primitives/atoms/HtmlLabel.svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
-	import HtmlSection from '$shared/shared-primitives/atoms/HtmlSection.svelte';
-	import HtmlSpan from '$shared/shared-primitives/atoms/HtmlSpan.svelte';
-	import HtmlStrong from '$shared/shared-primitives/atoms/HtmlStrong.svelte';
-	import HtmlTextarea from '$shared/shared-primitives/atoms/HtmlTextarea.svelte';
 	import TrackerInboxRecord from './TrackerInboxRecord.svelte';
 
 	let {
@@ -119,28 +107,27 @@
 </script>
 
 {#if detail}
-	<HtmlArticle class="detail" aria-label="Item {detail.header.title}">
-		<HtmlHeader>
-			<HtmlH2>{detail.header.title}</HtmlH2>
-			<HtmlP class="meta"
-				>{detail.header.project} · {detail.header.id} · {detail.header.status}</HtmlP
+	<hx-article class="detail" aria-label="Item {detail.header.title}">
+		<hx-header>
+			<hx-h2>{detail.header.title}</hx-h2>
+			<hx-p class="meta">{detail.header.project} · {detail.header.id} · {detail.header.status}</hx-p
 			>
-		</HtmlHeader>
+		</hx-header>
 
 		<TrackerInboxRecord {detail} />
 
-		<HtmlSection class="actions" aria-label="Confirm a write">
-			<HtmlDiv class="buttons">
-				<HtmlButton type="button" onclick={() => start('note')}>Add note</HtmlButton>
-				<HtmlButton type="button" onclick={() => start('flag')}>Flag for you</HtmlButton>
+		<hx-section class="actions" aria-label="Confirm a write">
+			<hx-div class="buttons">
+				<hx-button type="button" onclick={() => start('note')}>Add note</hx-button>
+				<hx-button type="button" onclick={() => start('flag')}>Flag for you</hx-button>
 				{#if detail.flag?.state === 'open'}
-					<HtmlButton type="button" onclick={() => start('answer')}>Answer flag</HtmlButton>
+					<hx-button type="button" onclick={() => start('answer')}>Answer flag</hx-button>
 				{/if}
-				<HtmlButton type="button" class="quiet" onclick={() => open(id)}>Review again</HtmlButton>
-			</HtmlDiv>
+				<hx-button type="button" class="quiet" onclick={() => open(id)}>Review again</hx-button>
+			</hx-div>
 
 			{#if action && gate && !gate.allowed}
-				<HtmlP class="meta" role="status">
+				<hx-p class="meta" role="status">
 					{#if gate.reason === 'answered'}
 						This flag is already answered. Review the item to see the current state.
 					{:else if gate.reason === 'already-open'}
@@ -150,43 +137,43 @@
 					{:else}
 						The item changed since you reviewed it. Review it again before you write.
 					{/if}
-				</HtmlP>
+				</hx-p>
 			{:else if action}
 				{#if !confirming}
-					<HtmlLabel class="draft">
-						<HtmlSpan>{action === 'answer' ? `Your answer to: ${question}` : 'Your text'}</HtmlSpan>
-						<HtmlTextarea
+					<hx-label class="draft">
+						<hx-span>{action === 'answer' ? `Your answer to: ${question}` : 'Your text'}</hx-span>
+						<hx-textarea
 							maxlength="512"
 							rows="3"
 							value={text}
 							oninput={(event: Event) =>
 								(text = (event.currentTarget as HTMLTextAreaElement).value)}
-						></HtmlTextarea>
-					</HtmlLabel>
-					<HtmlButton
+						></hx-textarea>
+					</hx-label>
+					<hx-button
 						type="button"
 						disabled={text.trim() === ''}
 						onclick={() => (confirming = true)}
 					>
 						Review before sending
-					</HtmlButton>
+					</hx-button>
 				{:else}
-					<HtmlDiv class="confirm" role="group" aria-label="Confirm this write">
-						<HtmlP>Send this {action} to <HtmlStrong>{detail.header.title}</HtmlStrong>?</HtmlP>
-						<HtmlBlockquote>{text.trim()}</HtmlBlockquote>
-						<HtmlDiv class="buttons">
-							<HtmlButton type="button" disabled={busy} onclick={send}>Confirm and send</HtmlButton>
-							<HtmlButton type="button" class="quiet" onclick={() => (confirming = false)}
-								>Edit</HtmlButton
+					<hx-div class="confirm" role="group" aria-label="Confirm this write">
+						<hx-p>Send this {action} to <hx-strong>{detail.header.title}</hx-strong>?</hx-p>
+						<hx-blockquote>{text.trim()}</hx-blockquote>
+						<hx-div class="buttons">
+							<hx-button type="button" disabled={busy} onclick={send}>Confirm and send</hx-button>
+							<hx-button type="button" class="quiet" onclick={() => (confirming = false)}
+								>Edit</hx-button
 							>
-							<HtmlButton type="button" class="quiet" onclick={cancel}>Cancel</HtmlButton>
-						</HtmlDiv>
-					</HtmlDiv>
+							<hx-button type="button" class="quiet" onclick={cancel}>Cancel</hx-button>
+						</hx-div>
+					</hx-div>
 				{/if}
 			{/if}
-			{#if message}<HtmlP class="meta" role="status">{message}</HtmlP>{/if}
-		</HtmlSection>
-	</HtmlArticle>
+			{#if message}<hx-p class="meta" role="status">{message}</hx-p>{/if}
+		</hx-section>
+	</hx-article>
 {:else if loadMessage}
-	<HtmlP class="meta" role="status">{loadMessage}</HtmlP>
+	<hx-p class="meta" role="status">{loadMessage}</hx-p>
 {/if}

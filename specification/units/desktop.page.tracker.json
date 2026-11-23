@@ -8,7 +8,11 @@
 	"status": "active",
 	"composition": {
 		"level": "page",
-		"uses": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox"]
+		"uses": [
+			"desktop.component.development-tooling-tracker-inbox-tracker-inbox",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
 	},
 	"owns": {
 		"source": ["packages/desktop/src/routes/tracker/+page.svelte"],
@@ -41,6 +45,16 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		}

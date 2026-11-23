@@ -3,12 +3,18 @@
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-rows",
 	"kind": "component",
 	"title": "TrackerInboxRows",
-	"responsibility": "Owns the TrackerInboxRows Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Lists Tracker item headers and lets the user select an item to review.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": []
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
 	},
 	"owns": {
 		"source": [
@@ -17,38 +23,44 @@
 		"symbols": ["TrackerInboxRows"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerInboxRows.rows",
 				"type": "InboxRow[]",
-				"required": true
+				"required": true,
+				"description": "Item headers to display in the current order."
 			},
 			{
 				"name": "TrackerInboxRows.selected",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "The selected Tracker item ID, or null when no item is selected."
 			},
 			{
 				"name": "TrackerInboxRows.empty",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Message shown when the list has no items."
 			},
 			{
 				"name": "TrackerInboxRows.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Accessible name for the item list."
 			},
 			{
 				"name": "TrackerInboxRows.onselect",
 				"type": "(id: string) => void",
-				"required": true
+				"required": true,
+				"description": "Receives the full ID of the row the user opens."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerInboxRows",
-				"type": "markup"
+				"type": "markup",
+				"description": "Lists Tracker item headers and lets the user select an item to review."
 			}
 		],
 		"errors": [],
@@ -64,6 +76,31 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}

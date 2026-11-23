@@ -2,8 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_trkinbox09 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { getContext } from 'svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
 	import TrackerInbox from '../../components/development-tooling/tracker-inbox/TrackerInbox.svelte';
 	import { nativeAccountContext } from '../../models/development-tooling/Environment.types';
 	import type { NativeAccountContext } from '../../models/development-tooling/Environment.types';
@@ -15,10 +15,12 @@
 
 <svelte:head><title>Needs you · Harness</title></svelte:head>
 
+<hx-a class="project-overview-link" href={resolve('/')}>Home</hx-a>
+
 {#if tools}
 	<TrackerInbox source={phoneTrackerInboxSource(tools)} />
 {:else}
-	<HtmlP role="status"
-		>The Tracker decision inbox is on the paired iPhone. Open Harness on the phone to use it.</HtmlP
+	<hx-p role="status"
+		>The Tracker decision inbox is on the paired iPhone. Open Harness on the phone to use it.</hx-p
 	>
 {/if}

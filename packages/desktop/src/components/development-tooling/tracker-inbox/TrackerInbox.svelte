@@ -17,16 +17,6 @@
 		inboxFilters,
 		writeView
 	} from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
-	import HtmlButton from '$shared/shared-primitives/atoms/HtmlButton.svelte';
-	import HtmlForm from '$shared/shared-primitives/atoms/HtmlForm.svelte';
-	import HtmlH1 from '$shared/shared-primitives/atoms/HtmlH1.svelte';
-	import HtmlH2 from '$shared/shared-primitives/atoms/HtmlH2.svelte';
-	import HtmlHeader from '$shared/shared-primitives/atoms/HtmlHeader.svelte';
-	import HtmlInputSearch from '$shared/shared-primitives/atoms/HtmlInputSearch.svelte';
-	import HtmlNav from '$shared/shared-primitives/atoms/HtmlNav.svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
-	import HtmlSection from '$shared/shared-primitives/atoms/HtmlSection.svelte';
-	import HtmlSpan from '$shared/shared-primitives/atoms/HtmlSpan.svelte';
 	import TrackerInboxDetail from './TrackerInboxDetail.svelte';
 	import TrackerInboxRows from './TrackerInboxRows.svelte';
 	import TrackerInboxWrites from './TrackerInboxWrites.svelte';
@@ -81,10 +71,10 @@
 	onMount(() => void reload());
 </script>
 
-<HtmlSection class="inbox" aria-label="Tracker decisions">
-	<HtmlHeader class="inbox-head">
-		<HtmlH1>Needs you</HtmlH1>
-		<HtmlP class="meta">
+<hx-section class="inbox" aria-label="Tracker decisions">
+	<hx-header class="inbox-head">
+		<hx-h1>Needs you</hx-h1>
+		<hx-p class="meta">
 			{#if freshness === 'current'}
 				Synced {lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : 'just now'}
 			{:else if freshness === 'stale'}
@@ -92,15 +82,15 @@
 			{:else}
 				No live copy. Writes wait until the phone reconnects.
 			{/if}
-		</HtmlP>
-	</HtmlHeader>
+		</hx-p>
+	</hx-header>
 
 	{#if loadFailure}
-		<HtmlP class="meta" role="status">{loadFailure}</HtmlP>
+		<hx-p class="meta" role="status">{loadFailure}</hx-p>
 	{:else if overview}
-		<HtmlNav class="filters" aria-label="Filter items">
+		<hx-nav class="filters" aria-label="Filter items">
 			{#each inboxFilters as name (name)}
-				<HtmlButton
+				<hx-button
 					type="button"
 					class="filter"
 					aria-pressed={filter === name}
@@ -108,29 +98,29 @@
 					onclick={() => (filter = name)}
 				>
 					{name === 'all' ? 'All' : bucketLabels[name]}
-					<HtmlSpan class="count">{counts[name]}</HtmlSpan>
-				</HtmlButton>
+					<hx-span class="count">{counts[name]}</hx-span>
+				</hx-button>
 			{/each}
-		</HtmlNav>
+		</hx-nav>
 
-		<HtmlForm
+		<hx-form
 			class="search"
 			onsubmit={(event: SubmitEvent) => {
 				event.preventDefault();
 				void search(query);
 			}}
 		>
-			<HtmlInputSearch
+			<hx-input-search
 				aria-label="Search items by ID or title"
 				placeholder="Search by ID or title"
 				maxlength="160"
 				value={query}
 				oninput={(event: Event) => (query = (event.currentTarget as HTMLInputElement).value)}
 			/>
-		</HtmlForm>
+		</hx-form>
 
 		{#if found}
-			<HtmlH2>Search results</HtmlH2>
+			<hx-h2>Search results</hx-h2>
 			<TrackerInboxRows
 				rows={found}
 				{selected}
@@ -147,8 +137,8 @@
 				onselect={choose}
 			/>
 			{#if overview.needsYouCapped && filter === 'needs-you'}
-				<HtmlP class="meta"
-					>Only the most recent Needs you items are on this phone. Search for others.</HtmlP
+				<hx-p class="meta"
+					>Only the most recent Needs you items are on this phone. Search for others.</hx-p
 				>
 			{/if}
 		{/if}
@@ -159,9 +149,9 @@
 
 		<TrackerInboxWrites {source} {writes} onchanged={reload} />
 	{:else}
-		<HtmlP class="meta" role="status">Loading the Tracker copy on this phone.</HtmlP>
+		<hx-p class="meta" role="status">Loading the Tracker copy on this phone.</hx-p>
 	{/if}
-</HtmlSection>
+</hx-section>
 
 <style>
 	:global(.inbox) {

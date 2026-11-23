@@ -6,14 +6,6 @@
 		InboxWriteView,
 		TrackerInboxSource
 	} from '../../../models/development-tooling/TrackerInbox.types';
-	import HtmlButton from '$shared/shared-primitives/atoms/HtmlButton.svelte';
-	import HtmlH2 from '$shared/shared-primitives/atoms/HtmlH2.svelte';
-	import HtmlLi from '$shared/shared-primitives/atoms/HtmlLi.svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
-	import HtmlSection from '$shared/shared-primitives/atoms/HtmlSection.svelte';
-	import HtmlSpan from '$shared/shared-primitives/atoms/HtmlSpan.svelte';
-	import HtmlUl from '$shared/shared-primitives/atoms/HtmlUl.svelte';
-	import HtmlDiv from '$shared/shared-primitives/atoms/HtmlDiv.svelte';
 
 	let {
 		source,
@@ -48,38 +40,38 @@
 	}
 </script>
 
-<HtmlSection class="writes" aria-label="Write states">
-	<HtmlH2>Your writes</HtmlH2>
+<hx-section class="writes" aria-label="Write states">
+	<hx-h2>Your writes</hx-h2>
 	{#if writes.length === 0}
-		<HtmlP class="meta">Nothing is waiting to sync.</HtmlP>
+		<hx-p class="meta">Nothing is waiting to sync.</hx-p>
 	{:else}
-		<HtmlUl class="plain">
+		<hx-ul class="plain">
 			{#each writes as write (write.intentId)}
-				<HtmlLi class="write" data-state={write.state}>
-					<HtmlSpan class="state">{stateLabels[write.state]}</HtmlSpan>
-					<HtmlSpan>{write.label}</HtmlSpan>
+				<hx-li class="write" data-state={write.state}>
+					<hx-span class="state">{stateLabels[write.state]}</hx-span>
+					<hx-span>{write.label}</hx-span>
 					{#if write.discardable}
 						{#if discarding === write.intentId}
-							<HtmlDiv class="buttons">
-								<HtmlSpan class="meta">Discard it? It will not reach the Tracker.</HtmlSpan>
-								<HtmlButton type="button" disabled={busy} onclick={() => discard(write.intentId)}>
+							<hx-div class="buttons">
+								<hx-span class="meta">Discard it? It will not reach the Tracker.</hx-span>
+								<hx-button type="button" disabled={busy} onclick={() => discard(write.intentId)}>
 									Confirm discard
-								</HtmlButton>
-								<HtmlButton type="button" class="quiet" onclick={() => (discarding = null)}>
+								</hx-button>
+								<hx-button type="button" class="quiet" onclick={() => (discarding = null)}>
 									Keep it
-								</HtmlButton>
-							</HtmlDiv>
+								</hx-button>
+							</hx-div>
 						{:else}
-							<HtmlButton type="button" class="quiet" onclick={() => (discarding = write.intentId)}>
+							<hx-button type="button" class="quiet" onclick={() => (discarding = write.intentId)}>
 								Review and discard
-							</HtmlButton>
+							</hx-button>
 						{/if}
 					{/if}
-				</HtmlLi>
+				</hx-li>
 			{/each}
-		</HtmlUl>
+		</hx-ul>
 	{/if}
-</HtmlSection>
+</hx-section>
 
 <style>
 	:global(.writes) {

@@ -14,7 +14,7 @@ import { desktopRuntime, gameCases } from './desktopRuntime';
 import { deploymentCases, deploymentVariantProps } from './deployments';
 import { coveragePanelVariantProps } from './coveragePanelVariants';
 import { measuresPanelVariantProps } from './measuresPanelVariants';
-import { remotePreview } from './remote.svelte';
+import { remotePreview, trackerInboxCases } from './remote.svelte';
 import { hubPreview } from './hub.svelte';
 import { routeFixture } from './routePages';
 import { desktopRoute } from './routeDesktop.svelte';
@@ -48,6 +48,7 @@ export function previewFixture(id: string, variant = '') {
 		...desktopCases(desktop),
 		...gameCases,
 		...remote.cases,
+		...trackerInboxCases(),
 		...hub.cases,
 		'desktop.component.remote-connection': { workspace: desktop.workspace }
 	};

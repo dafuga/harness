@@ -3,12 +3,19 @@
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-record",
 	"kind": "component",
 	"title": "TrackerInboxRecord",
-	"responsibility": "Owns the TrackerInboxRecord Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the current flag, notes and run summaries for one Tracker item.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": []
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
 	},
 	"owns": {
 		"source": [
@@ -17,18 +24,20 @@
 		"symbols": ["TrackerInboxRecord"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerInboxRecord.detail",
 				"type": "InboxDetail",
-				"required": true
+				"required": true,
+				"description": "The current item, its reviewed flag, notes and run summaries."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerInboxRecord",
-				"type": "markup"
+				"type": "markup",
+				"description": "Displays the current flag, notes and run summaries for one Tracker item."
 			}
 		],
 		"errors": [],
@@ -44,6 +53,36 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}

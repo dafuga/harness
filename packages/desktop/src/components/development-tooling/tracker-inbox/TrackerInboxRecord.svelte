@@ -4,12 +4,6 @@
 <script lang="ts">
 	import type { InboxDetail } from '../../../models/development-tooling/TrackerInbox.types';
 	import { flagQuestion } from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
-	import HtmlH3 from '$shared/shared-primitives/atoms/HtmlH3.svelte';
-	import HtmlLi from '$shared/shared-primitives/atoms/HtmlLi.svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
-	import HtmlSection from '$shared/shared-primitives/atoms/HtmlSection.svelte';
-	import HtmlSpan from '$shared/shared-primitives/atoms/HtmlSpan.svelte';
-	import HtmlUl from '$shared/shared-primitives/atoms/HtmlUl.svelte';
 
 	let { detail }: { detail: InboxDetail } = $props();
 
@@ -19,44 +13,44 @@
 </script>
 
 {#if detail.flag}
-	<HtmlSection class="flag" data-flag-state={detail.flag.state}>
-		<HtmlH3>{detail.flag.state === 'open' ? 'Waiting on you' : 'Flag answered'}</HtmlH3>
-		<HtmlP>{flagQuestion(detail.flag)}</HtmlP>
-	</HtmlSection>
+	<hx-section class="flag" data-flag-state={detail.flag.state}>
+		<hx-h3>{detail.flag.state === 'open' ? 'Waiting on you' : 'Flag answered'}</hx-h3>
+		<hx-p>{flagQuestion(detail.flag)}</hx-p>
+	</hx-section>
 {/if}
 
-<HtmlSection>
-	<HtmlH3>Runs</HtmlH3>
+<hx-section>
+	<hx-h3>Runs</hx-h3>
 	{#if detail.runs.length === 0}
-		<HtmlP class="meta">No runs are on this phone for this item.</HtmlP>
+		<hx-p class="meta">No runs are on this phone for this item.</hx-p>
 	{:else}
-		<HtmlUl class="plain">
+		<hx-ul class="plain">
 			{#each detail.runs as run (run.origin + run.id)}
-				<HtmlLi>
-					<HtmlSpan class="state">{run.state}</HtmlSpan>
-					{#if run.outcome}<HtmlSpan>· {run.outcome}</HtmlSpan>{/if}
-					<HtmlSpan class="meta">{runTime(run.endedAt ?? run.startedAt ?? run.queuedAt)}</HtmlSpan>
-				</HtmlLi>
+				<hx-li>
+					<hx-span class="state">{run.state}</hx-span>
+					{#if run.outcome}<hx-span>· {run.outcome}</hx-span>{/if}
+					<hx-span class="meta">{runTime(run.endedAt ?? run.startedAt ?? run.queuedAt)}</hx-span>
+				</hx-li>
 			{/each}
-		</HtmlUl>
+		</hx-ul>
 	{/if}
-</HtmlSection>
+</hx-section>
 
-<HtmlSection>
-	<HtmlH3>Notes</HtmlH3>
+<hx-section>
+	<hx-h3>Notes</hx-h3>
 	{#if detail.notes.length === 0}
-		<HtmlP class="meta">No notes are on this phone for this item.</HtmlP>
+		<hx-p class="meta">No notes are on this phone for this item.</hx-p>
 	{:else}
-		<HtmlUl class="plain">
+		<hx-ul class="plain">
 			{#each detail.notes as note (note.id)}
-				<HtmlLi>
-					<HtmlSpan class="meta">{note.author} · {note.at}</HtmlSpan>
-					<HtmlP>{note.text}</HtmlP>
-				</HtmlLi>
+				<hx-li>
+					<hx-span class="meta">{note.author} · {note.at}</hx-span>
+					<hx-p>{note.text}</hx-p>
+				</hx-li>
 			{/each}
-		</HtmlUl>
+		</hx-ul>
 	{/if}
-</HtmlSection>
+</hx-section>
 
 <style>
 	:global(.flag) {

@@ -4,11 +4,6 @@
 <script lang="ts">
 	import type { InboxRow } from '../../../models/development-tooling/TrackerInbox.types';
 	import { bucketLabels } from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
-	import HtmlButton from '$shared/shared-primitives/atoms/HtmlButton.svelte';
-	import HtmlLi from '$shared/shared-primitives/atoms/HtmlLi.svelte';
-	import HtmlP from '$shared/shared-primitives/atoms/HtmlP.svelte';
-	import HtmlSpan from '$shared/shared-primitives/atoms/HtmlSpan.svelte';
-	import HtmlUl from '$shared/shared-primitives/atoms/HtmlUl.svelte';
 
 	let {
 		rows,
@@ -25,25 +20,25 @@
 	} = $props();
 </script>
 
-<HtmlUl class="rows" aria-label={label}>
+<hx-ul class="rows" aria-label={label}>
 	{#each rows as row (row.header.id)}
-		<HtmlLi>
-			<HtmlButton
+		<hx-li>
+			<hx-button
 				type="button"
 				class="row"
 				data-bucket={row.bucket}
 				aria-current={selected === row.header.id ? 'true' : undefined}
 				onclick={() => onselect(row.header.id)}
 			>
-				<HtmlSpan class="tag tag-{row.bucket}">{bucketLabels[row.bucket]}</HtmlSpan>
-				<HtmlSpan class="title">{row.header.title}</HtmlSpan>
-				<HtmlSpan class="meta">{row.header.project} · {row.header.id}</HtmlSpan>
-			</HtmlButton>
-		</HtmlLi>
+				<hx-span class="tag tag-{row.bucket}">{bucketLabels[row.bucket]}</hx-span>
+				<hx-span class="title">{row.header.title}</hx-span>
+				<hx-span class="meta">{row.header.project} · {row.header.id}</hx-span>
+			</hx-button>
+		</hx-li>
 	{:else}
-		<HtmlLi><HtmlP class="hint">{empty}</HtmlP></HtmlLi>
+		<hx-li><hx-p class="hint">{empty}</hx-p></hx-li>
 	{/each}
-</HtmlUl>
+</hx-ul>
 
 <style>
 	:global(.rows) {
