@@ -1,0 +1,72 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-writes",
+	"kind": "component",
+	"title": "TrackerInboxWrites",
+	"responsibility": "Owns the TrackerInboxWrites Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": []
+	},
+	"owns": {
+		"source": [
+			"packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxWrites.svelte"
+		],
+		"symbols": ["TrackerInboxWrites"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerInboxWrites.source",
+				"type": "TrackerInboxSource",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxWrites.writes",
+				"type": "InboxWriteView[]",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxWrites.onchanged",
+				"type": "() => Promise<void>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerInboxWrites",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxWrites.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxWrites.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

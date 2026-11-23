@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-rows",
+	"kind": "component",
+	"title": "TrackerInboxRows",
+	"responsibility": "Owns the TrackerInboxRows Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": []
+	},
+	"owns": {
+		"source": [
+			"packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxRows.svelte"
+		],
+		"symbols": ["TrackerInboxRows"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerInboxRows.rows",
+				"type": "InboxRow[]",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxRows.selected",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxRows.empty",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxRows.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxRows.onselect",
+				"type": "(id: string) => void",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerInboxRows",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxRows.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxRows.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

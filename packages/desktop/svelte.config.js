@@ -8,5 +8,10 @@ export default {
 		alias: { $reports: '../reports/src', $desktop: './src', $shared: '../reports/src/components' },
 		prerender: { entries: [] }
 	},
-	preprocess: [atomicComponents(), vitePreprocess()]
+	preprocess: [
+		atomicComponents({
+			aliases: { $reports: '../reports/src', $shared: '../reports/src/components' }
+		}),
+		vitePreprocess()
+	]
 };

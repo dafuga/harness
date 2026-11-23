@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-detail",
+	"kind": "component",
+	"title": "TrackerInboxDetail",
+	"responsibility": "Owns the TrackerInboxDetail Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-record"]
+	},
+	"owns": {
+		"source": [
+			"packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxDetail.svelte",
+			"packages/desktop/src/components/development-tooling/tracker-inbox/trackerInboxDetail.css"
+		],
+		"symbols": ["TrackerInboxDetail"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerInboxDetail.source",
+				"type": "TrackerInboxSource",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxDetail.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerInboxDetail.onchanged",
+				"type": "() => Promise<void>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerInboxDetail",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-record",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox-messages",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxDetail.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxDetail.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

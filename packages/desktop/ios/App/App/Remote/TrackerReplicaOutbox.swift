@@ -18,13 +18,14 @@ struct TrackerReplicaConfirmation {
 }
 
 enum TrackerReplicaWriteError: String, Error {
-    case denied, noReplica, noLocalMatch, invalidInput, noFlag, queueFull, unavailable
+    case denied, noReplica, noLocalMatch, invalidInput, noFlag, staleReview, queueFull, unavailable
 }
 
 extension TrackerReplicaStore {
     /// The user is shown the stored item and, for an answer, the exact flag being answered.
     func prepareWrite(scope: String, action: String, input: [String: Any]) throws -> TrackerReplicaConfirmation {
-        guard ["note", "flag", "answer"].contains(action), input.keys.sorted() == ["id", "text"],
+        guard ["note", "flag", "answer"].contains(action),
+            Set(input.keys).isSubset(of: ["id", "text", "revision"]), input["id"] != nil, input["text"] != nil,
             let id = input["id"] as? String, id.utf8.count >= 6, TrackerReplicaItem.short(id, 80),
             let text = input["text"] as? String, TrackerReplicaItem.short(text, 512),
             !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, safeDraft(text)
@@ -33,6 +34,12 @@ extension TrackerReplicaStore {
         let item = try itemForWrite(id.lowercased(), slot: state.slot)
         if action == "answer", item.flag?.state != "open" { throw TrackerReplicaWriteError.noFlag }
         if action != "note", item.revision == nil { throw TrackerReplicaWriteError.noReplica }
+        if action != "note" {
+            // The reviewed revision must match the revision still stored. A changed flag needs a fresh review.
+            guard input.keys.contains("revision"), input["revision"] as? String == item.revision else {
+                throw TrackerReplicaWriteError.staleReview
+            }
+        }
         let intent = TrackerReplicaIntent(
             version: 1, intentId: UUID().uuidString.lowercased(), itemId: item.header.id,
             action: action, text: text, revision: action == "note" ? nil : item.revision
