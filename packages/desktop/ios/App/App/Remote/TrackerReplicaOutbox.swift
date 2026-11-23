@@ -57,7 +57,7 @@ extension TrackerReplicaStore {
         let state = try writableState()
         let storage = try outbox()
         let payload = try storage.rows(
-            "SELECT payload FROM outbox WHERE intent = ? AND conflict IS NOT NULL", [intentId]
+            "SELECT payload FROM outbox WHERE intent = ? AND conflict IS NOT NULL AND conflict IS NOT 'accepted'", [intentId]
         ).first?.first.flatMap { $0 }
         guard let payload = payload else { throw TrackerReplicaWriteError.noLocalMatch }
         let intent = try TrackerReplicaJSON.decode(TrackerReplicaIntent.self, payload)
@@ -67,19 +67,28 @@ extension TrackerReplicaStore {
 
     func discardConflict(_ intent: TrackerReplicaIntent) throws {
         _ = try writableState()
-        try outbox().run("DELETE FROM outbox WHERE intent = ? AND conflict IS NOT NULL", [intent.intentId])
+        try outbox().run(
+            "DELETE FROM outbox WHERE intent = ? AND conflict IS NOT NULL AND conflict IS NOT 'accepted'",
+            [intent.intentId]
+        )
     }
 
     func enqueueWrite(_ intent: TrackerReplicaIntent) throws {
         _ = try writableState()
         let storage = try outbox()
         try storage.transaction {
-            let count = try storage.rows("SELECT count(*) FROM outbox").first?.first.flatMap { $0 }.flatMap(Int.init)
+            let count = try storage.rows("SELECT count(*) FROM outbox WHERE conflict IS NOT 'accepted'")
+                .first?.first.flatMap { $0 }.flatMap(Int.init)
             guard let count = count, count < 100 else { throw TrackerReplicaWriteError.queueFull }
             try storage.run(
                 "INSERT INTO outbox(intent, item, payload) VALUES (?, ?, ?)",
                 [intent.intentId, intent.itemId, try TrackerReplicaJSON.string(intent)]
             )
+            // Accepted receipts stay only for the 20 most recent, so the outbox cannot grow without bound.
+            try storage.run("""
+                DELETE FROM outbox WHERE conflict = 'accepted' AND sequence NOT IN (
+                    SELECT sequence FROM outbox WHERE conflict = 'accepted' ORDER BY sequence DESC LIMIT 20)
+                """)
         }
     }
 
@@ -90,6 +99,7 @@ extension TrackerReplicaStore {
             WHERE pending.conflict IS NULL AND NOT EXISTS (
                 SELECT 1 FROM outbox earlier
                 WHERE earlier.item = pending.item AND earlier.sequence < pending.sequence
+                    AND earlier.conflict IS NOT 'accepted'
             )
             ORDER BY pending.sequence LIMIT 1
             """).first
@@ -97,14 +107,11 @@ extension TrackerReplicaStore {
         return try TrackerReplicaJSON.decode(TrackerReplicaIntent.self, row.first.flatMap { $0 })
     }
 
-    /// A conflict blocks this item's later writes. The other items can still drain.
+    /// A conflict blocks this item's later writes. The other items can still drain. An accepted
+    /// write stays visible as acknowledged; it no longer blocks anything.
     func finishWrite(_ intent: TrackerReplicaIntent, conflict: String?) throws {
         let storage = try outbox()
-        if let conflict = conflict {
-            try storage.run("UPDATE outbox SET conflict = ? WHERE intent = ?", [conflict, intent.intentId])
-        } else {
-            try storage.run("DELETE FROM outbox WHERE intent = ?", [intent.intentId])
-        }
+        try storage.run("UPDATE outbox SET conflict = ? WHERE intent = ?", [conflict ?? "accepted", intent.intentId])
     }
 
 }
@@ -113,8 +120,17 @@ extension TrackerReplicaStore {
     func writeStatus() throws -> [[String: String]] {
         _ = try writableState()
         return try outbox().rows("SELECT intent, item, conflict FROM outbox ORDER BY sequence").map { row in
-            ["intentId": row[0] ?? "", "itemId": row[1] ?? "",
-             "status": row[2] == nil ? "queued" : "conflict", "reason": row[2] ?? ""]
+            let conflict = row[2]
+            let reason = conflict == nil || conflict == "accepted" ? "" : conflict ?? ""
+            return ["intentId": row[0] ?? "", "itemId": row[1] ?? "", "status": outboxStatus(conflict), "reason": reason]
+        }
+    }
+
+    private func outboxStatus(_ conflict: String?) -> String {
+        switch conflict {
+        case nil: return "queued"
+        case "accepted": return "accepted"
+        default: return "conflict"
         }
     }
 

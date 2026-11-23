@@ -54,6 +54,7 @@ func trackerWriteSessionChecks() {
         pending = ($0["data"] as? [String: Any])?["writes"] as? [[String: String]]
     }
     restarted.settle()
-    check(pending?.isEmpty == true, "tracker write: the accepted receipt clears the local intent")
+    check(pending?.count == 1 && pending?.first?["status"] == "accepted",
+          "tracker write: the accepted receipt is kept as acknowledged, not pending")
     restarted.disconnect()
 }
