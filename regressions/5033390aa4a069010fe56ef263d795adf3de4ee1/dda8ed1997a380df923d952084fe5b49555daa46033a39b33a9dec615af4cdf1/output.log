@@ -1,0 +1,52 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 832 installs across 926 packages (no changes) [183.00ms]
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-0YjETp/source
+
+ ❯ test/utils/development-tooling/load-cli-program.test.ts (6 tests | 1 failed | 5 skipped) 23ms
+   × cheap root help matches the synchronous compatibility command surface 12ms
+     → expected [ 'activity', 'analytics', …(32) ] to deeply equal [ 'activity', 'analytics', …(33) ]
+   ↓ selected command registrations preserve every help surface and alias
+   ↓ Harbor tooling forwards fixed argv without provider or signing credentials
+   ↓ Harbor MCP replies before stdin closes and shuts down on eof
+   ↓ Harbor MCP replies before stdin closes and shuts down on interrupt
+   ↓ Harbor MCP replies before stdin closes and shuts down on stubborn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/development-tooling/load-cli-program.test.ts > cheap root help matches the synchronous compatibility command surface
+AssertionError: expected [ 'activity', 'analytics', …(32) ] to deeply equal [ 'activity', 'analytics', …(33) ]
+
+- Expected
++ Received
+
+@@ -6,11 +6,10 @@
+    "benchmark",
+    "budget",
+    "codex",
+    "console",
+    "contracts",
+-   "credential",
+    "deploy",
+    "explain",
+    "generate",
+    "harbor",
+    "history",
+
+ ❯ test/utils/development-tooling/load-cli-program.test.ts:16:64
+     14|  );
+     15|  expect(lazy.helpInformation()).toBe(buildProgram().helpInformation());
+     16|  expect(lazy.commands.map((command) => command.name()).sort()).toEqual(
+       |                                                                ^
+     17|   [...Object.keys(commandLoaders), 'plugin'].sort()
+     18|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  18:53:49
+   Duration  7.67s (transform 2.58s, setup 140ms, collect 4.09s, tests 23ms, environment 0ms, prepare 32ms)
+
