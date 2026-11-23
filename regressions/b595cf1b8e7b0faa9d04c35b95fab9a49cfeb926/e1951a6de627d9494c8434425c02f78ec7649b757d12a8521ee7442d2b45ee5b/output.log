@@ -1,0 +1,13 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 832 installs across 926 packages (no changes) [53.00ms]
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-MydUBx/source
+
+ ✓ test/utils/development-tooling/load-cli-program.test.ts (6 tests | 5 skipped) 22ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  18:57:18
+   Duration  7.63s (transform 2.64s, setup 136ms, collect 4.15s, tests 22ms, environment 0ms, prepare 31ms)
+
