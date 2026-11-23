@@ -78,6 +78,7 @@ export function remotePreview() {
 		disconnect: done
 	});
 	const cases: PreviewCases = {
+		...trackerInboxCases(),
 		'desktop.component.remote-approval': {
 			request,
 			projects: [{ id: 'northstar-store', name: 'Northstar Store' }],
@@ -148,7 +149,7 @@ export const previewTracker: PhoneTrackerTools = {
 	})
 };
 
-export function trackerInboxCases(): PreviewCases {
+function trackerInboxCases(): PreviewCases {
 	const source = phoneTrackerInboxSource(previewTracker);
 	const unit = 'desktop.component.development-tooling-tracker-inbox-tracker-inbox';
 	return {
