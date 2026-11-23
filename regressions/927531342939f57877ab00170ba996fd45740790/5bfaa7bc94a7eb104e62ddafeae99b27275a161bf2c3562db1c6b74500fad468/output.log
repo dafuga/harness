@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-uzEjur/source
+
+ ✓ test/loop.e2e.test.ts (8 tests | 7 skipped) 71687ms
+   ✓ bug-fix CLI records proof and leaves verification pending across failed and passing checks  71682ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  17:41:12
+   Duration  76.62s (transform 295ms, setup 199ms, collect 500ms, tests 71.69s, environment 0ms, prepare 33ms)
+
