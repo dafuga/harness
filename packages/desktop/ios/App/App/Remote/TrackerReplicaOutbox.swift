@@ -109,11 +109,6 @@ extension TrackerReplicaStore {
                 "INSERT INTO outbox(intent, item, payload) VALUES (?, ?, ?)",
                 [intent.intentId, intent.itemId, try TrackerReplicaJSON.string(intent)]
             )
-            // Accepted receipts stay only for the 20 most recent, so the outbox cannot grow without bound.
-            try storage.run("""
-                DELETE FROM outbox WHERE conflict = 'accepted' AND sequence NOT IN (
-                    SELECT sequence FROM outbox WHERE conflict = 'accepted' ORDER BY sequence DESC LIMIT 20)
-                """)
         }
     }
 
@@ -136,7 +131,14 @@ extension TrackerReplicaStore {
     /// write stays visible as acknowledged; it no longer blocks anything.
     func finishWrite(_ intent: TrackerReplicaIntent, conflict: String?) throws {
         let storage = try outbox()
-        try storage.run("UPDATE outbox SET conflict = ? WHERE intent = ?", [conflict ?? "accepted", intent.intentId])
+        try storage.transaction {
+            try storage.run("UPDATE outbox SET conflict = ? WHERE intent = ?", [conflict ?? "accepted", intent.intentId])
+            guard conflict == nil else { return }
+            try storage.run("""
+                DELETE FROM outbox WHERE sequence IN (
+                    SELECT sequence FROM outbox WHERE conflict = 'accepted' ORDER BY sequence DESC LIMIT -1 OFFSET 20)
+                """)
+        }
     }
 
 }
