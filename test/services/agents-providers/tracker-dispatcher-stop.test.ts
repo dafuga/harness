@@ -181,3 +181,35 @@ test('resume is refused for a run that was not stopped', async () => {
 		await fixture.service.record(sampleId, generation(run), { type: 'stop-resume' })
 	).toMatchObject({ status: 'ignored', reason: 'attempt was not stopped' });
 });
+
+test('the graceful interrupt is recorded once per exact generation', async () => {
+	const fixture = dispatcherFixture();
+	const { run } = await runFixture(fixture);
+	const requested = recorded(
+		await fixture.service.record(sampleId, generation(run), {
+			type: 'stop-request',
+			reason: 'Daniel asked'
+		})
+	);
+	const signalled = recorded(
+		await fixture.service.record(sampleId, generation(requested.run), { type: 'stop-signalled' })
+	);
+	expect(signalled.run).toMatchObject({ state: 'running', stop_signalled_at: expect.any(Number) });
+	expect(
+		await fixture.service.record(sampleId, generation(signalled.run), { type: 'stop-signalled' })
+	).toMatchObject({ status: 'ignored', reason: 'interrupt already sent for this attempt' });
+	expect(
+		await fixture.service.record(sampleId, generation(run), { type: 'stop-signalled' })
+	).toMatchObject({ status: 'ignored' });
+});
+
+test('an interrupt without a pending stop request is ignored', async () => {
+	const fixture = dispatcherFixture();
+	const { run } = await runFixture(fixture);
+	expect(
+		await fixture.service.record(sampleId, generation(run), { type: 'stop-signalled' })
+	).toMatchObject({
+		status: 'ignored',
+		reason: 'no stop request is pending for this attempt'
+	});
+});

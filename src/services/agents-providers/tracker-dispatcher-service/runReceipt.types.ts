@@ -51,6 +51,8 @@ export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	redone_by?: string;
 	/** Set when an operator requests a graceful stop of this exact generation. */
 	stop_requested_at?: number;
+	/** Set once the graceful interrupt reached the exact pane, so reconciliation never repeats it. */
+	stop_signalled_at?: number;
 	stop_reason?: string | null;
 	/** Set only after a separate escalation confirmation; the runner then force-closes the exact pane. */
 	stop_escalated_at?: number;
@@ -84,5 +86,6 @@ export type TrackerDispatchEvent =
 	| { type: 'resume'; session: TrackerSessionEvidence }
 	| { type: 'reject'; reason: string }
 	| { type: 'stop-request'; reason: string }
+	| { type: 'stop-signalled' }
 	| { type: 'stop-escalate'; confirmed: boolean }
 	| { type: 'stop-resume' };

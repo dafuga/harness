@@ -26,6 +26,15 @@ export function requestStop(
 	return recordRun(reviseRun(run, { stop_requested_at: now, stop_reason: text.slice(0, 200) }));
 }
 
+/** Record that the graceful interrupt reached the exact pane; a repeat for the same generation is ignored. */
+export function signalStop(run: TrackerRunReceipt, { now }: StopClock): TrackerDispatchDecision {
+	if (run.state === 'finished' || run.stop_requested_at === undefined)
+		return skip('ignored', 'no stop request is pending for this attempt');
+	if (run.stop_signalled_at !== undefined)
+		return skip('ignored', 'interrupt already sent for this attempt');
+	return recordRun(reviseRun(run, { stop_signalled_at: now }));
+}
+
 /** Escalation force-closes the pane, so it needs a separate confirmation from the operator. */
 export function escalateStop(
 	run: TrackerRunReceipt,
@@ -91,6 +100,7 @@ export function transitionStop(
 	clock: StopClock
 ): TrackerDispatchDecision {
 	if (event.type === 'stop-request') return requestStop(run, event.reason, clock);
+	if (event.type === 'stop-signalled') return signalStop(run, clock);
 	if (event.type === 'stop-escalate') return escalateStop(run, event.confirmed, clock);
 	if (event.type === 'stop-resume') return resumeStopped(snapshot, run, clock);
 	return skip('ignored', 'unknown stop event');
