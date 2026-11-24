@@ -41,7 +41,17 @@ const languages: Record<string, SourceLanguage> = {
 	'.css': 'css'
 };
 
-const textExtensions = new Set(['.py', '.sh', '.sql', '.html', '.rs', '.toml', '.json', '.yml']);
+const textExtensions = new Set([
+	'.py',
+	'.sh',
+	'.sql',
+	'.html',
+	'.rs',
+	'.toml',
+	'.json',
+	'.yml',
+	'.c'
+]);
 
 /** Scans a source tree into per-file facts, reusing work for blobs it has already parsed. */
 export class SourceIndexService {
@@ -128,7 +138,8 @@ function boundedRead(tree: SourceTree): SourceTree['read'] {
 }
 
 function cacheKey(hash: string, language: SourceLanguage, path: string): string {
-	return `${hash}:${language}:${componentName(path)}`;
+	const variant = language === 'other' ? extname(path).toLowerCase() : componentName(path);
+	return `${hash}:${language}:${variant}`;
 }
 
 const empty: Parsed = {
