@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-OBr3IL/source
+
+ ✓ test/services/agents-providers/agent-tool-safety.test.ts (5 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  08:39:36
+   Duration  4.33s (transform 267ms, setup 162ms, collect 239ms, tests 9ms, environment 0ms, prepare 44ms)
+
