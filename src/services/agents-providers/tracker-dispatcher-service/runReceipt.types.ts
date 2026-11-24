@@ -49,6 +49,13 @@ export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	/** Host process identity for an adopted legacy receipt. */
 	host_session_id?: string;
 	redone_by?: string;
+	/** Set when an operator requests a graceful stop of this exact generation. */
+	stop_requested_at?: number;
+	stop_reason?: string | null;
+	/** Set only after a separate escalation confirmation; the runner then force-closes the exact pane. */
+	stop_escalated_at?: number;
+	/** The session was still live after escalation; the run stays open until it is observed exited. */
+	stop_residual?: boolean;
 	revision: number;
 }
 
@@ -75,4 +82,7 @@ export type TrackerDispatchEvent =
 	| { type: 'never-started' }
 	| { type: 'verified'; passed: boolean; reason?: string; usage?: TrackerReceiptUsage }
 	| { type: 'resume'; session: TrackerSessionEvidence }
-	| { type: 'reject'; reason: string };
+	| { type: 'reject'; reason: string }
+	| { type: 'stop-request'; reason: string }
+	| { type: 'stop-escalate'; confirmed: boolean }
+	| { type: 'stop-resume' };

@@ -11,6 +11,7 @@ import type {
 import { attemptKey, hasOpenSession, matchesRequest, skip } from './launchEligibility';
 import { cancelUnstartedRun } from './runClaim';
 import { completeRun, monitorRun } from './runMonitor';
+import { transitionStop } from './runStop';
 import { etaFor, failRun, recordRun, reviseRun } from './runReceipt';
 
 export function transitionRun(
@@ -19,6 +20,7 @@ export function transitionRun(
 	event: TrackerDispatchEvent,
 	clock: { policy: TrackerDispatchPolicy; now: number }
 ): TrackerDispatchDecision {
+	if (event.type.startsWith('stop-')) return transitionStop(snapshot, run, event, clock);
 	switch (event.type) {
 		case 'session':
 			return adoptSession(run, event.session, clock, snapshot);

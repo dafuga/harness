@@ -17,6 +17,8 @@
 			"src/services/agents-providers/tracker-dispatcher-service/runMonitor.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runReceipt.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runReceipt.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/runStop.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/runStop.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runTransition.ts"
 		],
 		"symbols": [
