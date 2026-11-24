@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-uWbFV0/source
+
+ ❯ test/tracker-node.e2e.test.ts (4 tests | 1 failed | 3 skipped) 3318ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   ↓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   × relaunches a killed managed tmux session and flags after three failed recoveries 3289ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > relaunches a killed managed tmux session and flags after three failed recoveries
+AssertionError: expected true to be false // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ waitForRecoveryCapacity test/support/trackerRecoveryFixture.ts:114:88
+    112|  const waiting = new TrackerItemReadRepository(database).getStored(id);
+    113|  expect(waiting.needs_daniel).toBe(false);
+    114|  expect(waiting.notes_log.some(({ text }) => /Relaunch [0-9]+\/3 faile…
+       |                                                                                        ^
+    115|  expect(database.prepare('SELECT COUNT(*) AS total FROM runs').get()).…
+    116|  tmux('kill-session', '-t', '=auto-occupy-r2');
+ ❯ proveRecovery test/support/trackerRecoveryFixture.ts:64:3
+ ❯ test/support/trackerRecoveryFixture.ts:29:5
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  16:21:52
+   Duration  9.09s (transform 740ms, setup 178ms, collect 955ms, tests 3.32s, environment 0ms, prepare 56ms)
+
