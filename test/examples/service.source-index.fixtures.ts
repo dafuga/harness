@@ -1,9 +1,17 @@
 import type { ExecutionCase } from './service.source-index.test.types';
 import ts from 'typescript';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { CommitTreeAdapter } from '../../src/adapters/git-source-history/CommitTreeAdapter';
 import { ComponentPropsResolver } from '../../src/services/development-tooling/source-index-service/ComponentPropsResolver';
+import { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { importedBinding } from '../../src/services/development-tooling/source-index-service/componentTypeBindings';
 import type { SourceFile, SourceTree } from '../../src/core/development-tooling/sourceTypes';
 import type { UnitsConfig } from '../../src/core/development-tooling/unitsConfig';
+import type { ComponentManifest } from '../../src/core/development-tooling/unitTypes';
+import { unitMeasurements } from '../../src/utils/development-tooling/unitMeasurements';
+import { withTempRepo } from '../support/temporary';
+import { expect } from '../verificationExpect';
 
 const UNIT = 'service.source-index';
 
@@ -80,6 +88,51 @@ export function propsOf(source: string, path: string) {
 		path,
 		'EvidenceGrid'
 	);
+}
+
+export async function assertCommittedSourceSizes(): Promise<void> {
+	await withTempRepo(async ({ root, git }) => {
+		const source = 'counter.C';
+		const unsupported = 'copy.unknown';
+		const binary = 'data.bin';
+		const code = '/* café */\nint count(int n) { return n > 0 ? n : 0; }\n';
+		await writeFile(join(root, source), code);
+		await writeFile(join(root, unsupported), code);
+		await writeFile(join(root, binary), Buffer.from([0, 255, 10]));
+		git('add', source, unsupported, binary);
+		git('-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture');
+		await writeFile(join(root, source), 'uncommitted text');
+
+		const tree = await CommitTreeAdapter.open(root, 'HEAD');
+		const service = new SourceIndexService();
+		await service.index(tree, units);
+		const { files } = await service.index(tree, units);
+		const manifest = {
+			schemaVersion: 1,
+			id: 'script.counter',
+			kind: 'script',
+			title: 'Counter',
+			responsibility: 'Counts positive inputs.',
+			responsibilityOrigin: 'declared',
+			status: 'active',
+			owns: { source: [source], symbols: [] },
+			contract: { origin: 'declared', inputs: [], outputs: [], errors: [] },
+			dependencies: [],
+			runtime: { kind: 'module', entry: source, targets: [{ kind: 'module', entry: source }] },
+			scenarios: [],
+			budgets: { size: 'frozen', complexity: 'frozen', performance: [] }
+		} satisfies ComponentManifest;
+		const [bytes, lines, complexity] = unitMeasurements(manifest, files, tree.revision);
+		expect(bytes.value, 'tracked C source bytes').toBe(Buffer.byteLength(code));
+		expect(lines.value).toBe(2);
+		expect(complexity).toMatchObject({
+			value: null,
+			unavailable: 'Decision points are not counted in C: counter.C.'
+		});
+		for (const path of [unsupported, binary]) {
+			expect(files.get(path)).toMatchObject({ read: false, bytes: 0, lines: 0 });
+		}
+	});
 }
 
 export function bindingFile() {
