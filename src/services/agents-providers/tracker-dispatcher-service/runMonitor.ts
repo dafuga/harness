@@ -10,6 +10,7 @@ import type {
 } from '../TrackerDispatcherService.types';
 import { inactive, matchesRequest, minute, skip } from './launchEligibility';
 import { failRun, finishRun, recordRun, reviseRun } from './runReceipt';
+import { monitorStopping } from './runStop';
 
 export function monitorRun(
 	snapshot: TrackerDispatchSnapshot,
@@ -19,6 +20,16 @@ export function monitorRun(
 ): TrackerDispatchDecision {
 	if (run.state === 'finished') return skip('ignored', 'attempt already finished');
 	if (run.state === 'queued') return monitorQueued(snapshot, run, clock);
+	if (run.stop_requested_at !== undefined) return monitorStopping(snapshot, run, event, clock);
+	return monitorActive(snapshot, run, event, clock);
+}
+
+function monitorActive(
+	snapshot: TrackerDispatchSnapshot,
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	clock: { policy: TrackerDispatchPolicy; now: number }
+): TrackerDispatchDecision {
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);

@@ -30,6 +30,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerRunOutputTail.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerRunOutputTail.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",

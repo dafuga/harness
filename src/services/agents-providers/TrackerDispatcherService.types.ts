@@ -17,7 +17,8 @@ export type TrackerDispatchOutcome =
 	| 'rejected'
 	| 'blocked'
 	| 'timed_out'
-	| 'abandoned';
+	| 'abandoned'
+	| 'stopped';
 
 export interface TrackerLaunchOptions {
 	computer?: string | null;
