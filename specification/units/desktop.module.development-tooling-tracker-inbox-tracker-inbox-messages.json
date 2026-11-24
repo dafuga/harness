@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-tracker-inbox-tracker-inbox-messages",
+	"uid": "u_wjfyfu2l5m",
 	"kind": "module",
 	"title": "trackerInboxMessages",
 	"responsibility": "Owns the trackerInboxMessages library module.",

@@ -1,3 +1,4 @@
+/* @harness-uid u_r5yo6df2ta */
 /* Styles for the Tracker inbox item detail. Atoms carry these classes, so they are global. */
 .detail {
 	display: grid;

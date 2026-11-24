@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-rows",
+	"uid": "u_zj35fp7e6k",
 	"kind": "component",
 	"title": "TrackerInboxRows",
 	"responsibility": "Lists Tracker item headers and lets the user select an item to review.",

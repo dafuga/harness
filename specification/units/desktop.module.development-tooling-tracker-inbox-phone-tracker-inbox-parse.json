@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-parse",
+	"uid": "u_ymhr4iqr7u",
 	"kind": "module",
 	"title": "phoneTrackerInboxParse",
 	"responsibility": "Owns the phoneTrackerInboxParse library module.",
@@ -13,27 +14,31 @@
 		"symbols": ["parseHeader", "parseHeaders", "parseDetail", "parseWrites"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "parseHeader.value",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "A native Tracker row is untrusted until its required fields are validated."
 			},
 			{
 				"name": "parseHeaders.value",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "The native bridge can supply a malformed list or malformed entries."
 			},
 			{
 				"name": "parseDetail.data",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "The native Tracker detail response is untrusted until its fields are validated."
 			},
 			{
 				"name": "parseWrites.data",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "The native outbox response can contain malformed rows or unrecognized statuses."
 			}
 		],
 		"outputs": [
@@ -63,7 +68,8 @@
 					{
 						"name": "parseHeader.value",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "A native Tracker row is untrusted until its required fields are validated."
 					}
 				],
 				"outputs": [
@@ -81,7 +87,8 @@
 					{
 						"name": "parseHeaders.value",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "The native bridge can supply a malformed list or malformed entries."
 					}
 				],
 				"outputs": [
@@ -99,7 +106,8 @@
 					{
 						"name": "parseDetail.data",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "The native Tracker detail response is untrusted until its fields are validated."
 					}
 				],
 				"outputs": [
@@ -117,7 +125,8 @@
 					{
 						"name": "parseWrites.data",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "The native outbox response can contain malformed rows or unrecognized statuses."
 					}
 				],
 				"outputs": [

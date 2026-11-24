@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.model.development-tooling-tracker-inbox-types",
+	"uid": "u_xh7uht2d3a",
 	"kind": "model",
 	"title": "TrackerInbox",
 	"responsibility": "Owns the TrackerInbox data model.",

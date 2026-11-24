@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-detail",
+	"uid": "u_r5yo6df2ta",
 	"kind": "component",
 	"title": "TrackerInboxDetail",
 	"responsibility": "Shows the reviewed item and asks the user to confirm notes, flags and answers before sending them.",

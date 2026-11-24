@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.page.tracker",
+	"uid": "u_hy4wyfdeiv",
 	"kind": "page",
 	"title": "/tracker",
 	"responsibility": "Owns the /tracker route page.",

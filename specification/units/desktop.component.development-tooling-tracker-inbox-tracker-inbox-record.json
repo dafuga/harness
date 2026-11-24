@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-record",
+	"uid": "u_eaodnfratq",
 	"kind": "component",
 	"title": "TrackerInboxRecord",
 	"responsibility": "Displays the current flag, notes and run summaries for one Tracker item.",

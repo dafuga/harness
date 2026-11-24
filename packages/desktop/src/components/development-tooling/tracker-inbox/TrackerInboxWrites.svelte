@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
-<!-- @harness-uid u_trkinbox08 -->
+<!-- @harness-uid u_akmdzyosmw -->
 <script lang="ts">
 	import type {
 		InboxWriteView,

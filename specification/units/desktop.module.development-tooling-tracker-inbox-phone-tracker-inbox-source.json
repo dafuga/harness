@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-source",
+	"uid": "u_gvp72ccrq5",
 	"kind": "module",
 	"title": "phoneTrackerInboxSource",
 	"responsibility": "Owns the phoneTrackerInboxSource library module.",

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.component.development-tooling-tracker-inbox-tracker-inbox",
+	"uid": "u_62ump5nnwq",
 	"kind": "component",
 	"title": "TrackerInbox",
 	"responsibility": "Loads the Tracker replica, filters or searches items, opens the selected item and shows the write outbox.",
