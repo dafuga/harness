@@ -21,7 +21,8 @@ import {
 	literalKey,
 	bindingCase,
 	EXECUTION_CASES,
-	errorName
+	errorName,
+	assertCommittedSourceSizes
 } from './service.source-index.fixtures';
 
 const GRID = `<script lang="ts">
@@ -75,6 +76,7 @@ test('Indexes readable files and omits ignored ones', async () => {
 	expect(index.revision).toBe('rev-7');
 	expect(paths).toEqual([GRID_PATH, 'src/lib/reports/evidence.ts']);
 	expect(index.files.has('docs/readme.md')).toBe(false);
+	await assertCommittedSourceSizes();
 	const broken: SourceTree = {
 		revision: 'rev-bad',
 		list: async () => [{ path: 'src/lib/broken.ts', hash: 'h' }],
