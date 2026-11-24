@@ -2793,13 +2793,13 @@
 			"unit": "service.kernel-benchmark",
 			"from": "src/services/kernel-benchmark-service/KernelBenchmarkService.ts",
 			"to": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-			"definition": "3fea65612225e8dbba3359c5f0638e73b047fa142b75aaaf73edfb21792436d6",
+			"definition": "094440fea72c045b6e3789294c1c960ada02b2113db1c81b2edd6b53edd92ddc",
 			"relocationDefinition": "31eb00cde9c6e7f351bd776bfd29d8e3db6c5e2952ac5c3d0320b7a7d7aaa28f",
 			"review": {
-				"commit": "a5832fa2f6ee605b13d105b70f5e5245ad2471b5",
+				"commit": "bc2c3dcb19900acb0d80ca5d291887d433f3e441",
 				"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-				"definition": "3fea65612225e8dbba3359c5f0638e73b047fa142b75aaaf73edfb21792436d6",
-				"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-service.kernel-benchmark, written by haiku); messages and behavior unchanged."
+				"definition": "094440fea72c045b6e3789294c1c960ada02b2113db1c81b2edd6b53edd92ddc",
+				"reason": "Records one sample for positive process peak RSS and Wasm linear memory while preserving unavailable results."
 			},
 			"previousReviews": [
 				{
@@ -2825,6 +2825,12 @@
 					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
 					"definition": "0b7506528bdf23937d0b9a65fffd7ca72fa97f6d4274b3c75d85e15788b2faa5",
 					"reason": "Retain bounded process execution, bounded nested runtime lifetimes and asynchronous cold kernel samples."
+				},
+				{
+					"commit": "a5832fa2f6ee605b13d105b70f5e5245ad2471b5",
+					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
+					"definition": "3fea65612225e8dbba3359c5f0638e73b047fa142b75aaaf73edfb21792436d6",
+					"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-service.kernel-benchmark, written by haiku); messages and behavior unchanged."
 				}
 			]
 		},
