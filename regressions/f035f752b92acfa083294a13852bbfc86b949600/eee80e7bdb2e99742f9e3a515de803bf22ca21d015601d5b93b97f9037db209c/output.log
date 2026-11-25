@@ -1,0 +1,16 @@
+Bundled 2177 modules in 281ms
+
+  index.js  19.91 MB  (entry point)
+
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-XeChvd/source
+
+ ✓ test/credential-vault-browser.e2e.test.ts (6 tests | 4 skipped) 21180ms
+   ✓ a signed CLI signup finishes with completed and destroys its private browser  11304ms
+   ✓ a signed CLI signup finishes with failed and destroys its private browser  9869ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 4 skipped (6)
+   Start at  16:07:11
+   Duration  25.58s (transform 245ms, setup 142ms, collect 371ms, tests 21.18s, environment 0ms, prepare 33ms)
+
