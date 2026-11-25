@@ -1,0 +1,45 @@
+Bundled 2177 modules in 291ms
+
+  index.js  19.91 MB  (entry point)
+
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-XF8tuF/source
+
+ ❯ test/credential-vault-browser.e2e.test.ts (6 tests | 1 failed | 4 skipped) 21514ms
+   ✓ a signed CLI signup finishes with completed and destroys its private browser  11280ms
+   × a signed CLI signup finishes with failed and destroys its private browser 10228ms
+     → Keychain should contain an entry only for the unchanged signup form.: expected [Function] to not throw an error but 'Error: Command failed: /tmp/harness-v…' was thrown
+   ↓ a reviewed sms OTP login stays private before scoped CDP handoff and logout
+   ↓ a reviewed email OTP login stays private before scoped CDP handoff and logout
+   ↓ a new launch recovers only the interrupted browser receipt and guest
+   ↓ writes a synthetic DOM secret to the private sink before browser teardown
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/credential-vault-browser.e2e.test.ts > a signed CLI signup finishes with failed and destroys its private browser
+AssertionError: Keychain should contain an entry only for the unchanged signup form.: expected [Function] to not throw an error but 'Error: Command failed: /tmp/harness-v…' was thrown
+
+[32m- Expected:[39m 
+undefined
+
+[31m+ Received:[39m 
+"Error: Command failed: /tmp/harness-vault-iw81gh/2/keychain /tmp/harness-vault-iw81gh/2/signup.keychain absent"
+
+ ❯ test/support/credential-vault/passwordSignup.ts:40:10
+     38|     () => fixture(keychain, completed ? 'verify' : 'absent'),
+     39|     'Keychain should contain an entry only for the unchanged signup fo…
+     40|    ).not.toThrow();
+       |          ^
+     41|    const status = JSON.parse(await securityLog());
+     42|    expect(status.active).toBe(0);
+ ❯ withHttpsFixture test/support/credential-vault/dockerBrowser.ts:150:3
+ ❯ verifyPasswordSignup test/support/credential-vault/passwordSignup.ts:26:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  16:06:30
+   Duration  26.75s (transform 317ms, setup 206ms, collect 464ms, tests 21.51s, environment 0ms, prepare 43ms)
+
