@@ -27,7 +27,9 @@ export async function playableGame(cwd: string) {
 		for (let read = 0; read < 2; read++) {
 			const response = await fetch(url + '/game');
 			expect(response.status).toBe(200);
-			expect(await response.text()).toContain('<canvas');
+			const html = await response.text();
+			expect(html).toContain('<canvas');
+			expect(html).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/);
 		}
 		execFileSync(
 			'bun',
