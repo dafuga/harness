@@ -1,0 +1,11 @@
+$ bun scripts/with-resources.ts agent-test -- sh -c 'vitest run --exclude "test/**/*.e2e.test.ts" "$@"' -- test/examples/template.game-project.test.ts "--maxWorkers=1" "--minWorkers=1"
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-SQJQNK/source
+
+ ✓ test/examples/template.game-project.test.ts (3 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:46:25
+   Duration  3.62s (transform 129ms, setup 143ms, collect 53ms, tests 5ms, environment 0ms, prepare 32ms)
+
