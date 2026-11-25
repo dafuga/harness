@@ -128,7 +128,9 @@ test('the frozen reuse allowlist only shrinks and exactly describes remaining so
 				const key = file.slice(root.length + 1) + '#' + finding.kind;
 				current[key] = (current[key] ?? 0) + 1;
 			}
-	expect(current).toEqual(allowlist);
+	expect(current, 'App imports must use shared aliases and leave no unlisted reuse debt').toEqual(
+		allowlist
+	);
 });
 
 test('allowlist admission rejects new entries and increases while admitting removals', () => {
