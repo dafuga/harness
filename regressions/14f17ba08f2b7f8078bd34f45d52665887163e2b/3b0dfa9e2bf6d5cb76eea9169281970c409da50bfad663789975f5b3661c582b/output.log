@@ -1,0 +1,112 @@
+[WebServer] $ bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/ui-designs.spec.ts:19:0 › exact image region, approval, Change, public stream and source disclosure (7.0s)
+  ✘  2 [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › mobile keeps navigation and composer reachable without overflow (5.4s)
+  ✘  3 [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › tablet keeps navigation and composer reachable without overflow (5.4s)
+
+
+  1) [chromium] › tests/e2e/ui-designs.spec.ts:19:0 › exact image region, approval, Change, public stream and source disclosure 
+
+    Error: Desktop has the gold selection outline
+
+    expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+    Expected: "rgb(243, 195, 59)"
+    Received: "rgb(31, 49, 68)"
+    Timeout:  5000ms
+
+    Call log:
+      - Desktop has the gold selection outline getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i }) with timeout 5000ms
+      - waiting for getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+        14 × locator resolved to <button type="button" class="active" aria-pressed="true">desktop</button>
+           - unexpected value "rgb(31, 49, 68)"
+
+
+       at ui-design-fixture.ts:207
+
+      205 | 		return result;
+      206 | 	});
+    > 207 | 	await expect(desktop, 'Desktop has the gold selection outline').toHaveCSS(
+          | 	                                                               ^
+      208 | 		'border-top-color',
+      209 | 		colours.gold
+      210 | 	);
+        at expectDesignToggleColours (/private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-uCEirj/source/packages/desktop/tests/e2e/ui-design-fixture.ts:207:65)
+
+    Error Context: test-results/ui-designs-exact-image-reg-b2799-tream-and-source-disclosure-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › mobile keeps navigation and composer reachable without overflow 
+
+    Error: Desktop has the gold selection outline
+
+    expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+    Expected: "rgb(243, 195, 59)"
+    Received: "rgb(31, 49, 68)"
+    Timeout:  5000ms
+
+    Call log:
+      - Desktop has the gold selection outline getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i }) with timeout 5000ms
+      - waiting for getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+        14 × locator resolved to <button type="button" class="active" aria-pressed="true">desktop</button>
+           - unexpected value "rgb(31, 49, 68)"
+
+
+       at ui-design-fixture.ts:207
+
+      205 | 		return result;
+      206 | 	});
+    > 207 | 	await expect(desktop, 'Desktop has the gold selection outline').toHaveCSS(
+          | 	                                                               ^
+      208 | 		'border-top-color',
+      209 | 		colours.gold
+      210 | 	);
+        at expectDesignToggleColours (/private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-uCEirj/source/packages/desktop/tests/e2e/ui-design-fixture.ts:207:65)
+
+    Error Context: test-results/ui-designs-mobile-keeps-na-f898b--reachable-without-overflow-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › tablet keeps navigation and composer reachable without overflow 
+
+    Error: Desktop has the gold selection outline
+
+    expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+    Expected: "rgb(243, 195, 59)"
+    Received: "rgb(31, 49, 68)"
+    Timeout:  5000ms
+
+    Call log:
+      - Desktop has the gold selection outline getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i }) with timeout 5000ms
+      - waiting for getByRole('group', { name: 'Viewport', exact: true }).getByRole('button', { name: /^desktop$/i })
+        14 × locator resolved to <button type="button" class="active" aria-pressed="true">desktop</button>
+           - unexpected value "rgb(31, 49, 68)"
+
+
+       at ui-design-fixture.ts:207
+
+      205 | 		return result;
+      206 | 	});
+    > 207 | 	await expect(desktop, 'Desktop has the gold selection outline').toHaveCSS(
+          | 	                                                               ^
+      208 | 		'border-top-color',
+      209 | 		colours.gold
+      210 | 	);
+        at expectDesignToggleColours (/private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-uCEirj/source/packages/desktop/tests/e2e/ui-design-fixture.ts:207:65)
+
+    Error Context: test-results/ui-designs-tablet-keeps-na-6d222--reachable-without-overflow-chromium/error-context.md
+
+  3 failed
+    [chromium] › tests/e2e/ui-designs.spec.ts:19:0 › exact image region, approval, Change, public stream and source disclosure 
+    [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › mobile keeps navigation and composer reachable without overflow 
+    [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › tablet keeps navigation and composer reachable without overflow 
