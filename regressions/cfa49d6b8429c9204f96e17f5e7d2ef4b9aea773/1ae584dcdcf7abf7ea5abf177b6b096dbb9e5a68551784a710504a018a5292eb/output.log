@@ -1,0 +1,32 @@
+$ bun scripts/with-resources.ts agent-test -- sh -c 'vitest run --exclude "test/**/*.e2e.test.ts" "$@"' -- test/examples/template.game-project.test.ts "--maxWorkers=1" "--minWorkers=1"
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-4oFojZ/source
+
+ ❯ test/examples/template.game-project.test.ts (3 tests | 1 failed) 8ms
+   × Generates a 2D game project scaffold 4ms
+     → The generated game declares an SVG favicon: expected undefined to be defined
+   ✓ Throws SyntaxError when package JSON is invalid 1ms
+   ✓ Throws TypeError when a required app file is missing 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/examples/template.game-project.test.ts > Generates a 2D game project scaffold
+AssertionError: The generated game declares an SVG favicon: expected undefined to be defined
+ ❯ test/examples/template.game-project.test.ts:25:64
+     23|  const gamePage = files.find((file) => file.path === 'src/routes/game/…
+     24|  const favicon = gamePage.match(/<link rel="icon" href="data:image\/sv…
+     25|  expect(favicon, 'The generated game declares an SVG favicon').toBeDef…
+       |                                                                ^
+     26|  expect(decodeURIComponent(favicon!)).toMatch(/^<svg\b.+<\/svg>$/);
+     27|  recordExampleCases(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  12:46:09
+   Duration  3.83s (transform 136ms, setup 165ms, collect 51ms, tests 8ms, environment 0ms, prepare 33ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1
