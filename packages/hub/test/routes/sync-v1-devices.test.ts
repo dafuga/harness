@@ -1,10 +1,18 @@
 import { expect, test } from 'vitest';
 import type {
+	RawScopeKeys,
 	SealedChainBody,
 	SealedChainEntry,
-	SealedDeviceKeys
+	SealedDeviceKeys,
+	SealedGrant
 } from '../../../remote/src/models/networking-security/Sealed.types';
-import { toBase64Url } from '../../../remote/src/utils/networking-security/remoteBytes';
+import { expectNoPlaintext } from '../../../remote/test/support/plaintextCanary';
+import {
+	fromBase64Url,
+	toBase64Url,
+	toHex
+} from '../../../remote/src/utils/networking-security/remoteBytes';
+import { sealedChain } from '../../../remote/src/utils/networking-security/sealedChain';
 import {
 	chainEntryHash,
 	sealedChainEntry
@@ -13,11 +21,20 @@ import {
 	sealedDevice,
 	sealedDevicePublic
 } from '../../../remote/src/utils/networking-security/sealedDevice';
-import { sealedGrant } from '../../../remote/src/utils/networking-security/sealedGrant';
+import {
+	openSealedGrant,
+	sealedGrant
+} from '../../../remote/src/utils/networking-security/sealedGrant';
+import {
+	openSealedRecord,
+	sealedRecord
+} from '../../../remote/src/utils/networking-security/sealedRecord';
 import {
 	newScopeKeys,
-	scopeCommitment
+	scopeCommitment,
+	sealedScopeKeys
 } from '../../../remote/src/utils/networking-security/sealedScopeKeys';
+import { storedRows } from '../support/syncCapture';
 import { startSync } from '../support/syncFixture';
 import type { SyncFixture } from '../support/syncFixture.types';
 
@@ -25,6 +42,7 @@ import type { RotationFixture } from './sync-v1-devices.test.types';
 
 const session = 'session-enroll';
 const account = 'google:fixture-enroll';
+const priorRecord = { title: 'Sealed before device approval' };
 
 const answer = async (response: Response) => {
 	const body = (await response.json()) as { error?: string };
@@ -59,8 +77,10 @@ async function checkDeviceChanges(f: SyncFixture) {
 			entries: SealedChainEntry[];
 		};
 	expect(await answer(await post('chain', root))).toBe('201 ok');
+	await writePriorRecord(f, keys, headers);
 	const enroll = await sign(admin, root, { type: 'enroll', device: recipient });
 	const grant = await sealedGrant(account, keys, recipient);
+	expect(await deviceGrants(f, phone)).toEqual([]);
 	expect(await answer(await post('devices', { entries: [enroll], grants: [] }))).toBe(
 		'400 invalid-change'
 	);
@@ -72,7 +92,57 @@ async function checkDeviceChanges(f: SyncFixture) {
 	await f.db.prepare('DELETE FROM sealed_grants WHERE account = ?').bind(account).run();
 	expect(await answer(await post('devices', batch))).toBe('201 ok');
 	expect(await answer(await post('devices', batch))).toBe('200 ok');
-	await checkRotation(f, headers, { admin, phone, keys, root, enroll });
+	const fixture = { admin, phone, keys, root, enroll };
+	await checkApprovedGrant(f, fixture, grant, (await read()).entries);
+	await checkRotation(f, headers, fixture);
+}
+
+async function writePriorRecord(
+	f: SyncFixture,
+	keys: RawScopeKeys,
+	headers: Record<string, string>
+) {
+	const record = await sealedRecord(
+		await sealedScopeKeys(keys),
+		{ objectId: crypto.getRandomValues(new Uint8Array(32)), revision: 0n },
+		priorRecord
+	);
+	const scope = toBase64Url(keys.scopeId);
+	const response = await f.call(session, 'POST', `ops/${scope}`, {
+		headers,
+		body: [toBase64Url(record)]
+	});
+	expect(response.status).toBe(201);
+}
+
+async function deviceGrants(f: SyncFixture, device: SealedDeviceKeys): Promise<SealedGrant[]> {
+	const headers = { 'X-Harness-Device': device.deviceId };
+	const response = await f.call(session, 'GET', `grants?device=${device.deviceId}`, { headers });
+	expect(response.status).toBe(200);
+	return ((await response.json()) as { grants: SealedGrant[] }).grants;
+}
+
+async function checkApprovedGrant(
+	f: SyncFixture,
+	fixture: RotationFixture,
+	grant: SealedGrant,
+	entries: SealedChainEntry[]
+) {
+	const { phone, keys } = fixture;
+	const grants = await deviceGrants(f, phone);
+	expect(grants).toEqual([grant]);
+	const scopeKey = await openSealedGrant(grants[0], phone, await sealedChain(entries, { account }));
+	const headers = { 'X-Harness-Device': phone.deviceId };
+	const response = await f.call(session, 'GET', `ops/${grant.scope}`, { headers });
+	expect(response.status).toBe(200);
+	const { ops } = (await response.json()) as { ops: { envelope: string }[] };
+	expect(ops).toHaveLength(1);
+	const opened = await openSealedRecord(scopeKey, fromBase64Url(ops[0].envelope));
+	expect(opened.value).toEqual(priorRecord);
+	expectNoPlaintext(
+		[...f.sent, ...(await storedRows(f))],
+		[priorRecord.title, toBase64Url(keys.dataKey), toHex(keys.dataKey)]
+	);
 }
 
 async function checkRotation(
@@ -114,6 +184,8 @@ async function checkRotation(
 		await answer(await post('devices', { entries: [revoke, rotate], grants: [newGrant] }))
 	).toBe('201 ok');
 	expect((await read()).entries).toEqual([root, enroll, revoke, rotate]);
+	expect((await deviceGrants(f, phone)).map(({ epoch }) => epoch)).toEqual([0]);
+	expect(await deviceGrants(f, admin)).toEqual([newGrant]);
 }
 
 async function sign(admin: SealedDeviceKeys, last: SealedChainEntry | null, body: SealedChainBody) {
