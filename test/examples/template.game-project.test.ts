@@ -20,6 +20,10 @@ test('Generates a 2D game project scaffold', () => {
 	expect(manifest.harness).toEqual({ kind: 'game', dimension: '2d', aiRendering: false });
 	expect(files.map((file) => file.path)).toContain('GAME.md');
 	expect(document.views[0].dimension).toBe('2d');
+	const gamePage = files.find((file) => file.path === 'src/routes/game/+page.svelte')!.contents;
+	const favicon = gamePage.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)"/)?.[1];
+	expect(favicon, 'The generated game declares an SVG favicon').toBeDefined();
+	expect(decodeURIComponent(favicon!)).toMatch(/^<svg\b.+<\/svg>$/);
 	recordExampleCases(
 		{
 			unitId: 'template.game-project',
