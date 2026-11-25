@@ -1,0 +1,15 @@
+[WebServer] $ bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/ui-designs.spec.ts:19:0 › exact image region, approval, Change, public stream and source disclosure (3.9s)
+  ✓  2 [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › mobile keeps navigation and composer reachable without overflow (577ms)
+  ✓  3 [chromium] › tests/e2e/ui-designs.spec.ts:78:1 › tablet keeps navigation and composer reachable without overflow (580ms)
+
+  3 passed (11.8s)
