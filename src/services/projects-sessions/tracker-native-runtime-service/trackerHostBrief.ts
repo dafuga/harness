@@ -36,6 +36,7 @@ const launchRules = [
 	'## Video evidence',
 	'If the task asks for a video, deliver a screen recording of the real app.',
 	'Extract and inspect frames that show the requested flow. In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.',
+	'ffprobe output alone is insufficient.',
 	'',
 	'## Keep context small',
 	'A new session already holds about 45,000 of its 150,000 tokens, and every tool result stays in context.',
