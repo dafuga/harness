@@ -30,14 +30,25 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	expect(brief).toContain('once per combined release');
 	expect(brief).toContain('focused unit and E2E tests for changed modules and their dependents');
 	expect(brief).toContain('typecheck and lint the changed files');
-	expect(brief).toContain('deliver a screen recording of the real app');
-	expect(brief).toContain('list the timestamp of each extracted frame');
 	const harness = formatTrackerHostBrief(
 		{ ...item, agent: 'harness' },
 		'Finish by running tracker done.'
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+});
+
+test.each([false, true])('brief requires real app video evidence (recovery: %s)', (recovery) => {
+	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.', { recovery });
+	expect(brief).toContain(
+		'If the task asks for a video, deliver a screen recording of the real app.'
+	);
+	expect(brief).toContain('Extract and inspect frames that show the requested flow.');
+	expect(brief).toContain(
+		'In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.'
+	);
+	expect(brief).toContain('ffprobe output alone is insufficient.');
+	expect(brief.indexOf('## Video evidence')).toBeLessThan(brief.indexOf('# Synthetic task'));
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
@@ -103,6 +114,7 @@ test('a truncated Docker brief keeps the done proof rule within its 15,900 byte 
 		expect(brief).toContain('make “Mock mode first” a task before feature work');
 		expect(brief).toContain('an automated test proving zero paid calls in mock mode');
 		expect(brief).toContain('Run only the tests relevant to your change');
+		expect(brief).toContain('ffprobe output alone is insufficient.');
 		expect(brief).toContain('Never merge into a Greymass repository');
 		expect(brief).toContain('Read the full task with `tracker show abcdef1234567890`.');
 		expect(brief).not.toContain('�');
