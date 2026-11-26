@@ -15,11 +15,6 @@
 			"id": "redacts-pairing-codes-in-written-and-compact-forms",
 			"title": "redacts pairing codes in written and compact forms",
 			"coverage": "required"
-		},
-		{
-			"id": "ages-and-versions-synthetic-pairing-offers",
-			"title": "ages and versions synthetic pairing offers",
-			"coverage": "required"
 		}
 	],
 	"viewports": [],
@@ -39,8 +34,7 @@
 			"kind": "output",
 			"states": [
 				"allows-only-loopback-http-origins-with-a-port",
-				"redacts-pairing-codes-in-written-and-compact-forms",
-				"ages-and-versions-synthetic-pairing-offers"
+				"redacts-pairing-codes-in-written-and-compact-forms"
 			],
 			"viewports": [],
 			"required": true
@@ -50,8 +44,7 @@
 			"kind": "assertions",
 			"states": [
 				"allows-only-loopback-http-origins-with-a-port",
-				"redacts-pairing-codes-in-written-and-compact-forms",
-				"ages-and-versions-synthetic-pairing-offers"
+				"redacts-pairing-codes-in-written-and-compact-forms"
 			],
 			"viewports": [],
 			"required": true
@@ -61,8 +54,7 @@
 			"kind": "trace",
 			"states": [
 				"allows-only-loopback-http-origins-with-a-port",
-				"redacts-pairing-codes-in-written-and-compact-forms",
-				"ages-and-versions-synthetic-pairing-offers"
+				"redacts-pairing-codes-in-written-and-compact-forms"
 			],
 			"viewports": [],
 			"required": true

@@ -7,8 +7,8 @@
 	"builds": [],
 	"states": [
 		{
-			"id": "builds-the-five-products-and-proves-the-renderer-they-carry",
-			"title": "builds the five products and proves the renderer they carry",
+			"id": "builds-the-four-products-and-proves-the-renderer-they-carry",
+			"title": "builds the four products and proves the renderer they carry",
 			"coverage": "required"
 		},
 		{
@@ -38,7 +38,7 @@
 			"id": "examples-output",
 			"kind": "output",
 			"states": [
-				"builds-the-five-products-and-proves-the-renderer-they-carry",
+				"builds-the-four-products-and-proves-the-renderer-they-carry",
 				"stops-with-the-tool-error-when-a-build-step-fails",
 				"starts-the-normal-debug-product-and-keeps-it-running"
 			],
@@ -49,7 +49,7 @@
 			"id": "examples-assertions",
 			"kind": "assertions",
 			"states": [
-				"builds-the-five-products-and-proves-the-renderer-they-carry",
+				"builds-the-four-products-and-proves-the-renderer-they-carry",
 				"stops-with-the-tool-error-when-a-build-step-fails",
 				"starts-the-normal-debug-product-and-keeps-it-running"
 			],
@@ -60,7 +60,7 @@
 			"id": "examples-cases",
 			"kind": "trace",
 			"states": [
-				"builds-the-five-products-and-proves-the-renderer-they-carry",
+				"builds-the-four-products-and-proves-the-renderer-they-carry",
 				"stops-with-the-tool-error-when-a-build-step-fails",
 				"starts-the-normal-debug-product-and-keeps-it-running"
 			],

@@ -26,8 +26,7 @@ export const trackerNotificationVerificationScopes: Record<string, VerificationS
 					'reminders',
 				'tick sends a scheduled reminder through a webhook when it is the only hub destination':
 					'reminders',
-				'tick coalesces legacy webhook escalations after a block and closes them on answer':
-					'reminders',
+				'tick follows up webhook asks on their own cadence and closes them on answer': 'reminders',
 				'tick drops a held flag after answer and schedules the surviving flag at the next configured slot':
 					'reminders'
 			},

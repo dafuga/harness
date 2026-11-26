@@ -24,7 +24,7 @@ export const agentCreationVerificationScopes: Record<string, VerificationScope> 
 			'test/project-conversation-ownership.test.ts': {
 				'project creation excludes another client until the owning request finishes':
 					'boundary-tests',
-				'visual creation reuses GPT Image and saves a reviewable committed version':
+				'visual creation uses Sonnet HTML/CSS and saves a reviewable committed version':
 					'boundary-tests'
 			}
 		},
