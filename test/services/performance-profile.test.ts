@@ -175,7 +175,9 @@ test('one-pass captures retain separate callable and workload observations', asy
 		expect(measurements).toHaveLength(6);
 		expect(new Set(measurements.map((item) => `${item.callable}/${item.workload}`)).size).toBe(3);
 		const lines = (await readFile(join(directory, 'captures.ndjson'), 'utf8')).trim().split('\n');
-		expect(new Set(lines.map((line) => JSON.parse(line).file)).size).toBe(3);
+		expect(lines).toHaveLength(1);
+		const capture = JSON.parse(await readFile(join(directory, JSON.parse(lines[0]).file), 'utf8'));
+		expect(capture.measurements).toEqual(measurements);
 	});
 });
 
