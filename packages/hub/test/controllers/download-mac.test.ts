@@ -8,8 +8,8 @@ import * as route from '../../src/routes/downloads/[asset]/+server';
 
 // Router tests run the built app (`vite build`) through SvelteKit's own Server and compiled manifest.
 const hubRoot = fileURLToPath(new URL('../..', import.meta.url));
-// A build of its own: the shared `.svelte-kit` may be the stamped build other checks capture from.
-const kitDir = '.cache/router-build';
+// Under Vitest the build goes here: `.svelte-kit` may be the stamped build other checks capture from.
+const kitDir = '.cache/test-kit';
 const load = (path: string) => import(pathToFileURL(`${hubRoot}/${kitDir}/${path}`).href);
 let router: {
 	init(options: Record<string, unknown>): Promise<void>;
@@ -17,8 +17,7 @@ let router: {
 };
 beforeAll(async () => {
 	const shared = await sharedBuild();
-	const env = { ...process.env, HARNESS_HUB_KIT_DIR: kitDir };
-	await promisify(execFile)('bun', ['x', 'vite', 'build'], { cwd: hubRoot, env });
+	await promisify(execFile)('bun', ['x', 'vite', 'build'], { cwd: hubRoot });
 	expect(await sharedBuild(), 'the shared Hub build').toEqual(shared);
 	const { Server } = (await load('output/server/index.js')) as {
 		Server: new (m: unknown) => typeof router;
