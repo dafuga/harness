@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-uv6hBh/source
+
+ ✓ test/services/projects-sessions/tracker-notification-chief-channel.test.ts (3 tests) 7ms
+ ✓ test/services/projects-sessions/tracker-hub-chief-messages.test.ts (4 tests) 46ms
+ ✓ test/services/projects-sessions/tracker-hub-messages.test.ts (4 tests) 50ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  20:14:25
+   Duration  4.89s (transform 461ms, setup 276ms, collect 578ms, tests 103ms, environment 0ms, prepare 102ms)
+
