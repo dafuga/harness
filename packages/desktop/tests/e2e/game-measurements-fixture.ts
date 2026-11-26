@@ -61,7 +61,7 @@ async function measuredSource(revision: string, ids: string[]): Promise<Observat
 		})
 	);
 }
-/** The snapshot adapter exports tracked source into `harness-snapshot-*/source`. */
+/** The snapshot adapter exports tracked source into the `source` folder of a temporary snapshot. */
 function isSnapshotRoot(root: string): boolean {
 	return basename(root) === 'source' && basename(dirname(root)).startsWith('harness-snapshot-');
 }
