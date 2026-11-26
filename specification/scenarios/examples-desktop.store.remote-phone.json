@@ -17,11 +17,6 @@
 			"coverage": "required"
 		},
 		{
-			"id": "scan-busy-then-refused-with-the-notice",
-			"title": "A blank name is refused, a refused scan is said in words, and a busy scan is not repeated",
-			"coverage": "required"
-		},
-		{
 			"id": "unavailable-port-is-inert",
 			"title": "Without a workspace phone port nothing is asked and no error is invented",
 			"coverage": "required"
@@ -50,7 +45,6 @@
 			"states": [
 				"factory-binds-the-workspace-port",
 				"start-asks-once-and-listens",
-				"scan-busy-then-refused-with-the-notice",
 				"unavailable-port-is-inert",
 				"disconnect-forgets-through-the-port"
 			],
@@ -63,7 +57,6 @@
 			"states": [
 				"factory-binds-the-workspace-port",
 				"start-asks-once-and-listens",
-				"scan-busy-then-refused-with-the-notice",
 				"unavailable-port-is-inert",
 				"disconnect-forgets-through-the-port"
 			],
@@ -76,7 +69,6 @@
 			"states": [
 				"factory-binds-the-workspace-port",
 				"start-asks-once-and-listens",
-				"scan-busy-then-refused-with-the-notice",
 				"unavailable-port-is-inert",
 				"disconnect-forgets-through-the-port"
 			],

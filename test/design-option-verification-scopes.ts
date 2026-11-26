@@ -6,9 +6,11 @@ export const designOptionVerificationScopes: Record<string, VerificationScope> =
 		package: 'desktop',
 		vitest: {
 			'test/design-options-run.test.ts': {
-				'a page Plan generates three separately directed options and commits them once':
+				'a page Plan saves three Sonnet mockups across all default widths in one version':
 					'option-plan-runs',
 				'a Plan that asks for two options generates two': 'option-plan-runs',
+				'Haiku adds widths and states then rerenders the saved design without replacing its source':
+					'option-plan-runs',
 				'a failed option leaves no version and no design commit': 'option-plan-runs',
 				'a Plan cancelled during an option leaves no version and no design commit':
 					'option-plan-runs',
