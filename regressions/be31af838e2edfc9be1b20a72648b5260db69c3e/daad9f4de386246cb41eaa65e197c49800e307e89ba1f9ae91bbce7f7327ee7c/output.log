@@ -1,0 +1,26 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'playwright test "$@"' -- "tests/e2e/hub-home-needs-you.spec.ts"
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+
+  ✓  1 tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (desktop) (1.8s)
+  ✓  2 tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (phone) (833ms)
+  ✓  3 tests/e2e/hub-home-needs-you.spec.ts:127:1 › a tapped choice in the chat is sent as that option (521ms)
+  ✓  4 tests/e2e/hub-home-needs-you.spec.ts:138:1 › a choice tapped on a row answers that ask without opening the chat (2.8s)
+  ✓  5 tests/e2e/hub-home-needs-you.spec.ts:155:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection (500ms)
+  ✓  6 tests/e2e/hub-home-needs-you.spec.ts:179:1 › a flag without choices is not counted, listed or answerable (375ms)
+
+  6 passed (14.9s)
