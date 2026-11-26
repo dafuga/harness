@@ -93,13 +93,13 @@ async function proveIndependentDispatch() {
 			() => undefined,
 			(reason: unknown) => reason
 		);
-		expect.soft(error).toBeUndefined();
-		expect.soft(scheduler.runnerStatus().waiting[refused]).toBe('no approved repository');
+		expect(error).toBeUndefined();
+		expect(scheduler.runnerStatus().waiting[refused]).toBe('no approved repository');
 		await scheduler.tick(signal);
-		expect.soft(repo.readSnapshot(refused).runs).toEqual([]);
-		expect.soft(repo.readSnapshot(failed).runs).toMatchObject([{ state: 'queued' }]);
-		expect.soft(repo.readSnapshot(runnable).runs).toMatchObject([{ state: 'running' }]);
-		expect.soft(repo.readSnapshot(sampleId)).toMatchObject({
+		expect(repo.readSnapshot(refused).runs).toEqual([]);
+		expect(repo.readSnapshot(failed).runs).toMatchObject([{ state: 'queued' }]);
+		expect(repo.readSnapshot(runnable).runs).toMatchObject([{ state: 'running' }]);
+		expect(repo.readSnapshot(sampleId)).toMatchObject({
 			item: { awaitingAnswer: true, launch: null },
 			runs: [{ state: 'finished' }, { state: 'finished', started_at: null }]
 		});
@@ -120,7 +120,7 @@ async function proveManagedAdoption(root: string) {
 			runner,
 			policy
 		});
-		await expect.soft(scheduler.tick(signal)).resolves.toBeUndefined();
+		await expect(scheduler.tick(signal)).resolves.toBeUndefined();
 		expect(() => state.repo.assertLegacyRollbackSafe()).toThrow('(queued)');
 		state.database.close();
 		state = openDispatcher(dbPath);
