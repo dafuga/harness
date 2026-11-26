@@ -21,7 +21,6 @@ const ready = {
 } as OverviewSnapshot;
 const unavailable = { status: 'unavailable' } as OverviewSnapshot;
 const INTERVAL = 20_000;
-/** A deferred read or put that the test resolves by hand. */
 function deferred<T>() {
 	let resolve!: (value: T) => void;
 	return { promise: new Promise<T>((done) => (resolve = done)), resolve };
