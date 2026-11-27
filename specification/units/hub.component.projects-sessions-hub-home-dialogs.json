@@ -17,7 +17,6 @@
 			"hub.component.projects-sessions-hub-home-projects",
 			"hub.component.projects-sessions-hub-home-quota",
 			"hub.component.projects-sessions-hub-home-schedule",
-			"hub.component.projects-sessions-hub-home-work",
 			"reports.component.explorer-ui-explorer-kit-empty-state",
 			"reports.component.harness-harness-icon",
 			"reports.component.modal",
@@ -159,11 +158,6 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-schedule",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.component.projects-sessions-hub-home-work",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -4,6 +4,7 @@
 <!-- @harness-view overview -->
 <script lang="ts">
 	import { page } from '$app/state';
+	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '../../../../reports/src/components/projects-sessions/hub-home/hubHomeMerge';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { ProjectSummary } from 'collaboration';
@@ -63,7 +64,10 @@
 	);
 	const board = $derived(snapshot ? homeBoard(snapshot, routinesConnected, now) : null);
 	const overview = $derived(
-		snapshot?.overview ?? (settled ? { status: 'unavailable' as const } : null)
+		workOverview(
+			snapshot?.overview ?? (settled ? { status: 'unavailable' } : null),
+			board?.pastDue ?? []
+		)
 	);
 	const linkedComputers = $derived(live?.linked ?? 0);
 	const projectsFailed = $derived(projectError && !list?.length);
@@ -199,7 +203,11 @@
 		{/if}
 		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
 			<HubHomeCards {view} {open} send={reads.send} {receipt} {needsOnly} />
-			{#if !needsOnly}<HubHomeLive reading={view.computers} now={view.now} />{/if}
+			{#if !needsOnly}<HubHomeLive
+					reading={view.computers}
+					now={view.now}
+					pastDue={view.pastDue}
+				/>{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs
