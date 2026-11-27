@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 
 const script = `
+			import { Database } from 'bun:sqlite';
 			import { CheckQueue } from ${JSON.stringify(resolve('scripts/shared-checks/checkQueue.ts'))};
 			import { SharedCheckCache } from ${JSON.stringify(resolve('scripts/shared-checks/checkCache.ts'))};
 			import { withSharedCheckLease } from ${JSON.stringify(resolve('scripts/shared-checks/checkLease.ts'))};
@@ -15,6 +16,12 @@ const script = `
 			const tree = checkGit(repo, ['hash-object', '-t', 'tree', '--stdin'], '');
 			const candidate = { repo, tree, base: '', commit: '' };
 			const check = { id: 'unit', command: ['bun', 'unit.ts'] };
+			const db = new Database(folder + '/first-host/queue.sqlite');
+			db.query('INSERT INTO plans VALUES (?, ?, 1, ?)').run(tree, candidate.base, '{"mode":"focused","checks":[]}');
+			db.close();
+			const ignoredStalePlan = firstHost.plan(candidate) === undefined;
+			firstHost.storePlan(candidate, { mode: 'focused', checks: [check] });
+			const currentPlan = firstHost.plan(candidate);
 			const writer = new SharedCheckCache(firstHost, candidate, remote);
 			const reader = new SharedCheckCache(secondHost, candidate, remote);
 			const { signal } = new AbortController();
@@ -37,6 +44,7 @@ const script = `
 			const refs = checkGit(remote, ['for-each-ref', '--format=%(objectname)', 'refs/harness/check-cache']);
 			console.log(JSON.stringify({
 				local: writer.source(check), remote: reader.source(check),
+				ignoredStalePlan, currentPlan,
 				executions, executed,
 				inflight: checkGit(remote, ['for-each-ref', '--format=%(refname)', 'refs/harness/check-inflight']),
 				changed: reader.source(modified), differentTree: differentTree.source(check),
@@ -62,6 +70,8 @@ test('two host databases reuse only the exact tree and check receipt from a shar
 		expect(JSON.parse(out)).toEqual({
 			local: 'local-cache',
 			remote: 'shared-cache',
+			ignoredStalePlan: true,
+			currentPlan: { mode: 'focused', checks: [{ id: 'unit', command: ['bun', 'unit.ts'] }] },
 			receiptContents: '',
 			executions: 1,
 			executed: [true, false],

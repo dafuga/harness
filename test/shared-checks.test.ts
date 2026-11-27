@@ -2,15 +2,28 @@ import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CheckResult } from '../scripts/shared-checks/sharedCheck.types';
-import { fixture, git, submit } from './shared-checks.fixture';
+import { fixture, git, plan, submit } from './shared-checks.fixture';
 
 function executed(result: CheckResult) {
 	return result.checks.filter((check) => check.source === 'executed').map((check) => check.id);
 }
 
+function expectCatalogSelection(inputs: ReturnType<typeof fixture>): void {
+	const related = plan(inputs, inputs.catalog);
+	expect(related.mode).toBe('focused');
+	expect(related.checks).toContainEqual(
+		expect.objectContaining({ id: 'test/catalog.spec.ts', browser: true })
+	);
+	const unrelated = plan(inputs, inputs.first);
+	expect(unrelated.mode).toBe('focused');
+	expect(unrelated.checks.map(({ id }) => id)).not.toContain('test/catalog.spec.ts');
+	expect(plan(inputs, inputs.first, true).mode).toBe('release');
+}
+
 test('independent check sessions batch one candidate tree, select affected tests and skip all checks on rerun', async () => {
 	const inputs = fixture();
 	try {
+		expectCatalogSelection(inputs);
 		const first = await Promise.all([
 			submit(inputs, inputs.first, 'first1'),
 			submit(inputs, inputs.second, 'second2')

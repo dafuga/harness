@@ -4,9 +4,11 @@ export interface Fixture {
 	folder: string;
 	repo: string;
 	home: string;
+	base: string;
 	first: string;
 	second: string;
 	failing: string;
+	catalog: string;
 	notes: string;
 }
 

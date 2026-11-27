@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import type { CheckPlan } from '../scripts/shared-checks/sharedCheck.types';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
 const cli = resolve('scripts/shared-checks.ts');
@@ -48,6 +49,9 @@ export function fixture(): Fixture {
 	);
 	writeFixtureRepo(repo, client);
 	const base = commit(repo, 'Baseline');
+	git(repo, 'switch', '-qc', 'catalog-change', base);
+	write(repo, 'test/catalog/entry.json', '{"value":2}\n');
+	const catalog = commit(repo, 'Change catalog entry');
 	const first = candidate(
 		repo,
 		base,
@@ -68,7 +72,7 @@ export function fixture(): Fixture {
 	);
 	git(repo, 'switch', '-q', 'main');
 
-	return { folder, repo, home, first, second, failing, notes };
+	return { folder, repo, home, base, first, second, failing, catalog, notes };
 }
 
 function writeFixtureRepo(repo: string, client: string): void {
@@ -107,7 +111,30 @@ await Bun.sleep(250);
 `
 	);
 	write(repo, 'test/unrelated.test.ts', 'throw new Error("Excluded test ran");\n');
+	write(repo, 'test/catalog/entry.json', '{"value":1}\n');
+	write(
+		repo,
+		'test/catalog.spec.ts',
+		`import { readFileSync } from 'node:fs';
+const catalog = new URL('./catalog/', import.meta.url);
+export const entry = JSON.parse(readFileSync(new URL('entry.json', catalog), 'utf8'));
+`
+	);
 	write(repo, 'eslint.config.mjs', 'export default [{}];\n');
+}
+
+export function plan(fixture: Fixture, commit: string, release = false): CheckPlan {
+	const planner = resolve('scripts/shared-checks/checkPlanning.ts');
+	const candidate = {
+		repo: fixture.repo,
+		base: fixture.base,
+		commit,
+		tree: git(fixture.repo, 'rev-parse', `${commit}^{tree}`)
+	};
+	const script = `import { checkPlan } from ${JSON.stringify(planner)};
+		console.log(JSON.stringify(await checkPlan(${JSON.stringify(candidate)}, ${release})))`;
+	const output = execFileSync('bun', ['-e', script], { encoding: 'utf8', timeout: 10_000 });
+	return JSON.parse(output);
 }
 
 function candidate(repo: string, base: string, name: string, content: string): string {
