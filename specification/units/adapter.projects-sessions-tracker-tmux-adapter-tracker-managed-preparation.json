@@ -38,7 +38,8 @@
 				"name": "prepareManagedLaunch.image",
 				"type": "string",
 				"required": false,
-				"description": "Pinned local Docker image recorded for post-done verification."
+				"description": "Pinned local image for Docker verification. Native launches omit the image.",
+				"default": null
 			},
 			{
 				"name": "prepareManagedLaunch.input",
@@ -109,7 +110,8 @@
 						"name": "prepareManagedLaunch.image",
 						"type": "string",
 						"required": false,
-						"description": "Pinned local Docker image recorded for post-done verification."
+						"description": "Pinned local image for Docker verification. Native launches omit the image.",
+						"default": null
 					},
 					{
 						"name": "prepareManagedLaunch.input",

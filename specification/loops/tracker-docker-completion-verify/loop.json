@@ -2,7 +2,7 @@
 	"name": "tracker-docker-completion-verify",
 	"goal": "Run Linux post-done verification against the completed attempt workspace inside its configured Docker sandbox and preserve macOS verification.",
 	"createdAt": "2026-11-27T18:43:27.814Z",
-	"updatedAt": "2026-11-27T18:49:24.499Z",
+	"updatedAt": "2026-11-27T18:58:22.225Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -32,12 +32,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:57:16.461Z",
+			"evidence": "aa07c199b1 records the launch backend, waits for Docker export, verifies in a disposable volume with the pinned image and private Docker context, and discards verifier writes."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:58:22.225Z",
+			"evidence": "Sealed clean snapshots: ab71c631e3 failed and aa07c199b1 passed the identical single-worker four-case completion review suite. The Docker adapter was simulated. Real guest E2E and live confirmation remain open."
 		},
 		{
 			"id": "siblings",

@@ -120,7 +120,8 @@
 				"name": "dockerDaemon.home",
 				"type": "string",
 				"required": false,
-				"description": "Private host profile containing the Docker context for this launch."
+				"description": "Host profile containing the Docker context. When omitted, the Docker client uses the service process home.",
+				"default": null
 			},
 			{
 				"name": "requireWorkspaceImage.daemon",
@@ -560,7 +561,8 @@
 						"name": "dockerDaemon.home",
 						"type": "string",
 						"required": false,
-						"description": "Private host profile containing the Docker context for this launch."
+						"description": "Host profile containing the Docker context. When omitted, the Docker client uses the service process home.",
+						"default": null
 					}
 				],
 				"outputs": [

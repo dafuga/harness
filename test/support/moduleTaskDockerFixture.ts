@@ -1,5 +1,15 @@
+import { DatabaseSync } from 'node:sqlite';
+import { vi } from 'vitest';
+import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
+import {
+	managedFixtureBindings,
+	managedForegroundConfig,
+	managedTrackerItemRequest
+} from './trackerManagedProcessFixture';
+import { onIdleHost } from './trackerHostResourceFixture';
 import { randomUUID } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -45,29 +55,81 @@ export async function verifyDockerWorker(base: string) {
 }
 
 export async function verifyDockerOrchestrator(base: string) {
-	await withDockerFixture(base, async (f, env) => {
-		const brief = join(f.root, 'brief.md');
-		await writeFile(brief, 'Run the isolated Linux fixture.');
-		const result = await runHarness(
-			[
-				'task',
-				'orchestrate',
-				'--tracker=pilot1',
-				`--brief=${brief}`,
-				'--model=claude-haiku-5-5',
-				'--platform=linux'
-			],
-			f.root,
-			false,
-			env
-		);
-		expect(result.exitCode, result.stderr || result.stdout).toBe(0);
-		expect(JSON.parse(result.stdout)).toMatchObject({
+	await withDockerFixture(base, (f, env) =>
+		verifyTrackerCompletion(f.root, env.HARNESS_TASK_DOCKER_IMAGE)
+	);
+}
+
+/** The managed launcher runs the real orchestrator and the post-done verifier in separate guests. */
+async function verifyTrackerCompletion(root: string, image: string) {
+	const item = 'abc123def4';
+	const { config } = managedFixtureBindings(root);
+	config.docker.image = image;
+	await configureFixtureDocker(root, config.docker);
+	const verify = [
+		'test -f /.dockerenv',
+		'test "$PWD" = /workspace',
+		'test ! -e .git',
+		'grep -q "orders = 2" src/orders.ts',
+		'echo verifier-only > src/orders.ts'
+	].join(' && ');
+	const settings = managedForegroundConfig(root, config, { platform: 'linux', verify });
+	const db = new DatabaseSync(':memory:');
+	const lifetime = new AbortController();
+	try {
+		const runtime = new TrackerNativeRuntimeService(db, onIdleHost(trackerNodeRuntime(settings)));
+		runtime.store.appendLocal({
+			itemId: item,
+			fields: {
+				title: 'Verify the exported Docker edit',
+				kind: 'task',
+				status: 'open',
+				project: 'Harness',
+				model: 'claude-haiku-5-5'
+			}
+		});
+		expect((await managedTrackerItemRequest(runtime, item, 'launch')).ok).toBe(true);
+		await runtime.scheduler!.tick(lifetime.signal);
+		const row = db.prepare('SELECT state,session_id FROM runs').get();
+		expect(row?.state).toBe('running');
+		const worktree = join(config.stateDirectory, String(row?.session_id), 'worktree');
+		const attemptFile = join(worktree, 'src/orders.ts');
+		const reports = join(worktree, '.cache/harness/orchestration', item);
+		const [report] = (await readdir(reports)).filter((name) => name.endsWith('.json'));
+		expect(JSON.parse(await readFile(join(reports, report), 'utf8'))).toMatchObject({
 			status: 'succeeded',
 			sessions: [{ status: 'succeeded' }]
 		});
-		expect(await readFile(join(f.root, 'src/orders.ts'), 'utf8')).toContain('orders = 2');
-	});
+		expect(await readFile(attemptFile, 'utf8')).toContain('orders = 2');
+		expect((await managedTrackerItemRequest(runtime, item, 'done')).ok).toBe(true);
+		await vi.waitFor(
+			async () => {
+				await runtime.scheduler!.tick(lifetime.signal);
+				expect(db.prepare('SELECT outcome FROM runs WHERE id=1').get()?.outcome).toBe('done');
+			},
+			{ timeout: 30_000, interval: 100 }
+		);
+		expect(await readFile(attemptFile, 'utf8')).toContain('orders = 2');
+	} finally {
+		lifetime.abort();
+		db.close();
+	}
+}
+
+/** Give the disposable host profile its own context pointing at the fixture's local engine. */
+async function configureFixtureDocker(root: string, docker: { profile: string; harness: string }) {
+	const cli = fileURLToPath(new URL('../../src/cli/index.ts', import.meta.url));
+	const bun = (await runCommand(['which', 'bun'], root)).stdout.trim();
+	await writeFile(docker.harness, `#!${bun}\nawait import(${JSON.stringify(cli)});\n`);
+	const endpoint = await runCommand(
+		['docker', 'context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'],
+		root
+	);
+	const host = endpoint.stdout.trim();
+	expect(host).toMatch(/^unix:\/\//);
+	const context = ['docker', '--config', join(docker.profile, '.docker'), 'context'];
+	await runCommand([...context, 'create', 'fixture', '--docker', 'host=' + host], root);
+	await runCommand([...context, 'use', 'fixture'], root);
 }
 
 export async function verifyDockerProcess(base: string) {

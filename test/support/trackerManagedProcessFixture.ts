@@ -127,7 +127,7 @@ export function managedTrackerItemRequest(
 export function managedForegroundConfig(
 	root: string,
 	managed: ReturnType<typeof managedFixtureBindings>['config'],
-	platform: 'linux' | 'macos' = 'linux',
+	route: 'linux' | 'macos' | { platform: 'linux'; verify: string } = 'linux',
 	ops?: string
 ) {
 	const path = join(root, 'foreground.json');
@@ -146,7 +146,7 @@ export function managedForegroundConfig(
 		hostEffects: {
 			mode: 'active',
 			checkpoint: 'fixture',
-			...(platform === 'macos' && {
+			...(route === 'macos' && {
 				watchdog: { transcriptRoots: [join(root, 'tracker-test-codex-transcripts')] }
 			}),
 			launch: {
@@ -154,7 +154,9 @@ export function managedForegroundConfig(
 				legacyRunDirectory: root,
 				managed: { ...managed, ...(ops && { opsWorkdir: ops }) },
 				...(ops && { due: true }),
-				repositories: { Harness: { repo: root, platform } }
+				repositories: {
+					Harness: { repo: root, ...(typeof route === 'string' ? { platform: route } : route) }
+				}
 			}
 		}
 	};
