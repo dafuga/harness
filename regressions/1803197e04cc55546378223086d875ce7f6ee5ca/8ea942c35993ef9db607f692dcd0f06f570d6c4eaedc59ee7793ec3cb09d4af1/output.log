@@ -1,0 +1,194 @@
+headless-run: local Linux, up to 1 CPUs. Artifacts: /root/.local/state/headless-run/artifacts-OptCID
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "18523"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+
+  ✘  1 tests/e2e/hub-home-live-overview.spec.ts:44:2 › desktop: every project and live run of a recorded Tracker shows with its facts (9.5s)
+  ✘  2 tests/e2e/hub-home-live-overview.spec.ts:44:2 › phone: every project and live run of a recorded Tracker shows with its facts (7.5s)
+  ✘  3 tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (desktop) (7.6s)
+  ✘  4 tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (phone) (7.1s)
+  ✘  5 tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (phone) (7.4s)
+  ✘  6 tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (laptop) (7.1s)
+
+
+  1) tests/e2e/hub-home-live-overview.spec.ts:44:2 › desktop: every project and live run of a recorded Tracker shows with its facts 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary')
+    Expected pattern: /Running \d+ · Blocked \d+ · Not running \d+/
+    Received string:  "project-01 11 running · 15 in progress · 2 blocked · 2 done"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary')
+        14 × locator resolved to <summary class="hh-live-head">…</summary>
+           - unexpected value "project-01 11 running · 15 in progress · 2 blocked · 2 done"
+
+
+      56 | 		const groups = overview(page).locator('details.hh-live-project');
+      57 | 		await expect(groups.first()).toBeVisible();
+    > 58 | 		await expect(groups.first().locator(':scope > summary')).toContainText(
+         | 		                                                         ^
+      59 | 			/Running \d+ · Blocked \d+ · Not running \d+/
+      60 | 		);
+      61 | 		await expect(overview(page).locator('details.hh-live-project[open]')).toHaveCount(0);
+        at /case/packages/hub/tests/e2e/hub-home-live-overview.spec.ts:58:60
+
+    Error Context: ../../../tmp/results/hub-home-live-overview-des-fea25-racker-shows-with-its-facts/error-context.md
+
+  2) tests/e2e/hub-home-live-overview.spec.ts:44:2 › phone: every project and live run of a recorded Tracker shows with its facts 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary')
+    Expected pattern: /Running \d+ · Blocked \d+ · Not running \d+/
+    Received string:  "project-01 11 running · 15 in progress · 2 blocked · 2 done"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Live overview', exact: true }).locator('details.hh-live-project').first().locator(':scope > summary')
+        14 × locator resolved to <summary class="hh-live-head">…</summary>
+           - unexpected value "project-01 11 running · 15 in progress · 2 blocked · 2 done"
+
+
+      56 | 		const groups = overview(page).locator('details.hh-live-project');
+      57 | 		await expect(groups.first()).toBeVisible();
+    > 58 | 		await expect(groups.first().locator(':scope > summary')).toContainText(
+         | 		                                                         ^
+      59 | 			/Running \d+ · Blocked \d+ · Not running \d+/
+      60 | 		);
+      61 | 		await expect(overview(page).locator('details.hh-live-project[open]')).toHaveCount(0);
+        at /case/packages/hub/tests/e2e/hub-home-live-overview.spec.ts:58:60
+
+    Error Context: ../../../tmp/results/hub-home-live-overview-pho-d296e-racker-shows-with-its-facts/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status')
+    Expected pattern: /Answer sent.*Hold harbor/
+    Received string:  "harbor: Answer sent"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status') with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status')
+        8 × locator resolved to <p role="status" class="po-sessions">harbor: Answer queued</p>
+          - unexpected value "harbor: Answer queued"
+        6 × locator resolved to <p role="status" class="po-sessions">harbor: Answer sent</p>
+          - unexpected value "harbor: Answer sent"
+
+
+      169 | 		try {
+      170 | 			await choice.click();
+    > 171 | 			await expect(row.getByRole('status')).toContainText(/Answer sent.*Hold harbor/);
+          | 			                                      ^
+      172 | 			await shot(page, `answer-confirmed-${size}`);
+      173 | 			await expect(row).toHaveCount(0);
+      174 | 		} finally {
+        at /case/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:42
+
+    Error Context: ../../../tmp/results/hub-home-needs-you-a-choic-ed147-t-opening-the-chat-desktop-/error-context.md
+
+  4) tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status')
+    Expected pattern: /Answer sent.*Hold harbor/
+    Received string:  "harbor: Answer sent"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status') with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('status')
+        8 × locator resolved to <p role="status" class="po-sessions">harbor: Answer queued</p>
+          - unexpected value "harbor: Answer queued"
+        6 × locator resolved to <p role="status" class="po-sessions">harbor: Answer sent</p>
+          - unexpected value "harbor: Answer sent"
+
+
+      169 | 		try {
+      170 | 			await choice.click();
+    > 171 | 			await expect(row.getByRole('status')).toContainText(/Answer sent.*Hold harbor/);
+          | 			                                      ^
+      172 | 			await shot(page, `answer-confirmed-${size}`);
+      173 | 			await expect(row).toHaveCount(0);
+      174 | 		} finally {
+        at /case/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:42
+
+    Error Context: ../../../tmp/results/hub-home-needs-you-a-choic-2a397-out-opening-the-chat-phone-/error-context.md
+
+  5) tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (phone) 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Work in progress', exact: true })
+    Expected pattern: not /overdue \d/i
+    Received string: "Work in progress Soonest to finish first  12 tasks across 6 projects  Approve the Nudge production window Nudge · In progress overdue 20m  Nudge real-call tests on staging Nudge · In progress in 1h  Replay spoke queues after hub restart Tracker · In progress in 2h  Hub home redesign mockups Harness · In progress in 3h  Morning brief template refresh Chief of Staff · In progress in 4h  Tunnel health check Grok box · In progress in 5h  Signed desktop release pipeline Harness · Blocked in 6h  Pricing FAQ copy review Website · In progress in 7h  Past due, not started 2 queued · 2 blocked  Synthetic: clear the CI baseline harness Queued #1  Synthetic: bump the pinned runtime harness Queued #2  Synthetic: create the sandbox webhook harness · Automatic launch is off Blocked  Synthetic: legacy past run harness · This computer has not reported why it has not started Blocked   All work "
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('region', { name: 'Work in progress', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Work in progress', exact: true })
+        14 × locator resolved to <section aria-labelledby="hh-card-wip" class="po-card hh-section hh-wip">…</section>
+           - unexpected value "Work in progress Soonest to finish first  12 tasks across 6 projects  Approve the Nudge production window Nudge · In progress overdue 20m  Nudge real-call tests on staging Nudge · In progress in 1h  Replay spoke queues after hub restart Tracker · In progress in 2h  Hub home redesign mockups Harness · In progress in 3h  Morning brief template refresh Chief of Staff · In progress in 4h  Tunnel health check Grok box · In progress in 5h  Signed desktop release pipeline Harness · Blocked in 6h  Pricing FAQ copy review Website · In progress in 7h  Past due, not started 2 queued · 2 blocked  Synthetic: clear the CI baseline harness Queued #1  Synthetic: bump the pinned runtime harness Queued #2  Synthetic: create the sandbox webhook harness · Automatic launch is off Blocked  Synthetic: legacy past run harness · This computer has not reported why it has not started Blocked   All work "
+
+
+      56 |
+      57 | 		const work = page.getByRole('region', { name: 'Work in progress', exact: true });
+    > 58 | 		await expect(work).not.toContainText(/overdue \d/i);
+         | 		                       ^
+      59 | 		const waiting = work.getByRole('region', { name: 'Past due, not started' });
+      60 | 		await expect(waiting).toContainText('2 queued · 2 blocked');
+      61 | 		await expect(waiting.getByRole('listitem').first()).toContainText(
+        at /case/packages/hub/tests/e2e/hub-home-past-due.spec.ts:58:26
+
+    Error Context: ../../../tmp/results/hub-home-past-due-Hub-home-f998b-st-work-as-scheduled-phone-/error-context.md
+
+  6) tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (laptop) 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Work in progress', exact: true })
+    Expected pattern: not /overdue \d/i
+    Received string: "Work in progress Soonest to finish first  12 tasks across 6 projects  Approve the Nudge production window Nudge · In progress overdue 20m  Nudge real-call tests on staging Nudge · In progress in 1h  Replay spoke queues after hub restart Tracker · In progress in 2h  Hub home redesign mockups Harness · In progress in 3h  Morning brief template refresh Chief of Staff · In progress in 4h  Tunnel health check Grok box · In progress in 5h  Signed desktop release pipeline Harness · Blocked in 6h  Pricing FAQ copy review Website · In progress in 7h  Past due, not started 2 queued · 2 blocked  Synthetic: clear the CI baseline harness Queued #1  Synthetic: bump the pinned runtime harness Queued #2  Synthetic: create the sandbox webhook harness · Automatic launch is off Blocked  Synthetic: legacy past run harness · This computer has not reported why it has not started Blocked   All work "
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('region', { name: 'Work in progress', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Work in progress', exact: true })
+        14 × locator resolved to <section aria-labelledby="hh-card-wip" class="po-card hh-section hh-wip">…</section>
+           - unexpected value "Work in progress Soonest to finish first  12 tasks across 6 projects  Approve the Nudge production window Nudge · In progress overdue 20m  Nudge real-call tests on staging Nudge · In progress in 1h  Replay spoke queues after hub restart Tracker · In progress in 2h  Hub home redesign mockups Harness · In progress in 3h  Morning brief template refresh Chief of Staff · In progress in 4h  Tunnel health check Grok box · In progress in 5h  Signed desktop release pipeline Harness · Blocked in 6h  Pricing FAQ copy review Website · In progress in 7h  Past due, not started 2 queued · 2 blocked  Synthetic: clear the CI baseline harness Queued #1  Synthetic: bump the pinned runtime harness Queued #2  Synthetic: create the sandbox webhook harness · Automatic launch is off Blocked  Synthetic: legacy past run harness · This computer has not reported why it has not started Blocked   All work "
+
+
+      56 |
+      57 | 		const work = page.getByRole('region', { name: 'Work in progress', exact: true });
+    > 58 | 		await expect(work).not.toContainText(/overdue \d/i);
+         | 		                       ^
+      59 | 		const waiting = work.getByRole('region', { name: 'Past due, not started' });
+      60 | 		await expect(waiting).toContainText('2 queued · 2 blocked');
+      61 | 		await expect(waiting.getByRole('listitem').first()).toContainText(
+        at /case/packages/hub/tests/e2e/hub-home-past-due.spec.ts:58:26
+
+    Error Context: ../../../tmp/results/hub-home-past-due-Hub-home-4681d-t-work-as-scheduled-laptop-/error-context.md
+
+  6 failed
+    tests/e2e/hub-home-live-overview.spec.ts:44:2 › desktop: every project and live run of a recorded Tracker shows with its facts 
+    tests/e2e/hub-home-live-overview.spec.ts:44:2 › phone: every project and live run of a recorded Tracker shows with its facts 
+    tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+    tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (phone) ─
+    tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (laptop) 
