@@ -19,7 +19,7 @@ import type { ProjectSnapshot } from '../../../../../desktop/src/models/developm
 import type { DesktopProject } from '../../../../../desktop/src/models/projects-sessions/ProjectContext.types';
 import type { soonestWork } from './hubHomePresentation';
 
-export type { LinkedHome } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+export type { LinkedHome };
 
 export interface HomeView {
 	overview: OverviewSnapshot | null;

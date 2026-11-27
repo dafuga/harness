@@ -52,7 +52,8 @@
 				"name": "HubHomeLive.pastDue",
 				"type": "HomePastDue[]",
 				"required": false,
-				"default": []
+				"default": [],
+				"description": "Past schedule entries supply the current queue and blocked labels for matching work items."
 			}
 		],
 		"outputs": [
