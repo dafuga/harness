@@ -104,7 +104,6 @@ for (const viewport of scenario.viewports)
 				await seedMacPlan(store, api);
 				await routePlanImage(page);
 				await page.getByRole('link', { name: 'Home', exact: true }).click();
-				await page.getByRole('link', { name: 'Plans and schedule', exact: true }).click();
 				await verifyPlanWork(page, `electron-${viewport.id}`);
 				await verifyMacSchedule(page, `electron-${viewport.id}`, items);
 			} finally {
