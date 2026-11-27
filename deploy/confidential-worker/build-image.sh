@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 # Build locally from an explicitly selected public Harness toolchain commit.
-set -eu
+set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
 root=$(git rev-parse --show-toplevel)

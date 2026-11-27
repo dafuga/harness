@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 # Assemble a new overlay for the trusted VM image builder, never modify a running host.
-set -eu
+set -euo pipefail
 umask 022
 cd "$(dirname "$0")"
 target=${1:?supply a new absolute overlay directory}

@@ -7,13 +7,13 @@ COPY crates/impact-kernel/Cargo.toml crates/impact-kernel/Cargo.toml
 RUN mkdir -p crates/impact-kernel/src && touch crates/impact-kernel/src/lib.rs \
     && cargo fetch --locked && mkdir -p /opt/cache/cargo && cp -r "$CARGO_HOME/registry" /opt/cache/cargo/
 
-FROM node@sha256:5f07e73c8822c93b47ee85fa5e228d7f7b45d3107f8c749f97da46e472efbf91
+FROM node:22-bookworm@sha256:81ad3f93f122008a146891525948c689cfd8e9ff9f8cb8445cc95991d7a0251c
 COPY --from=rust /usr/local/rustup /opt/rustup
 COPY --from=rust /usr/local/cargo/bin/ /usr/local/bin/
 COPY --from=rust /opt/cache/cargo /opt/cache/cargo
 ENV RUSTUP_HOME=/opt/rustup RUSTUP_TOOLCHAIN=1.99.0 PLAYWRIGHT_BROWSERS_PATH=/opt/browsers
 RUN apt-get -o Acquire::http::Dl-Limit=10000 update && apt-get -o Acquire::http::Dl-Limit=10000 install -y --no-install-recommends \
-    xvfb xauth ffmpeg git-lfs python3 build-essential libgtk-3-0 \
+    xvfb xauth ffmpeg git git-lfs python3 build-essential libgtk-3-0 \
     && rm -rf /var/lib/apt/lists/* && npm install --global --no-audit --no-fund bun@1.2.18
 WORKDIR /opt/deps
 COPY manifests/ ./

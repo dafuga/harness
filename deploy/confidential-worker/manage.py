@@ -39,14 +39,17 @@ def store(path, record):
 
 class Domain:
     def __init__(self, enrollment, lease_id):
+        self.enrollment = enrollment
         self.uri = enrollment["ManagementURI"]
         self.uuid = str(UUID(enrollment["DomainUUID"]))
         self.lease_id = lease_id
         require(re.fullmatch(r"qemu\+tls://[a-zA-Z0-9.-]+/system", self.uri), "invalid management URI")
 
     def query(self, *args):
-        result = subprocess.run(["virsh", "-c", self.uri, *args], env=ENV, stdin=subprocess.DEVNULL,
-                                capture_output=True, timeout=30, check=False)
+        result = subprocess.run(
+            ["virsh", "-c", self.uri, *args], env=ENV, stdin=subprocess.DEVNULL,
+            capture_output=True, timeout=30, check=False,
+        )
         require(result.returncode == 0, "hypervisor observation unavailable")
         return result.stdout.decode("utf-8")
 
@@ -77,29 +80,45 @@ class Domain:
         require(not self.exists(), "VM deletion unconfirmed")
 
 
-def execute(directory, mode, bundle, domain, enrollment):
+def reconcile(state, domain):
+    previous = json.loads(state.read_text())
+    require(previous["domain"] == domain.uuid, "cleanup ownership mismatch")
+    if previous["vm"] != "absent":
+        domain.destroy()
+        previous["vm"] = "absent"
+        store(state, previous)
+    return previous
+
+
+def check_guest(directory, enrollment, bundle):
+    command = [str(BINARY), "check", str(directory / "lease.json"), enrollment["Tunnel"], bundle]
+    result = subprocess.run(
+        command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        env=ENV, timeout=10830, check=True,
+    )
+    guest = json.loads(result.stdout)
+    expected = {
+        "result": "passed", "guestScratch": "removed", "scratchKey": "retired",
+        "commit": enrollment["Commit"], "instanceId": enrollment["SNP"]["ReportID"],
+    }
+    require(all(guest.get(key) == value for key, value in expected.items()), "guest proof incomplete")
+    require(re.fullmatch(r"[0-9a-f]{64}", guest["attestationSha256"]), "guest proof incomplete")
+    return {
+        "check": "passed", "commit": guest["commit"], "attestation": guest["attestationSha256"],
+        "guestScratch": "removed", "scratchKey": "retired",
+    }
+
+
+def execute(directory, mode, bundle, domain):
     state = directory / "state.json"
     if mode == "reconcile":
-        previous = json.loads(state.read_text())
-        require(previous["domain"] == domain.uuid, "cleanup ownership mismatch")
-        if previous.get("vm") != "absent":
-            domain.destroy()
-            previous["vm"] = "absent"
-            store(state, previous)
-        return previous
+        return reconcile(state, domain)
     require(not state.exists(), "lease already claimed")
     domain.inspect()
     record = {"domain": domain.uuid, "vm": "cleanup-pending", "check": "incomplete"}
     store(state, record)
     try:
-        result = subprocess.run([str(BINARY), "check", str(directory / "lease.json"), enrollment["Tunnel"], bundle],
-                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                env=ENV, timeout=10830, check=True)
-        guest = json.loads(result.stdout)
-        require(guest["result"] == "passed" and guest["guestScratch"] == "removed"
-                and guest.get("scratchKey") == "retired" and guest["commit"] == enrollment["Commit"] and guest["instanceId"] == enrollment["SNP"]["ReportID"]
-                and re.fullmatch(r"[0-9a-f]{64}", guest["attestationSha256"]), "guest proof incomplete")
-        record.update(check="passed", commit=guest["commit"], attestation=guest["attestationSha256"], guestScratch="removed", scratchKey="retired")
+        record.update(check_guest(directory, domain.enrollment, bundle))
     finally:
         try:
             store(state, record)
@@ -122,7 +141,7 @@ def main(args):
     require(isinstance(enrollment.get("SNP"), dict), "free-server SNP enrollment required")
     with (directory / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        record = execute(directory, mode, rest[0] if rest else None, Domain(enrollment, lease_id), enrollment)
+        record = execute(directory, mode, rest[0] if rest else None, Domain(enrollment, lease_id))
     print(json.dumps(record))
     return 0 if record["check"] == "passed" and record["vm"] == "absent" else 1
 

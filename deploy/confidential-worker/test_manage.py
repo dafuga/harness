@@ -18,12 +18,14 @@ class LeaseTest(unittest.TestCase):
         self.directory = Path(directory.name)
         self.domain = Mock(spec=Domain)
         self.domain.uuid = "a52b873a-7ed5-4cb2-9435-0ec084f64da1"
-        self.policy = {"Tunnel": "127.0.0.1:9443", "SNP": {"ReportID": "r"}, "Commit": "c"}
-        self.guest = {"result": "passed", "guestScratch": "removed", "scratchKey": "retired", "instanceId": "r",
-                      "commit": "c", "attestationSha256": "3" * 64}
+        self.domain.enrollment = {"Tunnel": "127.0.0.1:9443", "SNP": {"ReportID": "r"}, "Commit": "c"}
+        self.guest = {
+            "result": "passed", "guestScratch": "removed", "scratchKey": "retired", "instanceId": "r",
+            "commit": "c", "attestationSha256": "3" * 64,
+        }
 
     def run_check(self):
-        return execute(self.directory, "check", "fixture.bundle", self.domain, self.policy)
+        return execute(self.directory, "check", "fixture.bundle", self.domain)
 
     @patch("manage.subprocess.run")
     def test_one_use(self, run):
@@ -50,7 +52,7 @@ class LeaseTest(unittest.TestCase):
             self.run_check()
         state = json.loads((self.directory / "state.json").read_text())
         self.assertEqual(state["vm"], "cleanup-pending")
-        self.assertEqual(execute(self.directory, "reconcile", None, self.domain, self.policy)["vm"], "absent")
+        self.assertEqual(execute(self.directory, "reconcile", None, self.domain)["vm"], "absent")
         run.assert_called_once()
 
     def test_wrong_owner_or_writable_disk(self):
@@ -76,47 +78,50 @@ class LeaseTest(unittest.TestCase):
 
 
 class CheckEntryTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        self.source = root / "repo"
+        self.work = root / "work"
+        self.bin_dir = root / "bin"
+        for path in (self.source, self.work, self.bin_dir):
+            path.mkdir()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.source), *args], text=True).strip()
+
     def test_bundle_runs_exact_full_release_against_reviewed_base(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            source = root / "repo"
-            work = root / "work"
-            bin_dir = root / "bin"
-            for path in (source, work, bin_dir):
-                path.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@localhost")
+        self.git("commit", "-qm", "base", "--allow-empty")
+        base = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", base)
+        self.git("commit", "-qm", "candidate", "--allow-empty")
+        commit = self.git("rev-parse", "HEAD")
+        self.git("bundle", "create", str(self.work / "input.bundle"), "HEAD", "refs/remotes/origin/main")
 
-            def git(*args):
-                return subprocess.check_output(["git", "-C", str(source), *args], text=True).strip()
-
-            git("init", "-q")
-            git("config", "user.name", "Fixture")
-            git("config", "user.email", "fixture@localhost")
-            git("commit", "-qm", "base", "--allow-empty")
-            base = git("rev-parse", "HEAD")
-            git("update-ref", "refs/remotes/origin/main", base)
-            git("commit", "-qm", "candidate", "--allow-empty")
-            commit = git("rev-parse", "HEAD")
-            git("bundle", "create", str(work / "input.bundle"), "HEAD", "refs/remotes/origin/main")
-
-            commands = {
-                "cp": '#!/bin/sh\nmkdir -p "$3"\n',
-                "xvfb-run": '#!/bin/sh\nshift\nexec "$@"\n',
-                "bun": '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$(git rev-parse HEAD)" '
-                       '"$HARNESS_DEBT_RATCHET_BASE" "$(git rev-parse refs/heads/main)"\n',
-            }
-            for name, script in commands.items():
-                path = bin_dir / name
-                path.write_text(script)
-                path.chmod(0o700)
-            env = {
-                **os.environ, "HOME": str(work), "PATH": f"{bin_dir}:{os.environ['PATH']}",
-            }
-            result = subprocess.run([str(CHECK), str(work), commit], env=env, capture_output=True,
-                                    text=True, check=False)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.splitlines(), [
-                f"install --prefer-offline --frozen-lockfile|{commit}|{base}|{base}",
-                f"run check --release --exact --commit {commit}|{commit}|{base}|{base}",
-            ])
-            self.assertEqual(subprocess.check_output(
-                ["git", "-C", str(work / "source"), "remote"], text=True), "")
+        commands = {
+            "cp": '#!/bin/sh\nmkdir -p "$3"\n',
+            "xvfb-run": '#!/bin/sh\nshift\nexec "$@"\n',
+            "bun": (
+                '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$(git rev-parse HEAD)" '
+                '"$HARNESS_DEBT_RATCHET_BASE" "$(git rev-parse refs/heads/main)"\n'
+            ),
+        }
+        for name, script in commands.items():
+            path = self.bin_dir / name
+            path.write_text(script)
+            path.chmod(0o700)
+        env = {**os.environ, "HOME": str(self.work), "PATH": f"{self.bin_dir}:{os.environ['PATH']}"}
+        result = subprocess.run(
+            [str(CHECK), str(self.work), commit], env=env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            f"install --prefer-offline --frozen-lockfile|{commit}|{base}|{base}",
+            f"run check --release --exact --commit {commit}|{commit}|{base}|{base}",
+        ])
+        self.assertEqual(subprocess.check_output(
+            ["git", "-C", str(self.work / "source"), "remote"], text=True), "")

@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/bin/bash
 # Invoked once by the measured guest init. The kernel, command line, root and
 # this script must all be covered by the Mac's independently calculated policy.
-set -eu
+set -euo pipefail
 umask 077
 ulimit -c 0
 test "$(wc -l < /proc/swaps)" -eq 1

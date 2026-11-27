@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 # Installed in the immutable guest, alongside the controller. Never installed on the host.
-set -eu
+set -euo pipefail
 umask 077
 dir=$1
 commit=$2
