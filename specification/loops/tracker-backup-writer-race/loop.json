@@ -2,7 +2,7 @@
 	"name": "tracker-backup-writer-race",
 	"goal": "Two Tracker databases competing for the same backup directory cannot both publish a backup for the same day.",
 	"createdAt": "2026-11-27T14:25:44.902Z",
-	"updatedAt": "2026-11-27T14:31:04.742Z",
+	"updatedAt": "2026-11-27T14:36:43.310Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T14:36:43.310Z",
+			"evidence": "siblings-00fdca20-9d2d-42c3-948f-4f2d7f33d855.json"
 		},
 		{
 			"id": "verify",
