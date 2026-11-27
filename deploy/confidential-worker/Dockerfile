@@ -7,7 +7,8 @@ COPY crates/impact-kernel/Cargo.toml crates/impact-kernel/Cargo.toml
 RUN mkdir -p crates/impact-kernel/src && touch crates/impact-kernel/src/lib.rs \
     && cargo fetch --locked && mkdir -p /opt/cache/cargo && cp -r "$CARGO_HOME/registry" /opt/cache/cargo/
 
-FROM node:22-bookworm@sha256:81ad3f93f122008a146891525948c689cfd8e9ff9f8cb8445cc95991d7a0251c
+# Node 22 Bookworm, linux/amd64.
+FROM node@sha256:81ad3f93f122008a146891525948c689cfd8e9ff9f8cb8445cc95991d7a0251c
 COPY --from=rust /usr/local/rustup /opt/rustup
 COPY --from=rust /usr/local/cargo/bin/ /usr/local/bin/
 COPY --from=rust /opt/cache/cargo /opt/cache/cargo

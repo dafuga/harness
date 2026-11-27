@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
+import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerDispatcherService } from '../../../src/services/agents-providers/TrackerDispatcherService';
 import {
 	dispatcherFixture,
@@ -59,18 +60,26 @@ test('explicit intent validates custom names and preserves the offline fallback 
 		status: 'requested',
 		intent: { target: 'grok-box' }
 	});
-	const confidential = dispatcherFixture({
-		item: { computer: 'confidential' },
-		policy: { resolveHost: () => primary }
-	});
-	expect(
-		await confidential.service.request(sampleId, { source: 'manual', token: sampleToken })
-	).toMatchObject({ status: 'held', reason: expect.stringContaining('confidential check') });
-	confidential.changeItem({ launch: { target: primary, source: 'manual', token: sampleToken } });
-	expect(await confidential.service.claim(sampleId, sampleToken)).toMatchObject({
-		status: 'held',
-		reason: expect.stringContaining('confidential check')
-	});
+	await measureWorkload(
+		'service.agents-providers-tracker-dispatcher',
+		'confidential-dispatch-and-claim-hold',
+		async () => {
+			const confidential = dispatcherFixture({
+				item: { computer: 'confidential' },
+				policy: { resolveHost: () => primary }
+			});
+			expect(
+				await confidential.service.request(sampleId, { source: 'manual', token: sampleToken })
+			).toMatchObject({ status: 'held', reason: expect.stringContaining('confidential check') });
+			confidential.changeItem({
+				launch: { target: primary, source: 'manual', token: sampleToken }
+			});
+			expect(await confidential.service.claim(sampleId, sampleToken)).toMatchObject({
+				status: 'held',
+				reason: expect.stringContaining('confidential check')
+			});
+		}
+	);
 	const custom = dispatcherFixture({
 		policy: { resolveHost: (node) => (node === 'office' ? primary : null) }
 	});
