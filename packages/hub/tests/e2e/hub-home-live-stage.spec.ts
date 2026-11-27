@@ -24,6 +24,7 @@ function trackerWithProgress() {
 
 for (const [device, width, height] of [
 	['desktop', 1440, 900],
+	['tablet', 820, 1180],
 	['phone', 390, 844]
 ] as const) {
 	test(`${device}: a row says where the work really is, not the default planning stage`, async ({
