@@ -64,6 +64,16 @@ async function assertFreshCliStartup(): Promise<void> {
 		expect(started.stdout).toContain('check-contract');
 	}
 	expect(unsyncedKitPackages(fresh)).toContain('desktop');
+	const sync = await runCommand(
+		['bun', '-e', "(await import('./test/svelteKitConfigs')).default()"],
+		fresh,
+		false,
+		{ VITEST: 'true' }
+	);
+	expect(sync.exitCode, sync.stderr).toBe(0);
+	expect(unsyncedKitPackages(fresh), 'Root test setup must satisfy every package tsconfig').toEqual(
+		[]
+	);
 }
 
 test('once every generated config exists, nothing is left to sync', () => {
