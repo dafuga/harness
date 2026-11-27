@@ -123,3 +123,12 @@ test('check and a refused duplicate explain each match and what to do', async ()
 		'no similar items (not ignored, not already open)'
 	);
 });
+
+test('confidential checks use local lease admission and reject incomplete placement', async () => {
+	const { run, route } = await compatibilityFixture();
+	expect(await run('confidential', 'check')).toMatchObject({
+		code: 1,
+		err: expect.stringContaining('tracker confidential check')
+	});
+	expect(route).not.toHaveBeenCalled();
+});
