@@ -9,6 +9,7 @@ import {
 	needCards,
 	needsYou,
 	openAsk,
+	openBrowserViewer,
 	rowOf,
 	showColumn,
 	talk,
@@ -36,6 +37,11 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		]);
 		expect(widths[0]).toBeLessThanOrEqual(widths[1]);
 		await captureNeedsYou(page, `hub-home-needs-you-${size}`);
+		fixture.snapshot.agents[0].question =
+			'Take over the MB2 browser? https://browser-viewer.novaylo.com/';
+		await page.reload();
+		await showColumn(page, 'Needs you');
+		await openBrowserViewer(page, size);
 		const panel = await openAsk(page, 'harbor');
 		const choices = panel.getByRole('group', { name: 'Choose an answer' }).getByRole('button');
 		await expect(choices).toHaveText([/Ship harbor now.*Recommended/s, /Hold harbor/, /Other/]);
