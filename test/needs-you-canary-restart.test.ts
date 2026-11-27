@@ -97,6 +97,39 @@ describe('needs-you canary across a Tracker restart', () => {
 		expect(run.item().status).toBe('blocked');
 	});
 
+	test('reads back the authorized device acknowledgment and rejects a different write path', async () => {
+		const run = setup(() => false);
+		const item = run.world.add('Authorized readiness acknowledgment');
+		await run.world.tracker([
+			'flag',
+			item,
+			'Readiness [canary-ready-mac]',
+			'--option',
+			'OK=Test',
+			'--option',
+			'Wait=Test',
+			'--recommend',
+			'2'
+		]);
+		expect(run.world.tap('[canary-ready-mac]', 'OK')).toBe(true);
+		const observation = run.options.nativeReadiness!;
+		run.options.nativeReadiness = async () => {
+			const receipt = (await observation()) as Record<string, Record<string, unknown>>;
+			const ack = { write: 'device-acknowledged', answerItem: item };
+			return { ...receipt, mac: { ...receipt.mac, ...ack }, iphone: { ...receipt.iphone, ...ack } };
+		};
+		const report = await runCanary(run.options);
+		expect(report.results.map((result) => result.state)).toEqual([
+			'passed',
+			'passed',
+			'unverified'
+		]);
+		expect(run.item().notes.join('\n')).toContain(
+			`recorded the device acknowledgment on item ${item}`
+		);
+		expect(report.results[2]?.detail).toContain('production Tracker answer hop unverified');
+	});
+
 	test('gives up in bounded time when the tracker stays down', async () => {
 		const run = setup(() => true);
 		await expect(runCanary(run.options)).rejects.toThrow('native service unavailable');
