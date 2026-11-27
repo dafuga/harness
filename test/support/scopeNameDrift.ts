@@ -1,9 +1,8 @@
 import type { VerificationScope } from '../verification-targets.types';
+import type { Declared } from './scopeNameDrift.types';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
-
-type Declared = { names: string[]; literal: boolean };
 
 /**
  * Compares each registered Vitest target with the test titles its file declares, without running
