@@ -74,6 +74,11 @@ export async function trackerWorkFixture(page: Page, kind: 'mac' | 'iphone') {
 			};
 		};
 		if (mode === 'mac') {
+			host.harness.hostedStatus = async () => ({
+				configured: true,
+				state: 'signed-in',
+				actor: { id: 'google:fixture-owner', name: 'Fixture Owner' }
+			});
 			host.harness.homeSnapshot = host.__trackerWorkRead;
 			host.harness.homeChat = host.__trackerWorkSend;
 		} else {

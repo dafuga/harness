@@ -122,22 +122,16 @@ async function exerciseInbox(
 	items: TrackerItemReadRepository,
 	id: string
 ) {
-	const homeLink = page.getByRole('link', { name: 'Needs you', exact: true });
-	const hasLink = (await homeLink.count()) === 1;
-	if (hasLink) await homeLink.click();
-	else await page.evaluate(() => (location.pathname = '/tracker'));
+	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	await page.getByRole('link', { name: 'All Tracker items', exact: true }).click();
 	await expect(page).toHaveURL(/\/tracker$/);
 	await page.reload();
-	await expect(
-		page
-			.getByRole('heading', { name: 'Needs you', exact: true })
-			.or(page.getByRole('status').filter({ hasText: 'paired iPhone' }))
-	).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
 	// The overview shows one row per ask with its choices: recommended first, then Other.
 	const row = page
 		.getByRole('list', { name: 'Needs you' })
 		.getByRole('button', { name: /Fixture.*waiting/s });
-	if (hasLink) await expect(row).toContainText(firstQuestion);
+	await expect(row).toContainText(firstQuestion);
 	await expect(page.getByRole('heading', { name: 'Blocked - needs you' })).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Needs you' }).locator('button.choice')).toHaveText([
 		/Proceed.*Recommended/s,
@@ -146,7 +140,6 @@ async function exerciseInbox(
 	]);
 	await expect(page.getByRole('textbox')).toHaveCount(0);
 	await captureMacInbox(page, 'list');
-	expect(hasLink).toBe(true);
 	await row.click();
 	const asked = page.locator('.flag[data-flag-state="open"]');
 	await expect(asked.getByText(firstQuestion, { exact: true })).toBeVisible();

@@ -186,7 +186,11 @@ export async function seedHostedPage(
 	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 	await seedHostedSession(app, profile, OWNER, hub.origin);
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-	await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+	await expect(
+		page
+			.getByRole('button', { name: 'Account', exact: true })
+			.or(page.getByRole('button', { name: 'Sign out', exact: true }))
+	).toBeVisible();
 	return page;
 }
 
