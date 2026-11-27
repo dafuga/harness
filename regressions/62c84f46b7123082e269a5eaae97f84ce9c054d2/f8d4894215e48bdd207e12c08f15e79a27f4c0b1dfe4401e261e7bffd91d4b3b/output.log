@@ -1,0 +1,21 @@
+headless-run: local Linux, up to 1 CPUs. Artifacts: /root/.local/state/headless-run/artifacts-jFpJOz
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "18523"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+
+  ✓  1 tests/e2e/hub-home-live-overview.spec.ts:44:2 › desktop: every project and live run of a recorded Tracker shows with its facts (6.0s)
+  ✓  2 tests/e2e/hub-home-live-overview.spec.ts:44:2 › phone: every project and live run of a recorded Tracker shows with its facts (3.8s)
+  ✓  3 tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (desktop) (5.7s)
+  ✓  4 tests/e2e/hub-home-needs-you.spec.ts:154:2 › a choice tapped on a row answers that ask without opening the chat (phone) (5.8s)
+  ✓  5 tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (phone) (2.2s)
+  ✓  6 tests/e2e/hub-home-past-due.spec.ts:36:2 › Hub home never lists past work as scheduled (laptop) (2.2s)
+
+  6 passed (34.6s)
