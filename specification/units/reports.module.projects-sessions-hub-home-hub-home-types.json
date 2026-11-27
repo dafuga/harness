@@ -27,10 +27,15 @@
 			"HomeLimit",
 			"HomeSubscription",
 			"HomeProviderReadings",
+			"HomeTrackerProject",
 			"OwnerHomeSnapshot",
 			"HomeChatInput",
 			"HomeChatStatus",
-			"HomeChatReceipt"
+			"HomeChatReceipt",
+			"TrackerHomeSource",
+			"OpenHomeSection",
+			"SendHomeChat",
+			"HomePlannableView"
 		]
 	},
 	"contract": {
@@ -50,6 +55,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-planning",
 			"via": "import",
 			"origin": "derived"
 		},
