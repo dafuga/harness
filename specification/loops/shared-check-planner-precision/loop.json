@@ -1,0 +1,65 @@
+{
+	"name": "shared-check-planner-precision",
+	"goal": "A narrowly scoped candidate keeps graph-proven and genuinely uncertain dependent checks plus smoke, without unrelated browser work, while release and unknown impact retain the aggregate path.",
+	"createdAt": "2026-11-27T23:05:13.225Z",
+	"updatedAt": "2026-11-27T23:12:51.245Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-27T23:08:21.064Z",
+			"evidence": "Exact local replays reproduced #434 at 904/198 checks and #467 at 979/199 checks. Missing directory URL edges currently seed unrelated catalog tests. Only remove uncertainty for unchanged tracked directories with literal paths outside the exact base/head diff; retain opaque refs and broad fallback."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-27T23:08:23.163Z",
+			"evidence": "The existing two-session queue fixture had an unrelated test without any source references. Strengthened it with a catalog browser spec that constructs a URL for a tracked directory. Its own directory edit still selects the spec; an unrelated source edit does not."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-27T23:08:48.985Z",
+			"evidence": "Committed b47d19e043; one-worker plan fixture failed because test/catalog.spec.ts was selected for an unrelated change."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-27T23:08:50.378Z",
+			"evidence": "Scope only unresolved file URLs that point to tracked directories and whose entire footprint is unchanged. Preserve all uncertain module/HTTP refs and all exact-head/result gates. Bump plan cache schema key."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-27T23:12:51.245Z",
+			"evidence": "Committed regression d81b6115fa failed on test/catalog.spec.ts selection; the identical one-worker regression passed in a clean snapshot at cef45e3deb. Related catalog changes still select the browser check and release retains its broad plan."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
