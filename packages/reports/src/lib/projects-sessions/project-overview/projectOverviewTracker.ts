@@ -1,14 +1,15 @@
 // @harness-uid u_nves237tvx
 import type { TrackerAttachmentListingSource } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import { trackerAttachmentFields } from '../../../../../../src/utils/projects-sessions/trackerAttachments';
-import { trackerStageSchema } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
+import {
+	trackerPlanningSchema,
+	trackerStageSchema
+} from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
 import type { HomeAskInput } from '../hub-home/hubHome.types';
 import type { MachineStatus } from './projectOverview.types';
 import type {
 	TrackerItemRecord,
-	TrackerItemStatus,
-	TrackerNote,
 	TrackerRunRecord,
 	TrackerSources
 } from './projectOverviewTracker.types';
@@ -93,7 +94,7 @@ function parseItem(value: unknown, includeHomeFields: boolean): TrackerItemRecor
 	return {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
-		status: oneOf(row.status, ITEM_STATUSES, 'item status') as TrackerItemStatus,
+		status: oneOf(row.status, ITEM_STATUSES, 'item status') as TrackerItemRecord['status'],
 		updated_at: requiredTime(row.updated_at, 'item updated_at'),
 		due: optionalTime(row.due, 'item due'),
 		agent: optionalText(row.agent, 'item agent'),
@@ -136,7 +137,8 @@ function homeFields(row: Record<string, unknown>): Partial<TrackerItemRecord> {
 		launchRequested: Boolean(row.auto),
 		answer: typeof row.answer === 'string' ? row.answer : null,
 		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null
+		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
+		planning: trackerPlanningSchema.safeParse(row.planning).data
 	};
 }
 
@@ -164,7 +166,7 @@ function parseMachine(value: unknown): { node: string; status: MachineStatus } {
 	};
 }
 
-function optionalNotes(value: unknown): TrackerNote[] | undefined {
+function optionalNotes(value: unknown): TrackerItemRecord['notes_log'] {
 	if (value === undefined || value === null) return undefined;
 	return asList(value, 'notes_log').map((note) => {
 		const row = asRecord(note, 'note');
