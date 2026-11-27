@@ -88,6 +88,7 @@ function trackerStopControl(
 				itemId,
 				fields: {
 					schedule_off: 1,
+					...(!run && { area_stop_idle: item.auto ?? '' }),
 					auto: null,
 					launch_target: null,
 					launch_source: null,
@@ -105,11 +106,12 @@ function trackerStopControl(
 					(entry) => entry.id === run.id && entry.node === node && entry.revision === run.revision
 				);
 				if (!current || current.revision < 0 || !stoppable(current)) return { result: undefined };
-				persistDispatchRun(
-					store,
-					finishRun(current, { outcome: 'abandoned', reason: 'stopped by operator', now: now() }),
-					node
-				);
+				const stopped = finishRun(current, {
+					outcome: 'abandoned',
+					reason: 'stopped by operator',
+					now: now()
+				});
+				persistDispatchRun(store, stopped, node);
 				return {
 					result: undefined,
 					operation: {
