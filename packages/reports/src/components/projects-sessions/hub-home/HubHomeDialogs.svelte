@@ -29,7 +29,7 @@
 	import HubHomeProjects from './HubHomeProjects.svelte';
 	import HubHomeDirectory from './HubHomeDirectory.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
-	import HubHomeWork from './HubHomeWork.svelte';
+	import HubHomeWork from '$reports/components/projects-sessions/hub-home/HubHomeWork.svelte';
 	let {
 		selected,
 		view,
