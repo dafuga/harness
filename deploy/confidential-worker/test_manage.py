@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -6,6 +7,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from manage import Domain, execute
+
+CHECK = Path(__file__).resolve().with_name("check.sh")
 
 
 class LeaseTest(unittest.TestCase):
@@ -70,3 +73,50 @@ class LeaseTest(unittest.TestCase):
         with patch.object(domain, "inspect"), patch.object(domain, "query", side_effect=[domain.uuid, "", ""]) as query:
             domain.destroy()
         self.assertEqual([c.args[0] for c in query.call_args_list], ["list", "destroy", "list"])
+
+
+class CheckEntryTest(unittest.TestCase):
+    def test_bundle_runs_exact_full_release_against_reviewed_base(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "repo"
+            work = root / "work"
+            bin_dir = root / "bin"
+            for path in (source, work, bin_dir):
+                path.mkdir()
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(source), *args], text=True).strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Fixture")
+            git("config", "user.email", "fixture@localhost")
+            git("commit", "-qm", "base", "--allow-empty")
+            base = git("rev-parse", "HEAD")
+            git("update-ref", "refs/remotes/origin/main", base)
+            git("commit", "-qm", "candidate", "--allow-empty")
+            commit = git("rev-parse", "HEAD")
+            git("bundle", "create", str(work / "input.bundle"), "HEAD", "refs/remotes/origin/main")
+
+            commands = {
+                "cp": '#!/bin/sh\nmkdir -p "$3"\n',
+                "xvfb-run": '#!/bin/sh\nshift\nexec "$@"\n',
+                "bun": '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$(git rev-parse HEAD)" '
+                       '"$HARNESS_DEBT_RATCHET_BASE" "$(git rev-parse refs/heads/main)"\n',
+            }
+            for name, script in commands.items():
+                path = bin_dir / name
+                path.write_text(script)
+                path.chmod(0o700)
+            env = {
+                **os.environ, "HOME": str(work), "PATH": f"{bin_dir}:{os.environ['PATH']}",
+            }
+            result = subprocess.run([str(CHECK), str(work), commit], env=env, capture_output=True,
+                                    text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                f"install --prefer-offline --frozen-lockfile|{commit}|{base}|{base}",
+                f"run check --release --exact --commit {commit}|{commit}|{base}|{base}",
+            ])
+            self.assertEqual(subprocess.check_output(
+                ["git", "-C", str(work / "source"), "remote"], text=True), "")
