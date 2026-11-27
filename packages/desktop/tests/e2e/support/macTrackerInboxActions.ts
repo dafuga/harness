@@ -1,8 +1,8 @@
 import type { TrackerPersistenceService } from '../../../../../src/services/projects-sessions/TrackerPersistenceService';
 import { canvasUrl, imageUrl, planTitle, scheduledId, scheduledTitle } from './trackerWorkFixture';
 import { createServer } from 'node:http';
-import { _electron, expect } from '../../../../../test/support/browserTest';
-import type { ElectronApplication, Page } from '../../../../../test/support/browserTest';
+import { expect } from '../../../../../test/support/browserTest';
+import type { Page } from '../../../../../test/support/browserTest';
 import { TrackerLocalApiService } from '../../../../../src/services/projects-sessions/TrackerLocalApiService';
 
 export function post(api: TrackerLocalApiService, path: string, body: object) {
@@ -29,16 +29,17 @@ export function serve(api: TrackerLocalApiService) {
 	});
 }
 
-export async function redirectTracker(app: ElectronApplication, port: number) {
-	await app.evaluate((_electron, port) => {
+/** Install before the main process captures fetch for its Tracker readers and writers. */
+export function trackerFetchRedirect(port: number) {
+	return `{
 		const original = globalThis.fetch;
-		globalThis.fetch = ((input, init) => {
+		globalThis.fetch = (input, init) => {
 			if (!String(input).startsWith('http://127.0.0.1:7701/')) return original(input, init);
 			const url = new URL(String(input));
-			url.port = String(port);
+			url.port = ${JSON.stringify(String(port))};
 			return original(url, init);
-		}) as typeof fetch;
-	}, port);
+		};
+	}`;
 }
 
 export async function stage(page: Page, action: string, text: string) {

@@ -24,7 +24,7 @@ import {
 import {
 	post,
 	serve,
-	redirectTracker,
+	trackerFetchRedirect,
 	stage,
 	writeOther,
 	confirm,
@@ -92,10 +92,11 @@ for (const viewport of scenario.viewports)
 					throw new Error('Fixture Tracker failed to bind');
 				app = await _electron.launch({
 					executablePath: createRequire(import.meta.url)('electron') as string,
-					args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+					args: [
+						await makeTemporaryDesktopEntry(temp, desktopRoot, trackerFetchRedirect(address.port))
+					],
 					env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
 				});
-				await redirectTracker(app, address.port);
 				browserErrors.watch(app.context());
 				const page = await seedHostedPage(app, join(temp, 'profile'), hub);
 				await page.setViewportSize({ width: viewport.width, height: viewport.height });
