@@ -104,18 +104,23 @@ function trackerStopControl(
 				const current = snapshot(run.item_id).runs.find(
 					(entry) => entry.id === run.id && entry.node === node && entry.revision === run.revision
 				);
-				if (current && current.revision >= 0 && stoppable(current)) {
-					persistDispatchRun(
-						store,
-						finishRun(current, {
-							outcome: 'abandoned',
-							reason: 'stopped by operator',
-							now: now()
-						}),
-						node
-					);
-				}
-				return { result: undefined };
+				if (!current || current.revision < 0 || !stoppable(current)) return { result: undefined };
+				persistDispatchRun(
+					store,
+					finishRun(current, { outcome: 'abandoned', reason: 'stopped by operator', now: now() }),
+					node
+				);
+				return {
+					result: undefined,
+					operation: {
+						itemId: run.item_id,
+						fields: {
+							area_release: run.auto_token,
+							area_attempt: run.attempt,
+							'note+': 'Confirmed run stop; released code area claims'
+						}
+					}
+				};
 			});
 		}
 	};

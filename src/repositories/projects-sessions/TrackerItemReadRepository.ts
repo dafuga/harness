@@ -19,7 +19,8 @@ import {
 	trackerStage
 } from '../../utils/projects-sessions/trackerPlanning';
 
-const itemChases = 'items LEFT JOIN tracker_item_chases ON chase_item_id = id';
+const itemChases =
+	'items LEFT JOIN tracker_item_chases ON chase_item_id = id LEFT JOIN tracker_item_areas ON area_item_id=id';
 const activeStatus = "status NOT IN ('done', 'ignored')";
 const visibleItems = 'deleted = 0 AND title IS NOT NULL';
 const visibleAttention = '(remind_at IS NULL OR remind_at <= ?)';
