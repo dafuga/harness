@@ -14,8 +14,12 @@ export const reviewNode = 'daniel-primary-mbp';
 export const reviewItem = 'abc123def4';
 const client = { node: reviewNode, role: 'hub' as const, apiPort: 49281, syncPort: 49282 };
 
-/** A real runtime and managed macOS launcher over a fake tmux and provider. */
-export function completionReviewFixture({ root, git }: TemporaryRepo, verify?: string) {
+/** A real runtime and managed launcher over a fake tmux and provider. */
+export function completionReviewFixture(
+	{ root, git }: TemporaryRepo,
+	verify?: string,
+	routePlatform: 'macos' | 'linux' = 'macos'
+) {
 	git('commit', '--allow-empty', '-m', 'Fixture source');
 	const { config } = managedFixtureBindings(root);
 	const database = new DatabaseSync(':memory:');
@@ -39,7 +43,7 @@ export function completionReviewFixture({ root, git }: TemporaryRepo, verify?: s
 					launch: {
 						managed: config,
 						due: false,
-						repositories: { harness: { repo: root, platform: 'macos', verify } }
+						repositories: { harness: { repo: root, platform: routePlatform, verify } }
 					}
 				}
 			});

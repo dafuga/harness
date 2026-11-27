@@ -1,5 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { ManagedProviderDockerAdapter } from '../../../src/adapters/agents-providers/ManagedProviderDockerAdapter';
+import { fixtureDockerImage } from '../../support/trackerManagedProcessFixture';
 import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
@@ -23,8 +26,8 @@ test('a failing verify command reopens the item with its output and retries; a p
 	measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
 		'post-done-verification',
-		() =>
-			withTempRepo(async (repo) => {
+		async () => {
+			await withTempRepo(async (repo) => {
 				vi.stubEnv('FIXTURE_SECRET', 'synthetic');
 				const fixture = completionReviewFixture(repo, suite(repo.root));
 				await startReviewRun(fixture);
@@ -44,8 +47,45 @@ test('a failing verify command reopens the item with its output and retries; a p
 				expect(fixture.item().status).toBe('done');
 				expect(fixture.runs()[0].redone_by).toBe(fixture.runs()[1].rung);
 				vi.unstubAllEnvs();
-			})
+			});
+			await verifyDockerCompletion();
+		}
 	));
+
+// The adapter double stands in for the offline container engine at its attach boundary.
+async function verifyDockerCompletion() {
+	await withTempRepo(async (repo) => {
+		const command = 'exit 76';
+		const fixture = completionReviewFixture(repo, command, 'linux');
+		const sandbox = vi.spyOn(ManagedProviderDockerAdapter.prototype, 'run');
+		sandbox.mockImplementation(async (argv, workspace, collect) => {
+			expect(argv.at(-1)).toBe(command);
+			expect(workspace.image).toBe(fixtureDockerImage);
+			expect(workspace.cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
+			const result = fixture.exists('pass') ? 0 : 23;
+			return collect(
+				spawn('/bin/sh', ['-c', `echo guest-check >&2; exit ${result}`], {
+					detached: true,
+					stdio: 'pipe'
+				})
+			);
+		});
+		try {
+			await startReviewRun(fixture);
+			markReviewDone(fixture);
+			await tickUntil(fixture.tick, () => expect(fixture.runs()[0].outcome).toBe('failed'));
+			expect(fixture.runs()[0].failure_reason).toContain('exited 23');
+			expect(fixture.notes()).toContain('guest-check');
+			fixture.touch('pass');
+			await tickUntil(fixture.tick, () => expect(fixture.runs()[1]?.state).toBe('running'));
+			markReviewDone(fixture);
+			await tickUntil(fixture.tick, () => expect(fixture.runs()[1].outcome).toBe('done'));
+			expect(sandbox).toHaveBeenCalledTimes(2);
+		} finally {
+			sandbox.mockRestore();
+		}
+	});
+}
 
 /** Leaves a nested child behind each attempt, so cleanup has a process tree to stop. */
 const slowSuite = (root: string) =>
@@ -92,7 +132,7 @@ test('reopening during verification stops the command and returns the run to its
 		expect(fixture.runs()[0].state).not.toBe('verifying');
 	}));
 
-test('a verify command is accepted only for macOS routes of the managed launcher', () =>
+test('a verify command is accepted for managed routes with the matching verification backend', () =>
 	withTempDir('tracker-verify-config-', (root) => {
 		const load = (launch: object) => {
 			const path = join(root, 'foreground.json');
@@ -126,6 +166,17 @@ test('a verify command is accepted only for macOS routes of the managed launcher
 		expect(() => load({ managed, repositories: { harness: route } })).not.toThrow();
 		expect(() =>
 			load({ managed, repositories: { harness: { ...route, platform: 'linux' } } })
+		).toThrow();
+		const docker = { harness: '/bin/sh', image: fixtureDockerImage, profile: root };
+		const linux = { ...route, platform: 'linux' };
+		expect(() =>
+			load({ managed: { ...managed, docker }, repositories: { harness: linux } })
+		).not.toThrow();
+		expect(() =>
+			load({
+				managed: { ...managed, docker },
+				repositories: { harness: { ...linux, worktree: false } }
+			})
 		).toThrow();
 		expect(() => load({ driver: '/bin/sh', repositories: { harness: route } })).toThrow();
 		expect(() =>
