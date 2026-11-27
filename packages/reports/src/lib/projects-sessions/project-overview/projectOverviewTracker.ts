@@ -158,9 +158,13 @@ function parseRun(value: unknown, includeHomeFields: boolean): TrackerRunRecord 
 	};
 }
 
-function parseMachine(value: unknown): { node: string; status: MachineStatus } {
+function parseMachine(value: unknown): TrackerSources['machines'][number] {
 	const row = asRecord(value, 'machine');
+	const count = row.remote_runs;
+	const valid =
+		typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 && count <= 1_000_000;
 	return {
+		...(valid && { remoteRuns: count }),
 		node: requiredText(row.node, 'machine node'),
 		status: oneOf(row.status, MACHINE_STATUSES, 'machine status') as MachineStatus
 	};
