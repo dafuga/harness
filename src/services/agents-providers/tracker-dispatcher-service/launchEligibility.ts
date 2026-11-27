@@ -28,6 +28,13 @@ export function trackerNodeNames(node: string, hub: boolean): string[] {
 	];
 }
 
+/** Confidential leases admit checks on the Mac. A machine name cannot attest an agent session. */
+export function confidentialSessionHold(...names: (string | null | undefined)[]): string | null {
+	return names.some((name) => name?.trim().toLowerCase() === 'confidential')
+		? 'confidential checks only: use tracker confidential check with an enrolled lease'
+		: null;
+}
+
 export const minute = 60_000;
 
 export function canonicalNode(

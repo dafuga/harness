@@ -11,6 +11,7 @@ import type {
 import {
 	attemptKey,
 	automaticRequestHold,
+	confidentialSessionHold,
 	dueItemHold,
 	hasOpenSession,
 	matchesRequest,
@@ -138,6 +139,8 @@ function claimHold(
 	now: number
 ): string | null {
 	const intent = item.launch!;
+	const confidential = confidentialSessionHold(item.computer, intent.target);
+	if (confidential) return confidential;
 	const eligibility = claimItemHold(item, Boolean(run), policy, now);
 	if (eligibility) return eligibility;
 	if (!ownsLaunch(intent, policy)) return 'launch is assigned to a different computer';

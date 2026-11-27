@@ -6,6 +6,7 @@ import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-session
 import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
 import {
 	canonicalNode,
+	confidentialSessionHold,
 	trackerFleetNodes
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import {
@@ -152,8 +153,7 @@ function planNativeLaunch(
 	node: string,
 	source: 'manual' | 'automatic'
 ) {
-	const desired = String(fields.computer ?? current?.computer ?? 'auto');
-	const target = launchTarget(desired, node);
+	const target = launchTarget(fields, current, node);
 	if (current?.auto && (current.status === 'open' || current.status === 'in_progress')) {
 		return existingNativeLaunch(fields, current, target);
 	}
@@ -192,8 +192,16 @@ function existingNativeLaunch(
 	};
 }
 
-function launchTarget(input: string, node: string) {
-	const wanted = input.trim().toLowerCase();
+function launchTarget(
+	fields: TrackerItemInput,
+	current: TrackerItemSnapshot | undefined,
+	node: string
+) {
+	const wanted = String(fields.computer ?? current?.computer ?? 'auto')
+		.trim()
+		.toLowerCase();
+	const held = confidentialSessionHold(wanted, current?.computer, current?.launch_target);
+	if (held) throw trackerItemError(held, 409);
 	if (wanted === 'auto' || !wanted) return node;
 	const target = canonicalNode(wanted, {});
 	if (target === node || trackerFleetNodes.includes(target)) return target;
