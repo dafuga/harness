@@ -14,6 +14,7 @@ import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTr
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
 import { trackerBriefNotes } from './trackerBriefNotes';
+import { trackerComputerHygieneRule } from './trackerComputerHygieneRule';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
@@ -56,6 +57,8 @@ export function formatTrackerHostBrief(
 	const risks = floorReasons(item);
 	return [
 		trackerSecretSafetyRule,
+		'',
+		trackerComputerHygieneRule,
 		'',
 		trackerAskOptionsRule,
 		'',

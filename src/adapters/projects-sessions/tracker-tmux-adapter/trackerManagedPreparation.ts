@@ -45,6 +45,7 @@ export async function prepareManagedLaunch(
 	const detached = worktree === join(directory, 'worktree');
 	if (!detached)
 		writeFileSync(join(directory, 'working-directory'), worktree, { mode: 0o600, flag: 'wx' });
+	mkdirSync(join(directory, 'hygiene'), { mode: 0o700 });
 	const checkout = await checkoutInstructions(input, worktree, detached, signal);
 	writeFileSync(briefPath, managedBrief(input, checkout), { mode: 0o600, flag: 'wx' });
 	writeFileSync(script, workerScript, { mode: 0o600, flag: 'wx' });

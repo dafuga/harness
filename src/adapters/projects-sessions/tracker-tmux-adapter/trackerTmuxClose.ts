@@ -1,4 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -69,8 +70,16 @@ export async function stopManagedRun(
 	const record = checkTrackerManagedReceipt(path, node, key);
 	const socket = trackerSocket(node, record?.socket);
 	const probe = await managedTmuxEnvironment(tmux, socket, name, signal);
-	if (probe.code === 1 && missingTmuxSession(probe.stderr, name)) return true;
-	if (!matchesManagedStop(record, { itemId, runId, name }, probe)) return false;
+	if (probe.code === 1 && missingTmuxSession(probe.stderr, name)) {
+		if (matchesManagedStop(record, { itemId, runId, name })) requestResourceCleanup(path);
+		return true;
+	}
+	if (
+		probe.code !== 0 ||
+		probe.stdout.trim() !== `HARNESS_TRACKER_ATTEMPT=${token}` ||
+		!matchesManagedStop(record, { itemId, runId, name })
+	)
+		return false;
 	// Recheck ownership inside the tmux server before terminating the exact session.
 	const pane = await managedSessionPane(tmux, socket, name, signal);
 	if (!pane) return false;
@@ -90,7 +99,9 @@ export async function stopManagedRun(
 	);
 	if (result.code !== 0 || result.stdout.trim() !== 'tracker-session-stopped') return false;
 	const after = await managedTmuxEnvironment(tmux, socket, name, signal);
-	return after.code === 1 && missingTmuxSession(after.stderr, name);
+	const stopped = after.code === 1 && missingTmuxSession(after.stderr, name);
+	if (stopped) requestResourceCleanup(path);
+	return stopped;
 }
 
 async function managedSessionPane(tmux: string, socket: string, name: string, signal: AbortSignal) {
@@ -105,15 +116,12 @@ async function managedSessionPane(tmux: string, socket: string, name: string, si
 
 function matchesManagedStop(
 	record: TrackerManagedReceipt | undefined,
-	{ itemId, runId, name }: { itemId: string; runId: number; name: string },
-	probe: { code: number; stdout: string }
+	{ itemId, runId, name }: { itemId: string; runId: number; name: string }
 ) {
 	return (
 		record?.itemId === itemId &&
 		record.runId === runId &&
-		record.tmux === name &&
-		probe.code === 0 &&
-		probe.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${record.token}`
+		record.tmux === name
 	);
 }
 export function managedTmuxEnvironment(
@@ -137,4 +145,9 @@ export function missingTmuxSession(stderr: string, name: string): boolean {
 			stderr.trim()
 		)
 	);
+}
+
+function requestResourceCleanup(attempt: string) {
+	const directory = join(attempt, 'hygiene');
+	if (existsSync(directory)) writeFileSync(join(directory, 'closing'), '', { mode: 0o600 });
 }
