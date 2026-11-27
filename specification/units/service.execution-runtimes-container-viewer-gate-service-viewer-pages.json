@@ -4,12 +4,12 @@
 	"uid": "u_dbqtdrtrfx",
 	"kind": "service",
 	"title": "viewerPages",
-	"responsibility": "Render device pairing, viewer navigation retries, and plain refusals.",
+	"responsibility": "Render the device pairing page and plain refusals.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts"],
-		"symbols": ["sendPairingPage", "retryViewerNavigation", "refuse"]
+		"symbols": ["sendPairingPage", "sendViewerPairing", "sendViewerControls", "refuse"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -30,7 +30,27 @@
 				"required": false
 			},
 			{
-				"name": "retryViewerNavigation.response",
+				"name": "sendViewerPairing.response",
+				"type": "ServerResponse",
+				"required": true
+			},
+			{
+				"name": "sendViewerPairing.devices",
+				"type": "ViewerDeviceRepository",
+				"required": true
+			},
+			{
+				"name": "sendViewerPairing.access",
+				"type": "Exclude<ViewerAccess, { status: 'approved' }>",
+				"required": true
+			},
+			{
+				"name": "sendViewerPairing.secure",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "sendViewerControls.response",
 				"type": "ServerResponse",
 				"required": true
 			},
@@ -51,7 +71,11 @@
 				"type": "void"
 			},
 			{
-				"name": "retryViewerNavigation",
+				"name": "sendViewerPairing",
+				"type": "void"
+			},
+			{
+				"name": "sendViewerControls",
 				"type": "void"
 			},
 			{
@@ -91,17 +115,50 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "retryViewerNavigation",
+				"name": "sendViewerPairing",
 				"inputs": [
 					{
-						"name": "retryViewerNavigation.response",
+						"name": "sendViewerPairing.response",
+						"type": "ServerResponse",
+						"required": true
+					},
+					{
+						"name": "sendViewerPairing.devices",
+						"type": "ViewerDeviceRepository",
+						"required": true
+					},
+					{
+						"name": "sendViewerPairing.access",
+						"type": "Exclude<ViewerAccess, { status: 'approved' }>",
+						"required": true
+					},
+					{
+						"name": "sendViewerPairing.secure",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sendViewerPairing",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sendViewerControls",
+				"inputs": [
+					{
+						"name": "sendViewerControls.response",
 						"type": "ServerResponse",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "retryViewerNavigation",
+						"name": "sendViewerControls",
 						"type": "void"
 					}
 				],
@@ -134,7 +191,23 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.execution-runtimes-create-viewer-access",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.execution-runtimes-viewer-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate-service-viewer-request",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts",
