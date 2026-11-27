@@ -3003,13 +3003,13 @@
 			"unit": "service.kernel-benchmark",
 			"from": "src/services/kernel-benchmark-service/KernelBenchmarkService.ts",
 			"to": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-			"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
+			"definition": "37b5f31d5fc7a33c916ba839c6cf76d1afda5d8f2e01297ef7b2cde526ccdc5d",
 			"relocationDefinition": "31eb00cde9c6e7f351bd776bfd29d8e3db6c5e2952ac5c3d0320b7a7d7aaa28f",
 			"review": {
-				"commit": "6c9252a516e5ba6ea7cf6457ad646fd1d2f6bda0",
+				"commit": "31e601f757d047f8d2df31268788f7cdf7ecda32",
 				"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-				"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
-				"reason": "Names a duplicate type from its one shared owner (deferred plan wave 3, qjv47y); type references and imports only, no runtime change."
+				"definition": "37b5f31d5fc7a33c916ba839c6cf76d1afda5d8f2e01297ef7b2cde526ccdc5d",
+				"reason": "Records one sample for positive process peak RSS and Wasm linear memory while preserving unavailable results; adds only the local report helper and a type import."
 			},
 			"previousReviews": [
 				{
@@ -3041,6 +3041,12 @@
 					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
 					"definition": "3fea65612225e8dbba3359c5f0638e73b047fa142b75aaaf73edfb21792436d6",
 					"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-service.kernel-benchmark, written by haiku); messages and behavior unchanged."
+				},
+				{
+					"commit": "6c9252a516e5ba6ea7cf6457ad646fd1d2f6bda0",
+					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
+					"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
+					"reason": "Names a duplicate type from its one shared owner (deferred plan wave 3, qjv47y); type references and imports only, no runtime change."
 				}
 			]
 		},

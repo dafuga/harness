@@ -118,3 +118,6 @@ The Wave 5 Hub lint follow-up retains commit `269686f1db` for the compact source
 
 Plan and schedule click-through retains implementation commits `8713ce6311`, `5c2602ebf4` and
 `e5d8b2e82c` for the fixed Home read and chat paths through the Mac preload and paired phone.
+
+The Phase 4 memory-sample count retains implementation commit `31e601f757` for the kernel benchmark
+service; the earlier reviews remain present.

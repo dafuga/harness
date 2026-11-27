@@ -6,8 +6,10 @@ export const remoteVerificationScopes: Record<string, VerificationScope> = {
 		package: 'desktop',
 		vitest: {
 			'test/ios-native-profile.test.ts': {
+				'Swift reproduces the backend encrypted protocol vectors': 'overview-admission',
 				'native Debug and Release verify authority, redirects, caching and replay':
-					'overview-admission'
+					'overview-admission',
+				'Swift source remains within the declared native shape limits': 'overview-admission'
 			}
 		},
 		playwright: {}

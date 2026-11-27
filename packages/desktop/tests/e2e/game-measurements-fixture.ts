@@ -4,7 +4,7 @@ import { CommitTreeAdapter } from '../../../../src/adapters/git-source-history/C
 import { WorkingTreeAdapter } from '../../../../src/adapters/git-source-history/WorkingTreeAdapter';
 import { unitMeasurements } from '../../../../src/utils/development-tooling/unitMeasurements';
 import { existsSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 const cached = new Map<string, Promise<Observation[]>>();
 const defaultUnits = [
 	'game-workspace',
@@ -33,7 +33,7 @@ export function gameSourceMeasurements(
 async function measuredSource(revision: string, ids: string[]): Promise<Observation[]> {
 	const root = resolve(import.meta.dirname, '../../../..');
 	const exported = !existsSync(join(root, '.git'));
-	if (exported && !basename(root).startsWith('harness-snapshot-'))
+	if (exported && !isSnapshotRoot(root))
 		throw new Error('Source metrics need a Git tree or a Harness immutable snapshot.');
 	const source = exported
 		? new WorkingTreeAdapter(root)
@@ -61,6 +61,11 @@ async function measuredSource(revision: string, ids: string[]): Promise<Observat
 		})
 	);
 }
+/** The snapshot adapter exports tracked source into the `source` folder of a temporary snapshot. */
+function isSnapshotRoot(root: string): boolean {
+	return basename(root) === 'source' && basename(dirname(root)).startsWith('harness-snapshot-');
+}
+
 /** Keep real fresh-document navigation separately from later modal-state timing. */
 export function gameRuntimeMeasurements(input: RuntimeInput): Observation[] {
 	const navigation = input.navigation;

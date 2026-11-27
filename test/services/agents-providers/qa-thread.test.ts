@@ -1,7 +1,6 @@
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import type { World } from './qa-thread.test.types';
 import type { GitHubAppAdapter } from '../../../src/adapters/agents-providers/GitHubAppAdapter';
 import type { QaThreadPorts } from '../../../src/core/agents-providers/qaThread.types';
@@ -13,6 +12,18 @@ import {
 	qaParentText,
 	qaStepsText
 } from '../../../src/services/agents-providers/qa-thread-service/qaThreadText';
+import { createTempDirectory } from '../../support/temporary';
+
+const directories: string[] = [];
+afterEach(async () => {
+	for (const directory of directories.splice(0))
+		await rm(directory, { recursive: true, force: true });
+});
+async function ledgerDirectory() {
+	const directory = await createTempDirectory('qa-ledger-');
+	directories.push(directory);
+	return directory;
+}
 
 function github(world: World): GitHubAppAdapter {
 	const read = async (path: string) => {
@@ -93,7 +104,7 @@ describe('QaThreadService', () => {
 	}
 
 	test('posts one thread per label event and dedupes redelivery and relabelling', async () => {
-		const dir = await mkdtemp(join(tmpdir(), 'qa-ledger-'));
+		const dir = await ledgerDirectory();
 		const ledger = new QaLedgerRepository(join(dir, 'ledger.jsonl'));
 		const posts: string[] = [];
 		const service = new QaThreadService(eligibility(good), ledger, ports(posts), {
@@ -115,7 +126,7 @@ describe('QaThreadService', () => {
 	});
 
 	test('a failed post after reservation is unknown and is never retried automatically', async () => {
-		const dir = await mkdtemp(join(tmpdir(), 'qa-ledger-'));
+		const dir = await ledgerDirectory();
 		const ledger = new QaLedgerRepository(join(dir, 'ledger.jsonl'));
 		const failing = {
 			...ports([]),

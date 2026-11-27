@@ -1,0 +1,6 @@
+{
+	"name": "harness-hub-test-kit",
+	"pages_build_output_dir": "../../.cache/test-kit/cloudflare",
+	"compatibility_date": "2026-10-12",
+	"compatibility_flags": ["nodejs_compat"]
+}

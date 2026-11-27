@@ -66,7 +66,7 @@ test('named check profiles preserve all existing check IDs, commands and effecti
 		command: check.command,
 		timeoutMs: check.timeoutMs ?? config.timeouts.test
 	}));
-	expect(actual).toHaveLength(41);
+	expect(actual).toHaveLength(79);
 	expect(actual).toEqual(checksBaseline);
 });
 
@@ -137,3 +137,35 @@ test.each(wrappers)('headless $scenario wrapper $id admits its registered test',
 	expect(registered, 'declared wrappers must resolve to one registered package').toHaveLength(1);
 	for (const state of registered[0].states) expect(check.states).toContain(state);
 });
+
+const desktopPlaywrightChecks = under('specification/scenarios').flatMap((path) => {
+	const scenario = scenarioManifestSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+	return scenario.tests
+		.filter(
+			(check) =>
+				check.cwd === 'packages/desktop' && check.target.startsWith('bun x playwright test ')
+		)
+		.map((check) => ({ scenario: scenario.id, ...check }));
+});
+
+test.each(desktopPlaywrightChecks)(
+	'Desktop $scenario command $id selects Playwright tests',
+	(check) => {
+		const cwd = join(process.cwd(), 'packages/desktop');
+		const args = check.target.split(/\s+/).slice(2);
+		const result = spawnSync('bun', ['x', '--no-install', ...args, '--list', '--reporter=list'], {
+			cwd,
+			encoding: 'utf8',
+			timeout: 15_000,
+			env: {
+				...process.env,
+				HARNESS_VERIFY: '1',
+				// Listing imports specs without launching Electron. Avoid its import-time download.
+				ELECTRON_OVERRIDE_DIST_PATH: cwd
+			}
+		});
+		expect(result.stdout, check.target).toMatch(/Total: [1-9]\d* tests? in 1 file/);
+		expect(result.status, result.stderr).toBe(0);
+	},
+	20_000
+);

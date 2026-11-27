@@ -141,13 +141,12 @@ export const scopes: Record<string, VerificationScope> = {
 				'approval alone never runs and Change records untracked and previously dirty source deltas':
 					'plan-change',
 				'stale approval is rejected before agent execution': 'plan-change',
-				'image generation failure creates no invented image or successful completion':
-					'plan-change',
+				'mockup renderer failure leaves no screenshot or successful completion': 'plan-change',
 				'failed Change never records a completed outcome': 'plan-change',
 				'cancelled Change records cancellation and cannot cancel another run ID': 'plan-change',
 				'observed host writes retain actual absolute path and hashes in committed change history':
 					'plan-change',
-				'visual provenance stores actual image orchestration model and exact full generator prompt':
+				'approval pins the design source and all screenshots for the option Change implements':
 					'plan-change',
 				'Plan refuses a generation whose expected latest version changed while the image was running':
 					'plan-change'

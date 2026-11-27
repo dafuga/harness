@@ -147,44 +147,45 @@ test.each([
 	},
 	observationTimeout
 );
-test(
-	'headless scenario commands record every actual test and required evidence state',
-	async () => {
-		for (const id of [
-			'git-evidence-read',
-			'upload-request-admission',
-			'tracker-phone-replica',
-			'unit-registry-ownership'
-		]) {
-			const scenario = scenarioManifestSchema.parse(
-				JSON.parse(readFileSync(join(root, 'specification/scenarios', id + '.json'), 'utf8'))
+test.each([
+	'git-evidence-read',
+	'upload-request-admission',
+	'tracker-phone-replica',
+	'unit-registry-ownership',
+	'project-overview-publisher'
+])(
+	'headless %s commands record every actual test and required nonvisual evidence state',
+	async (id) => {
+		const scenario = scenarioManifestSchema.parse(
+			JSON.parse(readFileSync(join(root, 'specification/scenarios', id + '.json'), 'utf8'))
+		);
+		const all: CaptureLine[] = [];
+		for (const check of scenario.tests.filter((item) => item.kind !== 'e2e')) {
+			const command = check.target.split(/\s+/);
+			const cwd = resolve(root, check.cwd ?? '.');
+			expect([command[0], command[2]]).toEqual(['bun', 'vitest']);
+			expect(resolve(cwd, command[1])).toBe(join(root, 'test/verification-output.ts'));
+			const { directory, result } = await runVerificationObservation(
+				scenario.id,
+				cwd,
+				command.slice(3),
+				directories
 			);
-			const all: CaptureLine[] = [];
-			for (const check of scenario.tests) {
-				const command = check.target.split(/\s+/);
-				const cwd = resolve(root, check.cwd ?? '.');
-				expect([command[0], command[2]]).toEqual(['bun', 'vitest']);
-				expect(resolve(cwd, command[1])).toBe(join(root, 'test/verification-output.ts'));
-				const { directory, result } = await runVerificationObservation(
-					scenario.id,
-					cwd,
-					command.slice(3),
-					directories
-				);
-				expect(result.error).toBeUndefined();
-				expect(result.status, result.stdout + result.stderr).toBe(0);
-				all.push(...captureLines(directory));
-			}
-			for (const evidence of scenario.evidence.filter((item) => item.required))
-				for (const state of evidence.states)
-					expect(
-						all.some(
-							(line) =>
-								line.evidence === evidence.id && line.state === state && line.kind === evidence.kind
-						),
-						`${evidence.id}:${state}`
-					).toBe(true);
+			expect(result.error).toBeUndefined();
+			expect(result.status, result.stdout + result.stderr).toBe(0);
+			all.push(...captureLines(directory));
 		}
+		for (const evidence of scenario.evidence.filter(
+			(item) => item.required && !item.viewports.length
+		))
+			for (const state of evidence.states)
+				expect(
+					all.some(
+						(line) =>
+							line.evidence === evidence.id && line.state === state && line.kind === evidence.kind
+					),
+					`${evidence.id}:${state}`
+				).toBe(true);
 	},
 	observationTimeout
 );

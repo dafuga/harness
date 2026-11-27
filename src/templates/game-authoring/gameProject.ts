@@ -51,6 +51,9 @@ export function gameFiles(input: ProjectTemplateInput, app: PlannedFile[]): Plan
 	];
 }
 function gamePage(): string {
+	const favicon = encodeURIComponent(
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#151b2c"/><path d="m12 8 13 8-13 8z" fill="#fff"/></svg>'
+	);
 	return `<script lang="ts">
  import {onMount} from 'svelte';
  import document from '../../../game.json';
@@ -76,7 +79,10 @@ function gamePage(): string {
  void import('$lib/game/adapters/ThreeSceneAdapter').then(({create3d})=>{if(!active)return;const scene=create3d(canvas);render=(r,v)=>scene.render(r,v);dispose=()=>scene.dispose();render(run,view);ready=true;});
  return ()=>{active=false;dispose();};});
  </script>
- <svelte:head><title>{view.title}</title></svelte:head>
+ <svelte:head>
+ <title>{view.title}</title>
+ <link rel="icon" href="data:image/svg+xml,${favicon}" />
+ </svelte:head>
  <h1>{view.title}</h1>
  {#if playable}
  <canvas data-ready={ready} bind:this={canvas} width="1280" height="704" style="width:100%;max-width:960px" aria-label="Game scene"></canvas>

@@ -41,7 +41,7 @@ export const trackerDispatcherVerificationScopes: Record<string, VerificationSco
 					'run-outcomes',
 				'a current answer revives only its original live session and preserves the run identity':
 					'run-outcomes',
-				'pending human review suppresses an ETA timeout until the hard cap, while a deleted item abandons':
+				'a stalled or over-cap run with a live session stays running and queues no retry':
 					'run-outcomes',
 				'missing items preserve active sessions until recovery; closing the linked source abandons cleanly':
 					'run-outcomes',

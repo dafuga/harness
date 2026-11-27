@@ -21,7 +21,7 @@ export const shellsVerificationScopes: Record<string, VerificationScope> = {
 			'test/shells-planning.test.ts': {
 				'a shell plan is visual: it is planned for the desktop viewport under Shells':
 					'shells-planning',
-				'an agent asked from Shells proposes a shell, and it is planned with an image':
+				'an agent asked from Shells proposes a shell, and it is planned with responsive screenshots':
 					'shells-planning'
 			}
 		},
