@@ -5,6 +5,14 @@ import { canaryHub, canaryOptions, canaryTracker } from './support/needsYouCanar
 import type { CanaryWorld } from './support/needsYouCanaryWorld.types';
 
 const everyHand = new Set(['mac', 'iphone'] as const);
+const healthyNative = {
+	installedBuild: '20261127083049',
+	observedAt: '2026-11-26T18:00:00.000Z',
+	route: 'production',
+	session: 'google-approved',
+	receive: 'fresh-inbox',
+	write: 'answer-available'
+};
 
 /** Daniel taps the option each ask names. */
 function obedient(world: CanaryWorld) {
@@ -21,6 +29,20 @@ function setup() {
 	return { world, release, item: () => world.rows.get(release)! };
 }
 
+function withNativeReadiness(
+	options: ReturnType<typeof canaryOptions>,
+	phoneWrite = healthyNative.write
+) {
+	return {
+		...options,
+		nativeReadiness: async () => ({
+			release: options.release,
+			mac: { ...healthyNative, installedBuild: '086d959532' },
+			iphone: { ...healthyNative, write: phoneWrite }
+		})
+	};
+}
+
 const states = (report: Awaited<ReturnType<typeof runCanary>>) =>
 	Object.fromEntries(report.results.map((result) => [result.surface, result.state]));
 
@@ -28,13 +50,29 @@ describe('needs-you release canary', () => {
 	test('passes only when all three surfaces read back as answered by Daniel', async () => {
 		const { world, release, item } = setup();
 		const hub = canaryHub(world);
-		const report = await runCanary(
-			canaryOptions(world, { release, taps: everyHand, web: async () => hub.web }, obedient(world))
+		const options = canaryOptions(
+			world,
+			{ release, taps: everyHand, web: async () => hub.web },
+			obedient(world)
 		);
+		const report = await runCanary(withNativeReadiness(options));
 		expect(states(report)).toEqual({ web: 'passed', mac: 'passed', iphone: 'passed' });
 		expect(report.passed).toBe(true);
 		expect(hub.state.closed).toBe(true);
 		expect(world.asked()).toHaveLength(3);
+		const alerts = world.commands.filter(([verb]) => verb === 'alert');
+		expect(alerts).toHaveLength(3);
+		for (const [index, ask] of world.asked().entries()) {
+			const alert = alerts[index]!;
+			expect(alert[1]).toBe(release);
+			expect(alert[2]).toContain(ask.id);
+			expect(alert[2]).toContain(report.results[index]!.surface);
+			expect(alert[2]).toContain('option 2 ("Canary B")');
+			expect(alert[2]).toMatch(/deadline 2026-11-26T18:\d{2}:\d{2}\.000Z/);
+			const position = world.commands.indexOf(alert);
+			expect(world.commands[position - 1]?.slice(0, 2)).toEqual(['flag', ask.id]);
+			expect(world.commands[position + 1]?.slice(0, 2)).toEqual(['show', ask.id]);
+		}
 		for (const ask of world.asked()) {
 			expect(ask).toMatchObject({ status: 'done', answer_option: '2' });
 		}
@@ -46,6 +84,30 @@ describe('needs-you release canary', () => {
 		expect(item().notes.join('\n')).toContain('needs-you canary PASSED');
 		expect(item().status).not.toBe('blocked');
 		expect(item().needs_daniel).toBeFalsy();
+	});
+
+	test('holds the phone before its window when the production write grant is absent', async () => {
+		const { world, release, item } = setup();
+		const options = canaryOptions(world, { release, taps: everyHand }, obedient(world));
+		const report = await runCanary(withNativeReadiness(options, 'missing-grant'));
+		expect(states(report)).toEqual({ web: 'passed', mac: 'passed', iphone: 'unverified' });
+		expect(report.results[2]?.detail).toContain('write grant missing');
+		expect(report.results[2]?.detail).toContain(healthyNative.installedBuild);
+		expect(world.asked()).toHaveLength(2);
+		expect(world.commands.filter(([verb]) => verb === 'alert')).toHaveLength(2);
+		expect(item()).toMatchObject({ status: 'blocked' });
+	});
+
+	test('still requires a real answer after readiness and a successful coordinator alert', async () => {
+		const { world, release, item } = setup();
+		const options = canaryOptions(world, { release, taps: everyHand, tapTimeoutMs: 3000 });
+		const report = await runCanary(withNativeReadiness(options));
+		expect(states(report)).toEqual({ web: 'passed', mac: 'not-seen', iphone: 'not-seen' });
+		expect(report.results[2]?.detail).toContain(
+			'delivery of this ask to the device is unconfirmed'
+		);
+		expect(world.commands.filter(([verb]) => verb === 'alert')).toHaveLength(3);
+		expect(item()).toMatchObject({ status: 'blocked' });
 	});
 
 	test('keeps a signed-out release blocked with a structured ask and raises no web ask', async () => {
