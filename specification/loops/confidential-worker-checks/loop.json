@@ -1,0 +1,47 @@
+{
+	"name": "confidential-worker-checks",
+	"goal": "Mac releases a pinned Harness check only to an attested disposable VM, verifies result and independent cleanup before reuse",
+	"createdAt": "2026-11-27T19:11:47.254Z",
+	"updatedAt": "2026-11-27T19:30:48.631Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-27T19:13:38.169Z",
+			"evidence": "Tracker 5f03xc plan and children cover TDX checks, Mac-bound admission, lease cleanup and subsequent session integration."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-27T19:30:46.203Z",
+			"evidence": "Offline checks path in deploy/confidential-worker, local Tracker admission and reserved session target. Measured free-server boot image qualification awaits hardware."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-27T19:30:48.631Z",
+			"evidence": "Offline TLS, signed SNP admission and negative cases, cleanup/reconcile fixtures and Tracker red/green checks. Live verification remains open."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

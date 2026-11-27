@@ -11,6 +11,7 @@ import type {
 import {
 	automaticRequestHold,
 	canonicalNode,
+	confidentialSessionHold,
 	dueItemHold,
 	dueOwner,
 	hasOpenSession,
@@ -31,6 +32,8 @@ export function requestLaunch(
 ): TrackerDispatchDecision {
 	const { item } = snapshot;
 	if (!item || inactive(item)) return skip('held', 'item is missing or inactive');
+	const hold = confidentialRequestHold(item, request);
+	if (hold) return skip('held', hold);
 	if (!request.token.trim()) return skip('conflict', 'launch token is required');
 	if (request.source === 'recovery')
 		return recoveryIntent(snapshot, { item, request }, policy, now);
@@ -39,6 +42,11 @@ export function requestLaunch(
 	return request.source === 'manual'
 		? manualIntent(snapshot, { ...request, item }, policy, now)
 		: dueIntent(snapshot, { item, token: request.token }, policy, now);
+}
+
+function confidentialRequestHold(item: TrackerDispatchItem, request: TrackerLaunchRequest) {
+	const requested = request.source === 'manual' ? request.options?.computer : undefined;
+	return confidentialSessionHold(item.computer, item.launch?.target, requested);
 }
 
 function manualIntent(

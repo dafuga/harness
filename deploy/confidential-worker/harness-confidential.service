@@ -1,0 +1,19 @@
+[Unit]
+Description=Single-use attested Harness checks
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/boot-confidential-worker
+ExecStopPost=/usr/bin/systemctl --no-block poweroff
+StandardInput=null
+StandardOutput=null
+StandardError=null
+LimitCORE=0
+Restart=no
+RuntimeMaxSec=110min
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=multi-user.target

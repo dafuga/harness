@@ -78,6 +78,7 @@
 			"dueGrantHold",
 			"trackerFleetNodes",
 			"trackerNodeNames",
+			"confidentialSessionHold",
 			"minute",
 			"canonicalNode",
 			"knownNode",
@@ -281,6 +282,11 @@
 				"name": "trackerNodeNames.hub",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "confidentialSessionHold.names",
+				"type": "(string | null | undefined)[]",
+				"required": false
 			},
 			{
 				"name": "canonicalNode.name",
@@ -1254,6 +1260,24 @@
 					{
 						"name": "trackerNodeNames",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "confidentialSessionHold",
+				"inputs": [
+					{
+						"name": "confidentialSessionHold.names",
+						"type": "(string | null | undefined)[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "confidentialSessionHold",
+						"type": "string | null"
 					}
 				],
 				"errors": [],
