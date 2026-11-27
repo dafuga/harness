@@ -4,7 +4,7 @@
 	"uid": "u_fyf7e7kyi5",
 	"kind": "adapter",
 	"title": "Tracker tmux",
-	"responsibility": "Launches managed Tracker sessions, reads retained panes, guards terminal writes against pane, cursor, and provider changes, and runs verify commands in attempt worktrees.",
+	"responsibility": "Launches managed Tracker sessions, reads retained panes, guards terminal writes against pane, cursor, and provider changes, and verifies completed attempts in their recorded native or Docker runtime.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -359,6 +359,18 @@
 				"name": "trackerManagedVerification.directory",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "trackerManagedVerification.profiles",
+				"type": "TrackerManagedProfiles",
+				"required": true,
+				"description": "Approved native and Docker profiles available to this managed launcher."
+			},
+			{
+				"name": "trackerManagedVerification.platform",
+				"type": "typeof process.platform",
+				"required": true,
+				"description": "Host operating system used to admit native macOS verification."
 			},
 			{
 				"name": "launchTmux.target",
@@ -1240,6 +1252,18 @@
 						"name": "trackerManagedVerification.directory",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "trackerManagedVerification.profiles",
+						"type": "TrackerManagedProfiles",
+						"required": true,
+						"description": "Approved native and Docker profiles available to this managed launcher."
+					},
+					{
+						"name": "trackerManagedVerification.platform",
+						"type": "typeof process.platform",
+						"required": true,
+						"description": "Host operating system used to admit native macOS verification."
 					}
 				],
 				"outputs": [
@@ -1805,6 +1829,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-managed-provider-docker",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "adapter.agents-providers-module-task-runner-adapter-task-usage",
 			"via": "import",

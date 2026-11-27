@@ -55,7 +55,7 @@ export function trackerManagedHostLauncher(
 		),
 		inspect: ({ node, keys }, signal) =>
 			inspectManagedSessions({ directory, tmux, node, keys }, signal),
-		verify: trackerManagedVerification(directory),
+		verify: trackerManagedVerification(directory, profiles, platform),
 		stop: (run, signal) => stopManagedRun({ directory, tmux }, run, signal),
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
@@ -94,7 +94,7 @@ async function startManagedSession(
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
 		const plan = await prepareManagedLaunch(
-			{ directory: runDirectory, script, briefPath },
+			{ directory: runDirectory, script, briefPath, image: command.image },
 			input,
 			client,
 			signal

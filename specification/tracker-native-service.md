@@ -737,19 +737,26 @@ supervise`, and install starts it at once. The supervisor holds one lock per
 
 ## Completion review
 
-- **Verify.** A managed macOS route may set `verify` to a shell command, for
-  example `"verify": "~/.bun/bin/bun run test"`. After `tracker done`, the run
-  waits in `verifying` while the command runs in that run's worktree under
-  `/bin/bash -lc`, with a clean environment and a 30 minute limit. Its process
-  group is killed on exit, timeout and shutdown. Exit 0 records `done`. Any
-  other exit reopens the item with the last output lines as a note, records
-  `failed` and retries within the normal limit. Output matching a known
-  credential format is withheld from the note. A restart runs an interrupted
-  verify again; reopening the item stops it. Runs record their checkout in
-  `source_repo`, which selects the command, so routes sharing a checkout must
-  agree. Linux (Docker) routes and external launch drivers refuse `verify`:
-  their worktrees must not run on the host. Done notifications and callbacks
-  are still sent when the session reports done, before verification.
+- **Verify.** A managed repository route may set `verify` to a shell command.
+  After `tracker done`, the run enters `verifying`. On macOS, the command runs in
+  the attempt worktree under `/bin/bash -lc` with a clean environment. For a
+  Linux route, Tracker waits for the worker to finish exporting its files and
+  exit successfully. It stages the attempt worktree in a fresh volume and runs
+  `/bin/sh -c` in the same pinned Linux image, offline in `/workspace`. The
+  image must provide the verification tools. Workspace staging excludes host
+  Git metadata, installed dependencies and the Bun cache. The verifier discards
+  its writes and removes its containers and volume.
+  The 30-minute timeout includes waiting for the worker. Exit 0 records
+  `done`. A failure reopens the item with the last output lines as a note,
+  records `failed` and retries within the normal limit. Output matching a known
+  credential format is withheld. A restart reruns an interrupted check, and
+  reopening the item cancels it. Routes sharing a checkout must agree on the
+  command because `source_repo` selects it. A private launch receipt pins the
+  verification backend. An older receipt can establish native execution from
+  an in-place workdir or the native Claude handshake. An ambiguous receipt or
+  a changed Docker image fails the check and requires a fresh attempt.
+  External launch drivers refuse `verify`. Done notifications and callbacks
+  are sent when the session reports done, before verification.
 - **Reject.** `tracker reject ITEM [reason...]` reopens a completed item. When
   this computer's latest attempt produced the completion, that run becomes
   `rejected` and retries within the normal limit. Otherwise the item is only

@@ -15,6 +15,8 @@ export interface TrackerManagedReceipt {
 	tmux: string;
 	issuedAt: number;
 	checkClaudeStartup?: true;
+	/** Native shell or pinned Docker image used by this attempt. Older receipts omit it. */
+	verifyRuntime?: string;
 }
 
 export interface TrackerManagedCommand {

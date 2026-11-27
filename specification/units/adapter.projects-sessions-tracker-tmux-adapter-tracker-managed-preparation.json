@@ -35,6 +35,12 @@
 				"required": true
 			},
 			{
+				"name": "prepareManagedLaunch.image",
+				"type": "string",
+				"required": false,
+				"description": "Pinned local Docker image recorded for post-done verification."
+			},
+			{
 				"name": "prepareManagedLaunch.input",
 				"type": "TrackerHostStartRequest",
 				"required": true
@@ -98,6 +104,12 @@
 						"name": "prepareManagedLaunch.briefPath",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "prepareManagedLaunch.image",
+						"type": "string",
+						"required": false,
+						"description": "Pinned local Docker image recorded for post-done verification."
 					},
 					{
 						"name": "prepareManagedLaunch.input",

@@ -62,7 +62,7 @@ export interface TrackerManagedLaunchConfig {
 export interface TrackerHostRepository {
 	repo: string;
 	platform: 'linux' | 'macos';
-	/** Shell command that must pass after done. Managed macOS routes only. */
+	/** Shell command that must pass after done. Runs in the managed attempt’s verification backend. */
 	verify?: string;
 	/** False runs sessions in the checkout itself. Non-git directories always run in place. */
 	worktree?: boolean;

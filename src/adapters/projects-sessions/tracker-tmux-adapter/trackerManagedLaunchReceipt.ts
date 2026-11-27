@@ -30,7 +30,10 @@ const receiptSchema = z.strictObject({
 	token: z.string().regex(/^[a-f0-9]{64}$/),
 	tmux: z.string().regex(/^auto-[a-z0-9]{6}-r[0-9]+$/),
 	issuedAt: z.int().nonnegative(),
-	checkClaudeStartup: z.literal(true).optional()
+	checkClaudeStartup: z.literal(true).optional(),
+	verifyRuntime: z
+		.union([z.literal('native'), z.string().regex(/^sha256:[a-f0-9]{64}$/)])
+		.optional()
 });
 
 export function trackerManagedToken(node: string, key: string): string {

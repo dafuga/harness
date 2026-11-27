@@ -21,7 +21,12 @@ export function reserveLaunchDirectory(path: string): boolean {
 }
 
 export async function prepareManagedLaunch(
-	{ directory, script, briefPath }: { directory: string; script: string; briefPath: string },
+	{
+		directory,
+		script,
+		briefPath,
+		image
+	}: { directory: string; script: string; briefPath: string; image?: string },
 	input: TrackerHostStartRequest,
 	client: TrackerWorkerClient,
 	signal: AbortSignal
@@ -36,6 +41,7 @@ export async function prepareManagedLaunch(
 		token: trackerManagedToken(input.node, input.key),
 		tmux: managedSessionName(input.itemId, input.runId),
 		issuedAt: Date.now(),
+		verifyRuntime: input.backend === 'native' ? 'native' : image,
 		...(input.backend === 'native' &&
 			input.selection.provider === 'claude' && { checkClaudeStartup: true })
 	};

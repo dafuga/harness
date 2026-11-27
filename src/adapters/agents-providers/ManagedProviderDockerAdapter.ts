@@ -81,7 +81,7 @@ export class ManagedProviderDockerAdapter {
 		workspace.signal.throwIfAborted();
 		const user = dockerUser();
 		const cwd = await realpath(workspace.cwd);
-		const daemon = await dockerDaemon();
+		const daemon = await dockerDaemon(undefined, workspace.dockerHome);
 		const directory = await launchDirectory(cwd);
 		await recoverLaunches(directory, daemon, workspace.signal);
 		await requireWorkspaceImage(daemon, workspace.image);
@@ -102,7 +102,7 @@ export class ManagedProviderDockerAdapter {
 			try {
 				return await collect(attachContainer(daemon, id));
 			} finally {
-				await exportWorkspace(daemon, launch, storage);
+				if (!workspace.discardChanges) await exportWorkspace(daemon, launch, storage);
 			}
 		} finally {
 			if (await removeLaunch(daemon, launch)) await forgetLaunch(directory, launch);

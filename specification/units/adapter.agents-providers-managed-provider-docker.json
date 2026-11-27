@@ -4,7 +4,7 @@
 	"uid": "u_ymrcybx25k",
 	"kind": "adapter",
 	"title": "ManagedProviderDockerAdapter",
-	"responsibility": "Run offline Linux provider fixtures, attach their standard streams, and reclaim task-owned containers on completion or a later launch.",
+	"responsibility": "Run offline Linux workers and verification commands in task-owned volumes, export worker edits, discard verification writes, and recover owned containers and volumes.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"catalog": {
@@ -115,6 +115,12 @@
 				"name": "dockerDaemon.context",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "dockerDaemon.home",
+				"type": "string",
+				"required": false,
+				"description": "Private host profile containing the Docker context for this launch."
 			},
 			{
 				"name": "requireWorkspaceImage.daemon",
@@ -549,6 +555,12 @@
 						"name": "dockerDaemon.context",
 						"type": "string",
 						"required": false
+					},
+					{
+						"name": "dockerDaemon.home",
+						"type": "string",
+						"required": false,
+						"description": "Private host profile containing the Docker context for this launch."
 					}
 				],
 				"outputs": [

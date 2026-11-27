@@ -2,7 +2,7 @@
 	"name": "tracker-docker-completion-verify",
 	"goal": "Run Linux post-done verification against the completed attempt workspace inside its configured Docker sandbox and preserve macOS verification.",
 	"createdAt": "2026-11-27T18:43:27.814Z",
-	"updatedAt": "2026-11-27T18:45:10.401Z",
+	"updatedAt": "2026-11-27T18:49:24.499Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,7 +25,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:49:24.499Z",
+			"evidence": "ab71c631e3: the runtime reported host exit 76 rather than Docker exit 23; managed Linux configuration also threw. The two existing cancellation cases passed."
 		},
 		{
 			"id": "implement",

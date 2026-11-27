@@ -1,4 +1,7 @@
 // @harness-uid u_ymrcybx25k
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { pipeline } from 'node:stream/promises';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -92,15 +95,22 @@ async function transfer(
 ): Promise<void> {
 	signal.throwIfAborted();
 	const env = { ...environment, COPYFILE_DISABLE: '1' };
-	const source = Bun.spawn(from, { env, signal, stdout: 'pipe', stderr: 'ignore' });
+	const source = spawn(from[0], from.slice(1), {
+		env,
+		signal,
+		stdio: ['ignore', 'pipe', 'ignore']
+	});
+	const target = spawn(to[0], to.slice(1), { env, signal, stdio: ['pipe', 'ignore', 'ignore'] });
+	const sourceExit = once(source, 'close');
+	const targetExit = once(target, 'close');
+	const copy = pipeline(source.stdout, target.stdin, { signal });
 	try {
-		const target = Bun.spawn(to, { env, signal, stdin: source.stdout, stderr: 'ignore' });
-		const actual = await target.exited;
-		if (actual !== 0) throw new ModuleTaskRunError('Workspace archive destination failed.');
-		if ((await source.exited) !== 0)
-			throw new ModuleTaskRunError('Workspace archive source failed.');
+		const [[readCode], [writeCode]] = await Promise.all([sourceExit, targetExit, copy]);
+		if (readCode !== 0 || writeCode !== 0)
+			throw new ModuleTaskRunError('Workspace archive transfer failed.');
 	} finally {
-		if (source.exitCode === null) source.kill();
-		await source.exited;
+		source.kill();
+		target.kill();
+		await Promise.allSettled([sourceExit, targetExit, copy]);
 	}
 }

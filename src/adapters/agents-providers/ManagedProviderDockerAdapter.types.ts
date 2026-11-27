@@ -4,6 +4,10 @@ export interface DockerTaskWorkspace {
 	cwd: string;
 	image: string;
 	signal: AbortSignal;
+	/** Verification reads the staged workspace and discards any guest changes. */
+	discardChanges?: boolean;
+	/** Private host profile that selects the local Docker context. */
+	dockerHome?: string;
 }
 
 export interface DockerTaskCreate {
