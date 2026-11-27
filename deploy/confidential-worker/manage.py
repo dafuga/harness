@@ -94,7 +94,7 @@ def execute(directory, mode, bundle, domain, enrollment):
     try:
         result = subprocess.run([str(BINARY), "check", str(directory / "lease.json"), enrollment["Tunnel"], bundle],
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                env=ENV, timeout=6600, check=True)
+                                env=ENV, timeout=10830, check=True)
         guest = json.loads(result.stdout)
         require(guest["result"] == "passed" and guest["guestScratch"] == "removed"
                 and guest.get("scratchKey") == "retired" and guest["commit"] == enrollment["Commit"] and guest["instanceId"] == enrollment["SNP"]["ReportID"]

@@ -12,7 +12,7 @@ StandardOutput=null
 StandardError=null
 LimitCORE=0
 Restart=no
-RuntimeMaxSec=110min
+RuntimeMaxSec=180min
 TimeoutStopSec=30s
 
 [Install]
