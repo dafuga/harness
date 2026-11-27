@@ -73,7 +73,9 @@ describe('needs-you canary across a Tracker restart', () => {
 		expectCleanPass(run, report.passed);
 		expect([...met]).toEqual(expect.arrayContaining(['show', 'add', 'flag', 'done', 'note']));
 	});
+});
 
+describe('needs-you canary live relay', () => {
 	test('holds an ask whose live alert the Tracker did not confirm and continues other surfaces', async () => {
 		const run = setup(
 			([verb, , message]) => verb === 'alert' && Boolean(message?.includes('on mac'))
@@ -86,7 +88,9 @@ describe('needs-you canary across a Tracker restart', () => {
 		expect(run.world.asked()[1]?.answered_at).toBeFalsy();
 		expect(run.item()).toMatchObject({ status: 'blocked' });
 	});
+});
 
+describe('needs-you canary recovery and readiness', () => {
 	test('records the hold when the tracker restarts as the result is written', async () => {
 		let refused = 0;
 		const run = setup((args) => args[0] === 'note' && ++refused <= 5);
@@ -129,7 +133,9 @@ describe('needs-you canary across a Tracker restart', () => {
 		);
 		expect(report.results[2]?.detail).toContain('production Tracker answer hop unverified');
 	});
+});
 
+describe('needs-you canary Tracker error limits', () => {
 	test('gives up in bounded time when the tracker stays down', async () => {
 		const run = setup(() => true);
 		await expect(runCanary(run.options)).rejects.toThrow('native service unavailable');

@@ -63,10 +63,10 @@ describe('needs-you release canary', () => {
 		const alerts = world.commands.filter(([verb]) => verb === 'alert');
 		expect(alerts).toHaveLength(3);
 		for (const [index, ask] of world.asked().entries()) {
-			const alert = alerts[index]!;
+			const alert = alerts[index];
 			expect(alert[1]).toBe(release);
 			expect(alert[2]).toContain(ask.id);
-			expect(alert[2]).toContain(report.results[index]!.surface);
+			expect(alert[2]).toContain(report.results[index].surface);
 			expect(alert[2]).toContain('option 2 ("Canary B")');
 			expect(alert[2]).toMatch(/deadline 2026-11-26T18:\d{2}:\d{2}\.000Z/);
 			const position = world.commands.indexOf(alert);
@@ -85,7 +85,9 @@ describe('needs-you release canary', () => {
 		expect(item().status).not.toBe('blocked');
 		expect(item().needs_daniel).toBeFalsy();
 	});
+});
 
+describe('needs-you native readiness', () => {
 	test('holds the phone before its window when the production write grant is absent', async () => {
 		const { world, release, item } = setup();
 		const options = canaryOptions(world, { release, taps: everyHand }, obedient(world));
@@ -97,7 +99,9 @@ describe('needs-you release canary', () => {
 		expect(world.commands.filter(([verb]) => verb === 'alert')).toHaveLength(2);
 		expect(item()).toMatchObject({ status: 'blocked' });
 	});
+});
 
+describe('needs-you release canary sign-in', () => {
 	test('still requires a real answer after readiness and a successful coordinator alert', async () => {
 		const { world, release, item } = setup();
 		const options = canaryOptions(world, { release, taps: everyHand, tapTimeoutMs: 3000 });

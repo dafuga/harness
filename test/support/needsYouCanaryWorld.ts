@@ -47,7 +47,7 @@ function command(rows: Map<string, Row>, args: string[]): CanaryItem {
 	if (verb === 'add') return view(create(rows, body));
 	const row = rows.get(request.path.split('/')[2] ?? '');
 	if (!row) throw new Error('no such item');
-	if (verb === 'alert') return { id: row.id, item_id: row.id, kind: 'alert' } as CanaryItem;
+	if (verb === 'alert') return { id: row.id, item_id: row.id, kind: 'alert' };
 	if (verb !== 'show') {
 		if (!Object.hasOwn(trackerItemTransitions, verb)) throw new Error(`unknown ${verb}`);
 		apply(row, verb, body);
