@@ -91,7 +91,7 @@ async function verifyRecoveryGates({
 			parkedUntil: 0,
 			...item
 		});
-		expect.soft(await service.request(sampleId, recovery), JSON.stringify(item)).not.toMatchObject({
+		expect(await service.request(sampleId, recovery), JSON.stringify(item)).not.toMatchObject({
 			status: 'requested'
 		});
 		changeItem({ launch: null });

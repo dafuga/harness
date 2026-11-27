@@ -34,7 +34,12 @@ export default defineConfig({
 		viewport: { width: 1440, height: 900 }
 	},
 	projects: [
-		{ name: 'chromium', testIgnore: native, use: { browserName: 'chromium', headless: true } },
+		{
+			name: 'chromium',
+			testIgnore: native,
+			// The headless shell can miss the first navigation of a modifier-opened tab.
+			use: { browserName: 'chromium', channel: 'chromium', headless: true }
+		},
 		{ name: 'native', testMatch: native }
 	]
 });

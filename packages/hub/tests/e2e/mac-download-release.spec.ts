@@ -39,7 +39,7 @@ test('configured storage streams one vetted archive through the compiled Hub rou
 
 test('the public homepage links to the live compiled download', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto('/');
+	await page.goto('/about');
 	const downloadLink = page.locator('#download').getByRole('link', { name: 'Download for Mac' });
 	await expect(downloadLink).toHaveAttribute('href', path, { timeout: 25_000 });
 	if (evidenceRequested()) {

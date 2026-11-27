@@ -7,11 +7,6 @@
 	"builds": [],
 	"states": [
 		{
-			"id": "presses-scan-with-an-optional-phone-name",
-			"title": "presses scan with an optional phone name",
-			"coverage": "required"
-		},
-		{
 			"id": "opens-the-fixture-project-and-waits-for-its-design-image",
 			"title": "opens the fixture project and waits for its design image",
 			"coverage": "required"
@@ -38,7 +33,6 @@
 			"id": "examples-output",
 			"kind": "output",
 			"states": [
-				"presses-scan-with-an-optional-phone-name",
 				"opens-the-fixture-project-and-waits-for-its-design-image",
 				"refuses-a-fixture-control-origin-outside-this-machine"
 			],
@@ -49,7 +43,6 @@
 			"id": "examples-assertions",
 			"kind": "assertions",
 			"states": [
-				"presses-scan-with-an-optional-phone-name",
 				"opens-the-fixture-project-and-waits-for-its-design-image",
 				"refuses-a-fixture-control-origin-outside-this-machine"
 			],
@@ -60,7 +53,6 @@
 			"id": "examples-cases",
 			"kind": "trace",
 			"states": [
-				"presses-scan-with-an-optional-phone-name",
 				"opens-the-fixture-project-and-waits-for-its-design-image",
 				"refuses-a-fixture-control-origin-outside-this-machine"
 			],

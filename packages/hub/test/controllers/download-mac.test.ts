@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { readdir, stat } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { beforeAll, expect, test, vi } from 'vitest';
@@ -7,13 +8,17 @@ import * as route from '../../src/routes/downloads/[asset]/+server';
 
 // Router tests run the built app (`vite build`) through SvelteKit's own Server and compiled manifest.
 const hubRoot = fileURLToPath(new URL('../..', import.meta.url));
-const load = (path: string) => import(pathToFileURL(`${hubRoot}/.svelte-kit/${path}`).href);
+// Under Vitest the build goes here: `.svelte-kit` may be the stamped build other checks capture from.
+const kitDir = '.cache/test-kit';
+const load = (path: string) => import(pathToFileURL(`${hubRoot}/${kitDir}/${path}`).href);
 let router: {
 	init(options: Record<string, unknown>): Promise<void>;
 	respond(request: Request, options: Record<string, unknown>): Promise<Response>;
 };
 beforeAll(async () => {
+	const shared = await sharedBuild();
 	await promisify(execFile)('bun', ['x', 'vite', 'build'], { cwd: hubRoot });
+	expect(await sharedBuild(), 'the shared Hub build').toEqual(shared);
 	const { Server } = (await load('output/server/index.js')) as {
 		Server: new (m: unknown) => typeof router;
 	};
@@ -21,6 +26,18 @@ beforeAll(async () => {
 	router = new Server(manifest);
 	await router.init({ env: {}, read: () => Promise.reject(new Error('no static read')) });
 }, 180_000);
+
+/** When each file of the shared build was last written; empty when nothing has built it. */
+async function sharedBuild(): Promise<string[]> {
+	const root = `${hubRoot}/.svelte-kit`;
+	const entries = await readdir(root, { withFileTypes: true, recursive: true }).catch(() => []);
+	const files = entries.filter((entry) => entry.isFile());
+	const written = files.map(async (entry) => {
+		const path = `${entry.parentPath}/${entry.name}`;
+		return `${path} ${(await stat(path)).mtimeMs}`;
+	});
+	return (await Promise.all(written)).sort();
+}
 
 /** A request through the built app's router, with the platform env the route receives. */
 function viaRouter(path: string, method: string, env: Record<string, unknown>): Promise<Response> {

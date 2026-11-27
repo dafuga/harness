@@ -64,6 +64,36 @@ export const registeredVerificationScopes: Record<string, VerificationScope> = {
 			'tests/e2e/game-level-lifecycle.spec.ts': levelLifecycleStates
 		}
 	},
+	'project-overview-publisher': {
+		package: 'desktop',
+		vitest: {
+			'test/services/tracker-overview-publisher.test.ts': {
+				'without a verified connection nothing is read or published': 'absent',
+				'a connected owner publishes the display snapshot on start and every interval': 'publish',
+				'an unavailable tracker is published as the explicit unavailable snapshot': 'publish',
+				'a read that throws publishes unavailable and never reuses an earlier snapshot': 'publish',
+				'a refused owner stops publishing, and no later flight writes': 'denied',
+				'a failure that is not a refusal only skips that flight': 'publish',
+				'stop before a read completes discards the result and writes nothing': 'race',
+				'an account change during a read discards that flight': 'race',
+				'a flight still in progress blocks the next interval from overlapping it': 'race',
+				'stop ends the interval and a second start is a no-op until the next start': 'race',
+				'is opt-in: nothing is created unless HARNESS_TRACKER_OVERVIEW_PUBLISH is 1': 'absent',
+				'no verified Hub connection means no publisher even when opted in': 'absent'
+			},
+			'test/services/tracker-overview-publisher-admission.test.ts': {
+				'fails closed without a configured owner actor, even when opted in': 'absent',
+				'admission: a signed-in non-owner is never read or sent to, and is not re-checked each interval':
+					'absent',
+				're-entry: an owner who signs in after a non-owner publishes without a restart': 'publish',
+				're-entry: a refused owner publishes again only after a new connection, without a restart':
+					'denied',
+				'the owner snapshot validates both subscriptions and routine freshness without a live lookup':
+					'publish'
+			}
+		},
+		playwright: {}
+	},
 	...remoteVerificationScopes,
 	...recordedEvidenceScopes,
 	...hostedVerificationScopes,

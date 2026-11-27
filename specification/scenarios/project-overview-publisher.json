@@ -34,16 +34,16 @@
 		{
 			"id": "publisher-unit",
 			"kind": "unit",
-			"runner": "vitest",
-			"target": "test/services/tracker-overview-publisher.test.ts",
+			"runner": "command",
+			"target": "bun ../../test/verification-output.ts vitest test/services/tracker-overview-publisher.test.ts",
 			"cwd": "packages/desktop",
 			"timeoutMs": 60000
 		},
 		{
 			"id": "publisher-admission",
 			"kind": "unit",
-			"runner": "vitest",
-			"target": "test/services/tracker-overview-publisher-admission.test.ts",
+			"runner": "command",
+			"target": "bun ../../test/verification-output.ts vitest test/services/tracker-overview-publisher-admission.test.ts",
 			"cwd": "packages/desktop",
 			"timeoutMs": 60000
 		},
@@ -51,7 +51,7 @@
 			"id": "publisher-wire",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun x playwright test tests/e2e/project-overview-publisher.spec.ts --project=chromium --workers=1",
+			"target": "bun x playwright test tests/e2e/project-overview-publisher.spec.ts --project=native --workers=1",
 			"cwd": "packages/desktop"
 		}
 	],

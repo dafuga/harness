@@ -27,7 +27,7 @@ function stampScript(): string {
 const git = (...args: string[]) =>
 	execFileSync('git', args, { cwd: source, encoding: 'utf8' }).trim();
 
-function stamp(configuration: string) {
+function stamp(configuration: string, extra: Record<string, string> = {}) {
 	return spawnSync('/bin/sh', ['-c', stampScript()], {
 		encoding: 'utf8',
 		env: {
@@ -35,7 +35,8 @@ function stamp(configuration: string) {
 			CONFIGURATION: configuration,
 			SRCROOT: source,
 			TARGET_BUILD_DIR: directory,
-			INFOPLIST_PATH: 'Info.plist'
+			INFOPLIST_PATH: 'Info.plist',
+			...extra
 		}
 	});
 }
@@ -89,3 +90,31 @@ test.runIf(process.platform === 'darwin')('a Release build refuses a modified tr
 	expect(result.stderr).toContain('clean tracked worktree');
 	expect(revisionOf()).toBeNull();
 });
+
+/** Harness verification builds from an exported commit that has no repository of its own. */
+const exported = { HARNESS_VERIFY: '1', HARNESS_VERIFY_REVISION: 'a'.repeat(40) };
+
+test.runIf(process.platform === 'darwin')(
+	'a simulator Release build of a verification snapshot stamps the verified commit',
+	() => {
+		rmSync(join(source, '.git'), { recursive: true, force: true });
+		const result = stamp('Release', { ...exported, PLATFORM_NAME: 'iphonesimulator' });
+		expect(result.status, result.stderr).toBe(0);
+		expect(revisionOf()).toBe('a'.repeat(40));
+	}
+);
+
+test.runIf(process.platform === 'darwin')(
+	'a Release build without a repository is refused outside simulator verification',
+	() => {
+		rmSync(join(source, '.git'), { recursive: true, force: true });
+		for (const env of [
+			{ ...exported, PLATFORM_NAME: 'iphoneos' },
+			{ ...exported, HARNESS_VERIFY: '0', PLATFORM_NAME: 'iphonesimulator' },
+			{ ...exported, HARNESS_VERIFY_REVISION: 'main', PLATFORM_NAME: 'iphonesimulator' }
+		]) {
+			expect(stamp('Release', env).status).not.toBe(0);
+			expect(revisionOf()).toBeNull();
+		}
+	}
+);

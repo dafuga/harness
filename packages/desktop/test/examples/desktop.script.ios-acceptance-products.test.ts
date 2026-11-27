@@ -107,9 +107,9 @@ test('builds the four products and proves the renderer they carry', () => {
 			{
 				unitId: 'desktop.script.ios-acceptance-products',
 				symbol: 'acceptanceProducts',
-				state: 'builds-the-five-products-and-proves-the-renderer-they-carry',
+				state: 'builds-the-four-products-and-proves-the-renderer-they-carry',
 				evidence: 'examples-cases',
-				file: 'builds-the-five-products-and-proves-the-renderer-they-carry.json'
+				file: 'builds-the-four-products-and-proves-the-renderer-they-carry.json'
 			},
 			[
 				{

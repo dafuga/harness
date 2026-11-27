@@ -1,5 +1,6 @@
 // @harness-uid u_p43nh5e4yc
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, test, vi } from 'vitest';
+import { expect } from '../../../../test/verificationExpect';
 import type { OverviewSnapshot } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
 import type { TrackerOverviewAuthority } from '../../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/TrackerOverviewPublisher.types';
 import { TrackerOverviewPublisher } from '../../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/TrackerOverviewPublisher';
@@ -20,7 +21,6 @@ const ready = {
 } as OverviewSnapshot;
 const unavailable = { status: 'unavailable' } as OverviewSnapshot;
 const INTERVAL = 20_000;
-/** A deferred read or put that the test resolves by hand. */
 function deferred<T>() {
 	let resolve!: (value: T) => void;
 	return { promise: new Promise<T>((done) => (resolve = done)), resolve };

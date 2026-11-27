@@ -6,11 +6,11 @@ export const planFixtureVerificationScopes: Record<string, VerificationScope> = 
 		package: 'desktop',
 		vitest: {
 			'test/fixture-design-options.test.ts': {
-				'remote: a phone starts a Plan stating no count over the wire; it finishes with three distinct pictures':
+				'remote: a phone starts a Plan stating no count over the wire; it finishes with three responsive mockups':
 					'remote',
-				'local: a window opens its project and starts a Plan stating no count; it finishes with three distinct pictures':
+				'local: a window opens its project and starts a Plan stating no count; it finishes with three responsive mockups':
 					'local',
-				'native: the fixture project plans with its stand-in providers, stating no count; it finishes with three distinct pictures':
+				'native: the fixture project plans with its stand-in providers, stating no count; it finishes with three responsive mockups':
 					'native'
 			}
 		},

@@ -109,3 +109,6 @@ and operations services; the earlier `homeSnapshot` reviews remain present.
 
 The Harness Vault entry retains implementation commit `baa2b466c` for the phone adapter that
 offers the native Vault.
+
+The Phase 4 memory-sample count retains implementation commit `31e601f757` for the kernel benchmark
+service; the earlier reviews remain present.

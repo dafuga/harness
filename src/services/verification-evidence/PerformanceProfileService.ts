@@ -74,8 +74,14 @@ export class PerformanceProfileService {
 
 	/** Flush aggregate observations, keeping test values and parameters out of the evidence. */
 	flush(): Measured[] {
-		const measurements = [...this.observations.values()].flatMap(writeObservation);
+		const observations = [...this.observations.entries()];
+		const measurements = observations.flatMap(([, observation]) => measured(observation));
 		this.observations.clear();
+		if (measurements.length)
+			recordObservations(
+				observations.map(([key]) => key),
+				measurements
+			);
 		return measurements;
 	}
 
@@ -151,7 +157,7 @@ function completeObservation(
 	});
 }
 
-function writeObservation(observation: Observation): Measured[] {
+function measured(observation: Observation): Measured[] {
 	const { input, completion, elapsed, samples, peakRss } = observation;
 	const labels = {
 		return: 'synchronous returns',
@@ -176,8 +182,15 @@ function writeObservation(observation: Observation): Measured[] {
 				'Peak RSS of this whole process, normalized to bytes for this runtime, including runner, profiler and earlier work; not memory attributable to one callable.'
 		}
 	];
-	const key = JSON.stringify([input.unit, input.callable ?? '', input.workload, completion]);
-	const name = uniqueCaptureName('observation', key);
+	return measurements;
+}
+
+/**
+ * One capture per flush: every profiled child process shares its check's bounded capture index,
+ * so a line for each observed callable would exhaust it while the measurements themselves fit.
+ */
+function recordObservations(keys: string[], measurements: Measured[]): void {
+	const name = uniqueCaptureName('observation', JSON.stringify(keys));
 	recordCapture(
 		{
 			evidence: name,
@@ -188,7 +201,6 @@ function writeObservation(observation: Observation): Measured[] {
 		},
 		JSON.stringify({ measurements })
 	);
-	return measurements;
 }
 
 /** A workload identifies comparable work; each captured chunk needs its own immutable path. */
