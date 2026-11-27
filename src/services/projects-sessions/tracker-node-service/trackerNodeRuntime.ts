@@ -197,10 +197,11 @@ function launchTarget(
 	current: TrackerItemSnapshot | undefined,
 	node: string
 ) {
-	const wanted = String(fields.computer ?? current?.computer ?? 'auto')
+	const { computer, launch_target } = current ?? {};
+	const wanted = String(fields.computer ?? computer ?? 'auto')
 		.trim()
 		.toLowerCase();
-	const held = confidentialSessionHold(wanted, current?.computer, current?.launch_target);
+	const held = confidentialSessionHold(wanted, computer, launch_target);
 	if (held) throw trackerItemError(held, 409);
 	if (wanted === 'auto' || !wanted) return node;
 	const target = canonicalNode(wanted, {});
