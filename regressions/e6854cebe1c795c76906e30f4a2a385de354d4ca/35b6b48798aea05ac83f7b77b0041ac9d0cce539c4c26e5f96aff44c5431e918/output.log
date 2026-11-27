@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-hA65V5/source
+
+ ✓ test/tracker-node.e2e.test.ts (5 tests | 4 skipped) 9555ms
+   ✓ relaunches a killed managed tmux session and flags after three failed recoveries  9519ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  20:09:21
+   Duration  14.22s (transform 943ms, setup 135ms, collect 1.25s, tests 9.56s, environment 0ms, prepare 29ms)
+
