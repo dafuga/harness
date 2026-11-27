@@ -95,6 +95,10 @@ test('tracker alert reaches Chief of Staff without asking Daniel', () =>
 		});
 		expect(items.getStored(channelItem).notes_log.at(-1)?.text).toContain(outage);
 		expect(inbox()).toMatchObject([{ item_id: channelItem, kind: 'alert', reason: outage }]);
+		const receipt = await run('alert', channelItem, outage, '--json');
+		expect(receipt.code).toBe(0);
+		expect(JSON.parse(receipt.out)).toMatchObject({ item_id: channelItem, kind: 'alert' });
+		expect(inbox()).toHaveLength(1);
 		expect((await run('alert', channelItem)).code).not.toBe(0);
 	}));
 

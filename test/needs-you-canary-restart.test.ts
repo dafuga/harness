@@ -65,13 +65,26 @@ describe('needs-you canary across a Tracker restart', () => {
 	test('loses no step when each kind of command first meets a restart', async () => {
 		const met = new Set<string>();
 		const run = setup((args) => {
-			if (met.has(args[0])) return false;
+			if (args[0] === 'alert' || met.has(args[0])) return false;
 			met.add(args[0]);
 			return true;
 		});
 		const report = await runCanary(run.options);
 		expectCleanPass(run, report.passed);
 		expect([...met]).toEqual(expect.arrayContaining(['show', 'add', 'flag', 'done', 'note']));
+	});
+
+	test('holds an ask whose live alert the Tracker did not confirm and continues other surfaces', async () => {
+		const run = setup(
+			([verb, , message]) => verb === 'alert' && Boolean(message?.includes('on mac'))
+		);
+		const report = await runCanary(run.options);
+		expect(report.results.map((result) => result.state)).toEqual(['passed', 'failed', 'passed']);
+		expect(report.results[1]?.detail).toContain('did not confirm a timely alert');
+		expect(run.calls.filter(([verb]) => verb === 'alert')).toHaveLength(3);
+		expect(run.world.asked()[1]).toMatchObject({ status: 'done' });
+		expect(run.world.asked()[1]?.answered_at).toBeFalsy();
+		expect(run.item()).toMatchObject({ status: 'blocked' });
 	});
 
 	test('records the hold when the tracker restarts as the result is written', async () => {

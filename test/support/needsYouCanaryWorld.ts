@@ -12,7 +12,8 @@ import type {
 } from '../../scripts/needs-you-canary/canary.types';
 import type { CanaryRow as Row, CanaryWorld } from './needsYouCanaryWorld.types';
 
-const context = () => ({ now: new Date(), node: 'test-node', candidates: [] });
+const fixtureStart = Date.parse('2026-11-26T18:00:00Z');
+const context = () => ({ now: new Date(fixtureStart), node: 'test-node', candidates: [] });
 const view = (row: Row) =>
 	({ ...row, needs_daniel: Boolean(row.needs_daniel) }) as unknown as CanaryItem;
 
@@ -120,12 +121,26 @@ export function canaryOptions(
 	overrides: Partial<CanaryOptions> & { release: string },
 	hand?: (question: string) => void
 ): CanaryOptions {
-	let time = Date.parse('2026-11-26T18:00:00Z');
+	let time = fixtureStart;
 	let nonce = 0;
 	return {
 		taps: new Set(),
 		tracker: world.tracker,
 		web: async () => canaryHub(world).web,
+		nativeReadiness: async () => {
+			const observed = {
+				observedAt: new Date(time).toISOString(),
+				route: 'production',
+				session: 'google-approved',
+				receive: 'fresh-inbox',
+				write: 'answer-available'
+			};
+			return {
+				release: overrides.release,
+				mac: { ...observed, installedBuild: '086d959532' },
+				iphone: { ...observed, installedBuild: '20261127083049' }
+			};
+		},
 		clock: {
 			now: () => time,
 			wait: async (ms) => {
