@@ -112,17 +112,7 @@ function trackerStopControl(
 					now: now()
 				});
 				persistDispatchRun(store, stopped, node);
-				return {
-					result: undefined,
-					operation: {
-						itemId: run.item_id,
-						fields: {
-							area_release: run.auto_token,
-							area_attempt: run.attempt,
-							'note+': 'Confirmed run stop; released code area claims'
-						}
-					}
-				};
+				return stoppedClaim(run);
 			});
 		}
 	};
@@ -207,4 +197,18 @@ function guardStopTarget(
 			.get(`harness_tracker_session_item:${run.id}:*`, itemId)
 	)
 		throw trackerItemError('this session is linked to another active Tracker item', 409);
+}
+
+function stoppedClaim(run: TrackerRunReceipt) {
+	return {
+		result: undefined,
+		operation: {
+			itemId: run.item_id,
+			fields: {
+				area_release: run.auto_token,
+				area_attempt: run.attempt,
+				'note+': 'Confirmed run stop; released code area claims'
+			}
+		}
+	};
 }
