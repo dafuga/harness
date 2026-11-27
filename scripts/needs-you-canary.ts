@@ -4,6 +4,7 @@
  * needs-you-release-canary.md). Exit 0: all surfaces passed. Exit 10: the release is held.
  */
 import { randomBytes, randomInt } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { automationChromeTab } from './needs-you-canary/automationChromeTab';
 import { canaryArguments } from './needs-you-canary/canaryArguments';
 import { runCanary } from './needs-you-canary/runCanary';
@@ -14,11 +15,15 @@ const productionHub = 'https://dafuga-harness.pages.dev';
 
 try {
 	const input = canaryArguments(process.argv.slice(2));
+	const { nativeReadinessPath } = input;
 	const report = await runCanary({
 		release: input.release,
 		taps: input.taps,
 		tapTimeoutMs: input.tapTimeoutMs,
 		tracker: trackerCli(input.tracker),
+		nativeReadiness: nativeReadinessPath
+			? async () => JSON.parse(await readFile(nativeReadinessPath, 'utf8'))
+			: undefined,
 		web: () => automationChromeTab(automationChrome, productionHub),
 		clock: {
 			now: () => Date.now(),

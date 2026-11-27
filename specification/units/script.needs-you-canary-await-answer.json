@@ -9,11 +9,21 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/needs-you-canary/awaitAnswer.ts"],
-		"symbols": ["judgeAnswer", "awaitTap", "answerOnWeb"]
+		"symbols": ["answerWindowMs", "judgeAnswer", "awaitTap", "answerOnWeb"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "answerWindowMs.options",
+				"type": "CanaryOptions",
+				"required": true
+			},
+			{
+				"name": "answerWindowMs.scriptedWeb",
+				"type": "boolean",
+				"required": true
+			},
 			{
 				"name": "judgeAnswer.item",
 				"type": "CanaryItem",
@@ -30,13 +40,8 @@
 				"required": true
 			},
 			{
-				"name": "awaitTap.id",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "awaitTap.ask",
-				"type": "CanaryAsk",
+				"name": "awaitTap.live",
+				"type": "LiveCanaryAsk",
 				"required": true
 			},
 			{
@@ -50,17 +55,16 @@
 				"required": true
 			},
 			{
-				"name": "answerOnWeb.id",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "answerOnWeb.ask",
-				"type": "CanaryAsk",
+				"name": "answerOnWeb.live",
+				"type": "LiveCanaryAsk",
 				"required": true
 			}
 		],
 		"outputs": [
+			{
+				"name": "answerWindowMs",
+				"type": "number"
+			},
 			{
 				"name": "judgeAnswer",
 				"type": "Outcome"
@@ -77,6 +81,29 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "answerWindowMs",
+				"inputs": [
+					{
+						"name": "answerWindowMs.options",
+						"type": "CanaryOptions",
+						"required": true
+					},
+					{
+						"name": "answerWindowMs.scriptedWeb",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "answerWindowMs",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "judgeAnswer",
 				"inputs": [
@@ -109,13 +136,8 @@
 						"required": true
 					},
 					{
-						"name": "awaitTap.id",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "awaitTap.ask",
-						"type": "CanaryAsk",
+						"name": "awaitTap.live",
+						"type": "LiveCanaryAsk",
 						"required": true
 					}
 				],
@@ -142,13 +164,8 @@
 						"required": true
 					},
 					{
-						"name": "answerOnWeb.id",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "answerOnWeb.ask",
-						"type": "CanaryAsk",
+						"name": "answerOnWeb.live",
+						"type": "LiveCanaryAsk",
 						"required": true
 					}
 				],

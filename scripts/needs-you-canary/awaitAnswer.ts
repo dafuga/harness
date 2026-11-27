@@ -4,7 +4,8 @@ import type {
 	CanaryItem,
 	CanaryOptions,
 	CanaryOutcome as Outcome,
-	CanaryWeb
+	CanaryWeb,
+	LiveCanaryAsk
 } from './canary.types';
 import { surfaceAnswerers } from './canaryAsk';
 
@@ -12,6 +13,10 @@ const pollMs = 3000;
 const appearMs = 120_000;
 const reloadMs = 30_000;
 const recordMs = 90_000;
+
+export function answerWindowMs(options: CanaryOptions, scriptedWeb: boolean): number {
+	return scriptedWeb ? appearMs + recordMs : (options.tapTimeoutMs ?? 600_000);
+}
 
 const failed = (detail: string): Outcome => ({ state: 'failed', detail });
 
@@ -31,62 +36,63 @@ export function judgeAnswer(item: CanaryItem, ask: CanaryAsk): Outcome {
 async function readAnswer(
 	options: CanaryOptions,
 	id: string,
-	timeoutMs: number
+	end: number
 ): Promise<CanaryItem | null> {
-	const end = options.clock.now() + timeoutMs;
 	for (;;) {
 		const item = await options.tracker(['show', id]);
-		if (item.answered_at) return item;
-		if (options.clock.now() >= end) return null;
-		await options.clock.wait(pollMs);
+		if (item.answered_at) return Date.parse(item.answered_at) <= end ? item : null;
+		const remaining = end - options.clock.now();
+		if (remaining <= 0) return null;
+		await options.clock.wait(Math.min(pollMs, remaining));
 	}
 }
 
-export async function awaitTap(
-	options: CanaryOptions,
-	id: string,
-	ask: CanaryAsk
-): Promise<Outcome> {
-	const timeout = options.tapTimeoutMs ?? 600_000;
-	options.log(`WAITING FOR DANIEL: ${ask.question}`);
-	const item = await readAnswer(options, id, timeout);
+export async function awaitTap(options: CanaryOptions, live: LiveCanaryAsk): Promise<Outcome> {
+	const { id, ask, deadline } = live;
+	const item = await readAnswer(options, id, deadline);
 	if (!item)
-		return { state: 'not-seen', detail: `no tap within ${Math.round(timeout / 60_000)} minutes` };
+		return {
+			state: 'not-seen',
+			detail:
+				'no authoritative answer by the deadline, delivery of this ask to the device is unconfirmed'
+		};
 	const outcome = judgeAnswer(item, ask);
 	const note = 'tapped by hand; answered_by names the write path, not the device';
 	return { ...outcome, detail: `${outcome.detail} (${note})` };
 }
 
-async function findRow(options: CanaryOptions, web: CanaryWeb, marker: string) {
-	const start = options.clock.now();
-	let loaded = start;
+async function findRow(options: CanaryOptions, web: CanaryWeb, live: LiveCanaryAsk) {
+	const end = live.deadline - recordMs;
+	let loaded = options.clock.now();
 	for (;;) {
-		const row = await web.row(marker);
+		const row = await web.row(live.ask.marker);
 		if (row?.length) return row;
 		const now = options.clock.now();
-		if (now - start >= appearMs) return row;
+		if (now >= end) return row;
 		if (now - loaded >= reloadMs) {
 			await web.reload();
 			loaded = now;
 		}
-		await options.clock.wait(pollMs);
+		await options.clock.wait(Math.min(pollMs, end - now));
 	}
 }
 
 export async function answerOnWeb(
 	options: CanaryOptions,
 	web: CanaryWeb,
-	id: string,
-	ask: CanaryAsk
+	live: LiveCanaryAsk
 ): Promise<Outcome> {
+	const { id, ask, deadline } = live;
 	const label = ask.labels[ask.expected - 1]!;
-	const row = await findRow(options, web, ask.marker);
+	const row = await findRow(options, web, live);
 	if (!row) return failed('the test ask did not appear in "Blocked - needs you"');
 	if (!row.includes(label)) return failed('the needs-you row has no option buttons for the ask');
 	if ((await options.tracker(['show', id])).answered_at)
 		return failed('the ask was answered before the script pressed anything');
+	if (options.clock.now() >= deadline)
+		return failed('the answer window closed before the script pressed the option');
 	if (!(await web.press(ask.marker, label))) return failed(`"${label}" could not be pressed`);
-	const item = await readAnswer(options, id, recordMs);
+	const item = await readAnswer(options, id, Math.min(deadline, options.clock.now() + recordMs));
 	if (!item) return failed('the Tracker did not record an answer to the press on the row');
 	return judgeAnswer(item, ask);
 }

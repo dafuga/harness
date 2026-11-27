@@ -79,6 +79,11 @@
 			"unit": "script.needs-you-canary-canary-types",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "script.needs-you-canary-native-readiness",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

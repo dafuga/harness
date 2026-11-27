@@ -2,7 +2,7 @@
 	"name": "mddv81-canary-preflight",
 	"goal": "Block an unready installed surface with its missing hop, relay each live ask through Tracker immediately, and require authoritative answer readback from every surface",
 	"createdAt": "2026-11-27T18:00:36.808Z",
-	"updatedAt": "2026-11-27T18:02:03.816Z",
+	"updatedAt": "2026-11-27T18:08:05.448Z",
 	"template": "regression-prevention",
 	"templateLineage": [
 		"regression-prevention"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:08:04.401Z",
+			"evidence": "900c4b997d: unchanged Vitest command reproduces zero live alerts, a false iPhone pass with a missing grant, and answer timeout without confirmed delivery."
 		},
 		{
 			"id": "propose",
 			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:08:05.448Z",
+			"evidence": "Check each device's release-bound read-only observation immediately before opening its window, log the unverified hop without stopping other surfaces, enqueue exactly one Tracker alert with a UTC deadline after each flag, and keep authoritative answer readback as the only pass condition."
 		},
 		{
 			"id": "implement",

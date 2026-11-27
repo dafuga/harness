@@ -24,13 +24,14 @@ async function holdRelease(options: CanaryOptions, item: CanaryItem, report: Can
 	// Another open question on the release is Daniel's to answer first; never replace it.
 	const otherAsk =
 		item.needs_daniel && !item.answered_at && !item.question?.startsWith(questionPrefix);
+	if (item.status !== 'blocked' || item.blocked_reason?.startsWith(canaryPrefix)) {
+		const open = report.results.filter((result) => result.state !== 'passed');
+		const surfaces = open.map((result) => `${result.surface} ${result.state}`).join(', ');
+		await tracker(['block', release, `${canaryPrefix} ${surfaces}`, '--force']);
+	}
 	if (otherAsk)
 		options.log('The release already has another open ask, so the canary did not replace it.');
 	else await tracker(releaseAskArgs(release, report.results));
-	if (item.status === 'blocked' && !item.blocked_reason?.startsWith(canaryPrefix)) return;
-	const open = report.results.filter((result) => result.state !== 'passed');
-	const surfaces = open.map((result) => `${result.surface} ${result.state}`).join(', ');
-	await tracker(['block', release, `${canaryPrefix} ${surfaces}`, '--force']);
 }
 
 /** Remove only what an earlier canary run put on the release item. */

@@ -22,7 +22,9 @@ export function patientTracker(
 			try {
 				return await tracker(args);
 			} catch (error) {
-				if (!String(error).includes(unanswered) || clock.now() >= end) throw error;
+				// A lost alert reply is ambiguous. Do not resend a live notice to the coordinator.
+				if (args[0] === 'alert' || !String(error).includes(unanswered) || clock.now() >= end)
+					throw error;
 				if (attempt === 1) log(`tracker did not answer "${args[0]}"; trying again`);
 				await clock.wait(retryMs);
 			}

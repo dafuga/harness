@@ -6,6 +6,8 @@ export type CanaryTracker = (args: string[]) => Promise<CanaryItem>;
 
 export interface CanaryItem {
 	id: string;
+	item_id?: string | null;
+	kind?: string;
 	status?: string;
 	blocked_reason?: string | null;
 	question?: string | null;
@@ -38,6 +40,8 @@ export interface CanaryOptions {
 	tracker: CanaryTracker;
 	/** Opens the production tab. Rejects when the browser cannot be reached. */
 	web: () => Promise<CanaryWeb>;
+	/** A fresh read of the coordinator's release-scoped native readiness receipt. */
+	nativeReadiness?: () => Promise<unknown>;
 	clock: CanaryClock;
 	/** A short random word that tells this run's asks apart. */
 	nonce: () => string;
@@ -47,7 +51,7 @@ export interface CanaryOptions {
 	tapTimeoutMs?: number;
 }
 
-export type CanaryState = 'passed' | 'failed' | 'not-seen';
+export type CanaryState = 'passed' | 'failed' | 'not-seen' | 'unverified';
 
 export interface CanaryResult {
 	surface: CanarySurface;
@@ -69,6 +73,12 @@ export interface CanaryAsk {
 	labels: string[];
 	/** The 1-based number of the option to answer with. */
 	expected: number;
+}
+
+export interface LiveCanaryAsk {
+	id: string;
+	ask: CanaryAsk;
+	deadline: number;
 }
 
 export interface CanaryOutcome {
