@@ -2,7 +2,7 @@
 	"name": "mddv81-canary-preflight",
 	"goal": "Block an unready installed surface with its missing hop, relay each live ask through Tracker immediately, and require authoritative answer readback from every surface",
 	"createdAt": "2026-11-27T18:00:36.808Z",
-	"updatedAt": "2026-11-27T18:08:17.133Z",
+	"updatedAt": "2026-11-27T18:12:41.699Z",
 	"template": "regression-prevention",
 	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
@@ -46,12 +46,16 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:12:38.668Z",
+			"evidence": "31126cf3b1 paired with 900c4b997d: 18 unchanged workflow tests passed on daniel-primary-mbp. Adjacent native alert and actor fixture tests bring focused verification to 39/39."
 		},
 		{
 			"id": "guard",
 			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:12:41.699Z",
+			"evidence": "Isolated worktree at 31126cf3b1: bypassed the live alert and allowed missing-grant through native preflight. Four tests rejected the mutation, including zero alerts and the false iPhone pass. Restored both source files, 18/18 passed with a clean worktree."
 		},
 		{
 			"id": "verify",
