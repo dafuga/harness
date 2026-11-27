@@ -2,11 +2,9 @@
 	"name": "mddv81-canary-preflight",
 	"goal": "Block an unready installed surface with its missing hop, relay each live ask through Tracker immediately, and require authoritative answer readback from every surface",
 	"createdAt": "2026-11-27T18:00:36.808Z",
-	"updatedAt": "2026-11-27T18:08:05.448Z",
+	"updatedAt": "2026-11-27T18:08:17.133Z",
 	"template": "regression-prevention",
-	"templateLineage": [
-		"regression-prevention"
-	],
+	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -41,7 +39,9 @@
 		{
 			"id": "implement",
 			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T18:08:17.133Z",
+			"evidence": "Committed release-scoped native receipt and authoritative acknowledgment validation, one-shot Tracker coordinator alert, deadline and independent surface retention. Guard is in root test:unit."
 		},
 		{
 			"id": "green",

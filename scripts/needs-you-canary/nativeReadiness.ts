@@ -3,12 +3,16 @@ import { surfaceAnswerers } from './canaryAsk';
 import type { CanaryOptions, CanarySurface } from './canary.types';
 
 const maxAgeMs = 15 * 60_000;
-const installedBuild = /^(?:\d+(?:\.\d+)*(?:\/\d+)?|[0-9a-f]{7,64})$/i;
+const installedBuildPattern = /^(?:\d+(?:\.\d+)*(?:\/\d+)?|[0-9a-f]{7,64})$/i;
 
 function fields(value: unknown): Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 		? (value as Record<string, unknown>)
 		: {};
+}
+
+function installedBuild(value: unknown): string | undefined {
+	return typeof value === 'string' && installedBuildPattern.test(value) ? value : undefined;
 }
 
 /** Check the coordinator's observations for this installed client just before its ask. */
@@ -30,10 +34,7 @@ export async function checkNativeReadiness(options: CanaryOptions, surface: Cana
 	const at = typeof observed.observedAt === 'string' ? Date.parse(observed.observedAt) : NaN;
 	const age = options.clock.now() - at;
 	const fresh = age >= 0 && age <= maxAgeMs;
-	const build =
-		typeof observed.installedBuild === 'string' && installedBuild.test(observed.installedBuild)
-			? observed.installedBuild
-			: undefined;
+	const build = installedBuild(observed.installedBuild);
 	const production = fresh && observed.route === 'production';
 	const approved = production && observed.session === 'google-approved';
 	const receives = production && observed.receive === 'fresh-inbox';
