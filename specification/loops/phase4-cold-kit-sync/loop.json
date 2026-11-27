@@ -2,7 +2,7 @@
 	"name": "phase4-cold-kit-sync",
 	"goal": "Root tests generate the declared SvelteKit TypeScript configs in a clean checkout without touching existing stamped builds.",
 	"createdAt": "2026-11-27T23:31:17.851Z",
-	"updatedAt": "2026-11-27T23:31:50.088Z",
+	"updatedAt": "2026-11-27T23:33:43.694Z",
 	"template": "regression-prevention",
 	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T23:33:22.123Z",
+			"evidence": "fe2e52ea33724dde1c6750c18c76083ae0b6ccedf3e038f0f54a8de741e7dafa: d56a345fc1 failed the unchanged cold-start guard with the named assertion in a clean native snapshot."
 		},
 		{
 			"id": "propose",
 			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T23:33:23.054Z",
+			"evidence": "Run the existing missing-config sync child without the Vitest build-output switch. Leave the parent runner and skip for existing configs intact. The existing startup guard checks every declared package tsconfig in the normal unit suite."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-27T23:33:43.694Z",
+			"evidence": "The existing root setup now clears VITEST for the config-sync child only. The strengthened previously registered Vitest suite stays in the normal root unit run."
 		},
 		{
 			"id": "green",

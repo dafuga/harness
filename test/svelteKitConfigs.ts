@@ -25,9 +25,12 @@ export function unsyncedKitPackages(root: string): string[] {
 /** Vitest global setup: generates each missing SvelteKit config once, before collection. */
 export default function setup(): void {
 	const root = resolve(import.meta.dirname, '..');
+	// Test-only build directories cannot satisfy the packages' tsconfig extends paths.
+	const env = { ...process.env };
+	delete env.VITEST;
 	for (const name of unsyncedKitPackages(root)) {
 		const cwd = join(root, 'packages', name);
-		const synced = spawnSync('bun', ['run', 'svelte-kit', 'sync'], { cwd, stdio: 'inherit' });
+		const synced = spawnSync('bun', ['run', 'svelte-kit', 'sync'], { cwd, env, stdio: 'inherit' });
 		if (synced.status !== 0) throw new Error(`svelte-kit sync failed in packages/${name}`);
 	}
 }
