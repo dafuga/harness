@@ -1,0 +1,79 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Udvi9q/source
+
+ ❯ test/services/projects-sessions/tracker-managed-foreground.test.ts (1 test | 1 failed) 8903ms
+   × the configured foreground completes managed runs through the normal Tracker done request 8873ms
+     → expected [ { state: 'running', …(1) } ] to not deep equally contain { state: 'running', …(1) }
+ ❯ test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts (1 test | 1 failed) 2413ms
+   × launches native and managed Docker workers through isolated tmux and reuses their durable attempt evidence 2404ms
+     → expected [ Array(4) ] to deeply equal [ 'default', 'default', …(2) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts > launches native and managed Docker workers through isolated tmux and reuses their durable attempt evidence
+AssertionError: expected [ Array(4) ] to deeply equal [ 'default', 'default', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "default",[22m
+[2m    "default",[22m
+[32m-   "tracker-claude-aqua",[39m
+[32m-   "tracker-claude-aqua",[39m
+[31m+   "claude",[39m
+[31m+   "claude",[39m
+[2m  ][22m
+
+ ❯ proveManagedWorker test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts:73:80
+     71|   vi.unstubAllEnvs();
+     72|  }
+     73|  expect(readFileSync(join(root, 'launch-sockets'), 'utf8').trim().spli…
+       |                                                                                ^
+     74|   'default',
+     75|   'default',
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ Module.measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/services/projects-sessions/tracker-managed-foreground.test.ts > the configured foreground completes managed runs through the normal Tracker done request
+AssertionError: expected [ { state: 'running', …(1) } ] to not deep equally contain { state: 'running', …(1) }
+
+[32m- Expected:[39m 
+{
+  "started_at": Any<Number>,
+  "state": "running",
+}
+
+[31m+ Received:[39m 
+[
+  {
+    "started_at": 1795658400520,
+    "state": "running",
+  },
+]
+
+ ❯ test/support/trackerClaudeStartupFixture.ts:69:9
+     67|   expect(
+     68|    database.prepare('SELECT state,started_at FROM runs ORDER BY id').a…
+     69|   ).not.toContainEqual({ state: 'running', started_at: expect.any(Numb…
+       |         ^
+     70|   await tick();
+     71|   expect(
+ ❯ withClaudeLaunch test/support/trackerClaudeStartupFixture.ts:188:3
+ ❯ verifyClaudeStartupRejection test/support/trackerClaudeStartupFixture.ts:65:2
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/services/projects-sessions/tracker-managed-foreground.test.ts:56:7
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+ ❯ test/services/projects-sessions/tracker-managed-foreground.test.ts:48:5
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed (2)
+   Start at  20:22:43
+   Duration  16.59s (transform 1.01s, setup 197ms, collect 1.48s, tests 11.32s, environment 0ms, prepare 60ms)
+
