@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
 const priority = { urgent: 0, normal: 1, low: 2 };
+const planVersion = 2;
 
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
@@ -85,16 +86,16 @@ export class CheckQueue {
 		const row = this.db
 			.query<
 				{ plan: string },
-				[string, string]
-			>('SELECT plan FROM plans WHERE tree = ? AND base = ? AND version = 1')
-			.get(candidate.tree, candidate.base);
+				[string, string, number]
+			>('SELECT plan FROM plans WHERE tree = ? AND base = ? AND version = ?')
+			.get(candidate.tree, candidate.base, planVersion);
 		return row ? JSON.parse(row.plan) : undefined;
 	}
 
 	storePlan(candidate: CandidateTree, plan: CheckPlan): void {
 		this.db
-			.query('INSERT OR REPLACE INTO plans VALUES (?, ?, 1, ?)')
-			.run(candidate.tree, candidate.base, JSON.stringify(plan));
+			.query('INSERT OR REPLACE INTO plans VALUES (?, ?, ?, ?)')
+			.run(candidate.tree, candidate.base, planVersion, JSON.stringify(plan));
 	}
 
 	async work(action: () => Promise<void>): Promise<boolean> {

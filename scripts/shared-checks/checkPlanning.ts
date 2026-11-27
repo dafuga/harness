@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { posix } from 'node:path';
 import {
 	defaultVerifyConfig,
 	verifyConfigFile,
@@ -8,8 +9,10 @@ import { CommitTreeAdapter } from '../../src/adapters/git-source-history/CommitT
 import { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
+import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import { loadSide } from '../../src/workflows/development-tooling/loadRevisions';
+import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions.types';
 import {
 	neededBuilds,
 	scopedSetup
@@ -88,9 +91,10 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const indexer = new SourceIndexService();
 	const base = await loadSide(repo, await CommitTreeAdapter.open(repo, baseId), indexer);
 	const head = await loadSide(repo, await CommitTreeAdapter.open(repo, commit), indexer);
+	const changed = treeChanges(base.entries, head.entries);
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const impact = await new ImpactService(runtime)
-		.compute(base, head)
+		.compute(scopeDirectoryUrls(base, changed), scopeDirectoryUrls(head, changed))
 		.finally(() => runtime.close());
 	if (impact.expanded) {
 		const reason = impact.uncertain.slice(0, 3).map(({ reason, node }) => `${reason}: ${node}`);
@@ -135,6 +139,31 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 			}))
 		]
 	};
+}
+
+/** A literal URL to a tracked directory can only add impact within that directory. */
+function scopeDirectoryUrls(
+	side: RevisionSide,
+	changes: ReturnType<typeof treeChanges>
+): RevisionSide {
+	const uncertain = side.graph.uncertain.filter(({ node, reason, detail }) => {
+		if (reason !== 'unresolved-import' || !/^\.\.?\/[\w./-]+$/.test(detail)) return true;
+		const from = node.slice('file:'.length);
+		const references = side.index.files
+			.get(from)
+			?.references.filter(
+				(reference) =>
+					reference.uncertain?.reason === reason && reference.uncertain.detail === detail
+			);
+		if (!references?.length || references.some(({ via }) => via !== 'url')) return true;
+		const directory = posix.join(posix.dirname(from), detail).replace(/\/$/, '');
+		if (directory === '.' || directory === '..' || directory.startsWith('../')) return true;
+		const prefix = `${directory}/`;
+		if (changes.some(({ path }) => path === directory || path.startsWith(prefix))) return true;
+		// A missing target may be generated. Leave those references uncertain.
+		return !side.entries.some(({ path }) => path.startsWith(prefix));
+	});
+	return { ...side, graph: { ...side.graph, uncertain } };
 }
 
 function checkSetup(steps: typeof defaultVerifyConfig.setup) {
