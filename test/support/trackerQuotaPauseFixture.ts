@@ -45,10 +45,11 @@ export function quotaHost(root: string, launch: { codexPausedUntil?: string } = 
 				}
 			});
 		},
-		async api(method: string, path: string, body?: object) {
+		async api(method: string, path: string, body?: object, actor?: string) {
 			const response = await trackerNodeApi(
 				new Request('http://tracker-fixture.invalid' + path, {
 					method,
+					headers: actor ? { 'x-tracker-as': actor } : {},
 					body: body && JSON.stringify(body)
 				}),
 				runtime,

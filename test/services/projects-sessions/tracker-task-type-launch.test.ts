@@ -125,7 +125,8 @@ test('after Opus fails twice the next launch goes to Fable', () =>
 		expect(latestRun(host, id)).toMatchObject({ rung: 'opus', state: 'running' });
 		await fail(host, id);
 		// Chief of Staff answers the give-up question, then launches again.
-		await host.api('POST', `/items/${id}/resolve`, {});
+		const resolved = await host.api('POST', `/items/${id}/resolve`, {}, 'Chief of Staff');
+		expect(resolved.status).toBe(200);
 		await host.api('POST', `/items/${id}/unblock`, {});
 		host.clock.now += 60_000;
 		await launch(host, id);
