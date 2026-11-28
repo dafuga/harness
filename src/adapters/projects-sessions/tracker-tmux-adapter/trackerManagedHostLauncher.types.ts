@@ -61,9 +61,9 @@ export interface TrackerManagedLauncherOptions {
 export interface TrackerManagedStartBindings {
 	directory: string;
 	tmux: string;
-	trackerBin: string;
-	trackerExecutable: string;
-	profiles: TrackerManagedProfiles;
+	executables: () => Pick<TrackerManagedTarget, 'trackerBin' | 'trackerExecutable'> & {
+		profiles: TrackerManagedProfiles;
+	};
 	platform: typeof process.platform;
 	client: TrackerWorkerClient;
 }

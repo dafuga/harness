@@ -1,6 +1,6 @@
 // @harness-uid u_tbc4p7rxbe
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FakeLaunchd } from './tracker-bundle-fixture.types';
@@ -81,4 +81,32 @@ export function writeTrackerConfig(home: string, role: 'hub' | 'spoke'): string 
 	mkdirSync(join(home, '.config/harness'), { recursive: true });
 	writeFileSync(config, JSON.stringify({ version: 1, node: 'fixture', role }), { mode: 0o600 });
 	return config;
+}
+
+/**
+ * A Tracker configuration and LaunchAgent whose managed sessions are launched from a tool
+ * directory linked to an older staged release, as on the live Macs.
+ */
+export function sessionToolsFixture(home: string, releases: string) {
+	const directory = join(home, '.local/state/harness/tracker-native/tools');
+	const previous = ['harness', 'tracker-shim.sh'].map((name) =>
+		join(releases, 'oldrelease0', name)
+	);
+	const links = ['harness', 'tracker'].map((name) => join(directory, name));
+	const point = (targets: string[]) => {
+		for (const [index, link] of links.entries()) {
+			rmSync(link, { force: true });
+			symlinkSync(targets[index], link);
+		}
+	};
+	mkdirSync(directory, { recursive: true });
+	point(previous);
+	const config = writeTrackerConfig(home, 'hub');
+	const launch = { managed: { trackerBinDirectory: directory } };
+	writeFileSync(
+		config,
+		JSON.stringify({ version: 1, node: 'fixture', role: 'hub', hostEffects: { launch } })
+	);
+	existingAgent(home, previous[0]);
+	return { directory, previous, point, targets: () => links.map((link) => readlinkSync(link)) };
 }

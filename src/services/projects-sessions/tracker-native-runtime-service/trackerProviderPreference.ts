@@ -11,7 +11,8 @@ const metaKey = 'tracker_provider_preference';
 const stored: z.ZodType<TrackerProviderPreference> = z.object({
 	provider: z.literal('claude').nullable(),
 	until: z.iso.datetime({ offset: true }).nullable(),
-	set_at: z.number()
+	set_at: z.number(),
+	since: z.number().optional()
 });
 
 export function readTrackerProviderPreference(
@@ -34,6 +35,16 @@ export function trackerClaudePreferredUntil(
 	now: number
 ): string | undefined {
 	return activePreferenceEnd(readTrackerProviderPreference(store)?.until, now);
+}
+
+/** When the preference in force began. */
+export function trackerClaudePreferredSince(
+	store: Pick<TrackerPersistenceService, 'getMeta'>,
+	now: number
+): number | undefined {
+	const preference = readTrackerProviderPreference(store);
+	if (!preference || !activePreferenceEnd(preference.until, now)) return undefined;
+	return preference.since ?? preference.set_at;
 }
 
 /** What status and the Hub show; null once cleared or expired. */

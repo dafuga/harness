@@ -1,12 +1,17 @@
 // @harness-uid u_bl6xl2h4a3
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { z } from 'zod';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { trackerRunnerSample } from './nativeTrackerLinks';
-import { trackerClaudePreferredUntil } from './trackerProviderPreference';
+import {
+	trackerClaudePreferredSince,
+	trackerClaudePreferredUntil
+} from './trackerProviderPreference';
 import { trackerDueItemPreview } from './readTrackerDuePreview';
+import { trackerTaskTable } from './trackerTaskTable';
 
 const machineSample = z.object({ node: z.string().min(1), at: z.string(), runner: z.unknown() });
 
@@ -15,8 +20,14 @@ export function trackerItemViews(runtime: TrackerNativeRuntimeService) {
 	return {
 		schedulePreview: (item: TrackerItem) => trackerDueItemPreview(runtime, item),
 		claudePreferredUntil: () => trackerClaudePreferredUntil(runtime.store, runtime.now()),
+		taskTable: () => currentTaskTable(runtime),
+		claudePreferredSince: () => trackerClaudePreferredSince(runtime.store, runtime.now()),
 		launchWait: runtime.scheduler && ((item: TrackerItem) => trackerLaunchWait(runtime, item))
 	};
+}
+
+function currentTaskTable({ store, ladderConfig, now }: TrackerNativeRuntimeService) {
+	return trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, now());
 }
 
 /** Why a requested launch has not started, from stored state and each launcher's latest report. */
@@ -62,7 +73,7 @@ function itemWait(item: TrackerItem): string | undefined {
 	if (item.deleted) return 'item is deleted';
 	if (item.status === 'done' || item.status === 'ignored') return `item is ${item.status}`;
 	if (item.status === 'blocked') return item.blocked_reason ?? 'item is blocked';
-	return item.needs_daniel && !item.resolved ? 'waiting on Daniel' : undefined;
+	return isTrackerAwaitingAnswer(item) ? 'waiting on Daniel' : undefined;
 }
 
 function localWait({ scheduler }: TrackerNativeRuntimeService, item: TrackerItem) {
