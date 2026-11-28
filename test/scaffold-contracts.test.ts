@@ -4,6 +4,7 @@ import { format } from 'prettier';
 import { expect, test } from 'vitest';
 import type { CheckReport } from '../src/cli/program/manageUnits.types';
 import { pieceFiles } from '../src/templates/development-tooling/pieces';
+import { separateTypeDeclarations } from '../src/templates/development-tooling/separateTypeDeclarations';
 import { runHarness } from './support/cli';
 import { withTempDir } from './support/temporary';
 import { projectAt, unitProject, type UnitProject } from './support/unitProject';
@@ -35,6 +36,27 @@ test('every generator in a fresh app leaves a registry that passes units check',
 		await rm(dirname(project.root), { recursive: true, force: true });
 	}
 }, 180_000);
+
+const declaredType = (source: string, name: string) =>
+	new RegExp(`export (interface|type) ${name}\\b`).test(source);
+
+test('every type a generator imports from a types file is exported by it', () => {
+	const missing = pieces.flatMap((kind) => {
+		const files = separateTypeDeclarations(pieceFiles(kind as 'hook', 'UserProfile', {}));
+		const types = files.filter((file) => file.path.endsWith('.types.ts'));
+		return types.flatMap((declarations) => {
+			const stem = declarations.path.split('/').at(-1)!.replace(/\.ts$/, '');
+			const imported = new RegExp(`import type \\{([^}]+)\\} from '\\./${stem}'`, 'g');
+			return files.flatMap((file) =>
+				[...file.contents.matchAll(imported)]
+					.flatMap((match) => match[1].split(',').map((name) => name.trim()))
+					.filter((name) => name && !declaredType(declarations.contents, name))
+					.map((name) => `${kind}: ${name}`)
+			);
+		});
+	});
+	expect(missing).toEqual([]);
+});
 
 test.each(['validator', 'serializer', 'form', 'hook'] as const)(
 	'a %s starter with an everyday two-word name is already formatted',
