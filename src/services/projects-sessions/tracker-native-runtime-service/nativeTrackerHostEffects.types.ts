@@ -44,6 +44,8 @@ export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	defaultEtaMinutes?: number;
 	stallMinutes?: number;
 	maxRunMinutes?: number;
+	/** How long a finished attempt keeps its clean, published worktree. Default 24. */
+	worktreeGraceHours?: number;
 } & ({ driver: string } | { managed: TrackerManagedLaunchConfig });
 
 export interface TrackerManagedLaunchConfig {

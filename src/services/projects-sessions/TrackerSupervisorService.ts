@@ -76,6 +76,7 @@ export class TrackerSupervisorService {
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
+			...worktreeWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -101,6 +102,10 @@ export class TrackerSupervisorService {
 
 function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {
 	return ignoreExpiry && { 'ignore-expiry': async () => ignoreExpiry() };
+}
+
+function worktreeWorker({ worktreeReclaim }: TrackerNativeRuntimeService) {
+	return worktreeReclaim && { worktrees: worktreeReclaim };
 }
 
 /** On the hub: tells Daniel's browsers about open decisions. */

@@ -19,11 +19,18 @@ export function controlledTrackerExecutable(path: string): string {
 	return executable;
 }
 
+type HostCommandOptions = Partial<{
+	input: string;
+	environment: Record<string, string>;
+	maxBuffer: number;
+	timeoutMs: number;
+}>;
+
 export function runTrackerHostCommand(
 	executable: string,
 	args: string[],
 	signal: AbortSignal,
-	options: { input?: string; environment?: Record<string, string>; maxBuffer?: number } = {}
+	options: HostCommandOptions = {}
 ): Promise<{ stdout: string; stderr: string; code: number }> {
 	signal.throwIfAborted();
 	return new Promise((resolve, reject) => {
@@ -38,7 +45,7 @@ export function runTrackerHostCommand(
 		let drainDeadline: ReturnType<typeof setTimeout> | undefined;
 		let settled = false;
 		let exited = false;
-		const deadline = setTimeout(interrupt, 30_000);
+		const deadline = setTimeout(interrupt, options.timeoutMs ?? 30_000);
 
 		function finish(code: number | null) {
 			if (settled) return;

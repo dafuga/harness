@@ -25,6 +25,7 @@ import { trackerAutolaunchAdmin } from './tracker-native-runtime-service/tracker
 import { composeTrackerResponder } from './tracker-native-runtime-service/composeTrackerResponder';
 import { composeTrackerRecurrence } from './tracker-native-runtime-service/composeTrackerRecurrence';
 import { composeTrackerIgnoreExpiry } from './tracker-native-runtime-service/composeTrackerIgnoreExpiry';
+import { composeTrackerWorktreeReclaim } from './tracker-native-runtime-service/composeTrackerWorktreeReclaim';
 import { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
 import { configuredHostAdapter } from './tracker-native-runtime-service/trackerHostAdapter';
 import {
@@ -61,6 +62,7 @@ export class TrackerNativeRuntimeService {
 	readonly sync?: TrackerHubSyncService;
 	readonly recurring?: TrackerRecurringService;
 	readonly ignoreExpiry?: () => void;
+	readonly worktreeReclaim?: (signal: AbortSignal) => Promise<void>;
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
 	readonly machines: TrackerMachineService;
@@ -76,11 +78,12 @@ export class TrackerNativeRuntimeService {
 		this.now = now;
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
-		this.machines = composeMachines(store, options, this.now);
+		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
 		[this.notifications, this.webPush] = composeOutbound(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
+		this.worktreeReclaim = composeTrackerWorktreeReclaim(store, options);
 		this.links = composeTrackerLinks(store, options);
 		this.adapter = configuredHostAdapter(store, runs, options, this.now);
 		const dispatch =
@@ -122,14 +125,6 @@ export class TrackerNativeRuntimeService {
 			await Promise.allSettled(links);
 		}
 	}
-}
-
-function composeMachines(
-	store: TrackerPersistenceService,
-	{ machineSampler }: TrackerNativeRuntimeOptions,
-	now: () => number
-) {
-	return new TrackerMachineService(store, { now, sampler: machineSampler });
 }
 
 function composeItemApi(

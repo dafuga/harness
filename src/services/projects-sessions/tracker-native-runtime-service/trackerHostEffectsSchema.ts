@@ -55,6 +55,7 @@ const launchPolicy = {
 		})
 	),
 	due: z.boolean().optional(),
+	worktreeGraceHours: z.number().min(1).max(720).optional(),
 	codexPausedUntil: z.iso.datetime({ offset: true }).optional()
 };
 const egressHost = z.string().trim().min(1).max(253);
