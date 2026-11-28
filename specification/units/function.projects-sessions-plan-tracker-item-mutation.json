@@ -13,7 +13,8 @@
 			"src/utils/projects-sessions/planTrackerItemMutation.types.ts",
 			"src/utils/projects-sessions/trackerItemInput.ts",
 			"src/utils/projects-sessions/trackerItemLaunchFields.ts",
-			"src/utils/projects-sessions/trackerItemTransitions.ts"
+			"src/utils/projects-sessions/trackerItemTransitions.ts",
+			"src/utils/projects-sessions/trackerResolveItem.ts"
 		],
 		"symbols": [
 			"TrackerItemMutation",
@@ -33,11 +34,11 @@
 			"trackerNextStepFields",
 			"trackerMoveOn",
 			"trackerParkNextStep",
-			"trackerResolveItem",
 			"guardTrackerDuplicate",
 			"trackerReminderLaunchFields",
 			"trackerItemLaunchFields",
-			"trackerItemTransitions"
+			"trackerItemTransitions",
+			"trackerResolveItem"
 		]
 	},
 	"contract": {
@@ -104,24 +105,6 @@
 				"description": "Current time for validating the requested hold."
 			},
 			{
-				"name": "trackerResolveItem.item",
-				"type": "TrackerItemSnapshot",
-				"required": true,
-				"description": "Current item, including any next step that must remain open."
-			},
-			{
-				"name": "trackerResolveItem.body",
-				"type": "TrackerItemInput",
-				"required": true,
-				"description": "Answer, optional attribution and requested work status."
-			},
-			{
-				"name": "trackerResolveItem.context",
-				"type": "TrackerItemMutationContext",
-				"required": true,
-				"description": "Current clock used for the answer timestamp."
-			},
-			{
 				"name": "guardTrackerDuplicate.context",
 				"type": "TrackerItemMutationContext",
 				"required": true,
@@ -150,6 +133,24 @@
 				"type": "TrackerItemSnapshot",
 				"required": false,
 				"description": "Existing item used for updates. Missing when this request creates an item."
+			},
+			{
+				"name": "trackerResolveItem.item",
+				"type": "TrackerItemSnapshot",
+				"required": true,
+				"description": "Current item, including any next step that must remain open."
+			},
+			{
+				"name": "trackerResolveItem.body",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Answer, optional attribution and requested work status."
+			},
+			{
+				"name": "trackerResolveItem.context",
+				"type": "TrackerItemMutationContext",
+				"required": true,
+				"description": "Current clock used for the answer timestamp."
 			}
 		],
 		"outputs": [
@@ -316,38 +317,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "trackerResolveItem",
-				"inputs": [
-					{
-						"name": "trackerResolveItem.item",
-						"type": "TrackerItemSnapshot",
-						"required": true,
-						"description": "Current item, including any next step that must remain open."
-					},
-					{
-						"name": "trackerResolveItem.body",
-						"type": "TrackerItemInput",
-						"required": true,
-						"description": "Answer, optional attribution and requested work status."
-					},
-					{
-						"name": "trackerResolveItem.context",
-						"type": "TrackerItemMutationContext",
-						"required": true,
-						"description": "Current clock used for the answer timestamp."
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerResolveItem",
-						"type": "TrackerItemChange",
-						"description": "Answer fields and a completion status when requested."
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "guardTrackerDuplicate",
 				"inputs": [
 					{
@@ -406,6 +375,38 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerResolveItem",
+				"inputs": [
+					{
+						"name": "trackerResolveItem.item",
+						"type": "TrackerItemSnapshot",
+						"required": true,
+						"description": "Current item, including any next step that must remain open."
+					},
+					{
+						"name": "trackerResolveItem.body",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Answer, optional attribution and requested work status."
+					},
+					{
+						"name": "trackerResolveItem.context",
+						"type": "TrackerItemMutationContext",
+						"required": true,
+						"description": "Current clock used for the answer timestamp."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerResolveItem",
+						"type": "TrackerItemChange",
+						"description": "Answer fields, with done when requested, or blocked again, noted if nothing was asked, when no open question releases the block."
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			}
 		],
