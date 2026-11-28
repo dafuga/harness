@@ -7,10 +7,7 @@ import type {
 import { classifyTrackerTask, sizeOf } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
-import type {
-	TrackerWorkDemand,
-	TrackerWorkKind
-} from '../../../utils/projects-sessions/trackerMachine.types';
+import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;

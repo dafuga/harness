@@ -36,16 +36,12 @@ const estimatedCores: Record<TrackerWorkKind, number> = {
 
 const noWork = { cores: 0, ramGB: 0 };
 
-export function trackerWorkDemand(kind: TrackerWorkKind): TrackerWorkDemand {
-	return { cores: estimatedCores[kind], ramGB: trackerWorkRamGB[kind] };
-}
-
 /** Use the upper quartile of distinct observed process-group peaks, with cold-start defaults. */
 export function trackerObservedDemand(
 	kind: TrackerWorkKind,
 	history: readonly TrackerResourceSample[]
 ): TrackerWorkDemand {
-	const fallback = trackerWorkDemand(kind);
+	const fallback = { cores: estimatedCores[kind], ramGB: trackerWorkRamGB[kind] };
 	const peaks = new Map<string, TrackerWorkDemand>();
 	for (const sample of history) {
 		for (const group of [...sample.top_cpu, ...sample.top_rss]) {
