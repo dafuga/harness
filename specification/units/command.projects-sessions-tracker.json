@@ -16,6 +16,7 @@
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerMatches.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
 			"src/commands/projects-sessions/tracker-command/keepRefusedTrackerFlag.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.types.ts",
@@ -55,6 +56,8 @@
 			"formatListedRun",
 			"formatNativeTrackerCheck",
 			"formatNativeTrackerMatches",
+			"formatNativeTrackerNotes",
+			"renderTrackerNotesPage",
 			"keepRefusedTrackerFlag",
 			"nativeTrackerAdapterOptions",
 			"nativeTrackerAdapterUsage",
@@ -220,6 +223,21 @@
 			},
 			{
 				"name": "formatNativeTrackerMatches.prefix",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerNotes.item",
+				"type": "NativeTrackerItemDetail",
+				"required": true
+			},
+			{
+				"name": "renderTrackerNotesPage.item",
+				"type": "NativeTrackerItemDetail",
+				"required": true
+			},
+			{
+				"name": "renderTrackerNotesPage.requested",
 				"type": "string",
 				"required": true
 			},
@@ -540,6 +558,14 @@
 			{
 				"name": "formatNativeTrackerMatches",
 				"type": "string"
+			},
+			{
+				"name": "formatNativeTrackerNotes",
+				"type": "string[]"
+			},
+			{
+				"name": "renderTrackerNotesPage",
+				"type": "number"
 			},
 			{
 				"name": "keepRefusedTrackerFlag",
@@ -973,6 +999,47 @@
 					{
 						"name": "formatNativeTrackerMatches",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerNotes",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerNotes.item",
+						"type": "NativeTrackerItemDetail",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerNotes",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderTrackerNotesPage",
+				"inputs": [
+					{
+						"name": "renderTrackerNotesPage.item",
+						"type": "NativeTrackerItemDetail",
+						"required": true
+					},
+					{
+						"name": "renderTrackerNotesPage.requested",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderTrackerNotesPage",
+						"type": "number"
 					}
 				],
 				"errors": [],
@@ -1708,6 +1775,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-is-tracker-resume-note",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-is-tracker-spec-review",
 			"via": "import",
 			"origin": "derived"
@@ -1734,6 +1806,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-structured-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
 			"via": "import",
 			"origin": "derived"
 		},

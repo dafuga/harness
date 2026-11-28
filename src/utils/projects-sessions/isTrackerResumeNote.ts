@@ -1,3 +1,4 @@
+// @harness-uid u_6g4bzp2pvv
 /**
  * Whether a Tracker note is a handoff a later session resumes from.
  * @pure

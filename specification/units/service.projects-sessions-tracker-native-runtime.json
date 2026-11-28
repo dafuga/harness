@@ -48,6 +48,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
@@ -185,6 +186,7 @@
 			"duePauseKey",
 			"trackerAutolaunchAdmin",
 			"trackerHubDuePolicy",
+			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
 			"trackerContextHandoffs",
@@ -655,6 +657,16 @@
 			{
 				"name": "trackerHubDuePolicy.now",
 				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "trackerBriefNotes.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "trackerBriefNotes.recovery",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -3277,6 +3289,29 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerBriefNotes",
+				"inputs": [
+					{
+						"name": "trackerBriefNotes.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "trackerBriefNotes.recovery",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBriefNotes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerChiefReviewAlerts",
@@ -6845,6 +6880,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-tracker-resume-note",
 			"via": "import",
 			"origin": "derived"
 		},
