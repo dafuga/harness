@@ -179,7 +179,7 @@
 					[
 						{
 							"path": "src/forms/InvoiceForm.ts",
-							"contents": "export class InvoiceForm {\n\tconstructor(private readonly values: Record<string, unknown> = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn Object.keys(this.values).length === 0 ? ['values are required'] : [];\n\t}\n\n\ttoPayload(): Record<string, unknown> {\n\t\treturn { ...this.values };\n\t}\n}\n"
+							"contents": "export interface InvoiceFormValues {\n\tname?: string;\n}\n\nexport class InvoiceForm {\n\tconstructor(private readonly values: InvoiceFormValues = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn this.values.name?.trim() ? [] : ['name is required'];\n\t}\n\n\ttoPayload(): InvoiceFormValues {\n\t\treturn { ...this.values };\n\t}\n}\n"
 						},
 						{
 							"path": "test/forms/invoice.test.ts",
@@ -408,7 +408,7 @@
 							[
 								{
 									"path": "src/forms/InvoiceForm.ts",
-									"contents": "export class InvoiceForm {\n\tconstructor(private readonly values: Record<string, unknown> = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn Object.keys(this.values).length === 0 ? ['values are required'] : [];\n\t}\n\n\ttoPayload(): Record<string, unknown> {\n\t\treturn { ...this.values };\n\t}\n}\n"
+									"contents": "export interface InvoiceFormValues {\n\tname?: string;\n}\n\nexport class InvoiceForm {\n\tconstructor(private readonly values: InvoiceFormValues = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn this.values.name?.trim() ? [] : ['name is required'];\n\t}\n\n\ttoPayload(): InvoiceFormValues {\n\t\treturn { ...this.values };\n\t}\n}\n"
 								},
 								{
 									"path": "test/forms/invoice.test.ts",

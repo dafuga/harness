@@ -6,6 +6,7 @@ import {
 	randomId,
 	remoteLimits,
 	remotePatterns,
+	type PendingPairing,
 	type RemoteGrant,
 	type RemoteKeyPair,
 	type RemoteSocket
@@ -39,6 +40,64 @@ function browserSocket(path: string): RemoteSocket {
 			}),
 		onClose: (listener) => socket.addEventListener('close', (event) => listener(event.code))
 	};
+}
+
+function pairingFetch(
+	api: BrowserApi,
+	signal: AbortSignal,
+	path: string,
+	pairingId: string
+): typeof fetch {
+	return (async (target: string | Request | URL, init?: RequestInit) => {
+		signal.throwIfAborted();
+		const operation = new URL(String(target)).pathname.split('/').at(-1);
+		if (operation !== 'poll' && operation !== 'exchange')
+			throw new RemoteFailure('failed', 'Invalid computer connection operation.');
+		const body = JSON.parse(String(init?.body));
+		const answer = await api.send('POST', `${path}/${pairingId}/${operation}`, body);
+		return Response.json(answer);
+	}) as typeof fetch;
+}
+
+// BrowserApi reports a network failure with status 0. Auth and pairing refusals stay terminal.
+const transientPollStatuses = new Set<unknown>([0, 408, 500, 502, 503, 504]);
+
+function keepPendingOnRelayFailure(error: unknown): 'requested' {
+	if (error instanceof Error && 'status' in error && transientPollStatuses.has(error.status))
+		return 'requested';
+	throw error;
+}
+
+async function exchangeWhenApproved(
+	pairing: DevicePairingService,
+	pending: PendingPairing,
+	signal: AbortSignal
+) {
+	const windowMs = 20_000;
+	const deadline = Date.now() + windowMs;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	// An in-flight HTTP read can outlast the pairing window. Its late answer cannot start an exchange.
+	const expiry = new Promise<'expired'>((resolve) => {
+		timer = setTimeout(() => resolve('expired'), windowMs);
+	});
+	try {
+		while (Date.now() < deadline) {
+			signal.throwIfAborted();
+			const status = await Promise.race([
+				pairing.poll(pending).catch(keepPendingOnRelayFailure),
+				expiry
+			]);
+			signal.throwIfAborted();
+			const remaining = deadline - Date.now();
+			if (remaining <= 0) break;
+			if (status === 'approved') return pairing.exchange(pending);
+			if (status !== 'requested') break;
+			await new Promise((resolve) => setTimeout(resolve, Math.min(350, remaining)));
+		}
+		throw new RemoteFailure('failed', 'The computer did not accept the connection.');
+	} finally {
+		clearTimeout(timer);
+	}
 }
 
 /** A browser connection to one Mac. The Hub cookie stays out of the wire client and URLs. */
@@ -75,6 +134,21 @@ export class BrowserComputerService {
 			this.close();
 			throw error;
 		}
+	}
+
+	/** One answer or note for this computer's Tracker, on the connection `home` already opened. */
+	async chat(message: object): Promise<unknown> {
+		return this.homeRequest('homeChat', { ...message });
+	}
+
+	/** One Tracker document, over the same connection as the open ask that names it. */
+	async readDocument(itemId: string, id: string): Promise<unknown> {
+		return this.homeRequest('homeDocument', { itemId, id });
+	}
+
+	private async homeRequest(method: 'homeChat' | 'homeDocument', input: Record<string, unknown>) {
+		if (!this.ready) throw new RemoteFailure('offline');
+		return (await this.ready).wire.request<unknown>(method, input);
 	}
 
 	private async open(hostId: string, lost: () => void): Promise<DeviceConnectionService> {
@@ -117,7 +191,9 @@ export class BrowserComputerService {
 		if (info.hostId !== hostId)
 			throw new RemoteFailure('failed', 'The Hub answered for a different computer.');
 		const pairingId = randomId();
-		const pairing = new DevicePairingService({ fetch: this.pairingFetch(path, pairingId) });
+		const pairing = new DevicePairingService({
+			fetch: pairingFetch(this.api, this.cancel.signal, path, pairingId)
+		});
 		const input = {
 			...info,
 			pairingId,
@@ -133,26 +209,6 @@ export class BrowserComputerService {
 			(body) => this.api.send('POST', path, { pairingId, ...body }).then(() => undefined),
 			keys
 		);
-		const deadline = Date.now() + 20_000;
-		do {
-			this.cancel.signal.throwIfAborted();
-			const status = await pairing.poll(pending);
-			if (status === 'approved') return pairing.exchange(pending);
-			if (status !== 'requested') break;
-			await new Promise((resolve) => setTimeout(resolve, 350));
-		} while (Date.now() < deadline);
-		throw new RemoteFailure('failed', 'The computer did not accept the connection.');
-	}
-
-	private pairingFetch(path: string, pairingId: string): typeof fetch {
-		return (async (target: string | Request | URL, init?: RequestInit) => {
-			this.cancel.signal.throwIfAborted();
-			const operation = new URL(String(target)).pathname.split('/').at(-1);
-			if (operation !== 'poll' && operation !== 'exchange')
-				throw new RemoteFailure('failed', 'Invalid computer connection operation.');
-			const body = JSON.parse(String(init?.body));
-			const answer = await this.api.send('POST', `${path}/${pairingId}/${operation}`, body);
-			return Response.json(answer);
-		}) as typeof fetch;
+		return exchangeWhenApproved(pairing, pending, this.cancel.signal);
 	}
 }

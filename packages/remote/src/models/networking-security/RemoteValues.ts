@@ -40,8 +40,10 @@ export const readMethods = [
 	'pendingComments',
 	'providers'
 ] as const;
-/** The account's Home view of this computer: its running agents, work and quota. Read-only. */
-export const homeMethods = ['homeSnapshot'] as const;
+/**
+ * The account's Home view of this computer, its open ask documents, and its Tracker chat.
+ */
+export const homeMethods = ['homeSnapshot', 'homeDocument', 'homeChat'] as const;
 /** A person's own comment, and the thread it needs. No planning, approval or run comes with it. */
 export const commentMethods = ['addComment', 'openThread'] as const;
 /** Planning writes and agent runs: only with the `agents` permission of a grant. */
@@ -103,7 +105,7 @@ export const revisionMethods: readonly RemoteMethod[] = [
 export const projectlessMethods: readonly RemoteMethod[] = [
 	attachMethod,
 	'listProjects',
-	'homeSnapshot',
+	...homeMethods,
 	'deploymentActivities',
 	'trackerReplicaPull',
 	'trackerReplicaPush',
@@ -112,6 +114,7 @@ export const projectlessMethods: readonly RemoteMethod[] = [
 /** Answers remembered by request id: re-sending one of these never runs it twice. */
 export const mutationMethods: readonly RemoteMethod[] = [
 	'trackerReplicaPush',
+	'homeChat',
 	'trackerInboxWrite',
 	...commentMethods,
 	...agentMethods,

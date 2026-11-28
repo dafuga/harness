@@ -1,9 +1,32 @@
 // @harness-uid u_bl6xl2h4a3
+import { createHash } from 'node:crypto';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
+import { trackerCosInboxKinds } from './trackerCosInbox';
+import { isChiefReviewAlert, isOutageAlert } from './trackerCosAlertKinds';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+
+const batchSize = 8;
+
+/** Alerts with no receipt for this queue ID or this CoS message's text. */
+export function unsentCosAlerts(
+	store: TrackerPersistenceService,
+	alerts: readonly TrackerWatchdogAlert[]
+) {
+	const sent = sentIds(store);
+	const seen = new Set(
+		alerts.filter(({ id }) => sent.has(id)).map((alert) => messageReceiptKey(alert))
+	);
+	return alerts.filter((alert) => {
+		const key = messageReceiptKey(alert);
+		if (!key) return !sent.has(alert.id);
+		if (seen.has(key) || store.getMeta(key) !== null) return false;
+		seen.add(key);
+		return true;
+	});
+}
 
 export async function sendWatchdogAlerts(
 	store: TrackerPersistenceService,
@@ -11,18 +34,67 @@ export async function sendWatchdogAlerts(
 	alerts: readonly TrackerWatchdogAlert[],
 	signal: AbortSignal
 ): Promise<void> {
-	const sent = new Set<string>(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]'));
-	const batch = alerts
-		.filter(({ id }) => !sent.has(id))
-		.sort((a, b) => alertRank(a.kind) - alertRank(b.kind) || a.at - b.at)
-		.slice(0, 8);
+	const unsent = unsentCosAlerts(store, alerts).sort(
+		(a, b) => alertRank(a.kind) - alertRank(b.kind) || a.at - b.at
+	);
+	const batch = unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
-	if (!(await driver.send(batch, signal))) return;
-	for (const { id } of batch) sent.add(id);
-	store.writeMeta({ watchdog_cos_sent: JSON.stringify([...sent].slice(-1000)) });
+	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length }))) return;
+	recordCosReceipts(store, batch);
+}
+
+export function recordCosReceipts(
+	store: TrackerPersistenceService,
+	alerts: readonly TrackerWatchdogAlert[]
+): void {
+	if (!alerts.length) return;
+	const sent = sentIds(store);
+	const receipts: Record<string, string> = {};
+	for (const alert of alerts) {
+		sent.add(alert.id);
+		const key = messageReceiptKey(alert);
+		if (key) receipts[key] = '1';
+	}
+	store.writeMeta({ ...receipts, watchdog_cos_sent: JSON.stringify([...sent].slice(-1000)) });
+}
+
+export function cosReceiptReference(alert: TrackerWatchdogAlert): string {
+	return createHash('sha256')
+		.update(messageReceiptKey(alert) ?? alert.id)
+		.digest('hex')
+		.slice(0, 24);
+}
+
+/** Explicit CoS messages are versioned by their full text, independent of host and queue ID. */
+function messageReceiptKey({
+	item_id,
+	kind,
+	reason,
+	identity
+}: TrackerWatchdogAlert): string | undefined {
+	if (
+		!kind.startsWith('chief-') &&
+		kind !== 'cos-message' &&
+		(kind !== 'alert' || !/\bcredential\/access dependency\b/i.test(reason))
+	)
+		return undefined;
+	const digest = createHash('sha256')
+		.update(kind.startsWith('chief-') ? identity : reason)
+		.digest('hex');
+	return `watchdog_cos_message:${item_id}:${digest}`;
+}
+
+function sentIds(store: TrackerPersistenceService) {
+	return new Set<string>(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]'));
 }
 
 function alertRank(kind: string) {
 	if (kind === urgentQueueAlertKind) return 0;
-	return kind === launchWithoutRunKind ? 1 : 2;
+	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
+	if (kind === 'chief-review') return 2;
+	if (trackerCosInboxKinds.has(kind)) return 3;
+	if (isOutageAlert(kind)) return 1;
+	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
+	if (isChiefReviewAlert(kind)) return 4;
+	return kind === launchWithoutRunKind ? 5 : 6;
 }

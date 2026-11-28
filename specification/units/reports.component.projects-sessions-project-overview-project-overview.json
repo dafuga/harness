@@ -27,7 +27,8 @@
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-html-ul",
-			"reports.component.shared-primitives-detail-list"
+			"reports.component.shared-primitives-detail-list",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
@@ -53,6 +54,20 @@
 			"reports.component.shared-primitives-detail-list"
 		],
 		"inputs": [
+			{
+				"name": "ProjectOverview.project",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional Tracker project name. The view shows only its card and uses its name as the heading."
+			},
+			{
+				"name": "ProjectOverview.deliveries",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional feature delivery content rendered after the project heading and before Tracker status."
+			},
 			{
 				"name": "ProjectOverview.snapshot",
 				"type": "OverviewSnapshot | null",
@@ -228,7 +243,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-project-overview-project-overview-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.strings-link-segments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
 			"via": "import",
 			"origin": "derived"
 		},

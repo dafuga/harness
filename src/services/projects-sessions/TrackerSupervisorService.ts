@@ -5,8 +5,11 @@ import type {
 	TrackerSupervisorOptions,
 	TrackerSupervisorWorker
 } from './TrackerSupervisorService.types';
+import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
+import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
+import { publishApprovedReviews } from './tracker-native-runtime-service/trackerChiefReviewQueue';
 
 /** Owns one node's workers and drains in-flight work before returning database ownership. */
 export class TrackerSupervisorService {
@@ -48,6 +51,7 @@ export class TrackerSupervisorService {
 		} finally {
 			controller.abort();
 			await Promise.allSettled(workers);
+			await this.runtime.recurring?.drain();
 			this.running = false;
 		}
 	}
@@ -68,14 +72,26 @@ export class TrackerSupervisorService {
 	}
 
 	private workers() {
-		const { scheduler, notifications, recurring, adapter, telemetry, watchdog } = this.runtime;
+		const { scheduler, notifications, recurring, adapter, telemetry, watchdog, backups } =
+			this.runtime;
+		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
+			...ignoreExpiryWorker(this.runtime),
+			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),
+			...(backups.service && { backup: () => backups.service!.tick() }),
+			...webPushWorker(this.runtime),
 			...(watchdog && { watchdog: watchdog.tick }),
 			...(scheduler && { dispatch: (signal: AbortSignal) => scheduler.tick(signal) }),
 			...(recurring && { recurring: (signal: AbortSignal) => recurring.tick(signal) }),
-			...(notifications && { notifications: () => notifications.tick() }),
+			...((scheduler ?? notifications) && {
+				notifications: async () => {
+					batchTrackerLaunchEvents(this.runtime);
+					await notifications?.tick();
+				}
+			}),
 			...(adapter && { adapter: (signal: AbortSignal) => adapter.tick(signal) }),
+			...(chiefMessages && { messages: chiefMessages }),
 			...this.options.ticks
 		};
 		return Object.entries(ticks) as [
@@ -83,4 +99,24 @@ export class TrackerSupervisorService {
 			(signal: AbortSignal) => Promise<void>
 		][];
 	}
+}
+
+function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {
+	return ignoreExpiry && { 'ignore-expiry': async () => ignoreExpiry() };
+}
+
+function chiefReviewWorker({ role, store, now }: TrackerNativeRuntimeService) {
+	return role === 'hub' && { 'chief-review': async () => publishApprovedReviews(store, now()) };
+}
+
+/** On the hub: tells Daniel's browsers about open decisions. */
+function webPushWorker({ webPush }: TrackerNativeRuntimeService) {
+	return webPush && { web_push: () => webPush.tick() };
+}
+
+/** On the hub: sends Chief of Staff's Hub messages through its notification channel. */
+function chiefMessageWorker(runtime: TrackerNativeRuntimeService) {
+	if (runtime.role !== 'hub') return undefined;
+	const { store, now, notifications } = runtime;
+	return trackerHubChiefDelivery({ store, now, channel: () => notifications?.chiefChannel() });
 }

@@ -12,38 +12,14 @@ import { managedTaskSessions } from './module-task-runner-adapter/managedTaskSes
 import { completeOrchestration } from '../../services/agents-providers/completion-hooks/orchestratorCompletion';
 import { completionTurn } from '../../services/agents-providers/completion-hooks/completionRun';
 import type { CompletionTurnInput } from '../../services/agents-providers/completion-hooks/completionRun.types';
-import {
-	hardContextTokens,
-	providerCompactionTokens
-} from './module-task-runner-adapter/sessionPolicy';
+import { codexTaskCommand } from './module-task-runner-adapter/codexTaskCommand';
+import type { CodexTaskSelection } from './module-task-runner-adapter/codexTaskCommand.types';
 /** Run the installed CLIs with saved login, exact model/effort and public output only. */
 export class ModuleTaskRunnerAdapter implements TaskRunner {
 	constructor(private readonly execute: TaskProcessExecutor = taskProcess) {}
-	command(selection: TaskSelection & Pick<TaskRunInput, 'images'>): string[] {
+	command(selection: CodexTaskSelection): string[] {
 		if (selection.provider === 'claude') return claudeTaskCommand(selection);
-		return [
-			'codex',
-			'exec',
-			'--json',
-			'--sandbox',
-			'workspace-write',
-			'-m',
-			selection.model,
-			'-c',
-			`model_reasoning_effort=${JSON.stringify(selection.intelligence)}`,
-			'-c',
-			'model_provider="openai"',
-			'-c',
-			'approval_policy="never"',
-			'-c',
-			`model_context_window=${hardContextTokens}`,
-			'-c',
-			`model_auto_compact_token_limit=${providerCompactionTokens}`,
-			'-c',
-			'tool_output_token_limit=12000',
-			...(selection.images ?? []).flatMap((path) => ['-i', path]),
-			'-'
-		];
+		return codexTaskCommand(selection);
 	}
 	async run(input: TaskRunInput): Promise<TaskRunResult> {
 		if (input.supervision) return completeOrchestration(input, (task) => this.runProvider(task));
@@ -87,9 +63,7 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 	): TaskRunResult {
 		const result = [...events].reverse().find((e) => e.type === 'turn.completed');
 		if (code !== 0 || !result || events.some((e) => ['turn.failed', 'error'].includes(e.type)))
-			throw new ModuleTaskRunError(
-				'Codex task failed; inspect CLI authentication, permissions or model access.'
-			);
+			throw codexFailure(events);
 		if (result.model && result.model !== input.model)
 			throw new ModuleTaskRunError('Codex ran a different model.');
 		const messages = events
@@ -124,7 +98,7 @@ function completionCommand(
 	const setting = provider === 'claude' ? 'Read,Glob,Grep' : 'read-only';
 	return command.map((part, index) => (flags.includes(command[index - 1]) ? setting : part));
 }
-function claudeTaskCommand(selection: TaskSelection): string[] {
+function claudeTaskCommand(selection: CodexTaskSelection): string[] {
 	return [
 		'claude',
 		'-p',
@@ -142,8 +116,46 @@ function claudeTaskCommand(selection: TaskSelection): string[] {
 		'Read,Edit,Write,Glob,Grep,Bash',
 		'--allowedTools',
 		'Read,Edit,Write,Glob,Grep,Bash',
-		'--no-session-persistence'
+		// --tools leaves MCP alone: account connectors would join mid-session and fill the context.
+		'--strict-mcp-config',
+		...claudeSessionFlags(selection)
 	];
+}
+function claudeSessionFlags({ session }: CodexTaskSelection): string[] {
+	if (!session) return ['--no-session-persistence'];
+	return session.resume ? ['--resume', session.resume] : [];
+}
+function codexFailure(events: TaskPublicEvent[]): ModuleTaskRunError {
+	const quota = events.find(isCodexQuotaError);
+	const reset = typeof quota?.error === 'object' ? quota.error?.resets_at : undefined;
+	return Object.assign(
+		new ModuleTaskRunError(
+			quota
+				? 'Codex quota exhausted.'
+				: 'Codex task failed; inspect CLI authentication, permissions or model access.'
+		),
+		{
+			quotaRejected: quota !== undefined,
+			quotaResetsAt: Number.isFinite(reset) ? reset : undefined
+		}
+	);
+}
+const codexQuotaCodes = new Set([
+	'usage_limit_reached',
+	'rate_limit_exceeded',
+	'insufficient_quota'
+]);
+const codexQuotaNotice =
+	/^(?:you['’]ve hit your usage limit\b|workspace (?:owner|member) credits (?:are )?depleted\b|(?:you['’]re )?out of credits\b|spend limit (?:was )?reached\b)/i;
+
+function isCodexQuotaError({ type, error, message }: TaskPublicEvent): boolean {
+	if (!['error', 'turn.failed'].includes(type)) return false;
+	if (error && typeof error === 'object') {
+		if (codexQuotaCodes.has(error.code ?? '') || codexQuotaCodes.has(error.type ?? '')) return true;
+		message = error.message;
+	}
+	const notice = typeof error === 'string' ? error : message;
+	return typeof notice === 'string' && codexQuotaNotice.test(notice.trim());
 }
 function quotaReset(events: TaskPublicEvent[]): number | undefined {
 	return events.find((event) => typeof event.rate_limit_info?.resetsAt === 'number')

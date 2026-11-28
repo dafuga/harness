@@ -17,6 +17,8 @@
 			"LinkedHomeService",
 			"LinkedHomeService.constructor",
 			"LinkedHomeService.read",
+			"LinkedHomeService.chat",
+			"LinkedHomeService.readDocument",
 			"LinkedHomeService.close",
 			"LinkedHome",
 			"Connect"
@@ -42,6 +44,16 @@
 				"type": "Connect",
 				"required": false,
 				"description": "Makes the connection to one computer. Defaults to a browser connection using the stored device keys."
+			},
+			{
+				"name": "LinkedHomeService.chat.message",
+				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "LinkedHomeService.readDocument.id",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -67,6 +79,43 @@
 						"name": "LinkedHomeService.read",
 						"type": "Promise<LinkedHome>",
 						"description": "How many computers are linked, how many answered, and their merged Home view (null when none answered). Never throws: a failing computer is dropped and retried next read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "LinkedHomeService.chat",
+				"inputs": [
+					{
+						"name": "LinkedHomeService.chat.message",
+						"type": "HomeChatInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedHomeService.chat",
+						"type": "Promise<HomeChatReceipt | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "LinkedHomeService.readDocument",
+				"inputs": [
+					{
+						"name": "LinkedHomeService.readDocument.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedHomeService.readDocument",
+						"type": "Promise<TrackerAttachmentDocument | null>",
+						"description": "The document from a linked computer that listed it on an open ask, or null if none returns it."
 					}
 				],
 				"errors": [],
@@ -122,6 +171,16 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.projects-sessions-tracker-attachment-document-bytes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-api",
 			"via": "import",
 			"origin": "derived"
@@ -142,6 +201,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.service.networking-security-linked-home-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "remote.model.remote-control-types",
 			"via": "import",
 			"origin": "derived"
@@ -149,6 +218,11 @@
 		{
 			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "reexport",
 			"origin": "derived"
 		},
 		{

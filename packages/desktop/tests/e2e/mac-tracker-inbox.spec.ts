@@ -11,6 +11,9 @@ import { captureMacInbox, verifyMacWireframeOpen } from './support/macTrackerInb
 import { TrackerItemReadRepository } from '../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
+import { TrackerMachineService } from '../../../../src/services/projects-sessions/TrackerMachineService';
+import { routePlanImage } from './support/trackerWorkFixture';
+import { verifyMacSchedule, verifyPlanWork } from './support/trackerWorkEvidence';
 import { TrackerPersistenceService } from '../../../../src/services/projects-sessions/TrackerPersistenceService';
 import {
 	electronFixtureEnvironment,
@@ -21,10 +24,11 @@ import {
 import {
 	post,
 	serve,
-	redirectTracker,
+	isolateMacTrackerFixture,
 	stage,
 	writeOther,
-	confirm
+	confirm,
+	seedMacPlan
 } from './support/macTrackerInboxActions';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
@@ -49,6 +53,7 @@ for (const viewport of scenario.viewports)
 			const items = new TrackerItemReadRepository(database);
 			const api = new TrackerLocalApiService(store, items, {
 				now,
+				machines: new TrackerMachineService(store, { now }),
 				runs: new TrackerRunReadRepository(database, store.node)
 			});
 			const server = serve(api);
@@ -58,12 +63,13 @@ for (const viewport of scenario.viewports)
 			try {
 				const id = 'fixturemac';
 				store.appendLocal({ itemId: id, fields: { title, project: 'Fixture', status: 'open' } });
+				// Home reads active runs as well as history, so its query needs ended_at.
 				database.exec(
-					`CREATE TABLE runs(id INTEGER, item_id TEXT, queued_at INTEGER, state TEXT, rung TEXT, outcome TEXT)`
+					`CREATE TABLE runs(id INTEGER, item_id TEXT, queued_at INTEGER, state TEXT, rung TEXT, outcome TEXT, ended_at INTEGER)`
 				);
 				database
-					.prepare("INSERT INTO runs VALUES (1, ?, ?, 'finished', 'sol', 'done')")
-					.run(id, now());
+					.prepare("INSERT INTO runs VALUES (1, ?, ?, 'finished', 'sol', 'done', ?)")
+					.run(id, now(), now());
 				expect((await post(api, `/items/${id}/stage`, { stage: 'detail' })).status).toBe(200);
 				expect(
 					(
@@ -87,15 +93,25 @@ for (const viewport of scenario.viewports)
 					throw new Error('Fixture Tracker failed to bind');
 				app = await _electron.launch({
 					executablePath: createRequire(import.meta.url)('electron') as string,
-					args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+					args: [
+						await makeTemporaryDesktopEntry(
+							temp,
+							desktopRoot,
+							isolateMacTrackerFixture(address.port)
+						)
+					],
 					env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
 				});
-				await redirectTracker(app, address.port);
 				browserErrors.watch(app.context());
 				const page = await seedHostedPage(app, join(temp, 'profile'), hub);
 				await page.setViewportSize({ width: viewport.width, height: viewport.height });
 				await exerciseInbox(page, api, items, id);
 				await verifyMacWireframeOpen(app, page);
+				await seedMacPlan(store, api);
+				await routePlanImage(page);
+				await page.getByRole('link', { name: 'Home', exact: true }).click();
+				await verifyPlanWork(page, `electron-${viewport.id}`);
+				await verifyMacSchedule(page, `electron-${viewport.id}`, items);
 			} finally {
 				await app?.close();
 				await hub.close();
@@ -112,26 +128,24 @@ async function exerciseInbox(
 	items: TrackerItemReadRepository,
 	id: string
 ) {
-	const homeLink = page.getByRole('link', { name: 'Needs you', exact: true });
-	const hasLink = (await homeLink.count()) === 1;
-	if (hasLink) await homeLink.click();
-	else await page.evaluate(() => (location.pathname = '/tracker'));
+	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	await page.getByRole('link', { name: 'All Tracker items', exact: true }).click();
 	await expect(page).toHaveURL(/\/tracker$/);
 	await page.reload();
-	await expect(
-		page
-			.getByRole('heading', { name: 'Needs you', exact: true })
-			.or(page.getByRole('status').filter({ hasText: 'paired iPhone' }))
-	).toBeVisible();
-	// The overview shows one compact row per ask, with no answer controls.
+	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
+	// The overview shows one row per ask with its choices: recommended first, then Other.
 	const row = page
 		.getByRole('list', { name: 'Needs you' })
 		.getByRole('button', { name: /Fixture.*waiting/s });
-	if (hasLink) await expect(row).toContainText(firstQuestion);
+	await expect(row).toContainText(firstQuestion);
 	await expect(page.getByRole('heading', { name: 'Blocked - needs you' })).toBeVisible();
-	await expect(page.locator('button.choice')).toHaveCount(0);
+	await expect(page.getByRole('list', { name: 'Needs you' }).locator('button.choice')).toHaveText([
+		/Proceed.*Recommended/s,
+		/Hold/,
+		/Other/
+	]);
+	await expect(page.getByRole('textbox')).toHaveCount(0);
 	await captureMacInbox(page, 'list');
-	expect(hasLink).toBe(true);
 	await row.click();
 	const asked = page.locator('.flag[data-flag-state="open"]');
 	await expect(asked.getByText(firstQuestion, { exact: true })).toBeVisible();

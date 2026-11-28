@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/lib/styles/hub-home/index.css"],
+		"source": ["packages/reports/src/lib/styles/hub-home/index.css"],
 		"symbols": []
 	},
 	"contract": {
@@ -28,6 +28,11 @@
 		},
 		{
 			"unit": "hub.style.hub-home-home",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.style.hub-home-live-overview",
 			"via": "style-import",
 			"origin": "derived"
 		},
@@ -62,6 +67,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.style.hub-home-reminders",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.style.hub-home-sections",
 			"via": "style-import",
 			"origin": "derived"
@@ -70,15 +80,45 @@
 			"unit": "hub.style.hub-home-states",
 			"via": "style-import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-board",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-board-cards",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-board-columns",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-board-detail",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-board-phone",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-header",
+			"via": "style-import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/lib/styles/hub-home/index.css",
+		"entry": "packages/reports/src/lib/styles/hub-home/index.css",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/lib/styles/hub-home/index.css"
+				"entry": "packages/reports/src/lib/styles/hub-home/index.css"
 			}
 		]
 	},

@@ -103,3 +103,21 @@ project run service and relay host services at the commit that extracted their h
 Realtime tracker pushes retain implementation commit `68fcb43a67` for the desktop initializer, preload and local client.
 
 Shared type consolidation retains implementation commit `6c9252a51` for the five moved services whose type references now name the one shared owner.
+
+Home row answers retain the commit that adds the `homeChat` device method to the desktop device session
+and operations services; the earlier `homeSnapshot` reviews remain present.
+
+The Harness Vault entry retains implementation commit `baa2b466c` for the phone adapter that
+offers the native Vault.
+
+Deferred plan wave 5 retains implementation commit `2d80b045b7` for the moved sources whose operations now name their return and parameter types.
+
+The Wave 5 desktop audit follow-up retains commit `3f638101fe` for the compact source signatures.
+
+The Wave 5 Hub lint follow-up retains commit `269686f1db` for the compact source signatures.
+
+Plan and schedule click-through retains implementation commits `8713ce6311`, `5c2602ebf4` and
+`e5d8b2e82c` for the fixed Home read and chat paths through the Mac preload and paired phone.
+
+Hub Home ask documents retain implementation commit `abbae47c79` for the `homeDocument` device method in the
+desktop device session and operations services; the earlier `homeChat` reviews remain present.

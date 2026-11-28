@@ -1,14 +1,18 @@
 // @harness-uid u_bl6xl2h4a3
-import { trackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
-import { adapterFailover } from './nativeTrackerLinks';
+import { chooseTrackerFleetHost } from './composeTrackerFleet';
+import type { PeerStarts, TrackerFleetRuntime } from './nativeTrackerDispatch.types';
+import { trackerAreaCommands } from './trackerAreaCommands';
+import { areaDispatchServices, trackerAreaDispatch } from './trackerAreaDispatch';
+import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
+import { adapterFailover } from './trackerAdapterFailover';
 import { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
 import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import {
 	automaticEnabled,
-	automaticQuietHour
+	canonicalNode,
+	mayScheduleHere
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { previewDueLaunch } from '../../agents-providers/tracker-dispatcher-service/launchIntent';
-import { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import type {
 	TrackerDispatchPolicy,
 	TrackerDuePolicy
@@ -19,23 +23,25 @@ import type {
 	TrackerNativeRuntimeOptions
 } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { TrackerSpokeSyncService } from '../TrackerSpokeSyncService';
 import { liveTrackerDuePolicy } from './nativeTrackerDuePolicy';
 import { grantsDelegation } from './trackerDueDelegation';
+import { spokeAutomaticPermit, spokeGrant } from './trackerHubPermits';
 
 export function composeTrackerDispatch(
 	store: TrackerPersistenceService,
-	options: TrackerNativeRuntimeOptions
+	options: TrackerNativeRuntimeOptions,
+	fleet?: TrackerFleetRuntime
 ) {
 	if (!options.dispatch) {
-		if (options.syncResponder || options.links?.length) store.database.exec(trackerRunSchema);
+		if (options.syncResponder || options.links?.length) ensureTrackerRunSchema(store.database);
 		return emptyDispatch(store, options);
 	}
-	return nativeDispatch(store, { ...options, dispatch: options.dispatch });
+	return nativeDispatch(store, { ...options, dispatch: options.dispatch }, fleet);
 }
 
 function emptyDispatch(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
 	return {
+		coordination: trackerAreaCommands(store, options).commands,
 		dispatch: undefined,
 		scheduler: undefined,
 		permitAutomatic: undefined,
@@ -51,25 +57,12 @@ function nativeDispatch(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions & {
 		dispatch: NonNullable<TrackerNativeRuntimeOptions['dispatch']>;
-	}
+	},
+	fleet?: TrackerFleetRuntime
 ) {
-	const {
-		policy: supplied,
-		due,
-		sessions,
-		runner,
-		scheduleDue,
-		grant: configuredGrant
-	} = options.dispatch;
-	const { node, now = Date.now, role } = options;
-	const policy = {
-		...supplied,
-		node,
-		now,
-		hub: role === 'hub',
-		allowDelegatedAdapterDue: role === 'spoke' && Boolean(options.links?.length),
-		automaticEnabled: supplied.automaticEnabled ?? options.automaticEnabled
-	};
+	const { due, sessions, runner, scheduleDue, grant: configuredGrant } = options.dispatch;
+	const { now = Date.now, role } = options;
+	const policy = nativeDispatchPolicy(options, options.dispatch.policy, fleet);
 	const duePolicy = due && (() => liveTrackerDuePolicy(store, due(), role));
 	const repository = new TrackerDispatchRepository(store, {
 		policy,
@@ -77,16 +70,27 @@ function nativeDispatch(
 		sessions,
 		now
 	});
-	const dispatch = new TrackerDispatcherService(repository, policy);
-	const grant = configuredGrant ?? spokeGrant(store, options);
-	const permits = dispatchPermits(store, repository, options, policy);
+	const guarded = nativeAreaServices(store, options, repository, { policy, runner });
+	const grant =
+		configuredGrant ??
+		spokeGrant(store, options, (itemId) => {
+			const { item, due: current } = repository.readSnapshot(itemId);
+			return Boolean(item && current && mayScheduleHere(item, current, policy));
+		});
+	const permits = dispatchPermits(repository, {
+		store,
+		options,
+		policy,
+		machines: fleet?.machines
+	});
 	return {
-		dispatch,
+		coordination: guarded.coordination,
+		dispatch: guarded.dispatch,
 		permitAutomatic: permits.hubAutomatic,
 		permitDue: permits.permitDue,
 		duePreview: configuredDuePreview(repository, policy, { duePolicy, scheduleDue }),
-		scheduler: new TrackerDispatchSchedulerService(repository, dispatch, {
-			runner,
+		scheduler: new TrackerDispatchSchedulerService(repository, guarded.dispatch, {
+			runner: guarded.runner,
 			scheduleDue,
 			policy,
 			grant,
@@ -96,26 +100,56 @@ function nativeDispatch(
 	};
 }
 
-function dispatchPermits(
-	store: TrackerPersistenceService,
-	repository: TrackerDispatchRepository,
+function nativeDispatchPolicy(
 	options: TrackerNativeRuntimeOptions,
-	policy: TrackerDispatchPolicy
+	supplied: NonNullable<TrackerNativeRuntimeOptions['dispatch']>['policy'],
+	fleet?: TrackerFleetRuntime
 ) {
-	const localPermit = () => {
-		const at = policy.now();
-		return (
-			automaticEnabled(policy) &&
-			!automaticQuietHour(at) &&
-			repository.launches.reserveAutomaticSlot(at)
-		);
+	const { node, now = Date.now, role } = options;
+	const policy: TrackerDispatchPolicy = {
+		...supplied,
+		node,
+		now,
+		hub: role === 'hub',
+		allowDelegatedAdapterDue: role === 'spoke' && Boolean(options.links?.length),
+		automaticEnabled: supplied.automaticEnabled ?? options.automaticEnabled
 	};
+	if (fleet)
+		policy.chooseHost = chooseTrackerFleetHost(
+			{ ...policy },
+			{
+				machines: fleet.machines,
+				now,
+				samples: () => fleet.fleetSamples?.() ?? []
+			}
+		);
+	return policy;
+}
+
+function dispatchPermits(
+	repository: TrackerDispatchRepository,
+	{
+		store,
+		options,
+		policy,
+		machines
+	}: {
+		store: TrackerPersistenceService;
+		options: TrackerNativeRuntimeOptions;
+		policy: TrackerDispatchPolicy;
+		machines?: PeerStarts;
+	}
+) {
+	const localPermit = () =>
+		automaticEnabled(policy) && repository.launches.reserveAutomaticSlot(policy.now());
 	if (options.role === 'spoke')
-		return { automatic: spokeAutomaticPermit(store, options) ?? localPermit };
+		return { automatic: spokeAutomaticPermit(store, options, localPermit) ?? localPermit };
 	return {
 		automatic: localPermit,
 		hubAutomatic: localPermit,
+		// A due start also needs a fresh, healthy memory and storage reading from a peer that reports its resources.
 		permitDue: (id: string, token: string, target: string) =>
+			!machines?.peerStartHold(canonicalNode(target, policy)) &&
 			grantsDelegation(repository.readSnapshot(id), { token, target }, policy)
 	};
 }
@@ -143,38 +177,21 @@ function configuredDuePreview(
 	};
 }
 
-function spokeGrant(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	const hub = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
-	if (!hub) return undefined;
-	return async (itemId: string, token: string, signal: AbortSignal) => {
-		const lifetime = AbortSignal.any([signal, AbortSignal.timeout(2000)]);
-		const client = new TrackerSpokeSyncService({
-			...hub,
-			store,
-			transport: (request) => hub.transport(request, lifetime)
-		});
-		const allowed = await client.permitDue(itemId, token).catch(() => false);
-		return {
-			token,
-			node: store.node,
-			decision: allowed ? ('granted' as const) : ('denied' as const)
-		};
-	};
-}
-
-function spokeAutomaticPermit(
+function nativeAreaServices(
 	store: TrackerPersistenceService,
-	options: TrackerNativeRuntimeOptions
+	options: TrackerNativeRuntimeOptions,
+	repository: TrackerDispatchRepository,
+	{
+		policy,
+		runner
+	}: {
+		policy: TrackerDispatchPolicy;
+		runner: NonNullable<TrackerNativeRuntimeOptions['dispatch']>['runner'];
+	}
 ) {
-	const hub = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
-	if (!hub) return undefined;
-	return async (id: string, token: string, signal: AbortSignal) => {
-		const lifetime = AbortSignal.any([signal, AbortSignal.timeout(2000)]);
-		const client = new TrackerSpokeSyncService({
-			...hub,
-			store,
-			transport: (request) => hub.transport(request, lifetime)
-		});
-		return client.permitDue(id, token, 'automatic').catch(() => false);
+	const guard = options.hostEffects?.launch && trackerAreaDispatch(store, options);
+	return {
+		...areaDispatchServices(repository, policy, guard, runner),
+		coordination: guard?.commands ?? trackerAreaCommands(store, options).commands
 	};
 }

@@ -10,27 +10,33 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.projects-sessions-hub-home-ask",
+			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-html-strong",
-			"reports.component.shared-primitives-atoms-html-ul"
+			"reports.component.shared-primitives-atoms-html-ul",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/HubHomeNeedsYou.svelte"],
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte"],
 		"symbols": ["HubHomeNeedsYou"]
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubHomeNeedsYou.asks",
 				"type": "HomeOpenAsk[]",
 				"required": true,
-				"description": "The open structured asks, in the order to show them."
+				"description": "Current structured asks in snapshot order. The view preserves the order of rows already shown."
 			},
 			{
 				"name": "HubHomeNeedsYou.now",
@@ -39,10 +45,23 @@
 				"description": "The current time in milliseconds, used for how long each ask has waited."
 			},
 			{
-				"name": "HubHomeNeedsYou.open",
-				"type": "OpenHomeSection",
+				"name": "HubHomeNeedsYou.reading",
+				"type": "'loading' | 'ready' | 'unavailable'",
+				"required": false,
+				"default": "ready",
+				"description": "Whether the snapshot can establish the blocker count or needs a loading or unavailable message."
+			},
+			{
+				"name": "HubHomeNeedsYou.send",
+				"type": "SendHomeChat",
 				"required": true,
-				"description": "Opens a Home section on the asking agent."
+				"description": "Sends an answer tapped on a row and returns what became of it."
+			},
+			{
+				"name": "HubHomeNeedsYou.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Reads the later outcome of an answer the Hub queued."
 			}
 		],
 		"outputs": [
@@ -59,12 +78,32 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.projects-sessions-hub-home-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -75,6 +114,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -99,6 +143,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
 			"via": "import",
 			"origin": "derived"
@@ -111,11 +160,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/components/projects-sessions/HubHomeNeedsYou.svelte",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/components/projects-sessions/HubHomeNeedsYou.svelte"
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte"
 			}
 		]
 	},

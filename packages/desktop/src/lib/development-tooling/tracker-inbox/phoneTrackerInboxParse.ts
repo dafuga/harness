@@ -32,6 +32,22 @@ function num(value: unknown): number | null {
 	return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+function reminderOf(value: unknown): Pick<InboxHeader, 'reminder'> {
+	if (!isRecord(value)) return {};
+	const at = text(value.at);
+	if (at === null || Number.isNaN(Date.parse(at))) return {};
+	const due = text(value.due);
+	return {
+		reminder: {
+			at,
+			repeats: nullableText(value.repeats),
+			group: value.group === 'work' ? 'work' : 'personal',
+			...(due !== null && !Number.isNaN(Date.parse(due)) && { due }),
+			...(value.allDay === true && { allDay: true as const })
+		}
+	};
+}
+
 /** Returns the parsed value, or null when any required field is missing. Never throws. */
 export function parseHeader(value: unknown): InboxHeader | null {
 	if (!isRecord(value)) return null;
@@ -48,7 +64,8 @@ export function parseHeader(value: unknown): InboxHeader | null {
 		status,
 		...(stage.success && { stage: stage.data }),
 		updatedAt: nullableText(value.updatedAt),
-		dueAt: nullableText(value.dueAt)
+		dueAt: nullableText(value.dueAt),
+		...reminderOf(value.reminder)
 	};
 }
 

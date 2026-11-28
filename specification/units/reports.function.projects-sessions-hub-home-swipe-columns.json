@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-swipe-columns",
+	"uid": "u_2nx3v62rtk",
+	"kind": "function",
+	"title": "swipeColumns",
+	"responsibility": "Svelte action that watches single-finger touch or pen gestures on the Hub board and reports each finished gesture's travel and time, keeping vertical scrolling.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/swipeColumns.types.ts"
+		],
+		"symbols": ["swipeColumns", "SwipeColumnsOptions", "SwipeColumnsAction"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "swipeColumns.node",
+				"type": "HTMLElement",
+				"required": true,
+				"description": "Element that receives the pointer events; its touch-action is set to pan-y while enabled and restored afterwards."
+			},
+			{
+				"name": "swipeColumns.options",
+				"type": "SwipeColumnsOptions",
+				"required": true,
+				"description": "onswipe receives each finished gesture once; enabled (default true) turns watching off; now (default performance.now) supplies the clock."
+			}
+		],
+		"outputs": [
+			{
+				"name": "swipeColumns",
+				"type": "SwipeColumnsAction",
+				"description": "Action object: update(options) replaces the options and applies enabled, destroy() removes listeners and restores touch-action. Mouse, a second finger and cancelled pointers report nothing."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "swipeColumns",
+				"inputs": [
+					{
+						"name": "swipeColumns.node",
+						"type": "HTMLElement",
+						"required": true,
+						"description": "Element that receives the pointer events; its touch-action is set to pan-y while enabled and restored afterwards."
+					},
+					{
+						"name": "swipeColumns.options",
+						"type": "SwipeColumnsOptions",
+						"required": true,
+						"description": "onswipe receives each finished gesture once; enabled (default true) turns watching off; now (default performance.now) supplies the clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "swipeColumns",
+						"type": "SwipeColumnsAction",
+						"description": "Action object: update(options) replaces the options and applies enabled, destroy() removes listeners and restores touch-action. Mouse, a second finger and cancelled pointers report nothing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-board-swipe",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

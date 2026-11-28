@@ -1,10 +1,22 @@
 // @harness-uid u_r7qgepnoax
+import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
+import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
+import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../../utils/projects-sessions/trackerPlanning.types';
 import type { trackerRunReport } from '../../../utils/agents-providers/trackerRunReport';
+
+/** The error body of a refused native request. */
+export interface NativeTrackerRefusal {
+	error?: string;
+	code?: string;
+	matches?: TrackerItemMatch[];
+}
+
+export type NativeTrackerListener = Pick<TrackerNodeConfig, 'apiPort' | 'node' | 'role'>;
 
 export interface NativeTrackerRequest {
 	method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -16,8 +28,14 @@ export interface NativeTrackerRequest {
 export type NativeTrackerAskValues = Record<string, string | string[] | boolean | undefined>;
 
 export interface NativeTrackerItem {
+	review_status?: string;
+	chief_answered?: boolean;
+	/** Set by reject: the auto-run charged with the rejected result. */
+	rejected_run?: { id: number; rung: string } | null;
 	id: string;
 	kind: string;
+	task_type?: string;
+	task_type_inferred?: boolean;
 	priority?: 'urgent' | 'normal' | 'low';
 	title: string;
 	status: string;
@@ -74,6 +92,12 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	updated_at?: string;
 }
 
+export interface NativeTrackerAlertReceipt {
+	/** Null when the target is not a known item; the message is in the inbox all the same. */
+	item_id: string | null;
+	target: string;
+}
+
 export interface NativeTrackerAdapter {
 	id: string;
 	agent: string;
@@ -82,8 +106,28 @@ export interface NativeTrackerAdapter {
 	last_error?: string;
 }
 
+/** The reply to adapter add, pause, resume or remove. */
+export interface NativeTrackerAdapterChange {
+	id: string;
+	enabled_at?: number;
+	paused?: boolean;
+	removed?: boolean;
+}
+
+export type NativeTrackerAdapterReply =
+	| NativeTrackerAdapterChange
+	| Extract<TrackerAdapterPollResult, { status: 'polled' }>;
+
 export interface NativeTrackerBackupList {
-	status: { note: string };
+	status:
+		| { enabled: false; note: string }
+		| {
+				enabled: true;
+				schedule: string;
+				last_ok: string | null;
+				last_error: string | null;
+				stale: boolean;
+		  };
 	files: { kind: string; name: string; size: number; mtime: string }[];
 }
 
@@ -94,8 +138,10 @@ export type NativeTrackerInspection =
 
 export interface NativeTrackerListedRun extends TrackerListedRun {
 	session_name?: string | null;
+	session_id?: string | null;
 	tmux?: string | null;
 	failure_reason?: string | null;
+	task_type?: string | null;
 }
 
 export interface NativeTrackerRunReport {
@@ -104,6 +150,7 @@ export interface NativeTrackerRunReport {
 }
 
 export interface NativeTrackerPick {
+	task_type?: string;
 	rung: string;
 	model: string;
 	effort?: string | null;

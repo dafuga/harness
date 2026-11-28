@@ -1,17 +1,13 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync, statSync } from 'node:fs';
-import { occupiedHostSlots, trackerHostAdmission } from './trackerHostAdmission';
+import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
+import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
 import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
-import {
-	pickTrackerModel,
-	retryTrackerModel
-} from '../../../utils/agents-providers/pickTrackerModel';
-import type {
-	TrackerDispatchItem,
-	TrackerDispatchPolicy
-} from '../../agents-providers/TrackerDispatcherService.types';
+import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import { trackerHostModelPolicy } from './trackerHostModelPick';
+import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
@@ -21,11 +17,14 @@ import type {
 	TrackerWorkerClient
 } from './nativeTrackerHostEffects.types';
 import type {
+	TrackerHostDispatchSettings,
 	TrackerHostRoute,
 	TrackerHostRouteItem,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
+import { configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
+import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 
@@ -40,6 +39,8 @@ export function trackerHostLaunch(
 		workerClient?: TrackerWorkerClient;
 		transcriptRoots?: readonly string[];
 		now?: () => number;
+		ladderConfig?: TrackerLadderConfig;
+		hostResources?: TrackerHostResources;
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
@@ -49,18 +50,21 @@ export function trackerHostLaunch(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
 	);
 	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
+	const hostResources =
+		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux,
 		legacyRunDirectory: config.legacyRunDirectory,
+		verifyCommand: (run) =>
+			[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify,
 		now: effects.now,
 		automaticEnabled: effects.automaticEnabled
 	});
-	const admit = trackerHostAdmission(store, { config, adapter, routeFor });
 	return {
-		runner: trackerCapacityRunner(host, store, config, repositories),
+		runner: trackerCapacityRunner(host, store, config, { repositories, hostResources }),
 		sessions: host.sessions,
 		policy: {
 			timezone: 'Europe/Lisbon',
@@ -69,17 +73,19 @@ export function trackerHostLaunch(
 			chooseHost: chooseTrackerHost(routeFor, node),
 			localRepoAvailable: (item) => Boolean(routeFor(item)),
 			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
-			admit,
-			pickModel: (item) => pickHostModel(item, effects.now?.()),
-			retryModel: (item, run) => retryTrackerModel(item, run, undefined, effects.now?.())
+			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
+			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
+			...trackerHostModelPolicy(store, config, effects)
 		},
-		scheduleDue: config.due !== false || adapter?.scheduleDue === true,
-		due: () => ({
-			enabled: config.due !== false,
-			paused: false,
-			localDue: true,
-			adapterDue: adapter?.scheduleDue === true
-		})
+		...hostDueSchedule(config, adapter)
+	};
+}
+
+function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostAdapterConfig) {
+	const [enabled, adapterDue] = [config.due !== false, adapter?.scheduleDue === true];
+	return {
+		scheduleDue: enabled || adapterDue,
+		due: () => ({ enabled, paused: false, localDue: true, adapterDue })
 	};
 }
 
@@ -92,12 +98,18 @@ function trackerCapacityRunner(
 	host: ReturnType<typeof trackerHostRunner>,
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	repositories: ReadonlyMap<string, TrackerHostRepository>
+	{
+		repositories,
+		hostResources
+	}: {
+		repositories: ReadonlyMap<string, TrackerHostRepository>;
+		hostResources?: TrackerHostResources;
+	}
 ) {
 	return {
 		...host.runner,
 		capacity: () => ({
-			freeSlots: Math.max(0, (config.maxConcurrent ?? 2) - occupiedHostSlots(store)),
+			freeSlots: freeHostSessionSlots(store, config, hostResources),
 			projects: adapterProjectCapacity(config, repositories)
 		})
 	};
@@ -177,30 +189,24 @@ function approvedOpsWorkdir(item: TrackerHostRouteItem, node: string, workdir?: 
 	return undefined;
 }
 
-function pickHostModel(item: TrackerDispatchItem, now?: number) {
-	try {
-		return pickTrackerModel(item, { now });
-	} catch {
-		return { error: 'Tracker model cannot be selected for this task' };
-	}
-}
-
 /** Build the host launch dispatch from configured host effects, when launch is enabled. */
 export function configuredHostDispatch(
 	store: TrackerPersistenceService,
 	effects: TrackerNativeRuntimeOptions['hostEffects'],
-	now: () => number,
-	automaticEnabled?: () => boolean
+	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, watchdog, adapter, workerClient } = effects ?? {};
+	const { now, automaticEnabled, ladderConfig } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {
 				workerClient,
+				hostResources: effects?.hostResources,
 				automaticEnabled,
 				transcriptRoots: watchdog?.transcriptRoots,
 				recoverDroppedSessions: watchdog && ('tmux' in watchdog || 'driver' in watchdog),
 				adapter,
 				now,
+				ladderConfig,
 				tmuxExecutable: watchdog && 'tmux' in watchdog ? watchdog.tmux : undefined
 			})
 		: undefined;

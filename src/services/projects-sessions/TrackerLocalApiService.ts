@@ -1,30 +1,35 @@
 // @harness-uid u_g7kdpz7bel
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
 import { checkTrackerItem } from '../../utils/projects-sessions/checkTrackerItem';
-import { planTrackerItemMutation } from '../../utils/projects-sessions/planTrackerItemMutation';
-import {
-	itemAction,
-	itemMutation,
-	itemMutationContext,
-	readItemBody,
-	recordTrackerSessionItem,
-	trackerMutationBody
-} from './tracker-local-api-service/trackerLocalItemMutation';
+import { trackerHostWorkEndpoint } from './tracker-local-api-service/trackerHostWorkEndpoint';
+import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrackerMachineEndpoint';
 import { readTrackerAttachmentEndpoint } from './tracker-local-api-service/readTrackerAttachmentEndpoint';
-import { recordCosFlag } from './tracker-local-api-service/recordCosFlag';
+import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobResponse';
+import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
+import {
+	trackerFailureResponse,
+	trackerResponse
+} from './tracker-local-api-service/trackerLocalResponse';
+import { readChiefReviews } from './tracker-local-api-service/readTrackerChiefReviews';
+import { writeTrackerItem } from './tracker-local-api-service/writeTrackerItem';
+import { readActor } from './tracker-local-api-service/trackerLocalActor';
+import { trackerRejectItem } from './tracker-local-api-service/trackerLocalRejection';
+import {
+	isTrackerAlert,
+	trackerAlertResponse
+} from './tracker-local-api-service/trackerLocalAlert';
+import { phoneReplicaResponse } from './tracker-local-api-service/trackerPhoneReplicaResponse';
 import { trackerInboxItem } from './tracker-local-api-service/trackerLocalInbox';
 import { writeTrackerPlanning } from './tracker-local-api-service/trackerLocalPlanning';
-import type { TrackerLocalApiOptions } from './TrackerLocalApiService.types';
+import type {
+	TrackerLocalApiDependencies,
+	TrackerLocalApiOptions
+} from './TrackerLocalApiService.types';
 import {
 	readTrackerItemDetail,
 	readTrackerRunEndpoint
 } from './tracker-local-api-service/readTrackerRunEndpoint';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
-import type { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
-import {
-	isTrackerManualLaunch,
-	planTrackerManualLaunch
-} from './tracker-local-api-service/trackerManualLaunch';
 
 /** Handles core item requests for the loopback listener over its shared Tracker journal. */
 export class TrackerLocalApiService {
@@ -38,9 +43,12 @@ export class TrackerLocalApiService {
 		try {
 			const url = new URL(request.url);
 			const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-			const phone = phoneReplicaResponse(request, url, this.options.phoneReplica);
+			const phone = phoneReplicaResponse(request, url, {
+				replica: this.options.phoneReplica,
+				respond: trackerResponse
+			});
 			if (phone) return await phone;
-			const special = trackerItemSpecialResponse(request, parts, {
+			const special = trackerSpecialResponse(request, parts, {
 				store: this.store,
 				items: this.items,
 				options: this.options
@@ -51,13 +59,17 @@ export class TrackerLocalApiService {
 				if (read) return read;
 			}
 			if (parts[0] === 'items' && parts.length <= 3) {
-				const write = await this.write(request, parts);
+				const write = await writeTrackerItem(request, parts, {
+					store: this.store,
+					items: this.items,
+					options: this.options
+				});
 				if (write) return write;
 			}
 			return trackerResponse(404, { error: `no route ${request.method} ${url.pathname}` });
 		} catch (error) {
 			if (error instanceof URIError) return trackerResponse(400, { error: 'invalid item path' });
-			return failureResponse(error);
+			return trackerFailureResponse(error);
 		}
 	}
 
@@ -83,6 +95,8 @@ export class TrackerLocalApiService {
 				return trackerResponse(200, digest);
 			}
 		}
+		const machine = readTrackerMachineEndpoint(parts, query, this.options.machines);
+		if (machine) return trackerResponse(machine.status, machine.body);
 		const run = readTrackerRunEndpoint(parts, query, { ...this.options, items: this.items });
 		return run === undefined ? undefined : trackerResponse(200, run);
 	}
@@ -110,46 +124,45 @@ export class TrackerLocalApiService {
 		const item = this.items.resolve(id);
 		return trackerResponse(200, recurring?.history?.(item.id, limit) ?? []);
 	}
+}
 
-	private async write(request: Request, [, id, verb]: string[]): Promise<Response | undefined> {
-		const action = itemAction(request.method, id, verb);
-		const manual =
-			this.options.manualLaunch && request.method === 'POST' && id && isTrackerManualLaunch(verb);
-		if (!action && !manual) return undefined;
-		const input = await readItemBody(request);
-		request.signal.throwIfAborted();
-		const actor = readActor(request.headers);
-		const context = itemMutationContext(this.store, this.items, this.options, verb === 'launch');
-		const body = trackerMutationBody(input, action, actor, Boolean(context.planLaunch));
-		const plan = action
-			? planTrackerItemMutation(itemMutation(action, id, body, this.items), context)
-			: planTrackerManualLaunch(verb, this.items.resolve(id), body, context);
-		const persist =
-			action === 'start'
-				? () => recordTrackerSessionItem(this.store.database, plan.itemId, body.session_run)
-				: undefined;
-		if (plan.fields)
-			this.store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
-		const flag = { itemId: plan.itemId, action, question: body.question };
-		recordCosFlag(this.store, flag, context.now);
-		return trackerResponse(action === 'add' ? 201 : 200, this.items.getStored(plan.itemId));
-	}
+function trackerSpecialResponse(
+	request: Request,
+	parts: string[],
+	dependencies: TrackerLocalApiDependencies
+) {
+	if (parts.length === 1 && parts[0] === 'host-work' && dependencies.options.machines)
+		return trackerHostWorkEndpoint(request, dependencies.options.machines);
+	if (request.method === 'GET' && parts[0] === 'review' && parts.length <= 2)
+		return Promise.resolve(readChiefReviews(dependencies, parts[1], readActor(request.headers)));
+	if (parts[0] === 'jobs') return trackerJobResponse(request, parts, dependencies);
+	if (isTrackerAlert(request, parts)) return trackerAlertResponse(request, parts[1], dependencies);
+	if (parts[0] === 'messages')
+		return trackerMessageEndpoint(request, parts, {
+			...dependencies,
+			actor: readActor(request.headers)
+		}).then((result) =>
+			result
+				? trackerResponse(result.status, result.body)
+				: trackerResponse(404, { error: `no route ${request.method} /${parts.join('/')}` })
+		);
+	return trackerItemSpecialResponse(request, parts, dependencies);
 }
 
 function trackerItemSpecialResponse(
 	request: Request,
 	parts: string[],
-	dependencies: {
-		store: TrackerPersistenceService;
-		items: TrackerItemReadRepository;
-		options: TrackerLocalApiOptions;
-	}
+	dependencies: TrackerLocalApiDependencies
 ): Promise<Response> | undefined {
-	if (!/^items\/[^/]+\/(?:inbox|stage|artifact)$/.test(parts.join('/'))) return undefined;
+	if (!/^items\/[^/]+\/(?:inbox|stage|artifact|reject)$/.test(parts.join('/'))) return undefined;
 	const [, id, verb] = parts;
 	const actor = readActor(request.headers);
 	if (verb === 'inbox')
 		return trackerInboxItem(request, id, { ...dependencies, actor }).then((item) =>
+			trackerResponse(200, item)
+		);
+	if (request.method === 'POST' && verb === 'reject')
+		return trackerRejectItem(request, id, { ...dependencies, actor }).then((item) =>
 			trackerResponse(200, item)
 		);
 	if (request.method !== 'POST' || (verb !== 'stage' && verb !== 'artifact')) return undefined;
@@ -161,55 +174,4 @@ function trackerItemSpecialResponse(
 			now: dependencies.options.now?.() ?? Date.now()
 		}
 	).then((item) => trackerResponse(200, item));
-}
-
-function phoneReplicaResponse(request: Request, url: URL, replica?: TrackerPhoneReplicaService) {
-	if (!replica) return undefined;
-	if (request.method === 'GET' && url.pathname === '/phone-replica/v1')
-		return replica.pull(url.searchParams);
-	if (request.method === 'POST' && url.pathname === '/phone-replica/v1/write')
-		return phoneWrite(request, replica);
-	return undefined;
-}
-
-async function phoneWrite(
-	request: Request,
-	replica: TrackerPhoneReplicaService
-): Promise<Response> {
-	const { writer } = replica;
-	const scope = writer?.scope(request.headers);
-	if (!writer || !scope) return trackerResponse(403, { status: 'denied' });
-	const body = await readItemBody(request, 4096);
-	request.signal.throwIfAborted();
-	return trackerResponse(200, writer.push(scope, body));
-}
-function readActor(headers: Headers): string | null {
-	const actor = headers
-		.get('x-tracker-as')
-		?.replace(/[^\P{Cc}\u0080-\u009f]/gu, '')
-		.trim()
-		.slice(0, 80);
-	if (!actor) return null;
-	return actor;
-}
-function failureResponse(error: unknown): Response {
-	if (
-		error instanceof Error &&
-		'status' in error &&
-		typeof error.status === 'number' &&
-		error.status >= 400 &&
-		error.status < 500
-	) {
-		const extra = 'body' in error && typeof error.body === 'object' ? error.body : {};
-		return trackerResponse(error.status, { error: error.message, ...extra });
-	}
-	return trackerResponse(500, { error: 'internal server error' });
-}
-
-function trackerResponse(status: number, body: unknown): Response {
-	const isText = typeof body === 'string';
-	return new Response(isText ? body + '\n' : JSON.stringify(body, null, 2), {
-		status,
-		headers: { 'content-type': isText ? 'text/plain; charset=utf-8' : 'application/json' }
-	});
 }

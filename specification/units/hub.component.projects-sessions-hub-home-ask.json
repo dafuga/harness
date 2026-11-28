@@ -14,11 +14,12 @@
 			"reports.component.explorer-ui-explorer-kit-view-spec-buttons",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-strong"
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/HubHomeAsk.svelte"],
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"],
 		"symbols": ["HubHomeAsk", "HubHomeAsk.choices", "HubHomeAsk.answers"]
 	},
 	"contract": {
@@ -48,6 +49,19 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Receives each queued answer and its receipt. Defaults to nothing being notified."
+			},
+			{
+				"name": "HubHomeAsk.present",
+				"type": "(content: Snippet | null) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Renders a choice or written-answer dialog beside the Home list when provided."
+			},
+			{
+				"name": "HubHomeAsk.kicker",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -107,6 +121,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
@@ -137,6 +156,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
@@ -144,11 +168,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/components/projects-sessions/HubHomeAsk.svelte",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/components/projects-sessions/HubHomeAsk.svelte"
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"
 			}
 		]
 	},
