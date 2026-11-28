@@ -53,10 +53,12 @@
 	--hx-type-size-xs: 0.75rem;
 	--hx-type-size-compact: 0.8125rem;
 	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
 	--hx-type-size-base: 1rem;
 	--hx-type-size-lg: 1.125rem;
 	--hx-type-size-xl: 1.25rem;
 	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-stat: 1.75rem;
 	--hx-type-size-3xl: 2rem;
 	--hx-type-size-4xl: 2.5rem;
 	--hx-type-size-title: clamp(1.875rem, 3.6vw, 2.75rem);
@@ -70,6 +72,7 @@
 	--hx-style-font-normal: normal;
 	--hx-style-font-italic: italic;
 	--hx-style-leading-none: 1;
+	--hx-style-leading-dense: 1.1;
 	--hx-style-leading-tight: 1.2;
 	--hx-style-leading-snug: 1.4;
 	--hx-style-leading-normal: 1.5;
@@ -77,6 +80,7 @@
 	--hx-style-tracking-tight: -0.02em;
 	--hx-style-tracking-normal: normal;
 	--hx-style-tracking-wide: 0.04em;
+	--hx-style-tracking-label: 0.08em;
 	--hx-style-tracking-caps: 0.1em;
 	--hx-style-tracking-code: 0.15em;
 	--hx-style-numeric-tabular: tabular-nums;
@@ -161,6 +165,7 @@
 	--hx-opacity-secondary: 0.75;
 	--hx-opacity-full: 1;
 	--hx-motion-fast: 0.15s;
+	--hx-motion-rise: 180ms;
 	--hx-motion-reveal: 0.2s;
 	--hx-motion-stagger: 0.3s;
 	--hx-motion-collapse: 320ms;

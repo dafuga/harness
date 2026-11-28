@@ -26,7 +26,7 @@
 	color: var(--home-accent);
 	font-size: var(--hx-type-size-2xs);
 	font-weight: var(--hx-style-weight-semibold);
-	letter-spacing: 0.08em;
+	letter-spacing: var(--hx-style-tracking-label);
 	text-transform: uppercase;
 }
 .hh-home .hd-ask .hh-choices {
@@ -51,7 +51,7 @@
 	background: var(--hx-color-selected);
 }
 .hh-home .hd-ask .hh-choice[data-chosen] {
-	opacity: 1;
+	opacity: var(--hx-opacity-full);
 	border-color: var(--home-accent);
 }
 .hh-home .hd-compose .hh-send {
