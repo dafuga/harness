@@ -194,14 +194,20 @@ export function canMoveUnclaimedLaunch(
 ) {
 	if (!item || !portableLaunchItem(item, now) || openSession || activeSessionKeys?.length)
 		return false;
+	return (
+		ownsPortableLaunch(item, node, token) &&
+		!runs.some((run) => run.auto_token === token || run.state !== 'finished')
+	);
+}
+
+function ownsPortableLaunch(item: TrackerDispatchItem, node: string, token: string) {
 	if (item.adapterDueOwner && canonicalNode(item.adapterDueOwner, {}) !== node) return false;
 	const intent = item.launch;
 	return (
 		intent?.token === token &&
 		(intent.source === 'due' || intent.source === 'automatic') &&
 		intent.target !== null &&
-		canonicalNode(intent.target, {}) === node &&
-		!runs.some((run) => run.auto_token === token || run.state !== 'finished')
+		canonicalNode(intent.target, {}) === node
 	);
 }
 

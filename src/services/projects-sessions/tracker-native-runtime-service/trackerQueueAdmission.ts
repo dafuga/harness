@@ -62,17 +62,31 @@ export function transferHeldTrackerLaunch(
 	}: { item: TrackerDispatchItem | null; intent: TrackerLaunchIntent; hold: string }
 ) {
 	if (!item || !policy || !isHostPlacementHold(hold)) return undefined;
-	const source = intent.source;
-	if (!hasPortableSource(source)) return undefined;
 	const local = canonicalNode(policy.node, policy);
-	const alternate = item.adapterDueOwner
-		? alternateAdapterHost?.(item, item.launch ?? intent)
-		: policy.chooseHost(item, { source, requestedNode: local }).node;
+	const alternate = alternateLaunchNode({ policy, alternateAdapterHost, local }, item, intent);
 	if (!alternate || canonicalNode(alternate, policy) === local) return undefined;
 	const reason = `Automatic launch moved from ${local} to ${alternate} (${hold})`;
 	return repository.launches.moveUnclaimedLaunch(item.id, intent.token, alternate, reason)
 		? reason
 		: undefined;
+}
+
+function alternateLaunchNode(
+	{
+		policy,
+		alternateAdapterHost,
+		local
+	}: {
+		policy: TrackerDispatchPolicy;
+		alternateAdapterHost: TrackerDispatchSchedulerOptions['alternateAdapterHost'];
+		local: string;
+	},
+	item: TrackerDispatchItem,
+	intent: TrackerLaunchIntent
+) {
+	if (!hasPortableSource(intent.source)) return undefined;
+	if (item.adapterDueOwner) return alternateAdapterHost?.(item, item.launch ?? intent);
+	return policy.chooseHost(item, { source: intent.source, requestedNode: local }).node;
 }
 
 function isHostPlacementHold(hold: string) {

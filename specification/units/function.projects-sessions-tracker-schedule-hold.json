@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-schedule-hold",
+	"uid": "u_fsox5s2njk",
+	"kind": "function",
+	"title": "trackerScheduleHold",
+	"responsibility": "Owns the trackerScheduleHold shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerScheduleHold.ts",
+			"src/utils/projects-sessions/trackerScheduleHold.types.ts"
+		],
+		"symbols": [
+			"manualIntakeReason",
+			"trackerScheduleHold",
+			"describeTrackerScheduleHold",
+			"TrackerScheduleFields"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerScheduleHold.row",
+				"type": "TrackerScheduleFields",
+				"required": true
+			},
+			{
+				"name": "trackerScheduleHold.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "describeTrackerScheduleHold.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "describeTrackerScheduleHold.until",
+				"type": "string | null",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "manualIntakeReason",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerScheduleHold",
+				"type": "unknown"
+			},
+			{
+				"name": "describeTrackerScheduleHold",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerScheduleHold",
+				"inputs": [
+					{
+						"name": "trackerScheduleHold.row",
+						"type": "TrackerScheduleFields",
+						"required": true
+					},
+					{
+						"name": "trackerScheduleHold.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerScheduleHold",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "describeTrackerScheduleHold",
+				"inputs": [
+					{
+						"name": "describeTrackerScheduleHold.reason",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "describeTrackerScheduleHold.until",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "describeTrackerScheduleHold",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-next-tracker-clock",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerScheduleHold.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerScheduleHold.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

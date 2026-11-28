@@ -15,6 +15,7 @@
 			"statusWords",
 			"stageLabel",
 			"workStateLabel",
+			"workNow",
 			"span",
 			"workAge",
 			"workTimes",
@@ -39,6 +40,11 @@
 				"type": "HomeWorkRow",
 				"required": true,
 				"description": "The row whose run state and latest recorded outcome are worded."
+			},
+			{
+				"name": "workNow.row",
+				"type": "HomeWorkRow",
+				"required": true
 			},
 			{
 				"name": "span.from",
@@ -196,6 +202,24 @@
 						"name": "workStateLabel",
 						"type": "unknown",
 						"description": "The run state in words, with the recorded outcome when there is one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workNow",
+				"inputs": [
+					{
+						"name": "workNow.row",
+						"type": "HomeWorkRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workNow",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

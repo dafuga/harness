@@ -122,6 +122,11 @@
 				"description": "How many open asks need the owner. Defaults to zero."
 			},
 			{
+				"name": "homeHeadline.runningAgentCount",
+				"type": "number | null",
+				"required": false
+			},
+			{
 				"name": "currentAgent.agents",
 				"type": "HomeAgent[]",
 				"required": true,
@@ -591,6 +596,11 @@
 						"required": false,
 						"default": 0,
 						"description": "How many open asks need the owner. Defaults to zero."
+					},
+					{
+						"name": "homeHeadline.runningAgentCount",
+						"type": "number | null",
+						"required": false
 					}
 				],
 				"outputs": [

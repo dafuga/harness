@@ -42,6 +42,12 @@
 				"description": "Home data, project snapshots, source availability and clock used for presentation."
 			},
 			{
+				"name": "HubHomeHeader.localOverview",
+				"type": "HomeLiveOverview",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubHomeHeader.link",
 				"type": "RealtimeState | null",
 				"required": true,

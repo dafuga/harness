@@ -12,7 +12,7 @@ import { TrackerPersistenceService } from '../../../src/services/projects-sessio
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 import { trackerResourceHoldPrefix } from '../../../src/utils/projects-sessions/trackerHostResourceHold';
-import { resourceSample } from '../../support/trackerMachineFixture';
+import { resourceSample, runnerReport } from '../../support/trackerMachineFixture';
 
 const signal = new AbortController().signal;
 // 02:00 in Lisbon: due work launches through the night.
@@ -104,45 +104,8 @@ test.each([
 ])(
 	'the hub grants a past-due task to $name only',
 	async ({ reading, ageMs, starts, fallsBack, queued }) => {
-		const hubDb = new DatabaseSync(':memory:');
-		const peerDb = new DatabaseSync(':memory:');
-		const machines = trackerFleetMachineStore();
-		const hubStart = starter();
-		const peerStart = starter();
-		const hub = new TrackerNativeRuntimeService(hubDb, {
-			node: primary,
-			role: 'hub',
-			now,
-			dispatch: {
-				policy: fixturePolicy(now),
-				...defaultDue(hubDb, primary),
-				runner: {
-					start: hubStart,
-					observe: async () => undefined,
-					capacity: () => ({ freeSlots: 2, projects: { harness: { freeGB: 100, freePct: 50 } } })
-				}
-			},
-			syncResponder: {
-				auth: new TrackerSyncAuthService(fixtureSecret),
-				machines
-			}
-		});
-		const transport = wire(hub.sync!);
-		const links = [{ secret: fixtureSecret, transport, pullWaitSeconds: 0 }];
-		const peer = new TrackerNativeRuntimeService(peerDb, {
-			node: secondary,
-			role: 'spoke',
-			now,
-			links,
-			dispatch: {
-				policy: fixturePolicy(now, {
-					node: secondary,
-					admit: () => (fallsBack ? `${trackerResourceHoldPrefix}fixture load hold` : null)
-				}),
-				...defaultDue(peerDb, secondary),
-				runner: { start: peerStart, observe: async () => undefined }
-			}
-		});
+		const { hub, peer, link, machines, hubDb, peerDb, hubStart, peerStart } =
+			connectDueRuntimes(fallsBack);
 		try {
 			const due = task('mbtwo00001', '2026-11-24T09:00:00.000Z', secondary);
 			hub.store.appendLocal(
@@ -161,7 +124,6 @@ test.each([
 			hub.machines.ingest([
 				{ node: secondary, resources: resourceSample(night - ageMs, { load: reading }) }
 			]);
-			const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
 			await link.pull();
 			if (fallsBack) {
 				await hub.scheduler!.tick(signal);
@@ -169,14 +131,9 @@ test.each([
 				hub.machines.ingest([{ node: primary, resources }]);
 				machines.record({
 					node: primary,
-					at: new Date(night).toISOString(),
+					at: resources.at,
 					resources,
-					runner: {
-						enabled: true,
-						automatic_enabled: true,
-						last_tick_at: new Date(night).toISOString(),
-						capacity: { freeSlots: 2, projects: { harness: { freeGB: 100, freePct: 50 } } }
-					}
+					runner: { ...runnerReport(night, ['harness']), automatic_enabled: true }
 				});
 				await peer.telemetry!(signal);
 			}
@@ -196,6 +153,50 @@ test.each([
 		}
 	}
 );
+
+function connectDueRuntimes(fallsBack?: boolean) {
+	const hubDb = new DatabaseSync(':memory:');
+	const peerDb = new DatabaseSync(':memory:');
+	const hubStart = starter();
+	const peerStart = starter();
+	const machines = trackerFleetMachineStore();
+	const hub = new TrackerNativeRuntimeService(hubDb, {
+		node: primary,
+		role: 'hub',
+		now,
+		dispatch: {
+			policy: fixturePolicy(now),
+			...defaultDue(hubDb, primary),
+			runner: {
+				start: hubStart,
+				observe: async () => undefined,
+				capacity: () => runnerReport(night, ['harness']).capacity
+			}
+		},
+		syncResponder: {
+			auth: new TrackerSyncAuthService(fixtureSecret),
+			machines
+		}
+	});
+	const transport = wire(hub.sync!);
+	const links = [{ secret: fixtureSecret, transport, pullWaitSeconds: 0 }];
+	const peer = new TrackerNativeRuntimeService(peerDb, {
+		node: secondary,
+		role: 'spoke',
+		now,
+		links,
+		dispatch: {
+			policy: fixturePolicy(now, {
+				node: secondary,
+				admit: () => (fallsBack ? `${trackerResourceHoldPrefix}fixture load hold` : null)
+			}),
+			...defaultDue(peerDb, secondary),
+			runner: { start: peerStart, observe: async () => undefined }
+		}
+	});
+	const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
+	return { hub, peer, link, machines, hubDb, peerDb, hubStart, peerStart };
+}
 
 /** A spoke describes the hub from the hub's own report, as it does any other computer. */
 async function expectHubSeenBySpoke(
