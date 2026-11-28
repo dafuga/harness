@@ -9,7 +9,7 @@ import type {
 	TrackerDispatchCommitRequest,
 	TrackerDispatchCommitTarget
 } from './dispatchCommit.types';
-import { dispatchJournalFields } from './dispatchItemFields';
+import { dispatchJournalFields } from './dispatchJournalFields';
 import { recordLaunchEvents } from './dispatchLaunchEvents';
 import { persistDispatchRun } from './dispatchRunRows';
 
@@ -27,7 +27,7 @@ export function commitDecision(
 		const snapshot = read(itemId);
 		const { result, writes } = decide(snapshot);
 		if (writes) persistDecision(target, { snapshot, writes }, now());
-		const fields = writes?.item && dispatchJournalFields(writes.item);
+		const fields = operationFields(snapshot, writes);
 		return { result, operation: fields && { itemId, fields } };
 	});
 }
@@ -42,4 +42,21 @@ function persistDecision(
 	if (writes.startupFailure) onStartupFailure?.(writes.startupFailure, at);
 	if (writes.lastDueStartAt !== undefined)
 		store.writeMeta({ [dueStartKey]: String(writes.lastDueStartAt) });
+}
+
+function operationFields(
+	snapshot: TrackerDispatchSnapshot,
+	writes: TrackerDispatchDecision['writes']
+) {
+	const finished = writes?.runs?.find(
+		(run) =>
+			run.state === 'finished' &&
+			snapshot.runs.some((old) => old.id === run.id && old.state !== 'finished')
+	);
+	return writes?.item || finished
+		? {
+				...(writes?.item && dispatchJournalFields(writes.item)),
+				...(finished && { area_release: finished.auto_token, area_attempt: finished.attempt })
+			}
+		: undefined;
 }

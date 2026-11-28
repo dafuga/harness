@@ -6,7 +6,7 @@ import {
 	evidenceRequested,
 	recordCapture
 } from '../../../../src/utils/reports-media/record-capture/recordCapture';
-import type { Page } from '../../../../test/support/browserTest';
+import { expect, type Page } from '../../../../test/support/browserTest';
 import type { CapturePosition } from './hub-home-fixture.types';
 
 export async function fullDialog(page: Page, position: CapturePosition, screen: string) {
@@ -87,4 +87,11 @@ export async function captureNeedsYou(page: Page, name: string, target: Page | L
 		path: `${directory}/${process.env.SCREENSHOT_LABEL ?? 'current'}-${name}.png`,
 		animations: 'disabled'
 	});
+}
+
+export async function captureHomeTop(page: Page, path: string) {
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await page.evaluate(() => document.fonts.ready.then(() => {}));
+		await page.screenshot({ path: path });
+	}
 }

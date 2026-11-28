@@ -28,10 +28,14 @@ export interface NativeTrackerRequest {
 export type NativeTrackerAskValues = Record<string, string | string[] | boolean | undefined>;
 
 export interface NativeTrackerItem {
+	review_status?: string;
+	chief_answered?: boolean;
 	/** Set by reject: the auto-run charged with the rejected result. */
 	rejected_run?: { id: number; rung: string } | null;
 	id: string;
 	kind: string;
+	task_type?: string;
+	task_type_inferred?: boolean;
 	priority?: 'urgent' | 'normal' | 'low';
 	title: string;
 	status: string;
@@ -137,6 +141,7 @@ export interface NativeTrackerListedRun extends TrackerListedRun {
 	session_id?: string | null;
 	tmux?: string | null;
 	failure_reason?: string | null;
+	task_type?: string | null;
 }
 
 export interface NativeTrackerRunReport {
@@ -145,6 +150,7 @@ export interface NativeTrackerRunReport {
 }
 
 export interface NativeTrackerPick {
+	task_type?: string;
 	rung: string;
 	model: string;
 	effort?: string | null;

@@ -5,14 +5,20 @@ import { trackerHostWork } from '../../utils/projects-sessions/trackerHostWork';
 import type { TrackerHostWork } from '../../utils/projects-sessions/trackerHostWork.types';
 import { TrackerMachineRepository } from '../../repositories/projects-sessions/TrackerMachineRepository';
 import { trackerResourceSample } from '../../repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
-import { placeTrackerWork } from '../../utils/projects-sessions/placeTrackerWork';
+import {
+	placeTrackerWork,
+	trackerObservedDemand
+} from '../../utils/projects-sessions/placeTrackerWork';
 import {
 	trackerMachineRole,
-	trackerMacLaunchLoad,
+	trackerSessionOverload,
+	trackerMacRole,
+	trackerMacReportedRamSlots,
 	trackerMachineStatus
 } from '../../utils/projects-sessions/trackerMachineStatus';
 import type {
 	TrackerMachineRow,
+	TrackerMachineRunRef,
 	TrackerPlacementRequest,
 	TrackerResourceSample
 } from '../../utils/projects-sessions/trackerMachine.types';
@@ -97,19 +103,24 @@ export class TrackerMachineService {
 	rows(): TrackerMachineRow[] {
 		const now = this.options.now();
 		const latest = this.repository.latest();
-		const remote = remoteRunCounts(now, [
-			this.localHostWork(),
-			...[...this.peerWork.values()].map(({ work }) => work)
-		]);
+		const remote = remoteRunsByHost(
+			now,
+			new Map([
+				[this.store.node, this.localHostWork()],
+				...[...this.peerWork].map(([node, { work }]) => [node, work] as const)
+			])
+		);
 		const nodes = new Set([...trackerFleetNodes, ...latest.keys(), this.store.node]);
 		return [...nodes].sort().map((node) => {
 			const sample = latest.get(node) ?? null;
 			const recent = this.repository.recent(node, now);
+			const refs = remote.get(node) ?? [];
 			return {
 				node,
 				role: trackerMachineRole(node),
 				...trackerMachineStatus(sample, recent, now),
-				remote_runs: remote.get(node) ?? 0,
+				remote_runs: refs.length,
+				remote_run_refs: refs,
 				sample
 			};
 		});
@@ -120,38 +131,41 @@ export class TrackerMachineService {
 	}
 
 	place(request: TrackerPlacementRequest) {
-		return placeTrackerWork(this.rows(), request);
+		const rows = this.rows();
+		const history = rows.flatMap(({ node }) => this.history(node, 6));
+		const demand = trackerObservedDemand(request.kind ?? 'general', history);
+		return placeTrackerWork(rows, {
+			...request,
+			needsCores: request.needsCores ?? demand.cores,
+			needsRamGB: request.needsRamGB ?? demand.ramGB
+		});
 	}
 
-	/**
-	 * Why a peer may not start a due task now. A computer that has never reported resources runs
-	 * an earlier release and keeps its grant; its own launcher still applies its guards.
-	 */
+	/** Older peers without a resource sample keep their grant and apply their own launch guards. */
 	peerStartHold(node: string): string | null {
 		const row = this.rows().find((candidate) => candidate.node === node);
 		if (!row?.sample) return null;
 		if ((row.age_s ?? Infinity) * 1000 > grantSampleAge) return 'no fresh machine sample';
-		if (row.status === 'overloaded') return `${node} is overloaded: ${row.reasons[0]}`;
-		const oneMinute = row.sample.load[0];
-		if ((row.role === 'primary' || row.role === 'runner') && oneMinute >= trackerMacLaunchLoad)
-			return `${node} is overloaded: 1-min load ${oneMinute} (need under ${trackerMacLaunchLoad})`;
+		const overload = trackerSessionOverload(row);
+		if (overload) return `${node} is overloaded: ${overload}`;
+		if (trackerMacRole(row.role) && trackerMacReportedRamSlots(row.sample.ram) < 1)
+			return `${node} has insufficient RAM for a new session`;
 		return null;
 	}
 }
 
 /** Distinct source runs per destination, including concurrent SSH and Colima leases once. */
-function remoteRunCounts(now: number, snapshots: TrackerHostWork[][]): Map<string, number> {
-	const counts = new Map<string, number>();
-	for (const snapshot of snapshots) {
-		const seen = new Set<string>();
+function remoteRunsByHost(now: number, snapshots: ReadonlyMap<string, TrackerHostWork[]>) {
+	const hosts = new Map<string, Map<string, TrackerMachineRunRef>>();
+	for (const [node, snapshot] of snapshots) {
 		for (const { run, host, expires_at } of snapshot) {
-			const key = `${run}:${host}`;
-			if (expires_at <= now || seen.has(key)) continue;
-			seen.add(key);
-			counts.set(host, (counts.get(host) ?? 0) + 1);
+			if (expires_at <= now) continue;
+			const refs = hosts.get(host) ?? new Map<string, TrackerMachineRunRef>();
+			refs.set(`${node}:${run}`, { node, id: run });
+			hosts.set(host, refs);
 		}
 	}
-	return counts;
+	return new Map([...hosts].map(([host, refs]) => [host, [...refs.values()]]));
 }
 
 function isReport(

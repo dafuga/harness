@@ -18,7 +18,9 @@ export function retryHeld(
 	if (run.launch_source === 'recovery') return true;
 	if (manualStartup)
 		return !startable(item) || Boolean(schedulingHold({ ...item, scheduleOff: false }, now));
-	return Boolean(automaticRequestHold(item, policy, now));
+	// An unstarted retry on an open item can wait until the item is due.
+	const heldAtClaim = run.started_at === null && item.status === 'open';
+	return Boolean(automaticRequestHold(item, policy, now, heldAtClaim));
 }
 
 export function isManualStartupFailure(run: TrackerRunReceipt, startup?: boolean): boolean {
@@ -34,7 +36,9 @@ export function retryRung(
 	if (run.attempt > (policy.maxRetries ?? 1) || run.cli === 'none') return null;
 	if (!startup) return policy.retryModel(item, run);
 	if (run.attempt > 1) return null;
-	return { id: run.rung, cli: run.cli, model: run.model, effort: run.effort, pinned: run.pinned };
+	// A failed startup says nothing about the model, so it takes the current pick without climbing.
+	const pick = policy.pickModel(item);
+	return 'error' in pick ? null : pick.rung;
 }
 
 export function giveUp(

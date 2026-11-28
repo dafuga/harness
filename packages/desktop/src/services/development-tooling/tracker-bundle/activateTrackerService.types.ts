@@ -12,7 +12,8 @@ export interface ActivateInput {
 	/** The running service's command line, or null when no service is installed yet. */
 	program: string[] | null;
 	executable: string;
-	before: { launcher: LinkState; entry: LinkState };
+	/** What each repointed link held before this install. */
+	before: { path: string; state: LinkState }[];
 }
 
 export type Activation =

@@ -10,7 +10,7 @@ import type {
 	TrackerReceiptUsage,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
-import { canonicalNode, matchesRequest, minute } from './launchEligibility';
+import { canonicalNode, inactive, matchesRequest, minute } from './launchEligibility';
 import { giveUp, isManualStartupFailure, retryHeld, retryRung } from './runGiveUp';
 
 export function etaFor(
@@ -44,6 +44,7 @@ export function queueRun(
 		attempt: (previous?.attempt ?? 0) + 1,
 		escalated_from: previous?.id ?? null,
 		...modelFields(item, pick, previous),
+		task_type: policy.taskType?.(item) ?? previous?.task_type ?? null,
 		state: 'queued',
 		outcome: null,
 		failure_reason: null,
@@ -159,11 +160,15 @@ export function failRun(
 	if (
 		!item ||
 		!matchesRequest(item, run, policy) ||
+		(inactive(item) && !failure.reopen) ||
 		retryHeld({ ...item, ...reopen }, run, manualStartup, { policy, now })
 	)
 		return recordFailedRun(finished, reopen);
 	const choice = retryRung(item, run, policy, failure.startup);
-	if (!choice) return exhaustRetries(snapshot, finished, reopen, failure.startup);
+	if (!choice) {
+		const blocked = giveUp(snapshot, finished, reopen);
+		return recordFailedRun(finished, blocked, failure.startup && Boolean(blocked));
+	}
 	const pick = {
 		rung: choice,
 		kind: run.kind ?? item.kind,

@@ -7,26 +7,37 @@ import {
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
 import type { HomeAskInput } from '../hub-home/hubHome.types';
+import { z } from 'zod';
 import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
-import { TRACKER_GET_URLS, ITEM_STATUSES, MACHINE_STATUSES } from './trackerReadTargets';
+import {
+	TRACKER_GET_URLS,
+	ITEM_STATUSES,
+	MACHINE_STATUSES,
+	trackerUtilizationSchema
+} from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
+import { readTrackerPreference } from './readTrackerPreference';
 
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
-	const [items, runs, machines] = await Promise.all([
+	const [items, runs, machines, providerPreference] = await Promise.all([
 		getTrackerJson(fetcher, TRACKER_GET_URLS.items),
-		getTrackerJson(fetcher, TRACKER_GET_URLS.runs),
-		getTrackerJson(fetcher, TRACKER_GET_URLS.machines)
+		getTrackerJson(fetcher, includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines),
+		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
 	return {
+		...(providerPreference && { providerPreference }),
 		items: asList(items, 'items').map((item) => parseItem(item, includeHomeFields)),
 		runs: asList(runs, 'runs').map((run) => parseRun(run, includeHomeFields)),
-		machines: asList(machines, 'machines').map(parseMachine)
+		machines: asList(machines, 'machines').map((machine) =>
+			parseMachine(machine, includeHomeFields)
+		)
 	};
 }
 
@@ -45,6 +56,7 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		needs_daniel: optionalBoolean(row.needs_daniel, 'item needs_daniel'),
 		resolved: optionalBoolean(row.resolved, 'item resolved'),
 		question: optionalText(row.question, 'item question'),
+		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
@@ -63,6 +75,11 @@ function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRec
 	};
 }
 
+const scheduleHold = z.object({
+	reason: z.string().min(1).max(200),
+	until: z.iso.datetime().nullable()
+});
+
 function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
 	return {
 		project: typeof row.project === 'string' ? row.project : null,
@@ -70,11 +87,13 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		parent: optionalText(row.parent, 'item parent'),
 		computer: optionalText(row.computer, 'item computer'),
 		model: optionalText(row.model, 'item model'),
+		taskType: optionalText(row.task_type, 'item task_type'),
 		occurrence: optionalTime(row.occurrence, 'item occurrence'),
 		recurring: row.recurring === true || Boolean(row.every),
 		remindAt: optionalTime(row.remind_at, 'item remind_at'),
 		every: optionalText(row.every, 'item every'),
 		scheduleOff: row.schedule_off === true || row.schedule_off === 1,
+		scheduleHold: scheduleHold.safeParse(row.schedule_hold).data,
 		priority: optionalText(row.priority, 'item priority'),
 		owner: typeof row.owner === 'string' ? row.owner : null,
 		launchRequested: Boolean(row.auto),
@@ -102,14 +121,40 @@ function parseRun(value: unknown, includeHomeFields: boolean): Tracker.TrackerRu
 	};
 }
 
-function parseMachine(value: unknown): Tracker.TrackerSources['machines'][number] {
+const remoteRefs = z.array(z.object({ node: z.string().min(1).max(128), id: z.int().positive() }));
+const nonnegative = z.number().nonnegative();
+const diskRow = z.object({ mount: z.string(), free_gb: nonnegative });
+
+function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.TrackerMachineRecord {
 	const row = asRecord(value, 'machine');
-	const count = row.remote_runs;
-	const whole = typeof count === 'number' && Number.isSafeInteger(count);
+	const remoteRuns = z.int().min(0).max(1_000_000).safeParse(row.remote_runs).data;
+	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
 	return {
-		...(whole && count >= 0 && count <= 1_000_000 && { remoteRuns: count }),
+		remoteRuns,
+		...(utilization && { utilization }),
 		node: requiredText(row.node, 'machine node'),
-		status: oneOf(row.status, MACHINE_STATUSES, 'machine status') as MachineStatus
+		status: oneOf(row.status, MACHINE_STATUSES, 'machine status') as MachineStatus,
+		...(includeHomeFields && {
+			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
+			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
+			resources: machineResources(row)
+		})
+	};
+}
+
+function machineResources(row: Record<string, unknown>) {
+	const ram = z.object({ available_mb: nonnegative, total_mb: z.number().positive() });
+	const memory = ram.safeParse(row.ram).data;
+	const disks = z.array(diskRow).safeParse(row.disks).data;
+	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
+	const cores = z.int().positive().safeParse(row.cores).data;
+	const load = z.array(nonnegative).safeParse(row.load).data;
+	return {
+		ramAvailableMB: memory?.available_mb,
+		ramTotalMB: memory?.total_mb,
+		cores,
+		loadOne: load?.[0],
+		diskFreeGB: root?.free_gb
 	};
 }
 
