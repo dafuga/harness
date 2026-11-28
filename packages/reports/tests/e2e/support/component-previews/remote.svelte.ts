@@ -1,5 +1,5 @@
 import type { PreviewCases } from './shared';
-import { stamp, done } from './shared';
+import { stamp, done, previewAnswerOptions } from './shared';
 import { phoneTrackerInboxSource } from '../../../../../desktop/src/lib/development-tooling/tracker-inbox/phoneTrackerInboxSource';
 import { writeView } from '../../../../../desktop/src/lib/development-tooling/tracker-inbox/trackerInbox';
 import type { PhoneTrackerTools } from '../../../../../desktop/src/models/development-tooling/PhoneTracker.types';
@@ -88,6 +88,15 @@ const trackerItem = {
 	updatedAt: stamp,
 	dueAt: null
 };
+const trackerReminders = [
+	{
+		...trackerItem,
+		id: 'preview-reminder',
+		title: 'Water the sample plant',
+		status: 'open',
+		reminder: { at: stamp, repeats: 'Weekly' }
+	}
+];
 const trackerDetail: InboxDetail = {
 	header: trackerItem,
 	flag: { state: 'open', at: stamp, question: 'Is this ready for review?' },
@@ -139,13 +148,33 @@ export const previewTracker: PhoneTrackerTools = {
 
 function trackerInboxCases(): PreviewCases {
 	const source = phoneTrackerInboxSource(previewTracker);
+	const answerable = {
+		...trackerDetail,
+		flag: { ...trackerDetail.flag, options: previewAnswerOptions }
+	};
 	const unit = 'desktop.component.development-tooling-tracker-inbox-tracker-inbox';
 	return {
 		[unit]: { source },
+		[`${unit}-choices`]: {
+			flag: { ...trackerDetail.flag, options: previewAnswerOptions },
+			onpick: trackerNoop
+		},
 		[`${unit}-detail`]: { source, id: trackerItem.id, onchanged: trackerNoop },
 		[`${unit}-record`]: { detail: trackerDetail },
+		[`${unit}-reminders`]: {
+			source,
+			mode: 'phone',
+			reminders: trackerReminders,
+			onchanged: trackerNoop,
+			onnotice: trackerNoop,
+			onselect: trackerNoop
+		},
 		[`${unit}-rows`]: {
-			rows: [{ header: trackerItem, bucket: 'needs-you' }],
+			source,
+			mode: 'phone',
+			onchanged: trackerNoop,
+			onnotice: trackerNoop,
+			rows: [{ header: trackerItem, bucket: 'needs-you', review: answerable }],
 			selected: null,
 			label: 'Needs you',
 			empty: 'Nothing here right now.',

@@ -16,9 +16,12 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
-			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts"
+			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts"
 		],
 		"symbols": [
+			"trackerManualIntakeProjection",
 			"TrackerItemReadRepository",
 			"TrackerItemReadRepository.constructor",
 			"TrackerItemReadRepository.get",
@@ -38,18 +41,24 @@
 			"TrackerDigestItem",
 			"TrackerRecurringProblem",
 			"TrackerDigestGroups",
+			"TrackerProjectStatus",
 			"TrackerDigest",
 			"TrackerItemReadError",
 			"TrackerItemReadError.constructor",
 			"buildTrackerDigest",
 			"StoredRecurringResult",
+			"TrackerDigestSources",
 			"formatTrackerDigest",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
 			"trackerAskFields",
+			"openLaunchHold",
 			"StoredTrackerNote",
-			"StoredTrackerCallback"
+			"StoredTrackerCallback",
+			"trackerAnswerFields",
+			"trackerReviewStatus",
+			"trackerTaskTypeFields"
 		]
 	},
 	"contract": {
@@ -60,6 +69,11 @@
 				"type": "SqliteDatabase",
 				"required": true,
 				"description": "Initialized SQLite connection owned by the caller."
+			},
+			{
+				"name": "TrackerItemReadRepository.constructor.now",
+				"type": "() => number",
+				"required": false
 			},
 			{
 				"name": "TrackerItemReadRepository.get.idOrPrefix",
@@ -148,6 +162,11 @@
 				"required": true
 			},
 			{
+				"name": "buildTrackerDigest.projects",
+				"type": "TrackerProjectStatus[]",
+				"required": true
+			},
+			{
 				"name": "formatTrackerDigest.digest",
 				"type": "TrackerDigest",
 				"required": true
@@ -160,6 +179,11 @@
 			{
 				"name": "serializeTrackerItem.notes",
 				"type": "SqliteStatement",
+				"required": true
+			},
+			{
+				"name": "serializeTrackerItem.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -192,6 +216,41 @@
 			{
 				"name": "trackerAskFields.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "openLaunchHold.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "openLaunchHold.item",
+				"type": "TrackerDigestItem",
+				"required": true
+			},
+			{
+				"name": "openLaunchHold.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAnswerFields.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "trackerReviewStatus.mode",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerTaskTypeFields.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "trackerTaskTypeFields.notes",
+				"type": "TrackerItem['notes_log']",
 				"required": true
 			}
 		],
@@ -480,6 +539,11 @@
 						"name": "buildTrackerDigest.runs",
 						"type": "TrackerRunReadRepository",
 						"required": true
+					},
+					{
+						"name": "buildTrackerDigest.projects",
+						"type": "TrackerProjectStatus[]",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -526,6 +590,11 @@
 					{
 						"name": "serializeTrackerItem.notes",
 						"type": "SqliteStatement",
+						"required": true
+					},
+					{
+						"name": "serializeTrackerItem.now",
+						"type": "number",
 						"required": true
 					}
 				],
@@ -625,6 +694,93 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "openLaunchHold",
+				"inputs": [
+					{
+						"name": "openLaunchHold.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "openLaunchHold.item",
+						"type": "TrackerDigestItem",
+						"required": true
+					},
+					{
+						"name": "openLaunchHold.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "openLaunchHold",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAnswerFields",
+				"inputs": [
+					{
+						"name": "trackerAnswerFields.row",
+						"type": "TrackerItemRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAnswerFields",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerReviewStatus",
+				"inputs": [
+					{
+						"name": "trackerReviewStatus.mode",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerReviewStatus",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerTaskTypeFields",
+				"inputs": [
+					{
+						"name": "trackerTaskTypeFields.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "trackerTaskTypeFields.notes",
+						"type": "TrackerItem['notes_log']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTaskTypeFields",
+						"type": "Pick<TrackerItem, 'task_type' | 'task_type_inferred' | 'explicit_model'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -636,6 +792,11 @@
 						"type": "SqliteDatabase",
 						"required": true,
 						"description": "Initialized SQLite connection owned by the caller."
+					},
+					{
+						"name": "TrackerItemReadRepository.constructor.now",
+						"type": "() => number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -680,6 +841,21 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-tracker-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-tracker-phase4-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-next-tracker-clock",
 			"via": "import",
 			"origin": "derived"
@@ -690,7 +866,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-ask-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachments",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -700,12 +891,47 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-schedule-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-structured-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-clip-tracker-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-format-tracker-project",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-item-read-repository-split-tracker-asks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-stamp-tracker-time",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-summarize-tracker-projects",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-operation",
 			"via": "import",
 			"origin": "derived"
 		},

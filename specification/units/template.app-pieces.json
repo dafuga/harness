@@ -182,7 +182,7 @@
 					[
 						{
 							"path": "src/hooks/sessionHook.server.ts",
-							"contents": "import type { Handle } from '@sveltejs/kit';\n\nexport const sessionHook: Handle = async ({ event, resolve }) => {\n\treturn resolve(event);\n};\n"
+							"contents": "import type { Handle } from '@sveltejs/kit';\n\nexport const sessionHook: Handle = async (input: Parameters<Handle>[0]) => {\n\treturn input.resolve(input.event);\n};\n"
 						},
 						{
 							"path": "test/hooks/session.test.ts",
@@ -410,7 +410,7 @@
 							[
 								{
 									"path": "src/hooks/sessionHook.server.ts",
-									"contents": "import type { Handle } from '@sveltejs/kit';\n\nexport const sessionHook: Handle = async ({ event, resolve }) => {\n\treturn resolve(event);\n};\n"
+									"contents": "import type { Handle } from '@sveltejs/kit';\n\nexport const sessionHook: Handle = async (input: Parameters<Handle>[0]) => {\n\treturn input.resolve(input.event);\n};\n"
 								},
 								{
 									"path": "test/hooks/session.test.ts",

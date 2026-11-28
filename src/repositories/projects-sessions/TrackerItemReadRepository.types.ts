@@ -1,4 +1,6 @@
 // @harness-uid u_xba7ieg4je
+import type { TrackerTaskType } from '../../utils/agents-providers/classifyTrackerTask.types';
+import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAskOption } from '../../utils/projects-sessions/trackerAskOptions.types';
 import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
@@ -8,16 +10,21 @@ import type {
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
 
+type LegacySchedule = 'schedule_hold_reason';
+
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 
 export type TrackerItemRow = Omit<
 	Record<(typeof trackerItemFields)[number], string | null>,
-	ItemFlags
+	ItemFlags | LegacySchedule
 > &
+	Partial<Record<LegacySchedule, string | null>> &
 	Record<ItemFlags, number> & {
+		legacy_adapter_manual?: number | null;
 		id: string;
 		updated_at: string | null;
 		clocks: string;
+		area_claim?: string | null;
 		chased_clock?: string | null;
 		chased_by?: string | null;
 		chased_reason?: string | null;
@@ -86,8 +93,14 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		launch_source: string | null;
 		launch_pick: string | null;
 		schedule_off: boolean;
+		schedule_hold?: { reason: string; until: string | null };
 		schedule_status: string | null;
 		model: string | null;
+		/** The model last named with --model; while it equals `model` it always wins. */
+		explicit_model?: string;
+		/** Set with --kind or inferred from the title and brief; only work items have one. */
+		task_type?: TrackerTaskType;
+		task_type_inferred?: boolean;
 		sensitive: boolean;
 		recurring: boolean;
 		every: string | null;
@@ -96,12 +109,21 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		last_result: unknown;
 		missed: string | null;
 		adapter_instructions?: string;
+		area_claim?: string;
 		notes_log: TrackerItemNote[];
+		/** When the open ask with choices was raised. */
+		asked_at?: string;
 		options?: TrackerAskOption[];
 		confirm?: string;
+		/** Documents of the ask; their text is read one at a time. */
+		attachments?: TrackerAttachment[];
 		answer_option?: number;
 		needs_daniel: boolean;
 		resolved: boolean;
+		/** Set while an ask is held from Daniel. */
+		review_status?: string;
+		/** Chief of Staff answered privately; read it with `tracker review`. */
+		chief_answered?: boolean;
 		callback: { target: string; node?: unknown } | null;
 		deleted: boolean;
 	};
@@ -144,14 +166,17 @@ export type TrackerRecurringProblem = TrackerDigestItem & {
 export type TrackerDigestGroups = {
 	blocked: TrackerDigestItem[];
 	needs_daniel: TrackerDigestItem[];
-	/** Open flags that are real questions for Daniel, oldest first, including finished and blocked items. */
+	/** Open structured asks, the only decisions shown to Daniel, oldest first, including finished and blocked items. */
 	daniel_decisions: TrackerDigestItem[];
 	/** Open flags raised by watchdog and idle-session alerts for Chief of Staff, oldest first. */
 	pings: TrackerDigestItem[];
+	/** Other open flags without answerable choices, for Chief of Staff to rewrite or clear, oldest first. */
+	needs_options: TrackerDigestItem[];
 	overdue: TrackerDigestItem[];
 	due_today: TrackerDigestItem[];
 	recurring_missed: TrackerRecurringProblem[];
 	chased_7d: TrackerDigestItem[];
+	launch_holds: (TrackerDigestItem & { reason: string; until: string | null })[];
 	queued: (TrackerDigestItem & {
 		requested_at: string;
 		waiting_minutes: number;
@@ -159,12 +184,27 @@ export type TrackerDigestGroups = {
 	})[];
 };
 
+type TrackerStatusCounts = { in_progress: number; blocked: number; open: number };
+
+export type TrackerProjectStatus = TrackerStatusCounts & {
+	project: string;
+	/** Phase 4 module workers already included in this project's counts. */
+	phase4_workers: TrackerStatusCounts & { total: number };
+	eta?: { id: string; due: string; overdue: boolean };
+	latest_note?: { id: string; at: string; text: string };
+};
+
 export type TrackerDigest = TrackerDigestGroups & {
+	projects: TrackerProjectStatus[];
+	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
+	to_unblock: TrackerDigestItem[];
 	generated_at: string;
 	local_time: string;
 	today: string;
 	counts: Record<keyof TrackerDigestGroups, number> & {
 		/** Daniel decisions that have waited at least a day. */
 		stale_decisions: number;
+		projects: number;
+		to_unblock: number;
 	};
 };

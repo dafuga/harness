@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import type { TrackerBundleInput, TrackerBundleOutcome } from './TrackerBundleService.types';
 import { bundledTrackerFiles, trackerBundleLayout } from './trackerBundleLayout';
 import type { TrackerBundleLayout } from './trackerBundleLayout.types';
+import type { ReleaseLink } from './trackerSessionLinks.types';
 import { stageTrackerRelease } from './stageTrackerRelease';
 import { inspectLink, replaceSymlink } from './replaceSymlink';
 import { recordRelease, withLock } from './trackerBundleRecord';
-import { activateService } from './activateTrackerService';
+import { activateService, serviceConfig } from './activateTrackerService';
+import { trackerSessionLinks } from './trackerSessionLinks';
 import { isTrackerServe, readAgentProgram } from './trackerLaunchAgent';
 
 async function present(path: string): Promise<boolean> {
@@ -41,6 +43,15 @@ export async function installBundledTracker(
 	return outcome ?? { status: 'refused', reason: 'Another Tracker install is running.' };
 }
 
+/** Points each link into the release and returns what it held, for a rollback. */
+async function repointLinks(links: ReleaseLink[], release: string) {
+	const before = await Promise.all(
+		links.map(async ({ path }) => ({ path, state: await inspectLink(path) }))
+	);
+	for (const { path, file } of links) await replaceSymlink(path, join(release, file));
+	return before;
+}
+
 async function apply(
 	input: TrackerBundleInput,
 	layout: TrackerBundleLayout,
@@ -53,12 +64,15 @@ async function apply(
 	if (foreign) return { status: 'refused', reason: `${foreign} is not a link this app owns.` };
 	const staged = await stageTrackerRelease(files, layout.releases, input.revision);
 	const executable = join(staged.directory, 'harness');
-	const before = {
-		launcher: await inspectLink(layout.launcher),
-		entry: await inspectLink(layout.entry)
-	};
-	await replaceSymlink(layout.launcher, executable);
-	await replaceSymlink(layout.entry, join(staged.directory, 'tracker-shim.sh'));
+	// Every link moves before the service restarts, so it never starts beside an older one.
+	const before = await repointLinks(
+		[
+			{ path: layout.launcher, file: 'harness' },
+			{ path: layout.entry, file: 'tracker-shim.sh' },
+			...(await trackerSessionLinks(serviceConfig(program, layout.config), layout))
+		],
+		staged.directory
+	);
 	const result = await activateService({ input, layout, program, executable, before });
 	if (result.status === 'rolled-back') return { ...result, release: staged.id };
 	const record = { file: layout.record, releases: layout.releases, revision: input.revision };

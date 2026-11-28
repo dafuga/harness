@@ -8,50 +8,61 @@ import type {
 	TrackerRecurringProblem
 } from '../TrackerItemReadRepository.types';
 import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
-import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import { trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
+import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
-import { splitTrackerAsks, isStaleDecision } from './splitTrackerAsks';
-import type { StoredRecurringResult } from './buildTrackerDigest.types';
+import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
+import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
+import type { StoredRecurringResult, TrackerDigestSources } from './buildTrackerDigest.types';
 
 /** Group active items by the configured calendar day and current recurring outcome. */
 export function buildTrackerDigest(
 	rows: TrackerItemRow[],
 	nowMs: number,
 	timeZone: string,
-	runs: TrackerRunReadRepository
+	{ runs, projects }: TrackerDigestSources
 ): TrackerDigest {
-	const localTime = stamp(nowMs, timeZone);
+	const localTime = stampTrackerTime(nowMs, timeZone);
 	const [today] = localTime.split(' ');
 	const groups: TrackerDigestGroups = {
 		blocked: [],
 		needs_daniel: [],
 		daniel_decisions: [],
 		pings: [],
+		needs_options: [],
 		overdue: [],
 		due_today: [],
 		recurring_missed: [],
 		chased_7d: [],
-		queued: []
+		queued: [],
+		launch_holds: []
 	};
 	for (const row of rows) {
 		const item = summarize(row, nowMs);
 		followThrough(groups, { row, item, nowMs, runs });
-		if (digestActive(row, nowMs)) groupActive(groups, row, item, { today, timeZone });
+		if (digestActive(row, nowMs)) {
+			groupActive(groups, row, item, { today, timeZone });
+			const held = openLaunchHold(row, item, nowMs);
+			if (held) groups.launch_holds.push(held);
+		}
 	}
 	splitTrackerAsks(groups);
 	groups.chased_7d.sort((a, b) => (b.chased_at ?? '').localeCompare(a.chased_at ?? ''));
 	groups.queued.sort((a, b) => a.requested_at.localeCompare(b.requested_at));
+	const toUnblock = listTrackerUnblocks(groups);
 	return {
 		generated_at: new Date(nowMs).toISOString(),
 		local_time: `${localTime} ${timeZone}`,
 		today,
 		...groups,
+		projects,
+		to_unblock: toUnblock,
 		counts: {
 			...(Object.fromEntries(
 				Object.entries(groups).map(([key, items]) => [key, items.length])
 			) as Record<keyof TrackerDigestGroups, number>),
-			stale_decisions: groups.daniel_decisions.filter(isStaleDecision).length
+			stale_decisions: groups.daniel_decisions.filter(isStaleDecision).length,
+			projects: projects.length,
+			to_unblock: toUnblock.length
 		}
 	};
 }
@@ -84,7 +95,9 @@ function groupActive(
 		if (problem) groups.recurring_missed.push(problem);
 	} else if (row.due) {
 		const day =
-			row.due.length === 10 ? row.due : stamp(Date.parse(row.due), timeZone).split(' ')[0];
+			row.due.length === 10
+				? row.due
+				: stampTrackerTime(Date.parse(row.due), timeZone).split(' ')[0];
 		if (day < today) groups.overdue.push(item);
 		if (day === today) groups.due_today.push(item);
 	}
@@ -141,18 +154,9 @@ function queuedLaunch(
 	return {
 		...item,
 		requested_at: new Date(at).toISOString(),
-		waiting_minutes: elapsedMinutes(now, at),
+		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000)),
 		computer: row.launch_target ?? row.computer
 	};
-}
-
-function launchRequestedAt(row: TrackerItemRow, now: number) {
-	const { auto } = JSON.parse(row.clocks) as { auto?: string };
-	return trackerClockMilliseconds(auto ?? '') || Date.parse(row.updated_at ?? '') || now;
-}
-
-function elapsedMinutes(now: number, at: number) {
-	return Math.max(0, Math.floor((now - at) / 60_000));
 }
 
 function recurringProblem(
@@ -172,9 +176,9 @@ function recurringProblem(
 		every,
 		every_tz: occurrenceZone ?? 'Europe/Lisbon',
 		missed,
-		missed_local: missed ? stamp(Date.parse(missed), displayZone) : null,
+		missed_local: missed ? stampTrackerTime(Date.parse(missed), displayZone) : null,
 		failed,
-		failed_local: failed ? stamp(Date.parse(failed.occurrence), displayZone) : null
+		failed_local: failed ? stampTrackerTime(Date.parse(failed.occurrence), displayZone) : null
 	};
 }
 
@@ -202,26 +206,4 @@ function recurringResult(raw: string | null): StoredRecurringResult | null {
 	} catch {
 		return null;
 	}
-}
-
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-function stamp(ms: number, timeZone: string): string {
-	let formatter = formatters.get(timeZone);
-	if (!formatter) {
-		formatter = new Intl.DateTimeFormat('en-US', {
-			timeZone,
-			hourCycle: 'h23',
-			year: 'numeric',
-			month: '2-digit',
-			day: '2-digit',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
-		formatters.set(timeZone, formatter);
-	}
-	const { year, month, day, hour, minute } = Object.fromEntries(
-		formatter.formatToParts(ms).map(({ type, value }) => [type, value])
-	);
-	return `${year}-${month}-${day} ${hour}:${minute}`;
 }

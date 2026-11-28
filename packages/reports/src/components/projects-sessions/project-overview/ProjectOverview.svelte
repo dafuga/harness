@@ -3,6 +3,8 @@
 <!-- @harness-uid u_n72w2an74r -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import { hasWebLink } from '../../../utils/strings/linkSegments';
+	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import { tick } from 'svelte';
 	import BrandMark from '../../shared-primitives/BrandMark.svelte';
 	import EmptyState from '../../explorer-ui/explorer-kit/EmptyState.svelte';
@@ -25,16 +27,26 @@
 		visibleCards
 	} from './projectOverviewPresentation';
 	import type { OverviewFilter } from './projectOverviewPresentation.types';
+	import { compareOverviewMachines } from '../../../lib/projects-sessions/project-overview/projectOverviewItems';
 	import type { OverviewItem } from '../../../lib/projects-sessions/project-overview/projectOverview.types';
 	import type { ProjectOverviewDetailRow, ProjectOverviewProps } from './ProjectOverview.types';
 	import '../../../lib/styles/project-overview.css';
 	import '../../../lib/styles/project-overview-cards.css';
 	import '../../../lib/styles/project-overview-controls.css';
 	import '../../../lib/styles/project-overview-responsive.css';
-	let { snapshot, homeHref = '/harness', standalone = true }: ProjectOverviewProps = $props();
+	let {
+		snapshot,
+		homeHref = '/harness',
+		standalone = true,
+		project,
+		deliveries
+	}: ProjectOverviewProps = $props();
 	const ready = $derived(snapshot !== null && snapshot.status === 'ready' ? snapshot : null);
-	const cards = $derived(ready?.projects ?? []);
+	const cards = $derived(
+		ready?.projects.filter(({ agent }) => !project || project === agent) ?? []
+	);
 	const chips = $derived(filterChips(cards));
+	const machines = $derived(ready?.machines.slice().sort(compareOverviewMachines) ?? []);
 	let filter = $state<OverviewFilter>('all');
 	const visible = $derived(visibleCards(cards, filter));
 	const now = Date.now();
@@ -47,7 +59,7 @@
 		const rows: ProjectOverviewDetailRow[] = [
 			{ term: 'Project', value: projectOf(cards, item) ?? 'Not listed' },
 			{ term: 'Status', value: statusLabel(item.status) },
-			{ term: 'ETA', value: etaFor(item.due, now).text },
+			{ term: 'ETA', value: etaFor(item, now).text },
 			{ term: 'Live', value: item.live ? 'Yes' : 'No' },
 			{ term: 'Stale', value: item.stale ? 'Yes' : 'No' },
 			{ term: 'Updated', value: formatWhen(item.updatedAt) },
@@ -72,18 +84,25 @@
 	<hx-header class="po-head">
 		{#if standalone}
 			<hx-a class="po-home" href={homeHref} aria-label="Back to Harness"
-				><BrandMark size={24} />Harness</hx-a
+				><BrandMark size={24} /></hx-a
 			>
 		{/if}
 		<hx-p class="po-kicker">Projects</hx-p>
-		{#if ready}
+		{#if project}
+			<hx-h1 id="po-title" class="po-title">{project}</hx-h1>
+		{:else if ready}
 			<hx-h1 id="po-title" class="po-title">{headline(cards)}</hx-h1>
 			<hx-p class="po-totals">{totalsLine(cards.length, ready.liveSessions)}</hx-p>
 			<hx-ul class="po-machines" aria-label="Computers">
-				{#each ready.machines as machine (machine)}
+				{#each machines as machine (machine)}
 					<Pill as="li" tone="po-machine" state={machine.status}>
 						<hx-span class="po-machine-mark" aria-hidden="true"></hx-span>
-						{machine.name} <hx-span class="po-machine-status">{machine.status}</hx-span>
+						{machine.name}
+						<hx-span class="po-machine-status"
+							>{machine.status}{machine.remoteRuns
+								? ` · ${machine.remoteRuns} remote ${machine.remoteRuns === 1 ? 'run' : 'runs'}`
+								: ''}</hx-span
+						>
 					</Pill>
 				{/each}
 			</hx-ul>
@@ -91,6 +110,7 @@
 			<hx-h1 id="po-title" class="po-title">Projects</hx-h1>
 		{/if}
 	</hx-header>
+	{#if deliveries}{@render deliveries()}{/if}
 
 	{#if snapshot === null}
 		<EmptyState as="div" className="po-empty" role="status">Loading projects…</EmptyState>
@@ -100,7 +120,9 @@
 		>
 	{:else if cards.length === 0}
 		<EmptyState as="div" className="po-empty" role="status"
-			>No projects are in the tracker yet.</EmptyState
+			>{project
+				? 'No recent work for this project.'
+				: 'No projects are in the tracker yet.'}</EmptyState
 		>
 	{:else}
 		<hx-div class="po-filters" role="group" aria-label="Filter projects by state">
@@ -154,11 +176,17 @@
 	</hx-div>
 {/if}
 
-<Modal isOpen={selected !== null} title={selected?.title ?? ''} variant="text" onClose={closeItem}>
+<Modal
+	isOpen={selected !== null}
+	title={selected && hasWebLink(selected.title) ? 'Tracker item' : (selected?.title ?? '')}
+	variant="text"
+	onClose={closeItem}
+>
 	{#if selected}
+		{#if hasWebLink(selected.title)}<hx-p><LinkifiedText text={selected.title} /></hx-p>{/if}
 		<DetailList rows={detailRows} rowKey={(row) => row.term} className="po-detail">
 			{#snippet label(row: ProjectOverviewDetailRow)}{row.term}{/snippet}
-			{#snippet children(row: ProjectOverviewDetailRow)}{row.value}{/snippet}
+			{#snippet children(row: ProjectOverviewDetailRow)}<LinkifiedText text={row.value} />{/snippet}
 		</DetailList>
 	{/if}
 </Modal>

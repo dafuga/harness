@@ -99,11 +99,17 @@ export function bandsFor(cards: OverviewCard[]): OverviewBand[] {
 		.filter((band) => band.cards.length > 0);
 }
 
+const dueStates = { open: 'Due now', in_progress: 'Due now', blocked: 'Blocked', done: 'Done' };
+
 /** @pure The ETA shown for an item, judged against the time given in milliseconds. */
-export function etaFor(due: string | null, now: number): OverviewEta {
+export function etaFor(item: OverviewItem, now: number): OverviewEta {
+	const { due } = item;
 	const at = due === null ? Number.NaN : Date.parse(due);
 	if (Number.isNaN(at)) return { text: 'No ETA', tone: 'none' };
-	if (at < now) return { text: 'Overdue', tone: 'overdue' };
+	if (at <= now) {
+		const fallback = item.live ? 'Running' : dueStates[item.status];
+		return { text: item.workLabel ?? fallback, tone: 'current' };
+	}
 	return { text: `Due ${dayFormat.format(at)}`, tone: 'scheduled' };
 }
 
@@ -133,14 +139,13 @@ export function sessionsText(liveSessions: number): string {
 		: 'No live session';
 }
 
-/** @pure The open, in-progress, blocked and done counts of a card, in words. */
+/** @pure The open, in-progress and blocked counts of a card, in words. */
 export function countsText(counts: OverviewCard['counts']): string {
 	const parts: string[] = [];
 	if (counts.open > 0) parts.push(`${counts.open} open`);
 	if (counts.in_progress > 0) parts.push(`${counts.in_progress} in progress`);
 	if (counts.blocked > 0) parts.push(`${counts.blocked} blocked`);
-	if (counts.done > 0) parts.push(`${counts.done} done`);
-	return parts.length ? parts.join(' · ') : 'No items';
+	return parts.length ? parts.join(' · ') : 'Nothing open';
 }
 
 /** @pure The text a card shows of an item that was surfaced for attention. */

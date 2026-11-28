@@ -8,7 +8,10 @@ import { NativeSessionAdapter } from '../../../../adapters/networking-security/N
 import { RelaySocketAdapter } from '../../../../adapters/networking-security/RelaySocketAdapter';
 import { RemoteHostStoreAdapter } from '../../../../adapters/networking-security/RemoteHostStoreAdapter';
 import { RemoteRegistrationAdapter } from '../RemoteRegistrationAdapter';
+import { liveQuotaSources } from '../tracker-overview-publisher/liveQuotaSources';
+import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
+import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
 
 /** Owns the Mac's relay connection and power events for the lifetime of the main process. */
 export function desktopRemote(options: DesktopRemoteOptions) {
@@ -19,6 +22,11 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		screen: { locked?: boolean } = {};
 	const phoneWriteDevice = process.env.HARNESS_TRACKER_PHONE_WRITE_DEVICE?.trim();
 	const phoneWriteToken = process.env.HARNESS_TRACKER_PHONE_WRITE_TOKEN;
+	const home = createHomeSnapshotReader(
+		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
+		liveQuotaSources()
+	);
+	const homeChat = createHomeChatWriter();
 	const remote = new RemoteHostService({
 		store: new RemoteHostStoreAdapter({
 			file: resolve(directory, 'remote.enc'),
@@ -30,7 +38,9 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		open: (url, headers) => sockets.open(url, headers),
 		shared: {
 			...stores,
-			home: createHomeSnapshotReader(process.env.HARNESS_HUB_HOME_PROVIDER_FILE),
+			home,
+			homeChat,
+			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),
 			trackerWrite:
 				phoneWriteDevice && phoneWriteToken
@@ -50,5 +60,5 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		}
 	});
 	lifecycle.start();
-	return { remote, lifecycle };
+	return { remote, lifecycle, home, homeChat };
 }

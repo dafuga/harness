@@ -4,26 +4,165 @@
 	"uid": "u_gs5pnxnxt4",
 	"kind": "function",
 	"title": "pickTrackerModel",
-	"responsibility": "Select a Tracker model by activity, Claude only until the Codex reset, honor eligible pins and escalate along the route.",
+	"responsibility": "Select a Tracker model by task type, let an explicit --model win, honor the provider preference, climb after failed attempts and escalate hard work.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/utils/agents-providers/fixedTaskRoute.ts",
+			"src/utils/agents-providers/parseTrackerModelStatus.ts",
+			"src/utils/agents-providers/parseTrackerModelStatus.types.ts",
 			"src/utils/agents-providers/pickTrackerModel.ts",
-			"src/utils/agents-providers/pickTrackerModel.types.ts"
+			"src/utils/agents-providers/pickTrackerModel.types.ts",
+			"src/utils/agents-providers/preferredClaudeRoute.ts",
+			"src/utils/agents-providers/redirectTrackerRung.ts",
+			"src/utils/agents-providers/retryTrackerModel.ts",
+			"src/utils/agents-providers/trackerEscalation.ts",
+			"src/utils/agents-providers/trackerEscalation.types.ts",
+			"src/utils/agents-providers/trackerExplicitModel.ts",
+			"src/utils/agents-providers/trackerModelRoute.ts"
 		],
 		"symbols": [
+			"fixedTaskRoute",
+			"claudeTaskRoute",
+			"configuredTaskRoute",
+			"parseUnpinned",
+			"parseTrackerModelStatus",
+			"TrackerTaskTable",
+			"trackerSelectionContext",
 			"pickTrackerModel",
-			"retryTrackerModel",
 			"TrackerModelHistory",
 			"TrackerModelSelectionOptions",
+			"TrackerRetryOptions",
 			"TrackerModelSelection",
-			"TrackerRetryRun"
+			"TrackerRetryRun",
+			"TrackerRouteContext",
+			"ClaudeRoute",
+			"PinContext",
+			"SelectionContext",
+			"TrackerEarlierChoice",
+			"PinReplacementContext",
+			"claudeOnly",
+			"claudePreferenceNote",
+			"activePreferenceEnd",
+			"namedDuringPreference",
+			"replacesPin",
+			"preferredClaudeRoute",
+			"switchedSelection",
+			"nextRouteRung",
+			"redirectTrackerRung",
+			"retryTrackerModel",
+			"climbedStep",
+			"escalationRungs",
+			"trackerEscalation",
+			"TrackerModelFailure",
+			"TrackerModelEvidence",
+			"TrackerGeminiAdapter",
+			"hasExplicitModel",
+			"trackerExplicitModel",
+			"trackerModelRoute"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "fixedTaskRoute.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose project decides the deploy model."
+			},
+			{
+				"name": "fixedTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the route steps are taken from."
+			},
+			{
+				"name": "fixedTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type; only coordinator, design and deploy have a fixed route."
+			},
+			{
+				"name": "fixedTaskRoute.table",
+				"type": "TrackerTaskTable",
+				"required": false,
+				"default": {},
+				"description": "Fixed-route models read from model-status.md."
+			},
+			{
+				"name": "claudeTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type that decides the starting Claude rung."
+			},
+			{
+				"name": "claudeTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the route steps are taken from."
+			},
+			{
+				"name": "claudeTaskRoute.restricted",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether a safety floor excludes the cheapest rungs."
+			},
+			{
+				"name": "configuredTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder that resolves the configured model names."
+			},
+			{
+				"name": "configuredTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type whose configured route is wanted."
+			},
+			{
+				"name": "configuredTaskRoute.cfg",
+				"type": "TrackerLadderConfig | undefined",
+				"required": true,
+				"description": "Routing settings with the operator task-type table."
+			},
+			{
+				"name": "configuredTaskRoute.claudeOnly",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "Drop Codex steps outside computer use."
+			},
+			{
+				"name": "parseUnpinned.spec",
+				"type": "string",
+				"required": true,
+				"description": "Model and effort written as model:effort."
+			},
+			{
+				"name": "parseUnpinned.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder that resolves the model name."
+			},
+			{
+				"name": "parseTrackerModelStatus.text",
+				"type": "string",
+				"required": true,
+				"description": "Contents of model-status.md."
+			},
+			{
+				"name": "trackerSelectionContext.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item being routed."
+			},
+			{
+				"name": "trackerSelectionContext.options",
+				"type": "TrackerModelSelectionOptions",
+				"required": true,
+				"description": "Launch selection settings, preference, task table and item history."
+			},
 			{
 				"name": "pickTrackerModel.item",
 				"type": "TrackerModelItem",
@@ -38,6 +177,151 @@
 				"description": "Optional ladder configuration and outcomes from similar prior work."
 			},
 			{
+				"name": "claudeOnly.cfg",
+				"type": "TrackerLadderConfig",
+				"required": false,
+				"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
+			},
+			{
+				"name": "claudeOnly.now",
+				"type": "number",
+				"required": false,
+				"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
+			},
+			{
+				"name": "claudePreferenceNote.until",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "activePreferenceEnd.until",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "activePreferenceEnd.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "namedDuringPreference.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "The item with its saved model and the time that model was last written."
+			},
+			{
+				"name": "namedDuringPreference.model",
+				"type": "string",
+				"required": true,
+				"description": "The model about to run. It must be the one the item names."
+			},
+			{
+				"name": "namedDuringPreference.since",
+				"type": "number",
+				"required": false,
+				"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
+			},
+			{
+				"name": "namedDuringPreference.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "The configured model rungs used to read the saved model."
+			},
+			{
+				"name": "replacesPin.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "The item whose Codex model might be replaced."
+			},
+			{
+				"name": "replacesPin.rung",
+				"type": "TrackerModelRung",
+				"required": true,
+				"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
+			},
+			{
+				"name": "replacesPin.context",
+				"type": "PinReplacementContext",
+				"required": true,
+				"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
+			},
+			{
+				"name": "preferredClaudeRoute.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "preferredClaudeRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "preferredClaudeRoute.restricted",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "preferredClaudeRoute.context",
+				"type": "TrackerRouteContext",
+				"required": false,
+				"default": {},
+				"description": "Routing settings and the model-status.md table."
+			},
+			{
+				"name": "switchedSelection.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "switchedSelection.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "switchedSelection.kind",
+				"type": "TrackerModelSelection['kind']",
+				"required": true
+			},
+			{
+				"name": "switchedSelection.until",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "switchedSelection.context",
+				"type": "TrackerRouteContext",
+				"required": true,
+				"description": "Routing settings and the model-status.md table."
+			},
+			{
+				"name": "nextRouteRung.steps",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Route steps from the starting rung upwards."
+			},
+			{
+				"name": "nextRouteRung.run",
+				"type": "TrackerRetryRun",
+				"required": true,
+				"description": "Rung, model and effort of the attempt to climb from."
+			},
+			{
+				"name": "redirectTrackerRung.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "redirectTrackerRung.choice",
+				"type": "TrackerEarlierChoice",
+				"required": true,
+				"description": "CLI, model and effort chosen before this launch."
+			},
+			{
+				"name": "redirectTrackerRung.options",
+				"type": "TrackerModelSelectionOptions",
+				"required": true
+			},
+			{
 				"name": "retryTrackerModel.item",
 				"type": "TrackerModelItem",
 				"required": true,
@@ -50,16 +334,136 @@
 				"description": "Previous attempt's model, effort, ladder position and pin status."
 			},
 			{
-				"name": "retryTrackerModel.cfg",
-				"type": "TrackerLadderConfig",
+				"name": "retryTrackerModel.options",
+				"type": "TrackerRetryOptions",
 				"required": false,
-				"description": "Optional configuration for the current model ladder and eligibility rules."
+				"default": {}
 			},
 			{
-				"name": "retryTrackerModel.now",
-				"type": "number",
+				"name": "climbedStep.steps",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Route steps from the starting rung upwards."
+			},
+			{
+				"name": "climbedStep.evidence",
+				"type": "TrackerModelEvidence",
 				"required": false,
-				"description": "Epoch milliseconds that choose the routing table; defaults to the current time."
+				"description": "Failed attempts and quality incidents on this item."
+			},
+			{
+				"name": "escalationRungs.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the escalation rungs are taken from."
+			},
+			{
+				"name": "escalationRungs.cfg",
+				"type": "TrackerLadderConfig",
+				"required": false,
+				"description": "Routing settings that may enable the Gemini step."
+			},
+			{
+				"name": "escalationRungs.gemini",
+				"type": "TrackerGeminiAdapter | undefined",
+				"required": false,
+				"description": "Gemini launch adapter; none exists yet."
+			},
+			{
+				"name": "trackerEscalation.evidence",
+				"type": "TrackerModelEvidence | undefined",
+				"required": true,
+				"description": "Failed attempts and quality incidents on this item."
+			},
+			{
+				"name": "trackerEscalation.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the escalation rungs are taken from."
+			},
+			{
+				"name": "trackerEscalation.cfg",
+				"type": "TrackerLadderConfig",
+				"required": false,
+				"description": "Routing settings that may enable the Gemini step."
+			},
+			{
+				"name": "trackerEscalation.claudeOnly",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether only Claude may be chosen."
+			},
+			{
+				"name": "hasExplicitModel.model",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "Model saved on the item."
+			},
+			{
+				"name": "hasExplicitModel.explicit_model",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "Model last named with --model."
+			},
+			{
+				"name": "trackerExplicitModel.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item that may carry a model named with --model."
+			},
+			{
+				"name": "trackerExplicitModel.ladder",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder that resolves the named model."
+			},
+			{
+				"name": "trackerExplicitModel.kind",
+				"type": "TrackerModelSelection['kind']",
+				"required": true,
+				"description": "Work kind recorded with the selection."
+			},
+			{
+				"name": "trackerModelRoute.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose route is wanted."
+			},
+			{
+				"name": "trackerModelRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the route steps are taken from."
+			},
+			{
+				"name": "trackerModelRoute.preferred",
+				"type": "string | undefined",
+				"required": true,
+				"description": "End of the active Claude preference."
+			},
+			{
+				"name": "trackerModelRoute.claude",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether only Claude may be chosen."
+			},
+			{
+				"name": "trackerModelRoute.restrictions",
+				"type": "string[]",
+				"required": true,
+				"description": "Safety floor reasons that exclude the cheapest rungs."
+			},
+			{
+				"name": "trackerModelRoute.cfg",
+				"type": "TrackerLadderConfig | undefined",
+				"required": true,
+				"description": "Ladder, learning and task-type table settings."
+			},
+			{
+				"name": "trackerModelRoute.table",
+				"type": "TrackerTaskTable | undefined",
+				"required": true,
+				"description": "Fixed-route models from model-status.md."
 			}
 		],
 		"outputs": [
@@ -77,6 +481,181 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "fixedTaskRoute",
+				"inputs": [
+					{
+						"name": "fixedTaskRoute.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose project decides the deploy model."
+					},
+					{
+						"name": "fixedTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the route steps are taken from."
+					},
+					{
+						"name": "fixedTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type; only coordinator, design and deploy have a fixed route."
+					},
+					{
+						"name": "fixedTaskRoute.table",
+						"type": "TrackerTaskTable",
+						"required": false,
+						"default": {},
+						"description": "Fixed-route models read from model-status.md."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixedTaskRoute",
+						"type": "ClaudeRoute | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeTaskRoute",
+				"inputs": [
+					{
+						"name": "claudeTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type that decides the starting Claude rung."
+					},
+					{
+						"name": "claudeTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the route steps are taken from."
+					},
+					{
+						"name": "claudeTaskRoute.restricted",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether a safety floor excludes the cheapest rungs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeTaskRoute",
+						"type": "ClaudeRoute"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "configuredTaskRoute",
+				"inputs": [
+					{
+						"name": "configuredTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder that resolves the configured model names."
+					},
+					{
+						"name": "configuredTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type whose configured route is wanted."
+					},
+					{
+						"name": "configuredTaskRoute.cfg",
+						"type": "TrackerLadderConfig | undefined",
+						"required": true,
+						"description": "Routing settings with the operator task-type table."
+					},
+					{
+						"name": "configuredTaskRoute.claudeOnly",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "Drop Codex steps outside computer use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredTaskRoute",
+						"type": "ClaudeRoute | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseUnpinned",
+				"inputs": [
+					{
+						"name": "parseUnpinned.spec",
+						"type": "string",
+						"required": true,
+						"description": "Model and effort written as model:effort."
+					},
+					{
+						"name": "parseUnpinned.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder that resolves the model name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseUnpinned",
+						"type": "TrackerModelRung"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerModelStatus",
+				"inputs": [
+					{
+						"name": "parseTrackerModelStatus.text",
+						"type": "string",
+						"required": true,
+						"description": "Contents of model-status.md."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerModelStatus",
+						"type": "TrackerTaskTable"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerSelectionContext",
+				"inputs": [
+					{
+						"name": "trackerSelectionContext.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item being routed."
+					},
+					{
+						"name": "trackerSelectionContext.options",
+						"type": "TrackerModelSelectionOptions",
+						"required": true,
+						"description": "Launch selection settings, preference, task table and item history."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerSelectionContext",
+						"type": "SelectionContext"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "pickTrackerModel",
 				"inputs": [
@@ -105,6 +684,268 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "claudeOnly",
+				"inputs": [
+					{
+						"name": "claudeOnly.cfg",
+						"type": "TrackerLadderConfig",
+						"required": false,
+						"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
+					},
+					{
+						"name": "claudeOnly.now",
+						"type": "number",
+						"required": false,
+						"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeOnly",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudePreferenceNote",
+				"inputs": [
+					{
+						"name": "claudePreferenceNote.until",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudePreferenceNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "activePreferenceEnd",
+				"inputs": [
+					{
+						"name": "activePreferenceEnd.until",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "activePreferenceEnd.now",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "activePreferenceEnd",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "namedDuringPreference",
+				"inputs": [
+					{
+						"name": "namedDuringPreference.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "The item with its saved model and the time that model was last written."
+					},
+					{
+						"name": "namedDuringPreference.model",
+						"type": "string",
+						"required": true,
+						"description": "The model about to run. It must be the one the item names."
+					},
+					{
+						"name": "namedDuringPreference.since",
+						"type": "number",
+						"required": false,
+						"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
+					},
+					{
+						"name": "namedDuringPreference.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "The configured model rungs used to read the saved model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "namedDuringPreference",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replacesPin",
+				"inputs": [
+					{
+						"name": "replacesPin.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "The item whose Codex model might be replaced."
+					},
+					{
+						"name": "replacesPin.rung",
+						"type": "TrackerModelRung",
+						"required": true,
+						"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
+					},
+					{
+						"name": "replacesPin.context",
+						"type": "PinReplacementContext",
+						"required": true,
+						"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replacesPin",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "preferredClaudeRoute",
+				"inputs": [
+					{
+						"name": "preferredClaudeRoute.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "preferredClaudeRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "preferredClaudeRoute.restricted",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "preferredClaudeRoute.context",
+						"type": "TrackerRouteContext",
+						"required": false,
+						"default": {},
+						"description": "Routing settings and the model-status.md table."
+					}
+				],
+				"outputs": [
+					{
+						"name": "preferredClaudeRoute",
+						"type": "ClaudeRoute"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "switchedSelection",
+				"inputs": [
+					{
+						"name": "switchedSelection.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "switchedSelection.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "switchedSelection.kind",
+						"type": "TrackerModelSelection['kind']",
+						"required": true
+					},
+					{
+						"name": "switchedSelection.until",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "switchedSelection.context",
+						"type": "TrackerRouteContext",
+						"required": true,
+						"description": "Routing settings and the model-status.md table."
+					}
+				],
+				"outputs": [
+					{
+						"name": "switchedSelection",
+						"type": "Omit<TrackerModelSelection, 'taskType'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nextRouteRung",
+				"inputs": [
+					{
+						"name": "nextRouteRung.steps",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Route steps from the starting rung upwards."
+					},
+					{
+						"name": "nextRouteRung.run",
+						"type": "TrackerRetryRun",
+						"required": true,
+						"description": "Rung, model and effort of the attempt to climb from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nextRouteRung",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "redirectTrackerRung",
+				"inputs": [
+					{
+						"name": "redirectTrackerRung.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "redirectTrackerRung.choice",
+						"type": "TrackerEarlierChoice",
+						"required": true,
+						"description": "CLI, model and effort chosen before this launch."
+					},
+					{
+						"name": "redirectTrackerRung.options",
+						"type": "TrackerModelSelectionOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "redirectTrackerRung",
+						"type": "TrackerModelSelection | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "retryTrackerModel",
 				"inputs": [
 					{
@@ -120,16 +961,10 @@
 						"description": "Previous attempt's model, effort, ladder position and pin status."
 					},
 					{
-						"name": "retryTrackerModel.cfg",
-						"type": "TrackerLadderConfig",
+						"name": "retryTrackerModel.options",
+						"type": "TrackerRetryOptions",
 						"required": false,
-						"description": "Optional configuration for the current model ladder and eligibility rules."
-					},
-					{
-						"name": "retryTrackerModel.now",
-						"type": "number",
-						"required": false,
-						"description": "Epoch milliseconds that choose the routing table; defaults to the current time."
+						"default": {}
 					}
 				],
 				"outputs": [
@@ -137,6 +972,210 @@
 						"name": "retryTrackerModel",
 						"type": "TrackerModelRung",
 						"description": "Pinned model, next eligible model, or higher Sol effort for another attempt."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "climbedStep",
+				"inputs": [
+					{
+						"name": "climbedStep.steps",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Route steps from the starting rung upwards."
+					},
+					{
+						"name": "climbedStep.evidence",
+						"type": "TrackerModelEvidence",
+						"required": false,
+						"description": "Failed attempts and quality incidents on this item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "climbedStep",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "escalationRungs",
+				"inputs": [
+					{
+						"name": "escalationRungs.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the escalation rungs are taken from."
+					},
+					{
+						"name": "escalationRungs.cfg",
+						"type": "TrackerLadderConfig",
+						"required": false,
+						"description": "Routing settings that may enable the Gemini step."
+					},
+					{
+						"name": "escalationRungs.gemini",
+						"type": "TrackerGeminiAdapter | undefined",
+						"required": false,
+						"description": "Gemini launch adapter; none exists yet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "escalationRungs",
+						"type": "TrackerModelRung[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerEscalation",
+				"inputs": [
+					{
+						"name": "trackerEscalation.evidence",
+						"type": "TrackerModelEvidence | undefined",
+						"required": true,
+						"description": "Failed attempts and quality incidents on this item."
+					},
+					{
+						"name": "trackerEscalation.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the escalation rungs are taken from."
+					},
+					{
+						"name": "trackerEscalation.cfg",
+						"type": "TrackerLadderConfig",
+						"required": false,
+						"description": "Routing settings that may enable the Gemini step."
+					},
+					{
+						"name": "trackerEscalation.claudeOnly",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether only Claude may be chosen."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerEscalation",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasExplicitModel",
+				"inputs": [
+					{
+						"name": "hasExplicitModel.model",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "Model saved on the item."
+					},
+					{
+						"name": "hasExplicitModel.explicit_model",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "Model last named with --model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasExplicitModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerExplicitModel",
+				"inputs": [
+					{
+						"name": "trackerExplicitModel.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item that may carry a model named with --model."
+					},
+					{
+						"name": "trackerExplicitModel.ladder",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder that resolves the named model."
+					},
+					{
+						"name": "trackerExplicitModel.kind",
+						"type": "TrackerModelSelection['kind']",
+						"required": true,
+						"description": "Work kind recorded with the selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerExplicitModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerModelRoute",
+				"inputs": [
+					{
+						"name": "trackerModelRoute.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose route is wanted."
+					},
+					{
+						"name": "trackerModelRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the route steps are taken from."
+					},
+					{
+						"name": "trackerModelRoute.preferred",
+						"type": "string | undefined",
+						"required": true,
+						"description": "End of the active Claude preference."
+					},
+					{
+						"name": "trackerModelRoute.claude",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether only Claude may be chosen."
+					},
+					{
+						"name": "trackerModelRoute.restrictions",
+						"type": "string[]",
+						"required": true,
+						"description": "Safety floor reasons that exclude the cheapest rungs."
+					},
+					{
+						"name": "trackerModelRoute.cfg",
+						"type": "TrackerLadderConfig | undefined",
+						"required": true,
+						"description": "Ladder, learning and task-type table settings."
+					},
+					{
+						"name": "trackerModelRoute.table",
+						"type": "TrackerTaskTable | undefined",
+						"required": true,
+						"description": "Fixed-route models from model-status.md."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerModelRoute",
+						"type": "ClaudeRoute"
 					}
 				],
 				"errors": [],

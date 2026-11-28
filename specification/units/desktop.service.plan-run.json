@@ -9,10 +9,16 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"packages/desktop/src/services/agents-providers/desktop-run-service/PlanAgentChangedProjectFilesError.ts",
 			"packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.ts",
 			"packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.types.ts"
 		],
-		"symbols": ["PlanRunService", "PlanRunService.run", "PlanAgentChangedProjectFilesError"]
+		"symbols": [
+			"PlanAgentChangedProjectFilesError",
+			"PlanRunService",
+			"PlanRunService.run",
+			"PlanAgentChangedProjectFilesError"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -113,6 +119,11 @@
 		},
 		{
 			"unit": "desktop.model.run-context-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-mock-mode-planning-rule",
 			"via": "import",
 			"origin": "derived"
 		}

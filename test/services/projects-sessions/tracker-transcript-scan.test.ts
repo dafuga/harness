@@ -35,6 +35,8 @@ test('ignores prefix references, Stripe publishable keys and standalone Twilio i
 	expect(trackerTranscriptMatches(Buffer.from(text + ' AC' + 'a'.repeat(32)), 0)).toEqual([]);
 });
 
+const awaitingReview = 'awaiting Chief of Staff review';
+
 test('watchdog flags the launched item and reopens a closed rotation on a new hit', () =>
 	measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
@@ -79,12 +81,14 @@ async function proveWatchdog(root: string) {
 		);
 		const items = await response.json();
 		expect(items).toHaveLength(2);
+		// The watchdog's asks wait for Chief of Staff; nothing reaches Daniel yet.
+		const held = { needs_daniel: false, question: null, review_status: awaitingReview };
 		expect(items).toEqual(
 			expect.arrayContaining([
-				expect.objectContaining({ id: itemId, needs_daniel: true }),
+				expect.objectContaining({ id: itemId, ...held }),
 				expect.objectContaining({
 					title: expect.stringContaining('Rotate exposed Google OAuth client secret'),
-					needs_daniel: true
+					...held
 				})
 			])
 		);
@@ -134,6 +138,9 @@ async function assertNewExposureReopens(
 ) {
 	const rotation = items.find(({ id }) => id !== itemId)!;
 	const target = 'http://fixture.invalid/items/' + rotation.id;
+	const alerts = () =>
+		runtime.watchdog!.alerts().filter(({ kind }) => kind.startsWith('credential exposure:'));
+	expect(alerts()).toHaveLength(1);
 	const completed = await runtime.items.handle(
 		new Request(target + '/done', { method: 'POST', body: '{"force":true}' })
 	);
@@ -141,10 +148,16 @@ async function assertNewExposureReopens(
 	await runtime.watchdog!.tick(signal);
 	const unchanged = await runtime.items.handle(new Request(target));
 	expect(await unchanged.json()).toMatchObject({ status: 'done' });
+	expect(alerts()).toHaveLength(0);
 	const anotherDummy = dummy.replaceAll('A', 'B');
 	appendFileSync(log, JSON.stringify({ type: 'tool_output', text: anotherDummy }) + '\n');
 	await runtime.watchdog!.tick(signal);
 	const reopened = await runtime.items.handle(new Request(target));
-	expect(await reopened.json()).toMatchObject({ status: 'open', needs_daniel: true });
+	expect(alerts()).toHaveLength(1);
+	expect(await reopened.json()).toMatchObject({
+		status: 'open',
+		needs_daniel: false,
+		review_status: awaitingReview
+	});
 	expect(JSON.stringify(runtime.store.opsSince(0, 100)).includes(anotherDummy)).toBe(false);
 }

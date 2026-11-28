@@ -6,17 +6,55 @@ and loop driven development that agents can query before making a change.
 
 Game projects retain app pages and add independent mechanics and executable checkpoint graphs. See [the game engine guide](packages/game/README.md) for authoring, AI preview costs and verification.
 
-## Install this checkout's CLI
+## Install
 
-Run these setup commands from the intended primary checkout, not a task worktree. On Daniel's Mac that checkout is `/Users/danielfugere/projects/harness-integration`:
+Harness runs on [Bun](https://bun.sh) 1.2 or later. Install the published CLI:
 
 ```sh
+bun add -g @dafuga01/harness
+harness --version
+```
+
+If `harness` is not found, add Bun's global bin directory, `~/.bun/bin`, to `PATH`.
+
+## Quick start
+
+```sh
+harness new app my-app
+cd my-app
+git init
+bun install
+harness generate resource Article
+bun run check
+```
+
+`bun run check` formats, type checks, lints, tests, builds and audits the new project. Its audit step
+runs the `harness` on your `PATH`. Commit once, then try the registry and a loop:
+
+```sh
+git add -A && git commit -m "chore: scaffold"
+harness units index --write
+harness loop create first-feature --from feature --goal "Readers can open an article"
+harness loop next first-feature
+harness info scaffolds
+```
+
+Use `harness new lib my-lib` for a Bun library, or `harness new game my-game --dimension 3d` for a
+game. `harness <command> --help` describes every command.
+
+## Install this checkout's CLI
+
+To work on Harness itself, run these setup commands from the intended primary checkout, not a task
+worktree. On Daniel's Mac that checkout is `/Users/danielfugere/projects/harness-integration`:
+
+```sh
+bun install
 bun run build:cli
 bun link
 chmod 755 dist/index.js
 ```
 
-The package's `bin.harness` registration makes `harness` available through the existing package-manager bin directory. The mode step preserves normal executable permissions after linking. Use `harness` from any directory; contract queries can select another project with `--root <project>`.
+The package's `bin.harness` registration makes `harness` available through the existing package-manager bin directory. The mode step preserves normal executable permissions after linking. Use `harness` from any directory; contract queries can select another project with `--root <project>`. A linked build warns when its source is newer than `dist`; run `bun run build:cli` again after updating the checkout. The full package (`bun run build`, which `npm pack` runs) also needs [rustup](https://rustup.rs) for the pinned Rust toolchain.
 
 ## Commands
 
@@ -97,6 +135,15 @@ work is finished and Daniel still needs to choose what happens next. The digest
 continues listing the decision. Daniel can defer it with `tracker park <id>
 --until <date>` or close it with `tracker move-on <id>`.
 
+The launcher frees slots on its own. Only active runs count against the cap.
+A finished run's `auto-*` session closes within a minute. It stays open while
+someone is attached, or while its item is open and the provider reports a live
+background shell or monitor. A session that waits 15 minutes at its prompt
+with a question, a `stopped:` note or a reply to the idle check-in has its run
+finished. Blocked items and final reports are not relaunched until their item
+changes. To answer a blocked item and keep it waiting, use
+`harness tracker answer ITEM "Wait for the review" --keep-blocked`.
+
 With no native configuration, Harness forwards the original options, output and
 exit codes through the retained Tracker client.
 
@@ -114,6 +161,82 @@ replacing a live client with the shim, retain a link to its versioned executable
 `~/.local/libexec/harness/tracker-legacy` and confirm that both entry points
 reach the same service. The retained executable must point to the client
 release. Keep the previous CLI target available for rollback.
+
+A live native hub takes a verified `VACUUM INTO` snapshot daily from 03:30 Europe/Lisbon (or as soon
+as it is back that day) into `~/backups/tracker/native`, keeping 14 daily and 8 weekly copies. A
+failed backup, or none for 36 hours, raises one "Tracker backups need attention" ask. `tracker status`
+and `tracker backup list` report the result (the list also shows hourly copies kept in
+`~/backups/tracker`), and `tracker backup now` takes one. These copies stay on the hub's disk.
+A backup folder belongs to the database that wrote its newest daily copy: another database is
+refused before it replaces or rotates anything. Status also checks that the last good file is still
+on disk at its recorded size. A rehearsal hub with active host effects should set its own
+`backupDirectory`.
+
+`tracker backup verify <file>` and `tracker backup restore <file> --to <new path>` run without the
+service. Restore never changes the live database: it writes a checked copy that keeps this computer's
+current run and delivery records and has a new database identity, so spokes send their journals again,
+then prints the steps to swap it in, including moving the old identity's backups into a subfolder. Add `--without-local-state` if the live database is unreadable.
+
+### Task types and model routing
+
+Every task has a type: `coordinator`, `design`, `deploy`, `computer-use`,
+`module-job`, `simple`, `default` or `hard`. Set it with `tracker add --kind
+<type>` or `tracker update <id> --kind <type>`; `--kind auto` goes back to the
+type inferred from the title and brief. Coordinator means the work steers
+sessions, orchestrates or writes module contracts. Design means mockups, visual
+design or design review (UI polish is build work). `tracker show` marks an
+inferred type, `tracker list --kind <type>` filters by it, Hub Home shows it,
+and each run records it next to the chosen rung (`tracker runs --json`).
+
+| Type            | Route                                                                |
+| --------------- | -------------------------------------------------------------------- |
+| coordinator     | Opus 5.5 high                                                        |
+| design          | Fable 5.2 high                                                       |
+| deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high |
+| everything else | the cheapest rung, one rung up per failed attempt                    |
+
+The hub reads the coordinator, design and deploy rows of the "Task-type rules"
+table in `~/coding/model-status.md` and syncs them to the other computers, so
+those rows replace the models above. `routing.modelStatusFile` in the hub's node
+config names another file. A missing or unreadable table keeps the last one read,
+and `autolaunch status` shows it as `task_table`. The cheaper rungs are built in.
+
+Failed, rejected, redone and timed-out attempts climb a rung. So does a watchdog
+relaunch of a session that disappeared; a context handoff keeps its model. After
+two failed Opus attempts on an item, or one model-quality incident on Opus, the
+next attempt goes to Fable 5.2 high, then `gpt-6.2-astra` high. A session that
+only disappeared does not count as a failed Opus attempt. Astra is never a first
+choice. Record an incident as a note that starts
+`model-quality incident: <model> <what went wrong>`.
+
+An explicit `--model` always wins: no preference, safety floor, climb or
+escalation replaces it. A model saved before Tracker recorded `--model` choices
+is not explicit, so the rules below still apply to it.
+
+The `routing` section of the Tracker node config can change the table with
+`taskRoutes`, for example `{"simple": ["haiku:medium", "sonnet:low"]}`. The
+first entry is the starting model and the rest are its retry steps.
+`gemini: {"enabled": true}` adds Gemini after Astra once a Gemini launch route
+exists; there is none today, so the setting has no effect yet.
+
+### Model provider preference
+
+`harness tracker autolaunch prefer claude --until <ISO>` sends every launch to
+Claude until that time: auto-launches, retries, watchdog handoffs, and choices
+saved before the switch. `pause codex --until <ISO>` does the same, and
+`prefer default` or `resume codex` ends it early. Simple work uses Sonnet low,
+default work Sonnet medium, hard work Sonnet high and Harness module jobs Haiku
+medium. Computer use stays on Terra, and hard escalation stops at Fable. A Codex
+model saved on an item before the preference began is replaced; a Claude one is
+kept. A model named while the preference is on, for example with `tracker launch
+<id> --model <model>`, wins over it, including on retries and handoffs. An
+explicit `--model` also wins when it was named earlier. Extending the preference
+keeps its start; after it ends or is cleared, a new one starts again.
+
+Set it on the hub to reach every computer through sync. Set on another computer,
+it applies there until the hub sets a newer one. `autolaunch status` and Hub
+Home show the active preference. It ends by time only; Tracker does not read the
+Claude weekly usage percentage.
 
 Compare quiesced SQLite backup copies before changing a Tracker service.
 `--node` is the spoke's configured name. Add `--hub-relay-ops` when the spoke
@@ -292,7 +415,7 @@ full `commit` in the query options or relationship method to select a revision.
 `records` and `scenarios` return their recorded summaries at the selected commit.
 Direct SQL joins are available through `catalog.adapter.query(sql, bindings)`.
 
-Other projects can use the same adapter with their own models in Harness 0.1.4.
+Other projects can use the same adapter with their own models in Harness 0.1.5.
 The generator adds Harness as a runtime dependency and preserves explicit local
 package specifiers. For an unreleased checkout, install its packed tarball with
 `bun add ./harness.tgz`. Generate a model, apply its SQL migration, and register
@@ -709,7 +832,7 @@ keeps what it generates in `packages/reports/.svelte-kit`, writes all of it agai
 starts, and every other development server of the checkout then tells its open pages to load
 again, which undoes whatever a test had opened on them. A development server you start
 yourself in a checkout is still reloaded by a build there. Builds themselves are not isolated:
-`bun run build` and `bun run check` write `dist`, `target` and `packages/reports/build` of the
+`bun run build` writes `dist`, `target` and `packages/reports/build` of the
 checkout, two of them at once both exit 0 and leave whatever was written last, and nothing
 reports the conflict. Run one build or full check per checkout at a time, and use another
 worktree or a verification snapshot for a second: a snapshot is its own directory with its own
@@ -830,11 +953,27 @@ The same command adds a commit-msg hook that measures a commit message. Each sta
 into on its own, so a worktree that asked an earlier Harness for pushes only is never handed a
 stage that was offered later; run `harness hooks install` there again to adopt it.
 
-**CI.** `.github/workflows/harness-verify.yml` runs the full check and verifies the exact
-commit with read-only access and no secrets. `harness-evidence.yml` runs trusted code from the
-default branch, validates the uploaded record as data and publishes it; it never runs the
-commit that was verified. A runner whose machine profile has no reviewed baseline fails the
-performance gate; CI never establishes or approves one.
+**Shared checks.** From a committed Harness worktree, run `bun run check --item <tracker-id>`.
+Tracker runs supply their item via `TRACKER_ITEM_ID`. Use `--commit <sha>` to pin an explicit
+revision and `--priority urgent|normal|low` to order waiting requests. Use `--exact` when a landing gate requires proof of only that candidate on current `main`. One worker per host
+batches compatible waiting commits on a refreshed `main`, checks the combined tree in a
+disposable worktree, and splits a failed batch to identify the failing candidates. The normal
+plan runs dependency-selected tests and scenarios, smoke and type/lint checks on touched files.
+Unknown impact requires broad proof from the combined release or matching CI. Automated E2E on Daniel's Macs runs on harbor-mbp-2.
+Submit the combined release with `bun run check --release`, through the same queue.
+
+The queue elects one active worker even across worktrees. A foreground `bun run check --serve`
+worker can keep serving the host and retry Tracker delivery after submitters leave. Results report
+the exact tested tree, check IDs, cache sources, logs and elapsed time. Matching successful GitHub
+checks can satisfy a request. The Macs share compatible successful check receipts through
+`refs/harness/check-cache/v1/`; the objects contain result keys and carry no source tree. A short renewable Git lease lets one Mac check an uncached tree while the other waits for its proof.
+
+**CI.** `.github/workflows/harness-verify.yml` runs the relevant check plan for pull requests
+and pushes to `main`. Dispatch it with `release` for the complete matrix
+(`bun run check --part <name>`, defined in `scripts/run-checks.ts`).
+The `Full check` job passes only when every part does. The separate exact-commit verification
+job runs with read-only access. `harness-evidence.yml` validates and publishes its data from
+trusted code on the default branch. Performance budgets still require a reviewed machine profile.
 
 ## The console, its installer and the edge runtime
 
@@ -1165,7 +1304,7 @@ bun run test:reports
 bun run check:reports
 ```
 
-`bun run check` verifies both Harness and reporting. See
+`bun run check` selects affected Harness and reporting checks. See
 [the reporting guide](packages/reports/README.md) for the CLI and configuration.
 
 ```sh
@@ -1248,6 +1387,31 @@ to the selected provider using the CLI's existing login. Harness coding sessions
 disable Codex Apps so their model traffic stays on the supervised transport.
 `--context-tokens` lowers the orchestrator threshold for a controlled trial.
 Harness declines an initial provider prompt larger than 96 KiB.
+
+A native module task can declare a required host check in its task input JSON.
+For a trusted task queue, start the worker with `--allow-task-checks`. The
+executable and its arguments are passed directly in the worktree. The default
+timeout is three minutes and the maximum is ten.
+
+```json
+{
+	"check": {
+		"argv": ["bun", "test", "test/orders.test.ts"],
+		"timeoutMs": 180000
+	}
+}
+```
+
+After a nonzero exit, the worker sends a bounded diagnostic tail to the same
+provider session. It allows three repair turns and records each check outcome and
+duration in `harness task show`. A timeout, cancellation or command error stops the
+attempt. The offline Docker pilot does not run host checks. Only enable host
+checks in queues whose executable commands and task code you trust.
+
+A size-reduction candidate is evaluated in a scratch worktree after the original
+passes verification. If the provider rejects the candidate, or it loses coverage
+or fails a check, Harness records the reason and preserves the verified original.
+The original still has to pass its required checks to reach review.
 
 The managed provider runtime has an offline Linux Docker pilot. Set
 `"platform": "linux"` in a module task input or pass `--platform linux` to

@@ -3,6 +3,7 @@ import type {
 	TrackerManagedLaunchConfig,
 	TrackerWorkerClient
 } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
+import type { trackerClaudeAquaSocket } from './trackerTmuxPane';
 
 export type TrackerManagedPresence = 'live' | 'absent' | 'unknown';
 
@@ -13,6 +14,7 @@ export interface TrackerManagedReceipt {
 	key: string;
 	token: string;
 	tmux: string;
+	socket?: typeof trackerClaudeAquaSocket;
 	issuedAt: number;
 	checkClaudeStartup?: true;
 }
@@ -24,6 +26,13 @@ export interface TrackerManagedCommand {
 	image?: string;
 }
 
+export interface TrackerNativeLaunch {
+	prompt: string;
+	itemId: string;
+	claudeSession?: string;
+	sessionName?: string;
+}
+
 export type TrackerManagedProfiles = Pick<TrackerManagedLaunchConfig, 'native' | 'docker'>;
 
 export interface TrackerManagedTarget {
@@ -31,12 +40,15 @@ export interface TrackerManagedTarget {
 	trackerBin: string;
 	trackerExecutable: string;
 	worktree: string;
+	/** Human-readable tmux window name. */
+	windowName?: string;
 }
 
 export interface TrackerManagedExec {
 	script: string;
 	command: TrackerManagedCommand;
 	clientPath: string;
+	cpuBudget?: number;
 	guestAuthFile?: string;
 }
 
@@ -49,9 +61,9 @@ export interface TrackerManagedLauncherOptions {
 export interface TrackerManagedStartBindings {
 	directory: string;
 	tmux: string;
-	trackerBin: string;
-	trackerExecutable: string;
-	profiles: TrackerManagedProfiles;
+	executables: () => Pick<TrackerManagedTarget, 'trackerBin' | 'trackerExecutable'> & {
+		profiles: TrackerManagedProfiles;
+	};
 	platform: typeof process.platform;
 	client: TrackerWorkerClient;
 }
