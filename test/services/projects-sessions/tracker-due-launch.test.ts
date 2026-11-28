@@ -52,12 +52,15 @@ function task(id: string, due: string, computer = primary) {
 test('a past-due task launches within one scheduler tick on the default launch config', async () => {
 	const database = new DatabaseSync(':memory:');
 	const start = starter();
+	let instant = night;
+	const clock = () => instant;
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node: primary,
 		role: 'hub',
-		now,
+		now: clock,
+		manualLaunch: true,
 		dispatch: {
-			policy: fixturePolicy(now),
+			policy: fixturePolicy(clock),
 			...defaultDue(database, primary),
 			runner: { start, observe: async () => undefined }
 		}
@@ -65,10 +68,21 @@ test('a past-due task launches within one scheduler tick on the default launch c
 	try {
 		runtime.store.appendLocal(task('later00001', '2026-11-25T13:00:00.000Z'));
 		runtime.store.appendLocal(task('past000001', '2026-11-24T09:00:00.000Z'));
+		runtime.store.appendLocal(task('held000001', '2026-11-24T09:00:00.000Z'));
+		const held = await runtime.items.handle(
+			new Request('http://tracker-fixture.invalid/items/held000001/unlaunch', {
+				method: 'POST',
+				body: '{}'
+			})
+		);
+		expect(held.status).toBe(200);
 		await runtime.scheduler!.tick(signal);
 		expect(start.mock.calls.map(([{ run }]) => [run.item_id, run.launch_source])).toEqual([
 			['past000001', 'due']
 		]);
+		instant += 24 * 60 * 60_000;
+		await runtime.scheduler!.tick(signal);
+		expect(start.mock.calls.map(([{ run }]) => run.item_id)).toContain('held000001');
 	} finally {
 		database.close();
 	}
