@@ -2,6 +2,7 @@ import { assertCanonicalOwnership } from './unit-index/canonicalOwnership';
 import { assertCompanionOwnership, assertContractDependency } from './unit-index/ownership';
 import './unit-index/composition';
 import './unit-index/http';
+import './unit-index/nativeAndRouteHelpers';
 import './unit-index/sourceIndex';
 import { execFileSync } from 'node:child_process';
 import { test } from 'vitest';

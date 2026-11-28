@@ -1,0 +1,59 @@
+{
+	"name": "registry-route-helpers-swift",
+	"goal": "units index registers SvelteKit route helper modules and Capacitor iOS Swift feature folders as units, so no tracked source file stays without an owner",
+	"createdAt": "2026-11-28T22:56:34.034Z",
+	"updatedAt": "2026-11-28T22:56:47.347Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:56:46.257Z",
+			"evidence": "193 tracked .ts/.swift source files under packages/ and src/ have no owning manifest (scratch script: git ls-files minus test/spec/fixture/.d.ts/config files minus active owns.source). 54 are SvelteKit route helpers (packages/hub/src/routes/api/{hub-home,push,sync,tracker-overview/deliveries,[...path]}/*.ts, packages/reports/src/routes/api/*): unitIdentity returns undefined for any non-+ file under src/routes, so they classify as 'other'. 135 are Capacitor iOS Swift files (ios/App/App/<feature>, ios/App/CapApp-SPM, ios/Checks/*): unitIdentity has no rule for ios/. 4 are src files merged into main without a reindex (registry stale). Expected: route helpers become their own path-named units (kind from a PascalCase role suffix, else function), Swift app files group per feature folder into adapter.ios-<folder> units like the declared desktop.adapter.ios-remote/ios-account, and ios/Checks native check programs classify as tests."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:56:47.347Z",
+			"evidence": "test/utils/unit-identity.test.ts lists route cases only for +page/+layout/+server files and has no ios/ case, so the 'other' fall-through for route helpers and Swift was never asserted. test/services/unit-index.test.ts has no fixture with a route helper next to an endpoint or a Swift feature folder with a declared owner. Strengthen unit-identity.test.ts with route helper and Capacitor Swift cases, and add test/services/unit-index/nativeAndRouteHelpers.ts (imported by unit-index.test.ts) that indexes an endpoint with helpers and a Swift feature folder through SourceIndexService + UnitIndexService."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
