@@ -19,8 +19,10 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { scopeCheckImpact } from './checkImpactScope';
 import { rootUnitTimeoutMs } from './checkTimeouts';
 import { unitTestCommand } from './checkUnitWorkers';
+import { needsVisualScope, scopeVisualChecks } from './checkVisualSelection';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
@@ -85,25 +87,50 @@ function broadPlan(mode: 'release' | 'unknown', reason?: string): CheckPlan {
 	};
 }
 
-async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
+async function checkImpact(candidate: CandidateTree) {
 	const { repo, base: baseId, commit } = candidate;
 	const indexer = new SourceIndexService();
 	const base = await loadSide(repo, await CommitTreeAdapter.open(repo, baseId), indexer);
 	const head = await loadSide(repo, await CommitTreeAdapter.open(repo, commit), indexer);
 	const runtime = new UnitRuntimeService(repo).kernel('module');
-	const impact = await new ImpactService(runtime)
-		.compute(base, head)
-		.finally(() => runtime.close());
+	const service = new ImpactService(runtime);
+	const scoped = scopeCheckImpact(base, head);
+	try {
+		const impact = await service.compute(scoped.base, scoped.head);
+		const affected = new Set(impact.scenarios.affected);
+		const scenarios = head.scenarios.filter((scenario) => affected.has(scenario.id));
+		const selectedTests = new Set(impact.tests.selected);
+		if (impact.expanded || !needsVisualScope(impact, scenarios))
+			return { impact, head, scenarios, selectedTests };
+		const known = await service.compute(
+			{ ...scoped.base, graph: { ...scoped.base.graph, uncertain: [] } },
+			{ ...scoped.head, graph: { ...scoped.head.graph, uncertain: [] } }
+		);
+		return {
+			impact,
+			head,
+			scenarios: scopeVisualChecks(scenarios, selectedTests, known),
+			selectedTests
+		};
+	} finally {
+		runtime.close();
+	}
+}
+
+async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
+	const { impact, head, scenarios, selectedTests } = await checkImpact(candidate);
 	if (impact.expanded) {
-		const reason = impact.uncertain.slice(0, 3).map(({ reason, node }) => `${reason}: ${node}`);
+		const reason = impact.uncertain
+			.filter(({ reason }) =>
+				['global-change', 'unclassified-change', 'uncovered-change'].includes(reason)
+			)
+			.slice(0, 3)
+			.map(({ reason, node }) => `${reason}: ${node}`);
 		return broadPlan('unknown', reason.join(', ') || 'Dependency graph widened test selection.');
 	}
 	const config = head.entries.some(({ path }) => path === verifyConfigFile)
 		? verifyConfigSchema.parse(JSON.parse(await head.tree!.read(verifyConfigFile)))
 		: defaultVerifyConfig;
-	const affected = new Set(impact.scenarios.affected);
-	const scenarios = head.scenarios.filter((scenario) => affected.has(scenario.id));
-	const selectedTests = new Set(impact.tests.selected);
 	const smoke = head.entries.some(({ path }) => path === unitSmoke);
 	if (smoke) selectedTests.add(unitSmoke);
 	const planned = verifyPlan({
