@@ -15,6 +15,7 @@
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.types.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchHumanRedo.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchJournalFields.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.types.ts",
@@ -44,12 +45,14 @@
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
+			"trackerBriefProjection",
 			"dispatchItem",
 			"trackerCompletionVersion",
-			"dispatchJournalFields",
 			"trackerStoredSchedulingHold",
 			"dispatchLaunchSource",
-			"canBlockStoppedRun",
+			"canRequeueStoppedRun",
+			"canMoveUnclaimedLaunch",
+			"dispatchJournalFields",
 			"trackerDispatchControl",
 			"cancelQueuedDispatchRuns",
 			"recordLaunchEvents",
@@ -65,7 +68,8 @@
 			"legacyDispatchRuns",
 			"adoptLegacyDispatchRun",
 			"persistDispatchRun",
-			"trackerRunSchema"
+			"trackerRunSchema",
+			"ensureTrackerRunSchema"
 		]
 	},
 	"contract": {
@@ -149,6 +153,11 @@
 				"required": true
 			},
 			{
+				"name": "dispatchItem.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "trackerCompletionVersion.database",
 				"type": "SqliteDatabase",
 				"required": true
@@ -156,11 +165,6 @@
 			{
 				"name": "trackerCompletionVersion.id",
 				"type": "string",
-				"required": true
-			},
-			{
-				"name": "dispatchJournalFields.item",
-				"type": "NonNullable<TrackerDispatchWrites['item']>",
 				"required": true
 			},
 			{
@@ -174,13 +178,38 @@
 				"required": true
 			},
 			{
-				"name": "canBlockStoppedRun.snapshot",
+				"name": "canRequeueStoppedRun.snapshot",
 				"type": "TrackerDispatchSnapshot",
 				"required": true
 			},
 			{
-				"name": "canBlockStoppedRun.run",
+				"name": "canRequeueStoppedRun.run",
 				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.token",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "dispatchJournalFields.item",
+				"type": "NonNullable<TrackerDispatchWrites['item']>",
 				"required": true
 			},
 			{
@@ -327,6 +356,11 @@
 				"name": "persistDispatchRun.node",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ensureTrackerRunSchema.database",
+				"type": "SqliteDatabase",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -383,16 +417,16 @@
 				"type": "unknown"
 			},
 			{
+				"name": "trackerBriefProjection",
+				"type": "unknown"
+			},
+			{
 				"name": "dispatchItem",
 				"type": "TrackerDispatchItem"
 			},
 			{
 				"name": "trackerCompletionVersion",
 				"type": "string | undefined"
-			},
-			{
-				"name": "dispatchJournalFields",
-				"type": "unknown"
 			},
 			{
 				"name": "trackerStoredSchedulingHold",
@@ -403,7 +437,15 @@
 				"type": "unknown"
 			},
 			{
-				"name": "canBlockStoppedRun",
+				"name": "canRequeueStoppedRun",
+				"type": "unknown"
+			},
+			{
+				"name": "canMoveUnclaimedLaunch",
+				"type": "unknown"
+			},
+			{
+				"name": "dispatchJournalFields",
 				"type": "unknown"
 			},
 			{
@@ -457,6 +499,10 @@
 			{
 				"name": "trackerRunSchema",
 				"type": "unknown"
+			},
+			{
+				"name": "ensureTrackerRunSchema",
+				"type": "void"
 			}
 		],
 		"errors": [
@@ -686,6 +732,11 @@
 						"name": "dispatchItem.runs",
 						"type": "readonly TrackerRunReceipt[]",
 						"required": true
+					},
+					{
+						"name": "dispatchItem.now",
+						"type": "number",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -721,24 +772,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "dispatchJournalFields",
-				"inputs": [
-					{
-						"name": "dispatchJournalFields.item",
-						"type": "NonNullable<TrackerDispatchWrites['item']>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "dispatchJournalFields",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "trackerStoredSchedulingHold",
 				"inputs": [
 					{
@@ -762,22 +795,73 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "canBlockStoppedRun",
+				"name": "canRequeueStoppedRun",
 				"inputs": [
 					{
-						"name": "canBlockStoppedRun.snapshot",
+						"name": "canRequeueStoppedRun.snapshot",
 						"type": "TrackerDispatchSnapshot",
 						"required": true
 					},
 					{
-						"name": "canBlockStoppedRun.run",
+						"name": "canRequeueStoppedRun.run",
 						"type": "TrackerRunReceipt",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "canBlockStoppedRun",
+						"name": "canRequeueStoppedRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canMoveUnclaimedLaunch",
+				"inputs": [
+					{
+						"name": "canMoveUnclaimedLaunch.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.token",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canMoveUnclaimedLaunch",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dispatchJournalFields",
+				"inputs": [
+					{
+						"name": "dispatchJournalFields.item",
+						"type": "NonNullable<TrackerDispatchWrites['item']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dispatchJournalFields",
 						"type": "unknown"
 					}
 				],
@@ -1081,6 +1165,24 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureTrackerRunSchema",
+				"inputs": [
+					{
+						"name": "ensureTrackerRunSchema.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureTrackerRunSchema",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -1127,6 +1229,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-schedule-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
@@ -1138,6 +1245,11 @@
 		},
 		{
 			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

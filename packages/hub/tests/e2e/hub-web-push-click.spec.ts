@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../test/support/browserTest';
+import { column } from './hub-home-click-through';
 import { webPushFixture } from './hub-web-push-fixture';
 import { open, row, shot, shown } from './hub-web-push-page';
 
@@ -20,10 +21,9 @@ for (const size of ['desktop', 'phone'] as const) {
 	test(`the summary link lands on the needs-you list (${size})`, async ({ page }) => {
 		await webPushFixture(page, { permission: 'granted' });
 		await open(page, size, '/?needs=all');
-		const list = page.getByRole('region', { name: /^Blocked - needs you/ });
-		await expect(
-			list.getByRole('button', { name: 'Talk to Chief of Staff', exact: true }).first()
-		).toBeFocused();
+		// On a phone the link also switches the board to its Blocked column.
+		const list = column(page, 'Blocked');
+		await expect(list.getByRole('button', { name: /^Answer / }).first()).toBeFocused();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expect(page).toHaveURL(/\/$/);
 		await shot(page, `notification-click-list-${size}`);

@@ -44,7 +44,16 @@ function typeFile(className: string, fields: Field[]): string {
 		'\tupdatedAt: string;'
 	];
 
-	return `export interface ${className}Attributes {\n${attributeLines.join('\n')}\n}\n\nexport type ${className}CreateInput = Omit<${className}Attributes, 'id' | 'createdAt' | 'updatedAt'>;\nexport type ${className}UpdateInput = Partial<${className}CreateInput>;\n`;
+	return `export interface ${className}Attributes {\n${attributeLines.join('\n')}\n}\n\n${createInputType(className)}\nexport type ${className}UpdateInput = Partial<${className}CreateInput>;\n`;
+}
+
+/** Wraps the way Prettier does once a long model name passes the generated line width. */
+function createInputType(className: string): string {
+	const start = `export type ${className}CreateInput = Omit<`;
+	const model = `${className}Attributes`;
+	const keys = "'id' | 'createdAt' | 'updatedAt'";
+	const line = `${start}${model}, ${keys}>;`;
+	return line.length <= 100 ? line : `${start}\n\t${model},\n\t${keys}\n>;`;
 }
 
 /** SQLite models declare their table so the generated adapter can validate and map fields. */
@@ -146,12 +155,16 @@ export interface D1LikeDatabase {
 	};
 }
 
+export class D1CreateNotImplementedError extends Error {
+	override name = 'D1CreateNotImplementedError';
+}
+
 export function createD1Adapter(db: D1LikeDatabase): PersistenceAdapter {
 	return {
 		find: async (table, id) => db.prepare(\`SELECT * FROM \${table} WHERE id = ?\`).bind(id).first(),
 		findBy: async () => [],
 		create: async () => {
-			throw new Error('D1 create adapter is generated as a starting point.');
+			throw new D1CreateNotImplementedError('D1 create adapter is generated as a starting point.');
 		},
 		update: async () => null,
 		delete: async () => false
@@ -182,12 +195,18 @@ export function createSqliteAdapter(
 function postgresAdapter(): string {
 	return `import type { PersistenceAdapter } from './types';
 
+export class PostgresCreateNotImplementedError extends Error {
+	override name = 'PostgresCreateNotImplementedError';
+}
+
 export function createPostgresAdapter(): PersistenceAdapter {
 	return {
 		find: async () => null,
 		findBy: async () => [],
 		create: async () => {
-			throw new Error('Postgres create adapter is generated as a starting point.');
+			throw new PostgresCreateNotImplementedError(
+				'Postgres create adapter is generated as a starting point.'
+			);
 		},
 		update: async () => null,
 		delete: async () => false

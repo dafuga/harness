@@ -46,9 +46,15 @@ export function stageLabel(stage: HomeWorkRow['stage']) {
 /** @pure The run state in words, with the recorded outcome of the latest run when it has one. */
 export function workStateLabel(row: HomeWorkRow) {
 	const { state, outcome } = row;
+	if (row.launchHold) return row.launchHold.until ? 'Launch paused' : 'Manual launch';
 	if (state === 'queued' && row.runId) return `Queued #${row.runId.toLocaleString('en-US')}`;
 	const ended = state === 'finished' && outcome && (outcomes[outcome] ?? outcome);
 	return ended ? `Finished: ${ended}` : workStateLabels[state];
+}
+
+export function workNow(row: HomeWorkRow) {
+	const until = row.launchHold?.until;
+	return until && row.now ? `${row.now} until ${runMoment(until)}, Lisbon time` : row.now;
 }
 
 /** @pure A length of time in its largest whole unit. */
@@ -59,10 +65,15 @@ export function span(from: string, now: number) {
 	return minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
 }
 
+/** @pure Relative time since Tracker updated this item. */
+export function updatedWorkAge(updatedAt: string, now: number) {
+	return `updated ${span(updatedAt, now)} ago`;
+}
+
 /** @pure How long this run has been going or waiting, and how long since Tracker changed it. */
 export function workAge(row: HomeWorkRow, now: number) {
 	const { state, startedAt, updatedAt } = row;
-	const updated = `updated ${span(updatedAt, now)} ago`;
+	const updated = updatedWorkAge(updatedAt, now);
 	if (!startedAt || state === 'finished') return updated;
 	if (state === 'running') return `running ${span(startedAt, now)} · ${updated}`;
 	const since = state === 'queued' ? 'queued' : 'started';
@@ -94,7 +105,7 @@ export function liveSummary(overview: HomeLiveOverview) {
 	return `${count(running, 'run')} live${where} · ${count(overview.projects.length, 'project')}`;
 }
 
-/** Counts include rows beyond the snapshot limit. Older Macs report item totals. */
+/** Current work counts include rows beyond the snapshot limit when the linked Mac reports them. */
 export function projectWorkCounts(project: HomeWorkProject) {
 	const running = project.running;
 	const blocked =
@@ -104,13 +115,11 @@ export function projectWorkCounts(project: HomeWorkProject) {
 			project.counts.blocked -
 				project.rows.filter((row) => row.state === 'running' && row.status === 'blocked').length
 		);
-	const total =
-		project.totalRows ??
-		Math.max(
-			project.rows.length,
-			Object.values(project.counts).reduce((sum, n) => sum + n, 0)
-		);
-	return { running, blocked, resting: Math.max(0, total - running - blocked) };
+	const waiting = project.rows.filter(
+		({ state }) => state === 'queued' || state === 'offline'
+	).length;
+	const resting = project.waitingRows ?? waiting;
+	return { running, blocked, resting };
 }
 
 /** @pure Why there is no overview to show, or null when there is one. */

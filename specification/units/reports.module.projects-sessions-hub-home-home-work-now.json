@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeWorkNow.ts"],
-		"symbols": ["homeWorkNow"]
+		"symbols": ["automatedNote", "homeWorkNow"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -21,6 +21,10 @@
 			}
 		],
 		"outputs": [
+			{
+				"name": "automatedNote",
+				"type": "unknown"
+			},
 			{
 				"name": "homeWorkNow",
 				"type": "string | null"

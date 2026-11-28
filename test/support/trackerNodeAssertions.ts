@@ -1,3 +1,5 @@
+import { proveDuplicateIntake } from './trackerDuplicateIntakeFixture';
+import { verifyReviewedFlag } from './trackerNodeReview';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
 import { verifyLaunchCliOptions } from './trackerManagedLaunchAssertions';
 import { createServer } from 'node:http';
@@ -14,7 +16,7 @@ import {
 } from './trackerNodeProcess';
 import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
 import { verifyCosDryRun } from './verifyCosDryRun';
-import { verifyProjectFollowUp, verifyReminder } from './trackerNodeReminder';
+import { verifyIgnoreExpiry, verifyProjectFollowUp, verifyReminder } from './trackerNodeReminder';
 export async function proveForegroundSync(
 	hub: TrackerNodeFixture,
 	spoke: TrackerNodeFixture,
@@ -52,9 +54,7 @@ export async function proveForegroundSync(
 			await verifyDefaultPickup(hub);
 			await verifyTrackerWire(syncPort, id);
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
-			await expect
-				.poll(() => fixtureTrackerJson(spoke, ['list']), { timeout: 8_000 })
-				.toEqual(expect.arrayContaining([expect.objectContaining({ id: reverse.id })]));
+			await verifyIgnoreExpiry(spoke, reverse.id);
 			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);
 			await verifyProjectFollowUp(hub, spoke);
 			expect(await fixtureTrackerJson(spoke, ['status'])).toMatchObject({
@@ -87,13 +87,7 @@ async function verifySpokePublication(hub: TrackerNodeFixture) {
 
 async function qualifyItemCommands(spoke: TrackerNodeFixture, id: string) {
 	const short = id.slice(0, 6);
-	expect(
-		(await trackerProcess(spoke, ['add', 'Synthetic loopback qualification']).exited).code
-	).toBe(5);
-	expect(await fixtureTrackerJson(spoke, ['note', short, 'Retain this note'])).toMatchObject({
-		id,
-		notes_log: [{ text: 'Retain this note' }]
-	});
+	await proveDuplicateIntake(spoke, id, short);
 	expect(
 		await fixtureTrackerJson(spoke, [
 			'chase',
@@ -109,6 +103,7 @@ async function qualifyItemCommands(spoke: TrackerNodeFixture, id: string) {
 		chased_by: 'Chief of Staff',
 		chased_reason: 'Daniel asked for status'
 	});
+
 	await verifyLaunchCliOptions(spoke, id);
 }
 async function verifyTrackerNotificationFlow(
@@ -125,9 +120,7 @@ async function verifyTrackerNotificationFlow(
 	expect(await fixtureTrackerJson(spoke, ['list', '--flagged'])).toEqual([]);
 	const alerts = await fixtureTrackerJson(spoke, ['needs-attention']);
 	expect(alerts).toContainEqual(expect.objectContaining({ item_id: id, kind: 'flag-refused' }));
-	expect(
-		await fixtureTrackerJson(spoke, ['flag', id, 'Is the fixture ready?', ...choices])
-	).toMatchObject({ needs_daniel: true });
+	await verifyReviewedFlag(hub, spoke, id, choices);
 	await expect
 		.poll(async () => (await trackerProcess(hub, ['digest']).exited).stdout)
 		.toContain('Is the fixture ready?');

@@ -48,8 +48,8 @@ export async function verifyAdoption(
 		{ state: 'finished', model: 'gpt-6.1-terra', effort: 'high', tmux: 'man123-recovery' }
 	]);
 	expect(db.prepare('SELECT status, blocked_reason FROM items WHERE id = ?').get(manual)).toEqual({
-		status: 'blocked',
-		blocked_reason: 'automatic launch opted out'
+		status: 'open',
+		blocked_reason: null
 	});
 	expect((await runtime.watchdog!.inspect(manual, signal)).recovery).toEqual([]);
 }
@@ -92,6 +92,9 @@ export async function verifyStaleIdleAlert(
 
 export async function verifyBlockedLaunchCli(spoke: TrackerNodeFixture, id: string, token: string) {
 	const item = await fixtureTrackerJson(spoke, ['block', id, 'Old dependency']);
+	await expect
+		.poll(() => fixtureTrackerJson(spoke, ['status']), { timeout: 8000 })
+		.toMatchObject({ sync: { connected: true, pending_push: 0 } });
 	const db = new DatabaseSync(spoke.config.database);
 	try {
 		db.exec('PRAGMA busy_timeout = 5000');

@@ -3,6 +3,7 @@ import type { PlannedFile } from '../../core/development-tooling/files';
 import type { ProjectTemplateInput } from '../projects-sessions/project';
 import { exampleDocument } from '../../../packages/game/src/utils/game-authoring/keyDoor';
 import { gameSources } from './gameSources';
+import { gameValidatorContracts } from './gameValidatorContracts';
 
 export function gameFiles(input: ProjectTemplateInput, app: PlannedFile[]): PlannedFile[] {
 	const dimension = input.dimension ?? '2d';
@@ -28,6 +29,7 @@ export function gameFiles(input: ProjectTemplateInput, app: PlannedFile[]): Plan
 			path: 'src/lib/game/' + path,
 			contents
 		})),
+		...Object.entries(gameValidatorContracts).map(([path, contents]) => ({ path, contents })),
 		{
 			path: 'game.json',
 			contents: JSON.stringify(exampleDocument(dimension), null, '\t') + '\n'

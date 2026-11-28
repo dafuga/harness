@@ -1,4 +1,5 @@
 // @harness-uid u_ksy76trvsj
+import { trackerManualIntakeProjection } from './TrackerItemReadRepository';
 import {
 	trackerBudgetNode,
 	trackerHomeProject
@@ -23,7 +24,8 @@ import type {
 } from './TrackerDispatchRepository.types';
 import {
 	dispatchItem,
-	dispatchLaunchSource
+	dispatchLaunchSource,
+	trackerBriefProjection
 } from './tracker-dispatch-repository/dispatchItemFields';
 import {
 	adoptLegacyDispatchRun,
@@ -36,7 +38,7 @@ import {
 import { commitDecision, dueStartKey } from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
 import { trackerDispatchControl } from './tracker-dispatch-repository/dispatchLaunchControl';
-import { trackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
+import { ensureTrackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
 
 const previousDueStartKey = 'harness_dispatch_last_due_start';
 
@@ -54,16 +56,16 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 			store,
 			this.node,
 			(id) => this.readSnapshot(id),
-			options.now ?? Date.now
+			options.now ?? store.now
 		);
-		store.database.exec(trackerRunSchema);
+		ensureTrackerRunSchema(store.database);
 	}
 
 	async update(
 		itemId: string,
 		decide: (snapshot: TrackerDispatchSnapshot) => TrackerDispatchDecision
 	): Promise<TrackerDispatchResult> {
-		const target = { store: this.store, node: this.node, now: this.options.now };
+		const target = { store: this.store, node: this.node, now: this.options.now ?? this.store.now };
 		const read = (id: string) => this.readSnapshot(id);
 		return commitDecision(target, { itemId, read }, decide);
 	}
@@ -73,7 +75,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	legacyRuns(): TrackerRunReceipt[] {
-		const now = this.options.now?.() ?? Date.now();
+		const now = (this.options.now ?? this.store.now)();
 		return legacyDispatchRuns(this.store.database, this.node, now - launchStartupGrace);
 	}
 
@@ -83,7 +85,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 
 	retireLegacy(run: TrackerRunReceipt): void {
 		this.store.commitLocal(() => {
-			const now = this.options.now?.() ?? Date.now();
+			const now = (this.options.now ?? this.store.now)();
 			this.store.database
 				.prepare(
 					`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',
@@ -106,7 +108,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		return this.store.database
 			.prepare(
 				`SELECT id, auto, priority, ${dispatchLaunchSource} AS launch_source, nullif(coalesce(launch_target, computer), 'auto') AS launch_target
-			FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (needs_daniel = 0 OR resolved = 1)
+			FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
 			AND status IN ('open','in_progress') AND every IS NULL AND coalesce(kind, 'task') = 'task'
 			AND (i.auto IS NULL OR (
 				NOT EXISTS (SELECT 1 FROM runs r WHERE r.item_id = i.id AND r.auto_token = i.auto)
@@ -126,14 +128,16 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	stuckRequests(minimumAge = 300_000) {
-		const now = this.options.now?.() ?? Date.now();
+		const now = (this.options.now ?? this.store.now)();
 		return trackerStuckRequests(this.store.database, { now, minimumAge });
 	}
 
 	readSnapshot(itemId: string): TrackerDispatchSnapshot {
 		const database = this.store.database;
 		const row = database
-			.prepare(`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source FROM items i WHERE i.id = ?`)
+			.prepare(
+				`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
+			)
 			.get(itemId) as TrackerDispatchRow | undefined;
 		const runs = dispatchRunRows(database, this.node, itemId);
 		const { id } = database
@@ -145,7 +149,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		const lastDueStartAt =
 			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
 		return {
-			item: row ? dispatchItem(row, runs) : null,
+			item: row ? dispatchItem(row, runs, (this.options.now ?? this.store.now)()) : null,
 			runs,
 			nextRunId: id,
 			activeSessionKeys: sessions?.activeSessionKeys,
@@ -184,7 +188,7 @@ function trackerStuckRequests(
 ) {
 	const pending = database
 		.prepare(
-			`SELECT i.id, i.title, i.clocks, (i.needs_daniel = 1 AND i.resolved = 0) AS flagged,
+			`SELECT i.id, i.title, i.clocks, ((i.needs_daniel = 1 AND i.resolved = 0) OR i.chief_review IS NOT NULL) AS flagged,
 		nullif(coalesce(i.launch_target, i.computer), 'auto') AS computer
 		FROM items i WHERE i.deleted = 0 AND i.title IS NOT NULL AND i.status IN ('open','in_progress')
 		AND i.auto IS NOT NULL AND NOT EXISTS (
