@@ -109,9 +109,6 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 	const item = values.item ?? process.env.TRACKER_ITEM_ID;
 	if (item && !/^[a-z0-9]{6,12}$/.test(item))
 		throw new ExpectedCliError('Expected a Tracker item ID.');
-	const priority = values.priority ?? (values.release ? 'urgent' : 'normal');
-	if (priority !== 'urgent' && priority !== 'normal' && priority !== 'low')
-		throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
 	if (!values.commit) requireCleanCandidate();
 	const request: CheckRequest = {
 		id: randomUUID(),
@@ -119,7 +116,7 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
 		item,
 		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
-		priority,
+		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
 		release: values.release ?? false,
 		exact: values.exact
 	};
@@ -132,6 +129,11 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 	}
 	console.error(`Queued shared check ${request.id} for ${request.commit}.`);
 	return request;
+}
+
+function checkPriority(value: string): CheckRequest['priority'] {
+	if (value === 'urgent' || value === 'normal' || value === 'low') return value;
+	throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
 }
 
 function requireCleanCandidate(): void {
