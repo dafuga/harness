@@ -1,0 +1,223 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-KbWLLX/source
+
+ ❯ test/services/agents-providers/tracker-dispatcher-due.test.ts (5 tests | 1 failed) 38ms
+   × due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection 28ms
+     → {"due":"2026-11-21T01:00:00.001Z"}: expected { status: 'requested', …(1) } to not match object { status: 'requested' }
+     → expected { status: 'held', …(1) } to deeply equal { status: 'held', …(1) }
+     → expected [ { …(23) } ] to deeply equal []
+     → expected { status: 'held', …(1) } to match object { status: 'requested', …(1) }
+(1 matching property omitted from actual)
+   ✓ a reachable denial beats local fallback, while a sole owner can start during an outage 2ms
+   ✓ due claim rechecks policy, item and admission even after receiving a grant 1ms
+   ✓ adapter due ownership applies even when regular due scheduling is disabled 1ms
+   ✓ the hub paces due reservations across items and can claim at the exact interval 1ms
+ ❯ test/services/projects-sessions/tracker-due-launch.test.ts (5 tests | 1 failed) 152ms
+   × the default launcher honors due times across watchdog and scheduler ticks 35ms
+     → expected '70b00764-7a96-4aa0-9d13-59fa99a4516d' to be null
+     → expected [ [ 'past000001', 'due' ], …(1) ] to deeply equal [ [ 'past000001', 'due' ] ]
+     → expected [ [ 'past000001', 'due' ], …(1) ] to deep equally contain [ 'later00001', 'due' ]
+   ✓ the hub grants a past-due task to 'a calm computer' only 35ms
+   ✓ the hub grants a past-due task to 'an overloaded computer' only 21ms
+   ✓ the hub grants a past-due task to 'an overloaded computer with a pending…' only 17ms
+   ✓ the hub grants a past-due task to 'a computer with a stale sample' only 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-due.test.ts > due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection
+AssertionError: {"due":"2026-11-21T01:00:00.001Z"}: expected { status: 'requested', …(1) } to not match object { status: 'requested' }
+
+Compared values have no visual difference.
+
+ ❯ verifyRecoveryGates test/services/agents-providers/tracker-dispatcher-due.test.ts:112:84
+    110|    ...item
+    111|   });
+    112|   expect.soft(await service.request(sampleId, recovery), JSON.stringif…
+       |                                                                                    ^
+    113|    status: 'requested'
+    114|   });
+ ❯ test/services/agents-providers/tracker-dispatcher-due.test.ts:18:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-due.test.ts > due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection
+AssertionError: expected { status: 'held', …(1) } to deeply equal { status: 'held', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "reason": "item is not due",
++   "reason": "item already has an open session",
+    "status": "held",
+  }
+
+ ❯ verifyQueuedLaunchGates test/services/agents-providers/tracker-dispatcher-due.test.ts:72:59
+     70|  const launch = { source: 'automatic', token: 'already-queued', target…
+     71|  changeItem({ launch });
+     72|  expect.soft(await service.claim(sampleId, launch.token)).toEqual({
+       |                                                           ^
+     73|   status: 'held',
+     74|   reason: 'item is not due'
+ ❯ test/services/agents-providers/tracker-dispatcher-due.test.ts:21:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-due.test.ts > due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection
+AssertionError: expected [ { …(23) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "attempt": 1,
++     "auto_token": "resume",
++     "cli": "claude",
++     "effort": "high",
++     "ended_at": null,
++     "escalated_from": null,
++     "eta_at": null,
++     "failure_reason": null,
++     "id": 1,
++     "item_id": "fixture-item",
++     "kind": "coding",
++     "launch_source": "recovery",
++     "model": "claude-haiku-5-5",
++     "node": "daniel-primary-mbp",
++     "outcome": null,
++     "pinned": false,
++     "project": "harness",
++     "queued_at": 1795222800000,
++     "reason": "fixture ladder",
++     "revision": 0,
++     "rung": "haiku",
++     "started_at": null,
++     "state": "queued",
++   },
++ ]
+
+ ❯ verifyQueuedLaunchGates test/services/agents-providers/tracker-dispatcher-due.test.ts:76:22
+     74|   reason: 'item is not due'
+     75|  });
+     76|  expect.soft(runs()).toEqual([]);
+       |                      ^
+     77|  changeItem({ launch: null });
+     78| }
+ ❯ test/services/agents-providers/tracker-dispatcher-due.test.ts:21:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-due.test.ts > due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection
+AssertionError: expected { status: 'held', …(1) } to match object { status: 'requested', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "intent": {
+-     "scheduledPick": {
+-       "rung": {
+-         "id": "haiku",
+-       },
+-     },
+-     "source": "due",
+-     "target": "daniel-primary-mbp",
+-   },
+-   "status": "requested",
++   "status": "held",
+  }
+
+ ❯ test/services/agents-providers/tracker-dispatcher-due.test.ts:52:47
+     50|   return defaultPick(item);
+     51|  };
+     52|  expect(await service.request(sampleId, due)).toMatchObject({
+       |                                               ^
+     53|   status: 'requested',
+     54|   intent: { source: 'due', target: primary, scheduledPick: { rung: { i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/services/projects-sessions/tracker-due-launch.test.ts > the default launcher honors due times across watchdog and scheduler ticks
+AssertionError: expected '70b00764-7a96-4aa0-9d13-59fa99a4516d' to be null
+
+- Expected: 
+null
+
++ Received: 
+"70b00764-7a96-4aa0-9d13-59fa99a4516d"
+
+ ❯ sweepIdleWork test/services/projects-sessions/tracker-due-launch.test.ts:122:50
+    120|   signal
+    121|  );
+    122|  expect.soft(items.getStored('later00001').auto).toBeNull();
+       |                                                  ^
+    123| }
+    124| 
+ ❯ test/services/projects-sessions/tracker-due-launch.test.ts:82:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/services/projects-sessions/tracker-due-launch.test.ts > the default launcher honors due times across watchdog and scheduler ticks
+AssertionError: expected [ [ 'past000001', 'due' ], …(1) ] to deeply equal [ [ 'past000001', 'due' ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "past000001",
+      "due",
+    ],
++   [
++     "later00001",
++     "automatic",
++   ],
+  ]
+
+ ❯ test/services/projects-sessions/tracker-due-launch.test.ts:96:5
+     94|   expect
+     95|    .soft(start.mock.calls.map(([{ run }]) => [run.item_id, run.launch_…
+     96|    .toEqual([['past000001', 'due']]);
+       |     ^
+     97|   instant = Date.parse(future);
+     98|   await runtime.scheduler!.tick(signal);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/services/projects-sessions/tracker-due-launch.test.ts > the default launcher honors due times across watchdog and scheduler ticks
+AssertionError: expected [ [ 'past000001', 'due' ], …(1) ] to deep equally contain [ 'later00001', 'due' ]
+
+- Expected
++ Received
+
+  [
+-   "later00001",
++   [
++     "past000001",
+      "due",
++   ],
++   [
++     "later00001",
++     "automatic",
++   ],
+  ]
+
+ ❯ test/services/projects-sessions/tracker-due-launch.test.ts:101:5
+     99|   expect
+    100|    .soft(start.mock.calls.map(([{ run }]) => [run.item_id, run.launch_…
+    101|    .toContainEqual(['later00001', 'due']);
+       |     ^
+    102|   instant = night + 26 * 60 * 60_000;
+    103|   await runtime.scheduler!.tick(signal);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 8 passed (10)
+   Start at  13:06:05
+   Duration  5.03s (transform 1.03s, setup 288ms, collect 1.39s, tests 190ms, environment 0ms, prepare 64ms)
+
