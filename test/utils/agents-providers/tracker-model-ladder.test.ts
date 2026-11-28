@@ -164,3 +164,42 @@ test('retries a pin on its named effort and advances Sol effort to its ceiling',
 		).toMatchObject({ id: 'sol', effort });
 	}
 });
+
+const mediaModel = { id: 'sonnet', cli: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+
+test('routes requested media deliverables to Sonnet at selection and retry', () => {
+	const oldRun = { rung: 'sol', model: 'gpt-6.2-sol', effort: 'high', pinned: true };
+	for (const item of [
+		{ title: 'QA walkthrough for checkout' },
+		{ title: 'Screen recording of the real app', model: 'sol:high' },
+		{ title: 'Retest checkout', notes: 'Then record a short video of the real app.' },
+		{ title: 'Fix tutor quiz cards. Then a 1-2 min captioned demo video.' },
+		{ title: 'BuildFlexity QA video re-record for staging' },
+		{ title: 'Retest checkout', brief: 'BRIEF: Attach a screen recording.' },
+		{ title: 'Capture a screen recording', model: 'sol-xhigh', explicit_model: 'sol-xhigh' }
+	]) {
+		expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+			rung: mediaModel,
+			reason: 'media deliverable requires Claude Sonnet 5.5'
+		});
+		expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObject(mediaModel);
+	}
+});
+
+test('keeps other task routes and explicit Claude choices', () => {
+	for (const title of [
+		'Fix the screen recording pipeline',
+		'Model routing: video/media deliverable tasks (QA walkthroughs, screen recordings)',
+		'QA video: remove the checklist fallback in the generator',
+		'Design and build a QA video recorder',
+		"Retest checkout. Don't record a screen recording."
+	]) {
+		expect.soft(pickTrackerModel({ title, model: 'sol:high' }), title).toMatchObject({
+			rung: { id: 'sol', effort: 'high', pinned: true }
+		});
+	}
+	const model = 'claude-opus-5-5:high';
+	expect(
+		pickTrackerModel({ title: 'Record a QA walkthrough', model, explicit_model: model }).rung
+	).toMatchObject({ id: 'opus', effort: 'high', pinned: true });
+});
