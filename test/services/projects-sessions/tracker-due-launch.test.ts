@@ -74,14 +74,12 @@ test('the default launcher honors due times across watchdog and scheduler ticks'
 	try {
 		const future = '2026-11-25T13:00:00.000Z';
 		runtime.store.appendLocal(task('later00001', future));
-		const enabled = await trackerDueLaunchAction(runtime, 'later00001', 'schedule-on');
-		expect(enabled.status).toBe(200);
+		await trackerDueLaunchAction(runtime, 'later00001', 'schedule-on');
 		instant += 120 * 60_000;
 		expect.soft(await sweepIdleWork(runtime, 'later00001', signal)).toBeNull();
 		runtime.store.appendLocal(task('past000001', '2026-11-24T09:00:00.000Z'));
 		runtime.store.appendLocal(task('held000001', '2026-11-24T09:00:00.000Z'));
-		const held = await trackerDueLaunchAction(runtime, 'held000001', 'unlaunch');
-		expect(held.status).toBe(200);
+		await trackerDueLaunchAction(runtime, 'held000001', 'unlaunch');
 		runtime.store.appendLocal(task('never00001', '2026-11-24T09:00:00.000Z'));
 		await verifyNeverAutoLaunch(runtime, 'never00001', 'set');
 		await runtime.scheduler!.tick(signal);

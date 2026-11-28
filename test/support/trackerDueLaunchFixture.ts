@@ -90,15 +90,16 @@ export async function verifyNeverAutoLaunch(
 	}
 }
 
-export function trackerDueLaunchAction(
+export async function trackerDueLaunchAction(
 	runtime: TrackerNativeRuntimeService,
 	id: string,
 	verb: string
 ) {
-	return runtime.items.handle(
+	const response = await runtime.items.handle(
 		new Request(`http://tracker-fixture.invalid/items/${id}/${verb}`, {
 			method: 'POST',
 			body: '{}'
 		})
 	);
+	expect(response?.status).toBe(200);
 }
