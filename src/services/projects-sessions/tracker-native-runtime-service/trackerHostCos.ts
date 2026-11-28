@@ -46,7 +46,7 @@ export async function sendWatchdogAlerts(
 export function recordCosReceipts(
 	store: TrackerPersistenceService,
 	alerts: readonly TrackerWatchdogAlert[],
-	open: readonly TrackerWatchdogAlert[]
+	open: readonly TrackerWatchdogAlert[] = []
 ): void {
 	if (!alerts.length) return;
 	const sent = sentIds(store);
