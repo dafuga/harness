@@ -209,7 +209,7 @@ function composeNotifications(
 export {
 	TrackerLocalApiService,
 	TrackerNotificationService,
-	TrackerPersistenceService,
+	type TrackerPersistenceService,
 	TrackerRecurringRepository,
 	TrackerRecurringService
 };
