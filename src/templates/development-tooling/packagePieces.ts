@@ -66,7 +66,7 @@ export function adapterFiles(name: string): PlannedFile[] {
 export function validatorFiles(name: string): PlannedFile[] {
 	const className = `${toPascalCase(name)}Validator`;
 	const fileName = toKebabCase(name);
-	const contents = `export interface ${className}Result {\n\tvalid: boolean;\n\terrors: string[];\n}\n\nexport class ${className} {\n\tvalidate(input: Record<string, unknown>): ${className}Result {\n\t\tconst errors = Object.keys(input).length === 0 ? ['input is empty'] : [];\n\t\treturn { valid: errors.length === 0, errors };\n\t}\n}\n`;
+	const contents = `export interface ${className}Result {\n\tvalid: boolean;\n\terrors: string[];\n}\n\nexport class ${className} {\n\tvalidate(input: { name: string }): ${className}Result {\n\t\tconst errors = input.name.trim() ? [] : ['name is empty'];\n\t\treturn { valid: errors.length === 0, errors };\n\t}\n}\n`;
 
 	return entityFiles({
 		folder: 'validators',
@@ -80,7 +80,7 @@ export function validatorFiles(name: string): PlannedFile[] {
 export function serializerFiles(name: string): PlannedFile[] {
 	const className = `${toPascalCase(name)}Serializer`;
 	const fileName = toKebabCase(name);
-	const contents = `export class ${className} {\n\tserialize(input: Record<string, unknown>): Record<string, unknown> {\n\t\treturn { ...input };\n\t}\n}\n`;
+	const contents = `export interface ${className}Record {\n\tid: string;\n}\n\nexport class ${className} {\n\tserialize(input: ${className}Record): ${className}Record {\n\t\treturn { ...input };\n\t}\n}\n`;
 
 	return entityFiles({
 		folder: 'serializers',

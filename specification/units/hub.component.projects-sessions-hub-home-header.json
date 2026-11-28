@@ -14,6 +14,9 @@
 			"reports.component.brand-mark",
 			"reports.component.explorer-ui-explorer-kit-notice",
 			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-hub-home-board-nav",
+			"reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"reports.component.projects-sessions-hub-home-hub-home-preference",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -40,6 +43,13 @@
 				"type": "HomeView",
 				"required": true,
 				"description": "Home data, project snapshots, source availability and clock used for presentation."
+			},
+			{
+				"name": "HubHomeHeader.localOverview",
+				"type": "HomeLiveOverview",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional local Tracker projection used to count active project and owner pairs on the Mac."
 			},
 			{
 				"name": "HubHomeHeader.link",
@@ -81,6 +91,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional notification controls supplied by the web host."
+			},
+			{
+				"name": "HubHomeHeader.board",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "HubHomeHeader.open",
+				"type": "OpenHomeSection",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -132,6 +154,21 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-nav",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-preference",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",
 			"origin": "derived"
@@ -168,6 +205,16 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -11,6 +11,7 @@ import type {
 import {
 	attemptKey,
 	automaticRequestHold,
+	continuesStartedRun,
 	dueItemHold,
 	hasOpenSession,
 	matchesRequest,
@@ -21,6 +22,7 @@ import {
 	startable
 } from './launchEligibility';
 import { dueGrantHold } from './dueGrantHold';
+import { currentPick, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
 
 // Give an interrupted host start time to publish its session evidence.
@@ -38,7 +40,7 @@ export function claimLaunch(
 		return skip('held', 'launch token was already claimed');
 	const hold = claimHold(snapshot, { item, grant }, policy, now);
 	if (hold) return skip('held', hold);
-	const pick = item.launch.scheduledPick ?? policy.pickModel(item);
+	const pick = currentPick(item, item.launch.scheduledPick ?? policy.pickModel(item), policy);
 	const problem = policy.admit(item, item.launch, 'error' in pick ? null : pick.rung);
 	if (problem) return skip('held', problem);
 	const run = queueRun(snapshot, { token, item, pick }, policy, now);
@@ -65,13 +67,7 @@ export function prepareRetry(
 		});
 	const hold = claimHold(snapshot, { item, grant, run }, policy, now);
 	if (hold) return skip('held', hold);
-	const rung = {
-		id: run.rung,
-		cli: run.cli,
-		model: run.model,
-		effort: run.effort,
-		pinned: run.pinned
-	};
+	const { rung, next } = retryStart(item, run, { runs: snapshot.runs, policy });
 	const problem = policy.admit(item, item.launch, rung);
 	if (problem) {
 		if (problem === run.failure_reason) return skip('held', problem);
@@ -80,7 +76,7 @@ export function prepareRetry(
 			writes: { runs: [reviseRun(run, { failure_reason: problem })] }
 		};
 	}
-	return reserveStart(item, { run, rung }, policy, now);
+	return reserveStart(item, { run: next, rung }, policy, now);
 }
 
 function awaitingRetry(
@@ -138,7 +134,12 @@ function claimHold(
 	now: number
 ): string | null {
 	const intent = item.launch!;
-	const eligibility = claimItemHold(item, Boolean(run), policy, now);
+	const eligibility = claimItemHold(
+		item,
+		{ retry: Boolean(run), runs: snapshot.runs },
+		policy,
+		now
+	);
 	if (eligibility) return eligibility;
 	if (!ownsLaunch(intent, policy)) return 'launch is assigned to a different computer';
 	if (hasOpenSession(snapshot, policy, now, run)) return 'item already has an open session';
@@ -154,13 +155,14 @@ function claimHold(
 
 function claimItemHold(
 	item: TrackerDispatchItem,
-	retry: boolean,
+	{ retry, runs }: { retry: boolean; runs: TrackerDispatchSnapshot['runs'] },
 	policy: TrackerDispatchPolicy,
 	now: number
 ) {
 	if (policy.enabled === false) return 'launcher disabled';
-	if (item.launch!.source !== 'manual' || retry) {
-		const hold = automaticRequestHold(item, policy, now);
+	const { source } = item.launch!;
+	if (source !== 'manual' || retry) {
+		const hold = automaticRequestHold(item, policy, now, continuesStartedRun(source, runs, policy));
 		if (hold) return hold;
 	}
 	if (!startable(item)) return 'item is not startable';

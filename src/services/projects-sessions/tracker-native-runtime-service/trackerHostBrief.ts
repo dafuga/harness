@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
@@ -8,12 +9,15 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostTarget } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
+import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
+import { trackerBriefNotes } from './trackerBriefNotes';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
+import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 
 const launchRules = [
 	'Never merge into a Greymass repository. For Greymass work, stop at the pull request.',
@@ -25,10 +29,17 @@ const launchRules = [
 	'Add or update relevant tests for each change and run them before tracker done. Fix failures or record the blocker.',
 	'Run only the tests relevant to your change. Run focused unit and E2E tests for changed modules and their dependents, and typecheck and lint the changed files.',
 	'Reuse GitHub CI results when available. Run the full suite once per combined release.',
+	'For a portable CPU-heavy suite, use `tracker host-work ssh auto -- <command>` to select a Mac with CPU and RAM headroom. Use absolute paths available on either eligible Mac. Follow any suite-specific host restriction.',
+	'For heavy suites with a required host, use `harness resources run --heavy-test -- <command>` on that computer.',
 	'',
 	'## Video evidence',
 	'If the task asks for a video, deliver a screen recording of the real app.',
-	'Extract and inspect frames that show the requested flow. In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.'
+	'Extract and inspect frames that show the requested flow. In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.',
+	'',
+	'## Keep context small',
+	'A new session already holds about 45,000 of its 150,000 tokens, and every tool result stays in context.',
+	'Start from this brief; `tracker show <id>` adds a bounded view. Do not print or read back a whole item history, `--json` dump or earlier session transcript; filter for the fields you need.',
+	'Find lines with `rg -n` before reading, read large files in ranges, filter or tail command output, and aim to keep each tool result under 8,000 characters.'
 ].join('\n');
 
 export function formatTrackerHostBrief(
@@ -42,7 +53,6 @@ export function formatTrackerHostBrief(
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
-	const notes = item.notes_log.slice(-10).map(({ at, text }) => `- ${at} ${text.slice(0, 1200)}`);
 	return [
 		trackerSecretSafetyRule,
 		'',
@@ -56,6 +66,9 @@ export function formatTrackerHostBrief(
 		'',
 		launchRules,
 		'',
+		'## Mock mode for costly app tests',
+		mockModePlanningRule,
+		'',
 		`# ${item.title}`,
 		'',
 		`Tracker item ${id} (full ID ${item.id}).`,
@@ -68,12 +81,12 @@ export function formatTrackerHostBrief(
 		launch,
 		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
 		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`,
-		notes.length > 0 && `## Recent notes\n\n${notes.join('\n')}`,
-		...trackerResumeLines(item, recovery),
+		...trackerBriefNotes(item, recovery),
+		recovery && trackerOpenQuestion(item),
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
-		'Keep working through verification. Pause only when the task is done or a true blocker prevents further work.',
-		'At 150,000 active context tokens, leave a short Tracker handoff with the exact worktree, branch, completed work, pending checks and next step.',
+		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
+		`At 150,000 active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',
@@ -82,20 +95,14 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
-function trackerResumeLines(item: TrackerItem, recovery: boolean) {
-	if (!recovery) return [];
-	const handoff = item.notes_log
-		.filter(({ text }) => /^stopped:.*?\bresume from\s*:/is.test(text))
-		.at(-1);
-	return [
-		handoff && `## Last handoff\n\n${handoff.text.slice(0, 4000)}`,
-		item.needs_daniel &&
-			!item.resolved &&
-			'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.'
-	];
+function trackerOpenQuestion(item: TrackerItem) {
+	if (!isTrackerAwaitingAnswer(item)) return undefined;
+	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';
 }
 
 function trackerAnswerBrief(item: TrackerItem) {
+	if (item.chief_answered)
+		return `A Chief of Staff answer is recorded. Read it with \`tracker review ${item.id}\` and continue as directed.`;
 	if (!item.resolved || item.needs_daniel || !item.answered_at) return undefined;
 	return 'A Tracker answer is recorded. Read the current answer on the item and continue as directed. Handle credentials through the approved private path.';
 }
@@ -147,7 +154,7 @@ export function trackerLaunchContext(
 					(entry) =>
 						`- run ${entry.id} on ${entry.node} (${entry.rung}): ${entry.outcome ?? 'finished'}${entry.failure_reason ? ' (' + sanitizeTrackerText(entry.failure_reason).slice(0, 240) + ')' : ''}`
 				),
-			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. Read the full run history with \`tracker show ${item.id} --json\`.`
+			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. List the full run history with \`tracker runs --item ${item.id}\`.`
 		);
 	}
 	if (parent) lines.push(parent);

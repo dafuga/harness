@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { assignTrackerLaunches } from '../../src/services/projects-sessions/tracker-machine-service/assignTrackerLaunches';
 import { expect } from 'vitest';
+import { expect as verify } from '../verificationExpect';
+import { trackerSupervisorStatus } from '../../src/services/projects-sessions/tracker-supervisor-service/trackerSupervisorStatus';
 import { TrackerSpokeSyncService } from '../../src/services/projects-sessions/TrackerSpokeSyncService';
 import type { TrackerWireValue } from '../../src/services/projects-sessions/TrackerHubSyncService.types';
 import { DatabaseSync } from 'node:sqlite';
@@ -96,12 +99,17 @@ export function hostLease(
 	);
 }
 
-export function fleetReport(nodes: ReturnType<typeof fleet>, node: string, projects: string[]) {
+export function fleetReport(
+	nodes: ReturnType<typeof fleet>,
+	node: string,
+	projects: string[],
+	freeSlots = 2
+) {
 	const at = nodes.clock.at;
 	return {
 		node,
 		at: new Date(at).toISOString(),
-		runner: runnerReport(at, projects),
+		runner: runnerReport(at, projects, freeSlots),
 		resources: resourceSample(at)
 	};
 }
@@ -119,10 +127,11 @@ export async function exchangeFleetReport(
 	await client.exchangeMachine(sample as unknown as TrackerWireValue, []);
 }
 
-async function expectRemoteRuns(nodes: ReturnType<typeof fleet>, count: number) {
+async function expectRemoteRuns(nodes: ReturnType<typeof fleet>, ...ids: number[]) {
 	for (const runtime of [nodes.hub, nodes.peer]) {
 		const machine = (await call(runtime, ['machines', 'mb2'])).data;
-		expect(machine.remote_runs).toBe(count);
+		expect(machine.remote_runs).toBe(ids.length);
+		expect(machine.remote_run_refs).toEqual(ids.map((id) => ({ node: hubNode, id })));
 	}
 }
 
@@ -136,24 +145,68 @@ export async function checkRemoteWork(nodes: ReturnType<typeof fleet>) {
 	expect((await hostLease(nodes.hub, 'POST', colima)).status).toBe(200);
 	nodes.clock.at += minute;
 	await nodes.tick();
-	await expectRemoteRuns(nodes, 1);
+	await expectRemoteRuns(nodes, run);
 	expect((await hostLease(nodes.hub, 'DELETE', ssh)).status).toBe(200);
 	nodes.clock.at += minute;
 	await nodes.tick();
-	await expectRemoteRuns(nodes, 1);
+	await expectRemoteRuns(nodes, run);
 	nodes.hub.store.database
 		.prepare("UPDATE runs SET state = 'finished', ended_at = ? WHERE id = ?")
 		.run(nodes.clock.at, run);
 	nodes.clock.at += minute;
 	await nodes.tick();
-	await expectRemoteRuns(nodes, 0);
+	await expectRemoteRuns(nodes);
 	expect((await hostLease(nodes.hub, 'POST', colima)).status).toBe(409);
 
 	const expired = { ...ssh, lease: randomUUID(), run: originRun(nodes.hub) };
 	expect((await hostLease(nodes.hub, 'POST', expired)).status).toBe(200);
 	nodes.clock.at += minute;
 	await nodes.tick();
-	await expectRemoteRuns(nodes, 1);
+	await expectRemoteRuns(nodes, expired.run);
 	nodes.clock.at += 3 * minute;
-	await expectRemoteRuns(nodes, 0);
+	await expectRemoteRuns(nodes);
+}
+
+/** An unclaimed hub request and its runner report are both readable from the spoke. */
+export async function expectHubSeenBySpoke(
+	peer: TrackerNativeRuntimeService,
+	link: TrackerSpokeSyncService,
+	at: number
+) {
+	await link.pull();
+	await peer.telemetry!(signal);
+	const request = new Request('http://tracker-fixture.invalid/items/primary001');
+	verify(await (await peer.items.handle(request)).json()).toMatchObject({
+		launch_status: { computer: hubNode, reason: `queued on ${hubNode}` }
+	});
+	const stamp = new Date(at).toISOString();
+	verify(trackerSupervisorStatus(peer, stamp).autolaunch.computers).toEqual(
+		verify.arrayContaining([
+			verify.objectContaining({ computer: hubNode, state: 'polling', last_tick_at: stamp })
+		])
+	);
+}
+
+export async function assignUnnamedLaunch(title: string, primarySlots: number, peerSlots: number) {
+	const nodes = fleet();
+	try {
+		nodes.readings[hubNode] = {
+			cores: 18,
+			ram: { total_mb: 36_864, used_mb: 8192, available_mb: 28_672, available_pct: 78 }
+		};
+		await nodes.tick();
+		const { id } = (await call(nodes.hub, ['add', title, '--agent', 'harbor'])).data;
+		nodes.hub.store.appendLocal({ itemId: id, fields: { auto: 'fixture-token' } });
+		assignTrackerLaunches({
+			machines: nodes.hub.machines,
+			now: () => nodes.clock.at,
+			samples: () => [
+				fleetReport(nodes, hubNode, ['harbor'], primarySlots),
+				fleetReport(nodes, peerNode, ['harbor'], peerSlots)
+			]
+		});
+		return (await call(nodes.hub, ['show', id])).data;
+	} finally {
+		nodes.close();
+	}
 }

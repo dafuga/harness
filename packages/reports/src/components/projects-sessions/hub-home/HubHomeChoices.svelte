@@ -45,16 +45,29 @@
 	}
 
 	function closeDetail() {
+		const wrote = writing;
 		pending = null;
 		writing = false;
-		if (!present) return;
+		if (!present) {
+			const target = wrote ? opener : null;
+			if (target) void tick().then(() => target.focus());
+			return;
+		}
 		present(null);
 		const target = opener;
 		opener = null;
 		void tick().then(() => target?.focus());
 	}
 
+	/** A confirm step shown among the choices gives focus back to the choice it was about. */
+	function cancel() {
+		const target = present ? null : opener;
+		closeDetail();
+		void tick().then(() => target?.focus());
+	}
+
 	function tap(number: number, trigger: HTMLElement) {
+		if (!present) opener = trigger;
 		if (!agent.confirm) {
 			onpick(number, false);
 			return;
@@ -107,7 +120,10 @@
 			disabled={busy}
 			onclick={(event) => {
 				if (present) openDetail(otherDialog, event.currentTarget);
-				else writing = true;
+				else {
+					opener = event.currentTarget;
+					writing = true;
+				}
 			}}
 		>
 			<hx-strong>Other…</hx-strong>
@@ -182,7 +198,7 @@
 				<hx-button type="button" class="po-action hh-primary" disabled={busy} onclick={confirm}
 					>Confirm answer</hx-button
 				>
-				<hx-button type="button" class="po-action" onclick={closeDetail}>Cancel</hx-button>
+				<hx-button type="button" class="po-action" onclick={cancel}>Cancel</hx-button>
 			</hx-div>
 		</hx-div>
 	{/if}

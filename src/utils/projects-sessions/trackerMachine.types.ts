@@ -44,6 +44,11 @@ export interface TrackerResourceSample {
 
 export type TrackerMachineState = 'ok' | 'busy' | 'overloaded' | 'offline';
 
+export interface TrackerMachineRunRef {
+	node: string;
+	id: number;
+}
+
 export interface TrackerMachineRow {
 	node: string;
 	role: TrackerMachineRole;
@@ -52,13 +57,22 @@ export interface TrackerMachineRow {
 	age_s: number | null;
 	sample: TrackerResourceSample | null;
 	remote_runs?: number;
+	remote_run_refs?: TrackerMachineRunRef[];
 }
 
 export type TrackerMachineRole = 'shared' | 'runner' | 'primary' | 'other';
 
 export type TrackerWorkKind = 'codex' | 'claude' | 'browser-tests' | 'build' | 'general';
 
+export type TrackerWorkDemand = { cores: number; ramGB: number };
+
 export interface TrackerPlacementRequest {
+	needsCores?: number;
+	reserved?: ReadonlyMap<string, TrackerWorkDemand>;
+	/** Free launcher session slots after reservations, keyed by eligible computer. */
+	sessionSlots?: ReadonlyMap<string, number>;
+	/** Rank a launcher session. CPU load affects preference on Macs, but never blocks admission. */
+	agentSession?: boolean;
 	kind?: TrackerWorkKind;
 	needsRamGB?: number;
 	exclude?: readonly string[];
@@ -77,6 +91,7 @@ export interface TrackerPlacementCandidate {
 export interface TrackerPlacement {
 	kind: TrackerWorkKind;
 	needs_ram_gb: number;
+	needs_cores: number;
 	recommended: string | null;
 	ranked: TrackerPlacementCandidate[];
 }
