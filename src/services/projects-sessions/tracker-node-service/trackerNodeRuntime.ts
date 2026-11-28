@@ -32,7 +32,7 @@ export function trackerNodeRuntime(
 	if (secret.length < 16) throw new TypeError('Tracker sync key is too short');
 	const hostEffectsHeld = config.hostEffects?.mode === 'held';
 	const notification = hostEffectsHeld ? undefined : trackerNodeNotifications(config);
-	const ladderConfig = { autolaunch: config.routing };
+	const ladderConfig = { autolaunch: trackerNodeRouting(config) };
 	const ladder = ladderFrom(ladderConfig);
 	return {
 		node: config.node,
@@ -61,6 +61,12 @@ export function trackerNodeRuntime(
 		},
 		planLaunch: (fields, current, source) => planNativeLaunch(fields, current, config.node, source)
 	};
+}
+
+// Only the hub reads model-status.md; its table reaches the other computers through sync.
+function trackerNodeRouting({ role, routing }: TrackerNodeConfig) {
+	const file = routing?.modelStatusFile ?? join(homedir(), 'coding', 'model-status.md');
+	return { ...routing, modelStatusFile: role === 'hub' ? file : undefined };
 }
 
 /** The sampler labels agent sessions with their tmux names when it knows the executable. */

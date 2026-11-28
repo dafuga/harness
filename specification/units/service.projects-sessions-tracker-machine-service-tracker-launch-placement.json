@@ -12,11 +12,22 @@
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.ts",
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.types.ts"
 		],
-		"symbols": ["trackerLaunchPlacement", "TrackerPlacedLaunch", "TrackerFleetView"]
+		"symbols": [
+			"trackerDesktopLaunchHost",
+			"trackerLaunchPlacement",
+			"TrackerPlacementReservation",
+			"TrackerPlacedLaunch",
+			"TrackerFleetView"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "trackerDesktopLaunchHost.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
 			{
 				"name": "trackerLaunchPlacement.item",
 				"type": "TrackerModelItem & { repo?: string | null }",
@@ -26,9 +37,18 @@
 				"name": "trackerLaunchPlacement.view",
 				"type": "TrackerFleetView",
 				"required": true
+			},
+			{
+				"name": "trackerLaunchPlacement.reserved",
+				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
+				"required": false
 			}
 		],
 		"outputs": [
+			{
+				"name": "trackerDesktopLaunchHost",
+				"type": "string | undefined"
+			},
 			{
 				"name": "trackerLaunchPlacement",
 				"type": "TrackerPlacedLaunch | undefined"
@@ -37,6 +57,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "trackerDesktopLaunchHost",
+				"inputs": [
+					{
+						"name": "trackerDesktopLaunchHost.item",
+						"type": "TrackerModelItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDesktopLaunchHost",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "trackerLaunchPlacement",
 				"inputs": [
@@ -49,6 +87,11 @@
 						"name": "trackerLaunchPlacement.view",
 						"type": "TrackerFleetView",
 						"required": true
+					},
+					{
+						"name": "trackerLaunchPlacement.reserved",
+						"type": "ReadonlyMap<string, TrackerPlacementReservation>",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -71,16 +114,6 @@
 		},
 		{
 			"unit": "function.agents-providers-pick-tracker-model",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-cpu-budget",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-machine-status",
 			"via": "import",
 			"origin": "derived"
 		},

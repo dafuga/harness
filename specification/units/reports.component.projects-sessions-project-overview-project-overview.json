@@ -62,6 +62,13 @@
 				"description": "Optional Tracker project name. The view shows only its card and uses its name as the heading."
 			},
 			{
+				"name": "ProjectOverview.deliveries",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional feature delivery content rendered after the project heading and before Tracker status."
+			},
+			{
 				"name": "ProjectOverview.snapshot",
 				"type": "OverviewSnapshot | null",
 				"required": true,
@@ -247,6 +254,11 @@
 		},
 		{
 			"unit": "reports.function.strings-link-segments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
 			"via": "import",
 			"origin": "derived"
 		},

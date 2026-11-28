@@ -18,6 +18,9 @@ import {
 import {
 	recordedTracker,
 	recordedTrackerFetch,
+	expectedComputerOrder,
+	seedComputerWork,
+	seedLaunchPause,
 	type RecordedTracker
 } from '../support/recordedTracker';
 import { recordedMacAnswer } from '../support/recordedTrackerMac';
@@ -50,31 +53,79 @@ function expectInitialProjectList(overview: HomeLiveOverview) {
 	expect(quiet).not.toContain('class="hh-live-head"');
 }
 
-describe('how the browser receives it', () => {
-	const api = {
-		get: async () => ({ computers: [{ hostId: 'a'.repeat(40), name: 'Mac', online: true }] })
-	};
-	const linked = (answer: unknown) =>
-		new LinkedHomeService(
-			api as never,
-			'owner',
-			() =>
-				({
-					home: async () => answer,
-					close: () => {}
-				}) as never
-		).read();
+const api = {
+	get: async () => ({ computers: [{ hostId: 'a'.repeat(40), name: 'Mac', online: true }] })
+};
+const linked = (answer: unknown) =>
+	new LinkedHomeService(
+		api as never,
+		'owner',
+		() =>
+			({
+				home: async () => answer,
+				close: () => {}
+			}) as never
+	).read();
 
+function expectComputerDetails(
+	machine: HomeLiveOverview['machines'][number] | undefined,
+	remoteTitle: string
+) {
+	expect(machine).toMatchObject({
+		agentCount: 2,
+		reasons: ['memory pressure is critical'],
+		resources: {
+			ramAvailableMB: 12288,
+			ramTotalMB: 65536,
+			cores: 10,
+			loadOne: 3.5,
+			diskFreeGB: 45.5
+		},
+		sessions: ['Use [redacted]', remoteTitle].map((title) => ({
+			title,
+			origin: 'studio-mac'
+		}))
+	});
+}
+
+function expectPausedLaunch(overview: HomeLiveOverview) {
+	const paused = overview.projects
+		.flatMap(({ rows }) => rows)
+		.find(({ itemId }) => itemId === 'paused-fixture');
+	expect(paused).toMatchObject({
+		status: 'open',
+		state: 'blocked',
+		now: 'Automatic launch paused by operator'
+	});
+}
+
+describe('how the browser receives it', () => {
 	test('the overview arrives from the linked computer, with credentials redacted', async () => {
+		const remoteTitles = seedComputerWork(tracker);
+		seedLaunchPause(tracker);
 		const secret = 'ghp_' + 'a'.repeat(36);
 		itemOf(liveRuns()[0].item_id).title = `Use ${secret}`;
+		const utilization = { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } };
+		Object.assign(tracker.machines.find(({ node }) => node === 'harbor-mbp-2')!, { utilization });
 		const answer = await recordedMacAnswer(tracker);
 		answer.liveOverview.projects[0].rows[0].title = `Again ${secret}`;
 		const { snapshot } = await linked(answer);
 
 		expect(snapshot?.liveOverview?.projects).toHaveLength(answer.liveOverview.projects.length);
+		expect(
+			snapshot?.liveOverview?.machines.find(({ name }) => name === 'harbor-mbp-2')?.utilization
+		).toEqual(utilization);
 		expect(JSON.stringify(snapshot)).not.toContain(secret);
+		expect(snapshot!.liveOverview!.machines.map(({ name }) => name)).toEqual(expectedComputerOrder);
+		const overview = snapshot!.overview;
+		expect(overview.status === 'ready' && overview.machines.map(({ name }) => name)).toEqual(
+			expectedComputerOrder
+		);
+		const machine = snapshot!.liveOverview!.machines.find(({ name }) => name === 'harbor-mbp-2');
+		expectComputerDetails(machine, remoteTitles[1]);
 		expectInitialProjectList(snapshot!.liveOverview!);
+		expect(snapshot?.liveOverview?.runningAgentCount).toBe(14);
+		expectPausedLaunch(snapshot!.liveOverview!);
 	});
 
 	test('an overview this Hub cannot read leaves the rest of Home in place', async () => {
@@ -97,19 +148,19 @@ describe('how the browser receives it', () => {
 		expect(mergeHomeSnapshots([behind, fresh])?.liveOverview).toEqual(fresh.liveOverview);
 		expect(mergeHomeSnapshots([fresh, behind])?.liveOverview).toEqual(fresh.liveOverview);
 	});
+});
 
-	test('neither the uploaded snapshot nor what the Hub accepts for storage can carry it', async () => {
-		const answer = await recordedMacAnswer(tracker);
-		const uploaded = buildHomeSnapshot(
-			await readTrackerSources(recordedTrackerFetch(tracker), true),
-			noProviders,
-			now()
-		);
+test('neither the uploaded snapshot nor what the Hub accepts for storage can carry it', async () => {
+	const answer = await recordedMacAnswer(tracker);
+	const uploaded = buildHomeSnapshot(
+		await readTrackerSources(recordedTrackerFetch(tracker), true),
+		noProviders,
+		now()
+	);
 
-		expect(answer.liveOverview.projects.length).toBeGreaterThan(0);
-		expect(uploaded).not.toHaveProperty('liveOverview');
-		expect(parseHomePayload(answer)).not.toHaveProperty('liveOverview');
-	});
+	expect(answer.liveOverview.projects.length).toBeGreaterThan(0);
+	expect(uploaded).not.toHaveProperty('liveOverview');
+	expect(parseHomePayload(answer)).not.toHaveProperty('liveOverview');
 });
 
 describe('what the page says when there is nothing to show', () => {

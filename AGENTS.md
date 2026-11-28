@@ -34,6 +34,7 @@ When projecting provenance-rich dependencies into query indexes, preserve raw re
 
 ## Shared Preview
 
+- This rule applies once `tracker help` on your computer lists `claim` and `land`. Until that Tracker release is installed, land Harness PRs as before. Every Harness session and Chief of Staff lands Harness PRs through `tracker land <item> <PR>` from the clean PR branch. Use the authoritative per-repository queue for every landing. If the service is unavailable, record the wait on the item. Direct merges and pushes to main bypass its base check. Claim the paths with `tracker claim <item> <path...>` before editing or expanding scope. Read the launch brief for sibling ownership and merge order.
 - Keep completed work on the common `main` codebase. Fetch and safely incorporate current remote `main` before landing; preserve unrelated changes and original source history. Route ready, frozen source heads through the coordinated merger so concurrent sessions do not overwrite one another.
 - Deliver the actual merged `main` app. Coordinate publication of both runtime source and revision data, select current `main` in the shared preview, and inspect fresh screenshots containing the change before claiming delivery. Report a pending merge or publication explicitly; branch fixtures and older selected commits do not prove current-main delivery.
 - Use one persistent browsing preview across Harness chats and worktrees. Reuse the configured preview, verify its live owner and coordinate source/history updates with Platforms. See the local preview details in the Harness skill.
@@ -101,7 +102,7 @@ These rules apply only to this Harness repository, including requests made in an
 
 - When a Codex session assigns module implementation to another agent, use `harness task feature <id> --goal <text> --tldr <text>` and `harness task add --input <file>` instead of an ephemeral delegation prompt.
 - Every task must name a registered module and include its wanted contract (`responsibility`, `inputs`, `outputs`, `errors`). Harness commits the task to `refs/harness/tasks` before it is eligible for pickup, without committing the source worktree.
-- Omitted models use auto: Claude Haiku 5.5/medium, with Codex GPT-6-Luna/max only after a structured Claude quota rejection. Explicit models and intelligence never silently fall back.
+- Omitted models use auto: Codex GPT-6-Luna/medium for headless tasks, Claude Haiku 5.5/medium when `verificationFiles` include a `*.spec.*` or `e2e/` file, because Chromium cannot start in the Codex sandbox. A structured quota rejection retries once on the other provider (Haiku 5.5/medium or Luna/max). Explicit models and intelligence never silently fall back.
 - Start an assigned foreground worker with `harness task worker --worker <id> --watch`; use `--modules <ids>` to limit pickup. Review isolated worker worktrees and run normal verification before landing changes. Sync with `harness task sync <remote>`; use one repository as the active queue owner.
 
 ## Reuse first

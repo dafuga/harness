@@ -120,6 +120,7 @@
 	<hx-div class="home-page hh-home">
 		<HubHomeHeader
 			{view}
+			localOverview={home?.liveOverview}
 			{link}
 			{accountName}
 			{accountMenu}

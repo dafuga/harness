@@ -13,6 +13,7 @@ import {
 } from './trackerManagedProcessFixture';
 import {
 	seedTask,
+	verifyContextContinuation,
 	verifyFailureBudget,
 	verifyKilledReminder,
 	verifyResumeBrief,
@@ -40,11 +41,8 @@ export function proveTrackerTmuxRecovery() {
 
 async function proveRecovery(root: string) {
 	const { config } = managedFixtureBindings(root);
-	const socket = 'harness-' + basename(root);
-	writeFileSync(config.tmux, isolatedTmux(socket), { mode: 0o700 });
+	const tmux = prepareIsolatedTmux(root, config.tmux);
 	writeFileSync(config.native.codex, '#!/bin/sh\nexec /bin/sleep 120\n', { mode: 0o700 });
-	const tmux = (...args: string[]) =>
-		execFileSync(tmuxExecutable!, ['-L', socket, ...args], { encoding: 'utf8', stdio: 'pipe' });
 	const database = new DatabaseSync(':memory:');
 	let offset = Date.parse('2026-11-25T09:00:00Z') - Date.now();
 	const realNow = Date.now;
@@ -82,6 +80,8 @@ async function proveRecovery(root: string) {
 		unlinkSync(join(root, 'reject-boot'));
 		await verifyStoppedRun(runtime, { dispatch, tmux, watchdog });
 		await verifyKilledReminder(runtime, { dispatch, tmux, watchdog });
+		offset = 0;
+		await verifyContextContinuation(runtime, config, { dispatch, tmux, watchdog });
 	} finally {
 		try {
 			tmux('kill-server');
@@ -92,6 +92,7 @@ async function proveRecovery(root: string) {
 		clock.mockRestore();
 	}
 }
+
 async function verifyEligibleRecovery(
 	runtime: TrackerNativeRuntimeService,
 	{
@@ -111,8 +112,8 @@ async function verifyEligibleRecovery(
 ) {
 	expect(database.prepare('SELECT COUNT(*) AS total FROM runs').get()).toEqual({ total: 1 });
 	expect(items.getStored(id)).toMatchObject({
-		status: 'blocked',
-		blocked_reason: expect.stringContaining('automatic launch opted out')
+		status: 'open',
+		schedule_hold: { reason: 'Automatic launch paused by operator', until: expect.any(String) }
 	});
 	runtime.store.appendLocal({
 		itemId: id,
@@ -125,7 +126,7 @@ async function verifyEligibleRecovery(
 			await dispatch();
 			return database.prepare('SELECT state,cli,model,effort FROM runs WHERE id = 3').get();
 		})
-		.toEqual({ state: 'running', cli: 'codex', model: 'gpt-6.1-terra', effort: 'high' });
+		.toEqual({ state: 'running', cli: 'codex', model: 'gpt-6.2-sol', effort: 'low' });
 	verifyResumeBrief(directory, 3);
 	expect(items.getStored(id)).toMatchObject({ schedule_off: false, needs_daniel: false });
 }
@@ -183,7 +184,11 @@ async function startAndDrop(
 	expect((await managedTrackerItemRequest(runtime, id, 'start')).ok).toBe(true);
 	runtime.store.appendLocal({
 		itemId: id,
-		fields: { schedule_off: true, model: 'gpt-6.2-sol:low' }
+		fields: {
+			schedule_off: 1,
+			schedule_hold_reason: 'Automatic launch paused by operator',
+			model: 'gpt-6.2-sol:low'
+		}
 	});
 	tmux('kill-session', '-t', '=auto-recovr-r1');
 	await dispatch();
@@ -191,6 +196,13 @@ async function startAndDrop(
 		state: 'finished',
 		outcome: 'abandoned'
 	});
+}
+
+function prepareIsolatedTmux(root: string, executable: string) {
+	const socket = 'harness-' + basename(root);
+	writeFileSync(executable, isolatedTmux(socket), { mode: 0o700 });
+	return (...args: string[]) =>
+		execFileSync(tmuxExecutable!, ['-L', socket, ...args], { encoding: 'utf8', stdio: 'pipe' });
 }
 
 function isolatedTmux(socket: string) {

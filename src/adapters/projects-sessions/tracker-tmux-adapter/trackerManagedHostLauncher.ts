@@ -44,9 +44,9 @@ export function trackerManagedHostLauncher(
 	const { client, platform = process.platform, transcriptRoots = [] } = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
-	const trackerBin = realpathSync(config.trackerBinDirectory);
-	const trackerExecutable = controlledTrackerExecutable(join(trackerBin, 'harness'));
-	const profiles = validateManagedProfiles(config);
+	const executables = () => sessionExecutables(config);
+	// A launcher with unusable executables refuses to build; each launch resolves them again.
+	const { profiles } = executables();
 	return {
 		readUsage: trackerManagedUsage(
 			directory,
@@ -60,24 +60,22 @@ export function trackerManagedHostLauncher(
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
-			startManagedSession(
-				{ directory, tmux, trackerBin, trackerExecutable, profiles, platform, client },
-				input,
-				signal
-			)
+			startManagedSession({ directory, tmux, executables, platform, client }, input, signal)
+	};
+}
+
+/** What the links point at now: activations and provider updates repoint them under the daemon. */
+function sessionExecutables(config: TrackerManagedLaunchConfig) {
+	const trackerBin = realpathSync(config.trackerBinDirectory);
+	return {
+		trackerBin,
+		trackerExecutable: controlledTrackerExecutable(join(trackerBin, 'harness')),
+		profiles: validateManagedProfiles(config)
 	};
 }
 
 async function startManagedSession(
-	{
-		directory,
-		tmux,
-		trackerBin,
-		trackerExecutable,
-		profiles,
-		platform,
-		client
-	}: TrackerManagedStartBindings,
+	{ directory, tmux, executables, platform, client }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -85,6 +83,8 @@ async function startManagedSession(
 	const runDirectory = join(directory, token);
 	const script = join(runDirectory, 'launch.sh');
 	const briefPath = join(runDirectory, 'brief.md');
+	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
+	const { trackerBin, trackerExecutable, profiles } = executables();
 	const command = trackerManagedProviderCommand(profiles, input, briefPath, platform);
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
 	if (needsClaudeAuth(input, runDirectory)) {
@@ -161,8 +161,13 @@ async function inspectManagedSession(
 	const path = join(directory, trackerManagedToken(node, key));
 	const record = checkTrackerManagedReceipt(path, node, key);
 	if (!record) return undefined;
-	const socket = trackerSocket(node);
-	const presence = await probeManagedTmuxSession({ tmux, node }, record.tmux, record.token, signal);
+	const socket = trackerSocket(node, record.socket);
+	const presence = await probeManagedTmuxSession(
+		{ tmux, socket },
+		record.tmux,
+		record.token,
+		signal
+	);
 	const session = trackerManagedEvidence(path, record, presence);
 	return session && record.checkClaudeStartup
 		? confirmManagedClaudeStartup(

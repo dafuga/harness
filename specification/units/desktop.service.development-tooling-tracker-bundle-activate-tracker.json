@@ -12,11 +12,21 @@
 			"packages/desktop/src/services/development-tooling/tracker-bundle/activateTrackerService.ts",
 			"packages/desktop/src/services/development-tooling/tracker-bundle/activateTrackerService.types.ts"
 		],
-		"symbols": ["activateService", "LinkState", "ActivateInput", "Activation"]
+		"symbols": ["serviceConfig", "activateService", "LinkState", "ActivateInput", "Activation"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "serviceConfig.program",
+				"type": "string[] | null",
+				"required": true
+			},
+			{
+				"name": "serviceConfig.fallback",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "activateService.a",
 				"type": "ActivateInput",
@@ -24,6 +34,10 @@
 			}
 		],
 		"outputs": [
+			{
+				"name": "serviceConfig",
+				"type": "string"
+			},
 			{
 				"name": "activateService",
 				"type": "Promise<Activation>"
@@ -37,6 +51,29 @@
 		],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "serviceConfig",
+				"inputs": [
+					{
+						"name": "serviceConfig.program",
+						"type": "string[] | null",
+						"required": true
+					},
+					{
+						"name": "serviceConfig.fallback",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serviceConfig",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "activateService",
 				"inputs": [

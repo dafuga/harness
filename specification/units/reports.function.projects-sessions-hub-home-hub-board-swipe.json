@@ -1,0 +1,155 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-board-swipe",
+	"uid": "u_gmranfbwnx",
+	"kind": "function",
+	"title": "hubBoardSwipe",
+	"responsibility": "Decides whether a finished touch gesture is a horizontal swipe between Hub board columns and which neighbouring column it opens, without wrapping.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubBoardSwipe.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubBoardSwipe.types.ts"
+		],
+		"symbols": [
+			"SWIPE_MIN_DISTANCE",
+			"SWIPE_MAX_MS",
+			"SWIPE_MIN_RATIO",
+			"swipeDirection",
+			"swipeColumn",
+			"SwipeGesture",
+			"SwipeDirection"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "swipeDirection.gesture",
+				"type": "SwipeGesture",
+				"required": true,
+				"description": "Finished gesture: horizontal travel dx and vertical travel dy in CSS pixels and its duration ms."
+			},
+			{
+				"name": "swipeColumn.columns",
+				"type": "readonly T[]",
+				"required": true,
+				"description": "Column ids in board order."
+			},
+			{
+				"name": "swipeColumn.current",
+				"type": "T",
+				"required": true,
+				"description": "Column shown when the gesture started."
+			},
+			{
+				"name": "swipeColumn.gesture",
+				"type": "SwipeGesture",
+				"required": true,
+				"description": "Finished gesture: dx, dy in CSS pixels and ms."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SWIPE_MIN_DISTANCE",
+				"type": "unknown",
+				"description": "56: the least horizontal travel in CSS pixels that counts as a swipe."
+			},
+			{
+				"name": "SWIPE_MAX_MS",
+				"type": "unknown",
+				"description": "700: the longest gesture in milliseconds that counts as a swipe."
+			},
+			{
+				"name": "SWIPE_MIN_RATIO",
+				"type": "unknown",
+				"description": "2: horizontal travel must be at least this many times the vertical travel."
+			},
+			{
+				"name": "swipeDirection",
+				"type": "SwipeDirection | null",
+				"description": "'next' for a leftward swipe, 'previous' for a rightward one, or null for a short, slow, mostly vertical, negative-time or non-finite gesture."
+			},
+			{
+				"name": "swipeColumn",
+				"type": "T | null",
+				"description": "The neighbouring column the swipe opens, or null at either end, for an unknown current column or for a gesture that is not a swipe."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "swipeDirection",
+				"inputs": [
+					{
+						"name": "swipeDirection.gesture",
+						"type": "SwipeGesture",
+						"required": true,
+						"description": "Finished gesture: horizontal travel dx and vertical travel dy in CSS pixels and its duration ms."
+					}
+				],
+				"outputs": [
+					{
+						"name": "swipeDirection",
+						"type": "SwipeDirection | null",
+						"description": "'next' for a leftward swipe, 'previous' for a rightward one, or null for a short, slow, mostly vertical, negative-time or non-finite gesture."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "swipeColumn",
+				"inputs": [
+					{
+						"name": "swipeColumn.columns",
+						"type": "readonly T[]",
+						"required": true,
+						"description": "Column ids in board order."
+					},
+					{
+						"name": "swipeColumn.current",
+						"type": "T",
+						"required": true,
+						"description": "Column shown when the gesture started."
+					},
+					{
+						"name": "swipeColumn.gesture",
+						"type": "SwipeGesture",
+						"required": true,
+						"description": "Finished gesture: dx, dy in CSS pixels and ms."
+					}
+				],
+				"outputs": [
+					{
+						"name": "swipeColumn",
+						"type": "T | null",
+						"description": "The neighbouring column the swipe opens, or null at either end, for an unknown current column or for a gesture that is not a swipe."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubBoardSwipe.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubBoardSwipe.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
