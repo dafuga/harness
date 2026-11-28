@@ -11,6 +11,7 @@ import { trackerHostLaunch } from '../../../src/services/projects-sessions/track
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
+import { trackerResourceHoldPrefix } from '../../../src/utils/projects-sessions/trackerHostResourceHold';
 import { resourceSample } from '../../support/trackerMachineFixture';
 
 const signal = new AbortController().signal;
@@ -90,60 +91,85 @@ test('a past-due task launches within one scheduler tick on the default launch c
 
 test.each([
 	{ name: 'a calm computer', reading: [1, 1, 1], ageMs: 0, starts: ['mbtwo00001'] },
-	{ name: 'an overloaded computer', reading: [30, 30, 30], ageMs: 0, starts: [] },
+	{ name: 'an overloaded computer', reading: [30, 30, 30], ageMs: 0, starts: [], fallsBack: true },
 	{ name: 'a computer with a stale sample', reading: [1, 1, 1], ageMs: 180_000, starts: [] }
-])('the hub grants a past-due task to $name only', async ({ reading, ageMs, starts }) => {
-	const hubDb = new DatabaseSync(':memory:');
-	const peerDb = new DatabaseSync(':memory:');
-	const hubStart = starter();
-	const peerStart = starter();
-	const hub = new TrackerNativeRuntimeService(hubDb, {
-		node: primary,
-		role: 'hub',
-		now,
-		dispatch: {
-			policy: fixturePolicy(now),
-			...defaultDue(hubDb, primary),
-			runner: { start: hubStart, observe: async () => undefined }
-		},
-		syncResponder: {
-			auth: new TrackerSyncAuthService(fixtureSecret),
-			machines: trackerFleetMachineStore()
+])(
+	'the hub grants a past-due task to $name only',
+	async ({ reading, ageMs, starts, fallsBack }) => {
+		const hubDb = new DatabaseSync(':memory:');
+		const peerDb = new DatabaseSync(':memory:');
+		const machines = trackerFleetMachineStore();
+		const hubStart = starter();
+		const peerStart = starter();
+		const hub = new TrackerNativeRuntimeService(hubDb, {
+			node: primary,
+			role: 'hub',
+			now,
+			dispatch: {
+				policy: fixturePolicy(now),
+				...defaultDue(hubDb, primary),
+				runner: { start: hubStart, observe: async () => undefined }
+			},
+			syncResponder: {
+				auth: new TrackerSyncAuthService(fixtureSecret),
+				machines
+			}
+		});
+		const transport = wire(hub.sync!);
+		const links = [{ secret: fixtureSecret, transport, pullWaitSeconds: 0 }];
+		const peer = new TrackerNativeRuntimeService(peerDb, {
+			node: secondary,
+			role: 'spoke',
+			now,
+			links,
+			dispatch: {
+				policy: fixturePolicy(now, {
+					node: secondary,
+					admit: () => (fallsBack ? `${trackerResourceHoldPrefix}fixture load hold` : null)
+				}),
+				...defaultDue(peerDb, secondary),
+				runner: { start: peerStart, observe: async () => undefined }
+			}
+		});
+		try {
+			hub.store.appendLocal(task('mbtwo00001', '2026-11-24T09:00:00.000Z', secondary));
+			hub.machines.ingest([
+				{ node: secondary, resources: resourceSample(night - ageMs, { load: reading }) }
+			]);
+			const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
+			await link.pull();
+			if (fallsBack) {
+				const resources = resourceSample(night, { load: [1, 1, 1] });
+				hub.machines.ingest([{ node: primary, resources }]);
+				machines.record({
+					node: primary,
+					at: new Date(night).toISOString(),
+					resources,
+					runner: {
+						enabled: true,
+						automatic_enabled: true,
+						last_tick_at: new Date(night).toISOString(),
+						capacity: { freeSlots: 2, projects: { harness: { freeGB: 100, freePct: 50 } } }
+					}
+				});
+				await peer.telemetry!(signal);
+			}
+			// The spoke's link loop pushes its launch request; the hub can then authorize it.
+			await peer.scheduler!.tick(signal);
+			await link.push();
+			await peer.scheduler!.tick(signal);
+			await hub.scheduler!.tick(signal);
+			expect(hubStart.mock.calls.map(([{ run }]) => run.item_id)).toEqual(
+				fallsBack ? ['mbtwo00001'] : []
+			);
+			expect(peerStart.mock.calls.map(([{ run }]) => run.item_id)).toEqual(starts);
+			await expectHubSeenBySpoke(hub, peer, link);
+		} finally {
+			hubDb.close();
+			peerDb.close();
 		}
-	});
-	const transport = wire(hub.sync!);
-	const links = [{ secret: fixtureSecret, transport, pullWaitSeconds: 0 }];
-	const peer = new TrackerNativeRuntimeService(peerDb, {
-		node: secondary,
-		role: 'spoke',
-		now,
-		links,
-		dispatch: {
-			policy: fixturePolicy(now, { node: secondary }),
-			...defaultDue(peerDb, secondary),
-			runner: { start: peerStart, observe: async () => undefined }
-		}
-	});
-	try {
-		hub.store.appendLocal(task('mbtwo00001', '2026-11-24T09:00:00.000Z', secondary));
-		hub.machines.ingest([
-			{ node: secondary, resources: resourceSample(night - ageMs, { load: reading }) }
-		]);
-		const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
-		await link.pull();
-		// The spoke's link loop pushes its launch request; the hub can then authorize it.
-		await peer.scheduler!.tick(signal);
-		await link.push();
-		await peer.scheduler!.tick(signal);
-		await hub.scheduler!.tick(signal);
-		expect(hubStart).not.toHaveBeenCalled();
-		expect(peerStart.mock.calls.map(([{ run }]) => run.item_id)).toEqual(starts);
-		await expectHubSeenBySpoke(hub, peer, link);
-	} finally {
-		hubDb.close();
-		peerDb.close();
 	}
-});
+);
 
 /** A spoke describes the hub from the hub's own report, as it does any other computer. */
 async function expectHubSeenBySpoke(
