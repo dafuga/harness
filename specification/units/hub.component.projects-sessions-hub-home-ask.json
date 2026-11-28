@@ -56,6 +56,12 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Renders a choice or written-answer dialog beside the Home list when provided."
+			},
+			{
+				"name": "HubHomeAsk.kicker",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -111,6 +117,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.component.projects-sessions-hub-home-choices",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
 			"via": "import",
 			"origin": "derived"
 		},

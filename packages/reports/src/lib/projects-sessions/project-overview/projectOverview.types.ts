@@ -14,6 +14,8 @@ export type OverviewItem = {
 	due: string | null;
 	live: boolean;
 	stale: boolean;
+	/** Current queue or blocked state when Home has a matching Tracker schedule reading. */
+	workLabel?: string;
 };
 
 /** A question or blocked reason with the item it belongs to. */
@@ -33,7 +35,17 @@ export type OverviewCard = {
 };
 
 /** A computer chip. Older Trackers omit the remote work count. */
-export type OverviewMachine = { name: string; status: MachineStatus; remoteRuns?: number };
+export type MachineUtilization = {
+	actual: { cpu: number | null; ram: number };
+	target: { cpu: number; ram: number };
+};
+
+export type OverviewMachine = {
+	name: string;
+	status: MachineStatus;
+	remoteRuns?: number;
+	utilization?: MachineUtilization;
+};
 
 /** Confirmed overview data, or unavailable when the local tracker cannot be read. */
 export type OverviewSnapshot =

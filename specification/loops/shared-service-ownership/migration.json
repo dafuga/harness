@@ -4660,13 +4660,13 @@
 			"unit": "desktop.service.device-session",
 			"from": "packages/desktop/src/services/device-session-service/DeviceSessionService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
-			"definition": "4558e1455cff66946adad049fb222a550f0c6630e6d370ab91c224529e4edbb2",
+			"definition": "56267df373c87d9bf477e17aba892e2e05fef88c1114cf9be7e903e818c88c33",
 			"relocationDefinition": "b7d6fcb27f7bddb260c21675238683b8dd638ab0e3360df590dd1a39a8c7a51f",
 			"review": {
-				"commit": "d5357e3db97f2f17b744bba4de9e351da2d8cac0",
+				"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
-				"definition": "4558e1455cff66946adad049fb222a550f0c6630e6d370ab91c224529e4edbb2",
-				"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
+				"definition": "56267df373c87d9bf477e17aba892e2e05fef88c1114cf9be7e903e818c88c33",
+				"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
 			},
 			"previousReviews": [
 				{
@@ -4686,6 +4686,12 @@
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
 					"definition": "b74a8ec0ea8e41df0c368608faccb8c9d71dca30b9ca254048239083c66a7a9a",
 					"reason": "Answers the read-only homeSnapshot method so the signed-in Hub Home can read this computer over the encrypted device channel."
+				},
+				{
+					"commit": "d5357e3db97f2f17b744bba4de9e351da2d8cac0",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
+					"definition": "4558e1455cff66946adad049fb222a550f0c6630e6d370ab91c224529e4edbb2",
+					"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
 				}
 			]
 		},
@@ -5026,14 +5032,22 @@
 			"unit": "desktop.function.project-proposal",
 			"from": "packages/desktop/src/services/project-run-service/projectProposal.ts",
 			"to": "packages/desktop/src/services/agents-providers/desktop-run-service/project-run-service/projectProposal.ts",
-			"definition": "8f1642c7360a5dd3620f4bc3405df09250e0e70d1be3adca9542713c1d112a89",
+			"definition": "4ca487c41ec5c0572d47b4ad1e93cec14e5921c35a4ff28690baa06ce430e95d",
 			"relocationDefinition": "c5dbabc19a9f02002c27313d9fe1ee9e5f47ce026dd70ecd610d9d4841c4a00c",
 			"review": {
-				"commit": "548897946bd658707e0b9e9d12fef4a7509463aa",
+				"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 				"path": "packages/desktop/src/services/agents-providers/desktop-run-service/project-run-service/projectProposal.ts",
-				"definition": "8f1642c7360a5dd3620f4bc3405df09250e0e70d1be3adca9542713c1d112a89",
-				"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-desktop.function.project-proposal, written by haiku); messages and behavior unchanged."
-			}
+				"definition": "4ca487c41ec5c0572d47b4ad1e93cec14e5921c35a4ff28690baa06ce430e95d",
+				"reason": "Include the mock-mode checklist in app planning prompts."
+			},
+			"previousReviews": [
+				{
+					"commit": "548897946bd658707e0b9e9d12fef4a7509463aa",
+					"path": "packages/desktop/src/services/agents-providers/desktop-run-service/project-run-service/projectProposal.ts",
+					"definition": "8f1642c7360a5dd3620f4bc3405df09250e0e70d1be3adca9542713c1d112a89",
+					"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-desktop.function.project-proposal, written by haiku); messages and behavior unchanged."
+				}
+			]
 		},
 		{
 			"unit": "desktop.function.proposal-units",
@@ -5609,13 +5623,13 @@
 			"unit": "desktop.service.device-operations",
 			"from": "packages/desktop/src/services/device-operations-service/DeviceOperationsService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
-			"definition": "7c6005e51c451ca772f1b253d9b31556843d5fe412b6ae8d9bd0a4ab90af6d30",
+			"definition": "b6b0d8e2fcac1d8819de500fd536bcf295942be44c353ffddfaed4eff6af663e",
 			"relocationDefinition": "6af0c5d46f2451c29e1730ba56ac45579308fe38681e82c0a939181c136a54db",
 			"review": {
-				"commit": "d5357e3db97f2f17b744bba4de9e351da2d8cac0",
+				"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
-				"definition": "7c6005e51c451ca772f1b253d9b31556843d5fe412b6ae8d9bd0a4ab90af6d30",
-				"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
+				"definition": "b6b0d8e2fcac1d8819de500fd536bcf295942be44c353ffddfaed4eff6af663e",
+				"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
 			},
 			"previousReviews": [
 				{
@@ -5635,6 +5649,12 @@
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
 					"definition": "fbde4a5560b9777c1b7499ffe81f114e9619e132120b19f89bf2a1dbc7b0205e",
 					"reason": "Answers the read-only homeSnapshot method so the signed-in Hub Home can read this computer over the encrypted device channel."
+				},
+				{
+					"commit": "d5357e3db97f2f17b744bba4de9e351da2d8cac0",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
+					"definition": "7c6005e51c451ca772f1b253d9b31556843d5fe412b6ae8d9bd0a4ab90af6d30",
+					"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
 				}
 			]
 		},
@@ -6291,13 +6311,13 @@
 			"unit": "desktop.service.plan-run",
 			"from": "packages/desktop/src/services/PlanRunService.ts",
 			"to": "packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.ts",
-			"definition": "5b9d26ab31918964f905f0a13f03f1ceb9ba4a950373144b7929ec9c9afbbe13",
+			"definition": "e9d722e5b0c4114ffc33e9697acf0a0664bfd38b32e87daf5288900332f853fd",
 			"relocationDefinition": "efa5aeed6c9be2c1a74d7f9a7cf08cbb3b31bf7a61c504518418a0d81d498da8",
 			"review": {
-				"commit": "97d9334b4a4f4e337e90bb09ba7e7af08ea2830d",
+				"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 				"path": "packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.ts",
-				"definition": "5b9d26ab31918964f905f0a13f03f1ceb9ba4a950373144b7929ec9c9afbbe13",
-				"reason": "Preserves named planning errors while routing visual plan creation through the selected mockup provider."
+				"definition": "e9d722e5b0c4114ffc33e9697acf0a0664bfd38b32e87daf5288900332f853fd",
+				"reason": "Include the mock-mode checklist in app planning prompts."
 			},
 			"previousReviews": [
 				{
@@ -6311,6 +6331,12 @@
 					"path": "packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.ts",
 					"reason": "Route visual entities to HTML and CSS mockups and preserve the selected runner for behavior notes.",
 					"definition": "8ff720c60d089a3819652c9fe27092f942894d1e7e459246fec94a95362c2018"
+				},
+				{
+					"commit": "97d9334b4a4f4e337e90bb09ba7e7af08ea2830d",
+					"path": "packages/desktop/src/services/agents-providers/desktop-run-service/PlanRunService.ts",
+					"definition": "5b9d26ab31918964f905f0a13f03f1ceb9ba4a950373144b7929ec9c9afbbe13",
+					"reason": "Preserves named planning errors while routing visual plan creation through the selected mockup provider."
 				}
 			]
 		},

@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import {
 	legacyTrackerStartupProbe,
@@ -10,7 +11,6 @@ import {
 	retiredTrackerSession,
 	trackerHostInventory
 } from './trackerHostInventory';
-import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import {
@@ -25,6 +25,7 @@ import type {
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerReservedStart } from '../TrackerDispatchSchedulerService.types';
 import type {
+	TrackerHostLaunchContext,
 	TrackerHostLaunchPort,
 	TrackerHostRoute,
 	TrackerHostRunnerOptions,
@@ -33,11 +34,12 @@ import type {
 import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
-import { formatTrackerHostBrief } from './trackerHostBrief';
+import { formatTrackerHostBrief, trackerLaunchContext } from './trackerHostBrief';
 import { recordedHostEvent } from './trackerHostRunEvents';
 import { startTrackerHost } from './trackerHostLaunchPort';
 import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { recordOverdueAlert } from './trackerHostWatchdogAlerts';
+import { automaticHostHold } from './trackerQueueAdmission';
 
 export function trackerHostRunner(
 	store: TrackerPersistenceService,
@@ -46,7 +48,7 @@ export function trackerHostRunner(
 	options: TrackerHostRunnerOptions = {}
 ) {
 	const { tmux, legacyRunDirectory, now = Date.now, automaticEnabled } = options;
-	const items = new TrackerItemReadRepository(store.database);
+	const items = new TrackerItemReadRepository(store.database, now);
 	const node = canonicalNode(store.node, {});
 	let inventory = emptyHostInventory();
 	const legacySession = legacySessionReader(legacyRunDirectory, () => inventory.sessions);
@@ -64,13 +66,13 @@ export function trackerHostRunner(
 			},
 			async start(reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) {
 				const item = items.getStored(reservation.run.item_id);
-				if (automaticHostHold(item, reservation.run, { now, automaticEnabled }))
+				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
 					return {
 						type: 'startup-failed',
 						reason: 'automatic launch no longer permitted'
 					} as const;
 				const result = await launchApprovedItem(
-					{ driver, node, routeFor },
+					{ driver, node, routeFor, store },
 					{ item, reservation, instructions },
 					signal
 				);
@@ -153,11 +155,7 @@ function activeTrackerSessionKeys(
 }
 
 async function launchApprovedItem(
-	{
-		driver,
-		node,
-		routeFor
-	}: { driver: TrackerHostLaunchPort; node: string; routeFor: TrackerHostRoute },
+	{ driver, node, routeFor, store }: TrackerHostLaunchContext,
 	{
 		item,
 		reservation,
@@ -181,6 +179,7 @@ async function launchApprovedItem(
 			cpuBudget,
 			sessionName: trackerRouteSessionName(item, route),
 			brief: formatTrackerHostBrief(item, instructions, {
+				launch: trackerLaunchContext(store, item, reservation.run, route),
 				recovery: reservation.run.launch_source === 'recovery',
 				cpuBudget
 			})
@@ -189,22 +188,11 @@ async function launchApprovedItem(
 	);
 }
 
-function automaticHostHold(
-	item: TrackerItem,
-	run: TrackerRunReceipt,
-	{ now, automaticEnabled }: { now: () => number; automaticEnabled?: () => boolean }
-) {
-	return (
-		(run.launch_source !== 'manual' || run.attempt > 1) &&
-		(automaticEnabled?.() === false || trackerStoredSchedulingHold(item, now()))
-	);
-}
-
 function hostItemMatchesRun(item: TrackerItem, run: TrackerRunReceipt) {
 	return (
 		!item.deleted &&
 		['open', 'in_progress'].includes(item.status ?? '') &&
-		!(item.needs_daniel && !item.resolved) &&
+		!isTrackerAwaitingAnswer(item) &&
 		(item.kind ?? 'task') === 'task' &&
 		!trackerReminderTitle(item.title ?? '') &&
 		item.auto === run.auto_token

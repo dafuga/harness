@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_bizwcg2fkv -->
 <script lang="ts">
+	import Select from '../../shared-primitives/Select.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import type {
 		HomeAgent,
@@ -26,7 +27,8 @@
 		draft = $bindable(''),
 		pending = $bindable(false),
 		feedback = $bindable(''),
-		itemContext
+		itemContext,
+		sendText
 	}: {
 		agents: HomeAgent[];
 		agentId?: string;
@@ -36,6 +38,8 @@
 		pending?: boolean;
 		feedback?: string;
 		itemContext?: HomeChatItemContext;
+		/** Names the send button in words in place of its arrow. */
+		sendText?: string;
 		send: SendHomeChat;
 		submitted?: (message: HomeChatInput, receipt: HomeChatReceipt) => void;
 	} = $props();
@@ -73,18 +77,17 @@
 {#if active}
 	<hx-form class="hh-composer" onsubmit={post}>
 		{#if !agentId}
-			<hx-label class="hh-composer-to">
-				<hx-span class="hh-sr">To</hx-span>
-				<hx-select
-					class="hh-to-chip"
-					value={active.id}
-					onchange={(event) => (recipient = event.currentTarget.value)}
+			<hx-span class="hh-composer-to hh-to-chip">
+				<Select
+					label="To"
+					compact
+					bind:value={() => active?.id ?? '', (value) => (recipient = value)}
 				>
 					{#each options as option (option.id)}
 						<hx-option value={option.id}>{option.name}</hx-option>
 					{/each}
-				</hx-select>
-			</hx-label>
+				</Select>
+			</hx-span>
 		{/if}
 		<hx-input
 			class="hh-composer-input"
@@ -99,7 +102,7 @@
 			aria-label="Send"
 			disabled={pending || !draft.trim() || draft.trim().length > maxLength}
 		>
-			<HarnessIcon name="arrow-right" size={18} />
+			{#if sendText}{sendText}{:else}<HarnessIcon name="arrow-right" size={18} />{/if}
 		</hx-button>
 	</hx-form>
 	{#if feedback}<hx-p class="po-item-meta" role="status">{feedback}</hx-p>{/if}

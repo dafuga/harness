@@ -17,12 +17,14 @@ async function spaced(page: Page) {
 		const parts = [...document.querySelector('.hh-notify')!.children].map((part) =>
 			part.getBoundingClientRect()
 		);
-		const above = document.querySelector('.hh-notify')!.previousElementSibling!;
+		// On the board the row sits under the top bar and above the stats strip.
+		const row = document.querySelector('.hh-notify')!;
+		const above = row.previousElementSibling ?? row.closest('.hh-page')!.previousElementSibling!;
 		return {
 			wide: document.documentElement.scrollWidth - innerWidth,
 			left: notify.left,
 			above: notify.top - above.getBoundingClientRect().bottom,
-			below: box('.hh-needs').top - notify.bottom,
+			below: box('.hb-board').top - notify.bottom,
 			between: parts.slice(1).map((part, index) => {
 				const last = parts[index];
 				return part.top >= last.bottom ? part.top - last.bottom : part.left - last.right;
@@ -174,7 +176,7 @@ test('signing out unsubscribes this browser first', async ({ page }) => {
 	await expect(row(page).getByRole('status')).toContainText('Notifications on');
 	await page.getByRole('button', { name: 'Account' }).click();
 	await page.getByRole('button', { name: 'Sign out' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Harness' })).toBeVisible();
+	await expect(page.getByRole('main', { name: 'Sign in to Harness' })).toBeVisible();
 	expect(writes.at(-1)).toEqual({
 		method: 'DELETE',
 		path: '/api/push/subscription',

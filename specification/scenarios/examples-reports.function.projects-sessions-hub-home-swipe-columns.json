@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.function.projects-sessions-hub-home-swipe-columns",
+	"title": "reports.function.projects-sessions-hub-home-swipe-columns examples",
+	"kind": "headless",
+	"units": ["reports.function.projects-sessions-hub-home-swipe-columns"],
+	"builds": [],
+	"states": [
+		{
+			"id": "a-single-finger-swipe-reports-its-travel-and-time-once",
+			"title": "A single-finger swipe reports its travel and time once",
+			"coverage": "required"
+		},
+		{
+			"id": "mouse-second-finger-and-cancelled-pointers-report-nothing",
+			"title": "Mouse, second-finger and cancelled pointers report nothing",
+			"coverage": "required"
+		},
+		{
+			"id": "turning-the-action-off-or-destroying-it-stops-reports-and-restores-touch-action",
+			"title": "Turning the action off or destroying it stops reports and restores touch-action",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun ../../test/verification-output.ts vitest test/examples/reports.function.projects-sessions-hub-home-swipe-columns.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"a-single-finger-swipe-reports-its-travel-and-time-once",
+				"mouse-second-finger-and-cancelled-pointers-report-nothing",
+				"turning-the-action-off-or-destroying-it-stops-reports-and-restores-touch-action"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"a-single-finger-swipe-reports-its-travel-and-time-once",
+				"mouse-second-finger-and-cancelled-pointers-report-nothing",
+				"turning-the-action-off-or-destroying-it-stops-reports-and-restores-touch-action"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"a-single-finger-swipe-reports-its-travel-and-time-once",
+				"mouse-second-finger-and-cancelled-pointers-report-nothing",
+				"turning-the-action-off-or-destroying-it-stops-reports-and-restores-touch-action"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

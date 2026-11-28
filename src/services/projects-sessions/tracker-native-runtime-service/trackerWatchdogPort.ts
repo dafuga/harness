@@ -4,10 +4,10 @@ import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerT
 import { readClaudeCosReceipts } from '../../../adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema';
-import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
-import { cosSendWindowStart } from './trackerCosWindow';
+import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -62,14 +62,13 @@ const cosAlertLineLimit = 112;
 const rowSeparator = ' | ';
 
 function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const message = cosSummary(alerts);
 	const slots = new Map(
 		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
 	);
-	if (!slots.size) return message;
+	if (!slots.size) return cosSummary(alerts);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = `${message} || Slots by computer: ${lines.join(' || ')}`;
-	return Buffer.byteLength(withSlots) <= cosMessageLimit ? withSlots : message;
+	const withSlots = cosSummary(alerts, ` || Slots by computer: ${lines.join(' || ')}`);
+	return Buffer.byteLength(withSlots) <= cosMessageLimit ? withSlots : cosSummary(alerts);
 }
 
 function plain(text: string) {
@@ -101,13 +100,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		async send(alerts, signal, queue) {
 			const now = Date.now();
 			if (cosSendWindowStart(now) === null) return false;
-			if (
-				now < nextCosTick &&
-				!alerts.some(
-					({ kind }) => kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind
-				)
-			)
-				return false;
+			if (now < nextCosTick && !alerts.some(({ kind }) => skipsCosTick(kind))) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
@@ -118,15 +111,27 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 	};
 }
 
-function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
+/** Held asks cannot wait for the half-hour tick: the safety notice is due after 30 minutes. */
+function skipsCosTick(kind: string) {
+	return (
+		kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind || isChiefReviewAlert(kind)
+	);
+}
+
+function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {
 	const references = alerts.map(cosReceiptReference).join(',');
 	const prefix =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
 		`Watchdog receipts: ${references} || `;
 	const available =
-		cosMessageLimit - Buffer.byteLength(prefix) - (alerts.length - 1) * rowSeparator.length;
+		cosMessageLimit -
+		Buffer.byteLength(prefix) -
+		Buffer.byteLength(trailer) -
+		(alerts.length - 1) * rowSeparator.length;
 	const lineBudget = Math.min(cosAlertLineLimit, Math.floor(available / alerts.length));
-	return prefix + alerts.map((alert) => cosPromptLine(alert, lineBudget)).join(rowSeparator);
+	return (
+		prefix + alerts.map((alert) => cosPromptLine(alert, lineBudget)).join(rowSeparator) + trailer
+	);
 }
 
 function cosPromptLine(alert: TrackerWatchdogAlert, budget: number) {

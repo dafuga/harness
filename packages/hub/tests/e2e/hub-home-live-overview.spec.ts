@@ -1,118 +1,93 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../../../test/support/browserTest';
-import { recordedTracker } from '../../test/support/recordedTracker';
+import { expect as baseExpect, test, type Page } from '../../../../test/support/browserTest';
+import { captureHomeTop, captureNeedsYou } from './hub-home-capture';
+import { cardPanel, column, needCards } from './hub-home-click-through';
+import { recordedTracker, seedComputerWork } from '../../test/support/recordedTracker';
 import {
+	columnCount,
+	expectComputerWorkload,
+	expectLiveCards,
 	expectLiveDisposition,
 	expectNoSidewaysScroll,
-	liveRows,
+	liveTitles,
 	macAnswer,
-	overview,
 	productionHome,
-	seedLiveDisposition
+	seedLiveDisposition,
+	taskCard
 } from './hub-home-live-fixture';
-import { captureNeedsYou } from './hub-home-capture';
-
+const expect = baseExpect.configure({ timeout: 20000 });
 test.setTimeout(90000);
-
-async function expectEvenHeaderSpacing(page: Page) {
-	const [heading, summary, source] = await Promise.all(
-		[
-			overview(page).getByRole('heading', { name: 'Live overview' }),
-			overview(page).getByRole('status'),
-			overview(page).getByText(/^From \d+ of /)
-		].map(async (line) => (await line.boundingBox())!)
-	);
-	const above = summary.y - (heading.y + heading.height);
-	const below = source.y - (summary.y + summary.height);
-	expect(Math.abs(below - above)).toBeLessThanOrEqual(2);
-	expect(below).toBeLessThanOrEqual(8);
-}
-
-async function expandProjects(page: Page) {
-	await expect(overview(page).locator('details.hh-live-project > summary').first()).toBeVisible();
-	const summaries = overview(page).locator('details.hh-live-project:not([open]) > summary');
-	while (await summaries.count()) await summaries.first().click();
-}
-
 for (const [device, width, height] of [
 	['desktop', 1440, 900],
-	['phone', 390, 844]
+	['phone', 390, 844],
+	['tablet', 834, 1194],
+	['desktop-dark', 1440, 900],
+	['phone-light', 390, 844]
 ] as const) {
-	test(`${device}: every project and live run of a recorded Tracker shows with its facts`, async ({
-		page
-	}) => {
+	test(`${device}: recorded Tracker jobs appear as cards on the board`, async ({ page }) => {
 		const tracker = recordedTracker();
 		await page.setViewportSize({ width, height });
-		tracker.machines.push(
-			Object.assign({ node: 'harbor-mbp-2', status: 'overloaded' }, { remote_runs: 2 })
-		);
-		seedLiveDisposition(tracker);
+		const remoteTitles = seedComputerWork(tracker);
+		await page.emulateMedia({
+			colorScheme: ['phone', 'desktop-dark'].includes(device) ? 'dark' : 'light'
+		});
+		Object.assign(tracker.machines.find(({ node }) => node === 'harbor-mbp-2')!, {
+			utilization: { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } }
+		});
+		const blockedTitle = seedLiveDisposition(tracker);
 		const answer = await macAnswer(tracker);
-		answer.liveOverview!.machines.push({ name: 'grok-box', status: 'offline' });
 		const requests = await productionHome(page, answer);
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
-		await page.goto('/');
+		const navigation = await page.goto('/');
 
 		const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
-		const groups = overview(page).locator('details.hh-live-project');
-		await expect(groups.first()).toBeVisible();
-		await expect(overview(page).locator('details.hh-live-project[open]')).toHaveCount(0);
-		await expect(liveRows(page).first()).toBeHidden();
-		const alert = page.getByRole('status', { name: 'System alerts' });
-		await expect(alert).toContainText('Offline: grok-box');
-		await expect(overview(page)).not.toContainText('Offline: grok-box');
-		const main = page.getByRole('main');
-		await expect(main.locator(':scope > section').last()).toHaveAccessibleName('Live overview');
-		expect((await alert.boundingBox())!.y).toBeLessThan(
-			(await page.getByRole('heading', { level: 1 }).boundingBox())!.y
+		await expect(page.getByRole('button', { name: /Sessions/ }).first()).toContainText(
+			String(live.length)
 		);
-		if (process.env.TAKE_SCREENSHOT === 'true') {
-			await page.evaluate(() => document.fonts.ready.then(() => {}));
-			await page.screenshot({ path: test.info().outputPath(`home-top-${device}.png`) });
-		}
-		const computer = page
-			.getByRole('list', { name: 'Computers' })
-			.getByRole('listitem')
-			.filter({ hasText: 'harbor-mbp-2' });
-		await expect(computer).toBeVisible();
-		await page.evaluate(() => window.scrollTo(0, 0));
-		await captureNeedsYou(page, `host-work-${device}`);
-		await expect(computer).toContainText('2 remote runs');
-		await expandProjects(page);
-		await expect(liveRows(page)).toHaveCount(live.length);
-		await expectLiveDisposition(page, test.info().outputPath(`live-disposition-${device}.png`));
-		const projects = new Set(tracker.items.map((item) => item.agent));
-		await expect(overview(page).getByRole('status')).toHaveText(
-			`${live.length} runs live on 2 computers · ${projects.size} projects`
-		);
-		for (const run of live) {
-			const item = tracker.items.find((entry) => entry.id === run.item_id)!;
-			const row = liveRows(page).filter({
-				has: page.getByText(item.title, { exact: true })
-			});
-			await expect(row).toBeVisible();
-			for (const fact of [
-				'Running',
-				item.owner ?? 'No owner',
-				run.node,
-				run.effort ? `${run.model}:${run.effort}` : run.model,
-				/running (under )?\d+[mhd] · updated .+ ago/
-			])
-				await expect(row).toContainText(fact);
-		}
-		for (const agent of projects)
-			await expect(
-				overview(page).locator('.hh-live-name', { hasText: agent! }).first()
-			).toBeAttached();
-		await expect(overview(page)).toContainText('over an encrypted connection · read');
+		await captureHomeTop(page, test.info().outputPath(`home-top-${device}.png`));
+		await expectComputerWorkload(page, device, remoteTitles);
+		if (process.env.TAKE_SCREENSHOT === 'true')
+			await recordRendererMetrics(page, device, navigation?.request().timing().responseEnd);
+		const chips = page.getByRole('group', { name: 'Filter by project' });
+		const unfinished = answer.liveOverview!.board!.cards.filter((card) => card.column !== 'done');
+		for (const project of new Set(unfinished.map((card) => card.project)))
+			await expect(chips.getByRole('button', { name: new RegExp(`^${project} \\d`) })).toHaveCount(
+				1
+			);
+		const group = page.getByRole('group', { name: 'Show one column' });
+		if (await group.isVisible()) await group.getByRole('button', { name: /In progress/ }).click();
+		const asked = (answer.openAsks ?? []).map((ask) => ask.itemId);
+		const titles = liveTitles(tracker, asked);
+		expect(titles.length).toBeGreaterThan(5);
+		if (width === 390)
+			await expect(group.getByRole('button', { name: /In progress/ })).toContainText(
+				String(titles.length)
+			);
+		await expectLiveCards(page, tracker, titles);
+		await captureNeedsYou(page, `board-live-${device}`);
+		await expectLiveDisposition(page, blockedTitle);
 		await expectNoSidewaysScroll(page, width);
-		if (device === 'phone') await expectEvenHeaderSpacing(page);
 		expect(requests.filter((entry) => entry.path === '/api/tracker-overview')).toEqual([]);
 		expect(requests.filter((entry) => entry.method === 'PUT')).toEqual([]);
 	});
 }
 
-test('a paragraph-long title keeps its row short on a phone', async ({ page }) => {
+async function recordRendererMetrics(page: Page, device: string, responseEndMs?: number) {
+	const cdp = await page.context().newCDPSession(page);
+	try {
+		await cdp.send('Performance.enable');
+		const { metrics } = await cdp.send('Performance.getMetrics');
+		const usedHeap = metrics.find(({ name }) => name === 'JSHeapUsedSize');
+		console.log(
+			'Home renderer',
+			device,
+			JSON.stringify({ responseEndMs, pageHeapBytes: usedHeap?.value })
+		);
+	} finally {
+		await cdp.detach();
+	}
+}
+
+test('a paragraph-long title stays compact and opens full details on a phone', async ({ page }) => {
 	const tracker = recordedTracker();
 	const run = tracker.runs.find((entry) => entry.ended_at === null)!;
 	const item = tracker.items.find((entry) => entry.id === run.item_id)!;
@@ -121,32 +96,24 @@ test('a paragraph-long title keeps its row short on a phone', async ({ page }) =
 	await productionHome(page, await macAnswer(tracker));
 	await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 	await page.goto('/');
-
-	await expandProjects(page);
-	const title = overview(page).getByTitle(item.title);
-	await expect(title).toBeVisible();
-	const height = async (target: typeof title) => (await target.boundingBox())!.height;
-	const other = tracker.runs.filter((entry) => entry.ended_at === null)[1];
-	const short = tracker.items.find((entry) => entry.id === other.item_id)!;
-	const oneLine = await height(overview(page).getByTitle(short.title, { exact: true }));
-	const weight = (target: typeof title) =>
-		target.evaluate((node) => getComputedStyle(node).fontWeight);
-	expect(await weight(title)).toBe(await weight(overview(page).getByRole('status')));
-	expect(await height(title)).toBeLessThanOrEqual(oneLine * 2 + 1);
-
-	await title.click();
-	expect(await height(title)).toBeGreaterThan(oneLine * 3);
-	const row = overview(page)
-		.locator('.hh-live-row')
-		.filter({ has: page.getByTitle(item.title) });
-	await expect(
-		row.getByText(
-			/^Started \d{1,2} \w{3,4} \d\d:\d\d · updated \d{1,2} \w{3,4} \d\d:\d\d, Lisbon time$/
-		)
-	).toBeVisible();
+	await page.getByRole('searchbox', { name: 'Search tasks' }).fill('A long recorded title');
+	const trigger = column(page, 'In progress').getByRole('button', {
+		name: item.title,
+		exact: true
+	});
+	await expect(trigger).toBeVisible();
+	// Two lines of the card's title, however long the title is.
+	expect((await trigger.boundingBox())!.height).toBeLessThan(50);
+	await trigger.focus();
+	await trigger.press('Enter');
+	const detail = cardPanel(page);
+	await expect(detail.getByRole('heading', { name: item.title })).toBeVisible();
+	await expect(detail).toContainText('Started');
+	await captureNeedsYou(page, 'live-card-detail-phone', detail);
+	await page.keyboard.press('Escape');
+	await expect(detail).toBeHidden();
+	await expect(trigger).toBeFocused();
 	await expectNoSidewaysScroll(page, 390);
-	if (process.env.TAKE_SCREENSHOT)
-		await page.screenshot({ path: test.info().outputPath('live-overview-title-open.png') });
 });
 
 test('a change on the Mac shows within one turn, also while change notices are connected', async ({
@@ -156,44 +123,49 @@ test('a change on the Mac shows within one turn, also while change notices are c
 	const answer = await macAnswer(tracker);
 	await page.routeWebSocket('**/api/sync/v1/live', () => {});
 	const requests = await productionHome(page, answer, true);
-	await page.clock.install({ time: Date.parse(tracker.recordedAt) });
+	await page.clock.install();
+	// The shared Home fixture freezes the date. This case needs time to advance with the timer.
+	await page.clock.setSystemTime(Date.parse(tracker.recordedAt));
 	await page.goto('/');
-	const live = tracker.runs.filter((run) => run.ended_at === null);
-	await expect(liveRows(page)).toHaveCount(live.length);
+	const before = liveTitles(
+		tracker,
+		(answer.openAsks ?? []).map((ask) => ask.itemId)
+	);
+	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length));
 	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
 	const stored = () => requests.filter((entry) => entry.path === '/api/hub-home').length;
+	const projects = () => requests.filter((entry) => entry.path === '/api/projects').length;
 	const storedBefore = stored();
-	const finished = live[0];
-	const item = tracker.items.find((entry) => entry.id === finished.item_id)!;
-	finished.ended_at = Date.parse(tracker.recordedAt);
-	finished.state = 'finished';
-	finished.outcome = 'done';
+	const projectsBefore = projects();
+	const item = tracker.items.find((entry) => entry.title === before[0])!;
+	for (const run of tracker.runs.filter((run) => run.item_id === item.id && !run.ended_at)) {
+		run.ended_at = Date.parse(tracker.recordedAt);
+		run.state = 'finished';
+		run.outcome = 'done';
+	}
 	item.status = 'done';
-	item.stage = 'build';
+	item.updated_at = tracker.recordedAt;
 	Object.assign(answer, await macAnswer(tracker));
-	await page.clock.runFor(21_000);
+	await page.clock.runFor(20_000);
 
-	await expect(liveRows(page)).toHaveCount(live.length - 1);
-	const group = overview(page)
-		.locator('details.hh-live-project')
-		.filter({ has: page.locator('summary.hh-live-head', { hasText: item.agent! }) });
-	if (!(await group.evaluate((node) => (node as HTMLDetailsElement).open)))
-		await group.locator(':scope > summary').click();
-	const more = group.getByRole('button', { name: /^Show all/ });
-	if (await more.count()) await more.click();
-	const row = overview(page)
-		.locator('.hh-live-row')
-		.filter({ has: page.getByText(item.title, { exact: true }) });
-	await expect(row).toContainText('Finished: done');
-	await expect(row).toContainText('Stage: Implementation');
-	expect(stored()).toBe(storedBefore);
+	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length - 1));
+	await page.getByRole('searchbox', { name: 'Search tasks' }).fill(item.title);
+	const card = taskCard(page, 'Done', item.title);
+	await card.getByRole('button', { name: item.title, exact: true }).click();
+	const detail = cardPanel(page);
+	await expect(detail.getByText('Done', { exact: true })).toBeVisible();
+	await detail.getByRole('button', { name: 'Close' }).click();
+	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
+	await captureNeedsYou(page, 'live-home-fallback');
+	expect(stored(), 'stored Home is re-read on the first quiet live turn').toBe(storedBefore + 1);
+	expect(projects(), 'projects are re-read on the first quiet live turn').toBe(projectsBefore + 1);
 });
 
-test('with no computer linked the overview says so and shows no rows', async ({ page }) => {
+test('with no computer linked the board says so and shows no tasks', async ({ page }) => {
 	await productionHome(page);
 	await page.goto('/');
-	await expect(overview(page)).toContainText('No computer is linked to this account.');
-	await expect(overview(page).locator('.hh-live-row')).toHaveCount(0);
+	await expect(page.getByRole('status').filter({ hasText: 'Connect your Mac' })).toBeVisible();
+	await expect(page.locator('.hb-card')).toHaveCount(0);
 });
 
 test('a linked Mac that is off is reported as not answering', async ({ page }) => {
@@ -209,7 +181,7 @@ test('a linked Mac that is off is reported as not answering', async ({ page }) =
 	await expect(page.getByRole('status', { name: 'System alerts' })).toContainText(
 		'No linked computer answered'
 	);
-	await expect(overview(page).locator('.hh-live-row')).toHaveCount(0);
+	await expect(page.locator('.hb-card')).toHaveCount(0);
 	await expectNoSidewaysScroll(page, 390);
 	if (process.env.TAKE_SCREENSHOT)
 		await page.screenshot({ path: test.info().outputPath('live-overview-offline.png') });
@@ -221,6 +193,8 @@ test('a Mac app without the overview is asked to update instead of showing a par
 	const { liveOverview: _newer, ...older } = await macAnswer(recordedTracker());
 	await productionHome(page, older);
 	await page.goto('/');
-	await expect(overview(page)).toContainText('Update Harness on your Mac');
-	await expect(overview(page).locator('.hh-live-row')).toHaveCount(0);
+	await expect(
+		page.getByRole('status').filter({ hasText: 'Update Harness on your Mac' })
+	).toBeVisible();
+	await expect(page.locator('.hb-card:not([data-needs])')).toHaveCount(0);
 });

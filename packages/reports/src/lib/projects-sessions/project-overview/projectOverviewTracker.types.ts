@@ -1,5 +1,8 @@
 // @harness-uid u_nves237tvx
-import type { MachineStatus, OverviewItem } from './projectOverview.types';
+import type { HomeProviderPreference } from '../hub-home/hubHome.types';
+import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
+import type { HomeComputerResources } from '../hub-home/homeLive.types';
+import type { MachineStatus, MachineUtilization, OverviewItem } from './projectOverview.types';
 
 /** Item statuses the tracker reports, including ignored records that never affect a card. */
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
@@ -32,14 +35,21 @@ export type TrackerItemRecord = {
 	confirm?: 'deploy' | 'money' | 'secret';
 	askedAt?: string | null;
 	attachments?: TrackerAttachment[];
+	area_claim?: string | null;
 	notes_log?: TrackerNote[];
 	kind?: string | null;
 	parent?: string | null;
 	computer?: string | null;
 	model?: string | null;
+	/** The Tracker task type that selects its model route. */
+	taskType?: string | null;
 	occurrence?: string | null;
+	/** When the item next reminds, and the schedule it repeats on. */
+	remindAt?: string | null;
+	every?: string | null;
 	recurring?: boolean;
 	scheduleOff?: boolean;
+	scheduleHold?: { reason: string; until: string | null };
 	priority?: string | null;
 	/** A launch has been requested and not cancelled. */
 	launchRequested?: boolean;
@@ -85,10 +95,19 @@ export type TrackerRunRecord = {
 };
 
 /** A computer from /machines or /status.machines. Only safe resource attribution counts are included. */
-export type TrackerMachineRecord = { node: string; status: MachineStatus; remoteRuns?: number };
+export type TrackerMachineRecord = {
+	node: string;
+	status: MachineStatus;
+	remoteRuns?: number;
+	reasons?: string[];
+	remoteRunRefs?: TrackerMachineRunRef[];
+	resources?: HomeComputerResources;
+	utilization?: MachineUtilization;
+};
 
 /** Validated item, run, and machine records from the tracker. */
 export type TrackerSources = {
+	providerPreference?: HomeProviderPreference;
 	items: TrackerItemRecord[];
 	runs: TrackerRunRecord[];
 	machines: TrackerMachineRecord[];

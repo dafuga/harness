@@ -5,6 +5,9 @@ import type { HomeLiveOverview } from './homeLive.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
+import type { HomeChatInput, HomeChatReceipt } from './homeChat.types';
+
+export type * from './homeChat.types';
 
 export type HomeAgentState = 'needs-you' | 'working' | 'idle' | 'offline';
 export type HomePlanState = 'draft' | 'in-review' | 'approved' | 'in-progress' | 'done';
@@ -61,6 +64,8 @@ export interface HomeAgent {
 	task: string;
 	machine: string | null;
 	model: string | null;
+	/** The current item's task type. Older Macs omit it. */
+	taskType?: string | null;
 	since: string;
 	question: string | null;
 	/** Two to four choices for the open question; empty when the ask has none. */
@@ -82,6 +87,22 @@ export interface HomeOpenAsk {
 	/** Specs and documents behind "View spec". */
 	attachments?: TrackerAttachment[];
 	since: string;
+}
+
+/** One upcoming reminder or dated to-do of Daniel's, listed under Upcoming reminders. */
+export interface HomeReminder {
+	itemId: string;
+	title: string;
+	/** The listed time. Done and snooze name it, so a stale tap changes nothing. */
+	at: string;
+	/** Older publishers send only personal reminders and omit these four. */
+	group?: 'work' | 'personal';
+	project?: string | null;
+	due?: string;
+	allDay?: true;
+	/** "Daily", "Weekly" and so on; null for a reminder that happens once. */
+	repeats: string | null;
+	updatedAt: string;
 }
 
 export interface HomePlan {
@@ -112,7 +133,7 @@ export interface HomeRun {
 }
 
 export interface HomeWhenDue {
-	state: 'running' | 'queued' | 'blocked';
+	state: 'running' | 'queued' | 'blocked' | 'due';
 	reason: string | null;
 	/** Launch order class: 0 urgent, 1 normal, 2 low. */
 	urgency: number;
@@ -159,12 +180,22 @@ export interface HomeTrackerProject {
 	needsYou: number;
 }
 
+/** Daniel's model provider preference while it is on: launches use Claude until this time. */
+export interface HomeProviderPreference {
+	provider: 'claude';
+	until: string;
+}
+
 export interface OwnerHomeSnapshot {
 	overview: OverviewSnapshot;
+	/** Absent when no preference is on, and from older Mac apps. */
+	providerPreference?: HomeProviderPreference;
 	projectDirectory?: HomeTrackerProject[];
 	agents: HomeAgent[];
 	/** Every open structured ask, oldest first. Older Mac apps omit it. */
 	openAsks?: HomeOpenAsk[];
+	/** Personal reminders, soonest first. Older Mac apps omit them. */
+	reminders?: HomeReminder[];
 	plans: HomePlan[];
 	scheduled: HomeRun[];
 	overdue?: HomeRun[];
@@ -174,30 +205,6 @@ export interface OwnerHomeSnapshot {
 	 * connection carries it: it is never uploaded or stored. Older Mac apps omit it.
 	 */
 	liveOverview?: HomeLiveOverview;
-}
-
-export interface HomeChatInput {
-	id: string;
-	agentId: string;
-	itemId: string;
-	/** `message` is typed into Chief of Staff's or one live run's prompt; a note is only stored. */
-	kind: 'note' | 'answer' | 'message';
-	question: string | null;
-	text: string;
-	/** The exact live run a session message is for; Chief of Staff's need none. */
-	runId?: string;
-	/** A tapped option's 1-based number. The text then carries that option's label. */
-	option?: number;
-	confirmed?: boolean;
-}
-
-export type HomeChatStatus = 'queued' | 'sent' | 'refused' | 'unconfirmed';
-
-export interface HomeChatReceipt {
-	id: string;
-	status: HomeChatStatus;
-	/** The Tracker id of a stored Hub message. */
-	messageId?: string;
 }
 
 /** The active local Mac or approved connection used by the installed apps. */

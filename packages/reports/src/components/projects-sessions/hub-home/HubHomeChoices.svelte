@@ -15,12 +15,15 @@
 	let {
 		agent,
 		busy = false,
+		selected,
 		onpick,
 		onother,
 		present
 	}: {
 		agent: Pick<HomeAgent, 'options' | 'confirm' | 'question'>;
 		busy?: boolean;
+		/** Option whose answer is being sent or has been acknowledged. */
+		selected?: number;
 		/** Called with the option's 1-based number and whether the confirm step was done. */
 		onpick: (number: number, confirmed: boolean) => void;
 		/** Called with the answer written in the Other modal. */
@@ -42,16 +45,29 @@
 	}
 
 	function closeDetail() {
+		const wrote = writing;
 		pending = null;
 		writing = false;
-		if (!present) return;
+		if (!present) {
+			const target = wrote ? opener : null;
+			if (target) void tick().then(() => target.focus());
+			return;
+		}
 		present(null);
 		const target = opener;
 		opener = null;
 		void tick().then(() => target?.focus());
 	}
 
+	/** A confirm step shown among the choices gives focus back to the choice it was about. */
+	function cancel() {
+		const target = present ? null : opener;
+		closeDetail();
+		void tick().then(() => target?.focus());
+	}
+
 	function tap(number: number, trigger: HTMLElement) {
+		if (!present) opener = trigger;
 		if (!agent.confirm) {
 			onpick(number, false);
 			return;
@@ -81,6 +97,7 @@
 			{#if linkedLabel || linkedEffect}
 				<hx-div
 					class="hh-choice hh-choice-linked"
+					data-chosen={busy && number === selected ? true : undefined}
 					data-recommended={option.recommended || undefined}
 				>
 					{#if linkedLabel}
@@ -103,7 +120,10 @@
 			disabled={busy}
 			onclick={(event) => {
 				if (present) openDetail(otherDialog, event.currentTarget);
-				else writing = true;
+				else {
+					opener = event.currentTarget;
+					writing = true;
+				}
 			}}
 		>
 			<hx-strong>Other…</hx-strong>
@@ -127,6 +147,7 @@
 	<hx-button
 		type="button"
 		class={linkedLabel || linkedEffect ? 'po-action hh-linked-pick' : 'hh-choice'}
+		data-chosen={busy && number === selected ? true : undefined}
 		data-recommended={option.recommended ? 'true' : undefined}
 		disabled={busy}
 		aria-haspopup={present && agent.confirm ? 'dialog' : undefined}
@@ -177,7 +198,7 @@
 				<hx-button type="button" class="po-action hh-primary" disabled={busy} onclick={confirm}
 					>Confirm answer</hx-button
 				>
-				<hx-button type="button" class="po-action" onclick={closeDetail}>Cancel</hx-button>
+				<hx-button type="button" class="po-action" onclick={cancel}>Cancel</hx-button>
 			</hx-div>
 		</hx-div>
 	{/if}

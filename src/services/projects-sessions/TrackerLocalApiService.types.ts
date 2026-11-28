@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import type { TrackerTaskTable } from '../../utils/agents-providers/parseTrackerModelStatus.types';
 import type { TrackerDispatchResult } from '../agents-providers/TrackerDispatcherService.types';
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
@@ -27,6 +28,10 @@ export interface TrackerLocalApiOptions {
 	machines?: TrackerMachineService;
 	schedulePreview?(item: TrackerItem): string | null;
 	/** Why a requested launch has no run yet. */
+	/** The end of the operator's Claude preference while it is on, for `tracker pick`. */
+	claudePreferredUntil?(): string | undefined;
+	taskTable?(): TrackerTaskTable | undefined;
+	claudePreferredSince?(): number | undefined;
 	launchWait?(item: TrackerItem): { computer: string; reason: string };
 	recurring?: {
 		role: 'hub' | 'spoke';

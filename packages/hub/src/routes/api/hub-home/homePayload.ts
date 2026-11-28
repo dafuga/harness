@@ -70,6 +70,7 @@ const agent = z.object({
 	task: title,
 	machine: short.nullable(),
 	model: short.nullable(),
+	taskType: short.nullable().optional(),
 	since: time,
 	question: text(2000).nullable(),
 	options,
@@ -93,6 +94,18 @@ const openAsk = z.object({
 	// Only the listing is part of the snapshot; documents are stored apart. Older Macs send none.
 	attachments: z.array(trackerAttachmentSchema).max(trackerAttachmentLimits.count).optional(),
 	since: time
+});
+
+const reminder = z.object({
+	itemId: id,
+	title,
+	at: time,
+	repeats: short.nullable(),
+	group: z.enum(['work', 'personal']).optional(),
+	project: short.nullable().optional(),
+	due: time.optional(),
+	allDay: z.literal(true).optional(),
+	updatedAt: time
 });
 
 const planning = trackerPlanningSchema.refine(
@@ -121,6 +134,7 @@ const plan = z
 
 const snapshot = z.object({
 	overview: z.unknown(),
+	providerPreference: z.object({ provider: z.literal('claude'), until: time }).optional(),
 	projectDirectory: z
 		.array(
 			z.object({
@@ -132,6 +146,7 @@ const snapshot = z.object({
 		.optional(),
 	agents: z.array(agent).max(100),
 	openAsks: z.array(openAsk).max(100).optional(),
+	reminders: z.array(reminder).max(100).optional(),
 	plans: z.array(plan).max(100),
 	scheduled: z.array(homeRunPayload).max(200),
 	overdue: z.array(homeRunPayload).max(200).optional(),

@@ -32,6 +32,8 @@ export interface TrackerHostEffects {
 
 export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	maxConcurrent?: number;
+	/** Optional explicit non-Harbor session ceiling on MB2. */
+	nonHarborSessionLimit?: number;
 	legacyRunDirectory?: string;
 	repositories: Record<string, TrackerHostRepository>;
 	/** No Codex starts before this ISO time. */
@@ -60,6 +62,8 @@ export interface TrackerManagedLaunchConfig {
 }
 
 export interface TrackerHostRepository {
+	/** Repository-scoped reader used to inspect open PR paths. */
+	github?: { executable: string; configDirectory: string };
 	repo: string;
 	platform: 'linux' | 'macos';
 	/** Shell command that must pass after done. Managed macOS routes only. */

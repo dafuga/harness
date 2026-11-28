@@ -9,6 +9,8 @@ import type {
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
+import { etaFor } from '$reports/components/projects-sessions/project-overview/projectOverviewPresentation';
+import type { OverviewItem } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { when } from './hubHomeTime';
 
 export const sections = {
@@ -70,12 +72,18 @@ export function agentActivity(agent: HomeAgent) {
 }
 
 /** Leads with live sessions, so it agrees with the live overview's run count just below it. */
-export function homeHeadline(agents: HomeAgent[], liveSessions = 0, needs = 0) {
+export function homeHeadline(
+	agents: HomeAgent[],
+	liveSessions = 0,
+	needs = 0,
+	runningAgentCount?: number | null
+) {
 	const working = agents.filter(isWorking);
 	const sessions = Math.max(liveSessions, ...working.map(agentSessions), 0);
 	const asks = needs ? `${needs} ${needs === 1 ? 'needs' : 'need'} you` : '';
 	if (!sessions) return asks ? `Nothing is running, ${asks}` : 'Nothing is running yet';
-	const who = working.length ? ` for ${count(working.length, 'agent')}` : '';
+	const active = runningAgentCount === undefined ? working.length : runningAgentCount;
+	const who = active ? ` for ${count(active, 'agent')}` : '';
 	return `${count(sessions, 'session')} running${who}${asks ? `, ${asks}` : ''}`;
 }
 
@@ -174,12 +182,13 @@ export function relativeWhen(time: string, now: number) {
 	return when(time);
 }
 
-export function workEta(due: string | null, now: number) {
+export function workEta(item: OverviewItem, now: number) {
+	const { due } = item;
 	if (!due) return { tone: 'none', text: 'No ETA' };
 	const minutes = Math.round((Date.parse(due) - now) / 60000);
 	const absolute = Math.abs(minutes);
 	const span = absolute < 60 ? `${Math.max(1, absolute)}m` : `${Math.floor(absolute / 60)}h`;
-	if (minutes < 0) return { tone: 'overdue', text: `overdue ${span}` };
+	if (Date.parse(due) <= now) return etaFor(item, now);
 	if (minutes < 1440) return { tone: 'soon', text: `in ${span}` };
 	return { tone: 'scheduled', text: when(due) };
 }

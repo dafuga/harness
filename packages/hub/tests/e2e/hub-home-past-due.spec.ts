@@ -1,5 +1,6 @@
 import { expect, test } from '../../../../test/support/browserTest';
 import type { HomeRun } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import { headerButton } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
 
@@ -48,29 +49,15 @@ for (const viewport of [
 		fixture.snapshot.providers.routines = null;
 		await page.goto('/');
 
-		const scheduled = page.getByRole('region', { name: 'Scheduled', exact: true });
-		await expect(scheduled.getByText('Synthetic: tomorrow morning check')).toBeVisible();
-		for (const past of [...overdue, { title: 'Synthetic: legacy past run' }])
-			await expect(scheduled.getByText(past.title)).toHaveCount(0);
-		await expect(page.getByText(/routine dates are unknown/)).toHaveCount(0);
-
-		const work = page.getByRole('region', { name: 'Work in progress', exact: true });
-		const waiting = work.getByRole('region', { name: 'Past due, not started' });
-		await expect(waiting).toContainText('2 queued · 2 blocked');
-		await expect(waiting.getByRole('listitem').first()).toContainText(
-			'Synthetic: clear the CI baseline'
-		);
-		await expect(waiting.getByRole('listitem').first()).toContainText('Queued #1');
-		await expect(waiting.getByRole('listitem').nth(1)).toContainText('Queued #2');
-		await expect(waiting).toContainText('Automatic launch is off');
-		await expect(waiting).toContainText('has not reported why');
-
-		await scheduled.screenshot({ path: testInfo.outputPath(`scheduled-card-${viewport.id}.png`) });
-		await work.screenshot({ path: testInfo.outputPath(`work-card-${viewport.id}.png`) });
-		await scheduled.getByRole('button', { name: /^(See all|All \d+)/ }).click();
+		const opener = headerButton(page, 'Scheduled');
+		await opener.click();
 		const dialog = page.getByRole('dialog', { name: 'Scheduled', exact: true });
 		await expect(dialog.getByText('Synthetic: tomorrow morning check')).toBeVisible();
-		await expect(dialog.getByText('Synthetic: legacy past run')).toHaveCount(0);
+		for (const past of [...overdue, { title: 'Synthetic: legacy past run' }])
+			await expect(dialog.getByText(past.title)).toHaveCount(0);
+		await expect(page.getByText(/routine dates are unknown/)).toHaveCount(0);
 		await dialog.screenshot({ path: testInfo.outputPath(`scheduled-dialog-${viewport.id}.png`) });
+		await page.keyboard.press('Escape');
+		await expect(opener).toBeFocused();
 	});
 }

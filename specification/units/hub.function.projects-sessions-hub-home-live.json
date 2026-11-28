@@ -15,12 +15,14 @@
 			"statusWords",
 			"stageLabel",
 			"workStateLabel",
+			"workNow",
 			"span",
+			"updatedWorkAge",
 			"workAge",
 			"workTimes",
 			"workFacts",
 			"liveSummary",
-			"projectSummary",
+			"projectWorkCounts",
 			"liveNotice",
 			"liveSystemNotice"
 		]
@@ -41,6 +43,12 @@
 				"description": "The row whose run state and latest recorded outcome are worded."
 			},
 			{
+				"name": "workNow.row",
+				"type": "HomeWorkRow",
+				"required": true,
+				"description": "Home work row with its status text and optional automatic launch hold."
+			},
+			{
 				"name": "span.from",
 				"type": "string",
 				"required": true,
@@ -48,6 +56,18 @@
 			},
 			{
 				"name": "span.now",
+				"type": "number",
+				"required": true,
+				"description": "The current time in milliseconds."
+			},
+			{
+				"name": "updatedWorkAge.updatedAt",
+				"type": "string",
+				"required": true,
+				"description": "The most recent Tracker update as an ISO time."
+			},
+			{
+				"name": "updatedWorkAge.now",
 				"type": "number",
 				"required": true,
 				"description": "The current time in milliseconds."
@@ -83,10 +103,10 @@
 				"description": "The overview being totalled."
 			},
 			{
-				"name": "projectSummary.project",
+				"name": "projectWorkCounts.project",
 				"type": "HomeWorkProject",
 				"required": true,
-				"description": "The project whose running and status counts are worded."
+				"description": "Project snapshot with its running count, item totals and summarized work rows."
 			},
 			{
 				"name": "liveNotice.reading",
@@ -131,6 +151,11 @@
 				"name": "span",
 				"type": "unknown",
 				"description": "The elapsed time in its largest whole unit."
+			},
+			{
+				"name": "updatedWorkAge",
+				"type": "string",
+				"description": "Time since the last Tracker update, formatted for a job card."
 			},
 			{
 				"name": "workAge",
@@ -202,6 +227,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "workNow",
+				"inputs": [
+					{
+						"name": "workNow.row",
+						"type": "HomeWorkRow",
+						"required": true,
+						"description": "Home work row with its status text and optional automatic launch hold."
+					}
+				],
+				"outputs": [
+					{
+						"name": "workNow",
+						"type": "string | null",
+						"description": "Status text, with the Lisbon deadline appended for a temporary launch pause."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "span",
 				"inputs": [
 					{
@@ -222,6 +267,32 @@
 						"name": "span",
 						"type": "unknown",
 						"description": "The elapsed time in its largest whole unit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "updatedWorkAge",
+				"inputs": [
+					{
+						"name": "updatedWorkAge.updatedAt",
+						"type": "string",
+						"required": true,
+						"description": "The most recent Tracker update as an ISO time."
+					},
+					{
+						"name": "updatedWorkAge.now",
+						"type": "number",
+						"required": true,
+						"description": "The current time in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "updatedWorkAge",
+						"type": "string",
+						"description": "Time since the last Tracker update, formatted for a job card."
 					}
 				],
 				"errors": [],
@@ -313,20 +384,19 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "projectSummary",
+				"name": "projectWorkCounts",
 				"inputs": [
 					{
-						"name": "projectSummary.project",
+						"name": "projectWorkCounts.project",
 						"type": "HomeWorkProject",
 						"required": true,
-						"description": "The project whose running and status counts are worded."
+						"description": "Project snapshot with its running count, item totals and summarized work rows."
 					}
 				],
 				"outputs": [
 					{
-						"name": "projectSummary",
-						"type": "unknown",
-						"description": "The non-zero counts of a project in one line."
+						"name": "projectWorkCounts",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -377,11 +447,6 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},

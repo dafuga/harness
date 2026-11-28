@@ -1,6 +1,7 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
+import { trackerUtilizationSchema } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -27,9 +28,11 @@ const row = z.object({
 	now: text(300)
 		.nullish()
 		.transform((value) => value ?? null),
+	launchHold: z.object({ until: time.nullable() }).optional(),
 	owner: short.nullable(),
 	computer: short.nullable(),
 	model: short.nullable(),
+	taskType: short.nullable().optional(),
 	startedAt: time.nullable(),
 	updatedAt: time
 });
@@ -37,12 +40,50 @@ const row = z.object({
 const project = z.object({
 	agent: short,
 	running: count,
+	totalRows: count.optional(),
+	blockedRows: count.optional(),
+	waitingRows: count.optional(),
 	counts: z.object({ open: count, in_progress: count, blocked: count, done: count }),
 	rows: z.array(row).max(100),
 	updatedAt: time
 });
 
+const boardColumn = z.enum(['todo', 'progress', 'blocked', 'done']);
+
+const board = z.object({
+	cards: z
+		.array(
+			z.object({
+				column: boardColumn,
+				project: short,
+				row,
+				priority: z.enum(['urgent', 'normal', 'low']).optional(),
+				due: time.nullish(),
+				pr: z
+					.object({
+						number: z.number().int().positive(),
+						url: z
+							.string()
+							.max(300)
+							.regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/),
+						merged: z.literal(true).optional()
+					})
+					.optional(),
+				notes: z
+					.array(z.object({ at: time, text: text(300) }))
+					.max(3)
+					.optional()
+			})
+		)
+		.max(8000),
+	counts: z
+		.array(z.object({ project: short, todo: count, progress: count, blocked: count, done: count }))
+		.max(400)
+});
+
 const liveOverview = z.object({
+	// A board this Hub cannot read is dropped; the rows still draw one.
+	board: board.optional().catch(undefined),
 	readAt: time,
 	projects: z.array(project).max(200),
 	machines: z
@@ -50,11 +91,28 @@ const liveOverview = z.object({
 			z.object({
 				name: short,
 				status: z.enum(['ok', 'busy', 'overloaded', 'offline']),
-				remoteRuns: count.optional()
+				remoteRuns: count.optional(),
+				agentCount: count.optional(),
+				reasons: z.array(short).max(12).optional(),
+				resources: z
+					.object({
+						ramAvailableMB: z.number().nonnegative().optional(),
+						ramTotalMB: z.number().positive().optional(),
+						cores: z.number().int().positive().optional(),
+						loadOne: z.number().nonnegative().optional(),
+						diskFreeGB: z.number().nonnegative().optional()
+					})
+					.optional(),
+				sessions: z
+					.array(z.object({ key: text(300), title: text(500), origin: short.nullable() }))
+					.max(100)
+					.optional(),
+				utilization: trackerUtilizationSchema.optional()
 			})
 		)
 		.max(200),
 	hiddenRuns: count,
+	runningAgentCount: count.optional(),
 	omittedRows: count
 });
 
