@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CheckResult } from '../scripts/shared-checks/sharedCheck.types';
-import { fixture, git, runCheckCommand, submit } from './shared-checks.fixture';
+import { fixture, git, holdCheckWorker, runCheckCommand, submit } from './shared-checks.fixture';
 
 function executed(result: CheckResult) {
 	return result.checks.filter((check) => check.source === 'executed').map((check) => check.id);
@@ -89,12 +89,24 @@ test('a failed combined test is split and each Tracker item receives the verdict
 
 test('cancelling an active batch member stops its process and keeps the other request', async () => {
 	const inputs = fixture(true);
+	const release = holdCheckWorker(inputs);
 	const submissions = Promise.all([
 		submit(inputs, inputs.first, 'first1'),
 		submit(inputs, inputs.second, 'second2')
 	]);
 	const completed = Promise.allSettled([submissions]);
 	try {
+		try {
+			await expect
+				.poll(
+					() =>
+						Boolean(requestId(inputs.repo, inputs.first) && requestId(inputs.repo, inputs.second)),
+					{ timeout: 10_000 }
+				)
+				.toBe(true);
+		} finally {
+			release();
+		}
 		await expect.poll(() => existsSync(inputs.started), { timeout: 30_000 }).toBe(true);
 		const pid = Number(readFileSync(inputs.started, 'utf8'));
 		const id = requestId(inputs.repo, inputs.first);
