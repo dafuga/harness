@@ -18,17 +18,10 @@ struct TrackerItemHeader: Codable {
     let dueAt: String?
 
     let stage: String?
-    /// Set on an active personal item. Older Macs send none.
+    /// Set on an upcoming or overdue reminder. Older Macs send none.
     var reminder: TrackerReplicaReminder? = nil
 
     static let statuses = ["open", "in_progress", "blocked", "done", "ignored"]
-}
-
-struct TrackerReplicaReminder: Codable {
-    let at: String
-    let repeats: String?
-
-    var valid: Bool { TrackerReplicaItem.short(at, 40) && TrackerReplicaItem.short(repeats ?? "", 20) }
 }
 
 /// Only these fields are retained from an authenticated JSON reply.

@@ -1,6 +1,10 @@
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import {
+	verifyRetryHeldUntilDue,
+	verifyStartedRecoveryBeforeDue
+} from '../../support/trackerDueLaunchFixture';
+import {
 	dispatcherFixture,
 	primary,
 	sampleId,
@@ -16,6 +20,8 @@ test('due intent uses a local-zone date, holds future or ineligible work and kee
 	const { changeItem, service, policy, runs } = fixture;
 	const due = { source: 'due', token: sampleToken } as const;
 	await verifyRecoveryGates(fixture);
+	await verifyStartedRecoveryBeforeDue();
+	await verifyRetryHeldUntilDue();
 
 	changeItem({ due: '2026-11-21' });
 	await verifyQueuedLaunchGates(fixture);

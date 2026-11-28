@@ -1,4 +1,5 @@
 // @harness-uid u_nves237tvx
+import type { HomeProviderPreference } from '../hub-home/hubHome.types';
 import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
 import type { HomeComputerResources } from '../hub-home/homeLive.types';
 import type { MachineStatus, MachineUtilization, OverviewItem } from './projectOverview.types';
@@ -34,11 +35,14 @@ export type TrackerItemRecord = {
 	confirm?: 'deploy' | 'money' | 'secret';
 	askedAt?: string | null;
 	attachments?: TrackerAttachment[];
+	area_claim?: string | null;
 	notes_log?: TrackerNote[];
 	kind?: string | null;
 	parent?: string | null;
 	computer?: string | null;
 	model?: string | null;
+	/** The Tracker task type that selects its model route. */
+	taskType?: string | null;
 	occurrence?: string | null;
 	/** When the item next reminds, and the schedule it repeats on. */
 	remindAt?: string | null;
@@ -103,6 +107,7 @@ export type TrackerMachineRecord = {
 
 /** Validated item, run, and machine records from the tracker. */
 export type TrackerSources = {
+	providerPreference?: HomeProviderPreference;
 	items: TrackerItemRecord[];
 	runs: TrackerRunRecord[];
 	machines: TrackerMachineRecord[];

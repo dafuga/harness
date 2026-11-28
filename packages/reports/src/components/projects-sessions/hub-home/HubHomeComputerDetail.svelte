@@ -35,6 +35,8 @@
 		{ label: 'CPU · 1 minute', value: cpu },
 		{ label: 'Startup disk', value: disk }
 	]);
+	/** Use against the Tracker's launch targets; the board's computer chips have no room for it. */
+	const use = $derived(machine.status === 'offline' ? undefined : machine.utilization);
 	const sessions = $derived(machine.sessions ?? []);
 	const unlisted = $derived(Math.max(0, (machine.agentCount ?? 0) - sessions.length));
 </script>
@@ -43,6 +45,12 @@
 	<hx-div class="hh-computer-detail" data-harness-component="hub-home-computer-detail">
 		{#if machine.reasons?.length}
 			<hx-p class="po-sessions">{machine.reasons.join(' · ')}</hx-p>
+		{/if}
+		{#if use}
+			<hx-p class="po-sessions"
+				>CPU {use.actual.cpu === null ? 'unknown' : `${use.actual.cpu}%`} / {use.target.cpu}% · RAM
+				{use.actual.ram}% / {use.target.ram}% target</hx-p
+			>
 		{/if}
 		{#if machine.status !== 'offline' && reading}
 			<DetailList rows={readings} rowKey={(row) => row.label} className="hh-computer-readings">

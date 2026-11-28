@@ -64,6 +64,8 @@ export interface HomeAgent {
 	task: string;
 	machine: string | null;
 	model: string | null;
+	/** The current item's task type. Older Macs omit it. */
+	taskType?: string | null;
 	since: string;
 	question: string | null;
 	/** Two to four choices for the open question; empty when the ask has none. */
@@ -87,12 +89,17 @@ export interface HomeOpenAsk {
 	since: string;
 }
 
-/** One personal reminder: a Tracker item that reminds Daniel, listed only under Reminders. */
+/** One upcoming reminder or dated to-do of Daniel's, listed under Upcoming reminders. */
 export interface HomeReminder {
 	itemId: string;
 	title: string;
-	/** The armed time. Done and snooze name it, so a stale tap changes nothing. */
+	/** The listed time. Done and snooze name it, so a stale tap changes nothing. */
 	at: string;
+	/** Older publishers send only personal reminders and omit these four. */
+	group?: 'work' | 'personal';
+	project?: string | null;
+	due?: string;
+	allDay?: true;
 	/** "Daily", "Weekly" and so on; null for a reminder that happens once. */
 	repeats: string | null;
 	updatedAt: string;
@@ -173,8 +180,16 @@ export interface HomeTrackerProject {
 	needsYou: number;
 }
 
+/** Daniel's model provider preference while it is on: launches use Claude until this time. */
+export interface HomeProviderPreference {
+	provider: 'claude';
+	until: string;
+}
+
 export interface OwnerHomeSnapshot {
 	overview: OverviewSnapshot;
+	/** Absent when no preference is on, and from older Mac apps. */
+	providerPreference?: HomeProviderPreference;
 	projectDirectory?: HomeTrackerProject[];
 	agents: HomeAgent[];
 	/** Every open structured ask, oldest first. Older Mac apps omit it. */

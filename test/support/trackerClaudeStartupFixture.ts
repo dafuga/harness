@@ -68,13 +68,19 @@ export async function verifyClaudeStartupRejection(
 			database.prepare('SELECT state,started_at FROM runs ORDER BY id').all()
 		).not.toContainEqual({ state: 'running', started_at: expect.any(Number) });
 		await tick();
-		expect(
-			database.prepare('SELECT status,needs_daniel,blocked_reason,question FROM items').get()
-		).toMatchObject({
+		const item = database
+			.prepare('SELECT status,needs_daniel,blocked_reason,question,chief_review FROM items')
+			.get()!;
+		expect(item).toMatchObject({
 			status: 'blocked',
-			needs_daniel: 1,
+			needs_daniel: 0,
 			blocked_reason: expect.stringMatching(startupCauses[mode]),
-			question: expect.stringMatching(/^Blocked: auto-launch gave up/)
+			question: null
+		});
+		// A Tracker-made launch ask waits for Chief of Staff and never reaches Daniel by itself.
+		expect(JSON.parse(String(item.chief_review))).toMatchObject({
+			mode: 'chief-only',
+			fields: { question: expect.stringMatching(/^Blocked: auto-launch gave up/) }
 		});
 		expect(
 			database.prepare("SELECT text FROM item_notes WHERE text LIKE 'blocked: %'").all()

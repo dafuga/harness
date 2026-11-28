@@ -1,18 +1,16 @@
 // @harness-uid u_bl6xl2h4a3
 import { randomUUID } from 'node:crypto';
-import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
-import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchResult,
 	TrackerLaunchRung
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
-import { trackerProviderHold } from './trackerProviderHolds';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { trackerHandoffHold } from './trackerHandoffHold';
+import { flagRecovery, saveRecovery } from './trackerRecoveryFlag';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
@@ -21,7 +19,8 @@ import {
 	hostWait,
 	maxRecoveryAttempts,
 	recoveryBudget,
-	recoveryRung
+	recoveryRung,
+	relaunchModel
 } from './trackerRecoveryHistory';
 
 export async function recoverTrackerSession(
@@ -57,7 +56,7 @@ function waitForRecoveryProvider(
 ) {
 	if (!latest || latest.auto_token === state.token) return null;
 	if (!state.token && item.status !== 'in_progress') return null;
-	const held = trackerProviderHold(store, latest.cli, now);
+	const held = trackerHandoffHold(store, { item, run: latest, now });
 	if (!held) return null;
 	if (state.token) saveRecovery(store, key, { ...state, requestedAt: now });
 	return `Tracker relaunch is waiting: ${held}.`;
@@ -77,7 +76,7 @@ async function submitRecovery(
 	saveRecovery(store, key, pending);
 	const result = await launch(item, { token: pending.token, rung }).catch(() => undefined);
 	if (result?.status === 'requested' || result?.status === 'existing')
-		return `Tracker requested relaunch ${state.failures.length + 1}/${maxRecoveryAttempts} on ${store.node}${rung ? ` using ${rung.model}` : ''}.`;
+		return `Tracker requested relaunch ${state.failures.length + 1}/${maxRecoveryAttempts} on ${store.node}${relaunchModel(rung)}.`;
 	return rejectRecoverySubmission(store, { item, key, state }, now, result);
 }
 
@@ -179,39 +178,4 @@ export function flagRecoveryError(
 	const key = `tracker_session_recovery:${item.id}`;
 	const state = JSON.parse(store.getMeta(key) ?? 'null') as TrackerRecoveryState | null;
 	return flagRecovery(store, { item, key, state: state ?? emptyRecoveryState }, now, detail);
-}
-
-function flagRecovery(
-	store: TrackerPersistenceService,
-	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
-	now: number,
-	detail: string
-): null {
-	const current = new TrackerItemReadRepository(store.database, () => now).getStored(item.id);
-	if (
-		current.deleted ||
-		(current.status !== 'in_progress' &&
-			!(current.status === 'open' && current.launch_source === 'recovery')) ||
-		current.auto !== item.auto ||
-		(current.needs_daniel && !current.resolved && trackerFlagBlocksRecovery(current.question))
-	)
-		return null;
-	const reason = `Tracker recovery: ${detail}`;
-	recordWatchdogAlert(
-		store,
-		{
-			itemId: item.id,
-			kind: 'recovery-failed',
-			reason,
-			identity: `${key}:${now}`,
-			persist: () => saveRecovery(store, key, { ...state, token: null })
-		},
-		now,
-		`${reason} On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`
-	);
-	return null;
-}
-
-function saveRecovery(store: TrackerPersistenceService, key: string, state: TrackerRecoveryState) {
-	store.writeMeta({ [key]: JSON.stringify(state) });
 }

@@ -70,6 +70,7 @@ const agent = z.object({
 	task: title,
 	machine: short.nullable(),
 	model: short.nullable(),
+	taskType: short.nullable().optional(),
 	since: time,
 	question: text(2000).nullable(),
 	options,
@@ -100,6 +101,10 @@ const reminder = z.object({
 	title,
 	at: time,
 	repeats: short.nullable(),
+	group: z.enum(['work', 'personal']).optional(),
+	project: short.nullable().optional(),
+	due: time.optional(),
+	allDay: z.literal(true).optional(),
 	updatedAt: time
 });
 
@@ -129,6 +134,7 @@ const plan = z
 
 const snapshot = z.object({
 	overview: z.unknown(),
+	providerPreference: z.object({ provider: z.literal('claude'), until: time }).optional(),
 	projectDirectory: z
 		.array(
 			z.object({

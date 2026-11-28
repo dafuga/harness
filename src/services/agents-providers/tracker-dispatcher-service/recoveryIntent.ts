@@ -9,11 +9,13 @@ import type {
 import {
 	automaticRequestHold,
 	canonicalNode,
+	continuesStartedRun,
 	knownNode,
 	startable,
 	hasOpenSession,
 	skip
 } from './launchEligibility';
+import { recoveryPick } from './recoveryPick';
 import { queueRun } from './runReceipt';
 
 export function recoveryIntent(
@@ -27,7 +29,8 @@ export function recoveryIntent(
 ): TrackerDispatchDecision {
 	if (!recoveringItem(item))
 		return skip('ignored', 'item or automatic launch policy changed during recovery');
-	const hold = automaticRequestHold(item, policy, now);
+	const continuing = continuesStartedRun(request.source, snapshot.runs, policy);
+	const hold = automaticRequestHold(item, policy, now, continuing);
 	if (hold) return skip('held', hold);
 	if (item.launch?.token === request.token)
 		return { result: { status: 'existing', intent: item.launch } };
@@ -55,9 +58,7 @@ function queueRecovery(
 	now: number
 ): TrackerDispatchDecision {
 	const target = canonicalNode(policy.node, policy);
-	const pick = request.rung
-		? { rung: request.rung, kind: item.kind, reason: 'resume on the same provider and model' }
-		: policy.pickModel(item);
+	const pick = recoveryPick(item, request.rung, policy);
 	if ('error' in pick) return skip('held', 'Tracker model cannot be selected for recovery');
 	const intent = { source: 'recovery', target, token: request.token, scheduledPick: pick } as const;
 	const hold = policy.admit(item, intent, pick.rung);

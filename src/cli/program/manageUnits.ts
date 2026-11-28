@@ -55,9 +55,7 @@ export function registryErrors(loaded: LoadedUnits): string[] {
 			.filter((unit) => unit.status === 'active')
 			.flatMap((unit) => previewBinding(unit, loaded.scenarios)),
 		...new UnitRegistryValidator().validate(loaded.stored, files, loaded.index.files),
-		...uidFindings(loaded.stored, loaded.index.files).map(
-			(found) => `${found.unit}: ${found.kind} ${found.detail}`
-		),
+		...uidErrors(loaded),
 		...loaded.scenarios.flatMap((scenario) =>
 			scenario.units
 				.filter((unit) => !known.has(unit))
@@ -70,6 +68,13 @@ export function registryErrors(loaded: LoadedUnits): string[] {
 		),
 		...staleness(loaded.fresh, loaded.unformatted)
 	];
+}
+
+function uidErrors(loaded: LoadedUnits): string[] {
+	const found = uidFindings(loaded.stored, loaded.index.files);
+	const errors = found.map((item) => `${item.unit}: ${item.kind} ${item.detail}`);
+	if (!found.some((item) => item.kind === 'uid-missing')) return errors;
+	return ['Units are missing uids; run harness units uid-backfill --write', ...errors];
 }
 
 function staleness(fresh: UnitIndexResult, unformatted: string[]): string[] {

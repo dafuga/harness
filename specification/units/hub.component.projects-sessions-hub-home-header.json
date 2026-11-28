@@ -14,7 +14,9 @@
 			"reports.component.brand-mark",
 			"reports.component.explorer-ui-explorer-kit-notice",
 			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-hub-home-board-nav",
 			"reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"reports.component.projects-sessions-hub-home-hub-home-preference",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -89,6 +91,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional notification controls supplied by the web host."
+			},
+			{
+				"name": "HubHomeHeader.board",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "HubHomeHeader.open",
+				"type": "OpenHomeSection",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -140,7 +154,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-nav",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-preference",
 			"via": "import",
 			"origin": "derived"
 		},
