@@ -181,13 +181,13 @@
 				"name": "claudeOnly.cfg",
 				"type": "TrackerLadderConfig",
 				"required": false,
-				"description": "Ladder settings that may set when the earlier Claude-only window ends."
+				"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
 			},
 			{
 				"name": "claudeOnly.now",
 				"type": "number",
 				"required": false,
-				"description": "Epoch milliseconds to test against that window; defaults to the current time."
+				"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
 			},
 			{
 				"name": "claudePreferenceNote.until",
@@ -208,73 +208,61 @@
 				"name": "namedDuringPreference.item",
 				"type": "TrackerModelItem",
 				"required": true,
-				"description": "Tracker item with its saved model and when that was written."
+				"description": "The item with its saved model and the time that model was last written."
 			},
 			{
 				"name": "namedDuringPreference.model",
 				"type": "string",
 				"required": true,
-				"description": "Model id that the item must currently name."
+				"description": "The model about to run. It must be the one the item names."
 			},
 			{
 				"name": "namedDuringPreference.since",
-				"type": "number | undefined",
-				"required": true,
-				"description": "When the active Claude preference began."
+				"type": "number",
+				"required": false,
+				"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
 			},
 			{
 				"name": "namedDuringPreference.ladder",
 				"type": "TrackerModelRung[]",
 				"required": true,
-				"description": "Model ladder that resolves the saved model name."
+				"description": "The configured model rungs used to read the saved model."
 			},
 			{
 				"name": "replacesPin.item",
 				"type": "TrackerModelItem",
 				"required": true,
-				"description": "Tracker item whose saved model may be replaced."
+				"description": "The item whose Codex model might be replaced."
 			},
 			{
 				"name": "replacesPin.rung",
 				"type": "TrackerModelRung",
 				"required": true,
-				"description": "Rung that the saved model resolves to."
+				"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
 			},
 			{
-				"name": "replacesPin.since",
-				"type": "number | undefined",
+				"name": "replacesPin.context",
+				"type": "PinReplacementContext",
 				"required": true,
-				"description": "When the active Claude preference began."
-			},
-			{
-				"name": "replacesPin.ladder",
-				"type": "TrackerModelRung[]",
-				"required": true,
-				"description": "Model ladder that resolves the saved model name."
+				"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
 			},
 			{
 				"name": "pinnedRunItem.item",
 				"type": "TrackerModelItem",
 				"required": true,
-				"description": "Tracker item the failed pinned run belongs to."
+				"description": "The item being retried."
 			},
 			{
 				"name": "pinnedRunItem.run",
 				"type": "TrackerRetryRun",
 				"required": true,
-				"description": "Pinned run whose model the retry keeps."
+				"description": "The earlier pinned run whose model and effort the retry repeats."
 			},
 			{
-				"name": "pinnedRunItem.cfg",
-				"type": "TrackerLadderConfig | undefined",
+				"name": "pinnedRunItem.options",
+				"type": "TrackerRetryOptions",
 				"required": true,
-				"description": "Ladder settings that resolve the run model."
-			},
-			{
-				"name": "pinnedRunItem.claudePreferredSince",
-				"type": "number | undefined",
-				"required": true,
-				"description": "When the active Claude preference began."
+				"description": "Retry settings, including the ladder and when the preference began."
 			},
 			{
 				"name": "preferredClaudeRoute.item",
@@ -721,13 +709,13 @@
 						"name": "claudeOnly.cfg",
 						"type": "TrackerLadderConfig",
 						"required": false,
-						"description": "Ladder settings that may set when the earlier Claude-only window ends."
+						"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
 					},
 					{
 						"name": "claudeOnly.now",
 						"type": "number",
 						"required": false,
-						"description": "Epoch milliseconds to test against that window; defaults to the current time."
+						"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
 					}
 				],
 				"outputs": [
@@ -787,25 +775,25 @@
 						"name": "namedDuringPreference.item",
 						"type": "TrackerModelItem",
 						"required": true,
-						"description": "Tracker item with its saved model and when that was written."
+						"description": "The item with its saved model and the time that model was last written."
 					},
 					{
 						"name": "namedDuringPreference.model",
 						"type": "string",
 						"required": true,
-						"description": "Model id that the item must currently name."
+						"description": "The model about to run. It must be the one the item names."
 					},
 					{
 						"name": "namedDuringPreference.since",
-						"type": "number | undefined",
-						"required": true,
-						"description": "When the active Claude preference began."
+						"type": "number",
+						"required": false,
+						"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
 					},
 					{
 						"name": "namedDuringPreference.ladder",
 						"type": "TrackerModelRung[]",
 						"required": true,
-						"description": "Model ladder that resolves the saved model name."
+						"description": "The configured model rungs used to read the saved model."
 					}
 				],
 				"outputs": [
@@ -824,25 +812,19 @@
 						"name": "replacesPin.item",
 						"type": "TrackerModelItem",
 						"required": true,
-						"description": "Tracker item whose saved model may be replaced."
+						"description": "The item whose Codex model might be replaced."
 					},
 					{
 						"name": "replacesPin.rung",
 						"type": "TrackerModelRung",
 						"required": true,
-						"description": "Rung that the saved model resolves to."
+						"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
 					},
 					{
-						"name": "replacesPin.since",
-						"type": "number | undefined",
+						"name": "replacesPin.context",
+						"type": "PinReplacementContext",
 						"required": true,
-						"description": "When the active Claude preference began."
-					},
-					{
-						"name": "replacesPin.ladder",
-						"type": "TrackerModelRung[]",
-						"required": true,
-						"description": "Model ladder that resolves the saved model name."
+						"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
 					}
 				],
 				"outputs": [
@@ -861,25 +843,19 @@
 						"name": "pinnedRunItem.item",
 						"type": "TrackerModelItem",
 						"required": true,
-						"description": "Tracker item the failed pinned run belongs to."
+						"description": "The item being retried."
 					},
 					{
 						"name": "pinnedRunItem.run",
 						"type": "TrackerRetryRun",
 						"required": true,
-						"description": "Pinned run whose model the retry keeps."
+						"description": "The earlier pinned run whose model and effort the retry repeats."
 					},
 					{
-						"name": "pinnedRunItem.cfg",
-						"type": "TrackerLadderConfig | undefined",
+						"name": "pinnedRunItem.options",
+						"type": "TrackerRetryOptions",
 						"required": true,
-						"description": "Ladder settings that resolve the run model."
-					},
-					{
-						"name": "pinnedRunItem.claudePreferredSince",
-						"type": "number | undefined",
-						"required": true,
-						"description": "When the active Claude preference began."
+						"description": "Retry settings, including the ladder and when the preference began."
 					}
 				],
 				"outputs": [

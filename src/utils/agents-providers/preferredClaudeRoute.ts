@@ -40,7 +40,7 @@ export function activePreferenceEnd(until: string | null | undefined, now: numbe
 export function namedDuringPreference(
 	item: TrackerModelItem,
 	model: string,
-	{ since, ladder }: { since: number | undefined; ladder: TrackerModelRung[] }
+	{ since, ladder }: { since?: number; ladder: TrackerModelRung[] }
 ) {
 	if (!item.model || since === undefined || (item.modelNamedAt ?? -Infinity) < since) return false;
 	return parseTrackerModelSpec(item.model, ladder).model === model;
@@ -50,19 +50,20 @@ export function namedDuringPreference(
 export function replacesPin(
 	item: TrackerModelItem,
 	rung: TrackerModelRung,
-	{ since, ladder }: PinReplacementContext
+	context: PinReplacementContext
 ) {
 	if (rung.cli !== 'codex' || trackerTaskType(item) === 'computer-use') return false;
-	return !namedDuringPreference(item, rung.model, { since, ladder });
+	return !namedDuringPreference(item, rung.model, context);
 }
 
 /** A run's own pin counts as named for this task only while the item itself still names it. */
 export function pinnedRunItem(
 	item: TrackerModelItem,
 	run: TrackerRetryRun,
-	{ cfg, claudePreferredSince: since }: TrackerRetryOptions
+	options: TrackerRetryOptions
 ) {
-	const named = namedDuringPreference(item, run.model, { since, ladder: ladderFrom(cfg) });
+	const context = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };
+	const named = namedDuringPreference(item, run.model, context);
 	const modelNamedAt = named ? item.modelNamedAt : undefined;
 	return { ...item, model: `${run.model}:${run.effort ?? ''}`, modelNamedAt };
 }

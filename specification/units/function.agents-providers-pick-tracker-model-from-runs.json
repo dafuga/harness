@@ -31,7 +31,7 @@
 				"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 				"required": false,
 				"default": {},
-				"description": "Launch selection settings other than learned history."
+				"description": "Optional ladder, routing, minimum sample, clock and Claude preference settings. Finished-run history comes from the run rows."
 			}
 		],
 		"outputs": [
@@ -64,7 +64,7 @@
 						"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 						"required": false,
 						"default": {},
-						"description": "Launch selection settings other than learned history."
+						"description": "Optional ladder, routing, minimum sample, clock and Claude preference settings. Finished-run history comes from the run rows."
 					}
 				],
 				"outputs": [
