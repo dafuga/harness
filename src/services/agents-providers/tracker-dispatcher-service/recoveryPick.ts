@@ -8,14 +8,14 @@ import type {
 
 /**
  * A handoff resumes its model unless an explicit --model or the provider preference now rules
- * it out. A relaunch of a lost session climbs one rung.
+ * it out. A relaunch of a lost session climbs one rung, and any other takes the current pick.
  */
 export function recoveryPick(
 	item: TrackerDispatchItem,
 	rung: TrackerLaunchRung | undefined,
 	policy: TrackerDispatchPolicy
 ) {
-	if (!rung) return policy.pickModel(item);
+	if (!rung || rung.reroute) return policy.pickModel(item);
 	if (rung.climbFrom) return climbedPick(item, rung.climbFrom, policy);
 	return (
 		policy.redirectPick?.(item, rung) ?? {
