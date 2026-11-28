@@ -1,0 +1,146 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-DxJSLL/source
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts (9 tests | 4 failed) 231ms
+   ✓ both computers see each other in machines, place and status 53ms
+   ✓ raises one Chief of Staff alert for a sustained overload and closes it when calm 51ms
+   ✓ a peer that stops reporting loses its due-start grant and alerts Chief of Staff once 26ms
+   × --computer auto picks the computer whose launcher maps the project 20ms
+     → expected { id: 'kyc6vbm0b8', …(42) } to match object { computer: 'harbor-mbp-2' }
+(44 matching properties omitted from actual)
+   ✓ the hub assigns unnamed work by workload and slots (Update a README, 1 vs 19) 11ms
+   × the hub assigns unnamed work by workload and slots (Update a README, 10 vs 1) 10ms
+     → expected { id: '8bjdjhnp0g', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+   × the hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19) 10ms
+     → expected { id: 'pg4qfge04m', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+   ✓ the hub assigns unnamed work by workload and slots (Run the full build, 0 vs 19) 10ms
+   × the hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19) 10ms
+     → expected { id: 'gvbtw607q5', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+ ❯ test/utils/projects-sessions/tracker-machine-placement.test.ts (4 tests | 1 failed) 19ms
+   ✓ judges a computer as ok, busy, overloaded or offline 11ms
+   ✓ absolute free space protects a disk; a low percentage alone does not 0ms
+   × fits demand to live CPU and RAM across different host shapes 5ms
+     → expected 'daniel-primary-mbp' to be 'harbor-mbp-2' // Object.is equality
+   ✓ never recommends an overloaded or offline computer 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-fleet-telemetry.test.ts > --computer auto picks the computer whose launcher maps the project
+AssertionError: expected { id: 'kyc6vbm0b8', …(42) } to match object { computer: 'harbor-mbp-2' }
+(44 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "computer": "harbor-mbp-2",
++   "computer": "daniel-primary-mbp",
+  }
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts:191:54
+    189|    await add('Fix unmapped launch', '--agent', 'unmapped', '--computer…
+    190|   ).toMatchObject({ computer: 'auto' });
+    191|   expect(await add('Fix unnamed launch', ...harbor)).toMatchObject({ c…
+       |                                                      ^
+    192|   expect(await add('Fix explicit launch', ...harbor, '--computer', hub…
+    193|    computer: hubNode
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-fleet-telemetry.test.ts > the hub assigns unnamed work by workload and slots (Update a README, 10 vs 1)
+AssertionError: expected { id: '8bjdjhnp0g', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "computer": null,
+-   "launch_target": null,
++   "computer": "harbor-mbp-2",
++   "launch_target": "harbor-mbp-2",
+  }
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts:213:17
+    211|  async (title, primarySlots, peerSlots, target) => {
+    212|   const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    213|   expect(shown).toMatchObject({ computer: target, launch_target: targe…
+       |                 ^
+    214|   if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    215|  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-fleet-telemetry.test.ts > the hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19)
+AssertionError: expected { id: 'pg4qfge04m', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "computer": null,
+-   "launch_target": null,
++   "computer": "harbor-mbp-2",
++   "launch_target": "harbor-mbp-2",
+  }
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts:213:17
+    211|  async (title, primarySlots, peerSlots, target) => {
+    212|   const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    213|   expect(shown).toMatchObject({ computer: target, launch_target: targe…
+       |                 ^
+    214|   if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    215|  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-fleet-telemetry.test.ts > the hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19)
+AssertionError: expected { id: 'gvbtw607q5', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "computer": null,
+-   "launch_target": null,
++   "computer": "harbor-mbp-2",
++   "launch_target": "harbor-mbp-2",
+  }
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts:213:17
+    211|  async (title, primarySlots, peerSlots, target) => {
+    212|   const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    213|   expect(shown).toMatchObject({ computer: target, launch_target: targe…
+       |                 ^
+    214|   if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    215|  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/utils/projects-sessions/tracker-machine-placement.test.ts > fits demand to live CPU and RAM across different host shapes
+AssertionError: expected 'daniel-primary-mbp' to be 'harbor-mbp-2' // Object.is equality
+
+Expected: "harbor-mbp-2"
+Received: "daniel-primary-mbp"
+
+ ❯ test/utils/projects-sessions/tracker-machine-placement.test.ts:104:32
+    102|  const placement = placeTrackerWork([busyPrimary, mb2WithHeadroom], le…
+    103|  expect(placement.ranked.every(({ fits }) => fits)).toBe(true);
+    104|  expect(placement.recommended).toBe(mb2.node);
+       |                                ^
+    105|  const memoryBusy = row(mb2.node, {
+    106|   ram: { total_mb: 65_536, used_mb: 49_152, available_mb: 16_384, avai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 8 passed (13)
+   Start at  13:01:22
+   Duration  5.63s (transform 1.01s, setup 189ms, collect 1.38s, tests 250ms, environment 0ms, prepare 60ms)
+
