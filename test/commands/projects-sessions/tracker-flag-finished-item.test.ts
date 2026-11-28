@@ -1,4 +1,5 @@
-import { realpathSync } from 'node:fs';
+import { realpathSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { trackerNeedsYouViews } from '../../support/trackerFinishedFlagViews';
@@ -14,6 +15,7 @@ test('a structured flag on a done item is shown in every needs-you view until an
 	await withTempDir('hnt-', async (temporary) => {
 		const root = realpathSync(temporary);
 		node.trackerFixtureFiles(root);
+		useOfficeHours(root);
 		const [api, sync, port] = await node.freeTrackerPorts(3);
 		const sink = await notificationSink(port);
 		const hub = node.writeTrackerFixture(root, {
@@ -32,6 +34,19 @@ test('a structured flag on a done item is shown in every needs-you view until an
 		}
 	});
 }, 60_000);
+
+function useOfficeHours(root: string): void {
+	// Keep all fixture processes on the same advancing Lisbon daytime clock.
+	const offset = Date.parse('2026-01-14T12:00:00Z') - Date.now();
+	node.privateFixture(
+		join(root, 'clock.ts'),
+		`const now = Date.now; Date.now = () => now() + (${offset});\n`
+	);
+	writeFileSync(
+		join(root, 'harness'),
+		'#!/bin/sh\nexec bun --preload "$HOME/../clock.ts" "$TRACKER_FIXTURE_ENTRY" "$@"\n'
+	);
+}
 
 async function proveShownUntilAnswered(hub: TrackerNodeFixture, delivered: () => string) {
 	const { id } = await node.fixtureTrackerJson(hub, [
