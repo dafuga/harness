@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { format } from 'prettier';
 import { expect, test } from 'vitest';
 import type { CheckReport } from '../src/cli/program/manageUnits.types';
+import { modelFiles } from '../src/templates/development-tooling/model';
 import { pieceFiles } from '../src/templates/development-tooling/pieces';
 import { separateTypeDeclarations } from '../src/templates/development-tooling/separateTypeDeclarations';
 import { runHarness } from './support/cli';
@@ -66,6 +67,18 @@ test.each(['validator', 'serializer', 'form', 'hook'] as const)(
 			expect(file.contents, file.path).toBe(
 				await format(file.contents, { ...style, trailingComma: 'none', filepath: file.path })
 			);
+	}
+);
+
+test.each(['Post', 'OrderShipment', 'CustomerSubscription'])(
+	'the %s model types are already formatted',
+	async (name) => {
+		const style = { useTabs: true, singleQuote: true, trailingComma: 'none', printWidth: 100 };
+		for (const file of modelFiles({ name, fields: [], adapter: 'sqlite' }))
+			if (file.path.endsWith(`${name}.types.ts`))
+				expect(file.contents).toBe(
+					await format(file.contents, { ...style, trailingComma: 'none', filepath: file.path })
+				);
 	}
 );
 

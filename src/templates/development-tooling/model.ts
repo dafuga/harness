@@ -44,7 +44,16 @@ function typeFile(className: string, fields: Field[]): string {
 		'\tupdatedAt: string;'
 	];
 
-	return `export interface ${className}Attributes {\n${attributeLines.join('\n')}\n}\n\nexport type ${className}CreateInput = Omit<${className}Attributes, 'id' | 'createdAt' | 'updatedAt'>;\nexport type ${className}UpdateInput = Partial<${className}CreateInput>;\n`;
+	return `export interface ${className}Attributes {\n${attributeLines.join('\n')}\n}\n\n${createInputType(className)}\nexport type ${className}UpdateInput = Partial<${className}CreateInput>;\n`;
+}
+
+/** Wraps the way Prettier does once a long model name passes the generated line width. */
+function createInputType(className: string): string {
+	const start = `export type ${className}CreateInput = Omit<`;
+	const model = `${className}Attributes`;
+	const keys = "'id' | 'createdAt' | 'updatedAt'";
+	const line = `${start}${model}, ${keys}>;`;
+	return line.length <= 100 ? line : `${start}\n\t${model},\n\t${keys}\n>;`;
 }
 
 /** SQLite models declare their table so the generated adapter can validate and map fields. */
