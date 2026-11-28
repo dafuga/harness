@@ -33,7 +33,6 @@ const estimatedCores: Record<TrackerWorkKind, number> = {
 	build: 5,
 	general: 0.25
 };
-
 const noWork = { cores: 0, ramGB: 0 };
 
 /** Use the upper quartile of distinct observed process-group peaks, with cold-start defaults. */
@@ -42,14 +41,16 @@ export function trackerObservedDemand(
 	history: readonly TrackerResourceSample[]
 ): TrackerWorkDemand {
 	const fallback = { cores: estimatedCores[kind], ramGB: trackerWorkRamGB[kind] };
+	const heavy = kind === 'browser-tests' || kind === 'build';
 	const peaks = new Map<string, TrackerWorkDemand>();
 	for (const sample of history) {
 		for (const group of [...sample.top_cpu, ...sample.top_rss]) {
-			if (!matchesObservedKind(group, kind)) continue;
+			const usage = observedUsage(group, heavy);
+			if (!usage) continue;
 			const old = peaks.get(group.label) ?? noWork;
 			peaks.set(group.label, {
-				cores: Math.max(old.cores, group.cpu / 100),
-				ramGB: Math.max(old.ramGB, group.rss_mb / 1024)
+				cores: Math.max(old.cores, usage.cpu / 100),
+				ramGB: Math.max(old.ramGB, usage.rss_mb / 1024)
 			});
 		}
 	}
@@ -62,10 +63,14 @@ export function trackerObservedDemand(
 	return { cores: Math.max(0.1, quartile('cores')), ramGB: Math.max(0.5, quartile('ramGB')) };
 }
 
-function matchesObservedKind(group: TrackerProcessGroup, kind: TrackerWorkKind): boolean {
-	const heavy = group.kind === 'test-runner' || group.kind === 'browser';
-	if (kind === 'browser-tests' || kind === 'build') return heavy;
-	return !heavy && group.cpu <= 75 && group.rss_mb <= 2560;
+function observedUsage(group: TrackerProcessGroup, heavy: boolean) {
+	const testGroup = group.kind === 'test-runner' || group.kind === 'browser';
+	if (heavy) return group.test_usage ?? (testGroup ? group : undefined);
+	if (testGroup) return undefined;
+	const tests = group.test_usage ?? { cpu: 0, rss_mb: 0 };
+	const cpu = Math.max(0, group.cpu - tests.cpu);
+	const rss_mb = Math.max(0, group.rss_mb - tests.rss_mb);
+	return cpu <= 75 && rss_mb <= 2560 ? { cpu, rss_mb } : undefined;
 }
 
 /** Rank computers for new work; the first one that fits is the recommendation. */
@@ -205,13 +210,10 @@ function summary(sample: TrackerResourceSample): string {
 	const { claude, codex, test_runners, browsers } = sample.agents;
 	const heavy = test_runners + browsers;
 	const extra = heavy ? `, ${heavy} test runner/browser group(s)` : '';
-	return `${round(sample.ram.available_mb / 1024)} GB RAM free, load ${sample.load[1] ?? 0}/${sample.cores} cores, ${claude + codex} agent session(s)${extra}`;
+	const freeGB = sample.ram.available_mb / 1024;
+	return `${Math.round(freeGB * 10) / 10} GB RAM free, load ${sample.load[1] ?? 0}/${sample.cores} cores, ${claude + codex} agent session(s)${extra}`;
 }
 
 function clamp(value: number): number {
 	return Math.max(0, Math.min(1, value));
-}
-
-function round(value: number): number {
-	return Math.round(value * 10) / 10;
 }

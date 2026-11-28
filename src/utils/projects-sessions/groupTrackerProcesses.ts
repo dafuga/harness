@@ -10,6 +10,8 @@ const browserName =
 /** The native Claude Code install runs a binary named after its version. */
 const versionedClaude = /^\S*\/claude\/versions\/\d+\.\d+\.\d+(?:\s|$)/;
 const scriptHost = /^(node|bun|deno|mainthread)$/;
+const agentKinds = new Set<TrackerAgentKind | undefined>(['codex', 'claude']);
+const testKinds = new Set<TrackerAgentKind | undefined>(['test-runner', 'browser']);
 
 /** `ps -axo pid=,ppid=,rss=,pcpu=,comm=`. On macOS comm is a full path that may contain spaces. */
 export function parseTrackerProcesses(text: string): TrackerProcessRow[] {
@@ -92,16 +94,35 @@ function ancestors(tree: Tree, row: TrackerProcessRow): TrackerProcessRow[] {
 }
 
 function subtreeUsage(tree: Tree, root: TrackerProcessRow) {
-	const pending = [root];
+	const pending = [{ row: root, test: false }];
+	const agent = agentKinds.has(tree.kinds.get(root.pid));
 	const seen = new Set<number>();
 	let cpu = 0;
 	let rss = 0;
-	for (let row = pending.pop(); row; row = pending.pop()) {
+	let testCpu = 0;
+	let testRss = 0;
+	let testsSeen = false;
+	for (let entry = pending.pop(); entry; entry = pending.pop()) {
+		const { row } = entry;
 		if (seen.has(row.pid)) continue;
 		seen.add(row.pid);
 		cpu += row.cpu;
 		rss += row.rss;
-		pending.push(...(tree.children.get(row.pid) ?? []));
+		const kind = tree.kinds.get(row.pid);
+		const test = agent && (entry.test || testKinds.has(kind));
+		if (test) {
+			testsSeen = true;
+			testCpu += row.cpu;
+			testRss += row.rss;
+		}
+		for (const child of tree.children.get(row.pid) ?? []) pending.push({ row: child, test });
 	}
-	return { procs: seen.size, cpu: Math.round(cpu * 10) / 10, rss_mb: Math.round(rss / 1024) };
+	return {
+		procs: seen.size,
+		cpu: Math.round(cpu * 10) / 10,
+		rss_mb: Math.round(rss / 1024),
+		...(testsSeen && {
+			test_usage: { cpu: Math.round(testCpu * 10) / 10, rss_mb: Math.round(testRss / 1024) }
+		})
+	};
 }

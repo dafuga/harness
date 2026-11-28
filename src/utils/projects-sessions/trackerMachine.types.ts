@@ -10,6 +10,8 @@ export interface TrackerProcessGroup {
 	/** Percent of one core. */
 	cpu: number;
 	rss_mb: number;
+	/** Test subprocess usage within an agent group, included in the totals above. */
+	test_usage?: { cpu: number; rss_mb: number };
 }
 
 export interface TrackerDiskSample {

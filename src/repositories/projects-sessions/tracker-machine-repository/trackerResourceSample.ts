@@ -15,7 +15,8 @@ const group = z.object({
 	label,
 	procs: count,
 	cpu: amount,
-	rss_mb: amount
+	rss_mb: amount,
+	test_usage: z.object({ cpu: amount, rss_mb: amount }).optional()
 });
 
 const disk = z.object({
