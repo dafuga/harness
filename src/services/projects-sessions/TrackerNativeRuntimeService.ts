@@ -79,10 +79,7 @@ export class TrackerNativeRuntimeService {
 		this.now = now;
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
-		this.machines = new TrackerMachineService(store, {
-			now: this.now,
-			sampler: options.machineSampler
-		});
+		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
 		[this.notifications, this.webPush] = composeOutbound(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
