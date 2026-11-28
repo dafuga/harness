@@ -46,10 +46,7 @@ export function serializeTrackerItem(
 		project: nullIfEmpty(row.project),
 		repo: nullIfEmpty(row.repo),
 		computer: nullIfEmpty(row.computer),
-		launch_target: nullIfEmpty(row.launch_target),
-		launch_source: nullIfEmpty(row.launch_source),
-		launch_pick: nullIfEmpty(row.launch_pick),
-		...scheduleFields(row, now),
+		...launchFields(row, now),
 		model: nullIfEmpty(row.model),
 		sensitive: Boolean(Number(row.sensitive)),
 		...recurrenceFields(row),
@@ -58,6 +55,7 @@ export function serializeTrackerItem(
 		parent: row.parent,
 		notes: row.notes,
 		...(row.adapter_instructions ? { adapter_instructions: row.adapter_instructions } : {}),
+		...(row.area_claim && { area_claim: row.area_claim }),
 		notes_log: log,
 		needs_daniel: Boolean(row.needs_daniel),
 		question: row.question,
@@ -82,9 +80,12 @@ function recurrenceFields(row: TrackerItemRow) {
 	};
 }
 
-function scheduleFields(row: TrackerItemRow, now: number) {
+function launchFields(row: TrackerItemRow, now: number) {
 	const hold = row.kind === 'reminder' ? null : trackerScheduleHold(row, now);
 	return {
+		launch_target: nullIfEmpty(row.launch_target),
+		launch_source: nullIfEmpty(row.launch_source),
+		launch_pick: nullIfEmpty(row.launch_pick),
 		schedule_off: Boolean(hold) || (row.kind === 'reminder' && Number(row.schedule_off) === 1),
 		...(hold && { schedule_hold: hold }),
 		schedule_status: nullIfEmpty(row.schedule_status)

@@ -11,7 +11,8 @@
 		"source": [
 			"src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
 			"src/adapters/projects-sessions/TrackerSchemaAdapter.types.ts",
-			"src/adapters/projects-sessions/tracker-schema-adapter/chaseProjection.ts"
+			"src/adapters/projects-sessions/tracker-schema-adapter/chaseProjection.ts",
+			"src/adapters/projects-sessions/tracker-schema-adapter/trackerAreaProjection.ts"
 		],
 		"symbols": [
 			"trackerItemFields",
@@ -25,7 +26,8 @@
 			"TrackerSchemaAdapterConfig",
 			"TrackerDatabaseIdentity",
 			"TrackerReplayOperation",
-			"chaseProjection"
+			"chaseProjection",
+			"trackerAreaProjection"
 		]
 	},
 	"contract": {
@@ -77,6 +79,10 @@
 			},
 			{
 				"name": "chaseProjection",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerAreaProjection",
 				"type": "unknown"
 			}
 		],
