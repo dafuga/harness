@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Ee73aF/source
+
+ ✓ test/tracker-node.e2e.test.ts (6 tests | 5 skipped) 1683ms
+   ✓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop  1677ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  23:37:42
+   Duration  7.19s (transform 1.18s, setup 158ms, collect 1.61s, tests 1.68s, environment 0ms, prepare 32ms)
+
