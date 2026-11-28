@@ -39,32 +39,7 @@ export function fixture(pauseCombined = false): Fixture {
 	const notes = join(folder, 'tracker-notes');
 	const client = join(folder, 'check-client.ts');
 	const started = join(folder, 'combined-started');
-	write(
-		folder,
-		'check-client.ts',
-		String.raw`
-		import { appendFileSync } from 'node:fs';
-		import { runSharedChecks } from ${JSON.stringify(cli)};
-		import { ResourceQueueRepository } from ${JSON.stringify(resources)};
-		const queue = new ResourceQueueRepository(process.env.HARNESS_RESOURCES_HOME);
-		const refresh = () => queue.saveSnapshot({
-			status: 'available', sampledAt: Date.now(), logicalCores: 8, usableCores: 8,
-			cpuUsedPercent: 0, cpuAvailableCores: 8, memoryTotalBytes: 16 * 2 ** 30,
-			memoryAvailableBytes: 16 * 2 ** 30, memoryPressure: 'normal'
-		});
-		refresh();
-		const timer = setInterval(refresh, 500);
-		try {
-			process.exitCode = await runSharedChecks({
-				home: process.env.HARNESS_PROOF_CHECK_QUEUE,
-				note: async (item, text) => appendFileSync(${JSON.stringify(notes)}, 'note ' + item + ' ' + text + '\n')
-			});
-		} finally {
-			clearInterval(timer);
-			queue.close();
-		}
-	`
-	);
+	write(folder, 'check-client.ts', checkClientSource(notes));
 	writeFixtureRepo(repo, client, pauseCombined ? started : undefined);
 	const base = commit(repo, 'Baseline');
 	const first = candidate(
@@ -88,6 +63,31 @@ export function fixture(pauseCombined = false): Fixture {
 	git(repo, 'switch', '-q', 'main');
 
 	return { folder, repo, home, first, second, failing, notes, started };
+}
+
+function checkClientSource(notes: string): string {
+	return String.raw`
+		import { appendFileSync } from 'node:fs';
+		import { runSharedChecks } from ${JSON.stringify(cli)};
+		import { ResourceQueueRepository } from ${JSON.stringify(resources)};
+		const queue = new ResourceQueueRepository(process.env.HARNESS_RESOURCES_HOME);
+		const refresh = () => queue.saveSnapshot({
+			status: 'available', sampledAt: Date.now(), logicalCores: 8, usableCores: 8,
+			cpuUsedPercent: 0, cpuAvailableCores: 8, memoryTotalBytes: 16 * 2 ** 30,
+			memoryAvailableBytes: 16 * 2 ** 30, memoryPressure: 'normal'
+		});
+		refresh();
+		const timer = setInterval(refresh, 500);
+		try {
+			process.exitCode = await runSharedChecks({
+				home: process.env.HARNESS_PROOF_CHECK_QUEUE,
+				note: async (item, text) => appendFileSync(${JSON.stringify(notes)}, 'note ' + item + ' ' + text + '\n')
+			});
+		} finally {
+			clearInterval(timer);
+			queue.close();
+		}
+	`;
 }
 
 export function holdCheckWorker({ home }: Fixture): () => void {
