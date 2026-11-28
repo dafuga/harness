@@ -58,11 +58,14 @@ async function sweepWorktrees(sweep: TrackerWorktreeSweep, signal: AbortSignal) 
 		sweep.cursor = token;
 		const path = join(sweep.stateDirectory, token);
 		try {
-			// Reread each time: a note written during a long pass must still hold its checkout.
-			if (!releasedAttempts(sweep).some((attempt) => attempt.token === token)) continue;
 			const kept = await reclaimTrackerWorktree(
 				{ path, repositories: sweep.repositories, remotes },
-				{ tmux: executable, receipt },
+				{
+					tmux: executable,
+					receipt,
+					// A note written during the pass must still hold its checkout.
+					stillReleased: () => releasedAttempts(sweep).some((next) => next.token === token)
+				},
 				signal
 			);
 			if (!kept) console.log(`tracker: removed the finished worktree of ${receipt.tmux}`);

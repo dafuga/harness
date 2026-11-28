@@ -58,6 +58,7 @@ export async function reclaimTrackerWorktree(
 	if (!repo) return 'not a worktree of a configured repository';
 	const reason = await inspectTrackerWorktree(worktree, { repo, remotes }, signal);
 	if (reason) return reason;
+	if (!session.stillReleased()) return 'a tracker record now holds it';
 	const removed = await trackerWorktreeGit(repo, ['worktree', 'remove', worktree], signal, {
 		// Installed packages make large trees; stopping half way would leave them looking edited.
 		timeoutMs: 600_000

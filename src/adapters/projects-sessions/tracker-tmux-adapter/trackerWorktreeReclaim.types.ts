@@ -19,5 +19,7 @@ export interface TrackerWorktreeReclaimTarget {
 
 export interface TrackerWorktreeSession {
 	tmux: string;
+	/** Asked again just before removal, since git reads of a large checkout take a while. */
+	stillReleased(): boolean;
 	receipt: Pick<TrackerManagedReceipt, 'node' | 'tmux' | 'socket'>;
 }
