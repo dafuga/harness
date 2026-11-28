@@ -140,9 +140,8 @@ export async function verifyLegacyQueuedClaim(
 export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: string) {
 	const short = id.slice(0, 6);
 	const { id: visualId } = await fixtureTrackerJson(spoke, ['add', 'Design a dashboard mockup']);
-	// Design work starts on Fable whatever the provider window is.
 	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
-		task_type: 'design',
+		task_type: 'design', // Design work starts on Fable whatever the provider window is.
 		rung: 'fable',
 		model: 'claude-fable-5-2',
 		cli: 'claude',
