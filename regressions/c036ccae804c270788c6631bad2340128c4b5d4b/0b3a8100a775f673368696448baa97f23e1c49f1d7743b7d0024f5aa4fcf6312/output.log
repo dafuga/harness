@@ -1,0 +1,69 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-aME5gD/source
+
+ ❯ test/utils/projects-sessions/plan-tracker-item-mutation.test.ts (8 tests | 1 failed) 28ms
+   ✓ add emits Store defaults, API aliases and a receipt for the caller to commit 17ms
+   ✓ update appends a separate note and removes recurring metadata when requested 1ms
+   ✓ start, progress and note emit only the fields for the requested transition 0ms
+   ✓ answer, unflag and resolve cancel even a reminder whose journal entry has yet to sync 1ms
+   × only an answer to an open question leaves a blocked item releasable 3ms
+     → expected undefined to be 'blocked' // Object.is equality
+   ✓ done finishes ordinary items and records recurring outcomes against the fixed clock 0ms
+   ✓ ignore records the previous status and unignore restores it with a pending flag 0ms
+   ✓ done refuses an unanswered Daniel decision unless forced, but never a ping or an answered flag 1ms
+ ❯ test/services/projects-sessions/tracker-finished-sessions.test.ts (6 tests | 1 failed) 54295ms
+   ✓ a finished run frees its slot, the queued run starts and the pane closes within a minute  2001ms
+   ✓ a session idle with a final report finishes its run and is not relaunched  12620ms
+   × a blocked run closes and stays down until its answer allows a relaunch 16949ms
+     → expected 'in_progress' to be 'blocked' // Object.is equality
+   ✓ keeps a live background task until the item closes, then closes the pane  3683ms
+   ✓ closes a silent pane that never returns to its composer, but never a busy one  10601ms
+   ✓ a session that goes quiet again after the check-in is finished and stays down  8404ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-finished-sessions.test.ts > a blocked run closes and stays down until its answer allows a relaunch
+AssertionError: expected 'in_progress' to be 'blocked' // Object.is equality
+
+Expected: [32m"blocked"[39m
+Received: [31m"in_progress"[39m
+
+ ❯ verifyAnswerKeepsBlock test/support/trackerAnswerKeepsBlock.ts:13:30
+     11|  await hub.request(`/items/${id}/answer`, body);
+     12|  for (let poll = 0; poll < 15; poll++) await hub.advance(2 * 60_000);
+     13|  expect(hub.item(id).status).toBe('blocked');
+       |                              ^
+     14|  expect(hub.runs(id)).toEqual(runs);
+     15| }
+ ❯ test/services/projects-sessions/tracker-finished-sessions.test.ts:148:3
+ ❯ test/services/projects-sessions/tracker-finished-sessions.test.ts:23:5
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/utils/projects-sessions/plan-tracker-item-mutation.test.ts > only an answer to an open question leaves a blocked item releasable
+AssertionError: expected undefined to be 'blocked' // Object.is equality
+
+[32m- Expected:[39m 
+"blocked"
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/utils/projects-sessions/plan-tracker-item-mutation.test.ts:121:32
+    119|   plan({ action, item: target, body: { answer: 'noted', ...body } }, c…
+    120|  for (const action of ['answer', 'resolve'] as const) {
+    121|   expect(status(action, held)).toBe('blocked');
+       |                                ^
+    122|   expect(status(action, asked)).toBeUndefined();
+    123|   expect(status(action, asked, { keep_blocked: true })).toBe('blocked'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 12 passed (14)
+   Start at  19:22:42
+   Duration  59.87s (transform 1.11s, setup 210ms, collect 1.52s, tests 54.32s, environment 0ms, prepare 64ms)
+
