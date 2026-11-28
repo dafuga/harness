@@ -391,7 +391,8 @@ background priority and subsequent suites wait for a free lane and lower
 load. Use `harness resources run --heavy-test -- <command>` for other heavy
 suites. In a managed session, `tracker host-work ssh auto -- <command>`
 chooses an eligible Mac for a portable CPU-heavy command and runs it through
-the managed lane with the estimated budget. The command must use paths
+the managed lane with the estimated budget. Remote execution uses the
+existing SSH route for that Tracker computer. The command must use paths
 available on either target. Follow any suite-specific host restriction.
 The lane policy leaves production monitors outside the heavy test queue.
 

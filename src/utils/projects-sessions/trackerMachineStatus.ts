@@ -15,6 +15,20 @@ export const trackerBusyLoadPerCore = 1;
 export const trackerOverloadedLoadPerCore = 1.5;
 export const trackerMacHeavyTestLoad = 15;
 export const trackerMacSessionMemoryReservePercent = 25;
+export const trackerUtilizationTargets = { cpu: 80, ram: 75 };
+
+export function trackerActualUtilization(sample: TrackerResourceSample) {
+	const ramFree = sample.ram.pressure_free_pct ?? sample.ram.available_pct;
+	return {
+		cpu: sample.cpu_busy_pct === null ? null : percent(sample.cpu_busy_pct),
+		ram: percent(100 - ramFree)
+	};
+}
+
+function percent(value: number): number {
+	return Math.round(Math.max(0, Math.min(100, value)));
+}
+
 const sustainedLoadPrefix = '5-min load ';
 
 const overloaded = {

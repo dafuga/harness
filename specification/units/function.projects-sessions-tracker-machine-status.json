@@ -15,6 +15,8 @@
 			"trackerOverloadedLoadPerCore",
 			"trackerMacHeavyTestLoad",
 			"trackerMacSessionMemoryReservePercent",
+			"trackerUtilizationTargets",
+			"trackerActualUtilization",
 			"trackerMachineRole",
 			"trackerMacRole",
 			"trackerMacSessionRamSlots",
@@ -26,6 +28,11 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "trackerActualUtilization.sample",
+				"type": "TrackerResourceSample",
+				"required": true
+			},
 			{
 				"name": "trackerMachineRole.node",
 				"type": "string",
@@ -101,6 +108,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "trackerActualUtilization",
+				"inputs": [
+					{
+						"name": "trackerActualUtilization.sample",
+						"type": "TrackerResourceSample",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerActualUtilization",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "trackerMachineRole",
 				"inputs": [

@@ -1,8 +1,6 @@
 // @harness-uid u_ozo3bmxmpo
-import {
-	trackerActualUtilization,
-	trackerMachineTargets
-} from '../../../utils/projects-sessions/placeTrackerWork';
+import { trackerMachineTargets } from '../../../utils/projects-sessions/placeTrackerWork';
+import { trackerActualUtilization } from '../../../utils/projects-sessions/trackerMachineStatus';
 import type { TrackerMachineRow } from '../../../utils/projects-sessions/trackerMachine.types';
 
 /** One computer without its process groups, for lists and service status. */

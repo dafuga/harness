@@ -14,8 +14,6 @@
 		],
 		"symbols": [
 			"trackerWorkRamGB",
-			"trackerUtilizationTargets",
-			"trackerActualUtilization",
 			"trackerWorkDemand",
 			"trackerObservedDemand",
 			"placeTrackerWork",
@@ -26,11 +24,6 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
-			{
-				"name": "trackerActualUtilization.sample",
-				"type": "TrackerResourceSample",
-				"required": true
-			},
 			{
 				"name": "trackerWorkDemand.kind",
 				"type": "TrackerWorkKind",
@@ -85,24 +78,6 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
-			{
-				"name": "trackerActualUtilization",
-				"inputs": [
-					{
-						"name": "trackerActualUtilization.sample",
-						"type": "TrackerResourceSample",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerActualUtilization",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
 			{
 				"name": "trackerWorkDemand",
 				"inputs": [
