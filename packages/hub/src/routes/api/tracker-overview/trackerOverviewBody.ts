@@ -1,8 +1,9 @@
 // @harness-uid u_k4rxbz6pq3
 import { hubFail } from '../../../utils/development-tooling/hubJson';
+import { overviewSnapshotMaxBytes } from '$reports/lib/projects-sessions/project-overview/projectOverviewItems';
 
 /** The whole request body, counted as bytes on the wire. Checked before any parsing. */
-export const MAX_BODY_BYTES = 256 * 1024;
+export const MAX_BODY_BYTES = overviewSnapshotMaxBytes;
 
 /** Reads the body, refusing as soon as it passes the byte limit. Only a JSON body is accepted. */
 export async function readOverviewText(
