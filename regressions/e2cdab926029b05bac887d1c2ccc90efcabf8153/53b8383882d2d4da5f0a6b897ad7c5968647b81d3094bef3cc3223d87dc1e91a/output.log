@@ -1,0 +1,300 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-CpFMmN/source
+
+ ❯ test/scaffold-contracts.test.ts (3 tests | 3 failed) 86353ms
+   × every generator in a fresh app leaves a registry that passes units check 74626ms
+     → expected 'Error: form.sample-form: contract inp…' to contain 'run harness units uid-backfill --write'
+   × a fresh 2d game passes units check 5833ms
+     → expected [ …(4) ] to deeply equal []
+   × a fresh 3d game passes units check 5893ms
+     → expected [ …(4) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/scaffold-contracts.test.ts > every generator in a fresh app leaves a registry that passes units check
+AssertionError: expected 'Error: form.sample-form: contract inp…' to contain 'run harness units uid-backfill --write'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- run harness units uid-backfill --write[39m
+[31m+ Error: form.sample-form: contract input SampleFormForm.constructor.values has unknown type[39m
+[31m+ hook.sample-hook: contract input sampleHookHook.event has unknown type[39m
+[31m+ hook.sample-hook: contract input sampleHookHook.resolve has unknown type[39m
+[31m+ model.adapters-d1: contract error Error is a bare Error[39m
+[31m+ model.adapters-postgres: contract error Error is a bare Error[39m
+[31m+ serializer.sample-resource: contract input SampleResourceSerializer.serialize.input has unknown type[39m
+[31m+ serializer.sample-serializer: contract input SampleSerializerSerializer.serialize.input has unknown type[39m
+[31m+ validator.sample-validator: contract input SampleValidatorValidator.validate.input has unknown type[39m
+[31m+ form.sample-form: contract input SampleFormForm.constructor.values has unknown type[39m
+[31m+ hook.sample-hook: contract input sampleHookHook.event has unknown type[39m
+[31m+ hook.sample-hook: contract input sampleHookHook.resolve has unknown type[39m
+[31m+ model.adapters-d1: contract error Error is a bare Error[39m
+[31m+ model.adapters-postgres: contract error Error is a bare Error[39m
+[31m+ serializer.sample-resource: contract input SampleResourceSerializer.serialize.input has unknown type[39m
+[31m+ serializer.sample-serializer: contract input SampleSerializerSerializer.serialize.input has unknown type[39m
+[31m+ validator.sample-validator: contract input SampleValidatorValidator.validate.input has unknown type[39m
+[31m+ adapter.sample-adapter: uid-missing The file does not announce the uid u_gmk4jju46i.[39m
+[31m+ component.atoms-html-a: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-abbr: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-address: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-area: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-article: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-aside: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-audio: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-b: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-base: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-bdi: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-bdo: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-blockquote: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-body: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-br: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-button: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-canvas: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-caption: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-cite: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-code: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-col: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-colgroup: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-data: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-datalist: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-dd: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-del: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-details: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-dfn: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-dialog: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-div: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-dl: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-dt: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-element: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-em: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-embed: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-fieldset: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-figcaption: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-figure: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-footer: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-form: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h1: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h2: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h3: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h4: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h5: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-h6: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-head: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-header: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-hgroup: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-hr: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-html: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-i: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-iframe: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-img: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-button: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-checkbox: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-color: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-date: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-datetime-local: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-email: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-file: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-hidden: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-image: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-month: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-number: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-password: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-radio: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-range: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-reset: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-search: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-submit: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-tel: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-text: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-time: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-url: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input-week: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-input: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-ins: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-kbd: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-label: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-legend: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-li: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-link: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-main: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-map: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-mark: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-menu: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-meta: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-meter: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-nav: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-noscript: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-object: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-ol: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-optgroup: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-option: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-output: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-p: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-picture: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-pre: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-progress: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-q: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-rp: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-rt: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-ruby: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-s: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-samp: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-script: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-search: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-section: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-select: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-selectedcontent: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-slot: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-small: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-source: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-span: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-strong: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-style: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-sub: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-summary: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-sup: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-table: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-tbody: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-td: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-template: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-textarea: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-tfoot: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-th: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-thead: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-time: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-title: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-tr: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-track: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-u: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-ul: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-var: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-video: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-html-wbr: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-animate-motion: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-animate-transform: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-animate: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-circle: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-clip-path: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-defs: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-desc: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-ellipse: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-blend: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-color-matrix: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-component-transfer: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-composite: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-convolve-matrix: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-diffuse-lighting: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-displacement-map: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-distant-light: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-drop-shadow: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-flood: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-func-a: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-func-b: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-func-g: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-func-r: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-gaussian-blur: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-image: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-merge-node: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-merge: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-morphology: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-offset: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-point-light: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-specular-lighting: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-spot-light: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-tile: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-fe-turbulence: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-filter: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-foreign-object: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-g: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-image: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-line: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-linear-gradient: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-marker: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-mask: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-mpath: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-path: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-pattern: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-polygon: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-polyline: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-radial-gradient: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-rect: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-set: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-stop: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-svg: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-symbol: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-text-path: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-text: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-tspan: uid-missing The unit has no uid.[39m
+[31m+ component.atoms-svg-use: uid-missing The unit has no uid.[39m
+[31m+ entry.app-html: uid-missing The unit has no uid.[39m
+[31m+ initializer.initialize-sample-initializer: uid-missing The file does not announce the uid u_f7dctywfpo.[39m
+[31m+ mailer.sample-mailer: uid-missing The file does not announce the uid u_fejlgvgq4r.[39m
+[31m+ migration.create-note-d1s: uid-missing The unit has no uid.[39m
+[31m+ migration.create-note-postgress: uid-missing The unit has no uid.[39m
+[31m+ migration.create-note-sqlites: uid-missing The unit has no uid.[39m
+[31m+ migration.create-sample-resources: uid-missing The unit has no uid.[39m
+[31m+ migration.sample-migration: uid-missing The unit has no uid.[39m
+[31m+ model.adapters-d1: uid-missing The unit has no uid.[39m
+[31m+ model.adapters-postgres: uid-missing The unit has no uid.[39m
+[31m+ model.adapters-sqlite: uid-missing The unit has no uid.[39m
+[31m+ model.adapters-types: uid-missing The unit has no uid.[39m
+[31m+ model.note-d1: uid-missing The file does not announce the uid u_u7sao3y5u4.[39m
+[31m+ model.note-postgres: uid-missing The file does not announce the uid u_ksl5ib4lq3.[39m
+[31m+ model.note-sqlite: uid-missing The file does not announce the uid u_3eigkfcfvr.[39m
+[31m+ model.sample-resource: uid-missing The file does not announce the uid u_ck6zrhzsqp.[39m
+[31m+ module.atoms-native-dom-d: uid-missing The unit has no uid.[39m
+[31m+ module.atoms-native-elements-d: uid-missing The unit has no uid.[39m
+[31m+ page.root: uid-missing The unit has no uid.[39m
+[31m+ policy.sample-policy: uid-missing The file does not announce the uid u_zpqajtqr6m.[39m
+[31m+ policy.sample-resource: uid-missing The file does not announce the uid u_gbihdw64eo.[39m
+[31m+ repository.sample-repository: uid-missing The file does not announce the uid u_kxpyjnml5y.[39m
+[31m+ script.atomic-components: uid-missing The unit has no uid.[39m
+[31m+ script.atomic-syntax: uid-missing The unit has no uid.[39m
+[31m+ script.harness-audit: uid-missing The unit has no uid.[39m
+[31m+ script.html-elements: uid-missing The unit has no uid.[39m
+[31m+ seeder.sample-seeder: uid-missing The unit has no uid.[39m
+[31m+ validator.sample-validator: uid-missing The file does not announce the uid u_5dyrhv2cj5.[39m
+[31m+[39m
+
+ ❯ test/scaffold-contracts.test.ts:29:28
+     27|   await project.harness(['units', 'index', '--write']);
+     28|   const unadopted = await project.harness(['units', 'check'], false);
+     29|   expect(unadopted.stderr).toContain('run harness units uid-backfill -…
+       |                            ^
+     30|   await project.harness(['units', 'uid-backfill', '--write']);
+     31|   expect(await contractErrors(project)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/scaffold-contracts.test.ts > a fresh 2d game passes units check
+ FAIL  test/scaffold-contracts.test.ts > a fresh 3d game passes units check
+AssertionError: expected [ …(4) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "module.game-validators-game-document: contract input assertDocument.input has unknown type",[39m
+[31m+   "module.game-validators-game-document: contract input validateDocument.input has unknown type",[39m
+[31m+   "module.game-validators-level-validator: contract input LevelValidator.layout.input has unknown type",[39m
+[31m+   "module.game-validators-level-validator: contract input LevelValidator.planning.input has unknown type",[39m
+[31m+ ][39m
+
+ ❯ test/scaffold-contracts.test.ts:41:65
+     39|  try {
+     40|   await runHarness(['new', 'game', 'demo', '--dimension', dimension], …
+     41|   expect(await contractErrors(projectAt(join(parent, 'demo')))).toEqua…
+       |                                                                 ^
+     42|  } finally {
+     43|   await rm(parent, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:54:29
+   Duration  90.82s (transform 104ms, setup 149ms, collect 19ms, tests 86.35s, environment 0ms, prepare 35ms)
+
