@@ -28,12 +28,13 @@ function commit(repo: string, message: string): string {
 	return git(repo, 'rev-parse', 'HEAD');
 }
 
-export function fixture(): Fixture {
+export function fixture(pauseCombined = false): Fixture {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-shared-check-proof-'));
 	const repo = join(folder, 'repo');
 	const home = join(folder, 'host');
 	const notes = join(folder, 'tracker-notes');
 	const client = join(folder, 'check-client.ts');
+	const started = join(folder, 'combined-started');
 	write(
 		folder,
 		'check-client.ts',
@@ -46,7 +47,7 @@ export function fixture(): Fixture {
 		});
 	`
 	);
-	writeFixtureRepo(repo, client);
+	writeFixtureRepo(repo, client, pauseCombined ? started : undefined);
 	const base = commit(repo, 'Baseline');
 	const first = candidate(
 		repo,
@@ -68,10 +69,10 @@ export function fixture(): Fixture {
 	);
 	git(repo, 'switch', '-q', 'main');
 
-	return { folder, repo, home, first, second, failing, notes };
+	return { folder, repo, home, first, second, failing, notes, started };
 }
 
-function writeFixtureRepo(repo: string, client: string): void {
+function writeFixtureRepo(repo: string, client: string, started?: string): void {
 	mkdirSync(repo);
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Check proof');
@@ -101,6 +102,10 @@ function writeFixtureRepo(repo: string, client: string): void {
 import { top, bottom } from '../src/utils/values.js';
 const tree = top * bottom;
 if (tree > 4) process.exit(1);
+if (tree === 4 && ${Boolean(started)}) {
+  await Bun.write(${JSON.stringify(started ?? '')}, String(process.pid));
+  await Bun.sleep(20_000);
+}
 const result = Bun.spawnSync(['ps', '-o', 'nice=', '-p', String(process.pid)]);
 if (Number(result.stdout.toString()) < 10) process.exit(1);
 await Bun.sleep(250);
@@ -120,33 +125,35 @@ export function submit(
 	fixture: Fixture,
 	commit: string,
 	item: string | undefined,
-	options: { home?: string; exact?: boolean } = {}
+	options: { home?: string; exact?: boolean; supersede?: string } = {}
 ): Promise<Measurement> {
 	const { home = fixture.home, exact = false } = options;
+	return runCheckCommand(fixture, home, [
+		'--commit',
+		commit,
+		...(item ? ['--item', item] : []),
+		...(exact ? ['--exact'] : []),
+		...(options.supersede ? ['--supersede', options.supersede] : [])
+	]);
+}
+
+export function runCheckCommand(
+	fixture: Fixture,
+	home: string,
+	args: string[]
+): Promise<Measurement> {
 	const started = performance.now();
-	const child = spawn(
-		'bun',
-		[
-			'run',
-			'check',
-			'--commit',
-			commit,
-			...(item ? ['--item', item] : []),
-			...(exact ? ['--exact'] : []),
-			'--json'
-		],
-		{
-			cwd: fixture.repo,
-			env: {
-				...process.env,
-				HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
-				PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
-				HARNESS_RESOURCES_HOME: join(home, 'resources'),
-				TRACKER_ITEM_ID: ''
-			},
-			stdio: ['ignore', 'pipe', 'pipe']
-		}
-	);
+	const child = spawn('bun', ['run', 'check', ...args, '--json'], {
+		cwd: fixture.repo,
+		env: {
+			...process.env,
+			HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
+			PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
+			HARNESS_RESOURCES_HOME: join(home, 'resources'),
+			TRACKER_ITEM_ID: ''
+		},
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
 	return readCheckResult(child, started);
 }
 

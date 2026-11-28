@@ -1,8 +1,8 @@
-import { readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CheckResult } from '../scripts/shared-checks/sharedCheck.types';
-import { fixture, git, submit } from './shared-checks.fixture';
+import { fixture, git, runCheckCommand, submit } from './shared-checks.fixture';
 
 function executed(result: CheckResult) {
 	return result.checks.filter((check) => check.source === 'executed').map((check) => check.id);
@@ -86,3 +86,110 @@ test('a failed combined test is split and each Tracker item receives the verdict
 		rmSync(inputs.folder, { recursive: true, force: true });
 	}
 }, 120_000);
+
+test('cancelling an active batch member stops its process and keeps the other request', async () => {
+	const inputs = fixture(true);
+	const submissions = Promise.all([
+		submit(inputs, inputs.first, 'first1'),
+		submit(inputs, inputs.second, 'second2')
+	]);
+	const completed = Promise.allSettled([submissions]);
+	try {
+		await expect.poll(() => existsSync(inputs.started), { timeout: 30_000 }).toBe(true);
+		const pid = Number(readFileSync(inputs.started, 'utf8'));
+		const id = requestId(inputs.repo, inputs.first);
+		const cancel = await runCheckCommand(inputs, inputs.home, ['--cancel', id]);
+		expect(cancel.code).toBe(0);
+		expect(cancel.result.status).toBe('cancelled');
+		await expect.poll(() => isRunning(pid), { timeout: 8_000 }).toBe(false);
+		const [cancelled, survivor] = await submissions;
+		expect(cancelled.result.status).toBe('cancelled');
+		expect(survivor.result.status).toBe('passed');
+		expect(survivor.result.batch).toEqual([inputs.second]);
+		expect(readFileSync(inputs.notes, 'utf8')).toContain('note first1 Shared check cancelled');
+		expect(requestId(inputs.repo, inputs.first)).toBe('');
+		console.info('Running check cancellation (client wall ms)', cancel.wallMs);
+	} finally {
+		await completed;
+		rmSync(inputs.folder, { recursive: true, force: true });
+	}
+}, 120_000);
+
+test('supersession atomically cancels a queued request and submits its replacement', async () => {
+	const inputs = fixture();
+	const original = submit(inputs, inputs.failing, 'same01');
+	const completed = Promise.allSettled([original]);
+	try {
+		await expect
+			.poll(() => requestId(inputs.repo, inputs.failing), { timeout: 5_000 })
+			.not.toBe('');
+		const id = requestId(inputs.repo, inputs.failing);
+		const replacement = await submit(inputs, inputs.first, 'same01', { supersede: id });
+		expect(replacement.result.status).toBe('passed');
+		const cancelled = await original;
+		expect(cancelled.result.status).toBe('cancelled');
+		expect(cancelled.result.detail).toMatch(/^Superseded by request /);
+		expect(replacement.result.batch).toEqual([inputs.first]);
+		expect(requestId(inputs.repo, inputs.failing)).toBe('');
+	} finally {
+		await completed;
+		rmSync(inputs.folder, { recursive: true, force: true });
+	}
+}, 120_000);
+
+test('two requests on one failing tree execute it once', async () => {
+	const inputs = fixture();
+	try {
+		const sameTree = git(
+			inputs.repo,
+			'commit-tree',
+			`${inputs.failing}^{tree}`,
+			'-p',
+			inputs.failing,
+			'-m',
+			'Same source tree'
+		);
+		const outcomes = await Promise.all([
+			submit(inputs, inputs.failing, 'first1'),
+			submit(inputs, sameTree, 'second2')
+		]);
+		expect(outcomes.map(({ result }) => result.status)).toEqual(['failed', 'failed']);
+		expect(outcomes[0].result.tree).toBe(outcomes[1].result.tree);
+		expect(outcomes[0].result.checks).toEqual(outcomes[1].result.checks);
+		const logs = readdirSync(join(inputs.home, 'checks', 'logs')).map((file) =>
+			readFileSync(join(inputs.home, 'checks', 'logs', file), 'utf8')
+		);
+		expect(logs).toHaveLength(outcomes[0].result.checks.length);
+		console.info(
+			'Duplicate failing tree (client wall ms)',
+			Math.max(...outcomes.map(({ wallMs }) => wallMs))
+		);
+	} finally {
+		rmSync(inputs.folder, { recursive: true, force: true });
+	}
+}, 120_000);
+
+function requestId(repo: string, commit: string): string {
+	const rows = git(
+		repo,
+		'for-each-ref',
+		'--format=%(objectname) %(refname:strip=3)',
+		'refs/harness/queued-checks'
+	);
+	return (
+		rows
+			.split('\n')
+			.find((row) => row.startsWith(`${commit} `))
+			?.split(' ')[1] ?? ''
+	);
+}
+
+function isRunning(pid: number): boolean {
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false;
+		throw error;
+	}
+}
