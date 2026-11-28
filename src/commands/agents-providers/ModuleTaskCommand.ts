@@ -136,12 +136,9 @@ async function worker(flags: WorkerFlags): Promise<void> {
 	process.once('SIGINT', stop);
 	process.once('SIGTERM', stop);
 	try {
-		const service = new ModuleTaskWorkerService(
-			undefined,
-			undefined,
-			tracker,
-			flags.allowTaskChecks
-		);
+		const service = new ModuleTaskWorkerService(undefined, undefined, tracker, {
+			allowTaskChecks: flags.allowTaskChecks
+		});
 		do {
 			const result = await service.once(
 				flags.worker,
