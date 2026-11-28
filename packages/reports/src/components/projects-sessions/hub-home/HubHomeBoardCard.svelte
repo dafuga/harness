@@ -4,7 +4,7 @@
 <script lang="ts">
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
-	import { boardCardTime, boardComputerName, boardModel } from './hubHomeBoardText';
+	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
 
 	let {
@@ -13,6 +13,7 @@
 		show
 	}: { card: BoardViewCard; now: number; show: (key: string, trigger: HTMLElement) => void } =
 		$props();
+	const title = $derived(boardTitle(card.row.title));
 	const model = $derived(boardModel(card.row.model));
 	const planned = $derived(
 		[model, boardComputerName(card.row.computer)].filter((value): value is string => Boolean(value))
@@ -39,7 +40,7 @@
 		type="button"
 		class="hb-open"
 		aria-haspopup="dialog"
-		onclick={(event) => show(card.row.key, event.currentTarget)}>{card.row.title}</hx-button
+		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
 	>
 	{#if card.ask}
 		<hx-div class="hb-ask">
@@ -49,7 +50,7 @@
 				type="button"
 				class="po-action hb-answer hh-needs-talk"
 				aria-haspopup="dialog"
-				aria-label={`Answer ${card.row.title}`}
+				aria-label={`Answer ${title}`}
 				onclick={(event) => show(card.row.key, event.currentTarget)}>Answer</hx-button
 			>
 		</hx-div>

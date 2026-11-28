@@ -91,6 +91,28 @@ describe('the board the linked Mac sends', () => {
 		expect(merged.notes![0].text).toBe('Merged PR #7 after checks.');
 	});
 
+	test('a note that names the merged pull request by its link marks it merged', () => {
+		const url = 'https://github.com/example-org/sample/pull/9';
+		const at = new Date(boardNow).toISOString();
+		const [card] = overview([
+			item('linked', {
+				status: 'done',
+				notes_log: [{ at, text: `Merged ${url} after review.` }]
+			})
+		]).board!.cards;
+
+		expect(card.pr).toEqual({ number: 9, url, merged: true });
+	});
+
+	test('automated notes never take the place of progress an owner noted', () => {
+		const at = new Date(boardNow).toISOString();
+		const notes = ['First step done.', 'watchdog context: sample', 'auto-launch: sample'];
+		const [card] = overview([item('noted', { notes_log: notes.map((text) => ({ at, text })) })])
+			.board!.cards;
+
+		expect(card.notes!.map((note) => note.text)).toEqual(['First step done.']);
+	});
+
 	test('finished cards carry no notes', () => {
 		const notes_log = [{ at: new Date(boardNow).toISOString(), text: 'All checks passed.' }];
 		const [card] = overview([item('done1', { status: 'done', notes_log })]).board!.cards;

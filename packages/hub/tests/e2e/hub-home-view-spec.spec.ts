@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { talk } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /**
@@ -93,10 +94,7 @@ async function chatWithSpec(page: Page, size: keyof typeof sizes) {
 		route.fulfill({ json: { markdown, images: { 'sketch.png': pixel } } })
 	);
 	await page.goto('/');
-	await page
-		.getByRole('region', { name: /^Blocked - needs you/ })
-		.getByRole('button', { name: 'Talk to Chief of Staff', exact: true })
-		.click();
+	await talk(page, 'notes');
 	return { fixture, outside, proof };
 }
 

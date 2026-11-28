@@ -7,7 +7,11 @@ import type {
 	HomeBoardCard,
 	HomeBoardColumn
 } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
-import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type {
+	HomeOpenAsk,
+	HomeSubscription
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { staleReading } from './hubHomePresentation';
 import type {
 	HomeComputer,
 	HomeLiveOverview
@@ -73,6 +77,14 @@ function askedCards(cards: HomeBoardCard[], asks: HomeOpenAsk[]): View.BoardView
 	);
 }
 
+/** Open tasks an older Mac counted but sent no row for. */
+function unlisted(older: HomeLiveOverview | undefined, project: string, listed: number) {
+	const open = (older?.projects ?? [])
+		.filter((entry) => !project || entry.agent === project)
+		.reduce((sum, entry) => sum + entry.counts.open, 0);
+	return Math.max(0, open - listed);
+}
+
 /** @pure The columns for one project filter and search, with honest counts. */
 export function boardView(
 	live: HomeLiveOverview | undefined,
@@ -104,24 +116,17 @@ export function boardView(
 	const totals = new Map<string, number>();
 	for (const card of cards)
 		if (card.column !== 'done') totals.set(card.project, (totals.get(card.project) ?? 0) + 1);
-	const unlistedOpen =
-		live && !full
-			? Math.max(
-					0,
-					live.projects
-						.filter((entry) => !project || entry.agent === project)
-						.reduce((sum, entry) => sum + entry.counts.open, 0) -
-						cards.filter((card) => card.column === 'todo' && matches(card)).length
-				)
-			: 0;
+	const todo = cards.filter((card) => card.column === 'todo' && matches(card)).length;
+	/** A live overview without a board comes from an older Mac. */
+	const older = live && !full ? live : undefined;
 	return {
 		columns,
 		projects: [...totals]
 			.map(([name, total]) => ({ name, total }))
 			.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
 		open: [...totals.values()].reduce((sum, total) => sum + total, 0),
-		partial: Boolean(live) && !full,
-		unlistedOpen
+		partial: Boolean(older),
+		unlistedOpen: unlisted(older, project, todo)
 	};
 }
 
@@ -150,22 +155,58 @@ const computerStates = {
 	offline: 'Offline'
 } as const;
 
+/** A computer's one-minute load as a share of its cores, when it reported both. */
+function loadShare({ status, resources }: HomeComputer) {
+	const { loadOne, cores } = resources ?? {};
+	return status !== 'offline' && loadOne !== undefined && cores
+		? Math.round((loadOne / cores) * 100)
+		: null;
+}
+
+/** The lines under a computer's name: the wide one, and the phone's short one. */
+function computerLines(
+	status: HomeComputer['status'],
+	running: string | null,
+	load: number | null
+) {
+	if (status === 'offline') return { detail: 'Not reachable', short: computerStates[status] };
+	const share = load === null ? null : `${load}% load`;
+	return {
+		detail: [running, share].filter(Boolean).join(' · ') || 'Sessions not reported',
+		short: share ?? running ?? computerStates[status]
+	};
+}
+
 /** @pure A computer's state word, load share and running sessions, as the Mac reported them. */
 export function boardComputer(machine: HomeComputer, live: HomeLiveOverview | undefined) {
-	const { loadOne, cores } = machine.resources ?? {};
-	const offline = machine.status === 'offline';
-	const load =
-		!offline && loadOne !== undefined && cores ? Math.round((loadOne / cores) * 100) : null;
+	const load = loadShare(machine);
 	const sessions = (live?.projects ?? [])
 		.flatMap((project) => project.rows)
 		.filter((row) => row.state === 'running' && row.computer === machine.name).length;
-	const running = `${sessions} ${sessions === 1 ? 'session' : 'sessions'}`;
+	/** Without a live overview no session is known to be anywhere, so none is counted. */
+	const running = live ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : null;
 	return {
 		name: machine.name,
 		status: machine.status,
 		word: computerStates[machine.status],
 		load,
-		detail: offline ? 'Not reachable' : load === null ? running : `${running} · ${load}% load`,
-		short: offline ? 'Offline' : load === null ? running : `${load}% load`
+		...computerLines(machine.status, running, load)
 	};
+}
+
+/**
+ * @pure One headline limit per provider: Claude's shortest window and Codex's longest, unless a
+ * limit on the whole account has run out. Without a current reading there is no limit to show.
+ */
+export function boardQuota(quota: HomeSubscription[], now: number) {
+	return (['claude', 'codex'] as const).map((provider) => {
+		const own = quota.find((entry) => entry.provider === provider);
+		const limits = own && !staleReading(own.readAt, now) ? own.limits : [];
+		const wanted = provider === 'claude' ? /5|session/i : /week/i;
+		const limit =
+			limits.find((entry) => entry.left <= 0 && !entry.id.startsWith('weekly-')) ??
+			limits.find((entry) => wanted.test(entry.label)) ??
+			limits[0];
+		return { provider, limit };
+	});
 }

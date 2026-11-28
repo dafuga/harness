@@ -2,6 +2,7 @@
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
 import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
+import { automatedNote } from './homeWorkNow';
 import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
@@ -24,6 +25,8 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 		const found = [...note.text.matchAll(pullLink)].at(-1);
 		if (!found) continue;
 		const number = Number(found[1]);
+		/** A link's own dots must not end the sentence that says it merged. */
+		const sentences = notes.map((n) => n.text.replace(pullLink, 'pull/$1'));
 		const merged = new RegExp(
 			`merged[^.]{0,60}(#|pull/)${number}\\b|(#|pull/)${number}\\b[^.]{0,60}\\bmerged`,
 			'i'
@@ -31,7 +34,7 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 		return {
 			number,
 			url: found[0],
-			...(notes.some((n) => merged.test(n.text)) && { merged: true as const })
+			...(sentences.some((text) => merged.test(text)) && { merged: true as const })
 		};
 	}
 }
@@ -44,6 +47,7 @@ export interface HomeBoardWork {
 
 function latestNotes(notes: { at: string; text: string }[]) {
 	return notes
+		.filter((note) => !automatedNote.test(note.text.trim()))
 		.slice(-2)
 		.reverse()
 		.map((note) => ({ at: new Date(note.at).toISOString(), text: homeText(note.text, 180) ?? '' }))

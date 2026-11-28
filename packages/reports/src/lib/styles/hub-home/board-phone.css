@@ -9,6 +9,14 @@
 	}
 }
 @media (max-width: 700px) {
+	/* Four page buttons share the phone header. */
+	.hh-home .hb-nav {
+		gap: var(--hx-space-3);
+	}
+	.hh-home .hb-nav .po-action {
+		padding-inline: var(--hx-space-6);
+		font-size: 0.8125rem;
+	}
 	.hh-home .hb-wide {
 		display: none;
 	}

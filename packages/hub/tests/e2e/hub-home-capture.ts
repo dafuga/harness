@@ -95,18 +95,3 @@ export async function captureHomeTop(page: Page, path: string) {
 		await page.screenshot({ path: path });
 	}
 }
-
-export async function expectLaunchPause(page: Page, overview: Locator, device: string) {
-	const trigger = overview.getByRole('list', { name: 'Waiting jobs' }).getByRole('button', {
-		name: 'Waiting on CI maintenance',
-		exact: true
-	});
-	await captureNeedsYou(page, `launch-hold-${device}`, overview);
-	await expect(trigger).toContainText('Launch paused');
-	await trigger.click();
-	const detail = page.getByRole('dialog', { name: 'Job details' });
-	await captureNeedsYou(page, `launch-hold-detail-${device}`, detail);
-	await expect(detail).toContainText(/Automatic launch paused by operator until .+, Lisbon time/);
-	await detail.getByRole('button', { name: 'Close' }).click();
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('for 14 agents');
-}

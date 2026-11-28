@@ -7,7 +7,9 @@
 	const pages = [
 		['projects', 'Projects'],
 		['scheduled', 'Scheduled'],
-		['plans', 'Plans']
+		['plans', 'Plans'],
+		/** The agents dialog is where a session Daniel created is added or removed. */
+		['agents', 'Agents']
 	] as const;
 </script>
 

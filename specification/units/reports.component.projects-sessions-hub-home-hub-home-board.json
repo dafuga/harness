@@ -15,6 +15,7 @@
 			"reports.component.projects-sessions-hub-home-hub-home-board-card",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
 			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -103,6 +104,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
@@ -149,6 +155,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-text",
 			"via": "import",
 			"origin": "derived"
 		},

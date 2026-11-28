@@ -1,5 +1,8 @@
 // @harness-uid u_ycw5btxt23
+import { linkSegments } from '$reports/utils/strings/linkSegments';
+import { liveNotice, workStateLabel } from './hubHomeLive';
 import type * as View from './hubHomeBoardView.types';
+import type { HomeView } from './hubHomeView.types';
 
 const computers: Record<string, string> = {
 	'daniel-primary-mbp': 'Primary Mac',
@@ -50,15 +53,45 @@ export function boardTime(value: string, now: number): string {
 	return Math.abs(days) < 7 ? weekday.format(at) : date.format(at);
 }
 
+/** An unfinished, unblocked task's words: its queue place or launch hold, then its ETA. */
+function openTime({ column, due, row }: View.BoardViewCard, now: number): string {
+	/** A paused launch or a place in the queue says why a task waits, ahead of its due time. */
+	if (column === 'todo' && (row.launchHold || row.runId)) return workStateLabel(row);
+	if (due) {
+		const label = column === 'progress' ? 'ETA' : 'Due';
+		return Date.parse(due) < now ? `${label} passed` : `${label} ${boardTime(due, now)}`;
+	}
+	return column === 'progress' && row.startedAt ? `Started ${boardTime(row.startedAt, now)}` : '';
+}
+
 /** @pure The card's top-right words. */
 export function boardCardTime(card: View.BoardViewCard, now: number): string {
-	const { column, due, row } = card;
+	const { column, row } = card;
 	if (column === 'done') return boardTime(row.updatedAt, now);
 	if (column === 'blocked') return card.ask ? '' : `since ${boardTime(row.updatedAt, now)}`;
-	if (due) {
-		if (Date.parse(due) < now) return `${column === 'progress' ? 'ETA' : 'Due'} passed`;
-		return `${column === 'progress' ? 'ETA' : 'Due'} ${boardTime(due, now)}`;
-	}
-	if (column === 'progress') return row.startedAt ? `Started ${boardTime(row.startedAt, now)}` : '';
-	return row.launchHold ? 'Launch paused' : row.runId ? 'Queued' : '';
+	return openTime(card, now);
+}
+
+/** @pure A title as a card reads it: a link is named by its site; the panel keeps the whole link. */
+export function boardTitle(title: string): string {
+	return linkSegments(title)
+		.map(({ href, text }) => (href ? new URL(href).hostname : text))
+		.join('');
+}
+
+/** @pure Why the board shows only questions, and where to get the Mac app when none is linked. */
+export function boardNotice(view: HomeView): { text: string; connect?: string } {
+	const reading = view.computers;
+	if (!reading || view.agents === null) return { text: 'Asking your linked Mac for its tasks…' };
+	const connect = view.linkedComputers ? undefined : view.connectMacHref;
+	if (view.needsMac && !reading.unlisted)
+		return {
+			text: 'Connect your Mac. Open Harness on your Mac and sign in with the same Google account.',
+			connect
+		};
+	if (reading.unlisted || (reading.linked && !reading.answered))
+		return {
+			text: 'No linked Mac answered, so only questions for you are listed. Open Harness on your Mac.'
+		};
+	return { text: `${liveNotice(reading)} Only questions for you are listed.`, connect };
 }

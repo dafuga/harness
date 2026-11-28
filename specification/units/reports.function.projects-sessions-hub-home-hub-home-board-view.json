@@ -17,6 +17,7 @@
 			"boardView",
 			"boardSessions",
 			"boardComputer",
+			"boardQuota",
 			"BoardViewCard",
 			"BoardFilter",
 			"BoardViewColumn",
@@ -55,6 +56,16 @@
 				"name": "boardComputer.live",
 				"type": "HomeLiveOverview | undefined",
 				"required": true
+			},
+			{
+				"name": "boardQuota.quota",
+				"type": "HomeSubscription[]",
+				"required": true
+			},
+			{
+				"name": "boardQuota.now",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -72,6 +83,10 @@
 			},
 			{
 				"name": "boardComputer",
+				"type": "unknown"
+			},
+			{
+				"name": "boardQuota",
 				"type": "unknown"
 			}
 		],
@@ -146,11 +161,40 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "boardQuota",
+				"inputs": [
+					{
+						"name": "boardQuota.quota",
+						"type": "HomeSubscription[]",
+						"required": true
+					},
+					{
+						"name": "boardQuota.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "boardQuota",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",

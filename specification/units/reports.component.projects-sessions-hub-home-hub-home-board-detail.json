@@ -54,6 +54,11 @@
 				"name": "HubHomeBoardDetail.close",
 				"type": "() => void",
 				"required": true
+			},
+			{
+				"name": "HubHomeBoardDetail.askChief",
+				"type": "(itemId: string) => void",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -75,6 +80,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-live",
 			"via": "import",
 			"origin": "derived"
 		},

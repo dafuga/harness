@@ -6,12 +6,13 @@
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 	import { boardView } from './hubHomeBoardView';
+	import { boardNotice } from './hubHomeBoardText';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
 	import HubHomeCosChat from './HubHomeCosChat.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
-	import { homeCosChat } from './hubHomeChatContext.svelte';
+	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 
 	const firstShown = 5;
@@ -36,13 +37,18 @@
 	let limits = $state<Partial<Record<HomeBoardColumn, number>>>({});
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
-	const board = $derived(boardView(live, view.openAsks, { project, search }));
+	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
+	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
+	const board = $derived(boardView(live, asks, { project, search }));
 	const needing = $derived(
 		board.columns.find((entry) => entry.id === 'blocked')!.cards.filter((card) => card.ask).length
 	);
+	/** The open panel keeps its question, so an answer's confirmation stays beside it. */
+	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '' }));
 	const detail = $derived(
-		opened ? board.columns.flatMap((entry) => entry.cards).find((c) => c.row.key === opened) : null
+		everything.columns.flatMap((entry) => entry.cards).find((card) => card.row.key === opened)
 	);
+	const notice = $derived(live ? null : boardNotice(view));
 	/** A filtered-to project that has no work left shows everything again. */
 	$effect(() => {
 		if (project && !board.projects.some((entry) => entry.name === project)) project = '';
@@ -52,12 +58,19 @@
 		opener = trigger;
 		opened = key;
 	}
-	function close() {
+	/** An answered card has no Answer button left, so focus goes to the Needs you number. */
+	function leave() {
 		const target = opener;
 		opened = undefined;
 		opener = null;
-		void tick().then(() => target?.focus());
+		return tick().then(() =>
+			target?.isConnected ? target : document.querySelector<HTMLElement>('.hb-stat-needs')
+		);
 	}
+	const close = () => void leave().then((target) => target?.focus());
+	/** The question's chat is not modal on a wide screen, so the panel leaves before it opens. */
+	const askChief = (itemId: string) =>
+		void leave().then((target) => target && chat?.openAsk(target, itemId));
 	async function showColumn(id: HomeBoardColumn) {
 		column = id;
 		await tick();
@@ -67,7 +80,7 @@
 
 <hx-div class="hb-board" data-harness-component="hub-board">
 	<hx-h1 class="hh-sr" id="hh-title">Home board</hx-h1>
-	<HubHomeBoardStrip {view} {live} {open} {showColumn} />
+	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {open} {showColumn} />
 	<hx-div class="hb-toolbar">
 		<hx-div class="hb-chips" role="group" aria-label="Filter by project">
 			<hx-button
@@ -121,10 +134,11 @@
 			</hx-button>
 		{/each}
 	</hx-div>
-	{#if !live}<hx-p class="hb-notice" role="status"
-			>{view.computers === null || view.computers === undefined
-				? 'Asking your linked Mac for its tasks…'
-				: 'No linked Mac answered, so only questions for you are listed. Open Harness on your Mac.'}</hx-p
+	{#if notice}<hx-p class="hb-notice" role="status"
+			>{notice.text}
+			{#if notice.connect}<hx-a class="po-action" href={notice.connect} data-sveltekit-reload
+					>Connect a computer</hx-a
+				>{/if}</hx-p
 		>{:else if board.partial}<hx-p class="hb-notice" role="status"
 			>This Mac sends only tasks in motion: Done covers the last day{board.unlistedOpen
 				? `, and ${board.unlistedOpen} more open tasks are not listed`
@@ -186,5 +200,12 @@
 			{send}
 			{receipt}
 		/>{/if}
-	{#if detail}<HubHomeBoardDetail card={detail} now={view.now} {send} {receipt} {close} />{/if}
+	{#if detail}<HubHomeBoardDetail
+			card={detail}
+			now={view.now}
+			{send}
+			{receipt}
+			{close}
+			{askChief}
+		/>{/if}
 </hx-div>

@@ -5,12 +5,16 @@
 	import { tick } from 'svelte';
 	import { compareOverviewMachines } from '$reports/lib/projects-sessions/project-overview/projectOverviewItems';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
-	import { boardComputer, boardSessions } from './hubHomeBoardView';
+	import { boardComputer, boardQuota, boardSessions } from './hubHomeBoardView';
 	import { boardComputerName } from './hubHomeBoardText';
-	import { providerNames, quotaReset, staleReading } from './hubHomePresentation';
+	import { quotaReset, warningFor, warningLabel } from './hubHomePresentation';
+	import { shortNames } from './hubQuotaPills';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
-	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+	import type {
+		HomeComputer,
+		HomeLiveOverview
+	} from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 
 	let {
 		view,
@@ -23,21 +27,16 @@
 		open: OpenHomeSection;
 		showColumn: (column: 'progress' | 'blocked') => void;
 	} = $props();
-	const sessions = $derived(boardSessions(live));
-	const oldest = $derived(view.openAsks.map((ask) => ask.since).sort()[0]);
-	const machines = $derived((live?.machines ?? []).slice().sort(compareOverviewMachines));
-	/** One headline limit per provider: Claude's shortest window, Codex's longest. */
-	const quota = $derived(
-		(['claude', 'codex'] as const).flatMap((provider) => {
-			const subscription = view.quota?.find((entry) => entry.provider === provider);
-			if (!subscription) return [];
-			const wanted = provider === 'claude' ? /5|session/i : /week/i;
-			const limit =
-				subscription.limits.find((entry) => wanted.test(entry.label)) ?? subscription.limits[0];
-			const stale = staleReading(subscription.readAt, view.now);
-			return limit ? [{ provider, limit, stale }] : [];
-		})
+	/** An older Mac sends no live overview; its Tracker reading still counts and lists computers. */
+	const read = $derived(view.overview?.status === 'ready' ? view.overview : null);
+	const sessions = $derived(
+		live ? boardSessions(live) : read && { total: read.liveSessions, detail: 'From your Tracker' }
 	);
+	const oldest = $derived(view.openAsks.map((ask) => ask.since).sort()[0]);
+	const machines: HomeComputer[] = $derived(
+		(live?.machines ?? read?.machines ?? []).slice().sort(compareOverviewMachines)
+	);
+	const quota = $derived(view.quota?.length ? boardQuota(view.quota, view.now) : []);
 	let chosen = $state<string>();
 	let trigger: HTMLElement | undefined;
 	const selected = $derived(machines.find((machine) => machine.name === chosen));
@@ -51,8 +50,8 @@
 <hx-section class="hb-strip" aria-label="Overall numbers">
 	<hx-button type="button" class="hb-stat" onclick={() => showColumn('progress')}>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Sessions running</hx-span></hx-span>
-		<hx-strong class="hb-number">{live ? sessions.total : '–'}</hx-strong>
-		<hx-span class="hb-sub hb-wide">{live ? sessions.detail : 'No computer answered'}</hx-span>
+		<hx-strong class="hb-number">{sessions ? sessions.total : '–'}</hx-strong>
+		<hx-span class="hb-sub hb-wide">{sessions ? sessions.detail : 'No computer answered'}</hx-span>
 		<hx-span class="hb-sub hb-narrow">Sessions</hx-span>
 	</hx-button>
 	<hx-button
@@ -110,22 +109,30 @@
 	>
 		<hx-span class="hb-label hb-wide">Quota</hx-span>
 		<hx-span class="hb-meters">
-			{#each quota as { provider, limit, stale } (provider)}
-				<hx-span class="hb-meter" data-low={limit.left <= 20 || undefined}>
+			{#each quota as { provider, limit } (provider)}
+				{@const name = shortNames[provider]}
+				{@const word = limit && warningFor(limit.left) ? warningLabel(limit) : null}
+				<hx-span class="hb-meter" data-low={(limit && limit.left <= 20) || undefined}>
 					<hx-span class="hb-meter-head hb-wide"
-						><hx-strong>{providerNames[provider]}</hx-strong>
-						<hx-span>{limit.label.toLowerCase()}</hx-span></hx-span
+						><hx-strong>{name}</hx-strong>
+						<hx-span>{limit?.label.toLowerCase()}</hx-span></hx-span
 					>
-					<hx-strong class="hb-number hb-narrow">{limit.left}%</hx-strong>
-					<hx-span class="hb-bar hb-wide" aria-hidden="true"
-						><hx-span style:width={`${limit.left}%`}></hx-span></hx-span
-					>
-					<hx-span class="hb-sub hb-wide"
-						>{limit.left}% left · {stale
-							? 'old reading'
-							: quotaReset(limit.resetsAt, view.now)}</hx-span
-					>
-					<hx-span class="hb-sub hb-narrow">{providerNames[provider]} left</hx-span>
+					<hx-strong class="hb-number hb-narrow">{limit ? `${limit.left}%` : '–'}</hx-strong>
+					{#if limit}
+						<hx-span class="hb-bar hb-wide" aria-hidden="true"
+							><hx-span style:width={`${limit.left}%`}></hx-span></hx-span
+						>
+						<hx-span class="hb-sub hb-wide"
+							>{word ? `${word} · ` : ''}{limit.left}% left · {quotaReset(
+								limit.resetsAt,
+								view.now
+							)}</hx-span
+						>
+						<hx-span class="hb-sub hb-narrow">{name} {word?.toLowerCase() ?? 'left'}</hx-span>
+					{:else}
+						<hx-span class="hb-sub hb-wide">{name} usage unknown</hx-span>
+						<hx-span class="hb-sub hb-narrow">{name} unknown</hx-span>
+					{/if}
 				</hx-span>
 			{:else}
 				<hx-span class="hb-sub">{view.quota === null ? 'Reading usage…' : 'No readings'}</hx-span>

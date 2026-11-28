@@ -9,7 +9,14 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts"],
-		"symbols": ["boardComputerName", "boardModel", "boardTime", "boardCardTime"]
+		"symbols": [
+			"boardComputerName",
+			"boardModel",
+			"boardTime",
+			"boardCardTime",
+			"boardTitle",
+			"boardNotice"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -43,6 +50,16 @@
 				"name": "boardCardTime.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "boardTitle.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "boardNotice.view",
+				"type": "HomeView",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -61,6 +78,14 @@
 			{
 				"name": "boardCardTime",
 				"type": "string"
+			},
+			{
+				"name": "boardTitle",
+				"type": "string"
+			},
+			{
+				"name": "boardNotice",
+				"type": "{ text: string; connect?: string }"
 			}
 		],
 		"errors": [],
@@ -147,11 +172,57 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "boardTitle",
+				"inputs": [
+					{
+						"name": "boardTitle.title",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "boardTitle",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "boardNotice",
+				"inputs": [
+					{
+						"name": "boardNotice.view",
+						"type": "HomeView",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "boardNotice",
+						"type": "{ text: string; connect?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-live",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
 			"via": "import",
