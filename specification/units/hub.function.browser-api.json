@@ -8,12 +8,31 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/routes/browserApi.ts", "packages/hub/src/utils/browserApi.ts"],
-		"symbols": ["browserApi", "Query", "BrowserApi", "ApiFailure", "browserApi"]
+		"source": [
+			"packages/hub/src/routes/BrowserApiRequestError.ts",
+			"packages/hub/src/routes/browserApi.ts",
+			"packages/hub/src/routes/browserApi.types.ts",
+			"packages/hub/src/utils/browserApi.ts"
+		],
+		"symbols": [
+			"BrowserApiRequestError",
+			"BrowserApiRequestError.constructor",
+			"browserApi",
+			"BrowserApiRequestError",
+			"Query",
+			"BrowserApi",
+			"ApiFailure",
+			"browserApi"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "BrowserApiRequestError.constructor.message",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "browserApi.fetcher",
 				"type": "typeof fetch",
@@ -70,7 +89,26 @@
 				"errorStatus": "declared"
 			}
 		],
-		"initialization": []
+		"initialization": [
+			{
+				"name": "BrowserApiRequestError.constructor",
+				"inputs": [
+					{
+						"name": "BrowserApiRequestError.constructor.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "BrowserApiRequestError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
 	},
 	"dependencies": [
 		{

@@ -55,6 +55,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaPulls.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaPulls.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
@@ -211,10 +212,12 @@
 			"duePauseKey",
 			"trackerAutolaunchAdmin",
 			"trackerHubDuePolicy",
+			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
 			"trackerContextHandoffs",
 			"staleDispatchHeartbeatKind",
+			"isChiefReviewAlert",
 			"isOutageAlert",
 			"chiefReviewEmergency",
 			"watchCosDelivery",
@@ -831,6 +834,16 @@
 				"required": false
 			},
 			{
+				"name": "trackerBriefNotes.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "trackerBriefNotes.recovery",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "trackerChiefReviewAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -863,6 +876,11 @@
 			{
 				"name": "trackerContextHandoffs.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "isChiefReviewAlert.kind",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -3838,6 +3856,29 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "trackerBriefNotes",
+				"inputs": [
+					{
+						"name": "trackerBriefNotes.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "trackerBriefNotes.recovery",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBriefNotes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerChiefReviewAlerts",
 				"inputs": [
 					{
@@ -3910,6 +3951,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "isChiefReviewAlert",
+				"inputs": [
+					{
+						"name": "isChiefReviewAlert.kind",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isChiefReviewAlert",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "isOutageAlert",
@@ -7710,6 +7769,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-tracker-resume-note",
 			"via": "import",
 			"origin": "derived"
 		},

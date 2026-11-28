@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-ops",
+	"uid": "u_pxligodxd7",
+	"kind": "function",
+	"title": "syncOps",
+	"responsibility": "Owns the syncOps shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncOps.ts",
+			"packages/hub/src/routes/api/sync/syncOps.types.ts"
+		],
+		"symbols": ["postOps", "readOps", "OpRow"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "postOps.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "readOps.call",
+				"type": "SyncCall",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "postOps",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "readOps",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "postOps",
+				"inputs": [
+					{
+						"name": "postOps.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "postOps",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readOps",
+				"inputs": [
+					{
+						"name": "readOps.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOps",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-envelope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncOps.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncOps.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

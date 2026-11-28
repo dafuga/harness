@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-grants",
+	"uid": "u_2ugtx5atfo",
+	"kind": "function",
+	"title": "syncGrants",
+	"responsibility": "Owns the syncGrants shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncGrants.ts",
+			"packages/hub/src/routes/api/sync/syncGrants.types.ts"
+		],
+		"symbols": ["putGrants", "readGrants", "Grant"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "putGrants.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "readGrants.call",
+				"type": "SyncCall",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "putGrants",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "readGrants",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "putGrants",
+				"inputs": [
+					{
+						"name": "putGrants.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "putGrants",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readGrants",
+				"inputs": [
+					{
+						"name": "readGrants.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readGrants",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncGrants.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncGrants.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

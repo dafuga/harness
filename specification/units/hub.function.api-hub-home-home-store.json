@@ -1,0 +1,328 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-store",
+	"uid": "u_k6ofa2ecas",
+	"kind": "function",
+	"title": "homeStore",
+	"responsibility": "Owns the homeStore shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeStore.ts"],
+		"symbols": [
+			"homeKey",
+			"storeHome",
+			"readPublishedHome",
+			"readHomeSnapshot",
+			"readControlled",
+			"changeControlled"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "homeKey.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "storeHome.bucket",
+				"type": "OverviewBucket",
+				"required": true
+			},
+			{
+				"name": "storeHome.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "storeHome.snapshot",
+				"type": "OwnerHomeSnapshot",
+				"required": true
+			},
+			{
+				"name": "storeHome.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readPublishedHome.bucket",
+				"type": "OverviewBucket",
+				"required": true
+			},
+			{
+				"name": "readPublishedHome.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPublishedHome.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readHomeSnapshot.bucket",
+				"type": "OverviewBucket",
+				"required": true
+			},
+			{
+				"name": "readHomeSnapshot.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readHomeSnapshot.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readControlled.bucket",
+				"type": "OverviewBucket",
+				"required": true
+			},
+			{
+				"name": "readControlled.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "changeControlled.bucket",
+				"type": "OverviewBucket",
+				"required": true
+			},
+			{
+				"name": "changeControlled.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "changeControlled.change",
+				"type": "{ id: string; add: boolean }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "homeKey",
+				"type": "unknown"
+			},
+			{
+				"name": "storeHome",
+				"type": "unknown"
+			},
+			{
+				"name": "readPublishedHome",
+				"type": "Promise<OwnerHomeSnapshot | null>"
+			},
+			{
+				"name": "readHomeSnapshot",
+				"type": "Promise<OwnerHomeSnapshot | null>"
+			},
+			{
+				"name": "readControlled",
+				"type": "Promise<string[]>"
+			},
+			{
+				"name": "changeControlled",
+				"type": "Promise<string[] | null>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "homeKey",
+				"inputs": [
+					{
+						"name": "homeKey.ownerId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeKey",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "storeHome",
+				"inputs": [
+					{
+						"name": "storeHome.bucket",
+						"type": "OverviewBucket",
+						"required": true
+					},
+					{
+						"name": "storeHome.ownerId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "storeHome.snapshot",
+						"type": "OwnerHomeSnapshot",
+						"required": true
+					},
+					{
+						"name": "storeHome.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeHome",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPublishedHome",
+				"inputs": [
+					{
+						"name": "readPublishedHome.bucket",
+						"type": "OverviewBucket",
+						"required": true
+					},
+					{
+						"name": "readPublishedHome.ownerId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readPublishedHome.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPublishedHome",
+						"type": "Promise<OwnerHomeSnapshot | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readHomeSnapshot",
+				"inputs": [
+					{
+						"name": "readHomeSnapshot.bucket",
+						"type": "OverviewBucket",
+						"required": true
+					},
+					{
+						"name": "readHomeSnapshot.ownerId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readHomeSnapshot.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeSnapshot",
+						"type": "Promise<OwnerHomeSnapshot | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readControlled",
+				"inputs": [
+					{
+						"name": "readControlled.bucket",
+						"type": "OverviewBucket",
+						"required": true
+					},
+					{
+						"name": "readControlled.ownerId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readControlled",
+						"type": "Promise<string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "changeControlled",
+				"inputs": [
+					{
+						"name": "changeControlled.bucket",
+						"type": "OverviewBucket",
+						"required": true
+					},
+					{
+						"name": "changeControlled.ownerId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "changeControlled.change",
+						"type": "{ id: string; add: boolean }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeControlled",
+						"type": "Promise<string[] | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-hub-home-home-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,158 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-objects",
+	"uid": "u_oazfucuvz2",
+	"kind": "function",
+	"title": "syncObjects",
+	"responsibility": "Owns the syncObjects shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncObjects.ts",
+			"packages/hub/src/routes/api/sync/syncObjects.types.ts"
+		],
+		"symbols": ["putObject", "getObject", "listObjects", "ObjectRow", "ObjectWrite", "Upsert"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "putObject.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "getObject.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "listObjects.call",
+				"type": "SyncCall",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "putObject",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "getObject",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "listObjects",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "putObject",
+				"inputs": [
+					{
+						"name": "putObject.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "putObject",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "getObject",
+				"inputs": [
+					{
+						"name": "getObject.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "getObject",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listObjects",
+				"inputs": [
+					{
+						"name": "listObjects.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listObjects",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-envelope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncObjects.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncObjects.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

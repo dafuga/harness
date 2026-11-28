@@ -67,6 +67,7 @@ function derive(segments: string[]): Omit<UnitIdentity, 'id'> | undefined {
 	const [root, folder, ...rest] = segments;
 	if (/\.(?:md|json|lock|toml)$/.test(segments.at(-1) ?? '')) return undefined;
 	if (root === 'src') return sourceIdentity(segments.length, folder, rest);
+	if (root === 'ios' && folder === 'App') return capacitorIdentity(rest);
 	if (root === 'db' && dbFolders[folder]) return named(dbFolders[folder], rest.map(stem));
 	if (rootFolders[root]) return named(rootFolders[root], [folder, ...rest].map(stem));
 	return undefined;
@@ -98,10 +99,35 @@ function folderIdentity(folder: FolderKind, rest: string[]): Omit<UnitIdentity, 
 function routeIdentity(rest: string[]): Omit<UnitIdentity, 'id'> | undefined {
 	const file = rest.at(-1) ?? '';
 	const kind = routeKinds[file.split('.')[0]];
-	if (!kind) return undefined;
+	if (!kind) return routeModule(rest);
 	const route = rest.slice(0, -1);
 	const parts = file.startsWith('+error') ? [...route, 'error'] : route;
 	return named(kind, parts.length > 0 ? parts : ['root']);
+}
+
+/** A script beside a route is its own unit, named by its route path like a role-folder file. */
+function routeModule(rest: string[]): Omit<UnitIdentity, 'id'> | undefined {
+	const file = rest.at(-1) ?? '';
+	if (file.startsWith('+') || !/\.[cm]?[jt]s$/.test(file) || /\.d\.[cm]?ts$/.test(file)) {
+		return undefined;
+	}
+	const last = stem(file);
+	const role = Object.values(folderKinds).find(
+		({ suffix }) => suffix && /^[A-Z]/.test(last) && last.endsWith(suffix) && last !== suffix
+	);
+	return role ? folderIdentity(role, rest) : named('function', rest.map(stem));
+}
+
+/**
+ * Capacitor's native iOS project: the Swift files of one feature folder of the app target form one
+ * unit, a file directly in the target is its own unit, and another target is one unit.
+ */
+function capacitorIdentity(rest: string[]): Omit<UnitIdentity, 'id'> | undefined {
+	const [target, ...inner] = rest;
+	if (inner.length === 0 || !rest.at(-1)?.endsWith('.swift')) return undefined;
+	if (target !== 'App') return named('adapter', ['ios', target]);
+	const folders = inner.slice(0, -1);
+	return named('adapter', ['ios', ...(folders.length > 0 ? folders : [stem(inner[0])])]);
 }
 
 function libIdentity(rest: string[]): Omit<UnitIdentity, 'id'> {

@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-scope",
+	"uid": "u_ccffr3hfmc",
+	"kind": "function",
+	"title": "syncScope",
+	"responsibility": "Owns the syncScope shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncScope.ts"],
+		"symbols": ["isScopeId", "isObjectId"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isScopeId.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "isObjectId.value",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "isScopeId",
+				"type": "value is string"
+			},
+			{
+				"name": "isObjectId",
+				"type": "value is string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isScopeId",
+				"inputs": [
+					{
+						"name": "isScopeId.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isScopeId",
+						"type": "value is string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isObjectId",
+				"inputs": [
+					{
+						"name": "isObjectId.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isObjectId",
+						"type": "value is string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncScope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncScope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

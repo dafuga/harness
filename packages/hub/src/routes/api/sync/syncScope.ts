@@ -1,3 +1,4 @@
+// @harness-uid u_ccffr3hfmc
 import { fromBase64Url } from './syncBase64';
 
 /** A scope id as the API spells it: 16 bytes, base64url. */

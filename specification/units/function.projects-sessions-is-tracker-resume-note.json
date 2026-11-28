@@ -1,0 +1,70 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-is-tracker-resume-note",
+	"uid": "u_44lsues5k4",
+	"kind": "function",
+	"title": "isTrackerResumeNote",
+	"responsibility": "Owns the isTrackerResumeNote shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/isTrackerResumeNote.ts"],
+		"symbols": ["isTrackerResumeNote"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isTrackerResumeNote.text",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "isTrackerResumeNote",
+				"type": "boolean"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isTrackerResumeNote",
+				"inputs": [
+					{
+						"name": "isTrackerResumeNote.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerResumeNote",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/isTrackerResumeNote.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/isTrackerResumeNote.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

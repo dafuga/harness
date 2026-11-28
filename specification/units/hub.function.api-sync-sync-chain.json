@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-chain",
+	"uid": "u_zx5dtdjahy",
+	"kind": "function",
+	"title": "syncChain",
+	"responsibility": "Owns the syncChain shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncChain.ts",
+			"packages/hub/src/routes/api/sync/syncChain.types.ts"
+		],
+		"symbols": ["readChain", "appendChain", "ChainRow"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readChain.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "appendChain.call",
+				"type": "SyncCall",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readChain",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "appendChain",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readChain",
+				"inputs": [
+					{
+						"name": "readChain.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChain",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendChain",
+				"inputs": [
+					{
+						"name": "appendChain.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendChain",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-chain-hash",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncChain.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncChain.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

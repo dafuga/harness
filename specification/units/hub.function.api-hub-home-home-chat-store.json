@@ -1,0 +1,257 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-chat-store",
+	"uid": "u_xw7ed5aam7",
+	"kind": "function",
+	"title": "homeChatStore",
+	"responsibility": "Owns the homeChatStore shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeChatStore.ts"],
+		"symbols": ["queueChat", "chatReceipt", "claimChat", "finishChat"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "queueChat.db",
+				"type": "D1Database",
+				"required": true
+			},
+			{
+				"name": "queueChat.actor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "queueChat.message",
+				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "queueChat.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "chatReceipt.db",
+				"type": "D1Database",
+				"required": true
+			},
+			{
+				"name": "chatReceipt.actor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "chatReceipt.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "chatReceipt.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "claimChat.db",
+				"type": "D1Database",
+				"required": true
+			},
+			{
+				"name": "claimChat.actor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "claimChat.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "finishChat.db",
+				"type": "D1Database",
+				"required": true
+			},
+			{
+				"name": "finishChat.actor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "finishChat.receipt",
+				"type": "HomeChatReceipt",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "queueChat",
+				"type": "unknown"
+			},
+			{
+				"name": "chatReceipt",
+				"type": "Promise<HomeChatReceipt | null>"
+			},
+			{
+				"name": "claimChat",
+				"type": "Promise<HomeChatInput[]>"
+			},
+			{
+				"name": "finishChat",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "queueChat",
+				"inputs": [
+					{
+						"name": "queueChat.db",
+						"type": "D1Database",
+						"required": true
+					},
+					{
+						"name": "queueChat.actor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "queueChat.message",
+						"type": "HomeChatInput",
+						"required": true
+					},
+					{
+						"name": "queueChat.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queueChat",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chatReceipt",
+				"inputs": [
+					{
+						"name": "chatReceipt.db",
+						"type": "D1Database",
+						"required": true
+					},
+					{
+						"name": "chatReceipt.actor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "chatReceipt.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "chatReceipt.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chatReceipt",
+						"type": "Promise<HomeChatReceipt | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claimChat",
+				"inputs": [
+					{
+						"name": "claimChat.db",
+						"type": "D1Database",
+						"required": true
+					},
+					{
+						"name": "claimChat.actor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "claimChat.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claimChat",
+						"type": "Promise<HomeChatInput[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "finishChat",
+				"inputs": [
+					{
+						"name": "finishChat.db",
+						"type": "D1Database",
+						"required": true
+					},
+					{
+						"name": "finishChat.actor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "finishChat.receipt",
+						"type": "HomeChatReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishChat",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeChatStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

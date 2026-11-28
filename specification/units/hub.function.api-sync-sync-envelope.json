@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-envelope",
+	"uid": "u_jwwut3gun5",
+	"kind": "function",
+	"title": "syncEnvelope",
+	"responsibility": "Owns the syncEnvelope shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncEnvelope.ts",
+			"packages/hub/src/routes/api/sync/syncEnvelope.types.ts"
+		],
+		"symbols": ["recordHeader", "RecordHeader"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "recordHeader.envelope",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "recordHeader",
+				"type": "RecordHeader | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "recordHeader",
+				"inputs": [
+					{
+						"name": "recordHeader.envelope",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordHeader",
+						"type": "RecordHeader | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncEnvelope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncEnvelope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,335 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-http",
+	"uid": "u_slsbrejsnz",
+	"kind": "function",
+	"title": "syncHttp",
+	"responsibility": "Owns the syncHttp shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncHttp.ts"],
+		"symbols": [
+			"SYNC_PREFIX",
+			"syncJson",
+			"syncProblem",
+			"syncText",
+			"readSyncText",
+			"readSyncJson",
+			"queryNumber",
+			"isDeviceId"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "syncJson.body",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "syncJson.status",
+				"type": "number",
+				"required": false,
+				"default": 200
+			},
+			{
+				"name": "syncProblem.status",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "syncProblem.error",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "syncProblem.extra",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "syncText.body",
+				"type": "BodyInit",
+				"required": true
+			},
+			{
+				"name": "syncText.headers",
+				"type": "Record<string, string>",
+				"required": true
+			},
+			{
+				"name": "readSyncText.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "readSyncText.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readSyncJson.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "readSyncJson.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "queryNumber.url",
+				"type": "URL",
+				"required": true
+			},
+			{
+				"name": "queryNumber.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "queryNumber.fallback",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isDeviceId.value",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "SYNC_PREFIX",
+				"type": "unknown"
+			},
+			{
+				"name": "syncJson",
+				"type": "Response"
+			},
+			{
+				"name": "syncProblem",
+				"type": "Response"
+			},
+			{
+				"name": "syncText",
+				"type": "Response"
+			},
+			{
+				"name": "readSyncText",
+				"type": "Promise<string | null>"
+			},
+			{
+				"name": "readSyncJson",
+				"type": "Promise<unknown>"
+			},
+			{
+				"name": "queryNumber",
+				"type": "number | null"
+			},
+			{
+				"name": "isDeviceId",
+				"type": "value is string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "syncJson",
+				"inputs": [
+					{
+						"name": "syncJson.body",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "syncJson.status",
+						"type": "number",
+						"required": false,
+						"default": 200
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncJson",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "syncProblem",
+				"inputs": [
+					{
+						"name": "syncProblem.status",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "syncProblem.error",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "syncProblem.extra",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncProblem",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "syncText",
+				"inputs": [
+					{
+						"name": "syncText.body",
+						"type": "BodyInit",
+						"required": true
+					},
+					{
+						"name": "syncText.headers",
+						"type": "Record<string, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncText",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readSyncText",
+				"inputs": [
+					{
+						"name": "readSyncText.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "readSyncText.limit",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readSyncText",
+						"type": "Promise<string | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readSyncJson",
+				"inputs": [
+					{
+						"name": "readSyncJson.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "readSyncJson.limit",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readSyncJson",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "queryNumber",
+				"inputs": [
+					{
+						"name": "queryNumber.url",
+						"type": "URL",
+						"required": true
+					},
+					{
+						"name": "queryNumber.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "queryNumber.fallback",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queryNumber",
+						"type": "number | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isDeviceId",
+				"inputs": [
+					{
+						"name": "isDeviceId.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDeviceId",
+						"type": "value is string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncHttp.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncHttp.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-tracker-overview-deliveries-delivery-media",
+	"uid": "u_p3rptfs7vh",
+	"kind": "function",
+	"title": "deliveryMedia",
+	"responsibility": "Owns the deliveryMedia shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/tracker-overview/deliveries/deliveryMedia.ts"],
+		"symbols": ["deliveryMedia"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "deliveryMedia.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "deliveryMedia.bucket",
+				"type": "R2Bucket",
+				"required": true
+			},
+			{
+				"name": "deliveryMedia.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "deliveryMedia.sha256",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "deliveryMedia",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "deliveryMedia",
+				"inputs": [
+					{
+						"name": "deliveryMedia.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "deliveryMedia.bucket",
+						"type": "R2Bucket",
+						"required": true
+					},
+					{
+						"name": "deliveryMedia.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "deliveryMedia.sha256",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "deliveryMedia",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-feature-delivery",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-tracker-overview-deliveries-delivery-range",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/tracker-overview/deliveries/deliveryMedia.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/tracker-overview/deliveries/deliveryMedia.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

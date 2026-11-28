@@ -1,3 +1,4 @@
+// @harness-uid u_xw7ed5aam7
 import type {
 	HomeChatInput,
 	HomeChatReceipt,

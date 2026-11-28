@@ -1,0 +1,239 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-account",
+	"uid": "u_mobokzaikb",
+	"kind": "function",
+	"title": "syncAccount",
+	"responsibility": "Owns the syncAccount shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncAccount.ts"],
+		"symbols": ["accountObject", "askAccount", "pokeScope", "ringAccount"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "accountObject.deps",
+				"type": "SyncDeps",
+				"required": true
+			},
+			{
+				"name": "accountObject.account",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "askAccount.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "askAccount.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "askAccount.init",
+				"type": "RequestInit",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "pokeScope.call",
+				"type": "SyncCall",
+				"required": true
+			},
+			{
+				"name": "pokeScope.scope",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pokeScope.seq",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "pokeScope.kind",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ringAccount.accounts",
+				"type": "DurableObjectNamespace | null | undefined",
+				"required": true
+			},
+			{
+				"name": "ringAccount.account",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ringAccount.topic",
+				"type": "'home' | 'chat'",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "accountObject",
+				"type": "DurableObjectStub | null"
+			},
+			{
+				"name": "askAccount",
+				"type": "Promise<Response> | null"
+			},
+			{
+				"name": "pokeScope",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "ringAccount",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "accountObject",
+				"inputs": [
+					{
+						"name": "accountObject.deps",
+						"type": "SyncDeps",
+						"required": true
+					},
+					{
+						"name": "accountObject.account",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "accountObject",
+						"type": "DurableObjectStub | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "askAccount",
+				"inputs": [
+					{
+						"name": "askAccount.call",
+						"type": "SyncCall",
+						"required": true
+					},
+					{
+						"name": "askAccount.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "askAccount.init",
+						"type": "RequestInit",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "askAccount",
+						"type": "Promise<Response> | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pokeScope",
+				"inputs": [
+					{
+						"name": "pokeScope.call",
+						"type": "SyncCall",
+						"required": true
+					},
+					{
+						"name": "pokeScope.scope",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pokeScope.seq",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "pokeScope.kind",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pokeScope",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ringAccount",
+				"inputs": [
+					{
+						"name": "ringAccount.accounts",
+						"type": "DurableObjectNamespace | null | undefined",
+						"required": true
+					},
+					{
+						"name": "ringAccount.account",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "ringAccount.topic",
+						"type": "'home' | 'chat'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ringAccount",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncAccount.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncAccount.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

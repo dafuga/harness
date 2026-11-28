@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-push-push-payload",
+	"uid": "u_xmygue6dsh",
+	"kind": "function",
+	"title": "pushPayload",
+	"responsibility": "Owns the pushPayload shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/push/pushPayload.ts"],
+		"symbols": ["subscriptionInput", "removalInput", "quietInput", "reportInput"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "subscriptionInput",
+				"type": "unknown"
+			},
+			{
+				"name": "removalInput",
+				"type": "unknown"
+			},
+			{
+				"name": "quietInput",
+				"type": "unknown"
+			},
+			{
+				"name": "reportInput",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-is-web-push-endpoint",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-web-push-contract",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/push/pushPayload.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/push/pushPayload.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

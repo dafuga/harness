@@ -1,3 +1,4 @@
+// @harness-uid u_jwwut3gun5
 /** The clear header of a sealed record: the only part of an envelope the server reads. */
 export interface RecordHeader {
 	scope: string;
