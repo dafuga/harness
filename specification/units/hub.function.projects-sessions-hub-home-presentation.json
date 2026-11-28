@@ -269,7 +269,8 @@
 			{
 				"name": "taskTypeText.type",
 				"type": "string | null | undefined",
-				"required": true
+				"required": true,
+				"description": "The item's task type; empty when the Tracker does not report one."
 			},
 			{
 				"name": "currentWorkLabel.run",
@@ -1000,7 +1001,8 @@
 					{
 						"name": "taskTypeText.type",
 						"type": "string | null | undefined",
-						"required": true
+						"required": true,
+						"description": "The item's task type; empty when the Tracker does not report one."
 					}
 				],
 				"outputs": [
