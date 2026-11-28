@@ -1,0 +1,142 @@
+headless-run: local Linux VM, up to 2 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-D7VgwB
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+Running 11 tests using 1 worker
+·····FFF··F
+
+  1) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        - locator resolved to <button type="button" class="hh-choice">…</button>
+        - unexpected value "null"
+        13 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:84
+
+      82 | 	await watchAnswerFrame(choice);
+      83 | 	await page.mouse.up();
+    > 84 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 	                     ^
+      85 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      86 | 	expect(milliseconds).toBeLessThan(100);
+      87 | 	return milliseconds;
+        at clickDuringRefresh (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:84:23)
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:56:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-ed147-t-opening-the-chat-desktop-/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (tablet) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        - locator resolved to <button type="button" class="hh-choice">…</button>
+        - unexpected value "null"
+        13 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:84
+
+      82 | 	await watchAnswerFrame(choice);
+      83 | 	await page.mouse.up();
+    > 84 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 	                     ^
+      85 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      86 | 	expect(milliseconds).toBeLessThan(100);
+      87 | 	return milliseconds;
+        at clickDuringRefresh (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:84:23)
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:56:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-72824-ut-opening-the-chat-tablet-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        14 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:84
+
+      82 | 	await watchAnswerFrame(choice);
+      83 | 	await page.mouse.up();
+    > 84 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 	                     ^
+      85 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      86 | 	expect(milliseconds).toBeLessThan(100);
+      87 | 	return milliseconds;
+        at clickDuringRefresh (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:84:23)
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:56:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-2a397-out-opening-the-chat-phone-/error-context.md
+
+  4) tests/e2e/hub-realtime.spec.ts:165:1 › a seeded Tracker decision survives a live reorder during a slow write 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'Hold for the next window?' }).getByRole('button', { name: 'Hold', exact: true })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'Hold for the next window?' }).getByRole('button', { name: 'Hold', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'Hold for the next window?' }).getByRole('button', { name: 'Hold', exact: true })
+        14 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:84
+
+      82 | 	await watchAnswerFrame(choice);
+      83 | 	await page.mouse.up();
+    > 84 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 	                     ^
+      85 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      86 | 	expect(milliseconds).toBeLessThan(100);
+      87 | 	return milliseconds;
+        at clickDuringRefresh (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:84:23)
+        at /workspace/packages/hub/tests/e2e/hub-realtime.spec.ts:196:25
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-realtime-a-seeded-Trac-1527f-reorder-during-a-slow-write/error-context.md
+
+  4 failed
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (tablet) 
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+    tests/e2e/hub-realtime.spec.ts:165:1 › a seeded Tracker decision survives a live reorder during a slow write 
+  7 passed (52.9s)
