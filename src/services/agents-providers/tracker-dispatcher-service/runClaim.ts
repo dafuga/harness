@@ -67,7 +67,7 @@ export function prepareRetry(
 		});
 	const hold = claimHold(snapshot, { item, grant, run }, policy, now);
 	if (hold) return skip('held', hold);
-	const { rung, next } = retryStart(item, run, policy);
+	const { rung, next } = retryStart(item, run, { runs: snapshot.runs, policy });
 	const problem = policy.admit(item, item.launch, rung);
 	if (problem) {
 		if (problem === run.failure_reason) return skip('held', problem);
