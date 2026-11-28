@@ -1,14 +1,13 @@
 // @harness-uid u_gs5pnxnxt4
 import { floorReasons } from './classifyTrackerTask';
 import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
-import { ladderFrom, parseTrackerModelSpec } from './parseTrackerModelSpec';
+import { parseTrackerModelSpec } from './parseTrackerModelSpec';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	ClaudeRoute,
 	PinReplacementContext,
 	TrackerModelSelection,
-	TrackerRetryOptions,
 	TrackerRetryRun,
 	TrackerRouteContext
 } from './pickTrackerModel.types';
@@ -54,18 +53,6 @@ export function replacesPin(
 ) {
 	if (rung.cli !== 'codex' || trackerTaskType(item) === 'computer-use') return false;
 	return !namedDuringPreference(item, rung.model, context);
-}
-
-/** A run's own pin counts as named for this task only while the item itself still names it. */
-export function pinnedRunItem(
-	item: TrackerModelItem,
-	run: TrackerRetryRun,
-	options: TrackerRetryOptions
-) {
-	const context = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };
-	const named = namedDuringPreference(item, run.model, context);
-	const modelNamedAt = named ? item.modelNamedAt : undefined;
-	return { ...item, model: `${run.model}:${run.effort ?? ''}`, modelNamedAt };
 }
 
 /**
