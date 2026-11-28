@@ -25,6 +25,7 @@ const launchRules = [
 	'Add or update relevant tests for each change and run them before tracker done. Fix failures or record the blocker.',
 	'Run only the tests relevant to your change. Run focused unit and E2E tests for changed modules and their dependents, and typecheck and lint the changed files.',
 	'Reuse GitHub CI results when available. Run the full suite once per combined release.',
+	'On a Mac, use the managed test queue for heavy suites. Outside standard Harness scripts, run `harness resources run --heavy-test -- <command>` on the computer that runs the tests.',
 	'',
 	'## Video evidence',
 	'If the task asks for a video, deliver a screen recording of the real app.',

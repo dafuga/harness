@@ -74,7 +74,12 @@ test('never recommends an overloaded or offline computer', () => {
 		...trackerMachineStatus(null, [], now),
 		sample: null
 	};
-	const placement = placeTrackerWork([offline, row('daniel-primary-mbp', { load: [20, 20, 20] })]);
+	const busy = row('daniel-primary-mbp', { load: [20, 20, 20] });
+	const placement = placeTrackerWork([offline, busy]);
 	expect(placement.recommended).toBeNull();
+	expect(placeTrackerWork([offline, busy], { kind: 'codex' }).recommended).toBe(
+		'daniel-primary-mbp'
+	);
+	expect(placeTrackerWork([offline, busy], { kind: 'browser-tests' }).recommended).toBeNull();
 	expect(placement.ranked.at(-1)).toMatchObject({ node: 'harbor-mbp-2', score: null });
 });

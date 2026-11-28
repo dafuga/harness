@@ -52,7 +52,12 @@ export function placeTrackerWork(
 	rows: readonly TrackerMachineRow[],
 	request: TrackerPlacementRequest = {}
 ): TrackerPlacement {
-	const { kind = 'general', needsRamGB, exclude = [], agentSession = false } = request;
+	const {
+		kind = 'general',
+		needsRamGB,
+		exclude = [],
+		agentSession = kind === 'codex' || kind === 'claude'
+	} = request;
 	const need = needsRamGB ?? trackerWorkRamGB[kind];
 	const ranked = rows
 		.filter(({ node }) => !exclude.includes(node))

@@ -32,5 +32,5 @@ export function trackerCpuBudgetEnvironment(cores: number): string[] {
 }
 
 export function trackerCpuBudgetRule(cores: number): string {
-	return `**CPU budget:** on this computer use the managed heavy-test queue for full checks and browser suites. Run tests and builds with at most ${cores} workers (for example \`--maxWorkers=${cores}\`, \`--workers=${cores}\`, \`-j${cores}\`), one test suite at a time, and no parallel browser runs.`;
+	return `**CPU budget:** on this computer run tests and builds with at most ${cores} workers (for example \`--maxWorkers=${cores}\`, \`--workers=${cores}\`, \`-j${cores}\`), one test suite at a time, and no parallel browser runs.`;
 }
