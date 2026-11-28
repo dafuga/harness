@@ -36,6 +36,46 @@ import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
+const mediaName = [
+	'(?:qa|video|recorded)[ -]walkthroughs?',
+	'(?:screen|app|browser)[ -]recordings?',
+	'(?:qa|demo|walkthrough|training|tutorial)[ -]videos?',
+	'video evidence'
+].join('|');
+const mediaTitle = new RegExp(
+	String.raw`^(?:[\w./-]+:?\s+)?(?:${mediaName})\b` +
+		String.raw`(?:$|\s+(?:for|of|showing|must be)\b|:(?!\s*(?:fix|remove|refactor|update|build|debug|add|investigate)\b))`,
+	'i'
+);
+const mediaRerecord = new RegExp(String.raw`\b(?:${mediaName})\s+re[- ]record(?:ing)?\b`, 'i');
+const mediaRequest = new RegExp(
+	String.raw`(?<!\bnot )(?<!\bnever )(?<!\bdon't )\b` +
+		String.raw`(?:(?:re[- ]?)?(?:record|capture|film|produce|deliver|publish|post|upload|share|attach|create|make|send|provide)|then(?=\s+(?:a|an|the)\b))` +
+		String.raw`\s+(?:[\w–-]+\s+){0,7}(?:${mediaName}|videos?|recordings?)\b` +
+		String.raw`(?!\s+(?:generator|recorder|pipeline|runner|feature|support|metadata|frames?)\b)`,
+	'i'
+);
+
+/** The unattended media route replaces old automatic choices and high-effort Sol pins. */
+export function trackerMediaModel(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	explicit?: TrackerModelRung
+): TrackerModelSelection | null {
+	if (explicit && (explicit.id !== 'sol' || !/^(?:x)?high$/.test(explicit.effort ?? '')))
+		return null;
+	const title = item.title?.trim() ?? '';
+	const requested = [title, item.notes, item.brief].some((text) => mediaRequest.test(text ?? ''));
+	if (!requested && !mediaTitle.test(title) && !mediaRerecord.test(title)) return null;
+	const [, sonnet] = ladder;
+	return {
+		rung: sonnet,
+		kind: classifyTrackerTask(item),
+		taskType: trackerTaskType(item),
+		reason: 'media deliverable requires Claude Sonnet 5.5'
+	};
+}
+
 /** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
 	item: TrackerModelItem,
@@ -62,8 +102,10 @@ export function pickTrackerModel(
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
 	const taskType = trackerTaskType(item);
+	const explicit = trackerExplicitModel(item, ladder, context.kind);
 	const selection =
-		trackerExplicitModel(item, ladder, context.kind) ??
+		trackerMediaModel(item, ladder, explicit?.rung) ??
+		explicit ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));

@@ -9,7 +9,7 @@ export function hasExplicitModel({ model, explicit_model: named }: TrackerModelI
 	return Boolean(model) && model === named;
 }
 
-/** An explicit --model always wins: no provider preference, floor or climb replaces it. */
+/** Resolve a model named with --model before automatic routing or retry escalation. */
 export function trackerExplicitModel(
 	item: TrackerModelItem,
 	ladder: readonly TrackerModelRung[],

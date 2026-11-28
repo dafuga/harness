@@ -20,7 +20,10 @@ import {
 	continuesStartedRun,
 	isDueNow
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
-import { retryStart } from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
+import {
+	currentPick,
+	retryStart
+} from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,
@@ -72,7 +75,8 @@ function intendedRung(
 	intent: TrackerLaunchIntent,
 	policy: TrackerDispatchPolicy
 ) {
-	const pick = intent.scheduledPick ?? policy.pickModel(item);
+	const scheduled = item.launch?.scheduledPick ?? intent.scheduledPick;
+	const pick = currentPick(item, scheduled ?? policy.pickModel(item), policy);
 	return 'error' in pick ? null : pick.rung;
 }
 
@@ -121,7 +125,13 @@ function alternateLaunchNode(
 	intent: TrackerLaunchIntent
 ) {
 	if (!hasPortableSource(intent.source)) return undefined;
-	if (item.adapterDueOwner) return alternateAdapterHost?.(item, item.launch ?? intent);
+	if (item.adapterDueOwner) {
+		const launch = item.launch ?? intent;
+		if (!launch.scheduledPick) return alternateAdapterHost?.(item, launch);
+		const scheduledPick = currentPick(item, launch.scheduledPick, policy);
+		if ('error' in scheduledPick) return undefined;
+		return alternateAdapterHost?.(item, { ...launch, scheduledPick });
+	}
 	return policy.chooseHost(item, { source: intent.source, requestedNode: local }).node;
 }
 
