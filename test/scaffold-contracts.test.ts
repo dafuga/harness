@@ -1,9 +1,9 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CheckReport } from '../src/cli/program/manageUnits.types';
 import { runHarness } from './support/cli';
+import { withTempDir } from './support/temporary';
 import { projectAt, unitProject, type UnitProject } from './support/unitProject';
 
 const pieces = (
@@ -34,12 +34,12 @@ test('every generator in a fresh app leaves a registry that passes units check',
 	}
 }, 180_000);
 
-test.each(['2d', '3d'])('a fresh %s game passes units check', async (dimension) => {
-	const parent = await mkdtemp(join(tmpdir(), 'harness-units-game-'));
-	try {
-		await runHarness(['new', 'game', 'demo', '--dimension', dimension], parent);
-		expect(await contractErrors(projectAt(join(parent, 'demo')))).toEqual([]);
-	} finally {
-		await rm(parent, { recursive: true, force: true });
-	}
-}, 120_000);
+test.each(['2d', '3d'])(
+	'a fresh %s game passes units check',
+	(dimension) =>
+		withTempDir('harness-units-game-', async (parent) => {
+			await runHarness(['new', 'game', 'demo', '--dimension', dimension], parent);
+			expect(await contractErrors(projectAt(join(parent, 'demo')))).toEqual([]);
+		}),
+	120_000
+);
