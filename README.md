@@ -963,6 +963,11 @@ plan runs dependency-selected tests and scenarios, smoke and type/lint checks on
 Unknown impact requires broad proof from the combined release or matching CI. Automated E2E on Daniel's Macs runs on harbor-mbp-2.
 Submit the combined release with `bun run check --release`, through the same queue.
 
+The release unit step reserves up to four test workers using current CPU and memory headroom.
+For an exact published `main` tree, MB2 can give half of that step to the primary Mac when
+Tracker reports capacity and the primary check worker is idle. If it becomes unavailable,
+MB2 runs that partition in its own worker.
+
 The submission prints a request ID. From a Harness worktree on the same host, use
 `bun run check --cancel <request-id>` to cancel it, or add `--supersede <request-id>` to a new
 submission on the same Tracker item. The worker stops the running batch and rebuilds it from

@@ -13,16 +13,15 @@ import {
 	pinCandidate,
 	unpinCandidate
 } from './shared-checks/checkGit';
-import { CheckQueue } from './shared-checks/checkQueue';
+import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
 import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
 
 const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
-const queueHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
 
 export async function runSharedChecks(
-	deps: CheckCliDependencies = { home: queueHome, note: trackerNote }
+	deps: CheckCliDependencies = { home: sharedCheckHome, note: trackerNote }
 ): Promise<number> {
 	const args = process.argv.slice(2);
 	if (args[0] === '--part') return runCiPart(args);
