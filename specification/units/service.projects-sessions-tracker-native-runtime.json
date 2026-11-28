@@ -1271,6 +1271,13 @@
 				"required": true
 			},
 			{
+				"name": "recordCosReceipts.open",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": false,
+				"default": [],
+				"description": "Open alerts whose sent receipts stay in the retained history."
+			},
+			{
 				"name": "cosReceiptReference.alert",
 				"type": "TrackerWatchdogAlert",
 				"required": true
@@ -4720,6 +4727,13 @@
 						"name": "recordCosReceipts.alerts",
 						"type": "readonly TrackerWatchdogAlert[]",
 						"required": true
+					},
+					{
+						"name": "recordCosReceipts.open",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": false,
+						"default": [],
+						"description": "Open alerts whose sent receipts stay in the retained history."
 					}
 				],
 				"outputs": [

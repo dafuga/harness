@@ -136,6 +136,7 @@
 			"finishRun",
 			"failRun",
 			"TrackerReceiptUsage",
+			"TrackerRetryReceipt",
 			"TrackerRunReceipt",
 			"TrackerSessionEvidence",
 			"TrackerFinalReportEvent",
