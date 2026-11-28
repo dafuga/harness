@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-receipt-retention",
 	"goal": "An unchanged open watchdog alert is never re-sent to Chief of Staff after its send receipt ages past the 1,000-receipt cap",
 	"createdAt": "2026-11-28T22:27:10.407Z",
-	"updatedAt": "2026-11-28T22:31:59.580Z",
+	"updatedAt": "2026-11-28T22:42:48.781Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-28T22:42:48.781Z",
+			"evidence": "siblings-7b301d2a-8113-444b-b2f4-464fe356966f.json"
 		},
 		{
 			"id": "verify",

@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-11-28T22:31:53.849Z","loop":"mj359d-cos-receipt-retention","step":"red","evidence":"At 3ffe2b4897 the delivery suite failed: the open alert was delivered 2 times, expected 1; the other 7 tests passed."}
 {"event":"step.completed","timestamp":"2026-11-28T22:31:56.443Z","loop":"mj359d-cos-receipt-retention","step":"implement","evidence":"98a107c0a7: recordCosReceipts moves receipts of still-open alerts to the newest end before applying the 1,000 cap."}
 {"event":"step.completed","timestamp":"2026-11-28T22:31:59.580Z","loop":"mj359d-cos-receipt-retention","step":"green","evidence":"loop record green passed at 98a107c0a7 with the unchanged test; 62 tests across 10 related Tracker watchdog files passed."}
+{"event":"step.completed","timestamp":"2026-11-28T22:42:48.781Z","loop":"mj359d-cos-receipt-retention","step":"siblings","evidence":"siblings-7b301d2a-8113-444b-b2f4-464fe356966f.json"}
