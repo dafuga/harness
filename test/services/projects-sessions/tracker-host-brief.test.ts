@@ -36,6 +36,13 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).toContain('Current planning stage: idea');
+	expect(harness).toMatch(
+		/tracker artifact abcdef idea[\s\S]*tracker stage abcdef detail[\s\S]*main-page designs[\s\S]*tracker stage abcdef design[\s\S]*every page[\s\S]*tracker stage abcdef build[\s\S]*tracker artifact abcdef build/
+	);
+	expect(
+		formatTrackerHostBrief({ ...item, stage: 'detail' }, 'Finish.', { recovery: true })
+	).toContain('Current planning stage: detail');
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
