@@ -9,6 +9,7 @@ import {
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
+import { verifyAnswerKeepsBlock } from '../../support/trackerAnswerKeepsBlock';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
@@ -144,12 +145,11 @@ test('a blocked run closes and stays down until its answer allows a relaunch', (
 		expect(hub.panes()).toEqual([]);
 		// Model a finished run with no closer receipt, such as after the provider exits itself.
 		hub.database.exec("DELETE FROM meta WHERE k = 'tracker_closed_blocked_run:1'");
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Correct, keep it blocked' });
 		await hub.request('/items/blocked001/flag', { question: 'Choose the synthetic region' });
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		await hub.request('/items/blocked001/answer', { answer: 'Correct, wait', keep_blocked: true });
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		expect(hub.item('blocked001').status).toBe('blocked');
-		expect(hub.runs('blocked001')).toEqual([finished('blocked')]);
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Wait', keep_blocked: true });
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Still the right call' });
+		await hub.request('/items/blocked001/flag', { question: 'Choose the synthetic region now' });
 		await hub.request('/items/blocked001/answer', { answer: 'Use the first region' });
 		await hub.advance(minute);
 		expect.soft(hub.item('blocked001').status).toBe('in_progress');

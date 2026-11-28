@@ -112,6 +112,20 @@ test('answer, unflag and resolve cancel even a reminder whose journal entry has 
 	});
 });
 
+test('only an answer to an open question leaves a blocked item releasable', () => {
+	const held = { ...item, status: 'blocked', needs_daniel: 0, resolved: 1, question: 'Proceed?' };
+	const asked = { ...held, needs_daniel: 1, resolved: 0 };
+	const status = (action: 'answer' | 'resolve', target: typeof held, body = {}) =>
+		plan({ action, item: target, body: { answer: 'noted', ...body } }, context).fields.status;
+	for (const action of ['answer', 'resolve'] as const) {
+		expect(status(action, held)).toBe('blocked');
+		expect(status(action, asked)).toBeUndefined();
+		expect(status(action, asked, { keep_blocked: true })).toBe('blocked');
+		expect(status(action, held, { done: true })).toBe('done');
+		expect(status(action, { ...held, status: 'in_progress' })).toBeUndefined();
+	}
+});
+
 test('done finishes ordinary items and records recurring outcomes against the fixed clock', () => {
 	expect(plan({ action: 'done', item, body: { note: 'Complete' } }, context).fields).toEqual({
 		status: 'done',
