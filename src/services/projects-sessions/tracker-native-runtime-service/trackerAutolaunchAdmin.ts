@@ -13,6 +13,7 @@ import {
 	trackerClaudePreferredSince,
 	writeTrackerProviderPreference
 } from './trackerProviderPreference';
+import { trackerTaskTablePolicy } from './trackerTaskTable';
 
 export const duePauseKey = 'due_scheduler_paused';
 
@@ -62,13 +63,18 @@ function preferenceFrom(request: unknown, now: number) {
 }
 
 /** What the hub tells each spoke with every journal pull. */
-export function trackerHubDuePolicy(store: TrackerPersistenceService, now: () => number) {
+export function trackerHubDuePolicy(
+	store: TrackerPersistenceService,
+	now: () => number,
+	modelStatusFile?: string
+) {
 	return () => {
 		const preference = readTrackerProviderPreference(store);
 		return {
 			paused: store.getMeta(duePauseKey) === '1',
 			at: now(),
-			...(preference && { provider_preference: preference })
+			...(preference && { provider_preference: preference }),
+			...trackerTaskTablePolicy(store, modelStatusFile, now())
 		};
 	};
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { retryTrackerModel } from '../../../src/utils/agents-providers/pickTrackerModel';
+import { retryTrackerModel } from '../../../src/utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../src/utils/agents-providers/redirectTrackerRung';
 import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
 import { withTempDir } from '../../support/temporary';

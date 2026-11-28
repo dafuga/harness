@@ -6,6 +6,12 @@ export interface TrackerModelItem {
 	agent?: string | null;
 	sensitive?: boolean | number | null;
 	model?: string | null;
+	/** The model last named with --model. While it equals `model`, no preference or floor changes it. */
+	explicit_model?: string | null;
+	/** The task type set with --kind; empty means it is inferred. */
+	task_type?: string | null;
+	/** The item's BRIEF note, read only for a stated coordinator role. */
+	brief?: string | null;
 	/** Epoch milliseconds the item's model was last written. */
 	modelNamedAt?: number;
 }
@@ -24,3 +30,14 @@ export type TrackerTaskKind =
 export type TrackerTaskSize = 'small' | 'medium' | 'large';
 
 export type TrackerTaskRoute = 'live-deploy' | 'computer-use' | 'visual' | 'default';
+
+/** What kind of work an item is; it selects the model route. */
+export type TrackerTaskType =
+	| 'coordinator'
+	| 'design'
+	| 'deploy'
+	| 'computer-use'
+	| 'module-job'
+	| 'simple'
+	| 'default'
+	| 'hard';
