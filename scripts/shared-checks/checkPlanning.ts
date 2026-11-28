@@ -19,6 +19,7 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
@@ -76,7 +77,7 @@ function broadPlan(mode: 'release' | 'unknown', reason?: string): CheckPlan {
 		reason,
 		checks: legacy.steps.map((id) => ({
 			id,
-			command: ['bun', ...legacy.command(id)],
+			command: id === 'test:unit' ? unitTestCommand : ['bun', ...legacy.command(id)],
 			browser: broadBrowser.has(id),
 			timeoutMs: 3_600_000
 		}))
