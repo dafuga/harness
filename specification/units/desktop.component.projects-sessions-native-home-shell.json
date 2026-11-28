@@ -4,8 +4,8 @@
 	"uid": "u_vs2bxxn7ix",
 	"kind": "component",
 	"title": "NativeHomeShell",
-	"responsibility": "Owns the NativeHomeShell Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shares one reading of this device's Home with every signed-in page of the Mac and iPhone apps, and shows the agents dock over them.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,23 +19,26 @@
 		"symbols": ["NativeHomeShell"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NativeHomeShell.environment",
 				"type": "Environment",
-				"required": true
+				"required": true,
+				"description": "The runtime the app runs in. A web page reads nothing; the Mac reads this computer and the iPhone reads its computer once the connection is online."
 			},
 			{
 				"name": "NativeHomeShell.children",
 				"type": "Snippet",
-				"required": true
+				"required": true,
+				"description": "The signed-in page the shell wraps."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NativeHomeShell",
-				"type": "markup"
+				"type": "markup",
+				"description": "The page, followed by the agents dock only while a Home reading lists agents."
 			}
 		],
 		"errors": [],

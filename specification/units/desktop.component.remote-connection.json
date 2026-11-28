@@ -42,7 +42,8 @@
 				"name": "RemoteConnection.inline",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "False by default. True inside a dialog that is already titled Connection, so a connected phone shows its details in place. The Mac side ignores it."
 			}
 		],
 		"outputs": [

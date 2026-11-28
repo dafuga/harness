@@ -4,7 +4,7 @@
 	"uid": "u_k36nzpchr3",
 	"kind": "component",
 	"title": "DesktopHome",
-	"responsibility": "Render the Hub Home and Needs you views in the signed-in Mac window using Tracker and local and hosted workspace data.",
+	"responsibility": "Render the board Home and the Needs you view of the signed-in Mac app, and of the iPhone app once its Mac is online, from Tracker and local and hosted workspace data.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -68,19 +68,22 @@
 				"name": "DesktopHome.surface",
 				"type": "'mac' | 'phone'",
 				"required": false,
-				"default": "mac"
+				"default": "mac",
+				"description": "Which app shows the Home, mac by default. The phone omits Open project and New project, labels the devices entry Connection and words an unread board for a Mac that did not answer."
 			},
 			{
 				"name": "DesktopHome.overview",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "False by default. On the phone, true offers the Project Overview link in the Projects dialog once the Hub has confirmed this account may read it; the Mac always offers it."
 			},
 			{
 				"name": "DesktopHome.unread",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Content shown under the board when a reading has settled without an answer from the computer, such as the phone's saved inbox."
 			}
 		],
 		"outputs": [

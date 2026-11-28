@@ -45,7 +45,8 @@
 				"name": "desktopHomeView.surface",
 				"type": "string",
 				"required": false,
-				"default": "mac"
+				"default": "mac",
+				"description": "Which app reads the Home, mac by default; it chooses the wording of the board notice while the computer has not answered."
 			}
 		],
 		"outputs": [
@@ -89,7 +90,8 @@
 						"name": "desktopHomeView.surface",
 						"type": "string",
 						"required": false,
-						"default": "mac"
+						"default": "mac",
+						"description": "Which app reads the Home, mac by default; it chooses the wording of the board notice while the computer has not answered."
 					}
 				],
 				"outputs": [

@@ -49,7 +49,8 @@
 				"name": "RemotePhonePanel.inline",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "False by default. When true and the phone is online outside compact mode, the status title and the connection details with Disconnect and Sign out show in place, with no chip and no second dialog."
 			}
 		],
 		"outputs": [
