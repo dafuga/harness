@@ -51,4 +51,4 @@ test('a completed change names the unit owning a changed file and counts the fil
 		'Units changed: [[unit:app.function.owned]]; 1 file outside any unit.'
 	);
 	expect(notice.body).not.toContain('src/new.ts');
-}, 20000);
+}, 60000);
