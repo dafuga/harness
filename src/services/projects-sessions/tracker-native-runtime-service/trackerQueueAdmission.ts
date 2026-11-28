@@ -54,13 +54,14 @@ export function queuedRung(run: TrackerRunReceipt) {
 /** Only the current owner may move a portable request and only before a run exists. */
 export function transferHeldTrackerLaunch(
 	repository: TrackerDispatchRepository,
-	{ policy, alternateAdapterHost }: TrackerDispatchSchedulerOptions,
+	options: TrackerDispatchSchedulerOptions,
 	{
 		item,
 		intent,
 		hold
 	}: { item: TrackerDispatchItem | null; intent: TrackerLaunchIntent; hold: string }
 ) {
+	const { policy, alternateAdapterHost } = options;
 	if (!item || !policy || !isHostPlacementHold(hold)) return undefined;
 	const local = canonicalNode(policy.node, policy);
 	const alternate = alternateLaunchNode({ policy, alternateAdapterHost, local }, item, intent);

@@ -187,11 +187,12 @@ export function canRequeueStoppedRun(snapshot: TrackerDispatchSnapshot, run: Tra
 }
 
 export function canMoveUnclaimedLaunch(
-	{ item, runs, openSession, activeSessionKeys }: TrackerDispatchSnapshot,
+	snapshot: TrackerDispatchSnapshot,
 	node: string,
 	token: string,
 	now: number
 ) {
+	const { item, runs, openSession, activeSessionKeys } = snapshot;
 	if (!item || !portableLaunchItem(item, now) || openSession || activeSessionKeys?.length)
 		return false;
 	return (

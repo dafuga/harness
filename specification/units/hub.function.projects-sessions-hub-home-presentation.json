@@ -124,7 +124,8 @@
 			{
 				"name": "homeHeadline.runningAgentCount",
 				"type": "number | null",
-				"required": false
+				"required": false,
+				"description": "Distinct active project and owner pairs, or null if the live count is unavailable. Omit to use the agent list."
 			},
 			{
 				"name": "currentAgent.agents",
@@ -600,7 +601,8 @@
 					{
 						"name": "homeHeadline.runningAgentCount",
 						"type": "number | null",
-						"required": false
+						"required": false,
+						"description": "Distinct active project and owner pairs, or null if the live count is unavailable. Omit to use the agent list."
 					}
 				],
 				"outputs": [

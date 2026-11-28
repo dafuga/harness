@@ -4,8 +4,8 @@
 	"uid": "u_fsox5s2njk",
 	"kind": "function",
 	"title": "trackerScheduleHold",
-	"responsibility": "Owns the trackerScheduleHold shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Read and describe Tracker launch pauses using the schedule journal clock and manual-intake policy.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -20,41 +20,48 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "trackerScheduleHold.row",
 				"type": "TrackerScheduleFields",
-				"required": true
+				"required": true,
+				"description": "Stored scheduling fields and the journal clocks for the opt-out and its reason."
 			},
 			{
 				"name": "trackerScheduleHold.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current Unix time in milliseconds for testing the expiry boundary."
 			},
 			{
 				"name": "describeTrackerScheduleHold.reason",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Reason for the active operator pause or manual intake policy."
 			},
 			{
 				"name": "describeTrackerScheduleHold.until",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Expiry in ISO 8601 format, or null for a manual-intake policy."
 			}
 		],
 		"outputs": [
 			{
 				"name": "manualIntakeReason",
-				"type": "unknown"
+				"type": "string",
+				"description": "Shared label for an intake policy that requires an explicit launch."
 			},
 			{
 				"name": "trackerScheduleHold",
-				"type": "unknown"
+				"type": "{ reason: string; until: string | null } | null",
+				"description": "Active pause reason and expiry, or null when there is no active pause."
 			},
 			{
 				"name": "describeTrackerScheduleHold",
-				"type": "unknown"
+				"type": "string",
+				"description": "Display reason with the deadline appended for a temporary pause."
 			}
 		],
 		"errors": [],
@@ -66,22 +73,25 @@
 					{
 						"name": "trackerScheduleHold.row",
 						"type": "TrackerScheduleFields",
-						"required": true
+						"required": true,
+						"description": "Stored scheduling fields and the journal clocks for the opt-out and its reason."
 					},
 					{
 						"name": "trackerScheduleHold.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current Unix time in milliseconds for testing the expiry boundary."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerScheduleHold",
-						"type": "unknown"
+						"type": "{ reason: string; until: string | null } | null",
+						"description": "Active pause reason and expiry, or null when there is no active pause."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "describeTrackerScheduleHold",
@@ -89,22 +99,25 @@
 					{
 						"name": "describeTrackerScheduleHold.reason",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Reason for the active operator pause or manual intake policy."
 					},
 					{
 						"name": "describeTrackerScheduleHold.until",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Expiry in ISO 8601 format, or null for a manual-intake policy."
 					}
 				],
 				"outputs": [
 					{
 						"name": "describeTrackerScheduleHold",
-						"type": "unknown"
+						"type": "string",
+						"description": "Display reason with the deadline appended for a temporary pause."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

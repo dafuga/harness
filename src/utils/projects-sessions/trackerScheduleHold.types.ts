@@ -1,3 +1,4 @@
+// @harness-uid u_fsox5s2njk
 export type TrackerScheduleFields = {
 	schedule_off: string | null;
 	schedule_hold_reason?: string | null;

@@ -1810,13 +1810,8 @@
 				"required": true
 			},
 			{
-				"name": "transferHeldTrackerLaunch.policy",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "transferHeldTrackerLaunch.alternateAdapterHost",
-				"type": "unknown",
+				"name": "transferHeldTrackerLaunch.options",
+				"type": "TrackerDispatchSchedulerOptions",
 				"required": true
 			},
 			{
@@ -5360,13 +5355,8 @@
 						"required": true
 					},
 					{
-						"name": "transferHeldTrackerLaunch.policy",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "transferHeldTrackerLaunch.alternateAdapterHost",
-						"type": "unknown",
+						"name": "transferHeldTrackerLaunch.options",
+						"type": "TrackerDispatchSchedulerOptions",
 						"required": true
 					},
 					{

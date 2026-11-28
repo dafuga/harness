@@ -190,23 +190,8 @@
 				"required": true
 			},
 			{
-				"name": "canMoveUnclaimedLaunch.item",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.runs",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.openSession",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.activeSessionKeys",
-				"type": "unknown",
+				"name": "canMoveUnclaimedLaunch.snapshot",
+				"type": "TrackerDispatchSnapshot",
 				"required": true
 			},
 			{
@@ -838,23 +823,8 @@
 				"name": "canMoveUnclaimedLaunch",
 				"inputs": [
 					{
-						"name": "canMoveUnclaimedLaunch.item",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.runs",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.openSession",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.activeSessionKeys",
-						"type": "unknown",
+						"name": "canMoveUnclaimedLaunch.snapshot",
+						"type": "TrackerDispatchSnapshot",
 						"required": true
 					},
 					{

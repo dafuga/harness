@@ -45,7 +45,8 @@
 				"name": "HubHomeHeader.localOverview",
 				"type": "HomeLiveOverview",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional local Tracker projection used to count active project and owner pairs on the Mac."
 			},
 			{
 				"name": "HubHomeHeader.link",
@@ -174,6 +175,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
 			"via": "import",
 			"origin": "derived"
 		},

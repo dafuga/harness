@@ -44,7 +44,8 @@
 			{
 				"name": "workNow.row",
 				"type": "HomeWorkRow",
-				"required": true
+				"required": true,
+				"description": "Home work row with its status text and optional automatic launch hold."
 			},
 			{
 				"name": "span.from",
@@ -213,13 +214,15 @@
 					{
 						"name": "workNow.row",
 						"type": "HomeWorkRow",
-						"required": true
+						"required": true,
+						"description": "Home work row with its status text and optional automatic launch hold."
 					}
 				],
 				"outputs": [
 					{
 						"name": "workNow",
-						"type": "unknown"
+						"type": "string | null",
+						"description": "Status text, with the Lisbon deadline appended for a temporary launch pause."
 					}
 				],
 				"errors": [],

@@ -11,7 +11,7 @@
 	import { count, homeHeadline, summaryLine } from './hubHomePresentation';
 	import HubHomeQuotaPills from './HubHomeQuotaPills.svelte';
 	import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
-	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+	import type { HomeLiveOverview } from '../../../lib/projects-sessions/hub-home/homeLive.types';
 	import type { HomeView } from './hubHomeView.types';
 	let {
 		view,
