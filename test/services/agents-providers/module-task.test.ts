@@ -45,6 +45,17 @@ test('admission rejects missing contracts, unknown modules and mutable task iden
 			service.feature({ id: 'checkout', goal: 'Changed goal', tldr: 'Changed context' })
 		).rejects.toThrow('immutable');
 		expect((await service.show(input.id)).task.wantedContract).toEqual(input.wantedContract);
+		const files = ['src/orders.test.ts', 'src/orders.test.ts'];
+		const examples = await service.add({
+			...input,
+			id: 'orders-examples',
+			verificationOnly: true,
+			verificationFiles: files,
+			check: { argv: ['bun', 'test', files[0]] }
+		});
+		expect(examples.task.module.files).toEqual([files[0]]);
+		expect(examples.task).not.toHaveProperty('verificationOnly');
+		expect((await service.show(input.id)).task.module.files).toEqual(['src/orders.ts']);
 		expect(
 			(await service.prompt(input.id)).startsWith(
 				'Overall goal: Reliable checkout\nFeature TLDR: Build validated orders.\n'

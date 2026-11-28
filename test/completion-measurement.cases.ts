@@ -74,6 +74,12 @@ test('verification-only submissions retain their declared and independent checks
 			},
 			{ name: 'security-review', status: 'failed', required: false }
 		]);
+		expect(receipt.checks[0].providerDurationMs).toBeUndefined();
+		expect(receipt.checks[1]).toMatchObject({
+			durationMs: expect.any(Number),
+			providerDurationMs: expect.any(Number),
+			usage: { reportedCostUsd: 0.002 }
+		});
 		const calls = await readFile(join(f.root, 'calls.ndjson'), 'utf8');
 		expect(calls).not.toContain('Harness completion check: reduce-module-bytes');
 		expect(calls).toContain('Harness completion check: security-review');
