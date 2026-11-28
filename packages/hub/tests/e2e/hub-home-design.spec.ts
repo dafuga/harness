@@ -120,6 +120,31 @@ test('the four page buttons fit the phone header', async ({ page }) => {
 	expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+test('an iPhone shows each computer name whole, with no hole above the numbers', async ({
+	page
+}) => {
+	const fixture = await home(page, 'default', 390);
+	const { overview } = fixture.snapshot;
+	if (overview.status !== 'ready') throw new Error('Expected Tracker work');
+	const [machine] = overview.machines;
+	const nodes = ['daniel-primary-mbp', 'harbor-mbp-2', 'grok-box'];
+	overview.machines = nodes.map((name) => ({ ...machine, name }));
+	await page.reload();
+	const names = page.getByRole('list', { name: 'Computers' }).locator('.hb-meter-head strong');
+	await expect(names).toHaveCount(3);
+	const cut = (all: Element[]) =>
+		all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent);
+	expect(await names.evaluateAll(cut)).toEqual([]);
+	const hole = await page.evaluate(() => {
+		const above = [...document.querySelectorAll('.hh-topbar, .hb-header-extras > *')]
+			.map((node) => node.getBoundingClientRect())
+			.filter((box) => box.height);
+		const numbers = document.querySelector('.hb-stat')!.getBoundingClientRect();
+		return numbers.top - Math.max(...above.map((box) => box.bottom));
+	});
+	expect(hole).toBeLessThanOrEqual(32);
+});
+
 test('Daniel can add a session he created so it is listed under Agents', async ({ page }) => {
 	const fixture = await home(page, 'default');
 	const [chief] = fixture.snapshot.agents;

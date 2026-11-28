@@ -1,4 +1,11 @@
 /* @harness-uid u_ycw5bcss23 */
+/* One or two quiet lines: the page's section padding would leave a hole above the numbers. */
+.hh-home .po-page.hb-header-extras {
+	padding-block: var(--hx-space-12);
+}
+.hh-home .po-page.hb-header-extras:not(:has(> *)) {
+	display: none;
+}
 .hh-home .hb-header-extras :where(p) {
 	margin: 0;
 }
