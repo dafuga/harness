@@ -72,7 +72,7 @@ test('foreground hub and spoke converge over signed loopback and route compatibi
 	});
 }, 70_000);
 
-function seedSpokeRun({ config }: TrackerNodeFixture) {
+function seedSpokeRun({ config }: TrackerNodeFixture, state = 'running') {
 	const database = new DatabaseSync(config.database);
 	try {
 		const store = new TrackerPersistenceService(database, config.node);
@@ -90,9 +90,9 @@ function seedSpokeRun({ config }: TrackerNodeFixture) {
 		database
 			.prepare(
 				`INSERT INTO runs (id, item_id, auto_token, rung, cli, model, state, queued_at, started_at)
-			VALUES (22, 'spokerun22', 'spoke-token', 'sol', 'codex', 'gpt-6.2-sol', 'running', ?, ?)`
+			VALUES (22, 'spokerun22', 'spoke-token', 'sol', 'codex', 'gpt-6.2-sol', ?, ?, ?)`
 			)
-			.run(now, now);
+			.run(state, now, state === 'running' ? now : null);
 	} finally {
 		database.close();
 	}
@@ -113,11 +113,15 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 		expect((await finishedTrackerProcess(hub, args)).code).toBe(1);
 		expect(existsSync(hub.config.database + '.supervisor-lock.sqlite')).toBe(false);
 		writeTrackerFence(hub.config);
+		seedSpokeRun(hub, 'queued');
 		expect((await finishedTrackerProcess(hub, [...args.slice(0, -1), 'spoke'])).code).toBe(2);
 		const owner = await startTrackerFixture(hub);
-		const id = await verifyCompetingOwners(root, hub, otherApi, otherSync).finally(() =>
-			owner.stop()
-		);
+		const id = await (async () => {
+			const cancelled = await finishedTrackerProcess(hub, ['unlaunch', 'spokerun22']);
+			expect(cancelled.code).toBe(0);
+			expect(cancelled.stdout).toContain("tracker stop '#22' on fenced-hub");
+			return verifyCompetingOwners(root, hub, otherApi, otherSync);
+		})().finally(() => owner.stop());
 		await verifyTrackerRollback(root, hub, id);
 		const restarted = await startTrackerFixture(hub);
 		try {
