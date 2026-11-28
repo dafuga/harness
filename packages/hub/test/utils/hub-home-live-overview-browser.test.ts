@@ -68,12 +68,46 @@ describe('how the browser receives it', () => {
 	test('the overview arrives from the linked computer, with credentials redacted', async () => {
 		const secret = 'ghp_' + 'a'.repeat(36);
 		itemOf(liveRuns()[0].item_id).title = `Use ${secret}`;
+		tracker.items.push(
+			Object.assign(
+				{
+					...tracker.items[0],
+					id: 'paused-fixture',
+					title: 'Waiting on CI maintenance',
+					status: 'open',
+					due: null,
+					auto: null
+				},
+				{
+					schedule_off: true,
+					schedule_hold: {
+						reason: 'Automatic launch paused by operator',
+						until: new Date(now() + 3_600_000).toISOString()
+					}
+				}
+			)
+		);
 		const answer = await recordedMacAnswer(tracker);
 		answer.liveOverview.projects[0].rows[0].title = `Again ${secret}`;
 		const { snapshot } = await linked(answer);
 
 		expect(snapshot?.liveOverview?.projects).toHaveLength(answer.liveOverview.projects.length);
 		expect(JSON.stringify(snapshot)).not.toContain(secret);
+		expect(snapshot?.liveOverview).toMatchObject({
+			runningAgentCount: 14,
+			projects: expect.arrayContaining([
+				expect.objectContaining({
+					rows: expect.arrayContaining([
+						expect.objectContaining({
+							itemId: 'paused-fixture',
+							status: 'open',
+							state: 'blocked',
+							now: 'Automatic launch paused by operator'
+						})
+					])
+				})
+			])
+		});
 		expectInitialProjectList(snapshot!.liveOverview!);
 	});
 

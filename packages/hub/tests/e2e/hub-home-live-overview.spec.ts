@@ -79,6 +79,21 @@ for (const [device, width, height] of [
 		await expectRecordedProjects(page, tracker);
 		await expandProjects(page);
 		await expectLiveDisposition(page, test.info().outputPath(`live-disposition-${device}.png`));
+		const hold = overview(page).locator('.hh-live-row', { hasText: 'Waiting on CI maintenance' });
+		if (process.env.TAKE_SCREENSHOT === 'true') {
+			await page.evaluate(async () => {
+				await document.fonts.ready;
+				await Promise.all([...document.images].map((img) => img.decode()));
+			});
+			await page.screenshot({
+				path: test.info().outputPath(`launch-hold-${device}.png`),
+				animations: 'disabled',
+				fullPage: true
+			});
+		}
+		await expect(hold).toContainText('Launch paused');
+		await expect(hold).toContainText('Automatic launch paused by operator until');
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('for 14 agents');
 		await expect(overview(page)).toContainText('over an encrypted connection · read');
 		await expectNoSidewaysScroll(page, width);
 		if (device === 'phone') await expectEvenHeaderSpacing(page);

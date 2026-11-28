@@ -42,6 +42,25 @@ export const liveRows = (page: Page) =>
 	overview(page).locator('.hh-live-row[data-state="running"]');
 
 export function seedLiveDisposition(tracker: RecordedTracker) {
+	tracker.items.push(
+		Object.assign(
+			{
+				...tracker.items[0],
+				id: 'paused-fixture',
+				title: 'Waiting on CI maintenance',
+				status: 'open',
+				due: null,
+				auto: null
+			},
+			{
+				schedule_off: true,
+				schedule_hold: {
+					reason: 'Automatic launch paused by operator',
+					until: new Date(Date.parse(tracker.recordedAt) + 3_600_000).toISOString()
+				}
+			}
+		)
+	);
 	const live = new Set(
 		tracker.runs.filter((run) => run.ended_at === null).map((run) => run.item_id)
 	);
