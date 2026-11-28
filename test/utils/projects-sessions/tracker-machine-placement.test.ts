@@ -48,23 +48,22 @@ test('absolute free space protects a disk; a low percentage alone does not', () 
 	expect(status({ disks: [{ ...disk, free_gb: 19 }] }).status).toBe('overloaded');
 });
 
-test('places work by role, headroom and fit', () => {
-	const rows = [
-		row('daniel-primary-mbp'),
-		row('harbor-mbp-2'),
-		row('grok-box', {
-			ram: { total_mb: 16_384, used_mb: 11_000, available_mb: 5000, available_pct: 30 }
-		})
-	];
-	expect(placeTrackerWork(rows, { kind: 'claude' }).recommended).toBe('harbor-mbp-2');
-	expect(placeTrackerWork(rows, { kind: 'codex' }).recommended).toBe('daniel-primary-mbp');
-	const box = placeTrackerWork(rows).ranked.find(({ node }) => node === 'grok-box');
-	expect(box).toMatchObject({ fits: false });
-	expect(box?.reasons.join(' ')).toContain('keeps 4 GB');
+test('fits demand to live CPU and RAM across different host shapes', () => {
+	const primary = row('daniel-primary-mbp', {
+		cores: 18,
+		ram: { total_mb: 36_864, used_mb: 8192, available_mb: 28_672, available_pct: 78 }
+	});
+	const mb2 = row('harbor-mbp-2', { cores: 10 });
+	const rows = [primary, mb2];
+	expect(placeTrackerWork(rows, { kind: 'codex' }).recommended).toBe(mb2.node);
+	expect(placeTrackerWork(rows, { kind: 'browser-tests' }).recommended).toBe(primary.node);
 	expect(placeTrackerWork(rows, { needsRamGB: 200 }).recommended).toBeNull();
-	expect(
-		placeTrackerWork(rows, { kind: 'claude', exclude: ['harbor-mbp-2'] }).recommended
-	).not.toBe('harbor-mbp-2');
+	const cpuBusy = row(primary.node, { ...primary.sample, cpu_busy_pct: 80 });
+	expect(placeTrackerWork([cpuBusy, mb2], { kind: 'browser-tests' }).recommended).toBe(mb2.node);
+	const memoryBusy = row(mb2.node, {
+		ram: { total_mb: 65_536, used_mb: 49_152, available_mb: 16_384, available_pct: 25 }
+	});
+	expect(placeTrackerWork([primary, memoryBusy], { kind: 'codex' }).recommended).toBe(primary.node);
 });
 
 test('never recommends an overloaded or offline computer', () => {
