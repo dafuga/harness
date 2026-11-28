@@ -6,13 +6,13 @@ import { TrackerNativeRuntimeService } from '../../../src/services/projects-sess
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
 import { trackerFleetMachineStore } from '../../../src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerLinks';
-import { trackerSupervisorStatus } from '../../../src/services/projects-sessions/tracker-supervisor-service/trackerSupervisorStatus';
 import { trackerHostLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 import { trackerResourceHoldPrefix } from '../../../src/utils/projects-sessions/trackerHostResourceHold';
 import { resourceSample, runnerReport } from '../../support/trackerMachineFixture';
+import { expectHubSeenBySpoke } from '../../support/trackerFleetFixture';
 
 const signal = new AbortController().signal;
 // 02:00 in Lisbon: due work launches through the night.
@@ -146,7 +146,11 @@ test.each([
 				fallsBack ? ['mbtwo00001'] : []
 			);
 			expect(peerStart.mock.calls.map(([{ run }]) => run.item_id)).toEqual(starts);
-			await expectHubSeenBySpoke(hub, peer, link);
+			hub.store.appendLocal({
+				itemId: 'primary001',
+				fields: { ...task('primary001', '2026-11-26T09:00:00.000Z').fields, auto: 'primary001' }
+			});
+			await expectHubSeenBySpoke(peer, link, night);
 		} finally {
 			hubDb.close();
 			peerDb.close();
@@ -196,31 +200,4 @@ function connectDueRuntimes(fallsBack?: boolean) {
 	});
 	const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
 	return { hub, peer, link, machines, hubDb, peerDb, hubStart, peerStart };
-}
-
-/** A spoke describes the hub from the hub's own report, as it does any other computer. */
-async function expectHubSeenBySpoke(
-	hub: TrackerNativeRuntimeService,
-	peer: TrackerNativeRuntimeService,
-	link: TrackerSpokeSyncService
-) {
-	hub.store.appendLocal({
-		itemId: 'primary001',
-		fields: { ...task('primary001', '2026-11-26T09:00:00.000Z').fields, auto: 'primary001' }
-	});
-	await link.pull();
-	await peer.telemetry!(signal);
-	const request = new Request('http://tracker-fixture.invalid/items/primary001');
-	expect(await (await peer.items.handle(request)).json()).toMatchObject({
-		launch_status: { computer: primary, reason: `queued on ${primary}` }
-	});
-	expect(trackerSupervisorStatus(peer, new Date(night).toISOString()).autolaunch.computers).toEqual(
-		expect.arrayContaining([
-			expect.objectContaining({
-				computer: primary,
-				state: 'polling',
-				last_tick_at: new Date(night).toISOString()
-			})
-		])
-	);
 }
