@@ -72,8 +72,7 @@ function candidate(
 	{ need, agentSession }: { need: number; agentSession: boolean }
 ): TrackerPlacementCandidate {
 	const { node, role, status, sample } = row;
-	const note = roleNotes[role];
-	const notes = note ? [note] : [];
+	const notes = [roleNotes[role]].filter((note) => note !== null);
 	if (status === 'offline' || !sample) return offlineCandidate(row, notes);
 	const macSession = agentSession && trackerMacRole(role);
 	const holds = fitHolds(row, sample, { need, agentSession, macSession });
