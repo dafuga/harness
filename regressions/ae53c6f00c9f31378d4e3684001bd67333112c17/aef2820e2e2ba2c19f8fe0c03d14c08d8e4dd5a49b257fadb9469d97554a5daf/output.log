@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-0ah6B7/source
+
+ ✓ test/services/projects-sessions/tracker-host-brief.test.ts (8 tests) 14ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  23:27:42
+   Duration  4.97s (transform 442ms, setup 219ms, collect 490ms, tests 14ms, environment 0ms, prepare 47ms)
+
