@@ -103,7 +103,7 @@ test('answer, unflag and resolve cancel even a reminder whose journal entry has 
 		answer: 'yes',
 		status: 'done'
 	});
-	expect(plan({ action: 'resolve', item }, context).fields).toEqual({
+	expect(plan({ action: 'resolve', item: { ...item, resolved: 0 } }, context).fields).toEqual({
 		resolved: 1,
 		needs_daniel: 0,
 		answered_at: now,
