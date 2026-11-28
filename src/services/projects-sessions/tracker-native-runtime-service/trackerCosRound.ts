@@ -33,7 +33,8 @@ export function trackerCosRound(
 			if (confirmed)
 				recordCosReceipts(
 					store,
-					pending.filter(({ id }) => confirmed.has(id))
+					pending.filter(({ id }) => confirmed.has(id)),
+					deliverable
 				);
 			// Checked before sending, so a send that throws cannot hide the backlog.
 			watchCosDelivery(store, unsentCosAlerts(store, deliverable), now());
