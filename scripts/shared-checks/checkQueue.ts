@@ -1,11 +1,13 @@
 // @harness-uid u_sbz3zzk4fx
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
 const priority = { urgent: 0, normal: 1, low: 2 };
+export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
 const schema = `CREATE TABLE IF NOT EXISTS requests (
 	id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL,
 	result TEXT, notified INTEGER NOT NULL DEFAULT 0
