@@ -108,7 +108,11 @@ test.each([
 			dispatch: {
 				policy: fixturePolicy(now),
 				...defaultDue(hubDb, primary),
-				runner: { start: hubStart, observe: async () => undefined }
+				runner: {
+					start: hubStart,
+					observe: async () => undefined,
+					capacity: () => ({ freeSlots: 2, projects: { harness: { freeGB: 100, freePct: 50 } } })
+				}
 			},
 			syncResponder: {
 				auth: new TrackerSyncAuthService(fixtureSecret),
@@ -139,6 +143,7 @@ test.each([
 			const link = new TrackerSpokeSyncService({ ...links[0], store: peer.store });
 			await link.pull();
 			if (fallsBack) {
+				await hub.scheduler!.tick(signal);
 				const resources = resourceSample(night, { load: [1, 1, 1] });
 				hub.machines.ingest([{ node: primary, resources }]);
 				machines.record({
