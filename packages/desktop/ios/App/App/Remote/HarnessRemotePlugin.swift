@@ -30,11 +30,6 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
         session.start()
     }
 
-    /// Whether tracker changes are being pushed now, for a page that starts to listen.
-    @objc func trackerPush(_ call: CAPPluginCall) {
-        session.trackerPush { call.resolve($0) }
-    }
-
     @objc func trackerTool(_ call: CAPPluginCall) {
         guard let name = call.getString("name"), let input = call.options["input"] as? [String: Any] else {
             return call.reject(RemoteFailure.invalid.message, RemoteFailure.invalid.code)
@@ -106,11 +101,6 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    @objc func refreshTracker(_ call: CAPPluginCall) {
-        session.refreshTracker()
-        call.resolve()
-    }
-
     @objc func status(_ call: CAPPluginCall) {
         session.status { call.resolve($0) }
     }
@@ -132,6 +122,18 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
             case .failure(let failure): call.reject(failure.message, failure.code)
             }
         }
+    }
+}
+
+extension HarnessRemotePlugin {
+    /// Whether tracker changes are being pushed now, for a page that starts to listen.
+    @objc func trackerPush(_ call: CAPPluginCall) {
+        session.trackerPush { call.resolve($0) }
+    }
+
+    @objc func refreshTracker(_ call: CAPPluginCall) {
+        session.refreshTracker()
+        call.resolve()
     }
 }
 
