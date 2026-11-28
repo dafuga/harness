@@ -48,23 +48,32 @@ export async function runSplitUnitCheck(
 	const [local, remote] = outcomes;
 	if (local.status === 'rejected') throw local.reason;
 	const first = local.value;
-	const primary = remote.status === 'fulfilled' ? remote.value : undefined;
-	if (first.status !== 'passed') return first;
+	const primary = remote.status === 'fulfilled' ? primaryOutcome(remote.value) : undefined;
 	const second =
-		primary &&
-		(primary.timedOut || [0, shardFailure, shardTimeout].includes(primary.exitCode ?? -1))
-			? {
-					...primary,
-					status: primary.exitCode === shardTimeout ? ('timeout' as const) : primary.status
-				}
-			: await runners.local(unitShard(check, 2));
+		primary ?? (first.status === 'passed' ? await runners.local(unitShard(check, 2)) : undefined);
+	const outcome =
+		first.status === 'failed' || second === undefined
+			? first
+			: second.status === 'failed' || first.status === 'passed'
+				? second
+				: first;
 	return {
-		...second,
+		...outcome,
+		survivors: [...first.survivors, ...(second?.survivors ?? [])],
+		unknown: first.unknown || !!second?.unknown,
+		resisted: first.resisted + (second?.resisted ?? 0),
 		durationMs: performance.now() - started,
-		shardLogs: [first.log.path, primary?.log.path, second.log.path].filter(
-			(path, i, all): path is string => !!path && all.indexOf(path) === i
-		)
+		shardLogs: [
+			first.log.path,
+			remote.status === 'fulfilled' ? remote.value.log.path : undefined,
+			second?.log.path
+		].filter((path, i, all): path is string => !!path && all.indexOf(path) === i)
 	};
+}
+
+function primaryOutcome(result: IsolatedResult): IsolatedResult | undefined {
+	if (result.timedOut || result.exitCode === shardTimeout) return { ...result, status: 'timeout' };
+	if (result.exitCode === 0 || result.exitCode === shardFailure) return result;
 }
 
 function canDispatch(candidate: CandidateTree, check: SharedCheck): boolean {
@@ -122,7 +131,7 @@ function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {
 		cwd: snapshot.directory,
 		env: process.env,
 		signal: snapshot.signal,
-		timeoutMs: (check.timeoutMs ?? 600_000) + 900_000,
+		timeoutMs: 2 * (check.timeoutMs ?? 600_000) + 1_800_000,
 		log: join(snapshot.queue.home, 'logs', `primary-unit-${randomUUID()}.log`),
 		maxLogBytes: 2 * 1024 * 1024
 	});

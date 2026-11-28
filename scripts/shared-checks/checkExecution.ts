@@ -8,7 +8,12 @@ import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
-import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
+import type {
+	CheckAttempt,
+	CheckFailure,
+	CheckOutcome,
+	CheckSnapshot
+} from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
@@ -62,7 +67,7 @@ export async function executeCandidate(
 			satisfied,
 			leaseSignal
 		);
-		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
+		return finish(failed ? 'failed' : 'passed', observed, failed?.detail, failed?.kind);
 	});
 }
 
@@ -98,7 +103,8 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 	return (
 		status: CheckOutcome['status'],
 		checks: CheckObservation[],
-		detail = plan.reason
+		detail = plan.reason,
+		failureKind?: 'timeout'
 	): CheckOutcome => ({
 		status,
 		mode: plan.mode,
@@ -108,6 +114,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		tree: candidate.tree,
 		checks,
 		detail,
+		...(failureKind ? { failureKind } : {}),
 		elapsedMs: Math.round(performance.now() - started)
 	});
 }
@@ -117,7 +124,7 @@ async function runPlan(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	const setup = [installCheckDependencies, ...(plan.setup ?? [])].filter(
 		(check) =>
 			check !== installCheckDependencies || existsSync(join(snapshot.directory, 'bun.lock'))
@@ -125,7 +132,7 @@ async function runPlan(
 	for (const check of setup) {
 		const result = await runCheck(snapshot, check);
 		snapshot.signal.throwIfAborted();
-		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
+		if (result.status !== 'passed') return checkFailure(check, result);
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
 	try {
@@ -146,7 +153,7 @@ async function runChecks(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	for (const [index, check] of checks.entries()) {
 		const previous = satisfied.get(check.id);
 		const prepare =
@@ -164,10 +171,19 @@ async function runChecks(
 			source: 'executed',
 			ms: result.durationMs,
 			log: result.log.path,
-			...(result.shardLogs ? { shardLogs: result.shardLogs } : {})
+			...(result.shardLogs ? { shardLogs: result.shardLogs } : {}),
+			...(result.timeoutRetry ? { timeoutRetry: result.timeoutRetry } : {})
 		});
-		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
+		if (result.status !== 'passed') return checkFailure(check, result);
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 		cache.save(check);
 	}
+}
+
+function checkFailure(check: SharedCheck, result: CheckAttempt): CheckFailure {
+	const retry = result.timeoutRetry ? ` Initial timeout log: ${result.timeoutRetry.log}.` : '';
+	return {
+		detail: `${check.id} ${result.status}. Log: ${result.log.path}.${retry}`,
+		...(result.status === 'timeout' ? { kind: 'timeout' } : {})
+	};
 }

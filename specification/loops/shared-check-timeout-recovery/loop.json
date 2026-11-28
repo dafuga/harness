@@ -1,0 +1,45 @@
+{
+	"name": "shared-check-timeout-recovery",
+	"goal": "Checks get bounded load-adjusted deadlines and retry timeout-only results once with one worker.",
+	"createdAt": "2026-11-28T23:44:55.192Z",
+	"updatedAt": "2026-11-28T23:49:13.796Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:49:12.214Z",
+			"evidence": "Daniel requested load-scaled budgets and exactly one serial rerun of timeout-only red. Genuine assertions, unhandled errors, and unsafe cleanup must remain failures."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:49:13.043Z",
+			"evidence": "Scale to twice nominal at high load. Use Vitest task and run-level errors to classify timeout-only failures, save both logs, and skip batch isolation after a repeated timeout."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:49:13.796Z",
+			"evidence": "Thirteen focused MB2 timeout and unit-worker cases passed, including actual Vitest timeouts with and without a failing assertion."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

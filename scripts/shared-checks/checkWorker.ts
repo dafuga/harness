@@ -97,7 +97,11 @@ async function bisectBatch(batch: CheckRequest[], context: CheckBatch): Promise<
 	deps.signal.throwIfAborted();
 	const verdict = await tryBatch(batch, context);
 	deps.signal.throwIfAborted();
-	if (verdict.status !== 'failed' || batch.every(({ commit }) => commit === batch[0]!.commit)) {
+	if (
+		verdict.status !== 'failed' ||
+		verdict.failureKind === 'timeout' ||
+		batch.every(({ commit }) => commit === batch[0]!.commit)
+	) {
 		remember(batch, results, verdict);
 		return;
 	}

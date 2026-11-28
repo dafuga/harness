@@ -19,6 +19,7 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { rootUnitTimeoutMs } from './checkTimeouts';
 import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
@@ -79,7 +80,7 @@ function broadPlan(mode: 'release' | 'unknown', reason?: string): CheckPlan {
 			id,
 			command: id === 'test:unit' ? unitTestCommand : ['bun', ...legacy.command(id)],
 			browser: broadBrowser.has(id),
-			timeoutMs: 3_600_000
+			timeoutMs: id === 'test:unit' ? rootUnitTimeoutMs : 3_600_000
 		}))
 	};
 }
