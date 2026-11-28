@@ -1282,6 +1282,12 @@
 				"required": true
 			},
 			{
+				"name": "recordCosReceipts.open",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": false,
+				"default": []
+			},
+			{
 				"name": "cosReceiptReference.alert",
 				"type": "TrackerWatchdogAlert",
 				"required": true
@@ -4739,6 +4745,12 @@
 						"name": "recordCosReceipts.alerts",
 						"type": "readonly TrackerWatchdogAlert[]",
 						"required": true
+					},
+					{
+						"name": "recordCosReceipts.open",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": false,
+						"default": []
 					}
 				],
 				"outputs": [

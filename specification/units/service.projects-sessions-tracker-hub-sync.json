@@ -19,11 +19,11 @@
 			"src/services/projects-sessions/tracker-hub-sync/hubHttp.ts",
 			"src/services/projects-sessions/tracker-hub-sync/hubRoutes.ts",
 			"src/services/projects-sessions/tracker-hub-sync/readJournalPage.ts",
+			"src/services/projects-sessions/tracker-hub-sync/serveSyncedDraft.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.types.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
-			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts",
-			"src/services/projects-sessions/tracker-hub-sync/serveSyncedDraft.ts"
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts"
 		],
 		"symbols": [
 			"TrackerHubSyncService",
@@ -52,6 +52,7 @@
 			"recordFleetTelemetry",
 			"parseBody",
 			"readJournalPage",
+			"serveSyncedDraft",
 			"areaClaim",
 			"areaDecision",
 			"areaIntersects",
@@ -65,8 +66,7 @@
 			"trackerLandingAuthority",
 			"LandingRequest",
 			"LandingDecision",
-			"Entry",
-			"serveSyncedDraft"
+			"Entry"
 		]
 	},
 	"contract": {
@@ -113,6 +113,11 @@
 				"name": "readTrackerHubBody.request",
 				"type": "TrackerHubRequest",
 				"required": true
+			},
+			{
+				"name": "readTrackerHubBody.maximum",
+				"type": "number",
+				"required": false
 			},
 			{
 				"name": "trackerHubResponse.status",
@@ -201,6 +206,26 @@
 				"required": true
 			},
 			{
+				"name": "serveSyncedDraft.service",
+				"type": "TrackerOutgoingDraftService",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.method",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.peer",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "areaIntersects.left",
 				"type": "string",
 				"required": true
@@ -224,31 +249,6 @@
 				"name": "trackerLandingAuthority.now",
 				"type": "() => number",
 				"required": false
-			},
-			{
-				"name": "readTrackerHubBody.maximum",
-				"type": "number",
-				"required": false
-			},
-			{
-				"name": "serveSyncedDraft.service",
-				"type": "TrackerOutgoingDraftService",
-				"required": true
-			},
-			{
-				"name": "serveSyncedDraft.method",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "serveSyncedDraft.body",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "serveSyncedDraft.peer",
-				"type": "string",
-				"required": true
 			}
 		],
 		"outputs": [
@@ -565,6 +565,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "serveSyncedDraft",
+				"inputs": [
+					{
+						"name": "serveSyncedDraft.service",
+						"type": "TrackerOutgoingDraftService",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.method",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.peer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveSyncedDraft",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "areaIntersects",
 				"inputs": [
 					{
@@ -623,39 +656,6 @@
 					{
 						"name": "trackerLandingAuthority",
 						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "serveSyncedDraft",
-				"inputs": [
-					{
-						"name": "serveSyncedDraft.service",
-						"type": "TrackerOutgoingDraftService",
-						"required": true
-					},
-					{
-						"name": "serveSyncedDraft.method",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "serveSyncedDraft.body",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "serveSyncedDraft.peer",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "serveSyncedDraft",
-						"type": "Response"
 					}
 				],
 				"errors": [],
@@ -733,12 +733,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "service.projects-sessions-tracker-persistence",
+			"unit": "service.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "service.projects-sessions-tracker-outgoing-draft",
+			"unit": "service.projects-sessions-tracker-persistence",
 			"via": "import",
 			"origin": "derived"
 		}
@@ -753,9 +753,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"tracker-hub-sync"
-	],
+	"scenarios": ["tracker-hub-sync"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

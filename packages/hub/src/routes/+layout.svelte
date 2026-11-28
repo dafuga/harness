@@ -20,8 +20,9 @@
 	const docked = $derived(hubDockPage(page.route.id));
 	const source = provideHubHomeSource(browser, () => (docked ? session.actor?.id : undefined));
 	// An answer given on Home and in the dock is the same answer.
+	const outgoingEnabled = $derived(source.home?.outgoingDrafts === true);
 	const outgoing = $derived(
-		source.home?.outgoingDrafts && session.actor?.id ? homeOutgoing(browser.api) : undefined
+		outgoingEnabled && session.actor?.id ? homeOutgoing(browser.api) : undefined
 	);
 	provideHomeCosChat(source.refresh, () => outgoing);
 	onMount(() => void session.refresh());

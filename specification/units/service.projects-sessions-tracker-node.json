@@ -21,6 +21,7 @@
 			"src/services/projects-sessions/TrackerNodeService.types.ts",
 			"src/services/projects-sessions/tracker-node-service/TrackerNodeStartupError.ts",
 			"src/services/projects-sessions/tracker-node-service/TrackerNodeTransportError.ts",
+			"src/services/projects-sessions/tracker-node-service/configuredOutgoingProvider.ts",
 			"src/services/projects-sessions/tracker-node-service/confirmTrackerLaunch.ts",
 			"src/services/projects-sessions/tracker-node-service/holdLegacySupervisorSocket.ts",
 			"src/services/projects-sessions/tracker-node-service/readTrackerBackupList.ts",
@@ -35,8 +36,7 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
-			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts",
-			"src/services/projects-sessions/tracker-node-service/configuredOutgoingProvider.ts"
+			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts"
 		],
 		"symbols": [
 			"TrackerNodeService",
@@ -46,6 +46,7 @@
 			"TrackerNodeStartupError",
 			"TrackerNodeTransportError",
 			"TrackerNodeTransportError.constructor",
+			"configuredOutgoingProvider",
 			"trackerLaunchAwareItemResponse",
 			"stopTrackerRun",
 			"holdLegacySupervisorSocket",
@@ -76,8 +77,7 @@
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
 			"trackerUpstreamLink",
-			"allowedTrackerTransport",
-			"configuredOutgoingProvider"
+			"allowedTrackerTransport"
 		]
 	},
 	"contract": {
@@ -97,6 +97,16 @@
 				"name": "TrackerNodeTransportError.constructor.status",
 				"type": "number",
 				"required": false
+			},
+			{
+				"name": "configuredOutgoingProvider.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
+				"name": "configuredOutgoingProvider.paths",
+				"type": "{ gmail?: string; providers?: string }",
+				"required": true
 			},
 			{
 				"name": "trackerLaunchAwareItemResponse.request",
@@ -347,22 +357,16 @@
 				"name": "allowedTrackerTransport.url",
 				"type": "URL",
 				"required": true
-			},
-			{
-				"name": "configuredOutgoingProvider.config",
-				"type": "TrackerNodeConfig",
-				"required": true
-			},
-			{
-				"name": "configuredOutgoingProvider.paths",
-				"type": "{ gmail?: string; providers?: string }",
-				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerNodeService.start",
 				"type": "Promise<TrackerNodeOwner>"
+			},
+			{
+				"name": "configuredOutgoingProvider",
+				"type": "TrackerNativeRuntimeOptions['outgoingProvider']"
 			},
 			{
 				"name": "trackerLaunchAwareItemResponse",
@@ -471,10 +475,6 @@
 			{
 				"name": "allowedTrackerTransport",
 				"type": "boolean"
-			},
-			{
-				"name": "configuredOutgoingProvider",
-				"type": "TrackerNativeRuntimeOptions['outgoingProvider']"
 			}
 		],
 		"errors": [
@@ -518,6 +518,29 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "configuredOutgoingProvider",
+				"inputs": [
+					{
+						"name": "configuredOutgoingProvider.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					},
+					{
+						"name": "configuredOutgoingProvider.paths",
+						"type": "{ gmail?: string; providers?: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredOutgoingProvider",
+						"type": "TrackerNativeRuntimeOptions['outgoingProvider']"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1136,29 +1159,6 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
-			},
-			{
-				"name": "configuredOutgoingProvider",
-				"inputs": [
-					{
-						"name": "configuredOutgoingProvider.config",
-						"type": "TrackerNodeConfig",
-						"required": true
-					},
-					{
-						"name": "configuredOutgoingProvider.paths",
-						"type": "{ gmail?: string; providers?: string }",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "configuredOutgoingProvider",
-						"type": "TrackerNativeRuntimeOptions['outgoingProvider']"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -1189,6 +1189,16 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.agents-providers-slack",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-slack-adapter-slack-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.open-sqlite",
 			"via": "import",
 			"origin": "derived"
@@ -1199,12 +1209,37 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-github-comment",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail-send",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-job-process",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-machine-sampler",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-outgoing-driver",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-sms-send",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1250,6 +1285,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1309,6 +1349,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-persistence",
 			"via": "import",
 			"origin": "derived"
@@ -1325,51 +1370,6 @@
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-pane",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.agents-providers-slack",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.agents-providers-slack-adapter-slack-wire",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.projects-sessions-tracker-github-comment",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.projects-sessions-tracker-gmail-send",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.projects-sessions-tracker-host-process",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.projects-sessions-tracker-outgoing-driver",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.projects-sessions-tracker-sms-send",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "repository.projects-sessions-tracker-outgoing-draft",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "service.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		}
