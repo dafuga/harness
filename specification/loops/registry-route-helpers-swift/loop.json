@@ -2,7 +2,7 @@
 	"name": "registry-route-helpers-swift",
 	"goal": "units index registers SvelteKit route helper modules and Capacitor iOS Swift feature folders as units, so no tracked source file stays without an owner",
 	"createdAt": "2026-11-28T22:56:34.034Z",
-	"updatedAt": "2026-11-28T23:06:20.004Z",
+	"updatedAt": "2026-11-28T23:35:19.270Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-28T23:35:19.270Z",
+			"evidence": "siblings-09296ee9-d6af-4986-b3a0-2c5628ba88b0.json"
 		},
 		{
 			"id": "verify",
