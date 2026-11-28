@@ -22,12 +22,26 @@
 				"name": "installBundledTracker.input",
 				"type": "TrackerBundleInput",
 				"required": true
+			},
+			{
+				"name": "trackerSessionLinks.config",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerSessionLinks.layout",
+				"type": "TrackerBundleLayout",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "installBundledTracker",
 				"type": "Promise<TrackerBundleOutcome>"
+			},
+			{
+				"name": "trackerSessionLinks",
+				"type": "Promise<ReleaseLink[]>"
 			}
 		],
 		"errors": [],
@@ -46,6 +60,29 @@
 					{
 						"name": "installBundledTracker",
 						"type": "Promise<TrackerBundleOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerSessionLinks",
+				"inputs": [
+					{
+						"name": "trackerSessionLinks.config",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerSessionLinks.layout",
+						"type": "TrackerBundleLayout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerSessionLinks",
+						"type": "Promise<ReleaseLink[]>"
 					}
 				],
 				"errors": [],
