@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-column-announce",
+	"uid": "u_ljcjhsfijb",
+	"kind": "function",
+	"title": "hubColumnAnnounce",
+	"responsibility": "Writes the aria-live sentence for a newly shown Hub board column: its place, how many tasks it holds, how many need Daniel and how many are drawn.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnAnnounce.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnAnnounce.types.ts"
+		],
+		"symbols": ["columnAnnouncement", "ColumnAnnouncementInput"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "columnAnnouncement.input",
+				"type": "ColumnAnnouncementInput",
+				"required": true,
+				"description": "label, 1-based position, total columns, task count, and optional needsYou and shown counts; all must be whole numbers of 0 or more."
+			}
+		],
+		"outputs": [
+			{
+				"name": "columnAnnouncement",
+				"type": "string",
+				"description": "Sentence such as 'Blocked, column 3 of 4. 12 tasks. 3 need you. Showing 8.'; the needs-you part appears only above 0 and the showing part only when shown is below count."
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "'Impossible column numbers' when a number is not a whole number of 0 or more, total is below 1, position is outside 1..total, or needsYou or shown exceeds count."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "columnAnnouncement",
+				"inputs": [
+					{
+						"name": "columnAnnouncement.input",
+						"type": "ColumnAnnouncementInput",
+						"required": true,
+						"description": "label, 1-based position, total columns, task count, and optional needsYou and shown counts; all must be whole numbers of 0 or more."
+					}
+				],
+				"outputs": [
+					{
+						"name": "columnAnnouncement",
+						"type": "string",
+						"description": "Sentence such as 'Blocked, column 3 of 4. 12 tasks. 3 need you. Showing 8.'; the needs-you part appears only above 0 and the showing part only when shown is below count."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "'Impossible column numbers' when a number is not a whole number of 0 or more, total is below 1, position is outside 1..total, or needsYou or shown exceeds count."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnAnnounce.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnAnnounce.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
