@@ -1,0 +1,99 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-swipe-columns",
+	"uid": "u_2nx3v62rtk",
+	"kind": "function",
+	"title": "swipeColumns",
+	"responsibility": "Owns the swipeColumns shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/swipeColumns.types.ts"
+		],
+		"symbols": ["swipeColumns", "SwipeColumnsOptions", "SwipeColumnsAction"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "swipeColumns.node",
+				"type": "HTMLElement",
+				"required": true
+			},
+			{
+				"name": "swipeColumns.options",
+				"type": "SwipeColumnsOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "swipeColumns",
+				"type": "SwipeColumnsAction"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "found",
+		"operations": [
+			{
+				"name": "swipeColumns",
+				"inputs": [
+					{
+						"name": "swipeColumns.node",
+						"type": "HTMLElement",
+						"required": true
+					},
+					{
+						"name": "swipeColumns.options",
+						"type": "SwipeColumnsOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "swipeColumns",
+						"type": "SwipeColumnsAction"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-board-swipe",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/swipeColumns.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
