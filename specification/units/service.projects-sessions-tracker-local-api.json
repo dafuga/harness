@@ -1358,6 +1358,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-next-tracker-clock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-normalize-tracker-item-fields",
 			"via": "import",
 			"origin": "derived"

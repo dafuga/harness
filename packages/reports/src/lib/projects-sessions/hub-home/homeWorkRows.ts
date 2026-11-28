@@ -26,11 +26,7 @@ function runFacts(item: TrackerItemRecord, run: Partial<TrackerRunRecord> = {}) 
 }
 
 /** @pure One row of an item, from a run when it has one. */
-export function workRow(
-	work: ItemWork,
-	state: HomeWorkState,
-	run?: TrackerRunRecord
-): HomeWorkRow {
+export function workRow(work: ItemWork, state: HomeWorkState, run?: TrackerRunRecord): HomeWorkRow {
 	const { item } = work;
 	return {
 		key: run ? `run:${run.node ?? ''}:${run.id}` : `item:${item.id}`,
@@ -43,6 +39,7 @@ export function workRow(
 		now: state === 'queued' ? queuedReason(run) : homeWorkNow(item),
 		owner: homeText(item.owner, 200),
 		model: homeText(runModel(run) ?? item.model, 200),
+		taskType: homeText(item.taskType, 200),
 		updatedAt: isoTime(item.updated_at),
 		...runFacts(item, run)
 	};

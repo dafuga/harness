@@ -2,7 +2,7 @@
 import { classifyTrackerTask, projectOf } from './classifyTrackerTask';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { pickTrackerModel } from './pickTrackerModel';
-import type { TrackerLadderConfig } from './parseTrackerModelSpec.types';
+import type { TrackerModelSelectionOptions } from './pickTrackerModel.types';
 import { trackerModelHistory } from './trackerRunReport';
 import type { TrackerRunRow } from './trackerRunReport.types';
 
@@ -10,12 +10,9 @@ import type { TrackerRunRow } from './trackerRunReport.types';
 export function pickTrackerModelFromRuns(
 	item: TrackerModelItem,
 	finished: () => readonly TrackerRunRow[],
-	{
-		cfg,
-		now,
-		claudePreferredUntil
-	}: { cfg?: TrackerLadderConfig; now?: number; claudePreferredUntil?: string } = {}
+	selection: Omit<TrackerModelSelectionOptions, 'history'> = {}
 ) {
+	const { cfg } = selection;
 	const history = item.model
 		? undefined
 		: trackerModelHistory(
@@ -23,5 +20,5 @@ export function pickTrackerModelFromRuns(
 				{ kind: classifyTrackerTask(item), project: projectOf(item) },
 				cfg?.autolaunch?.learning?.minSamples
 			);
-	return pickTrackerModel(item, { cfg, history, now, claudePreferredUntil });
+	return pickTrackerModel(item, { ...selection, history });
 }

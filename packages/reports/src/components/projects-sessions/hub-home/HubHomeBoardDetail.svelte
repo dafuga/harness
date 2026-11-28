@@ -39,6 +39,7 @@
 			['Agent', card.row.owner],
 			['Computer', boardComputerName(card.row.computer)],
 			['Model', boardModel(card.row.model)],
+			['Task type', card.row.taskType],
 			['Started', card.row.startedAt && boardTime(card.row.startedAt, now)],
 			[card.column === 'progress' ? 'ETA' : 'Due', card.due && boardTime(card.due, now)],
 			['Task', card.row.itemId]

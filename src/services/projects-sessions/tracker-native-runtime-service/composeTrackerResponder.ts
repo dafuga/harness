@@ -19,7 +19,8 @@ export function composeTrackerResponder(
 	const { store, machines } = runtime;
 	const { syncResponder, role, now = Date.now } = options;
 	if (!syncResponder) return undefined;
-	const duePolicy = role === 'hub' ? trackerHubDuePolicy(store, now) : undefined;
+	const modelStatusFile = options.ladderConfig?.autolaunch?.modelStatusFile;
+	const duePolicy = role === 'hub' ? trackerHubDuePolicy(store, now, modelStatusFile) : undefined;
 	const { scheduler, ...permits } = composed;
 	return new TrackerHubSyncService({
 		// A spoke's responder serves its Mac peer, which exchanges run history while the hub is down.
