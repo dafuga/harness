@@ -7,7 +7,9 @@ export function columnLink<T extends string>(
 	column: T,
 	card?: string | null
 ): string {
-	throw new Error(`columnLink is not built yet (${ids.length} ${column} ${card})`);
+	if (!ids.includes(column)) throw new RangeError('Unknown board column');
+	const base = `#board=${column}`;
+	return card ? `${base}&card=${encodeURIComponent(card)}` : base;
 }
 
 /** @pure The column and card a URL hash names, or null when it names no known column. */
@@ -15,5 +17,8 @@ export function readColumnLink<T extends string>(
 	ids: readonly T[],
 	hash: string
 ): ColumnLink<T> | null {
-	throw new Error(`readColumnLink is not built yet (${ids.length} ${hash})`);
+	const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+	const column = ids.find((id) => id === params.get('board'));
+	if (column === undefined) return null;
+	return { column, card: params.get('card') || null };
 }
