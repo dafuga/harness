@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-28T20:40:05.338Z","name":"yqrsta-harness-executable-per-launch","goal":"Sessions launched after a release repoints the Tracker tool links get the new Harness executable without a daemon restart, including after a Mac app self-install","template":"bug-fix","templateLineage":["bug-fix"]}
