@@ -27,16 +27,11 @@
 				"description": "Reads finished Tracker run rows. It is called only when the item has no explicit model pin."
 			},
 			{
-				"name": "pickTrackerModelFromRuns.cfg",
-				"type": "TrackerLadderConfig",
+				"name": "pickTrackerModelFromRuns.selection",
+				"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 				"required": false,
-				"description": "Optional ladder, routing and minimum sample configuration for learning from prior runs."
-			},
-			{
-				"name": "pickTrackerModelFromRuns.now",
-				"type": "number",
-				"required": false,
-				"description": "Optional epoch milliseconds used for model eligibility. The selector defaults to the current time."
+				"default": {},
+				"description": "Optional ladder, routing, minimum sample, clock and Claude preference settings. Finished-run history comes from the run rows."
 			}
 		],
 		"outputs": [
@@ -65,16 +60,11 @@
 						"description": "Reads finished Tracker run rows. It is called only when the item has no explicit model pin."
 					},
 					{
-						"name": "pickTrackerModelFromRuns.cfg",
-						"type": "TrackerLadderConfig",
+						"name": "pickTrackerModelFromRuns.selection",
+						"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 						"required": false,
-						"description": "Optional ladder, routing and minimum sample configuration for learning from prior runs."
-					},
-					{
-						"name": "pickTrackerModelFromRuns.now",
-						"type": "number",
-						"required": false,
-						"description": "Optional epoch milliseconds used for model eligibility. The selector defaults to the current time."
+						"default": {},
+						"description": "Optional ladder, routing, minimum sample, clock and Claude preference settings. Finished-run history comes from the run rows."
 					}
 				],
 				"outputs": [
@@ -93,11 +83,6 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-classify-tracker-task",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
 		},

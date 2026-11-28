@@ -108,7 +108,10 @@ operator verifies the stopped database and chooses a rollback.
   includes completed items. The digest counts distinct items chased in the
   last seven days.
   `ignore` and `unignore` use journal transitions and retain the actor, notes,
-  and prior status. Automatic expiry for `ignore --until` is still pending.
+  and prior status. The hub restores the previous status when an
+  `ignore --until` deadline passes and records an expiry note. Date-only
+  deadlines expire at midnight in the configured Tracker time zone.
+  Ignores without a deadline stay in place until explicitly cleared.
   `sync` wakes the configured spoke links. Native launch writes a durable
   intent for the selected node. A fenced host can also run the scheduler
   and reconcile launches. Commands outside the native list fail explicitly.
@@ -159,7 +162,10 @@ operator verifies the stopped database and chooses a rollback.
 - **Recovery and handoff.** Tracker alerts on missing sessions and uses its
   normal dispatch path to recover eligible items with briefs after a grace
   period. It rechecks the live pane inventory before requesting recovery.
-  Recovery and retry use the same gates as automatic pickup. Tracker holds
+  A host can recover an item ahead of its due date when it has a recorded
+  start for that item. A current answer can also resume its original live
+  session ahead of the deadline. First unattended starts still wait until due.
+  Recovery, retry, and automatic pickup share the scheduling holds. Tracker holds
   personal and Chief of Staff work, reminders, non-task items, opted-out,
   blocked, inactive or parked items, and items waiting on Daniel. Titles
   containing `PROD DEPLOY` require an explicit launch for every attempt.
@@ -193,14 +199,23 @@ operator verifies the stopped database and chooses a rollback.
   dispatch. It checks at any hour, after two idle hours by default. Configure `hostEffects.watchdog.idleWorkMinutes` to change
   that threshold. The dispatcher chooses an approved computer, applies
   normal capacity and retries pending requests. The digest lists queued
-  requests and their wait. If the task has no approved placement, the
+  requests and their wait. A future due time holds unattended requests,
+  claims and retries until the item is due. If the task has no approved placement, the
   watchdog alerts Chief of Staff. Ordinary tasks added by Daniel or
   Chief of Staff queue by default. `tracker add ... --later` records a
-  persistent opt-out. `tracker launch on ITEM` re-enables automatic pickup.
+  24-hour pause. `tracker unlaunch ITEM` cancels a pending request and
+  pauses automatic pickup for 24 hours. `tracker launch on ITEM` clears
+  a pause early. The digest lists open pauses with the reason and expiry.
+  Explicit manual intake keeps its source's launch policy.
   For active context above
   150,000 tokens, Tracker requests a short handoff once an owned pane is
-  idle. It closes that pane for a fresh launch only after it verifies the
-  handoff note and original attempt. Busy, attached, and unowned panes
+  idle. Workers can also file their own checkpoint using a Tracker note
+  that starts with `stopped: watchdog context handoff; resume from:`, then
+  leave the item in progress and pause at the idle prompt. After verifying
+  the note and original attempt, Tracker closes the pane and recovers
+  the same item with the recorded model and effort in a fresh session.
+  An overdue checkpoint alerts Chief of Staff while the item remains active.
+  Busy, attached, and unowned panes
   require Chief of Staff attention. Transcript roots allow local context
   measurement without including transcript contents in alerts.
 
@@ -363,9 +378,38 @@ due scheduling is enabled, subject to the usual eligibility and grant checks.
 `launch.due: true` enables due scheduling through the existing due-owner and
 signed permit path. The primary adapter's `scheduleDue` opt-in works
 independently. Its `dueDisk` limits apply to its due work and are checked
-against the repository and managed worktree disks. `maxConcurrent` counts
-retained running work, committed reservations, and independent live
-sessions. Carry forward the verified host value.
+against the repository and managed worktree disks.
+
+The Mac launcher defaults to 20 concurrent sessions. `maxConcurrent` is an
+explicit ceiling for running and verifying sessions and committed launch
+reservations. It advertises and admits up to one new session per GiB of
+available RAM above the existing 25% reserve. The disk and inode checks still
+apply at launch. Automatic placement and due-start grants keep the stale
+telemetry, memory, swap and disk checks. Placement estimates CPU cores and RAM from the upper quartile of recent
+process-group peaks for light agent or heavy test work, with defaults for
+new installations. It scores the workload ratio against each host’s cores
+per GiB, then packs work into available CPU and RAM below 80% and 75%
+utilisation targets. The Hub shows actual readings next to both targets.
+A scheduling round deducts already assigned demand when ranking the next
+run. Mac launch CPU utilisation affects ranking. Heavy test placement uses
+CPU and RAM fit and retains the overload guard.
+
+For the combined release that enables RAM-based placement, set
+`hostEffects.launch.maxConcurrent` to 20 on `harbor-mbp-2` in place of its
+emergency value of 5. Carry forward 20 on `daniel-primary-mbp`. Preserve any
+explicit `nonHarborSessionLimit` if configured. Verify both installed ceilings
+and each host's RAM-limited free slots after activation.
+
+Managed full checks and browser suites use the separate macOS heavy test
+lanes. On a Mac with at least 10 cores, the first two suites can run at
+background priority and subsequent suites wait for a free lane and lower
+load. Use `harness resources run --heavy-test -- <command>` for other heavy
+suites. In a managed session, `tracker host-work ssh auto -- <command>`
+chooses an eligible Mac for a portable CPU-heavy command and runs it through
+the managed lane with the estimated budget. Remote execution uses the
+existing SSH route for that Tracker computer. The command must use paths
+available on either target. Follow any suite-specific host restriction.
+The lane policy leaves production monitors outside the heavy test queue.
 
 To route tester corrections, configure `adapter.followUp` for one retained
 GitHub task source. Set `target` to its `owner/repo`, `author` to the tester's
@@ -424,6 +468,28 @@ integration. The host-side client binding keeps
 the daemon socket, signing key, and credentials outside guest storage.
 Worker exit alone never completes the Tracker item. Keep the Docker lane
 held on the protected hosts until the production seams pass rehearsal.
+
+### Area claims and Harness PR landings
+
+A session declares the repository-relative paths it intends to edit in two ways: an `Areas: src/launcher, test/launcher` line in the item notes, or `tracker claim ITEM PATH...`. A launch is held only when two sessions declared the same code area. A directory covers its descendants and Mac case aliases match. The hold records the waiting order for Chief of Staff. Only declared areas are stored. Closing the item, blocking it or stopping the run releases its claim. The current claim appears in the item data and Hub Home. A running session claims additional paths before editing them.
+
+Every other doubt starts the session and is listed under area warnings in its brief:
+
+- paths guessed from mentioned file names or linked pull requests that fall in another session's declared area. These guesses are compared and never stored, and only the first 512 are compared;
+- open pull requests that touch the declared or guessed paths, or a note that none were compared because the item names no path;
+- a GitHub checkout with no read binding, a failed pull request read, or an origin that is not a recognised GitHub remote;
+- invalid declared paths, and declarations beyond the first 512;
+- live runs on the project that declared no areas;
+- a claim the hub could not record, because it does not show the current launch or an earlier session of the item still holds a claim (the same declared area still holds);
+- an unreadable checkout or an unreachable hub. Declared areas are then neither checked nor recorded.
+
+Until sessions declare their areas, the guard warns about overlaps and does not prevent them. `tracker claim` exits non-zero unless its paths are held, and prints the warnings either way.
+
+For pull request warnings, give each GitHub checkout in `hostEffects.launch.repositories` a `github` object with an absolute `executable` path and a private `configDirectory` for that repository's read identity. Launches work without it. Non-Git workspaces and checkouts without a recognised GitHub origin use the configured project name as their claim namespace.
+
+Every Harness session and Chief of Staff runs `tracker land ITEM PR` from its clean PR checkout. The hub grants one FIFO slot per repository. The caller rebases on fresh main, pushes its feature branch with a lease, and submits the exact head through `bun run check --item ITEM --commit SHA --exact --json`. A changed base, changed PR head, failed check or mismatched receipt prevents the merge. The caller requests a squash merge using GitHub's expected-head check, then verifies the squash parent and tree. GitHub has no expected-base argument for that operation, so every writer to main must participate in the queue.
+
+After a lost GitHub response, use `tracker land ITEM PR --reconcile` on the originating computer. A merge in flight keeps its slot across restarts. Reconciliation releases it after confirming the matching merge or that the old request can no longer land. If GitHub still reports the original open head, inspect the PR and allow it to settle. A parent or tree mismatch requires Chief of Staff to inspect the repository.
 
 ### Launch resource guards
 
@@ -562,6 +628,19 @@ done or snoozed it follows up like any reminder. To end the series, run
 scheduler ignores reminders. Every computer needs this release before it can
 create or finish a repeating reminder.
 
+### Upcoming reminders
+
+Hub Home, the Mac inbox and the iPhone inbox list open items due or reminding in
+the next 14 days, soonest first, in Europe/Lisbon time, with passed ones marked
+overdue. Personal holds the `personal`, `dad`, `family`, `doc`, `claire`,
+`boating`, `coach` and `life-coach` agents; its rows show only the title,
+without bracketed asides. Work, grouped by project, holds reminders (kind
+`reminder` or a title starting "Reminder") and items owned by Daniel that have
+no automatic launch. Recurring jobs and sensitive items are never listed. A row
+shows the coming reminder time, else the coming due time, so a snooze moves it.
+Done and Snooze (tomorrow 09:00 or in a week) write to the Tracker and name the
+time shown. The Hub shows this once the linked Mac runs this release.
+
 ### Scheduled reminders on other items
 
 Use `tracker remind <id> --at <ISO timestamp with a time zone>` for an
@@ -686,8 +765,8 @@ Change it in the configuration and restart the node.
       canonical block ships with Harness and names only native commands.
 - [x] Print human `history`, `check` and refused-duplicate matches, and the model pick
       after `add`. `block` accepts `--no-needs-daniel`; `--needs-daniel` points to `flag`.
-- [ ] Schedule ignore expiry on the hub. Compare remaining legacy output for
-      `rm` and empty `list`.
+- [x] Schedule ignore expiry on the hub.
+- [ ] Compare remaining legacy output for `rm` and empty `list`.
 
 ## Computers and placement
 
@@ -716,17 +795,20 @@ Sampling is read-only, so it also runs while host effects are held.
   `overload` watchdog alert with its heaviest sessions and a suggested move.
   It never asks Daniel. After 10 calm minutes the item closes and the alert
   clears. An ignored item is not raised again.
-- `--computer auto` picks, among computers whose launcher is polling, maps the
-  task's project and has a free slot, the best one that fits. Heavy work
-  prefers the primary Mac and light work the shared box. A task that names a
-  checkout, or has no known fit, stays on this computer. A request without
-  `--computer` also stays on this computer, and so do due tasks.
+- A launch without a computer preference, or with `--computer auto`, considers
+  polling launchers that map the project and have free slots. Light sessions
+  favor available RAM and slots on memory-rich computers like MB2. Builds and
+  portable browser tests favor free cores on CPU-rich computers like the primary
+  Mac. Desktop computer-use and Chrome work queue on the primary Mac. A named
+  computer or checkout keeps its target. With no known fit, portable launches
+  use the local default. Due tasks keep their configured ownership rules.
 - The hub assigns a queued launch that names no computer to such a peer, with
   a note, and keeps it otherwise.
 - The hub grants a due start to a peer that reports resources only while its
-  sample is at most 135 seconds old and it is not overloaded. A Mac peer is also
-  held while its latest one-minute load is at least 15. A peer that has never
-  reported resources runs an earlier release and keeps its grant.
+  sample is at most 135 seconds old and its session admission checks pass.
+  Mac sessions use memory, swap and disk admission checks. Mac heavy-test lanes
+  have a separate CPU load guard. A peer that has never reported resources
+  keeps its grant and applies its local checks.
 
 ### Work sent to another computer
 

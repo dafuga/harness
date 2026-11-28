@@ -10,32 +10,10 @@ import type {
 } from './planTrackerItemMutation.types';
 import { normalizeTrackerParkUntil, trackerIsoTime, trackerTimeZone } from './normalizeTrackerDue';
 import { trackerItemLaunchFields } from './trackerItemLaunchFields';
+import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
-
-const apiFields = [
-	'kind',
-	'title',
-	'status',
-	'due',
-	'owner',
-	'agent',
-	'notes',
-	'parent',
-	'question',
-	'options',
-	'confirm',
-	'needs_daniel',
-	'auto',
-	'remind_at',
-	'project',
-	'repo',
-	'computer',
-	'model',
-	'sensitive',
-	'every',
-	'every_tz'
-];
+import { trackerItemApiFields as apiFields } from './trackerItemApiFields';
 
 export function trackerItemInput(
 	body: TrackerItemInput,
@@ -48,11 +26,13 @@ export function trackerItemInput(
 	}
 	applyRecurrenceFields(fields, current);
 	validateNamedModel(fields, context, current);
+	Object.assign(fields, trackerModelChoiceFields(fields, body));
 	applyAliases(fields, body, context.node);
 	if (body.next_step !== undefined) Object.assign(fields, trackerNextStepFields(body.next_step));
 	if (!current && body.later === true) {
 		if (requestsTrackerLaunch(fields.auto)) throw trackerItemError('--later conflicts with --auto');
 		fields.schedule_off = 1;
+		fields.schedule_hold_reason = 'Task added with --later';
 	}
 	checkItemInput(fields, context, body.force, current);
 	return trackerItemLaunchFields(fields, context, current);

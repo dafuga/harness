@@ -4,10 +4,10 @@ import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerT
 import { readClaudeCosReceipts } from '../../../adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema';
-import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
-import { cosSendWindowStart } from './trackerCosWindow';
+import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -100,13 +100,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		async send(alerts, signal, queue) {
 			const now = Date.now();
 			if (cosSendWindowStart(now) === null) return false;
-			if (
-				now < nextCosTick &&
-				!alerts.some(
-					({ kind }) => kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind
-				)
-			)
-				return false;
+			if (now < nextCosTick && !alerts.some(({ kind }) => skipsCosTick(kind))) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
@@ -115,6 +109,13 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 			return sent;
 		}
 	};
+}
+
+/** Held asks cannot wait for the half-hour tick: the safety notice is due after 30 minutes. */
+function skipsCosTick(kind: string) {
+	return (
+		kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind || isChiefReviewAlert(kind)
+	);
 }
 
 function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {

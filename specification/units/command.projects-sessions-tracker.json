@@ -16,13 +16,13 @@
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerMatches.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
 			"src/commands/projects-sessions/tracker-command/keepRefusedTrackerFlag.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.types.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAskOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
-			"src/commands/projects-sessions/tracker-command/nativeTrackerDraftRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerHelp.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerInspectionRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerOptions.ts",
@@ -32,13 +32,18 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerError.ts",
-			"src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts",
 			"src/commands/projects-sessions/tracker-command/runLocalTrackerBackup.ts",
 			"src/commands/projects-sessions/tracker-command/runNativeTracker.ts",
+			"src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.types.ts",
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
-			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts"
+			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts",
+			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerDraftRequest.ts",
+			"src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts"
 		],
 		"symbols": [
 			"TrackerCommand",
@@ -57,6 +62,8 @@
 			"formatListedRun",
 			"formatNativeTrackerCheck",
 			"formatNativeTrackerMatches",
+			"formatNativeTrackerNotes",
+			"renderTrackerNotesPage",
 			"keepRefusedTrackerFlag",
 			"nativeTrackerAdapterOptions",
 			"nativeTrackerAdapterUsage",
@@ -83,7 +90,6 @@
 			"NativeTrackerRunReport",
 			"NativeTrackerPick",
 			"NativeTrackerRunRead",
-			"nativeTrackerDraftRequest",
 			"wantsNativeTrackerHelp",
 			"printNativeTrackerHelp",
 			"nativeTrackerInspectionRequest",
@@ -100,18 +106,26 @@
 			"nativeTrackerTimedItemRequest",
 			"printNativeTrackerAddHint",
 			"refuseNativeTrackerRequest",
-			"readTrackerJsonFile",
 			"isLocalBackupCommand",
 			"runLocalTrackerBackup",
 			"renderTrackerBackup",
 			"selectedTrackerConfig",
 			"runNativeTracker",
+			"isTrackerCoordinationCommand",
+			"runTrackerCoordination",
 			"runTrackerInstructions",
 			"TrackerInstructionsRepair",
 			"TrackerInstructionsResult",
 			"trackerInstructionsBlock",
 			"repairTrackerInstructions",
-			"trackerRequestTimeout"
+			"trackerLandPull",
+			"reconcileLanding",
+			"LandingPort",
+			"Checkout",
+			"trackerLandingGit",
+			"trackerRequestTimeout",
+			"nativeTrackerDraftRequest",
+			"readTrackerJsonFile"
 		]
 	},
 	"contract": {
@@ -228,6 +242,21 @@
 				"required": true
 			},
 			{
+				"name": "formatNativeTrackerNotes.item",
+				"type": "NativeTrackerItemDetail",
+				"required": true
+			},
+			{
+				"name": "renderTrackerNotesPage.item",
+				"type": "NativeTrackerItemDetail",
+				"required": true
+			},
+			{
+				"name": "renderTrackerNotesPage.requested",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "keepRefusedTrackerFlag.args",
 				"type": "string[]",
 				"required": true
@@ -298,9 +327,9 @@
 				"required": true
 			},
 			{
-				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
-				"type": "string[]",
-				"required": true
+				"name": "nativeTrackerAutolaunchRequest.until",
+				"type": "string | boolean",
+				"required": false
 			},
 			{
 				"name": "wantsNativeTrackerHelp.args",
@@ -356,6 +385,12 @@
 				"name": "nativeTrackerPlanningRequest.[stage, file, ...rest]",
 				"type": "string[]",
 				"required": true
+			},
+			{
+				"name": "nativeTrackerPlanningRequest.mergeLinks",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "nativeTrackerArgs.args",
@@ -428,21 +463,6 @@
 				"required": true
 			},
 			{
-				"name": "readTrackerJsonFile.file",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readTrackerJsonFile.limit",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "readTrackerJsonFile.description",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "isLocalBackupCommand.[command, mode]",
 				"type": "string[]",
 				"required": true
@@ -478,6 +498,21 @@
 				"required": true
 			},
 			{
+				"name": "isTrackerCoordinationCommand.verb",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTrackerCoordination.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "runTrackerCoordination.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
 				"name": "runTrackerInstructions.args",
 				"type": "string[]",
 				"required": true
@@ -488,7 +523,72 @@
 				"required": true
 			},
 			{
+				"name": "trackerLandPull.target",
+				"type": "{ id: string; pr: number }",
+				"required": true
+			},
+			{
+				"name": "trackerLandPull.queue",
+				"type": "LandingPort",
+				"required": true
+			},
+			{
+				"name": "trackerLandPull.git",
+				"type": "ReturnType<typeof trackerLandingGit>",
+				"required": true
+			},
+			{
+				"name": "trackerLandPull.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "reconcileLanding.target",
+				"type": "{ id: string; pr: number }",
+				"required": true
+			},
+			{
+				"name": "reconcileLanding.queue",
+				"type": "LandingPort",
+				"required": true
+			},
+			{
+				"name": "reconcileLanding.git",
+				"type": "ReturnType<typeof trackerLandingGit>",
+				"required": true
+			},
+			{
+				"name": "trackerLandingGit.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerLandingGit.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "trackerRequestTimeout.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "readTrackerJsonFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTrackerJsonFile.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readTrackerJsonFile.description",
 				"type": "string",
 				"required": true
 			}
@@ -555,6 +655,14 @@
 				"type": "string"
 			},
 			{
+				"name": "formatNativeTrackerNotes",
+				"type": "string[]"
+			},
+			{
+				"name": "renderTrackerNotesPage",
+				"type": "number"
+			},
+			{
 				"name": "keepRefusedTrackerFlag",
 				"type": "Promise<void>"
 			},
@@ -588,11 +696,7 @@
 			},
 			{
 				"name": "nativeTrackerAutolaunchRequest",
-				"type": "| NativeTrackerRequest | undefined"
-			},
-			{
-				"name": "nativeTrackerDraftRequest",
-				"type": "NativeTrackerRequest"
+				"type": "NativeTrackerRequest | undefined"
 			},
 			{
 				"name": "wantsNativeTrackerHelp",
@@ -659,10 +763,6 @@
 				"type": "Promise<number>"
 			},
 			{
-				"name": "readTrackerJsonFile",
-				"type": "unknown"
-			},
-			{
 				"name": "isLocalBackupCommand",
 				"type": "boolean"
 			},
@@ -683,6 +783,14 @@
 				"type": "Promise<number>"
 			},
 			{
+				"name": "isTrackerCoordinationCommand",
+				"type": "unknown"
+			},
+			{
+				"name": "runTrackerCoordination",
+				"type": "unknown"
+			},
+			{
 				"name": "runTrackerInstructions",
 				"type": "number"
 			},
@@ -695,11 +803,35 @@
 				"type": "TrackerInstructionsRepair"
 			},
 			{
+				"name": "trackerLandPull",
+				"type": "unknown"
+			},
+			{
+				"name": "reconcileLanding",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerLandingGit",
+				"type": "unknown"
+			},
+			{
 				"name": "trackerRequestTimeout",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerDraftRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
+				"name": "readTrackerJsonFile",
 				"type": "unknown"
 			}
 		],
 		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			},
 			{
 				"name": "TypeError",
 				"type": "thrown"
@@ -1000,6 +1132,47 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "formatNativeTrackerNotes",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerNotes.item",
+						"type": "NativeTrackerItemDetail",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerNotes",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderTrackerNotesPage",
+				"inputs": [
+					{
+						"name": "renderTrackerNotesPage.item",
+						"type": "NativeTrackerItemDetail",
+						"required": true
+					},
+					{
+						"name": "renderTrackerNotesPage.requested",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderTrackerNotesPage",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "keepRefusedTrackerFlag",
 				"inputs": [
 					{
@@ -1164,35 +1337,17 @@
 						"name": "nativeTrackerAutolaunchRequest.[mode, ...rest]",
 						"type": "string[]",
 						"required": true
+					},
+					{
+						"name": "nativeTrackerAutolaunchRequest.until",
+						"type": "string | boolean",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "nativeTrackerAutolaunchRequest",
-						"type": "| NativeTrackerRequest | undefined"
-					}
-				],
-				"errors": [
-					{
-						"name": "TypeError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "found"
-			},
-			{
-				"name": "nativeTrackerDraftRequest",
-				"inputs": [
-					{
-						"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
-						"type": "string[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "nativeTrackerDraftRequest",
-						"type": "NativeTrackerRequest"
+						"type": "NativeTrackerRequest | undefined"
 					}
 				],
 				"errors": [
@@ -1329,6 +1484,12 @@
 						"name": "nativeTrackerPlanningRequest.[stage, file, ...rest]",
 						"type": "string[]",
 						"required": true
+					},
+					{
+						"name": "nativeTrackerPlanningRequest.mergeLinks",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -1504,39 +1665,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "readTrackerJsonFile",
-				"inputs": [
-					{
-						"name": "readTrackerJsonFile.file",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readTrackerJsonFile.limit",
-						"type": "number",
-						"required": true
-					},
-					{
-						"name": "readTrackerJsonFile.description",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readTrackerJsonFile",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "TypeError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "isLocalBackupCommand",
 				"inputs": [
 					{
@@ -1641,6 +1769,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isTrackerCoordinationCommand",
+				"inputs": [
+					{
+						"name": "isTrackerCoordinationCommand.verb",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerCoordinationCommand",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runTrackerCoordination",
+				"inputs": [
+					{
+						"name": "runTrackerCoordination.args",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "runTrackerCoordination.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTrackerCoordination",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "runTrackerInstructions",
 				"inputs": [
 					{
@@ -1677,6 +1851,100 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerLandPull",
+				"inputs": [
+					{
+						"name": "trackerLandPull.target",
+						"type": "{ id: string; pr: number }",
+						"required": true
+					},
+					{
+						"name": "trackerLandPull.queue",
+						"type": "LandingPort",
+						"required": true
+					},
+					{
+						"name": "trackerLandPull.git",
+						"type": "ReturnType<typeof trackerLandingGit>",
+						"required": true
+					},
+					{
+						"name": "trackerLandPull.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLandPull",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reconcileLanding",
+				"inputs": [
+					{
+						"name": "reconcileLanding.target",
+						"type": "{ id: string; pr: number }",
+						"required": true
+					},
+					{
+						"name": "reconcileLanding.queue",
+						"type": "LandingPort",
+						"required": true
+					},
+					{
+						"name": "reconcileLanding.git",
+						"type": "ReturnType<typeof trackerLandingGit>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileLanding",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerLandingGit",
+				"inputs": [
+					{
+						"name": "trackerLandingGit.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerLandingGit.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLandingGit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerRequestTimeout",
 				"inputs": [
 					{
@@ -1692,6 +1960,62 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerDraftRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerDraftRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerJsonFile",
+				"inputs": [
+					{
+						"name": "readTrackerJsonFile.file",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readTrackerJsonFile.limit",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readTrackerJsonFile.description",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerJsonFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			}
 		],
@@ -1764,12 +2088,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-ping",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-tracker-resume-note",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1804,6 +2138,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-recurring",
 			"via": "import",
 			"origin": "derived"
@@ -1825,6 +2164,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-backup-service-restore-tracker-backup",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
 			"via": "import",
 			"origin": "derived"
 		},

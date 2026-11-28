@@ -3,6 +3,8 @@ export interface RecordedTrackerItem {
 	title: string;
 	status: string;
 	stage: string | null;
+	area_claim?: string;
+	notes_log?: { at: string; text: string }[];
 	agent: string | null;
 	owner: string | null;
 	computer: string | null;
@@ -34,5 +36,15 @@ export interface RecordedTracker {
 	recordedAt: string;
 	items: RecordedTrackerItem[];
 	runs: RecordedTrackerRun[];
-	machines: { node: string; status: string }[];
+	machines: {
+		node: string;
+		status: string;
+		remote_runs?: number;
+		reasons?: string[];
+		remote_run_refs?: { node: string; id: number }[];
+		cores?: number;
+		load?: number[];
+		ram?: { total_mb: number; available_mb: number };
+		disks?: { mount: string; free_gb: number }[];
+	}[];
 }

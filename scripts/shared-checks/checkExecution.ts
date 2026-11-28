@@ -16,9 +16,10 @@ import {
 	allowsE2e,
 	backgroundArguments,
 	checkEnvironment,
-	checkTypeConfig,
-	withLegacyCheckSlot
+	checkNeedsHeavyLane,
+	checkTypeConfig
 } from './checkScheduling';
+import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type {
 	CandidateTree,
 	CheckObservation,
@@ -36,6 +37,7 @@ export async function executeCandidate(
 	const started = performance.now();
 	const previous = release ? undefined : queue.plan(candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
+	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	const finish = candidateOutcome(candidate, plan, started);
 	const cache = new SharedCheckCache(queue, candidate);
@@ -80,25 +82,29 @@ async function runCandidateChecks(
 	const observed: CheckObservation[] = [];
 	const resources = new ResourceQueueService();
 	try {
-		const failed = await withLegacyCheckSlot(plan.mode !== 'focused', signal, () =>
-			resources.run(
-				{
-					label: 'Shared Harness checks',
-					priority: 'agent-test',
-					cpus: 1,
-					memoryMiB: 2048
-				},
-				(context) =>
-					inCheckWorktree(candidate, queue.home, (directory) =>
-						runPlan(
-							{ plan, satisfied },
-							{ directory, queue, signal, env: context.env, track: context.track },
-							cache,
-							observed
-						)
-					),
-				{ signal }
-			)
+		const failed = await withMacHeavyTestLane(
+			{ enabled: checkNeedsHeavyLane(plan), signal },
+			(env, beforeStart) =>
+				resources.run(
+					{
+						label: 'Shared Harness checks',
+						priority: 'agent-test',
+						cpus: 1,
+						memoryMiB: 2048
+					},
+					async (context) => {
+						await beforeStart();
+						return await inCheckWorktree(candidate, queue.home, (directory) =>
+							runPlan(
+								{ plan, satisfied },
+								{ directory, queue, signal, env: context.env, track: context.track },
+								cache,
+								observed
+							)
+						);
+					},
+					{ signal, env }
+				)
 		);
 		return { failed, observed };
 	} finally {
@@ -136,6 +142,7 @@ async function runPlan(
 	);
 	for (const check of setup) {
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
@@ -168,6 +175,7 @@ async function runChecks(
 			continue;
 		}
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		observed.push({
 			id: check.id,
 			key: checkKey(check),

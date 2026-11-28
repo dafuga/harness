@@ -15,9 +15,11 @@
 			"TrackerDiskSample",
 			"TrackerResourceSample",
 			"TrackerMachineState",
+			"TrackerMachineRunRef",
 			"TrackerMachineRow",
 			"TrackerMachineRole",
 			"TrackerWorkKind",
+			"TrackerWorkDemand",
 			"TrackerPlacementRequest",
 			"TrackerPlacementCandidate",
 			"TrackerPlacement"

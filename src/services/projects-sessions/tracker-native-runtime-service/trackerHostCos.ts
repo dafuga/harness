@@ -4,7 +4,8 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
-import { isOutageAlert } from './trackerCosAlertKinds';
+import { trackerCosInboxKinds } from './trackerCosInbox';
+import { isChiefReviewAlert, isOutageAlert } from './trackerCosAlertKinds';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
@@ -39,15 +40,18 @@ export async function sendWatchdogAlerts(
 	const batch = unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
 	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length }))) return;
-	recordCosReceipts(store, batch);
+	recordCosReceipts(store, batch, alerts);
 }
 
 export function recordCosReceipts(
 	store: TrackerPersistenceService,
-	alerts: readonly TrackerWatchdogAlert[]
+	alerts: readonly TrackerWatchdogAlert[],
+	open: readonly TrackerWatchdogAlert[] = []
 ): void {
 	if (!alerts.length) return;
 	const sent = sentIds(store);
+	// Receipts for open alerts move to the newest end, so the cap cannot drop one and resend it.
+	for (const { id } of open) if (sent.delete(id)) sent.add(id);
 	const receipts: Record<string, string> = {};
 	for (const alert of alerts) {
 		sent.add(alert.id);
@@ -65,13 +69,21 @@ export function cosReceiptReference(alert: TrackerWatchdogAlert): string {
 }
 
 /** Explicit CoS messages are versioned by their full text, independent of host and queue ID. */
-function messageReceiptKey({ item_id, kind, reason }: TrackerWatchdogAlert): string | undefined {
+function messageReceiptKey({
+	item_id,
+	kind,
+	reason,
+	identity
+}: TrackerWatchdogAlert): string | undefined {
 	if (
+		!kind.startsWith('chief-') &&
 		kind !== 'cos-message' &&
 		(kind !== 'alert' || !/\bcredential\/access dependency\b/i.test(reason))
 	)
 		return undefined;
-	const digest = createHash('sha256').update(reason).digest('hex');
+	const digest = createHash('sha256')
+		.update(kind.startsWith('chief-') ? identity : reason)
+		.digest('hex');
 	return `watchdog_cos_message:${item_id}:${digest}`;
 }
 
@@ -81,6 +93,11 @@ function sentIds(store: TrackerPersistenceService) {
 
 function alertRank(kind: string) {
 	if (kind === urgentQueueAlertKind) return 0;
+	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
+	if (kind === 'chief-review') return 2;
+	if (trackerCosInboxKinds.has(kind)) return 3;
 	if (isOutageAlert(kind)) return 1;
-	return kind === launchWithoutRunKind ? 2 : 3;
+	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
+	if (isChiefReviewAlert(kind)) return 4;
+	return kind === launchWithoutRunKind ? 5 : 6;
 }
