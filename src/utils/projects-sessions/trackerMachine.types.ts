@@ -59,6 +59,8 @@ export type TrackerMachineRole = 'shared' | 'runner' | 'primary' | 'other';
 export type TrackerWorkKind = 'codex' | 'claude' | 'browser-tests' | 'build' | 'general';
 
 export interface TrackerPlacementRequest {
+	/** Rank a launcher session. CPU load affects preference on Macs, but never blocks admission. */
+	agentSession?: boolean;
 	kind?: TrackerWorkKind;
 	needsRamGB?: number;
 	exclude?: readonly string[];

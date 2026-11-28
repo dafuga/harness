@@ -1,6 +1,11 @@
 // @harness-uid u_47p4ljwkx5
 import type { TrackerWorkPreference } from './placeTrackerWork.types';
-import { trackerBusyLoadPerCore } from './trackerMachineStatus';
+import {
+	trackerBusyLoadPerCore,
+	trackerMacReportedRamSlots,
+	trackerMacRole,
+	trackerSessionOverload
+} from './trackerMachineStatus';
 import type {
 	TrackerMachineRole,
 	TrackerMachineRow,
@@ -47,11 +52,11 @@ export function placeTrackerWork(
 	rows: readonly TrackerMachineRow[],
 	request: TrackerPlacementRequest = {}
 ): TrackerPlacement {
-	const { kind = 'general', needsRamGB, exclude = [] } = request;
+	const { kind = 'general', needsRamGB, exclude = [], agentSession = false } = request;
 	const need = needsRamGB ?? trackerWorkRamGB[kind];
 	const ranked = rows
 		.filter(({ node }) => !exclude.includes(node))
-		.map((row) => candidate(row, kind, need))
+		.map((row) => candidate(row, kind, { need, agentSession }))
 		.sort(
 			(left, right) =>
 				Number(right.fits) - Number(left.fits) ||
@@ -64,34 +69,48 @@ export function placeTrackerWork(
 function candidate(
 	row: TrackerMachineRow,
 	kind: TrackerWorkKind,
-	need: number
+	{ need, agentSession }: { need: number; agentSession: boolean }
 ): TrackerPlacementCandidate {
 	const { node, role, status, sample } = row;
 	const note = roleNotes[role];
 	const notes = note ? [note] : [];
-	if (status === 'offline' || !sample)
-		return {
-			node,
-			role,
-			status,
-			fits: false,
-			score: null,
-			reasons: [...notes, `offline (${row.reasons[0] ?? 'no sample'})`]
-		};
-	const holds = fitHolds(row, sample, need);
+	if (status === 'offline' || !sample) return offlineCandidate(row, notes);
+	const macSession = agentSession && trackerMacRole(role);
+	const holds = fitHolds(row, sample, { need, agentSession, macSession });
 	const preference = preferences[role]?.[kind];
 	const reasons = [...notes, summary(sample), ...holds];
 	if (preference?.reason) reasons.push(preference.reason);
-	const score = headroom(row, sample, need) + (preference?.score ?? 0);
+	const score = headroom(row, sample, macSession ? 1 : need) + (preference?.score ?? 0);
 	return { node, role, status, fits: !holds.length, score: Math.round(score), reasons };
 }
 
-function fitHolds(row: TrackerMachineRow, sample: TrackerResourceSample, need: number): string[] {
+function offlineCandidate(
+	{ node, role, status, reasons }: TrackerMachineRow,
+	notes: string[]
+): TrackerPlacementCandidate {
+	return {
+		node,
+		role,
+		status,
+		fits: false,
+		score: null,
+		reasons: [...notes, `offline (${reasons[0] ?? 'no sample'})`]
+	};
+}
+
+function fitHolds(
+	row: TrackerMachineRow,
+	sample: TrackerResourceSample,
+	{ need, agentSession, macSession }: { need: number; agentSession: boolean; macSession: boolean }
+): string[] {
 	const holds: string[] = [];
 	const free = sample.ram.available_mb / 1024;
 	const keep = keepFreeGB(row.role);
-	if (row.status === 'overloaded') holds.push(`overloaded: ${row.reasons.join('; ')}`);
-	if (free - need < keep)
+	const overload = agentSession ? trackerSessionOverload(row) : row.status === 'overloaded';
+	if (overload) holds.push(`overloaded: ${row.reasons.join('; ')}`);
+	if (macSession && trackerMacReportedRamSlots(sample.ram) < 1)
+		holds.push('insufficient RAM for a new session');
+	if (!macSession && free - need < keep)
 		holds.push(`would leave ${round(free - need)} GB free (needs ${need} GB, keeps ${keep} GB)`);
 	if (row.role === 'shared' && (sample.load[1] ?? 0) > trackerBusyLoadPerCore * sample.cores)
 		holds.push('shared box is already busy');

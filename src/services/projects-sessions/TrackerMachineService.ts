@@ -8,7 +8,9 @@ import { trackerResourceSample } from '../../repositories/projects-sessions/trac
 import { placeTrackerWork } from '../../utils/projects-sessions/placeTrackerWork';
 import {
 	trackerMachineRole,
-	trackerMacLaunchLoad,
+	trackerSessionOverload,
+	trackerMacRole,
+	trackerMacReportedRamSlots,
 	trackerMachineStatus
 } from '../../utils/projects-sessions/trackerMachineStatus';
 import type {
@@ -131,10 +133,10 @@ export class TrackerMachineService {
 		const row = this.rows().find((candidate) => candidate.node === node);
 		if (!row?.sample) return null;
 		if ((row.age_s ?? Infinity) * 1000 > grantSampleAge) return 'no fresh machine sample';
-		if (row.status === 'overloaded') return `${node} is overloaded: ${row.reasons[0]}`;
-		const oneMinute = row.sample.load[0];
-		if ((row.role === 'primary' || row.role === 'runner') && oneMinute >= trackerMacLaunchLoad)
-			return `${node} is overloaded: 1-min load ${oneMinute} (need under ${trackerMacLaunchLoad})`;
+		const overload = trackerSessionOverload(row);
+		if (overload) return `${node} is overloaded: ${overload}`;
+		if (trackerMacRole(row.role) && trackerMacReportedRamSlots(row.sample.ram) < 1)
+			return `${node} has insufficient RAM for a new session`;
 		return null;
 	}
 }

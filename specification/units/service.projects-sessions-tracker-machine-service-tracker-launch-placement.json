@@ -75,16 +75,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "function.projects-sessions-tracker-cpu-budget",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-machine-status",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "function.projects-sessions-tracker-machine-types",
 			"via": "import",
 			"origin": "derived"

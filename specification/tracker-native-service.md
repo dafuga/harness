@@ -363,9 +363,27 @@ due scheduling is enabled, subject to the usual eligibility and grant checks.
 `launch.due: true` enables due scheduling through the existing due-owner and
 signed permit path. The primary adapter's `scheduleDue` opt-in works
 independently. Its `dueDisk` limits apply to its due work and are checked
-against the repository and managed worktree disks. `maxConcurrent` counts
-retained running work, committed reservations, and independent live
-sessions. Carry forward the verified host value.
+against the repository and managed worktree disks.
+
+The Mac launcher defaults to 20 concurrent sessions. `maxConcurrent` is an
+explicit ceiling for running and verifying sessions and committed launch
+reservations. It advertises and admits up to one new session per GiB of
+available RAM above the existing 25% reserve. The disk and inode checks still
+apply at launch. Automatic placement and due-start grants keep the stale
+telemetry, memory, swap and disk checks. CPU load affects placement preference.
+
+For the combined release that enables RAM-based placement, set
+`hostEffects.launch.maxConcurrent` to 20 on `harbor-mbp-2` in place of its
+emergency value of 5. Carry forward 20 on `daniel-primary-mbp`. Preserve any
+explicit `nonHarborSessionLimit` if configured. Verify both installed ceilings
+and each host's RAM-limited free slots after activation.
+
+Managed full checks and browser suites use the separate macOS heavy test
+lanes. On a Mac with at least 10 cores, the first two suites can run at
+background priority and subsequent suites wait for a free lane and lower
+load. Use `harness resources run --heavy-test -- <command>` for other heavy
+suites. The lane policy leaves production monitors outside the heavy test
+queue.
 
 To route tester corrections, configure `adapter.followUp` for one retained
 GitHub task source. Set `target` to its `owner/repo`, `author` to the tester's

@@ -13,8 +13,13 @@
 			"trackerSampleOfflineMs",
 			"trackerBusyLoadPerCore",
 			"trackerOverloadedLoadPerCore",
-			"trackerMacLaunchLoad",
+			"trackerMacHeavyTestLoad",
+			"trackerMacSessionMemoryReservePercent",
 			"trackerMachineRole",
+			"trackerMacRole",
+			"trackerMacSessionRamSlots",
+			"trackerMacReportedRamSlots",
+			"trackerSessionOverload",
 			"trackerMachineStatus"
 		]
 	},
@@ -26,6 +31,31 @@
 				"type": "string",
 				"required": true,
 				"description": "Fleet node name of the computer."
+			},
+			{
+				"name": "trackerMacRole.role",
+				"type": "TrackerMachineRole",
+				"required": true
+			},
+			{
+				"name": "trackerMacSessionRamSlots.availableMB",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerMacSessionRamSlots.freePercent",
+				"type": "number | null",
+				"required": true
+			},
+			{
+				"name": "trackerMacReportedRamSlots.ram",
+				"type": "TrackerResourceSample['ram']",
+				"required": true
+			},
+			{
+				"name": "trackerSessionOverload.row",
+				"type": "TrackerMachineRow",
+				"required": true
 			},
 			{
 				"name": "trackerMachineStatus.latest",
@@ -86,6 +116,83 @@
 						"name": "trackerMachineRole",
 						"type": "TrackerMachineRole",
 						"description": "Shared, runner, primary or other."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMacRole",
+				"inputs": [
+					{
+						"name": "trackerMacRole.role",
+						"type": "TrackerMachineRole",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMacRole",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerMacSessionRamSlots",
+				"inputs": [
+					{
+						"name": "trackerMacSessionRamSlots.availableMB",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerMacSessionRamSlots.freePercent",
+						"type": "number | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMacSessionRamSlots",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMacReportedRamSlots",
+				"inputs": [
+					{
+						"name": "trackerMacReportedRamSlots.ram",
+						"type": "TrackerResourceSample['ram']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMacReportedRamSlots",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerSessionOverload",
+				"inputs": [
+					{
+						"name": "trackerSessionOverload.row",
+						"type": "TrackerMachineRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerSessionOverload",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],

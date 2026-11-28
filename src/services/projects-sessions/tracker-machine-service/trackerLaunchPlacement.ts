@@ -4,12 +4,9 @@ import { classifyTrackerTask, sizeOf } from '../../../utils/agents-providers/cla
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type {
-	TrackerMachineRow,
 	TrackerPlacementCandidate,
 	TrackerWorkKind
 } from '../../../utils/projects-sessions/trackerMachine.types';
-import { trackerMacLaunchLoad } from '../../../utils/projects-sessions/trackerMachineStatus';
-import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;
@@ -34,14 +31,11 @@ export function trackerLaunchPlacement(
 	const work = workShape(item, cli);
 	const placement = view.machines.place({
 		kind: work.kind,
-		needsRamGB: work.light ? 1 : undefined
+		needsRamGB: work.light ? 1 : undefined,
+		agentSession: true
 	});
-	const rows = new Map(view.machines.rows().map((row) => [row.node, row]));
 	const [best] = placement.ranked
-		.filter(
-			(entry) =>
-				entry.fits && eligible.has(entry.node) && macHeadroom(rows.get(entry.node), project)
-		)
+		.filter((entry) => entry.fits && eligible.has(entry.node))
 		.map((entry) => ({ entry, score: (entry.score ?? 0) + bonus(entry, work) }))
 		.sort((left, right) => right.score - left.score);
 	if (!best) return undefined;
@@ -104,13 +98,4 @@ function placementKind(work: {
 function bonus(entry: TrackerPlacementCandidate, work: { heavy: boolean; light: boolean }) {
 	if (work.heavy && entry.role === 'primary') return preferred;
 	return work.light && entry.role === 'shared' ? preferred : 0;
-}
-
-/** A Mac needs 25% free memory and a one-minute load under 15 to take new work. */
-function macHeadroom(row: TrackerMachineRow | undefined, project: string): boolean {
-	if (row?.role !== 'primary' && row?.role !== 'runner') return true;
-	if (!row.sample) return false;
-	const { ram, load } = row.sample;
-	const limit = trackerCpuBudget(row.node, project) ?? trackerMacLaunchLoad;
-	return (ram.pressure_free_pct ?? ram.available_pct) >= 25 && load[0] < limit;
 }
