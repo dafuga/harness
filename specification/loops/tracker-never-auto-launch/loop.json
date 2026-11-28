@@ -2,7 +2,7 @@
 	"name": "tracker-never-auto-launch",
 	"goal": "Prove an explicit per-item auto-launch opt-out survives temporary pause expiry without changing flags, reminders or manual launch",
 	"createdAt": "2026-11-28T14:03:49.626Z",
-	"updatedAt": "2026-11-28T14:11:52.478Z",
+	"updatedAt": "2026-11-28T14:14:09.678Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-28T14:14:09.678Z",
+			"evidence": "Unchanged clean replay passes at 0d016b3902. Due and idle dispatch remain held after 24 hours; the task is eligible after re-enable, and flagged asks and scheduled reminders still reach the notification driver."
 		},
 		{
 			"id": "verify",
