@@ -43,6 +43,7 @@ export interface CheckObservation {
 	source: 'executed' | 'local-cache' | 'shared-cache' | 'github-ci';
 	ms?: number;
 	log?: string;
+	shardLogs?: string[];
 }
 
 export interface CheckResult {
