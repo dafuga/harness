@@ -9,6 +9,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { TrackerSpokeLoopService } from '../TrackerSpokeLoopService';
 import { observeTrackerDuePolicy } from './nativeTrackerDuePolicy';
 import { observeTrackerProviderPreference } from './trackerProviderPreference';
+import { observeTrackerTaskTable } from './trackerTaskTable';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 
 export { trackerMachineSample, trackerRunnerSample } from './trackerFleetSampleSchema';
@@ -27,6 +28,7 @@ export function composeTrackerLinks(
 					if ((link.link ?? 'hub') === 'hub') {
 						observeTrackerDuePolicy(store, value);
 						observeTrackerProviderPreference(store, value);
+						observeTrackerTaskTable(store, value);
 					}
 					link.onDuePolicy?.(value);
 				}

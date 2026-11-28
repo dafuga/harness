@@ -8,7 +8,7 @@ import type {
 	TrackerDispatchCommitRequest,
 	TrackerDispatchCommitTarget
 } from './dispatchCommit.types';
-import { dispatchJournalFields } from './dispatchItemFields';
+import { dispatchJournalFields } from './dispatchJournalFields';
 import { recordLaunchEvents } from './dispatchLaunchEvents';
 import { persistDispatchRun } from './dispatchRunRows';
 

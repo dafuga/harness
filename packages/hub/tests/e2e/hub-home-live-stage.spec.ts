@@ -1,7 +1,8 @@
 import { captureNeedsYou } from './hub-home-capture';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import { recordedTracker } from '../../test/support/recordedTracker';
-import { liveCards, macAnswer, overview, productionHome } from './hub-home-live-fixture';
+import { cardPanel, column } from './hub-home-click-through';
+import { macAnswer, productionHome } from './hub-home-live-fixture';
 
 const expect = baseExpect.configure({ timeout: 20000 });
 test.setTimeout(90000);
@@ -40,24 +41,19 @@ for (const [device, width, height] of [
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		await page.goto('/');
 
-		await overview(page)
-			.locator('details.hh-live-project > summary')
-			.filter({ hasText: working.agent! })
-			.click();
+		await page.getByRole('searchbox', { name: 'Search tasks' }).fill('Recorded decision');
 		const cardTitle = 'Recorded decision example.test';
-		const card = liveCards(page).filter({
-			has: page.getByRole('button', { name: cardTitle, exact: true })
-		});
+		const card = column(page, 'In progress').getByRole('listitem').filter({ hasText: cardTitle });
 		await expect(card).not.toContainText(milestone);
 		await expect(card.locator('form, input, textarea, select')).toHaveCount(0);
 		await expect(card).not.toContainText(titleUrl);
 		await card.getByRole('button', { name: cardTitle, exact: true }).click();
-		const detail = page.getByRole('dialog', { name: 'Job details' });
+		const detail = cardPanel(page);
 		await expect(detail).toContainText(claim);
-		await captureNeedsYou(page, `live-card-milestone-${device}`, detail);
 		await expect(detail).toContainText(milestone);
-		await expect(detail).not.toContainText('Stage: Idea');
+		await expect(detail).not.toContainText('watchdog');
 		await expect(detail.getByRole('link', { name: proofUrl })).toHaveAttribute('href', proofUrl);
 		await expect(detail.getByRole('link', { name: titleUrl })).toHaveAttribute('href', titleUrl);
+		await captureNeedsYou(page, `live-card-milestone-${device}`, detail);
 	});
 }

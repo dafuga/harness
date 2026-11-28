@@ -19,14 +19,15 @@ function releaseOf(executable: string | undefined, releases: string): string | n
 		: null;
 }
 
-function configOf(program: string[] | null, fallback: string): string {
+/** The configuration the service runs with: its `--config` argument, else the default path. */
+export function serviceConfig(program: string[] | null, fallback: string): string {
 	const flag = program?.indexOf('--config') ?? -1;
 	return (flag >= 0 ? program?.[flag + 1] : undefined) ?? fallback;
 }
 
 async function waitReady(a: ActivateInput): Promise<void> {
 	const { host, home, readyAttempts = 30 } = a.input;
-	const env = { HOME: home, HARNESS_TRACKER_CONFIG: configOf(a.program, a.layout.config) };
+	const env = { HOME: home, HARNESS_TRACKER_CONFIG: serviceConfig(a.program, a.layout.config) };
 	for (let attempt = 1; attempt <= readyAttempts; attempt++) {
 		if ((await host.run(a.executable, ['tracker', 'ensure'], env)).status === 0) return;
 		await host.sleep(1000);
@@ -41,8 +42,7 @@ async function restoreLink(path: string, state: LinkState): Promise<void> {
 
 async function rollBack(a: ActivateInput, reason: string): Promise<Activation> {
 	const { host } = a.input;
-	await restoreLink(a.layout.launcher, a.before.launcher);
-	await restoreLink(a.layout.entry, a.before.entry);
+	for (const { path, state } of a.before) await restoreLink(path, state);
 	if (a.program === null) {
 		await rm(a.layout.agent, { force: true });
 		await reloadAgent(a.layout.agent, host, 0).catch(() => undefined);

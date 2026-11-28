@@ -3,7 +3,7 @@ import type { TrackerItemRecord } from '../project-overview/projectOverviewTrack
 import { homeText } from './homeTrackerText';
 
 /** Notes the Tracker or Hub writes about an item, not progress its owner reported. */
-const automatedNote =
+export const automatedNote =
 	/^(watchdog|auto-launch|launch |unblocked|hub message:|due scheduler|stopped: watchdog)/i;
 
 const longest = 240;

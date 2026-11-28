@@ -154,6 +154,8 @@ export function publicItem(
 	return {
 		id,
 		kind: 'task',
+		task_type: 'default',
+		task_type_inferred: true,
 		title,
 		status: 'open',
 		stage: 'idea',

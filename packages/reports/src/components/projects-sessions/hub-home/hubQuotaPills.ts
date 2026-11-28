@@ -6,7 +6,7 @@ import type {
 import { providerNames, staleReading, warningFor, warningLabel } from './hubHomePresentation';
 import { resetClock } from './hubHomeTime';
 
-const shortNames = { claude: 'Claude', codex: 'Codex' } as const;
+export const shortNames = { claude: 'Claude', codex: 'Codex' } as const;
 const products = {
 	claude: 'Anthropic Claude Code subscription',
 	codex: 'OpenAI Codex subscription'
