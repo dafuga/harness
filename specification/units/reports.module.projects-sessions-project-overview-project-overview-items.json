@@ -31,7 +31,8 @@
 			{
 				"name": "fitOverviewPlanning.snapshot",
 				"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
-				"required": true
+				"required": true,
+				"description": "A new ready snapshot with item planning records before the hosted size limit is applied."
 			},
 			{
 				"name": "isoTime.value",
@@ -185,13 +186,15 @@
 					{
 						"name": "fitOverviewPlanning.snapshot",
 						"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
-						"required": true
+						"required": true,
+						"description": "A new ready snapshot with item planning records before the hosted size limit is applied."
 					}
 				],
 				"outputs": [
 					{
 						"name": "fitOverviewPlanning",
-						"type": "unknown"
+						"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+						"description": "The same snapshot with item rows and stages preserved and planning records retained in display order while they fit."
 					}
 				],
 				"errors": [],
