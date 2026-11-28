@@ -48,7 +48,7 @@
 						},
 						{
 							"path": "src/models/adapters/postgres.ts",
-							"contents": "import type { PersistenceAdapter } from './types';\n\nexport function createPostgresAdapter(): PersistenceAdapter {\n\treturn {\n\t\tfind: async () => null,\n\t\tfindBy: async () => [],\n\t\tcreate: async () => {\n\t\t\tthrow new Error('Postgres create adapter is generated as a starting point.');\n\t\t},\n\t\tupdate: async () => null,\n\t\tdelete: async () => false\n\t};\n}\n"
+							"contents": "import type { PersistenceAdapter } from './types';\n\nexport class PostgresCreateNotImplementedError extends Error {\n\toverride name = 'PostgresCreateNotImplementedError';\n}\n\nexport function createPostgresAdapter(): PersistenceAdapter {\n\treturn {\n\t\tfind: async () => null,\n\t\tfindBy: async () => [],\n\t\tcreate: async () => {\n\t\t\tthrow new PostgresCreateNotImplementedError(\n\t\t\t\t'Postgres create adapter is generated as a starting point.'\n\t\t\t);\n\t\t},\n\t\tupdate: async () => null,\n\t\tdelete: async () => false\n\t};\n}\n"
 						},
 						{
 							"path": "db/migrations/create_users.sql",
@@ -99,7 +99,7 @@
 								},
 								{
 									"path": "src/models/adapters/postgres.ts",
-									"contents": "import type { PersistenceAdapter } from './types';\n\nexport function createPostgresAdapter(): PersistenceAdapter {\n\treturn {\n\t\tfind: async () => null,\n\t\tfindBy: async () => [],\n\t\tcreate: async () => {\n\t\t\tthrow new Error('Postgres create adapter is generated as a starting point.');\n\t\t},\n\t\tupdate: async () => null,\n\t\tdelete: async () => false\n\t};\n}\n"
+									"contents": "import type { PersistenceAdapter } from './types';\n\nexport class PostgresCreateNotImplementedError extends Error {\n\toverride name = 'PostgresCreateNotImplementedError';\n}\n\nexport function createPostgresAdapter(): PersistenceAdapter {\n\treturn {\n\t\tfind: async () => null,\n\t\tfindBy: async () => [],\n\t\tcreate: async () => {\n\t\t\tthrow new PostgresCreateNotImplementedError(\n\t\t\t\t'Postgres create adapter is generated as a starting point.'\n\t\t\t);\n\t\t},\n\t\tupdate: async () => null,\n\t\tdelete: async () => false\n\t};\n}\n"
 								},
 								{
 									"path": "db/migrations/create_users.sql",

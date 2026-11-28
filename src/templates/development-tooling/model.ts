@@ -146,12 +146,16 @@ export interface D1LikeDatabase {
 	};
 }
 
+export class D1CreateNotImplementedError extends Error {
+	override name = 'D1CreateNotImplementedError';
+}
+
 export function createD1Adapter(db: D1LikeDatabase): PersistenceAdapter {
 	return {
 		find: async (table, id) => db.prepare(\`SELECT * FROM \${table} WHERE id = ?\`).bind(id).first(),
 		findBy: async () => [],
 		create: async () => {
-			throw new Error('D1 create adapter is generated as a starting point.');
+			throw new D1CreateNotImplementedError('D1 create adapter is generated as a starting point.');
 		},
 		update: async () => null,
 		delete: async () => false
@@ -182,12 +186,18 @@ export function createSqliteAdapter(
 function postgresAdapter(): string {
 	return `import type { PersistenceAdapter } from './types';
 
+export class PostgresCreateNotImplementedError extends Error {
+	override name = 'PostgresCreateNotImplementedError';
+}
+
 export function createPostgresAdapter(): PersistenceAdapter {
 	return {
 		find: async () => null,
 		findBy: async () => [],
 		create: async () => {
-			throw new Error('Postgres create adapter is generated as a starting point.');
+			throw new PostgresCreateNotImplementedError(
+				'Postgres create adapter is generated as a starting point.'
+			);
 		},
 		update: async () => null,
 		delete: async () => false

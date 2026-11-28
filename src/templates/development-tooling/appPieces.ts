@@ -88,7 +88,7 @@ export function hookFiles(name: string): PlannedFile[] {
 	return [
 		{
 			path: `src/hooks/${hookName}.server.ts`,
-			contents: `import type { Handle } from '@sveltejs/kit';\n\nexport const ${hookName}: Handle = async ({ event, resolve }) => {\n\treturn resolve(event);\n};\n`
+			contents: `import type { Handle } from '@sveltejs/kit';\n\ntype HandleInput = Parameters<Handle>[0];\n\nexport const ${hookName}: Handle = async (input: HandleInput) => {\n\treturn input.resolve(input.event);\n};\n`
 		},
 		{
 			path: `test/hooks/${fileName}.test.ts`,

@@ -180,6 +180,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "template.game-authoring-game-validator-contracts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "template.game-sources",
 			"via": "import",
 			"origin": "derived"
