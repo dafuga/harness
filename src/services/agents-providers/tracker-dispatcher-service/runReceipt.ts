@@ -12,6 +12,7 @@ import type {
 } from '../TrackerDispatcherService.types';
 import { canonicalNode, inactive, matchesRequest, minute } from './launchEligibility';
 import { giveUp, isManualStartupFailure, retryHeld, retryRung } from './runGiveUp';
+import type { TrackerRetryReceipt } from './runReceipt.types';
 
 export function etaFor(
 	item: TrackerDispatchItem | null,
@@ -165,18 +166,24 @@ export function failRun(
 	)
 		return recordFailedRun(finished, reopen);
 	const choice = retryRung(item, run, policy, failure.startup);
-	if (!choice) {
-		const blocked = giveUp(snapshot, finished, reopen);
-		return recordFailedRun(finished, blocked, failure.startup && Boolean(blocked));
-	}
+	if (!choice) return exhaustRetries(snapshot, finished, reopen, failure.startup);
+	return recordRetry(snapshot, finished, { item, choice, manualStartup, reopen }, { policy, now });
+}
+
+function recordRetry(
+	snapshot: TrackerDispatchSnapshot,
+	finished: TrackerRunReceipt,
+	{ item, choice, manualStartup, reopen }: TrackerRetryReceipt,
+	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
+): TrackerDispatchDecision {
 	const pick = {
 		rung: choice,
-		kind: run.kind ?? item.kind,
-		reason: `retry after ${run.rung} ${failure.outcome}`
+		kind: finished.kind ?? item.kind,
+		reason: `retry after ${finished.rung} ${finished.outcome}`
 	};
 	const retry = queueRun(
 		snapshot,
-		{ item, token: run.auto_token, pick, previous: run },
+		{ item, token: finished.auto_token, pick, previous: finished },
 		policy,
 		now
 	);

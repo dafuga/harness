@@ -1,7 +1,10 @@
 // @harness-uid u_rzpjc6wqqy
 import type { TaskSelection } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import type {
+	TrackerDispatchItem,
 	TrackerDispatchOutcome,
+	TrackerDispatchWrites,
+	TrackerLaunchPick,
 	TrackerLaunchSource
 } from '../TrackerDispatcherService.types';
 
@@ -13,6 +16,13 @@ export interface TrackerReceiptUsage {
 	cache_write_tokens?: number | null;
 	cost_usd?: number | null;
 	credits_balance?: string | null;
+}
+
+export interface TrackerRetryReceipt {
+	item: TrackerDispatchItem;
+	choice: TrackerLaunchPick['rung'];
+	manualStartup: boolean;
+	reopen: TrackerDispatchWrites['item'];
 }
 
 /** Legacy run columns keep these receipts consumable by the Tracker analytics adapter. */
