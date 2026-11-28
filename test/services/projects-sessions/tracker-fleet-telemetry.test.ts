@@ -145,9 +145,9 @@ test('a peer that stops reporting loses its due-start grant and alerts Chief of 
 		expect(nudge).toHaveBeenCalledTimes(1);
 		await exchangeFleetReport(nodes, fleetReport(nodes, peerNode, ['harbor']));
 		expect(nodes.hub.watchdog!.alerts()).toEqual([]);
-		nodes.readings[peerNode] = { load: [23, 6, 5] };
+		nodes.readings[peerNode] = { load: [23, 23, 5] };
 		await nodes.tick();
-		expect(nodes.hub.machines.peerStartHold(peerNode)).toContain('1-min load 23');
+		expect(nodes.hub.machines.peerStartHold(peerNode)).toBeNull();
 	} finally {
 		clock.mockRestore();
 		nudge.mockRestore();
@@ -169,7 +169,9 @@ test('--computer auto picks the computer whose launcher maps the project', async
 		const add = async (...extra: string[]) =>
 			(await call(nodes.hub, ['add', `Fixture ${extra.join(' ')}`, '--auto', '--force', ...extra]))
 				.data;
-		await exchangeFleetReport(nodes, fleetReport(nodes, peerNode, ['harbor']));
+		const busy = fleetReport(nodes, peerNode, ['harbor']);
+		busy.resources.load = [23, 23, 5];
+		await exchangeFleetReport(nodes, busy);
 		expect(await add('--agent', 'harbor', '--computer', 'auto')).toMatchObject({
 			computer: peerNode
 		});
