@@ -11,7 +11,10 @@ import type {
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
-import { schedulingHold } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	canonicalNode,
+	schedulingHold
+} from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItem } from '../TrackerItemReadRepository.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerDispatchRow } from '../TrackerDispatchRepository.types';
@@ -171,7 +174,7 @@ export const dispatchLaunchSource = `CASE
 	) THEN 'manual'
 	ELSE 'automatic' END`;
 
-export function canBlockStoppedRun(snapshot: TrackerDispatchSnapshot, run: TrackerRunReceipt) {
+export function canRequeueStoppedRun(snapshot: TrackerDispatchSnapshot, run: TrackerRunReceipt) {
 	const { item, runs, openSession, activeSessionKeys } = snapshot;
 	return (
 		item?.status === 'in_progress' &&
@@ -181,4 +184,27 @@ export function canBlockStoppedRun(snapshot: TrackerDispatchSnapshot, run: Track
 		!activeSessionKeys?.length &&
 		!runs.some((entry) => entry !== run && entry.state !== 'finished')
 	);
+}
+
+export function canMoveUnclaimedLaunch(
+	{ item, runs, openSession, activeSessionKeys }: TrackerDispatchSnapshot,
+	node: string,
+	token: string,
+	now: number
+) {
+	if (!item || !portableLaunchItem(item, now) || openSession || activeSessionKeys?.length)
+		return false;
+	if (item.adapterDueOwner && canonicalNode(item.adapterDueOwner, {}) !== node) return false;
+	const intent = item.launch;
+	return (
+		intent?.token === token &&
+		(intent.source === 'due' || intent.source === 'automatic') &&
+		intent.target !== null &&
+		canonicalNode(intent.target, {}) === node &&
+		!runs.some((run) => run.auto_token === token || run.state !== 'finished')
+	);
+}
+
+function portableLaunchItem(item: TrackerDispatchItem, now: number) {
+	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
 }

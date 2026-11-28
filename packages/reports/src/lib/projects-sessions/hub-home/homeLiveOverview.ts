@@ -89,8 +89,30 @@ function restingRow(work: ItemWork): HomeWorkRow[] {
 			}
 		];
 	}
+	const paused = pausedRow(work);
+	if (paused) return [paused];
 	const last = endedToday(work);
 	return last ? [workRow(work, 'finished', last)] : [];
+}
+
+function pausedRow(work: ItemWork): HomeWorkRow | undefined {
+	const { item, now } = work;
+	const hold = item.scheduleHold;
+	if (
+		!hold ||
+		item.status !== 'open' ||
+		item.launchRequested ||
+		item.recurring ||
+		(item.kind && item.kind !== 'task') ||
+		(item.needs_daniel && !item.resolved) ||
+		(hold.until !== null && Date.parse(hold.until) <= now)
+	)
+		return undefined;
+	return {
+		...workRow(work, 'blocked'),
+		now: homeText(hold.reason, 200),
+		launchHold: { until: hold.until }
+	};
 }
 
 function itemRows(work: ItemWork): HomeWorkRow[] {
@@ -147,6 +169,26 @@ function listed(item: TrackerItemRecord): IncludedTrackerItem | null {
 	return isIncludedItem(named) ? named : null;
 }
 
+function activeAgentCount(
+	items: IncludedTrackerItem[],
+	runs: ReadonlyMap<string, TrackerRunRecord[]>,
+	offline: ReadonlySet<string>
+) {
+	const identities = new Set<string>();
+	for (const item of items) {
+		if (
+			!runs
+				.get(item.id)
+				?.some((run) => run.ended_at === null && liveState(run, offline) === 'running')
+		)
+			continue;
+		const project = (item.project?.trim() || item.agent).toLowerCase();
+		const owner = item.owner?.trim().toLowerCase() || null;
+		identities.add(JSON.stringify([project, owner]));
+	}
+	return identities.size;
+}
+
 /**
  * @pure Every project, session and run these Tracker records hold. Private and ignored items are
  * never described; their live runs are only counted, so the totals stay honest.
@@ -178,6 +220,7 @@ export function buildHomeLiveOverview(sources: TrackerSources, now: number): Hom
 			...(entry.remoteRuns !== undefined && { remoteRuns: entry.remoteRuns })
 		})),
 		hiddenRuns,
+		runningAgentCount: activeAgentCount(items, runs, offline),
 		omittedRows:
 			built.reduce((sum, entry) => sum + entry.omitted, 0) +
 			projects.slice(homeLiveLimits.projects).reduce((sum, entry) => sum + entry.rows.length, 0)

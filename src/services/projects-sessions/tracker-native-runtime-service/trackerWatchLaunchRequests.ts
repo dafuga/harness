@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import { trackerManualIntakeProjection } from '../../../adapters/projects-sessions/TrackerSchemaAdapter';
+import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';

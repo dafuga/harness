@@ -1,1 +1,3 @@
 {"event":"loop.created","timestamp":"2026-11-28T10:28:57.053Z","name":"7pbgwx-host-fallback","goal":"A locally held preferred Mac transfers one automatic request to an eligible Mac before either host claims it","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-28T10:29:28.089Z","loop":"7pbgwx-host-fallback","step":"spec","evidence":"A resource-held preferred Mac prevented an otherwise eligible due task from starting on either Mac."}
+{"event":"step.completed","timestamp":"2026-11-28T10:29:29.002Z","loop":"7pbgwx-host-fallback","step":"coverage","evidence":"Strengthen existing signed hub/spoke due matrix with a fresh eligible alternate on the overload case."}

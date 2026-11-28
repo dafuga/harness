@@ -1,5 +1,4 @@
 // @harness-uid u_xba7ieg4je
-import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerItemPriority } from '../../../utils/projects-sessions/trackerItemPriority';
 import type {
 	TrackerDigest,
@@ -9,11 +8,10 @@ import type {
 	TrackerRecurringProblem
 } from '../TrackerItemReadRepository.types';
 import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
-import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import { trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
+import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
 import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
-import { stampTrackerTime } from './stampTrackerTime';
+import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
 import type { StoredRecurringResult, TrackerDigestSources } from './buildTrackerDigest.types';
 
 /** Group active items by the configured calendar day and current recurring outcome. */
@@ -83,19 +81,6 @@ function followThrough(
 	if (item.needs_daniel) groups.needs_daniel.push(item);
 	const queue = queuedLaunch(row, item, nowMs, runs);
 	if (queue) groups.queued.push(queue);
-}
-
-function openLaunchHold(row: TrackerItemRow, item: TrackerDigestItem, now: number) {
-	if (
-		row.status !== 'open' ||
-		(row.kind ?? 'task') !== 'task' ||
-		row.every ||
-		item.needs_daniel ||
-		row.auto
-	)
-		return undefined;
-	const hold = trackerScheduleHold(row, now);
-	return hold ? { ...item, ...hold } : undefined;
 }
 
 function groupActive(
@@ -169,18 +154,9 @@ function queuedLaunch(
 	return {
 		...item,
 		requested_at: new Date(at).toISOString(),
-		waiting_minutes: elapsedMinutes(now, at),
+		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000)),
 		computer: row.launch_target ?? row.computer
 	};
-}
-
-function launchRequestedAt(row: TrackerItemRow, now: number) {
-	const { auto } = JSON.parse(row.clocks) as { auto?: string };
-	return trackerClockMilliseconds(auto ?? '') || Date.parse(row.updated_at ?? '') || now;
-}
-
-function elapsedMinutes(now: number, at: number) {
-	return Math.max(0, Math.floor((now - at) / 60_000));
 }
 
 function recurringProblem(

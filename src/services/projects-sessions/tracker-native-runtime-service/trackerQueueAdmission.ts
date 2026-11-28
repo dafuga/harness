@@ -1,4 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
+import type { TrackerDispatchSchedulerOptions } from '../TrackerDispatchSchedulerService.types';
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
+import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
@@ -6,7 +10,10 @@ import type {
 	TrackerLaunchRung,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
-import { automaticRequestHold } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	automaticRequestHold,
+	canonicalNode
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,
@@ -42,4 +49,36 @@ function intendedRung(
 export function queuedRung(run: TrackerRunReceipt) {
 	const { rung: id, cli, model, effort, pinned } = run;
 	return cli === 'none' ? undefined : { id, cli, model, effort, pinned };
+}
+
+/** Only the current owner may move a portable request and only before a run exists. */
+export function transferHeldTrackerLaunch(
+	repository: TrackerDispatchRepository,
+	{ policy, alternateAdapterHost }: TrackerDispatchSchedulerOptions,
+	{
+		item,
+		intent,
+		hold
+	}: { item: TrackerDispatchItem | null; intent: TrackerLaunchIntent; hold: string }
+) {
+	if (!item || !policy || !isHostPlacementHold(hold)) return undefined;
+	const source = intent.source;
+	if (!hasPortableSource(source)) return undefined;
+	const local = canonicalNode(policy.node, policy);
+	const alternate = item.adapterDueOwner
+		? alternateAdapterHost?.(item, item.launch ?? intent)
+		: policy.chooseHost(item, { source, requestedNode: local }).node;
+	if (!alternate || canonicalNode(alternate, policy) === local) return undefined;
+	const reason = `Automatic launch moved from ${local} to ${alternate} (${hold})`;
+	return repository.launches.moveUnclaimedLaunch(item.id, intent.token, alternate, reason)
+		? reason
+		: undefined;
+}
+
+function isHostPlacementHold(hold: string) {
+	return hold === trackerHostCapacityHold || hold.startsWith(trackerResourceHoldPrefix);
+}
+
+function hasPortableSource(source: TrackerLaunchIntent['source']): source is 'due' | 'automatic' {
+	return source === 'due' || source === 'automatic';
 }

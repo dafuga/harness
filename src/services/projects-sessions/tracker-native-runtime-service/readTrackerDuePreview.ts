@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import { trackerManualIntakeProjection } from '../../../adapters/projects-sessions/TrackerSchemaAdapter';
+import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { dispatchItem } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { TrackerDispatchRow } from '../../../repositories/projects-sessions/TrackerDispatchRepository.types';

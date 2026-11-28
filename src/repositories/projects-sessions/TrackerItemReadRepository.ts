@@ -1,12 +1,10 @@
 // @harness-uid u_xba7ieg4je
-import { trackerManualIntakeProjection } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
 import type { SqliteDatabase, SqliteStatement } from '../../core/development-tooling/sqliteTypes';
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import { formatTrackerDigest } from './tracker-item-read-repository/formatTrackerDigest';
-import { summarizeTrackerProjects } from './tracker-item-read-repository/summarizeTrackerProjects';
-import type { TrackerProjectNoteRow } from './tracker-item-read-repository/summarizeTrackerProjects.types';
+import { readTrackerProjectStatuses } from './tracker-item-read-repository/summarizeTrackerProjects';
 import { serializeTrackerItem } from './tracker-item-read-repository/serializeTrackerItem';
 import type {
 	TrackerDigest,
@@ -21,6 +19,14 @@ import {
 } from '../../utils/projects-sessions/trackerPlanning';
 
 const itemChases = 'items i LEFT JOIN tracker_item_chases ON chase_item_id = id';
+// Native adapter creation journals the source ID as actor. A manual source stays manual
+// even when an older replica supplied its creation before reason fields existed.
+export const trackerManualIntakeProjection = `CASE WHEN i.schedule_off = '1' AND EXISTS (
+	SELECT 1 FROM ops o WHERE o.op_id = json_extract(i.clocks, '$.created_at')
+	AND o.item_id = i.id AND o.actor LIKE 'github:%'
+	AND json_extract(o.fields, '$.schedule_off') IN (1, '1')
+) THEN 1 ELSE 0 END AS legacy_adapter_manual`;
+
 const itemProjection = `*, ${trackerManualIntakeProjection}`;
 const activeStatus = "status NOT IN ('done', 'ignored')";
 const visibleItems = 'deleted = 0 AND title IS NOT NULL';
@@ -97,23 +103,12 @@ export class TrackerItemReadRepository {
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
 		return buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
-			projects: this.projectStatuses(nowMs)
-		});
-	}
-
-	/** Count every unfinished item, including snoozed ones the digest lists leave out. */
-	private projectStatuses(nowMs: number) {
-		const unfinished = `${visibleItems} AND ${activeStatus}`;
-		const rows = this.database
-			.prepare(`SELECT * FROM items WHERE ${unfinished}`)
-			.all() as TrackerItemRow[];
-		const notes = this.database
-			.prepare(
-				`SELECT item_id, hlc, text FROM item_notes
-				 WHERE item_id IN (SELECT id FROM items WHERE ${unfinished}) ORDER BY hlc DESC`
+			projects: readTrackerProjectStatuses(
+				this.database,
+				`${visibleItems} AND ${activeStatus}`,
+				nowMs
 			)
-			.all() as TrackerProjectNoteRow[];
-		return summarizeTrackerProjects(rows, notes, nowMs);
+		});
 	}
 
 	/** Format a digest using the legacy CLI section order and summaries. */

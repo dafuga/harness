@@ -83,7 +83,7 @@ export class TrackerNativeRuntimeService {
 		this.adapter = configuredHostAdapter(store, runs, options, this.now);
 		const dispatch =
 			options.dispatch ?? configuredHostDispatch(store, hostEffects, { ...options, now: this.now });
-		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this.machines);
+		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this);
 		({
 			dispatch: this.dispatch,
 			scheduler: this.scheduler,
@@ -147,29 +147,26 @@ function composeItemApi(
 	recurring?: ReturnType<typeof composeTrackerRecurrence>
 ) {
 	const { store } = runtime;
-	return new TrackerLocalApiService(
-		store,
-		new TrackerItemReadRepository(store.database, runtime.now),
-		{
-			now,
-			phoneReplica:
-				role === 'hub' ? new TrackerPhoneReplicaService(store, runtime.now, phoneWrite) : undefined,
-			timeZone,
-			ladderConfig,
-			validateModel,
-			planLaunch,
-			manualLaunch,
-			...trackerItemViews(runtime),
-			reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
-			runs,
-			machines: runtime.machines,
-			jobs: recurring?.jobs,
-			recurring: {
-				role,
-				history: recurring && ((id, limit) => recurring.repo.history(id, limit))
-			}
+	const items = new TrackerItemReadRepository(store.database, runtime.now);
+	return new TrackerLocalApiService(store, items, {
+		now,
+		phoneReplica:
+			role === 'hub' ? new TrackerPhoneReplicaService(store, runtime.now, phoneWrite) : undefined,
+		timeZone,
+		ladderConfig,
+		validateModel,
+		planLaunch,
+		manualLaunch,
+		...trackerItemViews(runtime),
+		reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
+		runs,
+		machines: runtime.machines,
+		jobs: recurring?.jobs,
+		recurring: {
+			role,
+			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
 		}
-	);
+	});
 }
 
 function validateLinks({

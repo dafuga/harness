@@ -11,9 +11,11 @@
 	import { count, homeHeadline, summaryLine } from './hubHomePresentation';
 	import HubHomeQuotaPills from './HubHomeQuotaPills.svelte';
 	import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
+	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 	import type { HomeView } from './hubHomeView.types';
 	let {
 		view,
+		localOverview,
 		link,
 		accountName = '',
 		accountMenu,
@@ -22,6 +24,7 @@
 		notifications
 	}: {
 		view: HomeView;
+		localOverview?: HomeLiveOverview;
 		link: RealtimeState | null;
 		accountName?: string;
 		accountMenu?: Snippet;
@@ -30,6 +33,8 @@
 		notifications?: Snippet;
 	} = $props();
 	const liveSessions = $derived(view.overview?.status === 'ready' ? view.overview.liveSessions : 0);
+	const live = $derived(localOverview ?? view.computers?.snapshot?.liveOverview);
+	const activeAgents = $derived(live?.hiddenRuns ? null : live?.runningAgentCount);
 	const machines = $derived(
 		view.computers?.snapshot?.liveOverview?.machines ??
 			(view.overview?.status === 'ready' ? view.overview.machines : [])
@@ -93,7 +98,7 @@
 				: view.agents === null
 					? 'Loading your home…'
 					: view.trackerConnected
-						? homeHeadline(view.agents, liveSessions, view.openAsks.length)
+						? homeHeadline(view.agents, liveSessions, view.openAsks.length, activeAgents)
 						: view.needsMac
 							? 'Connect your Mac'
 							: view.linkedComputers

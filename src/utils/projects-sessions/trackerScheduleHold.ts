@@ -13,7 +13,7 @@ export function trackerScheduleHold(row: TrackerScheduleFields, now: number) {
 	if (row.legacy_adapter_manual || row.schedule_hold_reason === manualIntakeReason)
 		return { reason: manualIntakeReason, until: null };
 	const changed = trackerClockMilliseconds(clocks.schedule_off ?? '');
-	const since = changed || Date.parse(row.created_at ?? row.updated_at ?? '');
+	const since = changed || legacyScheduleTime(row);
 	const expires = since + holdDurationMs;
 	if (!(expires > now)) return null;
 	const reason =
@@ -21,6 +21,10 @@ export function trackerScheduleHold(row: TrackerScheduleFields, now: number) {
 			? row.schedule_hold_reason
 			: 'Legacy automatic launch pause';
 	return { reason, until: new Date(expires).toISOString() };
+}
+
+function legacyScheduleTime(row: TrackerScheduleFields) {
+	return Date.parse(row.created_at ?? row.updated_at ?? '');
 }
 
 export function describeTrackerScheduleHold({

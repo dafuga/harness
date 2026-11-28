@@ -2,7 +2,7 @@
 	"name": "7pbgwx-host-fallback",
 	"goal": "A locally held preferred Mac transfers one automatic request to an eligible Mac before either host claims it",
 	"createdAt": "2026-11-28T10:28:57.053Z",
-	"updatedAt": "2026-11-28T10:28:57.053Z",
+	"updatedAt": "2026-11-28T10:29:29.002Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-28T10:29:28.089Z",
+			"evidence": "A resource-held preferred Mac prevented an otherwise eligible due task from starting on either Mac."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-28T10:29:29.002Z",
+			"evidence": "Strengthen existing signed hub/spoke due matrix with a fresh eligible alternate on the overload case."
 		},
 		{
 			"id": "red",

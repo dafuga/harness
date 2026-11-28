@@ -92,10 +92,18 @@ test('a past-due task launches within one scheduler tick on the default launch c
 test.each([
 	{ name: 'a calm computer', reading: [1, 1, 1], ageMs: 0, starts: ['mbtwo00001'] },
 	{ name: 'an overloaded computer', reading: [30, 30, 30], ageMs: 0, starts: [], fallsBack: true },
+	{
+		name: 'an overloaded computer with a pending request',
+		reading: [30, 30, 30],
+		ageMs: 0,
+		starts: [],
+		fallsBack: true,
+		queued: true
+	},
 	{ name: 'a computer with a stale sample', reading: [1, 1, 1], ageMs: 180_000, starts: [] }
 ])(
 	'the hub grants a past-due task to $name only',
-	async ({ reading, ageMs, starts, fallsBack }) => {
+	async ({ reading, ageMs, starts, fallsBack, queued }) => {
 		const hubDb = new DatabaseSync(':memory:');
 		const peerDb = new DatabaseSync(':memory:');
 		const machines = trackerFleetMachineStore();
@@ -136,7 +144,20 @@ test.each([
 			}
 		});
 		try {
-			hub.store.appendLocal(task('mbtwo00001', '2026-11-24T09:00:00.000Z', secondary));
+			const due = task('mbtwo00001', '2026-11-24T09:00:00.000Z', secondary);
+			hub.store.appendLocal(
+				queued
+					? {
+							...due,
+							fields: {
+								...due.fields,
+								auto: 'existing-due',
+								launch_source: 'due',
+								launch_target: secondary
+							}
+						}
+					: due
+			);
 			hub.machines.ingest([
 				{ node: secondary, resources: resourceSample(night - ageMs, { load: reading }) }
 			]);
