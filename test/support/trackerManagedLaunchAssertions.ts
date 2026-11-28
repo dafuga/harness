@@ -93,8 +93,13 @@ export async function verifyExpiredClaim(
 		clock.mockReturnValue(daytime.getTime() + 6 * 60_000);
 		await tick();
 		await tick();
+		const expired = { id: 6, state: 'finished', attempt: 1, started_at: null };
+		expect(runs(), 'a future due time holds the unattended retry').toEqual([expired]);
+		runtime.store.appendLocal({ itemId, fields: { due: '2020-03-04' } });
+		await tick();
+		await tick();
 		expect(runs()).toEqual([
-			{ id: 6, state: 'finished', attempt: 1, started_at: null },
+			expired,
 			{ id: 7, state: 'running', attempt: 2, started_at: expect.any(Number) }
 		]);
 	} finally {
