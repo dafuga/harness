@@ -58,6 +58,8 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		question: optionalText(row.question, 'item question'),
 		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
+		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
+		planning: trackerPlanningSchema.safeParse(row.planning).data,
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
@@ -99,9 +101,7 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		launchRequested: Boolean(row.auto),
 		launchToken: typeof row.auto === 'string' ? row.auto : null,
 		answer: typeof row.answer === 'string' ? row.answer : null,
-		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data
+		answeredAt: optionalTime(row.answered_at, 'item answered_at')
 	};
 }
 

@@ -14,6 +14,8 @@
 		"symbols": [
 			"DAY_MS",
 			"WEEK_MS",
+			"overviewSnapshotMaxBytes",
+			"fitOverviewPlanning",
 			"isoTime",
 			"isWithin",
 			"toOverviewItem",
@@ -26,6 +28,12 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "fitOverviewPlanning.snapshot",
+				"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+				"required": true,
+				"description": "A new ready snapshot with item planning records before the hosted size limit is applied."
+			},
 			{
 				"name": "isoTime.value",
 				"type": "string",
@@ -172,6 +180,26 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "fitOverviewPlanning",
+				"inputs": [
+					{
+						"name": "fitOverviewPlanning.snapshot",
+						"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+						"required": true,
+						"description": "A new ready snapshot with item planning records before the hosted size limit is applied."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fitOverviewPlanning",
+						"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+						"description": "The same snapshot with item rows and stages preserved and planning records retained in display order while they fit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "isoTime",
 				"inputs": [
