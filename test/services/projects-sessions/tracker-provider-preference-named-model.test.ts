@@ -100,5 +100,6 @@ test.each([
 test('naming one Codex model does not keep a different earlier one', () => {
 	const other = { ...run, rung: 'sol', model: 'gpt-6.2-sol' };
 	expect(redirectTrackerRung(item, other, selection)?.rung.cli).toBe('claude');
-	expect(retryTrackerModel(item, other, selection).cli).toBe('claude');
+	// A retry follows the item's current pin, never the failed attempt's model.
+	expect(retryTrackerModel(item, other, selection).model).toBe(codex.model);
 });
