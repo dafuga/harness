@@ -44,8 +44,9 @@ export function trackerManagedHostLauncher(
 	const { client, platform = process.platform, transcriptRoots = [] } = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
-	const trackerBin = realpathSync(config.trackerBinDirectory);
-	const trackerExecutable = controlledTrackerExecutable(join(trackerBin, 'harness'));
+	const tools = () => trackerSessionTools(config.trackerBinDirectory);
+	// A launcher whose tools are unusable refuses to build; each launch resolves them again.
+	tools();
 	const profiles = validateManagedProfiles(config);
 	return {
 		readUsage: trackerManagedUsage(
@@ -60,24 +61,21 @@ export function trackerManagedHostLauncher(
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
-			startManagedSession(
-				{ directory, tmux, trackerBin, trackerExecutable, profiles, platform, client },
-				input,
-				signal
-			)
+			startManagedSession({ directory, tmux, tools, profiles, platform, client }, input, signal)
+	};
+}
+
+/** The release behind the tool links now: an activation repoints them while this daemon runs. */
+function trackerSessionTools(toolDirectory: string) {
+	const trackerBin = realpathSync(toolDirectory);
+	return {
+		trackerBin,
+		trackerExecutable: controlledTrackerExecutable(join(trackerBin, 'harness'))
 	};
 }
 
 async function startManagedSession(
-	{
-		directory,
-		tmux,
-		trackerBin,
-		trackerExecutable,
-		profiles,
-		platform,
-		client
-	}: TrackerManagedStartBindings,
+	{ directory, tmux, tools, profiles, platform, client }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -87,6 +85,9 @@ async function startManagedSession(
 	const briefPath = join(runDirectory, 'brief.md');
 	const command = trackerManagedProviderCommand(profiles, input, briefPath, platform);
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
+	// Resolved before the attempt is reserved, so a broken tool link leaves nothing behind.
+	const sessionTools = tools();
+	const { trackerBin } = sessionTools;
 	if (needsClaudeAuth(input, runDirectory)) {
 		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
 		if (reason) return { status: 'rejected', reason };
@@ -100,7 +101,7 @@ async function startManagedSession(
 			signal
 		);
 		if ('failure' in plan) return { status: 'rejected', detail: trackerStartupCause(plan.failure) };
-		const target = { tmux, trackerBin, trackerExecutable, worktree: plan.worktree };
+		const target = { tmux, ...sessionTools, worktree: plan.worktree };
 		refusal = await launchTmux(
 			{ ...target, windowName: input.sessionName },
 			plan.receipt,
