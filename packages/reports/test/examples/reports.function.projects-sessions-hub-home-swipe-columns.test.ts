@@ -7,13 +7,6 @@ import type { SwipeGesture } from '../../src/components/projects-sessions/hub-ho
 
 const UNIT_ID = 'reports.function.projects-sessions-hub-home-swipe-columns';
 
-function fakeNode(touchAction = 'auto') {
-	return Object.assign(new EventTarget(), {
-		tagName: 'DIV',
-		style: { touchAction }
-	}) as unknown as HTMLElement;
-}
-
 function pointer(
 	type: string,
 	init: { id?: number; kind?: string; primary?: boolean; x: number; y: number }
@@ -27,224 +20,104 @@ function pointer(
 	});
 }
 
-function optionsFor(
-	seen: SwipeGesture[],
-	clock: { time: number },
-	enabled = true
-): SwipeColumnsOptions {
-	return {
-		onswipe: (gesture) => {
-			seen.push(gesture);
-		},
+/** Creates a fake node and the action, dispatches each step and returns what was reported. */
+function replay(
+	setup: { touchAction?: string; enabled?: boolean },
+	steps: Array<
+		| ['wait', number]
+		| ['update', boolean]
+		| ['destroy']
+		| ['pointerdown' | 'pointerup' | 'pointercancel', Parameters<typeof pointer>[1]]
+	>
+): { touchAction: string; reports: SwipeGesture[] } {
+	const node = Object.assign(new EventTarget(), {
+		tagName: 'DIV',
+		style: { touchAction: setup.touchAction ?? 'auto' }
+	}) as unknown as HTMLElement;
+	const clock = { time: 1000 };
+	const reports: SwipeGesture[] = [];
+	const options = (enabled: boolean): SwipeColumnsOptions => ({
+		onswipe: (gesture) => reports.push(gesture),
 		now: () => clock.time,
 		enabled
-	};
-}
-
-function play(
-	node: HTMLElement,
-	clock: { time: number },
-	steps: Array<{
-		type: string;
-		pointerId: number;
-		pointerType: string;
-		clientX: number;
-		clientY: number;
-		elapsedMs: number;
-		isPrimary?: boolean;
-	}>
-): void {
+	});
+	const action = swipeColumns(node, options(setup.enabled ?? true));
 	for (const step of steps) {
-		clock.time += step.elapsedMs;
-		node.dispatchEvent(
-			pointer(step.type, {
-				id: step.pointerId,
-				kind: step.pointerType,
-				primary: step.isPrimary,
-				x: step.clientX,
-				y: step.clientY
-			})
-		);
+		if (step[0] === 'wait') {
+			clock.time += step[1];
+		} else if (step[0] === 'update') {
+			action.update(options(step[1]));
+		} else if (step[0] === 'destroy') {
+			action.destroy();
+		} else {
+			node.dispatchEvent(pointer(step[0], step[1]));
+		}
 	}
+	return { touchAction: node.style.touchAction, reports };
 }
 
-function runSteps(steps: Parameters<typeof play>[2]): SwipeGesture[] {
-	const node = fakeNode();
-	const clock = { time: 1000 };
-	const seen: SwipeGesture[] = [];
-	swipeColumns(node, optionsFor(seen, clock));
-	play(node, clock, steps);
-	return seen;
-}
-
-const TOUCH_SWIPE_LEFT = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 0
-	},
-	{
-		type: 'pointerup',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 210,
-		clientY: 204,
-		elapsedMs: 180
-	}
+const TOUCH_LEFT: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 300, y: 200 }],
+	['wait', 180],
+	['pointerup', { x: 210, y: 204 }]
 ];
-
-const SECOND_UP_OF_TOUCH = {
-	type: 'pointerup',
-	pointerId: 1,
-	pointerType: 'touch',
-	clientX: 210,
-	clientY: 204,
-	elapsedMs: 50
-};
-
-const PEN_SWIPE_RIGHT = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'pen',
-		clientX: 100,
-		clientY: 100,
-		elapsedMs: 0
-	},
-	{ type: 'pointerup', pointerId: 1, pointerType: 'pen', clientX: 190, clientY: 90, elapsedMs: 250 }
+const SECOND_UP: Parameters<typeof replay>[1] = [
+	...TOUCH_LEFT,
+	['wait', 50],
+	['pointerup', { x: 210, y: 204 }]
 ];
-
-const MOUSE_SWIPE = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'mouse',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 0
-	},
-	{
-		type: 'pointerup',
-		pointerId: 1,
-		pointerType: 'mouse',
-		clientX: 210,
-		clientY: 204,
-		elapsedMs: 180
-	}
+const PEN_RIGHT: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 100, y: 100, kind: 'pen' }],
+	['wait', 250],
+	['pointerup', { x: 190, y: 90, kind: 'pen' }]
 ];
-
-const SECOND_FINGER = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 0
-	},
-	{
-		type: 'pointerdown',
-		pointerId: 2,
-		pointerType: 'touch',
-		clientX: 150,
-		clientY: 150,
-		elapsedMs: 50,
-		isPrimary: false
-	},
-	{
-		type: 'pointerup',
-		pointerId: 2,
-		pointerType: 'touch',
-		clientX: 150,
-		clientY: 150,
-		elapsedMs: 20
-	},
-	{
-		type: 'pointerup',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 210,
-		clientY: 204,
-		elapsedMs: 110
-	}
+const MOUSE_SWIPE: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 300, y: 200, kind: 'mouse' }],
+	['wait', 180],
+	['pointerup', { x: 210, y: 204, kind: 'mouse' }]
 ];
-
-const CANCELLED_TOUCH = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 0
-	},
-	{
-		type: 'pointercancel',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 40
-	},
-	{
-		type: 'pointerup',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 210,
-		clientY: 204,
-		elapsedMs: 140
-	}
+const SECOND_FINGER: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 300, y: 200 }],
+	['wait', 50],
+	['pointerdown', { x: 150, y: 150, id: 2, primary: false }],
+	['wait', 20],
+	['pointerup', { x: 150, y: 150, id: 2 }],
+	['wait', 110],
+	['pointerup', { x: 210, y: 204 }]
 ];
-
-const OTHER_POINTER_UP = [
-	{
-		type: 'pointerdown',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 300,
-		clientY: 200,
-		elapsedMs: 0
-	},
-	{
-		type: 'pointerup',
-		pointerId: 7,
-		pointerType: 'touch',
-		clientX: 100,
-		clientY: 100,
-		elapsedMs: 40
-	},
-	{
-		type: 'pointerup',
-		pointerId: 1,
-		pointerType: 'touch',
-		clientX: 210,
-		clientY: 204,
-		elapsedMs: 140
-	}
+const CANCELLED_TOUCH: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 300, y: 200 }],
+	['wait', 40],
+	['pointercancel', { x: 300, y: 200 }],
+	['wait', 140],
+	['pointerup', { x: 210, y: 204 }]
 ];
+const OTHER_POINTER_UP: Parameters<typeof replay>[1] = [
+	['pointerdown', { x: 300, y: 200 }],
+	['wait', 40],
+	['pointerup', { x: 100, y: 100, id: 7 }],
+	['wait', 140],
+	['pointerup', { x: 210, y: 204 }]
+];
+const TURN_OFF_THEN_SWIPE: Parameters<typeof replay>[1] = [['update', false], ...TOUCH_LEFT];
+const TURN_OFF_THEN_ON_THEN_SWIPE: Parameters<typeof replay>[1] = [
+	['update', false],
+	['update', true],
+	...TOUCH_LEFT
+];
+const DESTROY_THEN_SWIPE: Parameters<typeof replay>[1] = [['destroy'], ...TOUCH_LEFT];
+const LEFT_SWIPE = [{ dx: -90, dy: 4, ms: 180 }];
 
 test('A single-finger swipe reports its travel and time once', () => {
-	const node = fakeNode();
-	const clock = { time: 1000 };
-	const seen: SwipeGesture[] = [];
-	swipeColumns(node, optionsFor(seen, clock));
-	expect(node.style.touchAction).toBe('pan-y');
-
-	play(node, clock, TOUCH_SWIPE_LEFT);
-	expect(seen).toEqual([{ dx: -90, dy: 4, ms: 180 }]);
-
-	play(node, clock, [SECOND_UP_OF_TOUCH]);
-	expect(seen).toHaveLength(1);
-
-	play(node, clock, PEN_SWIPE_RIGHT);
-	expect(seen).toEqual([
-		{ dx: -90, dy: 4, ms: 180 },
-		{ dx: 90, dy: -10, ms: 250 }
-	]);
-
+	expect(replay({ touchAction: 'auto' }, []).touchAction).toBe('pan-y');
+	const cases = [
+		{ name: 'touch swipe left', input: { steps: TOUCH_LEFT }, output: LEFT_SWIPE },
+		{ name: 'a second up reports nothing more', input: { steps: SECOND_UP }, output: LEFT_SWIPE },
+		{ name: 'pen swipe right', input: { steps: PEN_RIGHT }, output: [{ dx: 90, dy: -10, ms: 250 }] }
+	];
+	for (const item of cases) {
+		expect(replay({}, item.input.steps).reports).toEqual(item.output);
+	}
 	recordExampleCases(
 		{
 			unitId: UNIT_ID,
@@ -253,32 +126,20 @@ test('A single-finger swipe reports its travel and time once', () => {
 			evidence: 'examples-cases',
 			file: 'a-single-finger-swipe-reports-its-travel-and-time-once.json'
 		},
-		[
-			{
-				name: 'touch swipe left reports travel and time',
-				input: { steps: TOUCH_SWIPE_LEFT },
-				output: [{ dx: -90, dy: 4, ms: 180 }]
-			},
-			{
-				name: 'a second up for the same pointer reports nothing more',
-				input: { steps: [...TOUCH_SWIPE_LEFT, SECOND_UP_OF_TOUCH] },
-				output: [{ dx: -90, dy: 4, ms: 180 }]
-			},
-			{
-				name: 'pen swipe right reports travel and time',
-				input: { steps: PEN_SWIPE_RIGHT },
-				output: [{ dx: 90, dy: -10, ms: 250 }]
-			}
-		]
+		cases
 	);
 });
 
 test('Mouse, second-finger and cancelled pointers report nothing', () => {
-	expect(runSteps(MOUSE_SWIPE)).toEqual([]);
-	expect(runSteps(SECOND_FINGER)).toEqual([]);
-	expect(runSteps(CANCELLED_TOUCH)).toEqual([]);
-	expect(runSteps(OTHER_POINTER_UP)).toEqual([{ dx: -90, dy: 4, ms: 180 }]);
-
+	const cases = [
+		{ name: 'mouse down and up', input: { steps: MOUSE_SWIPE }, output: [] },
+		{ name: 'second finger drops the touch', input: { steps: SECOND_FINGER }, output: [] },
+		{ name: 'cancelled touch', input: { steps: CANCELLED_TOUCH }, output: [] },
+		{ name: 'up for another pointer', input: { steps: OTHER_POINTER_UP }, output: LEFT_SWIPE }
+	];
+	for (const item of cases) {
+		expect(replay({}, item.input.steps).reports).toEqual(item.output);
+	}
 	recordExampleCases(
 		{
 			unitId: UNIT_ID,
@@ -287,56 +148,38 @@ test('Mouse, second-finger and cancelled pointers report nothing', () => {
 			evidence: 'examples-cases',
 			file: 'mouse-second-finger-and-cancelled-pointers-report-nothing.json'
 		},
-		[
-			{ name: 'mouse down and up report nothing', input: { steps: MOUSE_SWIPE }, output: [] },
-			{
-				name: 'a second finger drops the tracked touch so neither up reports',
-				input: { steps: SECOND_FINGER },
-				output: []
-			},
-			{
-				name: 'a cancelled touch reports nothing on the later up',
-				input: { steps: CANCELLED_TOUCH },
-				output: []
-			},
-			{
-				name: 'an up for another pointer leaves the tracked touch to report once',
-				input: { steps: OTHER_POINTER_UP },
-				output: [{ dx: -90, dy: 4, ms: 180 }]
-			}
-		]
+		cases
 	);
 });
 
 test('Turning the action off or destroying it stops reports and restores touch-action', () => {
-	const seen: SwipeGesture[] = [];
-	const clock = { time: 1000 };
-	const node = fakeNode('manipulation');
-	const action = swipeColumns(node, optionsFor(seen, clock));
-	expect(node.style.touchAction).toBe('pan-y');
-
-	action.update(optionsFor(seen, clock, false));
-	expect(node.style.touchAction).toBe('manipulation');
-	play(node, clock, TOUCH_SWIPE_LEFT);
-	expect(seen).toEqual([]);
-
-	action.update(optionsFor(seen, clock, true));
-	expect(node.style.touchAction).toBe('pan-y');
-	play(node, clock, TOUCH_SWIPE_LEFT);
-	expect(seen).toEqual([{ dx: -90, dy: 4, ms: 180 }]);
-
-	action.destroy();
-	expect(node.style.touchAction).toBe('manipulation');
-	play(node, clock, TOUCH_SWIPE_LEFT);
-	expect(seen).toHaveLength(1);
-
-	const createdDisabled = fakeNode('manipulation');
-	const disabledSeen: SwipeGesture[] = [];
-	swipeColumns(createdDisabled, optionsFor(disabledSeen, clock, false));
-	expect(createdDisabled.style.touchAction).toBe('manipulation');
-	play(createdDisabled, clock, TOUCH_SWIPE_LEFT);
-	expect(disabledSeen).toEqual([]);
-
+	expect(replay({ touchAction: 'manipulation' }, []).touchAction).toBe('pan-y');
+	const manipulation = { touchAction: 'manipulation' };
+	const cases = [
+		{
+			name: 'turned off with update restores the saved touch-action and reports nothing',
+			input: { setup: manipulation, steps: TURN_OFF_THEN_SWIPE },
+			output: { touchAction: 'manipulation', reports: [] }
+		},
+		{
+			name: 'turned back on sets pan-y and the next swipe reports',
+			input: { setup: manipulation, steps: TURN_OFF_THEN_ON_THEN_SWIPE },
+			output: { touchAction: 'pan-y', reports: LEFT_SWIPE }
+		},
+		{
+			name: 'created with enabled false never sets pan-y',
+			input: { setup: { touchAction: 'manipulation', enabled: false }, steps: TOUCH_LEFT },
+			output: { touchAction: 'manipulation', reports: [] }
+		},
+		{
+			name: 'destroy restores the saved touch-action and reports nothing',
+			input: { setup: manipulation, steps: DESTROY_THEN_SWIPE },
+			output: { touchAction: 'manipulation', reports: [] }
+		}
+	];
+	for (const item of cases) {
+		expect(replay(item.input.setup, item.input.steps)).toEqual(item.output);
+	}
 	recordExampleCases(
 		{
 			unitId: UNIT_ID,
@@ -345,43 +188,6 @@ test('Turning the action off or destroying it stops reports and restores touch-a
 			evidence: 'examples-cases',
 			file: 'turning-the-action-off-or-destroying-it-stops-reports-and-restores-touch-action.json'
 		},
-		[
-			{
-				name: 'turned off with update restores the saved touch-action and reports nothing',
-				input: {
-					createdWith: 'manipulation',
-					update: { enabled: false },
-					steps: TOUCH_SWIPE_LEFT
-				},
-				output: { touchAction: 'manipulation', reports: [] }
-			},
-			{
-				name: 'turned back on sets pan-y and the next swipe reports',
-				input: {
-					createdWith: 'manipulation',
-					update: { enabled: true },
-					steps: TOUCH_SWIPE_LEFT
-				},
-				output: { touchAction: 'pan-y', reports: [{ dx: -90, dy: 4, ms: 180 }] }
-			},
-			{
-				name: 'created with enabled false never sets pan-y',
-				input: {
-					createdWith: 'manipulation',
-					createdEnabled: false,
-					steps: TOUCH_SWIPE_LEFT
-				},
-				output: { touchAction: 'manipulation', reports: [] }
-			},
-			{
-				name: 'destroy restores the saved touch-action and reports nothing',
-				input: {
-					createdWith: 'manipulation',
-					destroy: true,
-					steps: TOUCH_SWIPE_LEFT
-				},
-				output: { touchAction: 'manipulation', reports: [] }
-			}
-		]
+		cases
 	);
 });

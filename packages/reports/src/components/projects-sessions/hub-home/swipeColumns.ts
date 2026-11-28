@@ -17,61 +17,87 @@ function startTracking(pointer: PointerEvent, at: number) {
 	return { id: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, at };
 }
 
-/** Svelte action: report each finished single-finger touch or pen gesture on the node. */
-export function swipeColumns(node: HTMLElement, options: SwipeColumnsOptions): SwipeColumnsAction {
-	const restoreTouchAction = node.style.touchAction;
-	let current = options;
-	let tracked: ReturnType<typeof startTracking> | null = null;
+function createState(node: HTMLElement, options: SwipeColumnsOptions) {
+	return {
+		node,
+		restore: node.style.touchAction,
+		current: options,
+		tracked: null as ReturnType<typeof startTracking> | null
+	};
+}
 
-	function onPointerDown(event: Event): void {
-		const pointer = event as PointerEvent;
-		if (!isOn(current) || pointer.pointerType === 'mouse') {
-			return;
-		}
-		const second = tracked !== null || !pointer.isPrimary;
-		tracked = second ? null : startTracking(pointer, clockOf(current));
+function onPointerDown(state: ReturnType<typeof createState>, event: Event): void {
+	const pointer = event as PointerEvent;
+	if (!isOn(state.current) || pointer.pointerType === 'mouse') {
+		return;
 	}
+	const second = state.tracked !== null || !pointer.isPrimary;
+	state.tracked = second ? null : startTracking(pointer, clockOf(state.current));
+}
 
-	function onPointerUp(event: Event): void {
-		const pointer = event as PointerEvent;
-		const start = tracked;
-		if (start === null || start.id !== pointer.pointerId) {
-			return;
-		}
-		tracked = null;
-		current.onswipe({
-			dx: pointer.clientX - start.x,
-			dy: pointer.clientY - start.y,
-			ms: clockOf(current) - start.at
-		});
+function onPointerUp(state: ReturnType<typeof createState>, event: Event): void {
+	const pointer = event as PointerEvent;
+	const start = state.tracked;
+	if (start === null || start.id !== pointer.pointerId) {
+		return;
 	}
+	state.tracked = null;
+	state.current.onswipe({
+		dx: pointer.clientX - start.x,
+		dy: pointer.clientY - start.y,
+		ms: clockOf(state.current) - start.at
+	});
+}
 
-	function onPointerCancel(event: Event): void {
-		tracked = tracked?.id === (event as PointerEvent).pointerId ? null : tracked;
+function onPointerCancel(state: ReturnType<typeof createState>, event: Event): void {
+	if (state.tracked?.id === (event as PointerEvent).pointerId) {
+		state.tracked = null;
 	}
+}
 
-	const listeners = [
-		{ type: 'pointerdown', listener: onPointerDown },
-		{ type: 'pointerup', listener: onPointerUp },
-		{ type: 'pointercancel', listener: onPointerCancel }
+function listenersFor(
+	state: ReturnType<typeof createState>
+): ReadonlyArray<readonly [string, (event: Event) => void]> {
+	return [
+		['pointerdown', (event) => onPointerDown(state, event)],
+		['pointerup', (event) => onPointerUp(state, event)],
+		['pointercancel', (event) => onPointerCancel(state, event)]
 	];
-	for (const { type, listener } of listeners) {
+}
+
+function bindListeners(
+	node: HTMLElement,
+	listeners: ReadonlyArray<readonly [string, (event: Event) => void]>
+): () => void {
+	for (const [type, listener] of listeners) {
 		node.addEventListener(type, listener);
 	}
-	paintTouchAction(node, current, restoreTouchAction);
-
-	return {
-		update(next: SwipeColumnsOptions): void {
-			current = next;
-			tracked = isOn(current) ? tracked : null;
-			paintTouchAction(node, current, restoreTouchAction);
-		},
-		destroy(): void {
-			for (const { type, listener } of listeners) {
-				node.removeEventListener(type, listener);
-			}
-			tracked = null;
-			node.style.touchAction = restoreTouchAction;
+	return () => {
+		for (const [type, listener] of listeners) {
+			node.removeEventListener(type, listener);
 		}
+	};
+}
+
+function applyOptions(state: ReturnType<typeof createState>, next: SwipeColumnsOptions): void {
+	state.current = next;
+	state.tracked = isOn(next) ? state.tracked : null;
+	paintTouchAction(state.node, next, state.restore);
+}
+
+function releaseAction(state: ReturnType<typeof createState>, unbind: () => void): void {
+	unbind();
+	state.tracked = null;
+	state.node.style.touchAction = state.restore;
+}
+
+/** Svelte action: report each finished single-finger touch or pen gesture on the node. */
+export function swipeColumns(node: HTMLElement, options: SwipeColumnsOptions): SwipeColumnsAction {
+	const state = createState(node, options);
+	const unbind = bindListeners(node, listenersFor(state));
+	paintTouchAction(node, options, state.restore);
+	return {
+		update: (next: SwipeColumnsOptions) => applyOptions(state, next),
+		destroy: () => releaseAction(state, unbind)
 	};
 }
