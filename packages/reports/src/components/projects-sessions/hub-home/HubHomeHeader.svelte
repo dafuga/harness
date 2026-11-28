@@ -120,9 +120,8 @@
 				{#each machines as machine (machine.name)}
 					<Pill
 						as="li"
-						tone="po-machine"
+						tone={machine.utilization ? 'po-machine hh-machine-with-usage' : 'po-machine'}
 						state={machine.status}
-						class={machine.utilization ? 'hh-machine-with-usage' : ''}
 					>
 						<hx-span class="po-machine-mark" aria-hidden="true"></hx-span>
 						{machine.name}
