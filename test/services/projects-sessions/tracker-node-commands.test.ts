@@ -98,7 +98,10 @@ test('a non-zero exit is a transport failure, so the delivery retries', () =>
 				destination: { kind: 'command', id: 'record' },
 				body: '{}'
 			} as never)
-		).rejects.toThrow('Tracker notification receipt is uncertain');
+		).rejects.toMatchObject({
+			message: 'Tracker notification receipt is uncertain',
+			diagnostic: 'script exit 3'
+		});
 	}));
 
 test('the loader accepts a script target and rejects a relative script path', () =>

@@ -116,8 +116,11 @@ function nodeTarget(spec: TrackerNodeTarget, node: string) {
 function scriptDelivery(path: string) {
 	return (request: TrackerDeliveryRequest) =>
 		new Promise<TrackerDeliveryResult>((resolve, reject) => {
-			const uncertain = () =>
-				new TrackerNodeTransportError('Tracker notification receipt is uncertain');
+			/** The diagnostic names the outcome only, never the script path or its output. */
+			const uncertain = (diagnostic: string) =>
+				Object.assign(new TrackerNodeTransportError('Tracker notification receipt is uncertain'), {
+					diagnostic
+				});
 			const child = spawn(path, [], {
 				shell: false,
 				stdio: ['pipe', 'ignore', 'ignore'],
@@ -130,9 +133,11 @@ function scriptDelivery(path: string) {
 				}
 			});
 			child.stdin.on('error', () => undefined);
-			child.once('error', () => reject(uncertain()));
-			child.once('close', (code) =>
-				code === 0 ? resolve({ status: 'sent' }) : reject(uncertain())
+			child.once('error', () => reject(uncertain('script did not start')));
+			child.once('close', (code, signal) =>
+				code === 0
+					? resolve({ status: 'sent' })
+					: reject(uncertain(`script ${signal ?? `exit ${code}`}`))
 			);
 			child.stdin.end(request.body);
 		});
