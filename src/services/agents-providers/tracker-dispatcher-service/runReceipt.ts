@@ -154,7 +154,7 @@ export function failRun(
 ): TrackerDispatchDecision {
 	const { item } = snapshot;
 	const finished = finishRun(run, { ...failure, now });
-	const manualStartup = isManualStartupFailure(run, failure.startup);
+	const manualStartup = Boolean(item?.scheduleOff && isManualStartupFailure(run, failure.startup));
 	// A failed verification or rejection reopens completed work, whether or not a retry follows.
 	const reopen = failure.reopen ? { status: 'open' as const, appendNote: failure.note } : undefined;
 	if (
