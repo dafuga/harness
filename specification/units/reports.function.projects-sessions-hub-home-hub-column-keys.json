@@ -4,8 +4,8 @@
 	"uid": "u_b4r3gsihrs",
 	"kind": "function",
 	"title": "hubColumnKeys",
-	"responsibility": "Owns the hubColumnKeys shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Maps a key press on the Hub board's column tabs to the column it moves to: arrows wrap and swap in right-to-left layouts, Home and End jump to the ends.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,52 +15,54 @@
 		"symbols": ["isColumnKey", "columnKeyTarget", "ColumnKey", "ColumnDirection"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "isColumnKey.key",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "KeyboardEvent.key value, compared case-sensitively."
 			},
 			{
 				"name": "columnKeyTarget.ids",
 				"type": "readonly T[]",
-				"required": true
+				"required": true,
+				"description": "Column ids in board order."
 			},
 			{
 				"name": "columnKeyTarget.current",
 				"type": "T",
-				"required": true
+				"required": true,
+				"description": "Column whose tab has focus."
 			},
 			{
 				"name": "columnKeyTarget.key",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "KeyboardEvent.key value."
 			},
 			{
 				"name": "columnKeyTarget.dir",
 				"type": "ColumnDirection",
 				"required": false,
-				"default": "ltr"
+				"default": "ltr",
+				"description": "'ltr' (default) or 'rtl'; in 'rtl' ArrowRight moves back and ArrowLeft forward."
 			}
 		],
 		"outputs": [
 			{
 				"name": "isColumnKey",
-				"type": "key is ColumnKey"
+				"type": "key is ColumnKey",
+				"description": "True exactly for 'ArrowLeft', 'ArrowRight', 'Home' and 'End'."
 			},
 			{
 				"name": "columnKeyTarget",
-				"type": "T | null"
+				"type": "T | null",
+				"description": "The column to focus, wrapping at both ends; null for another key, empty ids or an unknown current column. A single column returns itself."
 			}
 		],
-		"errors": [
-			{
-				"name": "Error",
-				"type": "thrown"
-			}
-		],
-		"errorStatus": "found",
+		"errors": [],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "isColumnKey",
@@ -68,22 +70,19 @@
 					{
 						"name": "isColumnKey.key",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "KeyboardEvent.key value, compared case-sensitively."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isColumnKey",
-						"type": "key is ColumnKey"
+						"type": "key is ColumnKey",
+						"description": "True exactly for 'ArrowLeft', 'ArrowRight', 'Home' and 'End'."
 					}
 				],
-				"errors": [
-					{
-						"name": "Error",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "found"
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "columnKeyTarget",
@@ -91,38 +90,38 @@
 					{
 						"name": "columnKeyTarget.ids",
 						"type": "readonly T[]",
-						"required": true
+						"required": true,
+						"description": "Column ids in board order."
 					},
 					{
 						"name": "columnKeyTarget.current",
 						"type": "T",
-						"required": true
+						"required": true,
+						"description": "Column whose tab has focus."
 					},
 					{
 						"name": "columnKeyTarget.key",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "KeyboardEvent.key value."
 					},
 					{
 						"name": "columnKeyTarget.dir",
 						"type": "ColumnDirection",
 						"required": false,
-						"default": "ltr"
+						"default": "ltr",
+						"description": "'ltr' (default) or 'rtl'; in 'rtl' ArrowRight moves back and ArrowLeft forward."
 					}
 				],
 				"outputs": [
 					{
 						"name": "columnKeyTarget",
-						"type": "T | null"
+						"type": "T | null",
+						"description": "The column to focus, wrapping at both ends; null for another key, empty ids or an unknown current column. A single column returns itself."
 					}
 				],
-				"errors": [
-					{
-						"name": "Error",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "found"
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

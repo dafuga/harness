@@ -4,8 +4,8 @@
 	"uid": "u_ad4mokrbuh",
 	"kind": "function",
 	"title": "hubColumnStart",
-	"responsibility": "Owns the hubColumnStart shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Chooses the column the iPhone Hub board opens on: Blocked when questions wait, else a recent remembered column with work, else the first busy column.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,27 +15,24 @@
 		"symbols": ["startColumn", "StartColumnId", "StartColumnInput"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "startColumn.input",
 				"type": "StartColumnInput",
-				"required": true
+				"required": true,
+				"description": "stored column id and storedAt time (both may be null), per-column task counts, needsYou count and the current time now in milliseconds; a non-finite count counts as 0."
 			}
 		],
 		"outputs": [
 			{
 				"name": "startColumn",
-				"type": "StartColumnId"
+				"type": "StartColumnId",
+				"description": "'blocked' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, blocked, todo, done with tasks; otherwise 'progress'."
 			}
 		],
-		"errors": [
-			{
-				"name": "Error",
-				"type": "thrown"
-			}
-		],
-		"errorStatus": "found",
+		"errors": [],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "startColumn",
@@ -43,22 +40,19 @@
 					{
 						"name": "startColumn.input",
 						"type": "StartColumnInput",
-						"required": true
+						"required": true,
+						"description": "stored column id and storedAt time (both may be null), per-column task counts, needsYou count and the current time now in milliseconds; a non-finite count counts as 0."
 					}
 				],
 				"outputs": [
 					{
 						"name": "startColumn",
-						"type": "StartColumnId"
+						"type": "StartColumnId",
+						"description": "'blocked' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, blocked, todo, done with tasks; otherwise 'progress'."
 					}
 				],
-				"errors": [
-					{
-						"name": "Error",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "found"
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

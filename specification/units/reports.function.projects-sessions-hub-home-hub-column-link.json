@@ -4,8 +4,8 @@
 	"uid": "u_lfix3hmbxx",
 	"kind": "function",
 	"title": "hubColumnLink",
-	"responsibility": "Owns the hubColumnLink shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Writes a URL hash naming a Hub board column and optionally a card, and reads one back, ignoring other parameters and unknown columns.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,51 +15,59 @@
 		"symbols": ["columnLink", "readColumnLink", "ColumnLink"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "columnLink.ids",
 				"type": "readonly T[]",
-				"required": true
+				"required": true,
+				"description": "Column ids in board order."
 			},
 			{
 				"name": "columnLink.column",
 				"type": "T",
-				"required": true
+				"required": true,
+				"description": "Column the link opens; must be one of ids."
 			},
 			{
 				"name": "columnLink.card",
 				"type": "string | null",
-				"required": false
+				"required": false,
+				"description": "Optional card key; left out when null, undefined or empty."
 			},
 			{
 				"name": "readColumnLink.ids",
 				"type": "readonly T[]",
-				"required": true
+				"required": true,
+				"description": "Column ids in board order."
 			},
 			{
 				"name": "readColumnLink.hash",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "location.hash, with or without its leading '#'."
 			}
 		],
 		"outputs": [
 			{
 				"name": "columnLink",
-				"type": "string"
+				"type": "string",
+				"description": "Hash such as '#board=blocked&card=task%2F42', with the card URI-encoded."
 			},
 			{
 				"name": "readColumnLink",
-				"type": "ColumnLink<T> | null"
+				"type": "ColumnLink<T> | null",
+				"description": "The named column and decoded card (null when absent or empty), or null when the board parameter is missing or not exactly one of ids."
 			}
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown"
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "'Unknown board column' when column is not one of ids."
 			}
 		],
-		"errorStatus": "found",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "columnLink",
@@ -67,32 +75,37 @@
 					{
 						"name": "columnLink.ids",
 						"type": "readonly T[]",
-						"required": true
+						"required": true,
+						"description": "Column ids in board order."
 					},
 					{
 						"name": "columnLink.column",
 						"type": "T",
-						"required": true
+						"required": true,
+						"description": "Column the link opens; must be one of ids."
 					},
 					{
 						"name": "columnLink.card",
 						"type": "string | null",
-						"required": false
+						"required": false,
+						"description": "Optional card key; left out when null, undefined or empty."
 					}
 				],
 				"outputs": [
 					{
 						"name": "columnLink",
-						"type": "string"
+						"type": "string",
+						"description": "Hash such as '#board=blocked&card=task%2F42', with the card URI-encoded."
 					}
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown"
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "'Unknown board column' when column is not one of ids."
 					}
 				],
-				"errorStatus": "found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "readColumnLink",
@@ -100,27 +113,25 @@
 					{
 						"name": "readColumnLink.ids",
 						"type": "readonly T[]",
-						"required": true
+						"required": true,
+						"description": "Column ids in board order."
 					},
 					{
 						"name": "readColumnLink.hash",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "location.hash, with or without its leading '#'."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readColumnLink",
-						"type": "ColumnLink<T> | null"
+						"type": "ColumnLink<T> | null",
+						"description": "The named column and decoded card (null when absent or empty), or null when the board parameter is missing or not exactly one of ids."
 					}
 				],
-				"errors": [
-					{
-						"name": "Error",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "found"
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
