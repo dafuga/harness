@@ -70,9 +70,12 @@ export function trackerManagedHostLauncher(
 /** What the links point at now: activations and provider updates repoint them under the daemon. */
 function sessionExecutables(config: TrackerManagedLaunchConfig) {
 	const trackerBin = realpathSync(config.trackerBinDirectory);
+	// Validate the installed binary, but give workers the path the installer updates.
+	const trackerExecutable = join(trackerBin, 'harness');
+	controlledTrackerExecutable(trackerExecutable);
 	return {
 		trackerBin,
-		trackerExecutable: controlledTrackerExecutable(join(trackerBin, 'harness')),
+		trackerExecutable,
 		profiles: validateManagedProfiles(config)
 	};
 }
