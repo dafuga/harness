@@ -86,7 +86,10 @@ test('an unpaired owner can open Tracker overview with the Google account alone'
 }) => {
 	await page.setViewportSize(phone);
 	await pairedPhoneFixture(page, 'unpaired');
-	await openFromLanding(page);
+	await page.goto('/');
+	/** Until its Mac answers there is no board: the connection screen offers the link itself. */
+	await overviewLink(page).click();
+	await expect(page).toHaveURL(/\/projects$/);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 	await expectReadsOnly(page);
 });

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import type { HomeOpenAsk } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	capturePlanWork,
+	verifyBoardPages,
 	verifyPlanWork,
 	verifyScheduledChat
 } from './support/trackerWorkEvidence';
@@ -14,6 +16,16 @@ import { macSpecPage, phoneSpecPage, specItem, specTracker } from './support/vie
  * Chromium. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60_000);
+
+const specAsk: HomeOpenAsk = {
+	itemId: specItem,
+	agentId: 'Fixture',
+	agentName: 'Fixture',
+	title: 'Fixture spec review',
+	question: 'Approve the service spec and start the build?',
+	options: [],
+	since: new Date().toISOString()
+};
 
 const sizes = { mac: { width: 1440, height: 900 }, iphone: { width: 390, height: 844 } };
 
@@ -38,7 +50,9 @@ for (const name of ['mac', 'iphone'] as const)
 		const restore = name === 'mac' ? await macSpecPage(page, tracker) : undefined;
 		try {
 			if (name === 'iphone') await phoneSpecPage(page, tracker, []);
-			const messages = await trackerWorkFixture(page, name);
+			/** The paired computer reports the question the phone's own inbox holds, until cleared. */
+			const waiting: HomeOpenAsk[] = name === 'iphone' ? [specAsk] : [];
+			const messages = await trackerWorkFixture(page, name, () => waiting);
 			await blockedSection(page, name);
 			await page.goto('/');
 			const home = await openHomeNeeds(page);
@@ -52,6 +66,7 @@ for (const name of ['mac', 'iphone'] as const)
 					body: '{}'
 				});
 				expect(cleared.ok).toBe(true);
+				waiting.length = 0;
 				await page.reload();
 				await openHomeNeeds(page);
 			}
@@ -63,8 +78,11 @@ for (const name of ['mac', 'iphone'] as const)
 				await page.getByRole('button', { name: 'Account', exact: true }).click();
 				await page.getByRole('link', { name: 'Plans and schedule', exact: true }).click();
 			}
-			await verifyPlanWork(page, name);
-			await verifyScheduledChat(page, name, messages);
+			if (name === 'mac') await verifyBoardPages(page, messages);
+			else {
+				await verifyPlanWork(page, name);
+				await verifyScheduledChat(page, name, messages);
+			}
 		} finally {
 			restore?.();
 			tracker.close();

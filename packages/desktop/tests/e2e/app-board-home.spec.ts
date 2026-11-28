@@ -40,7 +40,8 @@ async function swipe(page: Page, from: number, to: number) {
 }
 
 async function ready(page: Page, surface: AppSurface) {
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3);
+	/** The first page of a run waits for the preview server to compile the app. */
+	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3, { timeout: 30_000 });
 	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
 	await expect(page.locator('[data-mock-badge]')).toHaveText('MOCK DATA');
 	await expect(page.locator('[data-surface]')).toHaveAttribute('data-surface', surface);

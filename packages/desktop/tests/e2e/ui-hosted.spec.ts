@@ -30,11 +30,12 @@ const saved = '2026-10-12T08:00:00.000Z';
 
 /** The signed-in board Home: the open question in Blocked, then every project behind Projects. */
 async function expectSignedInHome(page: Page) {
+	const blocked = page.getByRole('region', { name: 'Blocked', exact: true });
 	await expect(
-		page.getByRole('region', { name: 'Blocked', exact: true }).getByText('Review the launch plan')
+		blocked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
 	).toBeVisible();
 	await captureSignedInHome(page);
-	await expect(page.getByRole('link', { name: 'Needs you', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	const projects = await openHomeProjects(page);
 	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
@@ -64,8 +65,7 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	const projects = await expectSignedInHome(page);
 	await projects.getByRole('button', { name: 'Open Gamma', exact: true }).click();
 	await expect(page).toHaveURL(new RegExp(`/projects/${gamma}/harness/`));
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
-	await expect(page).toHaveURL(/\?view=needs-you$/);
+	await page.goto('/?view=needs-you');
 	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(projects).toHaveCount(0);
@@ -74,6 +74,9 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await projects.getByRole('link', { name: 'Open Tracker Orion' }).click();
 	await expect(page).toHaveURL(/\/tracker\?project=Tracker\+Orion$/);
 	await expect(page.getByRole('heading', { name: 'Tracker Orion', exact: true })).toBeVisible();
+	/** A project's inbox opens on what needs an answer; its quiet task is under All. */
+	const filters = page.getByRole('navigation', { name: 'Filter items' });
+	await filters.getByRole('button', { name: /^All / }).click();
 	await expect(page.getByText('Orion task')).toBeVisible();
 	await expect(page.getByText('Unrelated task')).toHaveCount(0);
 	await page.evaluate(() => sessionStorage.setItem('fixtureHubUnavailable', 'yes'));
@@ -94,8 +97,11 @@ test('signed-in Home lists personal reminders and Needs you leaves them out', as
 	await hostedFixture(page);
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	await expect(reminders.getByRole('listitem')).toContainText(
+		/Water the sample plant\s*Overdue · /
+	);
+	/** The board has no header link here: its "Needs you" number opens the Blocked column. */
+	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(reminders).toHaveCount(0);
 });
