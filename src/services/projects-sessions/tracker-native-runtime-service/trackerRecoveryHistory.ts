@@ -78,9 +78,12 @@ function compatibleFallback(run?: TrackerListedRun, fallback?: TrackerLaunchRung
 	return !run || run.cli === 'none' || fallback?.cli === run.cli ? fallback : undefined;
 }
 
-// A session that vanished without a handoff counts as a failed attempt.
+// A session that vanished without a handoff counts as a failed attempt. Any other relaunch
+// without one is chosen again, so the ended run's model never carries over.
 function relaunchRung(rung: TrackerLaunchRung, run: TrackerListedRun, item: TrackerItem) {
-	return lostWithoutHandoff(run, item.notes_log) ? climbingRung(rung, run) : rung;
+	return lostWithoutHandoff(run, item.notes_log)
+		? climbingRung(rung, run)
+		: { ...rung, reroute: true };
 }
 
 /** The model part of a relaunch note. */

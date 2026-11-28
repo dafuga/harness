@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "function.projects-sessions-is-tracker-resume-note",
-	"uid": "u_44lsues5k4",
+	"uid": "u_4orrqhupc5",
 	"kind": "function",
 	"title": "isTrackerResumeNote",
 	"responsibility": "Tells whether a Tracker note is a handoff note that a later session resumes from: it starts with 'stopped:' and later names 'resume from:'.",
