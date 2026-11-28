@@ -19,6 +19,7 @@ import {
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
+import { isIncludedItem } from './projectOverviewPrivacy';
 
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
@@ -43,7 +44,7 @@ export async function readTrackerSources(
 
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
 	const row = asRecord(value, 'item');
-	return {
+	const item: Tracker.TrackerItemRecord = {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
 		status: oneOf(row.status, ITEM_STATUSES, 'item status') as Tracker.TrackerItemRecord['status'],
@@ -58,11 +59,14 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		question: optionalText(row.question, 'item question'),
 		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data,
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
+	if (includeHomeFields || (row.stage !== undefined && isIncludedItem(item))) {
+		item.stage = trackerStageSchema.safeParse(row.stage).data ?? null;
+		item.planning = trackerPlanningSchema.safeParse(row.planning).data;
+	}
+	return item;
 }
 
 function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
