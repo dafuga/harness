@@ -84,6 +84,7 @@ function applyItemWrite(
 function remainingQueuedLaunch({ options }: TrackerLocalApiDependencies, itemId: string) {
 	const run = options.runs
 		?.list({ itemId })
-		.findLast((run) => run.auto_token && run.state === 'queued' && !run.started_at && !run.tmux);
+		.filter((run) => run.auto_token && run.state === 'queued' && !run.started_at && !run.tmux)
+		.at(-1);
 	return run && { id: run.id, node: run.node };
 }
