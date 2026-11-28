@@ -1,0 +1,147 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-TSjWd8/source
+
+ ❯ test/units.e2e.test.ts (4 tests | 1 failed | 3 skipped) 10897ms
+   × generic unit generator coexists with the Svelte component generator 10895ms
+     → expected [ …(12) ] to deeply equal []
+   ↓ index derives contracts and keeps identity stable across re-index, moves and recreation
+   ↓ check rejects invalid manifests and schemas are exposed
+   ↓ index records reviewed shared helper contracts for clients without source rescans
+ ❯ test/project-template.test.ts (7 tests | 2 failed | 5 skipped) 2058ms
+   ↓ generated element atoms preserve native compilation and emitted runtime source
+   ↓ app projects include SvelteKit and specification files
+   ↓ library projects include Bun TypeScript test structure
+   ↓ static apps scaffold a prerendered build while default apps use adapter-auto
+   ↓ project creation writes a static app and rejects unsupported adapter requests before writing
+   × generated app code and testing foundations obey their formatter and lint settings 1293ms
+     → AGENTS.md: expected '# AGENTS.md\n\nThis is a Harness Svel…' to be '# AGENTS.md\n\nThis is a Harness Svel…' // Object.is equality
+   × generated lib code and testing foundations obey their formatter and lint settings 759ms
+     → AGENTS.md: expected '# AGENTS.md\n\nThis is a Harness Bun …' to be '# AGENTS.md\n\nThis is a Harness Bun …' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/project-template.test.ts > generated app code and testing foundations obey their formatter and lint settings
+AssertionError: AGENTS.md: expected '# AGENTS.md\n\nThis is a Harness Svel…' to be '# AGENTS.md\n\nThis is a Harness Svel…' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -39,11 +39,11 @@[39m
+[2m  ## Module task handoff[22m
+
+[2m  - When a Codex session assigns module implementation, use `harness task feature <id> --goal <text> --tldr <text>` then `harness task add --input <file>`.[22m
+[2m  - Tasks require a registered module and a wantedContract with responsibility, inputs, outputs and errors. Harness commits the contract to refs/harness/tasks before pickup, preserving source HEAD and unrelated edits.[22m
+[2m  - Task prompts start with the shared feature goal and TLDR, followed by the module's overall goal and pinned wanted contract. Keep shared context stable across related tasks.[22m
+[32m- - Omitted models use auto: gpt-6-luna/medium for headless tasks, claude-haiku-5-5/medium when verificationFiles include a _.spec._ or e2e/ file (Chromium cannot start in the Codex sandbox). A confirmed quota rejection retries once on the other provider (claude-haiku-5-5/medium or gpt-6-luna/max). Explicit --model and --intelligence settings never silently fall back.[39m
+[31m+ - Omitted models use auto: gpt-6-luna/medium for headless tasks, claude-haiku-5-5/medium when verificationFiles include a *.spec.* or e2e/ file (Chromium cannot start in the Codex sandbox). A confirmed quota rejection retries once on the other provider (claude-haiku-5-5/medium or gpt-6-luna/max). Explicit --model and --intelligence settings never silently fall back.[39m
+[2m  - Run `harness task worker --worker <id> --watch` for assignment pickup. Workers preserve isolated worktrees for review; normal verification is still required. Use one repository as the active queue owner and `harness task sync <remote>` for explicit handoff; divergence is never overwritten.[22m
+
+[2m  ## Scaffold export coherence[22m
+
+[2m  - Change generated source, tests and public export plans together. Verify every generated export targets an emitted scaffold and run the standard focused CLI project-check scenario after a scaffold shape change.[22m
+[33m@@ -171,11 +171,11 @@[39m
+[2m  - Primary actions are buttons in one short row above the main piece. A screen has at most one filled primary button (harness audit reports overview-single-primary); the rest are secondary buttons. Labels are short verbs in sentence case, such as New project.[22m
+[2m  - Status is quiet. Connection, sync and account state is one short muted line or a small chip beside or below the main piece. Its details and settings open in a dialog; never stack full status panels on a landing screen.[22m
+[2m  - Group by job, in this order: primary actions, the main piece, quiet status. Keep to about three groups and let spacing, not borders or headings, separate them.[22m
+[2m  - Lists follow the approved project overview cards (n79x63): one card with a title and at most one quiet link in its header, rows with the name on the left and muted metadata on the right, hairline separators, and an empty-state line instead of a hidden card.[22m
+[2m  - A gate screen, such as Sign in with Google, has only its one primary action and one muted line. Nothing else is usable until it is passed.[22m
+[32m- - Use the shared design tokens and components: --hx-\* tokens, Modal, Select and BrandMark. No literal colours, touch targets of at least 44px, and no horizontal overflow at 390px wide.[39m
+[31m+ - Use the shared design tokens and components: --hx-* tokens, Modal, Select and BrandMark. No literal colours, touch targets of at least 44px, and no horizontal overflow at 390px wide.[39m
+[2m  - A floating button never covers content or another control; hide it while a panel it opens, or any side panel, is open, and pad the content by its height.[22m
+[2m  - Absence is not failure: "not recorded" or "not measured" is muted text; red is for a failed check only.[22m
+[2m  - Pickers use the shared list rows, never a native list box (`select[size]`) or the system highlight.[22m
+[2m  - One composer: modes always read Comment · Ask · Plan · Change, whichever subset a screen offers.[22m
+[2m  - A gate page has one heading.[22m
+
+ ❯ test/project-template.test.ts:165:37
+    163|   const options = JSON.parse(fileContents(files, '.prettierrc')) as Op…
+    164|   for (const file of files.filter((file) => /\.(js|ts|json|md)$/.test(…
+    165|    expect(file.contents, file.path).toBe(
+       |                                     ^
+    166|     await format(file.contents, { ...options, filepath: file.path })
+    167|    );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/project-template.test.ts > generated lib code and testing foundations obey their formatter and lint settings
+AssertionError: AGENTS.md: expected '# AGENTS.md\n\nThis is a Harness Bun …' to be '# AGENTS.md\n\nThis is a Harness Bun …' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -39,11 +39,11 @@[39m
+[2m  ## Module task handoff[22m
+
+[2m  - When a Codex session assigns module implementation, use `harness task feature <id> --goal <text> --tldr <text>` then `harness task add --input <file>`.[22m
+[2m  - Tasks require a registered module and a wantedContract with responsibility, inputs, outputs and errors. Harness commits the contract to refs/harness/tasks before pickup, preserving source HEAD and unrelated edits.[22m
+[2m  - Task prompts start with the shared feature goal and TLDR, followed by the module's overall goal and pinned wanted contract. Keep shared context stable across related tasks.[22m
+[32m- - Omitted models use auto: gpt-6-luna/medium for headless tasks, claude-haiku-5-5/medium when verificationFiles include a _.spec._ or e2e/ file (Chromium cannot start in the Codex sandbox). A confirmed quota rejection retries once on the other provider (claude-haiku-5-5/medium or gpt-6-luna/max). Explicit --model and --intelligence settings never silently fall back.[39m
+[31m+ - Omitted models use auto: gpt-6-luna/medium for headless tasks, claude-haiku-5-5/medium when verificationFiles include a *.spec.* or e2e/ file (Chromium cannot start in the Codex sandbox). A confirmed quota rejection retries once on the other provider (claude-haiku-5-5/medium or gpt-6-luna/max). Explicit --model and --intelligence settings never silently fall back.[39m
+[2m  - Run `harness task worker --worker <id> --watch` for assignment pickup. Workers preserve isolated worktrees for review; normal verification is still required. Use one repository as the active queue owner and `harness task sync <remote>` for explicit handoff; divergence is never overwritten.[22m
+
+[2m  ## Scaffold export coherence[22m
+
+[2m  - Change generated source, tests and public export plans together. Verify every generated export targets an emitted scaffold and run the standard focused CLI project-check scenario after a scaffold shape change.[22m
+[33m@@ -171,11 +171,11 @@[39m
+[2m  - Primary actions are buttons in one short row above the main piece. A screen has at most one filled primary button (harness audit reports overview-single-primary); the rest are secondary buttons. Labels are short verbs in sentence case, such as New project.[22m
+[2m  - Status is quiet. Connection, sync and account state is one short muted line or a small chip beside or below the main piece. Its details and settings open in a dialog; never stack full status panels on a landing screen.[22m
+[2m  - Group by job, in this order: primary actions, the main piece, quiet status. Keep to about three groups and let spacing, not borders or headings, separate them.[22m
+[2m  - Lists follow the approved project overview cards (n79x63): one card with a title and at most one quiet link in its header, rows with the name on the left and muted metadata on the right, hairline separators, and an empty-state line instead of a hidden card.[22m
+[2m  - A gate screen, such as Sign in with Google, has only its one primary action and one muted line. Nothing else is usable until it is passed.[22m
+[32m- - Use the shared design tokens and components: --hx-\* tokens, Modal, Select and BrandMark. No literal colours, touch targets of at least 44px, and no horizontal overflow at 390px wide.[39m
+[31m+ - Use the shared design tokens and components: --hx-* tokens, Modal, Select and BrandMark. No literal colours, touch targets of at least 44px, and no horizontal overflow at 390px wide.[39m
+[2m  - A floating button never covers content or another control; hide it while a panel it opens, or any side panel, is open, and pad the content by its height.[22m
+[2m  - Absence is not failure: "not recorded" or "not measured" is muted text; red is for a failed check only.[22m
+[2m  - Pickers use the shared list rows, never a native list box (`select[size]`) or the system highlight.[22m
+[2m  - One composer: modes always read Comment · Ask · Plan · Change, whichever subset a screen offers.[22m
+[2m  - A gate page has one heading.[22m
+
+ ❯ test/project-template.test.ts:165:37
+    163|   const options = JSON.parse(fileContents(files, '.prettierrc')) as Op…
+    164|   for (const file of files.filter((file) => /\.(js|ts|json|md)$/.test(…
+    165|    expect(file.contents, file.path).toBe(
+       |                                     ^
+    166|     await format(file.contents, { ...options, filepath: file.path })
+    167|    );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/units.e2e.test.ts > generic unit generator coexists with the Svelte component generator
+AssertionError: expected [ …(12) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "script.atomic-syntax: contract input atomicSyntax.content has unknown type",[39m
+[31m+   "script.atomic-syntax: contract input walkAtomicMarkup.node has unknown type",[39m
+[31m+   "script.atomic-syntax: contract input walkAtomicMarkup.callback has unknown type",[39m
+[31m+   "script.html-elements: contract input elementName.tag has unknown type",[39m
+[31m+   "script.html-elements: contract input atomTag.atom has unknown type",[39m
+[31m+   "script.html-elements: contract input nativeAtomSource.atom has unknown type",[39m
+[31m+   "script.atomic-syntax: contract input atomicSyntax.content has unknown type",[39m
+[31m+   "script.atomic-syntax: contract input walkAtomicMarkup.node has unknown type",[39m
+[31m+   "script.atomic-syntax: contract input walkAtomicMarkup.callback has unknown type",[39m
+[31m+   "script.html-elements: contract input elementName.tag has unknown type",[39m
+[31m+   "script.html-elements: contract input atomTag.atom has unknown type",[39m
+[31m+   "script.html-elements: contract input nativeAtomSource.atom has unknown type",[39m
+[31m+ ][39m
+
+ ❯ checkGeneratedAppContracts test/support/unitProject.ts:83:24
+     81|  const checked = await project.harness(['units', 'check', '--json'], f…
+     82|  const report = JSON.parse(checked.stdout) as CheckReport;
+     83|  expect(report.errors).toEqual([]);
+       |                        ^
+     84|  expect(checked.exitCode).toBe(0);
+     85| }
+ ❯ test/units.e2e.test.ts:40:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 8 skipped (11)
+   Start at  18:59:37
+   Duration  17.31s (transform 266ms, setup 182ms, collect 665ms, tests 12.95s, environment 0ms, prepare 60ms)
+
