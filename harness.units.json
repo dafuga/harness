@@ -38,15 +38,8 @@
 			"root": "packages/game"
 		}
 	],
-	"tests": [
-		"test/",
-		"tests/"
-	],
-	"global": [
-		"**/.prettierignore",
-		"tsconfig.api.json",
-		"specification/measurements/"
-	],
+	"tests": ["test/", "tests/"],
+	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
 	"ignored": [
 		"**/*.md",
 		"specification/features/",
@@ -286,9 +279,9 @@
 		},
 		{
 			"from": "packages/desktop/src/routes/designs/+page.svelte",
-			"specifier": "$reports/helpers/strings/shortCommit",
-			"to": "packages/reports/src/helpers/strings/shortCommit.ts",
-			"reason": "The Mac designs page shows the checkout commit with the shared short form."
+			"specifier": "$shared/planning-collaboration/DesignsHeader.svelte",
+			"to": "packages/reports/src/components/planning-collaboration/DesignsHeader.svelte",
+			"reason": "Mac and Hub share canvas navigation and revision presentation."
 		},
 		{
 			"from": "packages/desktop/src/routes/designs/+page.svelte",
@@ -297,16 +290,28 @@
 			"reason": "The Mac designs page shows the shared canvas viewer."
 		},
 		{
-			"from": "packages/hub/src/components/planning-collaboration/DesignsHeader.svelte",
-			"specifier": "$reports/helpers/strings/shortCommit",
-			"to": "packages/reports/src/helpers/strings/shortCommit.ts",
-			"reason": "The hosted designs header shows the viewed commit with the shared short form."
+			"from": "packages/hub/src/components/planning-collaboration/HostedDesigns.svelte",
+			"specifier": "$shared/planning-collaboration/DesignsHeader.svelte",
+			"to": "packages/reports/src/components/planning-collaboration/DesignsHeader.svelte",
+			"reason": "Mac and Hub share canvas navigation and revision presentation."
 		},
 		{
-			"from": "packages/hub/src/components/planning-collaboration/DesignsHeader.svelte",
-			"specifier": "$reports/utils/planning-collaboration/designCanvas.types",
-			"to": "packages/reports/src/utils/planning-collaboration/designCanvas.types.ts",
-			"reason": "The hosted designs header lists a revision's branches and canvases through the shared canvas types."
+			"from": "packages/desktop/src/components/networking-security/RemoteDevices.svelte",
+			"specifier": "$shared/accounts-access/DeviceListRow.svelte",
+			"to": "packages/reports/src/components/accounts-access/DeviceListRow.svelte",
+			"reason": "Mac connected devices use the Hub device row presentation."
+		},
+		{
+			"from": "packages/hub/src/routes/(accounts-access)/devices/+page.svelte",
+			"specifier": "$shared/accounts-access/DeviceListRow.svelte",
+			"to": "packages/reports/src/components/accounts-access/DeviceListRow.svelte",
+			"reason": "Hub and Mac show device name, status and available actions in the shared row."
+		},
+		{
+			"from": "packages/hub/src/components/accounts-access/LinkedComputers.svelte",
+			"specifier": "$shared/accounts-access/DeviceListRow.svelte",
+			"to": "packages/reports/src/components/accounts-access/DeviceListRow.svelte",
+			"reason": "Linked computers use the same row as other devices."
 		},
 		{
 			"from": "packages/hub/src/components/planning-collaboration/HostedDesigns.svelte",
@@ -3519,6 +3524,48 @@
 			"reason": "The linked-computer live overview shares Reports contracts and shared components through the app build alias."
 		},
 		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Reminder titles show web addresses as links through the shared Reports component."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Hub Home reminders read this reports module through the build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
+			"reason": "Hub Home reminders read this reports module through the build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminders.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Hub Home reminders read this reports module through the build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxReminders.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Reminder titles show web addresses as links through the shared Reports component."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxReminders.svelte",
+			"specifier": "$reports/utils/strings/linkSegments",
+			"to": "packages/reports/src/utils/strings/linkSegments.ts",
+			"reason": "A title with a link is shown outside the button that opens the reminder."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxReminders.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
+			"reason": "The Mac and phone Reminders view uses the same next-time and snooze rules as Hub Home."
+		},
+		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
 			"specifier": "$shared/Modal.svelte",
 			"to": "packages/reports/src/components/Modal.svelte",
@@ -3547,6 +3594,12 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
 			"reason": "Resolve the Reports source used by Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/test/utils/projects-sessions/desktop-home-view.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeTrackerProjection",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection.ts",
+			"reason": "The Mac Home test builds its Tracker reading with the shared Home projection."
 		},
 		{
 			"from": "packages/desktop/src/utils/projects-sessions/desktopHomeView.ts",
