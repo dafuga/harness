@@ -40,15 +40,18 @@ export async function sendWatchdogAlerts(
 	const batch = unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
 	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length }))) return;
-	recordCosReceipts(store, batch);
+	recordCosReceipts(store, batch, alerts);
 }
 
 export function recordCosReceipts(
 	store: TrackerPersistenceService,
-	alerts: readonly TrackerWatchdogAlert[]
+	alerts: readonly TrackerWatchdogAlert[],
+	open: readonly TrackerWatchdogAlert[]
 ): void {
 	if (!alerts.length) return;
 	const sent = sentIds(store);
+	// Receipts for open alerts move to the newest end, so the cap cannot drop one and resend it.
+	for (const { id } of open) if (sent.delete(id)) sent.add(id);
 	const receipts: Record<string, string> = {};
 	for (const alert of alerts) {
 		sent.add(alert.id);
