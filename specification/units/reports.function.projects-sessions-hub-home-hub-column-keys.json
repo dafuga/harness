@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-column-keys",
+	"uid": "u_b4r3gsihrs",
+	"kind": "function",
+	"title": "hubColumnKeys",
+	"responsibility": "Owns the hubColumnKeys shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnKeys.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnKeys.types.ts"
+		],
+		"symbols": ["isColumnKey", "columnKeyTarget", "ColumnKey", "ColumnDirection"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isColumnKey.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "columnKeyTarget.ids",
+				"type": "readonly T[]",
+				"required": true
+			},
+			{
+				"name": "columnKeyTarget.current",
+				"type": "T",
+				"required": true
+			},
+			{
+				"name": "columnKeyTarget.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "columnKeyTarget.dir",
+				"type": "ColumnDirection",
+				"required": false,
+				"default": "ltr"
+			}
+		],
+		"outputs": [
+			{
+				"name": "isColumnKey",
+				"type": "key is ColumnKey"
+			},
+			{
+				"name": "columnKeyTarget",
+				"type": "T | null"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "found",
+		"operations": [
+			{
+				"name": "isColumnKey",
+				"inputs": [
+					{
+						"name": "isColumnKey.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isColumnKey",
+						"type": "key is ColumnKey"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "columnKeyTarget",
+				"inputs": [
+					{
+						"name": "columnKeyTarget.ids",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "columnKeyTarget.current",
+						"type": "T",
+						"required": true
+					},
+					{
+						"name": "columnKeyTarget.key",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "columnKeyTarget.dir",
+						"type": "ColumnDirection",
+						"required": false,
+						"default": "ltr"
+					}
+				],
+				"outputs": [
+					{
+						"name": "columnKeyTarget",
+						"type": "T | null"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnKeys.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnKeys.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

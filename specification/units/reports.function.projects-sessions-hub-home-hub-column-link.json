@@ -1,0 +1,145 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-column-link",
+	"uid": "u_lfix3hmbxx",
+	"kind": "function",
+	"title": "hubColumnLink",
+	"responsibility": "Owns the hubColumnLink shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnLink.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubColumnLink.types.ts"
+		],
+		"symbols": ["columnLink", "readColumnLink", "ColumnLink"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "columnLink.ids",
+				"type": "readonly T[]",
+				"required": true
+			},
+			{
+				"name": "columnLink.column",
+				"type": "T",
+				"required": true
+			},
+			{
+				"name": "columnLink.card",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "readColumnLink.ids",
+				"type": "readonly T[]",
+				"required": true
+			},
+			{
+				"name": "readColumnLink.hash",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "columnLink",
+				"type": "string"
+			},
+			{
+				"name": "readColumnLink",
+				"type": "ColumnLink<T> | null"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "found",
+		"operations": [
+			{
+				"name": "columnLink",
+				"inputs": [
+					{
+						"name": "columnLink.ids",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "columnLink.column",
+						"type": "T",
+						"required": true
+					},
+					{
+						"name": "columnLink.card",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "columnLink",
+						"type": "string"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "readColumnLink",
+				"inputs": [
+					{
+						"name": "readColumnLink.ids",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "readColumnLink.hash",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readColumnLink",
+						"type": "ColumnLink<T> | null"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnLink.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnLink.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
