@@ -4,7 +4,8 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
-import { isOutageAlert } from './trackerCosAlertKinds';
+import { trackerCosInboxKinds } from './trackerCosInbox';
+import { isChiefReviewAlert, isOutageAlert } from './trackerCosAlertKinds';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
@@ -89,6 +90,11 @@ function sentIds(store: TrackerPersistenceService) {
 
 function alertRank(kind: string) {
 	if (kind === urgentQueueAlertKind) return 0;
+	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
+	if (kind === 'chief-review') return 2;
+	if (trackerCosInboxKinds.has(kind)) return 3;
 	if (isOutageAlert(kind)) return 1;
-	return kind === launchWithoutRunKind ? 2 : 3;
+	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
+	if (isChiefReviewAlert(kind)) return 4;
+	return kind === launchWithoutRunKind ? 5 : 6;
 }

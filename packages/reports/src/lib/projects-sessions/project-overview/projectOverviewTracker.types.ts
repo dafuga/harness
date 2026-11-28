@@ -35,11 +35,14 @@ export type TrackerItemRecord = {
 	confirm?: 'deploy' | 'money' | 'secret';
 	askedAt?: string | null;
 	attachments?: TrackerAttachment[];
+	area_claim?: string | null;
 	notes_log?: TrackerNote[];
 	kind?: string | null;
 	parent?: string | null;
 	computer?: string | null;
 	model?: string | null;
+	/** The Tracker task type that selects its model route. */
+	taskType?: string | null;
 	occurrence?: string | null;
 	/** When the item next reminds, and the schedule it repeats on. */
 	remindAt?: string | null;

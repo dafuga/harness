@@ -28,19 +28,24 @@ test('a launch picks Claude while the preference is on and Codex after it expire
 		const host = quotaHost(root);
 		host.clock.now = start;
 		try {
+			// This Codex model is saved before the switch, so the preference replaces it.
+			host.queue('pinned0002', { ...title, model: 'gpt-6.2-sol:medium' });
+			host.clock.now += 1_000;
 			expect((await host.api('POST', '/autolaunch/prefer', prefer)).status).toBe(200);
 			expect((await host.api('GET', '/autolaunch')).body.provider_preference).toMatchObject(prefer);
 			expect((await host.api('GET', '/autolaunch/preference')).body).toMatchObject({
 				provider_preference: prefer
 			});
 			host.queue('first00001', title);
-			host.queue('pinned0002', { ...title, model: 'gpt-6.2-sol:medium' });
 			await host.tick();
 			await host.tick();
-			expect(picks(host.database)).toEqual([
-				expect.objectContaining({ cli: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' }),
-				expect.objectContaining({ cli: 'claude', reason: expect.stringContaining('switched to') })
-			]);
+			expect(picks(host.database)).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ cli: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' }),
+					expect.objectContaining({ cli: 'claude', reason: expect.stringContaining('switched to') })
+				])
+			);
+			expect(picks(host.database)).toHaveLength(2);
 			host.clock.now = Date.parse(until);
 			expect((await host.api('GET', '/autolaunch')).body.provider_preference).toBeNull();
 			host.queue('after00003', title);

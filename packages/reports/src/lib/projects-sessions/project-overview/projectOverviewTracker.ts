@@ -56,6 +56,7 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		needs_daniel: optionalBoolean(row.needs_daniel, 'item needs_daniel'),
 		resolved: optionalBoolean(row.resolved, 'item resolved'),
 		question: optionalText(row.question, 'item question'),
+		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
@@ -86,6 +87,7 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		parent: optionalText(row.parent, 'item parent'),
 		computer: optionalText(row.computer, 'item computer'),
 		model: optionalText(row.model, 'item model'),
+		taskType: optionalText(row.task_type, 'item task_type'),
 		occurrence: optionalTime(row.occurrence, 'item occurrence'),
 		recurring: row.recurring === true || Boolean(row.every),
 		remindAt: optionalTime(row.remind_at, 'item remind_at'),
