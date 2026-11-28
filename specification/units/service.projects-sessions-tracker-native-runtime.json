@@ -320,6 +320,7 @@
 			"readTrackerProviderPreference",
 			"writeTrackerProviderPreference",
 			"trackerClaudePreferredUntil",
+			"trackerClaudePreferredSince",
 			"activeTrackerProviderPreference",
 			"observeTrackerProviderPreference",
 			"TrackerProviderPreference",
@@ -1840,6 +1841,16 @@
 			},
 			{
 				"name": "trackerClaudePreferredUntil.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerClaudePreferredSince.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerClaudePreferredSince.now",
 				"type": "number",
 				"required": true
 			},
@@ -5530,6 +5541,29 @@
 					{
 						"name": "trackerClaudePreferredUntil",
 						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerClaudePreferredSince",
+				"inputs": [
+					{
+						"name": "trackerClaudePreferredSince.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerClaudePreferredSince.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerClaudePreferredSince",
+						"type": "number | undefined"
 					}
 				],
 				"errors": [],

@@ -14,9 +14,7 @@ const named = 'gpt-6.1-terra:medium';
 const codex = { cli: 'codex', model: 'gpt-6.1-terra' };
 const claude = { cli: 'claude', model: 'claude-sonnet-5-5' };
 
-type Host = ReturnType<typeof quotaHost>;
-
-function addItem(host: Host, model?: string) {
+function addItem(host: ReturnType<typeof quotaHost>, model?: string) {
 	host.runtime.store.appendLocal({
 		itemId: 'named00001',
 		fields: {
@@ -30,7 +28,7 @@ function addItem(host: Host, model?: string) {
 	});
 }
 
-function withHost(run: (host: Host) => Promise<void>) {
+function withHost(run: (host: ReturnType<typeof quotaHost>) => Promise<void>) {
 	return withTempDir('hnt-prefer-named-', async (root) => {
 		const host = quotaHost(root);
 		host.clock.now = start;
@@ -42,13 +40,13 @@ function withHost(run: (host: Host) => Promise<void>) {
 	});
 }
 
-async function launchedRun(host: Host, body: Record<string, string>) {
+async function launchedRun(host: ReturnType<typeof quotaHost>, body: Record<string, string>) {
 	expect((await host.api('POST', '/items/named00001/launch', body)).status).toBe(200);
 	await host.tick();
 	return host.database.prepare('SELECT cli, model FROM runs').all();
 }
 
-async function preview(host: Host) {
+async function preview(host: ReturnType<typeof quotaHost>) {
 	const reply = await host.api('GET', '/items/named00001/pick');
 	return (reply.body as { model: string }).model;
 }

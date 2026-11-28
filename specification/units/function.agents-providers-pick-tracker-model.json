@@ -25,9 +25,14 @@
 			"ClaudeRoute",
 			"PinContext",
 			"SelectionContext",
+			"PinReplacementContext",
 			"PreferredSelectionContext",
+			"claudeOnly",
 			"claudePreferenceNote",
 			"activePreferenceEnd",
+			"namedDuringPreference",
+			"replacesPin",
+			"pinnedRunItem",
 			"preferredClaudeRoute",
 			"switchedSelection",
 			"preferredSelection",
@@ -70,6 +75,18 @@
 				"default": {}
 			},
 			{
+				"name": "claudeOnly.cfg",
+				"type": "TrackerLadderConfig",
+				"required": false,
+				"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
+			},
+			{
+				"name": "claudeOnly.now",
+				"type": "number",
+				"required": false,
+				"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
+			},
+			{
 				"name": "claudePreferenceNote.until",
 				"type": "string",
 				"required": true
@@ -83,6 +100,66 @@
 				"name": "activePreferenceEnd.now",
 				"type": "number",
 				"required": false
+			},
+			{
+				"name": "namedDuringPreference.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "The item with its saved model and the time that model was last written."
+			},
+			{
+				"name": "namedDuringPreference.model",
+				"type": "string",
+				"required": true,
+				"description": "The model about to run. It must be the one the item names."
+			},
+			{
+				"name": "namedDuringPreference.since",
+				"type": "number",
+				"required": false,
+				"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
+			},
+			{
+				"name": "namedDuringPreference.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "The configured model rungs used to read the saved model."
+			},
+			{
+				"name": "replacesPin.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "The item whose Codex model might be replaced."
+			},
+			{
+				"name": "replacesPin.rung",
+				"type": "TrackerModelRung",
+				"required": true,
+				"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
+			},
+			{
+				"name": "replacesPin.context",
+				"type": "PinReplacementContext",
+				"required": true,
+				"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
+			},
+			{
+				"name": "pinnedRunItem.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "The item being retried."
+			},
+			{
+				"name": "pinnedRunItem.run",
+				"type": "TrackerRetryRun",
+				"required": true,
+				"description": "The earlier pinned run whose model and effort the retry repeats."
+			},
+			{
+				"name": "pinnedRunItem.options",
+				"type": "TrackerRetryOptions",
+				"required": true,
+				"description": "Retry settings, including the ladder and when the preference began."
 			},
 			{
 				"name": "preferredClaudeRoute.item",
@@ -240,6 +317,31 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "claudeOnly",
+				"inputs": [
+					{
+						"name": "claudeOnly.cfg",
+						"type": "TrackerLadderConfig",
+						"required": false,
+						"description": "Optional ladder and routing settings, including how long Claude is preferred. Without a preference there, the built-in time window applies."
+					},
+					{
+						"name": "claudeOnly.now",
+						"type": "number",
+						"required": false,
+						"description": "Optional epoch milliseconds to evaluate the window at. The current time is used when omitted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeOnly",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "claudePreferenceNote",
 				"inputs": [
 					{
@@ -274,6 +376,105 @@
 				"outputs": [
 					{
 						"name": "activePreferenceEnd",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "namedDuringPreference",
+				"inputs": [
+					{
+						"name": "namedDuringPreference.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "The item with its saved model and the time that model was last written."
+					},
+					{
+						"name": "namedDuringPreference.model",
+						"type": "string",
+						"required": true,
+						"description": "The model about to run. It must be the one the item names."
+					},
+					{
+						"name": "namedDuringPreference.since",
+						"type": "number",
+						"required": false,
+						"description": "Epoch milliseconds when the current preference began, or undefined when none is active."
+					},
+					{
+						"name": "namedDuringPreference.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "The configured model rungs used to read the saved model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "namedDuringPreference",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replacesPin",
+				"inputs": [
+					{
+						"name": "replacesPin.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "The item whose Codex model might be replaced."
+					},
+					{
+						"name": "replacesPin.rung",
+						"type": "TrackerModelRung",
+						"required": true,
+						"description": "The rung the saved model resolves to. Only Codex rungs can be replaced."
+					},
+					{
+						"name": "replacesPin.context",
+						"type": "PinReplacementContext",
+						"required": true,
+						"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replacesPin",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pinnedRunItem",
+				"inputs": [
+					{
+						"name": "pinnedRunItem.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "The item being retried."
+					},
+					{
+						"name": "pinnedRunItem.run",
+						"type": "TrackerRetryRun",
+						"required": true,
+						"description": "The earlier pinned run whose model and effort the retry repeats."
+					},
+					{
+						"name": "pinnedRunItem.options",
+						"type": "TrackerRetryOptions",
+						"required": true,
+						"description": "Retry settings, including the ladder and when the preference began."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinnedRunItem",
 						"type": "unknown"
 					}
 				],
