@@ -9,7 +9,9 @@ import {
 	trackerTaskRoute
 } from './classifyTrackerTask';
 import {
+	replacesPin,
 	activePreferenceEnd,
+	claudeOnly,
 	claudePreferenceNote,
 	switchedSelection
 } from './preferredClaudeRoute';
@@ -32,13 +34,7 @@ import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
-const codexResetAt = Date.parse('2026-11-27T10:39:00Z');
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
-
-function claudeOnly({ cfg, now }: { cfg?: TrackerLadderConfig; now?: number }) {
-	const until = Date.parse(cfg?.autolaunch?.claudeOnlyUntil ?? '');
-	return (now ?? Date.now()) < (Number.isNaN(until) ? codexResetAt : until);
-}
 
 /** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
@@ -52,6 +48,7 @@ export function trackerSelectionContext(
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),
 		restrictions: floorReasons(item),
+		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
 		table: options.taskTable
@@ -81,7 +78,7 @@ function pinnedSelection(
 ) {
 	const { kind, size, preferred, cfg, table } = context;
 	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
-	if (preferred && rung.cli === 'codex' && trackerTaskType(item) !== 'computer-use')
+	if (preferred && replacesPin(item, rung, { ...context, ladder }))
 		return switchedSelection(item, ladder, { kind, until: preferred, cfg, table });
 	const raised = raisedPinReason(item, rung, context);
 	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };

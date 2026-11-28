@@ -13,7 +13,10 @@ import type {
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
-import { trackerClaudePreferredUntil } from './trackerProviderPreference';
+import {
+	trackerClaudePreferredSince,
+	trackerClaudePreferredUntil
+} from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
 
 /**
@@ -35,6 +38,7 @@ export function trackerHostModelPolicy(
 			cfg: ladderConfig,
 			now: at,
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)
 		};
 	};

@@ -64,7 +64,8 @@
 			{
 				"name": "trackerBrief.notes",
 				"type": "readonly { text: string }[]",
-				"required": true
+				"required": true,
+				"description": "Item notes; the first one that starts with BRIEF is used."
 			},
 			{
 				"name": "trackerItemInput.body",
@@ -165,12 +166,14 @@
 			{
 				"name": "trackerModelChoiceFields.fields",
 				"type": "TrackerItemInput",
-				"required": true
+				"required": true,
+				"description": "Item fields being written, which receive the task type and explicit model."
 			},
 			{
 				"name": "trackerModelChoiceFields.body",
 				"type": "TrackerItemInput",
-				"required": true
+				"required": true,
+				"description": "Add or update request that may carry --kind and --model."
 			}
 		],
 		"outputs": [
@@ -221,7 +224,8 @@
 					{
 						"name": "trackerBrief.notes",
 						"type": "readonly { text: string }[]",
-						"required": true
+						"required": true,
+						"description": "Item notes; the first one that starts with BRIEF is used."
 					}
 				],
 				"outputs": [
@@ -453,12 +457,14 @@
 					{
 						"name": "trackerModelChoiceFields.fields",
 						"type": "TrackerItemInput",
-						"required": true
+						"required": true,
+						"description": "Item fields being written, which receive the task type and explicit model."
 					},
 					{
 						"name": "trackerModelChoiceFields.body",
 						"type": "TrackerItemInput",
-						"required": true
+						"required": true,
+						"description": "Add or update request that may carry --kind and --model."
 					}
 				],
 				"outputs": [

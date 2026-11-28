@@ -12,6 +12,8 @@ export interface TrackerModelItem {
 	task_type?: string | null;
 	/** The item's BRIEF note, read only for a stated coordinator role. */
 	brief?: string | null;
+	/** Epoch milliseconds the item's model was last written. */
+	modelNamedAt?: number;
 }
 
 export type TrackerTaskKind =

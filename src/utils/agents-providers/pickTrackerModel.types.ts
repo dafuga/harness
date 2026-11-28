@@ -18,6 +18,8 @@ export interface TrackerModelSelectionOptions {
 	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
 	evidence?: TrackerModelEvidence;
+	/** When that preference began. A model named on an item since then is kept. */
+	claudePreferredSince?: number;
 }
 
 export type TrackerRetryOptions = Omit<TrackerModelSelectionOptions, 'history'>;
@@ -60,6 +62,8 @@ export type SelectionContext = PinContext & {
 	preferred?: string;
 	cfg?: TrackerLadderConfig;
 	table?: TrackerTaskTable;
+	/** When the preference began. */
+	since?: number;
 };
 
 /** A model chosen before the launch: a scheduled pick, a queued retry or a handoff. */
@@ -67,4 +71,9 @@ export interface TrackerEarlierChoice {
 	cli: string;
 	model: string;
 	effort?: string | null;
+}
+
+export interface PinReplacementContext {
+	since?: number;
+	ladder: TrackerModelRung[];
 }

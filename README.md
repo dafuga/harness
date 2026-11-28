@@ -188,9 +188,12 @@ Claude until that time: auto-launches, retries, watchdog handoffs, and choices
 saved before the switch. `pause codex --until <ISO>` does the same, and
 `prefer default` or `resume codex` ends it early. Simple work uses Sonnet low,
 default work Sonnet medium, hard work Sonnet high and Harness module jobs Haiku
-medium. Computer use stays on Terra, and hard escalation stops at Fable. An
-older saved Codex model is replaced; an explicit `--model` and a saved Claude
-model are kept.
+medium. Computer use stays on Terra, and hard escalation stops at Fable. A Codex
+model saved on an item before the preference began is replaced; a Claude one is
+kept. A model named while the preference is on, for example with `tracker launch
+<id> --model <model>`, wins over it, including on retries and handoffs. An
+explicit `--model` also wins when it was named earlier. Extending the preference
+keeps its start; after it ends or is cleared, a new one starts again.
 
 Set it on the hub to reach every computer through sync. Set on another computer,
 it applies there until the hub sets a newer one. `autolaunch status` and Hub

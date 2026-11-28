@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerRunCost } from '../../agents-providers/module-task-analytics-service/trackerRunRecords';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
@@ -71,7 +72,7 @@ export function readTrackerRunEndpoint(
 			return undefined;
 		case 'items':
 			if (parts.length === 3 && parts[2] === 'pick') {
-				const item = items.get(parts[1]);
+				const item = namedItem(items, parts[1]);
 				return itemPick(item, runs, pickOptions(item, runs, options));
 			}
 			return undefined;
@@ -90,12 +91,20 @@ function pickOptions(
 		cfg: api.ladderConfig,
 		evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
 		claudePreferredUntil: api.claudePreferredUntil?.(),
+		claudePreferredSince: api.claudePreferredSince?.(),
 		taskTable: api.taskTable?.()
 	};
 }
 
+// The preview needs to know when the item's model was written, as a launch does.
+function namedItem(items: TrackerItemReadRepository, idOrPrefix: string) {
+	const { id, clocks } = items.resolve(idOrPrefix);
+	const written = (JSON.parse(clocks) as Record<string, string>).model;
+	return { ...items.get(id), ...(written && { modelNamedAt: trackerClockMilliseconds(written) }) };
+}
+
 function itemPick(
-	item: TrackerItem,
+	item: TrackerItem & { modelNamedAt?: number },
 	runs: TrackerRunReadRepository,
 	selection: TrackerRetryOptions
 ) {

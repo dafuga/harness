@@ -124,7 +124,8 @@
 			{
 				"name": "trackerTaskType.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose set or inferred task type is wanted."
 			}
 		],
 		"outputs": [
@@ -425,7 +426,8 @@
 					{
 						"name": "trackerTaskType.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose set or inferred task type is wanted."
 					}
 				],
 				"outputs": [

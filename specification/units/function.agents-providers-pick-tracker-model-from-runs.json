@@ -27,10 +27,11 @@
 				"description": "Reads finished Tracker run rows. It is called only when the item has no explicit model pin."
 			},
 			{
-				"name": "pickTrackerModelFromRuns.options",
+				"name": "pickTrackerModelFromRuns.selection",
 				"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Launch selection settings other than learned history."
 			}
 		],
 		"outputs": [
@@ -59,10 +60,11 @@
 						"description": "Reads finished Tracker run rows. It is called only when the item has no explicit model pin."
 					},
 					{
-						"name": "pickTrackerModelFromRuns.options",
+						"name": "pickTrackerModelFromRuns.selection",
 						"type": "Omit<TrackerModelSelectionOptions, 'history'>",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Launch selection settings other than learned history."
 					}
 				],
 				"outputs": [

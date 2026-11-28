@@ -45,6 +45,7 @@ export function dispatchItem(
 		explicit_model: row.explicit_model,
 		task_type: row.task_type,
 		brief: row.brief,
+		...(clocks.model && { modelNamedAt: trackerClockMilliseconds(clocks.model) }),
 		sensitive: flag(row.sensitive),
 		createdBy: row.created_by ?? undefined,
 		adapterDueOwner: row.adapter_due_owner,
