@@ -100,6 +100,9 @@
 		get accountName() {
 			return status?.actor?.name;
 		},
+		get sealedApprovalRequired() {
+			return status?.sealedApprovalRequired;
+		},
 		signOut
 	});
 

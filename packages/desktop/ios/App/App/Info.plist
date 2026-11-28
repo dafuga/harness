@@ -48,7 +48,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Confirm Vault approvals and deploy, money and secret answers to Tracker asks.</string>
+	<string>Approve or revoke devices, approve Vault requests, and confirm deploy, money and secret answers in Tracker.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan the Vault pairing QR code shown by your computer.</string>
 	<key>UILaunchStoryboardName</key>
