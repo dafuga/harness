@@ -65,7 +65,12 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		itemId: string,
 		decide: (snapshot: TrackerDispatchSnapshot) => TrackerDispatchDecision
 	): Promise<TrackerDispatchResult> {
-		const target = { ...this.options, store: this.store, node: this.node, now: this.options.now ?? this.store.now };
+		const target = {
+			...this.options,
+			store: this.store,
+			node: this.node,
+			now: this.options.now ?? this.store.now
+		};
 		const read = (id: string) => this.readSnapshot(id);
 		return commitDecision(target, { itemId, read }, decide);
 	}

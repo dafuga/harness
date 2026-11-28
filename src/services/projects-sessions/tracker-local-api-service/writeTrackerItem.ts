@@ -73,8 +73,17 @@ function applyItemWrite(
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	const stored = items.getStored(plan.itemId);
+	const queued = verb === 'unlaunch' && remainingQueuedLaunch(ports, plan.itemId);
 	return trackerResponse(action === 'add' ? 201 : 200, {
 		...stored,
-		...(cosOnly && { review_status: 'awaiting Chief of Staff review' })
+		...(cosOnly && { review_status: 'awaiting Chief of Staff review' }),
+		...(queued && { queued_launch: queued })
 	});
+}
+
+function remainingQueuedLaunch({ options }: TrackerLocalApiDependencies, itemId: string) {
+	const run = options.runs
+		?.list({ itemId })
+		.findLast((run) => run.auto_token && run.state === 'queued' && !run.started_at && !run.tmux);
+	return run && { id: run.id, node: run.node };
 }

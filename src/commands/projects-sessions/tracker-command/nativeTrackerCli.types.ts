@@ -32,6 +32,7 @@ export interface NativeTrackerItem {
 	chief_answered?: boolean;
 	/** Set by reject: the auto-run charged with the rejected result. */
 	rejected_run?: { id: number; rung: string } | null;
+	queued_launch?: { id: number; node: string };
 	id: string;
 	kind: string;
 	task_type?: string;

@@ -93,6 +93,9 @@ const commandPrefixes = new Map([
 ]);
 
 export function nativeItemSuffix(command: string, item: NativeTrackerItem) {
+	const queued = item.queued_launch;
+	if (command === 'unlaunch' && queued)
+		return `\n  Run #${queued.id} is still queued. If it never started, run tracker stop '#${queued.id}' on ${queued.node} before launching again.`;
 	const run = item.rejected_run;
 	if (command !== 'reject') return '';
 	return run
