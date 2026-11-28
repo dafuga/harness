@@ -157,11 +157,18 @@ and each run records it next to the chosen rung (`tracker runs --json`).
 | deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high |
 | everything else | the cheapest rung, one rung up per failed attempt                    |
 
+The hub reads the coordinator, design and deploy rows of the "Task-type rules"
+table in `~/coding/model-status.md` and syncs them to the other computers, so
+those rows replace the models above. `routing.modelStatusFile` in the hub's node
+config names another file. A missing or unreadable table keeps the last one read,
+and `autolaunch status` shows it as `task_table`. The cheaper rungs are built in.
+
 Failed, rejected, redone and timed-out attempts climb a rung. So does a watchdog
 relaunch of a session that disappeared; a context handoff keeps its model. After
 two failed Opus attempts on an item, or one model-quality incident on Opus, the
-next attempt goes to Fable 5.2 high, then `gpt-6.2-astra` high. Astra is never a
-first choice. Record an incident as a note that starts
+next attempt goes to Fable 5.2 high, then `gpt-6.2-astra` high. A session that
+only disappeared does not count as a failed Opus attempt. Astra is never a first
+choice. Record an incident as a note that starts
 `model-quality incident: <model> <what went wrong>`.
 
 An explicit `--model` always wins: no preference, safety floor, climb or
