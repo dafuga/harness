@@ -75,6 +75,20 @@ function applyItemWrite(
 	const stored = items.getStored(plan.itemId);
 	return trackerResponse(action === 'add' ? 201 : 200, {
 		...stored,
-		...(cosOnly && { review_status: 'awaiting Chief of Staff review' })
+		...(cosOnly && { review_status: 'awaiting Chief of Staff review' }),
+		...queuedLaunchResponse(ports, plan.itemId, verb)
 	});
+}
+
+function queuedLaunchResponse(
+	{ options }: TrackerLocalApiDependencies,
+	itemId: string,
+	verb?: string
+) {
+	if (verb !== 'unlaunch') return {};
+	const run = options.runs
+		?.list({ itemId })
+		.filter((run) => run.auto_token && run.state === 'queued' && !run.started_at && !run.tmux)
+		.at(-1);
+	return run ? { queued_launch: { id: run.id, node: run.node } } : {};
 }

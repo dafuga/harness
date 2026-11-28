@@ -60,7 +60,10 @@ export function prepareRetry(
 	}
 	if (!item || item.launch?.token !== run.auto_token)
 		return retireUnstartedRun(snapshot, run, { policy, now });
-	const itemHold = schedulingHold(item, now);
+	const itemHold = schedulingHold(
+		run.manualStartupRetry ? { ...item, scheduleOff: false } : item,
+		now
+	);
 	if (itemHold)
 		return recordRun(finishRun(run, { outcome: 'abandoned', reason: itemHold, now }), {
 			launch: null
@@ -136,7 +139,7 @@ function claimHold(
 	const intent = item.launch!;
 	const eligibility = claimItemHold(
 		item,
-		{ retry: Boolean(run), runs: snapshot.runs },
+		{ retry: Boolean(run && !run.manualStartupRetry), runs: snapshot.runs },
 		policy,
 		now
 	);

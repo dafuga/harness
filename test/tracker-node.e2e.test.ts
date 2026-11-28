@@ -2,9 +2,6 @@ import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
 import { existsSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { TrackerDispatchRepository } from '../src/repositories/projects-sessions/TrackerDispatchRepository';
-import { TrackerPersistenceService } from '../src/services/projects-sessions/TrackerPersistenceService';
 import { once } from 'node:events';
 import { connect, createServer } from 'node:net';
 import { expect, test } from 'vitest';
@@ -26,6 +23,7 @@ import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
+import { seedTrackerNodeRun } from './support/trackerNodeRunSeed';
 
 test('foreground hub and spoke converge over signed loopback and route compatibility commands and notifications', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -61,7 +59,7 @@ test('foreground hub and spoke converge over signed loopback and route compatibi
 				'service.projects-sessions-tracker-node',
 				'signed-spoke-model-pin',
 				() => {
-					seedSpokeRun(spoke);
+					seedTrackerNodeRun(spoke);
 					return proveForegroundSync(hub, spoke, hubSync, sink);
 				}
 			);
@@ -71,32 +69,6 @@ test('foreground hub and spoke converge over signed loopback and route compatibi
 		expect(existsSync(join(root, 'legacy-used'))).toBe(false);
 	});
 }, 70_000);
-
-function seedSpokeRun({ config }: TrackerNodeFixture) {
-	const database = new DatabaseSync(config.database);
-	try {
-		const store = new TrackerPersistenceService(database, config.node);
-		new TrackerDispatchRepository(store);
-		store.appendLocal({
-			itemId: 'spokerun22',
-			fields: {
-				title: 'Synthetic running spoke item',
-				status: 'in_progress',
-				kind: 'task',
-				auto: 'spoke-token'
-			}
-		});
-		const now = Date.now();
-		database
-			.prepare(
-				`INSERT INTO runs (id, item_id, auto_token, rung, cli, model, state, queued_at, started_at)
-			VALUES (22, 'spokerun22', 'spoke-token', 'sol', 'codex', 'gpt-6.2-sol', 'running', ?, ?)`
-			)
-			.run(now, now);
-	} finally {
-		database.close();
-	}
-}
 
 test('startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -113,11 +85,15 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 		expect((await finishedTrackerProcess(hub, args)).code).toBe(1);
 		expect(existsSync(hub.config.database + '.supervisor-lock.sqlite')).toBe(false);
 		writeTrackerFence(hub.config);
+		seedTrackerNodeRun(hub, 'queued');
 		expect((await finishedTrackerProcess(hub, [...args.slice(0, -1), 'spoke'])).code).toBe(2);
 		const owner = await startTrackerFixture(hub);
-		const id = await verifyCompetingOwners(root, hub, otherApi, otherSync).finally(() =>
-			owner.stop()
-		);
+		const id = await (async () => {
+			const cancelled = await finishedTrackerProcess(hub, ['unlaunch', 'spokerun22']);
+			expect(cancelled.code).toBe(0);
+			expect(cancelled.stdout).toContain("tracker stop '#22' on fenced-hub");
+			return verifyCompetingOwners(root, hub, otherApi, otherSync);
+		})().finally(() => owner.stop());
 		await verifyTrackerRollback(root, hub, id);
 		const restarted = await startTrackerFixture(hub);
 		try {

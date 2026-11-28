@@ -309,6 +309,7 @@
 			"TrackerWatchdogAlerts",
 			"TrackerWatchdogAlert",
 			"urgentQueueAlertKind",
+			"recordLaunchStartupFailure",
 			"recordStartupAlerts",
 			"recordWatchdogAlert",
 			"contextAlert",
@@ -1270,6 +1271,13 @@
 				"required": true
 			},
 			{
+				"name": "recordCosReceipts.open",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": false,
+				"default": [],
+				"description": "Open alerts whose sent receipts stay in the retained history."
+			},
+			{
 				"name": "cosReceiptReference.alert",
 				"type": "TrackerWatchdogAlert",
 				"required": true
@@ -1575,6 +1583,21 @@
 				"name": "configuredHostWatchdog.automaticEnabled",
 				"type": "() => boolean",
 				"required": false
+			},
+			{
+				"name": "recordLaunchStartupFailure.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordLaunchStartupFailure.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "recordLaunchStartupFailure.at",
+				"type": "number",
+				"required": true
 			},
 			{
 				"name": "recordStartupAlerts.store",
@@ -4704,6 +4727,13 @@
 						"name": "recordCosReceipts.alerts",
 						"type": "readonly TrackerWatchdogAlert[]",
 						"required": true
+					},
+					{
+						"name": "recordCosReceipts.open",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": false,
+						"default": [],
+						"description": "Open alerts whose sent receipts stay in the retained history."
 					}
 				],
 				"outputs": [
@@ -5276,6 +5306,34 @@
 				"outputs": [
 					{
 						"name": "configuredHostWatchdog",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordLaunchStartupFailure",
+				"inputs": [
+					{
+						"name": "recordLaunchStartupFailure.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordLaunchStartupFailure.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "recordLaunchStartupFailure.at",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordLaunchStartupFailure",
 						"type": "unknown"
 					}
 				],

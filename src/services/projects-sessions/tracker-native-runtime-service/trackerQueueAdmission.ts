@@ -60,6 +60,8 @@ export function automaticHostHold(
 ) {
 	if (run.launch_source === 'manual' && run.attempt <= 1) return false;
 	const at = now();
+	if (run.manualStartupRetry)
+		return Boolean(trackerStoredSchedulingHold({ ...item, schedule_off: false }, at));
 	if (automaticEnabled?.() === false || trackerStoredSchedulingHold(item, at)) return true;
 	if (!item.due || isDueNow(item.due, trackerTimeZone, at)) return false;
 	if (run.launch_source !== 'recovery') return true;

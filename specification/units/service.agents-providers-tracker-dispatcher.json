@@ -117,6 +117,8 @@
 			"claimLaunch",
 			"prepareRetry",
 			"retireUnstartedRun",
+			"retryHeld",
+			"isManualStartupFailure",
 			"retryRung",
 			"giveUp",
 			"continuesStartedRun",
@@ -134,6 +136,7 @@
 			"finishRun",
 			"failRun",
 			"TrackerReceiptUsage",
+			"TrackerRetryReceipt",
 			"TrackerRunReceipt",
 			"TrackerSessionEvidence",
 			"TrackerFinalReportEvent",
@@ -662,6 +665,41 @@
 				"name": "retireUnstartedRun.clock",
 				"type": "{ policy: TrackerDispatchPolicy; now: number }",
 				"required": true
+			},
+			{
+				"name": "retryHeld.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "retryHeld.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "retryHeld.manualStartup",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "retryHeld.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true
+			},
+			{
+				"name": "retryHeld.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isManualStartupFailure.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "isManualStartupFailure.startup",
+				"type": "boolean",
+				"required": false
 			},
 			{
 				"name": "retryRung.item",
@@ -2063,6 +2101,67 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "retryHeld",
+				"inputs": [
+					{
+						"name": "retryHeld.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "retryHeld.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "retryHeld.manualStartup",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "retryHeld.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					},
+					{
+						"name": "retryHeld.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryHeld",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isManualStartupFailure",
+				"inputs": [
+					{
+						"name": "isManualStartupFailure.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "isManualStartupFailure.startup",
+						"type": "boolean",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isManualStartupFailure",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "retryRung",
