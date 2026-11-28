@@ -145,6 +145,7 @@ for (const viewport of viewports) {
 			'href',
 			'https://example.test/dashboard.png'
 		);
+		await expect(planning.getByRole('img', { name: 'Dashboard design' })).toBeVisible();
 		await expect(planning.getByText('No artifacts yet.')).toHaveCount(3);
 		await page.keyboard.press('Escape');
 		await expect(dialog).toHaveCount(0);

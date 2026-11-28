@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { hasWebLink } from '../../../utils/strings/linkSegments';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
+	import { trackerStageLabels } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 	import { etaFor, formatWhen, statusLabel } from './projectOverviewPresentation';
 	import type { ProjectOverviewItemProps } from './ProjectOverviewItem.types';
 	let { item, now, onOpen, extra = false }: ProjectOverviewItemProps = $props();
@@ -11,6 +12,7 @@
 	const meta = $derived(
 		[
 			statusLabel(item.status),
+			item.stage ? trackerStageLabels[item.stage] : '',
 			item.live ? 'Live' : '',
 			item.stale ? 'Stale' : '',
 			`updated ${formatWhen(item.updatedAt)}`

@@ -14,6 +14,8 @@
 		"symbols": [
 			"DAY_MS",
 			"WEEK_MS",
+			"overviewSnapshotMaxBytes",
+			"fitOverviewPlanning",
 			"isoTime",
 			"isWithin",
 			"toOverviewItem",
@@ -26,6 +28,11 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "fitOverviewPlanning.snapshot",
+				"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+				"required": true
+			},
 			{
 				"name": "isoTime.value",
 				"type": "string",
@@ -172,6 +179,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "fitOverviewPlanning",
+				"inputs": [
+					{
+						"name": "fitOverviewPlanning.snapshot",
+						"type": "Extract<OverviewSnapshot, { status: 'ready' }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fitOverviewPlanning",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "isoTime",
 				"inputs": [
