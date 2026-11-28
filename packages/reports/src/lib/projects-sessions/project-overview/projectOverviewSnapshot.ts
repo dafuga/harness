@@ -15,6 +15,7 @@ import {
 	compareItems,
 	compareOverviewMachines,
 	DAY_MS,
+	fitOverviewPlanning,
 	isWithin,
 	isoTime,
 	toCallout,
@@ -55,12 +56,12 @@ export function projectOverviewSnapshot(sources: TrackerSources, now: number): O
 		.map(([agent, rows]) => buildCard(agent, rows, liveByItem, now))
 		.filter((card): card is OverviewCard => card !== null)
 		.sort((a, b) => STATE_RANK[a.state] - STATE_RANK[b.state] || compareText(a.agent, b.agent));
-	return {
+	return fitOverviewPlanning({
 		status: 'ready',
 		projects: cards,
 		machines,
 		liveSessions: cards.reduce((sum, card) => sum + card.liveSessions, 0)
-	};
+	});
 }
 
 /**
