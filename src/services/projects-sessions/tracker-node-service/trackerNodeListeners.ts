@@ -1,8 +1,14 @@
 // @harness-uid u_gvqtr5mdwv
+import { reportDuplicateAdd } from './trackerDuplicateAdd';
+import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerSupervisorService } from '../TrackerSupervisorService';
-import { stopTrackerRun, trackerLaunchAwareItemResponse } from './confirmTrackerLaunch';
-import { readTrackerNodeInspection } from './readTrackerNodeInspection';
+import { takeTrackerBackupNow } from '../tracker-backup-service/takeTrackerBackupNow';
+import { trackerCommandOrItemResponse } from './trackerAutolaunchCommand';
+import { stopTrackerRun } from './confirmTrackerLaunch';
+import { extendTrackerSlowRequest } from './extendTrackerSlowRequest';
+import { trackerAdapterRoute } from './trackerAdapterRoutes';
+import { serveTrackerChanges } from '../tracker-change-feed/serveTrackerChanges';
 
 const host = '127.0.0.1';
 const nativePrefix = '/native/v1';
@@ -24,8 +30,7 @@ export function bindTrackerListener(
 			if (!allowedLocalRequest(request, origin, type))
 				return Response.json({ error: 'loopback request required' }, { status: 403 });
 			if (signal.aborted) return unavailable();
-			if (type === 'api' && /\/adapters\/run$/.test(new URL(request.url).pathname))
-				server.timeout(request, 120);
+			if (type === 'api') extendTrackerSlowRequest(request, server);
 			const lifetime = AbortSignal.any([signal, request.signal]);
 			const work = Promise.resolve()
 				.then(() => handle(new Request(request, { signal: lifetime })))
@@ -92,6 +97,15 @@ function trackerCompatibleApi(
 ) {
 	const path = new URL(request.url).pathname;
 	switch (`${request.method} ${path}`) {
+		case 'POST /items':
+			return reportDuplicateAdd(runtime.items.handle(request), runtime.store, runtime.now);
+		case 'POST /coordination/claim':
+		case 'POST /coordination/landing':
+			return coordinateTrackerRequest(
+				request,
+				runtime,
+				path.endsWith('/claim') ? 'claim' : 'landing'
+			);
 		case 'GET /health':
 			return Response.json({
 				app: 'tracker',
@@ -103,10 +117,15 @@ function trackerCompatibleApi(
 			});
 		case 'GET /status':
 			return trackerNodeStatus(runtime, supervisor, checkpoint);
-		case 'POST /adapters/run':
-			return trackerAdapterRun(request, runtime);
+		case 'GET /changes':
+			return serveTrackerChanges(request, runtime.store);
+		case 'POST /backup/now':
+			return takeTrackerBackupNow(runtime.backups);
 		default:
-			return trackerOperationalApi(request, runtime, supervisor, path);
+			return (
+				trackerAdapterRoute(request, runtime) ??
+				trackerOperationalApi(request, runtime, supervisor, path)
+			);
 	}
 }
 
@@ -127,11 +146,8 @@ function trackerOperationalApi(
 		case 'POST /sync':
 			runtime.kickLinks();
 			return Response.json({ ok: true });
-		default: {
-			const inspection =
-				request.method === 'GET' ? readTrackerNodeInspection(path, runtime, supervisor) : undefined;
-			return inspection ?? trackerLaunchAwareItemResponse(request, runtime);
-		}
+		default:
+			return trackerCommandOrItemResponse(request, path, runtime, supervisor);
 	}
 }
 
@@ -149,7 +165,7 @@ function trackerNodeStatus(
 				? 'configured'
 				: 'external scheduler required',
 			provider_runner: runtime.scheduler ? 'configured' : 'disabled',
-			job_runner: 'disabled',
+			job_runner: runtime.recurring?.status().enabled ? 'configured' : 'disabled',
 			adapter_runner: runtime.adapter ? 'configured' : 'disabled',
 			host_effects_held: runtime.hostEffectsHeld,
 			notification_tick: Boolean(runtime.notifications),
@@ -166,38 +182,6 @@ async function trackerWatchdogDryRun(request: Request, runtime: TrackerNativeRun
 	);
 }
 
-async function trackerAdapterRun(request: Request, { adapter }: TrackerNativeRuntimeService) {
-	if (!adapter?.status().active)
-		return Response.json(
-			{ error: 'Run adapters on the designated Tracker runner' },
-			{ status: 409 }
-		);
-	const query = new URL(request.url).searchParams;
-	const source = query.get('source');
-	if (!source || !/^github:[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/.test(source))
-		return Response.json({ error: 'A GitHub adapter source ID is required' }, { status: 400 });
-	try {
-		const result = await adapter.poll(source, {
-			dryRun: query.get('dry-run') === '1',
-			backfillComments: query.get('backfill-comments') === '1',
-			signal: request.signal
-		});
-		switch (result.status) {
-			case 'polled':
-				return Response.json(result);
-			case 'inactive':
-				return Response.json({ error: 'Tracker adapter is missing or paused' }, { status: 404 });
-			default:
-				return Response.json(
-					{ error: 'Tracker adapter is busy or owned by another node' },
-					{ status: 409 }
-				);
-		}
-	} catch {
-		return Response.json({ error: 'Tracker adapter intake failed' }, { status: 502 });
-	}
-}
-
 export function trackerNodeSync(request: Request, runtime: TrackerNativeRuntimeService) {
 	const url = new URL(request.url);
 	if (!runtime.sync || !url.pathname.startsWith('/sync/'))
@@ -209,4 +193,21 @@ export function trackerNodeSync(request: Request, runtime: TrackerNativeRuntimeS
 		body: request.body,
 		signal: request.signal
 	});
+}
+
+async function coordinateTrackerRequest(
+	request: Request,
+	runtime: TrackerNativeRuntimeService,
+	action: 'claim' | 'landing'
+) {
+	const port = runtime.coordination;
+	try {
+		const reply = await port[action](await readItemBody(request));
+		return Response.json(reply, { status: reply.allowed || action === 'landing' ? 200 : 409 });
+	} catch {
+		return Response.json(
+			{ error: 'Invalid or unavailable Tracker coordination request' },
+			{ status: 400 }
+		);
+	}
 }

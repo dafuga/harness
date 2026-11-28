@@ -1,5 +1,6 @@
 // @harness-uid u_jllfqln26c
-import type { ClassEntityTemplate, FunctionTemplate } from './railsPieces.types';
+import type { ClassEntityTemplateInput } from './packagePieces.types';
+import type { FunctionTemplate } from './railsPieces.types';
 import { toCamelCase, toKebabCase, toPascalCase } from '../../helpers/strings/case';
 import type { PlannedFile } from '../../core/development-tooling/files';
 import { apiFiles, e2eFiles, viewFiles } from './appPieces';
@@ -67,7 +68,7 @@ export function channelFiles(name: string): PlannedFile[] {
 export function formFiles(name: string): PlannedFile[] {
 	const className = `${toPascalCase(name)}Form`;
 	const fileName = toKebabCase(name);
-	const contents = `export class ${className} {\n\tconstructor(private readonly values: Record<string, unknown> = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn Object.keys(this.values).length === 0 ? ['values are required'] : [];\n\t}\n\n\ttoPayload(): Record<string, unknown> {\n\t\treturn { ...this.values };\n\t}\n}\n`;
+	const contents = `export interface ${className}Values {\n\tname?: string;\n}\n\nexport class ${className} {\n\tconstructor(private readonly values: ${className}Values = {}) {}\n\n\tvalidate(): string[] {\n\t\treturn this.values.name?.trim() ? [] : ['name is required'];\n\t}\n\n\ttoPayload(): ${className}Values {\n\t\treturn { ...this.values };\n\t}\n}\n`;
 
 	return classEntityFiles({
 		folder: 'forms',
@@ -138,7 +139,7 @@ export function resourceFiles(name: string): PlannedFile[] {
 	];
 }
 
-function classEntityFiles(input: ClassEntityTemplate): PlannedFile[] {
+function classEntityFiles(input: ClassEntityTemplateInput): PlannedFile[] {
 	return [
 		{ path: `src/${input.folder}/${input.className}.ts`, contents: input.contents },
 		{

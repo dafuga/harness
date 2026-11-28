@@ -45,7 +45,9 @@ test('a visitor reads the public About page and Log in opens the Hub gate', asyn
 	]);
 });
 
-test('a signed-in person gets the six-section Hub home', async ({ page }) => {
+test('a signed-in person gets the board home and its header and strip dialogs', async ({
+	page
+}) => {
 	await hostedFixture(page);
 	await macRelease(page, 'page');
 	await page.route('**/api/tracker-overview', (route) =>
@@ -56,14 +58,18 @@ test('a signed-in person gets the six-section Hub home', async ({ page }) => {
 	);
 	await page.goto('/');
 	await expect(page).toHaveTitle('Harness · Home');
-	for (const name of ['Agents', 'Quota', 'Plans', 'Scheduled', 'Projects', 'Work in progress']) {
-		const card = page.getByRole('region', { name, exact: true });
-		await expect(card).toBeVisible();
-		const more = card.getByRole('button', { name: /see all/i });
-		await more.click();
+	for (const name of ['To do', 'In progress', 'Blocked', 'Done'])
+		await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+	const pages = page.getByRole('navigation', { name: 'Pages' });
+	for (const name of ['Projects', 'Scheduled', 'Plans', 'Agents', 'Quota']) {
+		const opener =
+			name === 'Quota'
+				? page.getByRole('button', { name: 'Quota details' })
+				: pages.getByRole('button', { name, exact: true });
+		await opener.click();
 		await expect(page.getByRole('dialog', { name, exact: true })).toBeVisible();
 		await page.keyboard.press('Escape');
-		await expect(more).toBeFocused();
+		await expect(opener).toBeFocused();
 	}
 	await expect(hero(page)).toHaveCount(0);
 });

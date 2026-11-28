@@ -10,7 +10,6 @@
 	"owns": {
 		"source": [
 			"packages/desktop/src/components/networking-security/remote-host-panel/remoteLabels.ts",
-			"packages/desktop/src/components/networking-security/remote-offer-code/remoteLabels.ts",
 			"packages/desktop/src/components/networking-security/remote-phone-panel/remoteLabels.ts",
 			"packages/desktop/src/components/networking-security/remote-phone-panel/remoteLabels.types.ts",
 			"packages/desktop/src/components/remote-host-panel/remoteLabels.ts",
@@ -23,7 +22,6 @@
 			"relayName",
 			"hostLine",
 			"hostSummary",
-			"timeLeft",
 			"grantSummary",
 			"remoteLabels",
 			"Words",
@@ -44,7 +42,6 @@
 			"relayName",
 			"hostLine",
 			"hostSummary",
-			"timeLeft",
 			"grantSummary",
 			"remoteLabels",
 			"plural",
@@ -52,7 +49,6 @@
 			"relayName",
 			"hostLine",
 			"hostSummary",
-			"timeLeft",
 			"grantSummary",
 			"remoteLabels",
 			"lockNote",
@@ -165,13 +161,6 @@
 				]
 			},
 			{
-				"name": "timeLeft.milliseconds",
-				"type": "number",
-				"required": true,
-				"description": "Milliseconds remaining for an offer. The value is rounded up to whole seconds and clamped at zero, with no upper limit.",
-				"examples": [61001, 0]
-			},
-			{
 				"name": "grantSummary.grant",
 				"type": "RemoteGrant",
 				"required": true,
@@ -210,20 +199,6 @@
 				"required": true,
 				"description": "A device identity string, documented as the hash of its key. The helper groups it in consecutive groups of up to four characters without truncating it.",
 				"examples": ["0123456789abcde"]
-			},
-			{
-				"name": "plural.count",
-				"type": "number",
-				"required": true,
-				"description": "The number printed before the word. Only the numeric value 1 keeps the word singular; every other number gets an appended s.",
-				"examples": [1, 2, 0]
-			},
-			{
-				"name": "plural.word",
-				"type": "string",
-				"required": true,
-				"description": "The singular word printed after the count. The helper appends s unless the count is exactly 1.",
-				"examples": ["phone", "project"]
 			},
 			{
 				"name": "keyLabel.deviceId",
@@ -513,28 +488,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "timeLeft",
-				"inputs": [
-					{
-						"name": "timeLeft.milliseconds",
-						"type": "number",
-						"required": true,
-						"description": "Milliseconds remaining for an offer. The value is rounded up to whole seconds and clamped at zero, with no upper limit.",
-						"examples": [61001, 0]
-					}
-				],
-				"outputs": [
-					{
-						"name": "timeLeft",
-						"type": "string",
-						"description": "Remaining time formatted as unbounded whole minutes, a colon, and two-digit seconds after rounding milliseconds up and clamping at zero.",
-						"examples": ["1:02", "0:00"]
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "grantSummary",
 				"inputs": [
 					{
@@ -636,35 +589,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "plural",
-				"inputs": [
-					{
-						"name": "plural.count",
-						"type": "number",
-						"required": true,
-						"description": "The number printed before the word. Only the numeric value 1 keeps the word singular; every other number gets an appended s.",
-						"examples": [1, 2, 0]
-					},
-					{
-						"name": "plural.word",
-						"type": "string",
-						"required": true,
-						"description": "The singular word printed after the count. The helper appends s unless the count is exactly 1.",
-						"examples": ["phone", "project"]
-					}
-				],
-				"outputs": [
-					{
-						"name": "plural",
-						"type": "string",
-						"description": "The count followed by the supplied word, with s appended unless count is exactly 1.",
-						"examples": ["1 phone", "2 phones"]
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "keyLabel",
 				"inputs": [
 					{
@@ -728,6 +652,11 @@
 			"unit": "desktop.model.environment-types",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.activity-display",
+			"via": "reexport",
+			"origin": "derived"
 		}
 	],
 	"helperContracts": [
@@ -763,51 +692,6 @@
 				},
 				{
 					"unit": "desktop.component.remote-phone-panel"
-				}
-			]
-		},
-		{
-			"name": "plural",
-			"source": "packages/desktop/src/helpers/strings/plural.ts",
-			"inputs": [
-				{
-					"name": "plural.count",
-					"type": "number",
-					"required": true
-				},
-				{
-					"name": "plural.word",
-					"type": "string",
-					"required": true
-				}
-			],
-			"output": "unknown",
-			"pure": true,
-			"examples": [
-				{
-					"name": "Keep the singular word for one item",
-					"call": "plural(1, \"task\")",
-					"input": [1, "task"],
-					"output": "1 task"
-				},
-				{
-					"name": "Add s for other counts",
-					"call": "plural(2, \"task\")",
-					"input": [2, "task"],
-					"output": "2 tasks"
-				}
-			],
-			"consumers": [
-				{
-					"unit": "desktop.component.agents-providers-chat-agents"
-				},
-				{
-					"unit": "desktop.function.remote-labels",
-					"symbol": "grantSummary"
-				},
-				{
-					"unit": "desktop.function.remote-labels",
-					"symbol": "hostSummary"
 				}
 			]
 		}

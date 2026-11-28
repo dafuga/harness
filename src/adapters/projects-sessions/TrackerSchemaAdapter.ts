@@ -6,11 +6,12 @@ import type {
 	TrackerReplayOperation,
 	TrackerSchemaAdapterConfig
 } from './TrackerSchemaAdapter.types';
-
+import { trackerAreaProjection } from './tracker-schema-adapter/trackerAreaProjection';
 import {
 	trackerPlanningArtifactFields,
 	trackerPlanningPromotionFields
 } from '../../utils/projects-sessions/trackerPlanning';
+import { chaseProjection } from './tracker-schema-adapter/chaseProjection';
 
 export const trackerItemFields = [
 	'kind',
@@ -26,10 +27,18 @@ export const trackerItemFields = [
 	'notes',
 	'parent',
 	'needs_daniel',
+	'chief_review',
+	'chief_answer',
+	'chief_safety_notice',
 	'question',
 	'answer',
 	'answered_at',
 	'answered_by',
+	'options',
+	'confirm',
+	'answer_option',
+	'attachments',
+	'attachment_docs',
 	'resolved',
 	'callback',
 	'deleted',
@@ -41,11 +50,14 @@ export const trackerItemFields = [
 	'repo',
 	'computer',
 	'model',
+	'explicit_model',
+	'task_type',
 	'sensitive',
 	'launch_target',
 	'launch_source',
 	'launch_pick',
 	'schedule_off',
+	'schedule_hold_reason',
 	'schedule_status',
 	'every',
 	'every_tz',
@@ -98,21 +110,6 @@ CREATE TABLE IF NOT EXISTS reminders(
 );
 `;
 
-// Derive counts from distinct journal operations, including those stored by older replicas.
-const chaseProjection = `
-CREATE INDEX IF NOT EXISTS ops_tracker_chase ON ops(item_id, hlc, op_id)
-	WHERE json_type(fields, '$."chase+"') IS NOT NULL;
-CREATE VIEW IF NOT EXISTS tracker_item_chases AS
-	SELECT chase_item_id, chased_clock, chased_by, chased_reason, chased_count
-	FROM (
-		SELECT item_id AS chase_item_id, hlc AS chased_clock, coalesce(actor, node) AS chased_by,
-			json_extract(fields, '$."chase+"') AS chased_reason,
-			count(*) OVER (PARTITION BY item_id) AS chased_count,
-			row_number() OVER (PARTITION BY item_id ORDER BY hlc DESC, op_id DESC) AS latest
-		FROM ops WHERE json_type(fields, '$."chase+"') IS NOT NULL
-	) WHERE latest = 1;
-`;
-
 export class TrackerSchemaAdapter {
 	constructor(
 		private readonly database: SqliteDatabase,
@@ -126,6 +123,7 @@ export class TrackerSchemaAdapter {
 			this.database.exec(trackerSchema);
 			this.migrateColumns();
 			this.database.exec(chaseProjection);
+			this.database.exec(trackerAreaProjection);
 			const now = this.config.now ?? Date.now;
 			const createdAt = Number(this.metadata('created_at', () => String(now())));
 			const dbId = this.metadata('db_id', this.config.databaseId ?? randomUUID);

@@ -11,6 +11,7 @@ import type {
 import {
 	attemptKey,
 	automaticRequestHold,
+	continuesStartedRun,
 	dueItemHold,
 	hasOpenSession,
 	matchesRequest,
@@ -21,6 +22,7 @@ import {
 	startable
 } from './launchEligibility';
 import { dueGrantHold } from './dueGrantHold';
+import { currentPick, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
 
 // Give an interrupted host start time to publish its session evidence.
@@ -38,7 +40,7 @@ export function claimLaunch(
 		return skip('held', 'launch token was already claimed');
 	const hold = claimHold(snapshot, { item, grant }, policy, now);
 	if (hold) return skip('held', hold);
-	const pick = item.launch.scheduledPick ?? policy.pickModel(item);
+	const pick = currentPick(item, item.launch.scheduledPick ?? policy.pickModel(item), policy);
 	const problem = policy.admit(item, item.launch, 'error' in pick ? null : pick.rung);
 	if (problem) return skip('held', problem);
 	const run = queueRun(snapshot, { token, item, pick }, policy, now);
@@ -65,16 +67,16 @@ export function prepareRetry(
 		});
 	const hold = claimHold(snapshot, { item, grant, run }, policy, now);
 	if (hold) return skip('held', hold);
-	const rung = {
-		id: run.rung,
-		cli: run.cli,
-		model: run.model,
-		effort: run.effort,
-		pinned: run.pinned
-	};
+	const { rung, next } = retryStart(item, run, { runs: snapshot.runs, policy });
 	const problem = policy.admit(item, item.launch, rung);
-	if (problem) return skip('held', problem);
-	return reserveStart(item, { run, rung }, policy, now);
+	if (problem) {
+		if (problem === run.failure_reason) return skip('held', problem);
+		return {
+			result: { status: 'held', reason: problem },
+			writes: { runs: [reviseRun(run, { failure_reason: problem })] }
+		};
+	}
+	return reserveStart(item, { run: next, rung }, policy, now);
 }
 
 function awaitingRetry(
@@ -101,10 +103,15 @@ export function retireUnstartedRun(
 		now - (run.dispatch_at ?? run.queued_at) < launchStartupGrace
 	)
 		return skip('ignored', 'launch reservation is owned elsewhere or still within startup grace');
-	const failure = { outcome: 'abandoned', reason: 'launch expired before startup', now } as const;
+	const failure = expiredStart(run, now);
 	if (run.dispatch_at !== undefined && startable(item))
 		return failRun(snapshot, run, { ...failure, startup: true }, clock);
 	return recordRun(finishRun(run, failure), { launch: null });
+}
+
+function expiredStart({ failure_reason: cause }: TrackerRunReceipt, now: number) {
+	const reason = `launch expired before startup${cause ? `: ${cause}` : ''}`;
+	return { outcome: 'abandoned', reason, now } as const;
 }
 
 function unstartedRun({ activeSessionKeys }: TrackerDispatchSnapshot, run: TrackerRunReceipt) {
@@ -127,7 +134,12 @@ function claimHold(
 	now: number
 ): string | null {
 	const intent = item.launch!;
-	const eligibility = claimItemHold(item, Boolean(run), policy, now);
+	const eligibility = claimItemHold(
+		item,
+		{ retry: Boolean(run), runs: snapshot.runs },
+		policy,
+		now
+	);
 	if (eligibility) return eligibility;
 	if (!ownsLaunch(intent, policy)) return 'launch is assigned to a different computer';
 	if (hasOpenSession(snapshot, policy, now, run)) return 'item already has an open session';
@@ -143,19 +155,18 @@ function claimHold(
 
 function claimItemHold(
 	item: TrackerDispatchItem,
-	retry: boolean,
+	{ retry, runs }: { retry: boolean; runs: TrackerDispatchSnapshot['runs'] },
 	policy: TrackerDispatchPolicy,
 	now: number
 ) {
 	if (policy.enabled === false) return 'launcher disabled';
-	if (item.launch!.source !== 'manual' || retry) {
-		const hold = automaticRequestHold(item, policy, now);
+	const { source } = item.launch!;
+	if (source !== 'manual' || retry) {
+		const hold = automaticRequestHold(item, policy, now, continuesStartedRun(source, runs, policy));
 		if (hold) return hold;
 	}
 	if (!startable(item)) return 'item is not startable';
-	return item.launch?.source === 'recovery' && item.status !== 'in_progress'
-		? 'item is no longer in progress'
-		: null;
+	return null;
 }
 
 function reserveStart(
@@ -165,13 +176,15 @@ function reserveStart(
 	now: number
 ): TrackerDispatchDecision {
 	const intent = item.launch!;
-	const reserved = reviseRun(run, { dispatch_at: now, eta_at: etaFor(item, policy, now) });
+	// A run queued before the model change starts on its replacement.
+	const model = rung.model === 'gpt-6.1-sol' ? 'gpt-6.2-sol' : rung.model;
+	const reserved = reviseRun(run, { model, dispatch_at: now, eta_at: etaFor(item, policy, now) });
 	return {
 		result: {
 			status: 'start',
 			run: reserved,
 			key: attemptKey(reserved),
-			selection: { provider: rung.cli, model: rung.model, intelligence: rung.effort ?? '' }
+			selection: { provider: rung.cli, model, intelligence: rung.effort ?? '' }
 		},
 		writes: {
 			runs: [reserved],

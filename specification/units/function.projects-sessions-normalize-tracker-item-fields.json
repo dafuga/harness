@@ -15,7 +15,8 @@
 			"src/utils/projects-sessions/normalizeTrackerItemFields.ts",
 			"src/utils/projects-sessions/normalizeTrackerItemFields.types.ts",
 			"src/utils/projects-sessions/trackerItemPriority.ts",
-			"src/utils/projects-sessions/trackerItemValueOr.ts"
+			"src/utils/projects-sessions/trackerItemValueOr.ts",
+			"src/utils/projects-sessions/trackerTextFields.ts"
 		],
 		"symbols": [
 			"normalizeTrackerCron",
@@ -41,7 +42,8 @@
 			"TrackerItemFields",
 			"TrackerItemPriority",
 			"trackerItemPriority",
-			"trackerItemValueOr"
+			"trackerItemValueOr",
+			"trackerTextFields"
 		]
 	},
 	"contract": {
@@ -586,6 +588,11 @@
 	"dependencies": [
 		{
 			"unit": "function.projects-sessions-check-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
 		},

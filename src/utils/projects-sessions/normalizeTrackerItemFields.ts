@@ -6,9 +6,11 @@ import {
 	trackerTimeZone,
 	validateTrackerTimeZone
 } from './normalizeTrackerDue';
+import { trackerAskNormalizers } from './trackerAskOptions';
 import { trackerItemPriority } from './trackerItemPriority';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
+import { trackerTextFields as textFields } from './trackerTextFields';
 import type {
 	TrackerItemClock,
 	TrackerItemFields,
@@ -20,35 +22,6 @@ const kinds = ['task', 'plan', 'goal', 'recurring', 'reminder'];
 const statuses = ['open', 'in_progress', 'blocked', 'done', 'ignored'];
 const recurringClearValues = new Set<TrackerItemValue>([null, '', 'none']);
 
-const textFields = new Set([
-	'owner',
-	'agent',
-	'notes',
-	'parent',
-	'question',
-	'next_step',
-	'answer',
-	'answered_at',
-	'answered_by',
-	'created_at',
-	'created_by',
-	'blocked_reason',
-	'project',
-	'computer',
-	'model',
-	'launch_target',
-	'launch_source',
-	'launch_pick',
-	'schedule_status',
-	'ignored_reason',
-	'ignored_by',
-	'ignored_at',
-	'ignored_prev_status',
-	'adapter_notice',
-	'adapter_instructions',
-	'adapter_due_owner',
-	'chase+'
-]);
 const flagFields = new Set([
 	'needs_daniel',
 	'resolved',
@@ -81,7 +54,8 @@ const normalizers = {
 	occurrence: normalizeInstant,
 	missed: normalizeInstant,
 	last_result: normalizeResult,
-	auto: normalizeLaunchToken
+	auto: normalizeLaunchToken,
+	...trackerAskNormalizers
 };
 
 export function normalizeTrackerItemFields(
@@ -103,10 +77,8 @@ function normalizeField(
 ): string | number | null {
 	if (textFields.has(key)) return normalizeText(value);
 	if (flagFields.has(key)) return normalizeFlag(value);
-	if (Object.hasOwn(normalizers, key)) {
-		return normalizers[key as keyof typeof normalizers](value, clock, input);
-	}
-	throw trackerItemError(`unknown field "${key}"`);
+	if (!Object.hasOwn(normalizers, key)) throw trackerItemError(`unknown field "${key}"`);
+	return normalizers[key as keyof typeof normalizers](value, clock, input);
 }
 
 function normalizeKind(value: TrackerItemValue): string {

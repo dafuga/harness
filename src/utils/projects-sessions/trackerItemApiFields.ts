@@ -1,0 +1,25 @@
+// @harness-uid u_4pgfvaopdt
+/** The item fields a request body may set directly. */
+export const trackerItemApiFields = [
+	'kind',
+	'title',
+	'status',
+	'due',
+	'owner',
+	'agent',
+	'notes',
+	'parent',
+	'question',
+	'options',
+	'confirm',
+	'needs_daniel',
+	'auto',
+	'remind_at',
+	'project',
+	'repo',
+	'computer',
+	'model',
+	'sensitive',
+	'every',
+	'every_tz'
+];

@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.projects-sessions-hub-home-not-started",
 			"hub.component.projects-sessions-hub-home-row",
 			"hub.component.projects-sessions-hub-home-skeleton",
 			"reports.component.explorer-ui-explorer-kit-empty-state",
@@ -21,7 +22,7 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/HubHomeWork.svelte"],
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeWork.svelte"],
 		"symbols": ["HubHomeWork", "HubHomeWork.trailing"]
 	},
 	"contract": {
@@ -36,9 +37,15 @@
 			},
 			{
 				"name": "HubHomeWork.work",
-				"type": "ReturnType<typeof soonestWork>",
+				"type": "(OverviewItem & { project: string })[]",
 				"required": true,
 				"description": "In-progress and blocked work items enriched with project labels and due dates."
+			},
+			{
+				"name": "HubHomeWork.pastDue",
+				"type": "HomePastDue[]",
+				"required": true,
+				"description": "Past-due Tracker runs that are not yet started or are blocked."
 			},
 			{
 				"name": "HubHomeWork.now",
@@ -75,6 +82,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.projects-sessions-hub-home-not-started",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.projects-sessions-hub-home-row",
 			"via": "import",
 			"origin": "derived"
@@ -86,11 +98,6 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -128,15 +135,20 @@
 			"unit": "reports.function.projects-sessions-project-overview-project-overview-presentation",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/components/projects-sessions/HubHomeWork.svelte",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeWork.svelte",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/components/projects-sessions/HubHomeWork.svelte"
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeWork.svelte"
 			}
 		]
 	},

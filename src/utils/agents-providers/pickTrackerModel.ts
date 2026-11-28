@@ -1,106 +1,175 @@
 // @harness-uid u_gs5pnxnxt4
-import { ladderFrom, parseTrackerModelSpec, solEfforts } from './parseTrackerModelSpec';
+import { ladderFrom, parseTrackerModelSpec } from './parseTrackerModelSpec';
 import {
 	classifyTrackerTask,
 	floorReasons,
 	isHarnessModule,
-	isVisualInspection,
 	sizeOf,
-	solEffort
+	solEffort,
+	trackerTaskRoute
 } from './classifyTrackerTask';
+import {
+	replacesPin,
+	activePreferenceEnd,
+	claudeOnly,
+	claudePreferenceNote,
+	switchedSelection
+} from './preferredClaudeRoute';
 import type {
 	TrackerLadderConfig,
 	TrackerLearningConfig,
 	TrackerModelRung
 } from './parseTrackerModelSpec.types';
 import type {
+	ClaudeRoute,
 	TrackerModelHistory,
+	PinContext,
+	SelectionContext,
 	TrackerModelSelection,
-	TrackerModelSelectionOptions,
-	TrackerRetryRun
+	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
+import { climbedStep, trackerEscalation } from './trackerEscalation';
+import { trackerExplicitModel } from './trackerExplicitModel';
+import { trackerModelRoute } from './trackerModelRoute';
+import { trackerTaskType } from './trackerTaskType';
 
-function eligibleLadder(item: TrackerModelItem, ladder: TrackerModelRung[], restricted: boolean) {
-	const haiku = !restricted && isHarnessModule(item);
-	const terra = !restricted && isVisualInspection(item);
-	return ladder.filter((rung) => rung.id === 'sol' || (rung.id === 'haiku' ? haiku : terra));
+const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
+
+/** Everything a route depends on, read once for a pick, a retry or a redirect. */
+export function trackerSelectionContext(
+	item: TrackerModelItem,
+	options: TrackerModelSelectionOptions
+): SelectionContext {
+	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
+	return {
+		preferred,
+		kind: classifyTrackerTask(item),
+		size: sizeOf(item),
+		route: trackerTaskRoute(item),
+		restrictions: floorReasons(item),
+		since: options.claudePreferredSince,
+		claude: Boolean(preferred) || claudeOnly(options),
+		cfg: options.cfg,
+		table: options.taskTable
+	};
 }
 
 export function pickTrackerModel(
 	item: TrackerModelItem,
 	options: TrackerModelSelectionOptions = {}
 ): TrackerModelSelection {
-	const { cfg, history } = options;
-	const ladder = ladderFrom(cfg);
-	const kind = classifyTrackerTask(item);
-	const size = sizeOf(item);
-	const restrictions = floorReasons(item);
-	if (item.model) {
-		const rung = parseTrackerModelSpec(item.model, ladder);
-		const raised = raisedPinReason(item, rung, restrictions);
-		if (raised) {
-			const sol = ladder.at(-1)!;
-			return {
-				rung: { ...sol, effort: solEffort(kind, size), pinned: true },
-				kind,
-				reason: `named ${item.model}, raised to Sol (${raised})`
-			};
-		}
-		return { rung, kind, reason: `named on the item (${item.model})` };
-	}
-	const eligible = eligibleLadder(item, ladder, restrictions.length > 0);
-	const start = size === 'large' ? eligible.length - 1 : 0;
-	const { index, why } = adjustByHistory(start, eligible, history, cfg?.autolaunch?.learning);
-	const rung = eligible[index];
-	const effort = rung.id === 'sol' ? solEffort(kind, size) : rung.effort;
+	const ladder = ladderFrom(options.cfg);
+	const context = trackerSelectionContext(item, options);
+	const taskType = trackerTaskType(item);
+	const selection =
+		trackerExplicitModel(item, ladder, context.kind) ??
+		(item.model
+			? pinnedSelection(item, ladder, context)
+			: automaticSelection(item, ladder, context, options));
+	return { ...selection, taskType };
+}
+
+// A model saved on the item before --model choices were recorded.
+function pinnedSelection(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	context: SelectionContext
+) {
+	const { kind, size, preferred, cfg, table } = context;
+	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
+	if (preferred && replacesPin(item, rung, { ...context, ladder }))
+		return switchedSelection(item, ladder, { kind, until: preferred, cfg, table });
+	const raised = raisedPinReason(item, rung, context);
+	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };
+	const replacement = trackerModelRoute(item, ladder, {
+		...context,
+		restrictions: [raised]
+	}).steps[0];
+	const name = { opus: 'Opus', sonnet: 'Sonnet' }[replacement.id] ?? 'Sol';
+	const effort = replacement.id === 'sol' ? solEffort(kind, size) : replacement.effort;
 	return {
-		rung: { ...rung, effort },
+		rung: { ...replacement, effort, pinned: true },
 		kind,
-		reason: [`${kind}/${size}: ${rung.id}`, ...why].join('; ')
+		reason: `named ${item.model}, raised to ${name} (${raised})`
 	};
 }
 
-function raisedPinReason(item: TrackerModelItem, rung: TrackerModelRung, restrictions: string[]) {
-	const haiku = /haiku/i.test(`${rung.id} ${rung.model}`);
-	if (restrictions.length && (haiku || rung.id === 'luna')) return restrictions.join(', ');
-	if (haiku && !isHarnessModule(item)) return 'Haiku is reserved for Harness module work';
-	return null;
+function automaticSelection(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	context: SelectionContext,
+	{ cfg, history, evidence }: TrackerModelSelectionOptions
+) {
+	const { kind, size, claude, preferred } = context;
+	const plan = trackerModelRoute(item, ladder, context);
+	const learned = preferred ? { index: 0, why: [] } : adjustByHistory(plan.steps, history, cfg);
+	const climbed = climbedStep(plan.steps, evidence);
+	const step = plan.steps[Math.max(learned.index, climbed)];
+	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
+	const escalation =
+		trackerTaskType(item) === 'computer-use'
+			? undefined
+			: trackerEscalation(evidence, { ladder, cfg, claudeOnly: claude });
+	const rung = escalation?.rung ?? step;
+	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
+	const why = [...learned.why, ...notes, escalation?.why];
+	return {
+		rung: { ...rung },
+		kind,
+		reason: [`${kind}/${size}: ${label}`, ...routeNotes(plan, context), ...why]
+			.filter(Boolean)
+			.join('; ')
+	};
 }
 
-export function retryTrackerModel(
+function routeNotes({ why }: ClaudeRoute, { claude, preferred }: SelectionContext) {
+	if (preferred) return [why, claudePreferenceNote(preferred)];
+	return [why, claude ? resetWindowNote : ''];
+}
+
+function raisedPinReason(
 	item: TrackerModelItem,
-	run: TrackerRetryRun,
-	cfg?: TrackerLadderConfig
-): TrackerModelRung {
-	if (run.pinned)
-		return pickTrackerModel({ ...item, model: `${run.model}:${run.effort ?? ''}` }, { cfg }).rung;
-	const sol = ladderFrom(cfg).at(-1)!;
-	const current = solEfforts.indexOf(run.effort ?? '');
-	const alreadySol = run.rung === 'sol' || run.rung === 'sol-xhigh';
-	const effort =
-		alreadySol && current >= 0
-			? solEfforts[current + 1]
-			: solEffort(classifyTrackerTask(item), sizeOf(item));
-	return { ...sol, effort: effort || 'xhigh' };
+	rung: TrackerModelRung,
+	{ route, restrictions, claude }: PinContext
+) {
+	const haiku = /haiku/i.test(`${rung.id} ${rung.model}`);
+	if (haiku || rung.id === 'luna') {
+		if (restrictions.length) return restrictions.join(', ');
+		if (route === 'live-deploy') return 'preprod or production deployment';
+	}
+	// Before the Codex reset Haiku is a normal choice for tests, docs and checks.
+	if (!claude && haiku && route !== 'visual' && !isHarnessModule(item))
+		return 'Haiku is reserved for visual and Harness module work';
+	return null;
 }
 
 // Automatic selection starts at its eligibility floor. Learning can only move up.
 function adjustByHistory(
-	start: number,
 	ladder: readonly TrackerModelRung[],
 	history?: TrackerModelHistory,
-	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}
+	cfg?: TrackerLadderConfig
 ) {
 	const why: string[] = [];
-	let index = start;
-	for (; index < ladder.length - 1; index++) {
-		const rung = ladder[index];
-		const counts = history?.[rung.id];
-		if (!counts || counts.ok + counts.fail < minSamples) break;
-		const rate = counts.ok / (counts.ok + counts.fail);
-		if (!(rate < upBelow)) break;
-		why.push(`${rung.id} succeeded ${Math.round(rate * 100)}% on similar tasks`);
+	let index = 0;
+	for (;;) {
+		const { id } = ladder[index];
+		// Further efforts of the same model share its record, so learning moves to the next model.
+		const next = ladder.findIndex((step, at) => at > index && step.id !== id);
+		const poor = next < 0 ? undefined : poorSuccess(history?.[id], cfg?.autolaunch?.learning);
+		if (poor === undefined) break;
+		why.push(`${id} succeeded ${Math.round(poor * 100)}% on similar tasks`);
+		index = next;
 	}
 	return { index, why };
+}
+
+/** The success rate that is low enough to move up, if there are enough samples to say so. */
+function poorSuccess(
+	counts: TrackerModelHistory[string],
+	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}
+) {
+	if (!counts || counts.ok + counts.fail < minSamples) return undefined;
+	const rate = counts.ok / (counts.ok + counts.fail);
+	return rate < upBelow ? rate : undefined;
 }

@@ -1,12 +1,50 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type { TrackerLaunchRung } from '../../agents-providers/TrackerDispatcherService.types';
 import { handLaunchNode, handLaunchSelection } from './trackerHandLaunchSelection';
-import { sessionHealthInterval } from './trackerSessionHealth';
+import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
+import {
+	finalReportHold,
+	trackerFlagBlocksRecovery
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
+import { hasContextCheckpoint, lostWithoutHandoff } from './trackerItemModelEvidence';
 
-export function resetBudget(
+export const maxRecoveryAttempts = 3;
+export const emptyRecoveryState: TrackerRecoveryState = {
+	token: null,
+	requestedAt: 0,
+	retryAt: 0,
+	failures: []
+};
+
+export function recoveryBudget(
+	store: TrackerPersistenceService,
+	{ key, latest, item }: { key: string; latest?: TrackerListedRun; item: TrackerItem }
+): TrackerRecoveryState {
+	const stored = JSON.parse(store.getMeta(key) ?? 'null') as TrackerRecoveryState | null;
+	const exhausted = stored?.failures.length === maxRecoveryAttempts;
+	// Unblocking the held item is how Chief of Staff allows another attempt.
+	const cleared = item.status !== 'blocked';
+	if (!stored || (exhausted && cleared) || resetBudget(stored, latest, item))
+		return emptyRecoveryState;
+	return {
+		...stored,
+		failures: stored.failures.filter((reason) => !hostWait(reason))
+	};
+}
+
+/** A busy or short computer delays recovery without spending a relaunch attempt. */
+export function hostWait(reason: string) {
+	return reason === trackerHostCapacityHold || reason.startsWith(trackerResourceHoldPrefix);
+}
+
+function resetBudget(
 	state: TrackerRecoveryState | null,
 	run: TrackerListedRun | undefined,
 	item: TrackerItem
@@ -20,15 +58,7 @@ export function resetBudget(
 function settledRecoveryRun(run: TrackerListedRun, item: TrackerItem) {
 	if (run.started_at == null || run.ended_at == null) return false;
 	const start = Math.max(run.started_at, run.queued_at ?? 0);
-	return (
-		run.ended_at - start >= sessionHealthInterval ||
-		item.notes_log.some(
-			({ node, at, text }) =>
-				node === run.node &&
-				Date.parse(at) >= start &&
-				/^stopped: watchdog context handoff; resume from:/i.test(text)
-		)
-	);
+	return run.ended_at - start >= recoveryGrace || hasContextCheckpoint(run, item.notes_log);
 }
 
 export function recoveryRung(
@@ -36,18 +66,72 @@ export function recoveryRung(
 	item: TrackerItem,
 	node: string
 ): TrackerLaunchRung | undefined {
+	const recorded = run && recordedRung(run);
+	// A context handoff is not a failure, so it keeps the model it had.
+	if (recorded && hasContextCheckpoint(run, item.notes_log)) return recorded;
 	const fallback = handLaunchSelection(item, node);
 	if (fallback && handLaunchNode(item, run?.started_at ?? 0) === node) return fallback;
-	const recorded = run && recordedRung(run);
-	return recorded ?? compatibleFallback(run, fallback);
+	return recorded ? relaunchRung(recorded, run, item) : compatibleFallback(run, fallback);
 }
 
 function compatibleFallback(run?: TrackerListedRun, fallback?: TrackerLaunchRung) {
 	return !run || run.cli === 'none' || fallback?.cli === run.cli ? fallback : undefined;
 }
 
+// A session that vanished without a handoff counts as a failed attempt. Any other relaunch
+// without one is chosen again, so the ended run's model never carries over.
+function relaunchRung(rung: TrackerLaunchRung, run: TrackerListedRun, item: TrackerItem) {
+	return lostWithoutHandoff(run, item.notes_log)
+		? climbingRung(rung, run)
+		: { ...rung, reroute: true };
+}
+
+/** The model part of a relaunch note. */
+export function relaunchModel(rung?: TrackerLaunchRung) {
+	if (!rung) return '';
+	return rung.climbFrom ? `, one rung up from ${rung.model}` : ` using ${rung.model}`;
+}
+
+function climbingRung(rung: TrackerLaunchRung, run: TrackerListedRun): TrackerLaunchRung {
+	const { id: runId, node = '', kind } = run;
+	const { id, cli, model, effort = null, pinned } = rung;
+	const lost = { node, id: runId, rung: id, cli, model, effort, kind: kind ?? null };
+	const climbFrom = { ...lost, pinned: Boolean(pinned) };
+	return { ...rung, climbFrom };
+}
+
 function recordedRung(run: TrackerListedRun): TrackerLaunchRung | undefined {
 	if (run.cli !== 'codex' && run.cli !== 'claude') return undefined;
 	if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(run.model) || run.model === 'unknown') return undefined;
-	return { id: run.rung, cli: run.cli, model: run.model, effort: run.effort, pinned: true };
+	const { rung: id, cli, model, effort } = run;
+	// Keep the original pin, so a later failure of an unpinned attempt can still climb.
+	return { id, cli, model, effort, pinned: Boolean(run.pinned) };
+}
+export function recoveryHold(
+	item: TrackerItem,
+	latest: TrackerListedRun | undefined,
+	{ changedAt, now }: { changedAt: number; now: number }
+) {
+	const stored = trackerStoredSchedulingHold(item, now);
+	if (item.review_status) return `Waiting on a question: ${item.review_status}`;
+	if (item.needs_daniel && !item.resolved && trackerFlagBlocksRecovery(item.question))
+		return item.question ?? 'Waiting on Daniel';
+	if (!latest) return stored;
+	if (stored) return stored;
+	return previousRunHold(latest, changedAt, item.answered_at);
+}
+
+function previousRunHold(latest: TrackerListedRun, changedAt: number, answeredAt: string | null) {
+	const authorized = Math.max(changedAt, Date.parse(answeredAt ?? '') || 0);
+	if (latest.outcome === 'blocked' && authorized < (latest.ended_at ?? 0))
+		return latest.failure_reason ?? 'The previous run was blocked';
+	return finalReportHold(latest, authorized);
+}
+
+export function hasRecoveryBrief(item: TrackerItem, latest?: TrackerListedRun) {
+	if (!item.title) return false;
+	return (
+		[item.notes, item.adapter_instructions, latest, item.auto].some(Boolean) ||
+		item.notes_log.some(({ text }) => /^stopped:|\b(?:hand|manually)[ -]launched\b/i.test(text))
+	);
 }

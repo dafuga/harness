@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
 import type {
 	NativeTrackerItem,
 	NativeTrackerListedRun,
@@ -6,11 +7,12 @@ import type {
 	NativeTrackerRunRead,
 	NativeTrackerRunReport
 } from './nativeTrackerCli.types';
+import { trackerFlagKind } from '../../../utils/projects-sessions/trackerStructuredAsk';
 
 export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 	const flags = [
 		itemStatus(item),
-		item.needs_daniel && !item.resolved && 'NEEDS DANIEL',
+		item.review_status ?? flagLabel(item),
 		item.resolved && 'resolved',
 		item.chased_count && `CHASED ×${item.chased_count}`
 	].filter(Boolean);
@@ -18,9 +20,21 @@ export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${meta.join(' | ')})`;
 }
 
+const flagLabels = {
+	ask: 'NEEDS DANIEL',
+	ping: 'PING for Chief of Staff',
+	'needs-options': 'NEEDS OPTIONS (Chief of Staff; not shown to Daniel)'
+};
+
+function flagLabel(item: NativeTrackerItem) {
+	const kind = trackerFlagKind(item);
+	return kind && flagLabels[kind];
+}
+
 function trackerItemMetadata(item: NativeTrackerItem) {
 	return [
 		item.kind,
+		taskTypeLabel(item),
 		item.stage,
 		item.priority && `priority ${item.priority}`,
 		item.every && `every '${item.every}' ${item.every_tz}`,
@@ -31,6 +45,10 @@ function trackerItemMetadata(item: NativeTrackerItem) {
 		item.auto && 'auto-launch',
 		...trackerFollowThroughMetadata(item)
 	].filter(Boolean);
+}
+
+function taskTypeLabel({ task_type, task_type_inferred }: NativeTrackerItem) {
+	return task_type && `type ${task_type}${task_type_inferred ? ' (inferred)' : ''}`;
 }
 
 function trackerFollowThroughMetadata(item: NativeTrackerItem) {
@@ -70,8 +88,17 @@ const commandPrefixes = new Map([
 	['answer', 'resolved: '],
 	['resolve', 'resolved: '],
 	['update', 'updated '],
-	['unlaunch', 'auto-launch off: ']
+	['unlaunch', 'auto-launch off: '],
+	['reject', 'rejected: ']
 ]);
+
+export function nativeItemSuffix(command: string, item: NativeTrackerItem) {
+	const run = item.rejected_run;
+	if (command !== 'reject') return '';
+	return run
+		? `\n  run ${run.id} (${run.rung}) now counts as a failure`
+		: '\n  (no auto-run to charge it to)';
+}
 
 export function nativeItemPrefix(
 	command: string,
@@ -109,6 +136,7 @@ export function formatListedRun(run: NativeTrackerListedRun): string {
 	return [
 		`#${run.id} [${run.item_id.slice(0, 6)}] ${run.node || '?'} ${run.model}`,
 		run.effort ? `:${run.effort}` : '',
+		runTaskType(run),
 		` try ${run.attempt}  ${run.state}`,
 		run.outcome ? `/${run.outcome}` : '',
 		`  ${stamp(run.started_at)} → ${stamp(run.ended_at)}`,
@@ -116,15 +144,27 @@ export function formatListedRun(run: NativeTrackerListedRun): string {
 		run.failure_reason ? ` - ${run.failure_reason}` : '',
 		run.redone_by ? ` (redone by ${run.redone_by})` : '',
 		session,
+		claudeResumeHint(run),
 		run.idle_nudges ? `  idle nudges: ${run.idle_nudges}` : ''
 	].join('');
+}
+
+function runTaskType({ rung, task_type }: NativeTrackerListedRun) {
+	return task_type ? ` [${rung} for ${task_type}]` : '';
+}
+
+/** Only runs launched with a derived session id have a session name. */
+function claudeResumeHint({ cli, session_name, session_id }: NativeTrackerListedRun) {
+	const id = cli === 'claude' && session_name && trackerClaudeSessionId(session_id ?? '');
+	return id ? `  claude session ${id}` : '';
 }
 
 function formatModelPick(pick: NativeTrackerPick): string {
 	const effort = pick.effort ? ` ${pick.effort}` : '';
 	const pin = pick.pinned ? ' - named on the item' : '';
 	const computer = pick.computer ? `\n  computer: ${pick.computer}` : '';
-	return `${pick.rung} (${pick.model}${effort}, ${pick.cli})${pin}\n  ${pick.reason}${computer}`;
+	const type = pick.task_type ? `\n  task type: ${pick.task_type}` : '';
+	return `${pick.rung} (${pick.model}${effort}, ${pick.cli})${pin}\n  ${pick.reason}${type}${computer}`;
 }
 
 function formatRunReport({ ladder, rows }: NativeTrackerRunReport): string {

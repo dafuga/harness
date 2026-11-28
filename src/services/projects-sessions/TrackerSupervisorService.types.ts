@@ -1,12 +1,17 @@
 // @harness-uid u_46eur7qage
 export type TrackerSupervisorWorker =
 	| 'adapter'
+	| 'backup'
+	| 'chief-review'
 	| 'dispatch'
+	| 'ignore-expiry'
+	| 'messages'
 	| 'notifications'
 	| 'recurring'
 	| 'telemetry'
+	| 'sealedSync'
 	| 'watchdog'
-	| 'sealedSync';
+	| 'web_push';
 
 export interface TrackerSupervisorOptions {
 	now?: () => number;

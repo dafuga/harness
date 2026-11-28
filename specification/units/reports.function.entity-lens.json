@@ -395,6 +395,12 @@
 					"symbol": "workspaceSearch"
 				},
 				{
+					"unit": "hub.component.planning-collaboration-designs-header"
+				},
+				{
+					"unit": "hub.component.projects-sessions-hub-home-directory"
+				},
+				{
 					"unit": "hub.component.projects-sessions-hub-home-project-card"
 				},
 				{

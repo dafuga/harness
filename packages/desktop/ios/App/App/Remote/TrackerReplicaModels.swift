@@ -18,6 +18,8 @@ struct TrackerItemHeader: Codable {
     let dueAt: String?
 
     let stage: String?
+    /// Set on an upcoming or overdue reminder. Older Macs send none.
+    var reminder: TrackerReplicaReminder? = nil
 
     static let statuses = ["open", "in_progress", "blocked", "done", "ignored"]
 }
@@ -32,9 +34,21 @@ struct TrackerReplicaItem: Codable {
     }
 
     struct Flag: Codable {
+        /// One tappable answer. The server sends at most four, recommended or not.
+        struct Option: Codable {
+            let label: String
+            let effect: String
+            let recommended: Bool?
+        }
+
         let state: String
         let at: String?
         let question: String
+        var options: [Option]? = nil
+        /// deploy, money or secret: the answer needs the device owner's Face ID or passcode.
+        var confirm: String? = nil
+        /// Specs and documents behind "View spec". Older Macs send none.
+        var attachments: [TrackerReplicaAttachment]? = nil
     }
 
     struct Run: Codable {
@@ -59,15 +73,16 @@ struct TrackerReplicaItem: Codable {
     let attentionRevision: String?
     let stage: String?
     let planning: TrackerReplicaPlanning?
+    let reminder: TrackerReplicaReminder?
 
     var header: TrackerItemHeader {
-        TrackerItemHeader(id: id, title: title, project: project, status: status, updatedAt: updatedAt, dueAt: dueAt, stage: stage)
+        TrackerItemHeader(id: id, title: title, project: project, status: status, updatedAt: updatedAt, dueAt: dueAt, stage: stage, reminder: reminder)
     }
 
     var valid: Bool {
         Self.short(id, 80) && Self.short(title, 240) && Self.short(project, 120)
             && TrackerItemHeader.statuses.contains(status)
-            && Self.short(updatedAt ?? "", 40) && Self.short(dueAt ?? "", 40)
+            && Self.short(updatedAt ?? "", 40) && Self.short(dueAt ?? "", 40) && (reminder.map(\.valid) ?? true)
             && (stage.map { ["idea", "detail", "design", "build"].contains($0) } ?? true)
             && notes.count <= 10 && notes.allSatisfy(Self.validNote)
             && (flag.map(Self.validFlag) ?? true)
@@ -81,6 +96,9 @@ struct TrackerReplicaItem: Codable {
 
     private static func validFlag(_ flag: Flag) -> Bool {
         ["open", "resolved"].contains(flag.state) && short(flag.at ?? "", 40) && short(flag.question, 512)
+            && (flag.attachments.map { $0.count <= 4 && $0.allSatisfy(\.valid) } ?? true)
+            && (flag.options.map { $0.count <= 4 && $0.allSatisfy { short($0.label, 80) && short($0.effect, 400) } } ?? true)
+            && (flag.confirm.map { ["deploy", "money", "secret"].contains($0) } ?? true)
     }
 
     private static func validRun(_ run: Run) -> Bool {
@@ -92,35 +110,6 @@ struct TrackerReplicaItem: Codable {
     static func short(_ value: String, _ max: Int) -> Bool {
         value.utf8.count <= max && !value.utf8.contains(0)
     }
-}
-
-struct TrackerReplicaPlanning: Codable {
-    struct Artifact: Codable {
-        struct Link: Codable {
-            let label: String
-            let url: String
-            let kind: String?
-        }
-
-        struct Page: Codable {
-            let name: String
-            let states: [String: String]?
-            let links: [Link]?
-        }
-
-        let summary: String?
-        let pages: [Page]?
-        let links: [Link]?
-    }
-
-    struct Promotion: Codable {
-        let stage: String
-        let by: String
-        let at: String
-    }
-
-    let artifacts: [String: Artifact]
-    let promotions: [Promotion]
 }
 
 struct TrackerReplicaPage: Decodable {

@@ -4,17 +4,28 @@ import type {
 	TrackerPlanningFields,
 	TrackerStage
 } from '../../../utils/projects-sessions/trackerPlanning.types';
+import type { TrackerReminderTime } from '../../../utils/projects-sessions/trackerUpcomingReminder.types';
 
 export interface PhoneItemSource extends TrackerPlanningFields {
 	id: string;
 	title: string;
 	status: string;
+	agent: string | null;
+	owner: string | null;
+	kind: string | null;
+	auto_launch: number | null;
+	remind_at: string | null;
+	every: string | null;
 	project: string | null;
 	updated_at: string | null;
 	due: string | null;
 	needs_daniel: number;
 	resolved: number;
 	question: string | null;
+	options: string | null;
+	confirm: string | null;
+	attachments?: string | null;
+	attachment_docs?: string | null;
 	flag_clock: string | null;
 	attention_clock: string;
 }
@@ -46,8 +57,15 @@ export interface PhoneTrackerRow {
 	updatedAt: string | null;
 	dueAt: string | null;
 	attentionRevision: string;
+	reminder?: TrackerReminderTime;
 	notes: { id: string; author: string; at: string; text: string }[];
-	flag: { state: 'open' | 'resolved'; at: string | null; question: string } | null;
+	flag: {
+		state: 'open' | 'resolved';
+		at: string | null;
+		question: string;
+		options?: { label: string; effect: string; recommended?: true }[];
+		confirm?: string;
+	} | null;
 	runs: {
 		id: string;
 		origin: string;

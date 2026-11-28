@@ -66,7 +66,7 @@ async function openDraftThroughUi(page: Page, root: string) {
 	await sections.getByRole('button', { name: 'Designs', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'No design image yet' })).toBeVisible();
 	const tip = git(root, 'rev-parse', 'HEAD');
-	expect(await currentRow(page, 'Choose commit')).toContainText(tip.slice(0, 7));
+	await expect(await currentRow(page, 'Choose commit')).toContainText(tip.slice(0, 7));
 	await page.keyboard.press('Escape');
 	await expect(await openRows(page, 'Choose branch')).toContainText(
 		`Branch tip ${tip.slice(0, 7)} committed`
@@ -185,7 +185,7 @@ test('native isolated window uses real Git LFS planning and rejects historical w
 	try {
 		await project(root);
 		app = await _electron.launch({
-			executablePath: packagedApp ? join(packagedApp, 'Contents/MacOS/Electron') : electronBinary,
+			executablePath: packagedApp ? join(packagedApp, 'Contents/MacOS/Harness') : electronBinary,
 			args: packagedApp
 				? [`--user-data-dir=${profile}`]
 				: [await makeTemporaryDesktopEntry(temp, desktopRoot)],

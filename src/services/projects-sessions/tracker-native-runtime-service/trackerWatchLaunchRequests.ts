@@ -1,16 +1,23 @@
 // @harness-uid u_bl6xl2h4a3
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
+import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
-import { isQuietHour } from '../../../helpers/attention-timing/isQuietHour';
-import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
+import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
+import type {
+	TrackerItem,
+	TrackerItemRow
+} from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
-import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	canonicalNode,
+	finalReportHold
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert, urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
@@ -38,7 +45,6 @@ export async function queueIdleWork(
 	signal: AbortSignal
 ) {
 	const { now } = snapshot;
-	if (isQuietHour(now, { start: '22:00', end: '08:00', tz: trackerTimeZone })) return;
 	const unchangedSince = now - minutes * requestGrace;
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	const active = new Set<string>();
@@ -64,8 +70,7 @@ export async function queueIdleWork(
 				reason: `Idle task could not be placed: ${result.reason}. Chief of Staff, please assign a computer or resolve its launch route.`,
 				localOnly: true
 			},
-			now,
-			null
+			now
 		);
 	}
 	retainLaunchAlerts(store, idleWorkAlert, active);
@@ -74,6 +79,8 @@ export async function queueIdleWork(
 function existingWork(item: TrackerItem, runs: TrackerRunReadRepository) {
 	const history = runs.list({ itemId: item.id });
 	if (item.auto && !history.some((run) => run.auto_token === item.auto)) return true;
+	const latest = history.at(-1);
+	if (latest && finalReportHold(latest, Date.parse(item.answered_at ?? '') || 0)) return true;
 	// The dropped-session policy already owns recovery after a started attempt.
 	return item.status === 'in_progress' && history.some((run) => run.started_at != null);
 }
@@ -84,7 +91,7 @@ function untouchedTask(item: TrackerItem, cutoff: number): boolean {
 		!item.recurring &&
 		!item.schedule_off &&
 		(item.status === 'open' || item.status === 'in_progress') &&
-		(!item.needs_daniel || item.resolved) &&
+		!isTrackerAwaitingAnswer(item) &&
 		Date.parse(item.updated_at ?? '') <= cutoff
 	);
 }
@@ -138,8 +145,7 @@ export function watchLaunchRequests(
 						? `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run.`
 						: `Launch request has had no run on ${computer} for at least 60 seconds.`
 			},
-			now,
-			null
+			now
 		);
 		added = true;
 	}
@@ -176,25 +182,25 @@ function retainLaunchAlerts(store: TrackerPersistenceService, kind: string, acti
 function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 	const rows = store.database
 		.prepare(
-			`SELECT id, auto, priority, due, ${dispatchLaunchSource} AS source,
+			`SELECT i.*, ${dispatchLaunchSource} AS source, ${trackerManualIntakeProjection},
 			CASE WHEN auto IS NOT NULL THEN json_extract(clocks, '$.auto') ELSE json_extract(clocks, '$.due') END AS clock,
 			coalesce(nullif(launch_target,'auto'),nullif(computer,'auto'),created_by,?) AS target
 		FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (
-			auto IS NOT NULL OR (priority = 'urgent' AND adapter_due_owner IS NOT NULL AND due IS NOT NULL AND coalesce(schedule_off, '0') <> '1')
+			auto IS NOT NULL OR (priority = 'urgent' AND adapter_due_owner IS NOT NULL AND due IS NOT NULL)
 		)
 		AND status IN ('open','in_progress') AND coalesce(kind, 'task') = 'task'
-		AND (needs_daniel = 0 OR resolved = 1)`
+		AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL`
 		)
-		.all(store.node) as {
-		id: string;
+		.all(store.node) as (TrackerItemRow & {
 		auto: string;
 		clock: string | null;
 		target: string;
 		source: string;
 		priority: string | null;
-		due: string | null;
-	}[];
-	return rows.flatMap(({ id, auto, clock, target, source, priority, due }) => {
+	})[];
+	return rows.flatMap((row) => {
+		const { id, auto, clock, target, source, priority, due } = row;
+		if (!auto && trackerScheduleHold(row, now)) return [];
 		const at = trackerClockMilliseconds(clock ?? '');
 		return clock && at && (auto || Date.parse(due ?? '') <= now) && now - at >= requestGrace
 			? [{ id, auto, clock, source, priority, age: now - at, computer: canonicalNode(target, {}) }]

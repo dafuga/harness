@@ -13,6 +13,7 @@ import type {
 } from './projectOverviewTracker.types';
 import {
 	compareItems,
+	compareOverviewMachines,
 	DAY_MS,
 	isWithin,
 	isoTime,
@@ -22,6 +23,7 @@ import {
 	WEEK_MS
 } from './projectOverviewItems';
 import { isIncludedItem, sanitizeText } from './projectOverviewPrivacy';
+import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 
 const STATE_RANK: Record<ProjectState, number> = {
 	'needs-you': 0,
@@ -40,8 +42,13 @@ export function projectOverviewSnapshot(sources: TrackerSources, now: number): O
 			.map((machine) => machine.node)
 	);
 	const machines = sources.machines
-		.map((machine) => ({ name: sanitizeText(machine.node), status: machine.status }))
-		.sort((a, b) => compareText(a.name, b.name));
+		.map(({ node, status, remoteRuns, utilization }) => ({
+			name: sanitizeText(node),
+			status,
+			...(remoteRuns !== undefined && { remoteRuns }),
+			...(utilization && { utilization })
+		}))
+		.sort(compareOverviewMachines);
 	const items = sources.items.filter(isIncludedItem);
 	const liveByItem = countLiveRuns(sources.runs, new Set(items.map((item) => item.id)), offline);
 	const cards = [...groupByAgent(items).entries()]
@@ -135,9 +142,9 @@ function pickState(
 	return 'quiet';
 }
 
-/** @pure Flagged for Daniel and not resolved. */
+/** @pure An open structured ask. A flag without choices, such as a dependency block, is not Daniel's. */
 function needsAnswer(row: IncludedTrackerItem): boolean {
-	return row.needs_daniel === true && row.resolved !== true;
+	return trackerStructuredAsk(row);
 }
 
 function attentionCallout(

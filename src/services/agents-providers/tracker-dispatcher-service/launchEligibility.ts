@@ -1,5 +1,8 @@
 // @harness-uid u_rzpjc6wqqy
-import { isQuietHour } from '../../../helpers/attention-timing/isQuietHour';
+import {
+	trackerReminderTitle,
+	trackerUnattendedHold
+} from '../../../utils/projects-sessions/trackerUnattendedHold';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchItem,
@@ -24,13 +27,6 @@ export function trackerNodeNames(node: string, hub: boolean): string[] {
 		])
 	];
 }
-
-const nonWorkAgent =
-	/^(?:(?:cos|chief[-_ ]of[-_ ]staff|personal|brainstorm(?:ing)?)(?:$|[-_ ])|(?:daniel|dad|coach|claire|boating|doc|email-router|recruiting)$)/i;
-const nonWorkTitle = /^\s*(?:decision|brainstorm(?:ing)?)(?::|\s+for\b)/i;
-const reminderTitle = /^\s*(?:remind(?:er)?\b|watch:)/i;
-const deployTitle = /\bPROD\s+DEPLOY/i;
-const quietHours = { start: '22:00', end: '08:00', tz: 'Europe/Lisbon' };
 
 export const minute = 60_000;
 
@@ -70,7 +66,7 @@ export function startable(item: TrackerDispatchItem) {
 		item.kind === 'task' &&
 		(item.status === 'open' || item.status === 'in_progress') &&
 		!item.awaitingAnswer &&
-		!reminderTitle.test(item.title)
+		!trackerReminderTitle(item.title)
 	);
 }
 
@@ -111,10 +107,7 @@ export function mayScheduleHere(
 }
 
 export function dueItemHold(item: TrackerDispatchItem, policy: TrackerDispatchPolicy, now: number) {
-	return (
-		automaticRequestHold(item, policy, now) ??
-		(isDueNow(item.due, policy.timezone, now) ? null : 'item is not due')
-	);
+	return automaticRequestHold(item, policy, now) ?? (item.due ? null : 'item is not due');
 }
 
 export function automaticEnabled(
@@ -126,15 +119,16 @@ export function automaticEnabled(
 export function automaticRequestHold(
 	item: TrackerDispatchItem,
 	policy: TrackerDispatchPolicy,
-	now: number
+	now: number,
+	continuingStartedWork = false
 ) {
 	return (
-		schedulingHold(item, now) ?? (automaticEnabled(policy) ? null : 'automatic launcher disabled')
+		schedulingHold(item, now) ??
+		(automaticEnabled(policy) ? null : 'automatic launcher disabled') ??
+		(!continuingStartedWork && item.due && !isDueNow(item.due, policy.timezone, now)
+			? 'item is not due'
+			: null)
 	);
-}
-
-export function automaticQuietHour(now: number) {
-	return isQuietHour(now, quietHours);
 }
 
 export function schedulingHold(
@@ -148,6 +142,7 @@ export function schedulingHold(
 		| 'deleted'
 		| 'awaitingAnswer'
 		| 'scheduleOff'
+		| 'scheduleHoldReason'
 		| 'recurring'
 		| 'parkedUntil'
 	>,
@@ -155,35 +150,31 @@ export function schedulingHold(
 ): string | null {
 	if (item.deleted || item.status === 'done' || item.status === 'ignored')
 		return 'item is inactive';
-	if (item.scheduleOff) return 'automatic launch opted out';
+	if (item.scheduleOff) return schedulePauseReason(item.scheduleHoldReason);
 	if (item.kind !== 'task') return `item is a ${item.kind}; only tasks can launch`;
 	if (item.recurring) return 'recurring item';
 	if (item.awaitingAnswer) return 'waiting on Daniel';
 	if (item.status === 'blocked') return 'item is blocked';
 	if (Number(item.parkedUntil) > now) return 'item is parked';
-	return unattendedTitleOrAgentHold(item);
+	return trackerUnattendedHold(item);
 }
 
-function unattendedTitleOrAgentHold({
-	title,
-	owner,
-	agent
-}: Pick<TrackerDispatchItem, 'title' | 'owner' | 'agent'>) {
-	if (deployTitle.test(title)) return 'production deploy requires an explicit launch';
-	if (
-		reminderTitle.test(title) ||
-		nonWorkTitle.test(title) ||
-		/^daniel(?: fugere)?$/i.test((owner ?? '').trim())
-	) {
-		return 'decision or reminder for Daniel';
-	}
-	return nonWorkAgent.test((agent ?? '').trim())
-		? 'personal, brainstorming or Chief of Staff agent'
+function schedulePauseReason(reason: string | undefined) {
+	return reason ?? 'automatic launch opted out';
+}
+
+export const finalReportPrefix = 'Final report:';
+
+/** A session that reported and stopped stays stopped until something changes on its item. */
+export function finalReportHold(
+	run: { outcome?: string | null; failure_reason?: string | null; ended_at?: number | null },
+	changedAt: number
+): string | null {
+	return run.outcome === 'abandoned' &&
+		run.failure_reason?.startsWith(finalReportPrefix) &&
+		changedAt <= (run.ended_at ?? 0)
+		? 'the last session ended with a final report'
 		: null;
-}
-
-export function trackerReminderTitle(title: string) {
-	return reminderTitle.test(title);
 }
 
 export function isDueNow(due: string | null | undefined, timezone: string, now: number): boolean {
@@ -201,4 +192,26 @@ export function isDueNow(due: string | null | undefined, timezone: string, now: 
 	return /^\d{4}-\d{2}-\d{2}$/.test(due) && due <= date.join('-');
 }
 
-export { activeRun, hasOpenSession, attemptKey, matchesRequest } from './runIdentity';
+export {
+	activeRun,
+	hasOpenSession,
+	attemptKey,
+	continuesStartedRun,
+	matchesRequest
+} from './runIdentity';
+export { trackerReminderTitle };
+
+export function chooseDueTarget(
+	item: TrackerDispatchItem,
+	owner: string | null,
+	policy: TrackerDispatchPolicy
+) {
+	const preferred = canonicalNode(item.computer ?? 'auto', policy);
+	const requestedNode = owner ?? (preferred === 'auto' ? null : preferred || null);
+	const choice = policy.chooseHost(item, { source: 'due', requestedNode });
+	const node = choice.node && canonicalNode(choice.node, policy);
+	const transferred = Boolean(node && requestedNode && node !== requestedNode);
+	if (transferred && requestedNode !== canonicalNode(policy.node, policy))
+		return { node: null, why: 'due launch assigned to a different computer' };
+	return { ...choice, node, transferred };
+}
