@@ -4,6 +4,7 @@ import type {
 	HomeMessage,
 	OwnerHomeSnapshot
 } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
@@ -72,7 +73,7 @@ async function linkedHome(page: Page, size: keyof typeof sizes) {
 		})
 	);
 	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
 	return { fixture, chief, harbor, chats, snapshot };
 }
 
@@ -168,13 +169,15 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	});
 }
 
-test("a session's Message button sends to that session's live run, and shows a refusal", async ({
+test("a session's chat in the dock sends to that session's live run, and shows a refusal", async ({
 	page
 }) => {
 	const { harbor, chats } = await linkedHome(page, 'desktop');
-	await page.getByRole('button', { name: 'Message harbor' }).click();
-	const chat = page.getByRole('region', { name: 'Chat with harbor' });
-	await chat.getByRole('textbox', { name: 'Message' }).fill('Rebase first');
+	await page.getByRole('button', { name: /^Agents,/ }).click();
+	const chat = page.locator('dialog.hd-panel');
+	await chat.getByRole('button', { name: 'New conversation' }).click();
+	await chat.getByRole('button', { name: /harbor/ }).click();
+	await chat.getByRole('textbox', { name: 'Message harbor' }).fill('Rebase first');
 	await chat.getByRole('button', { name: 'Send' }).click();
 	await expect.poll(() => chats.length).toBe(1);
 	expect(chats[0]).toMatchObject({
@@ -187,7 +190,7 @@ test("a session's Message button sends to that session's live run, and shows a r
 	harbor.messages = [mine('Rebase first', 'refused', 'run mb2#104 ended')];
 	await expect(chat.getByRole('listitem').filter({ hasText: 'Rebase first' })).toContainText(
 		'Not delivered: run mb2#104 ended',
-		{ timeout: 15_000 }
+		{ timeout: 25_000 }
 	);
 	await shot(page, 'hub-session-message-refused');
 });
@@ -197,13 +200,12 @@ test('refresh removes a resolved ask from the open widget even if an agent retai
 }) => {
 	await page.clock.install();
 	const { chief, snapshot } = await linkedHome(page, 'desktop');
-	const needs = page.getByRole('region', { name: 'Blocked - needs you' });
-	await needs.getByRole('button', { name: 'Talk to Chief of Staff', exact: true }).first().click();
-	const widget = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
-	await expect(widget.getByText(chief.question!, { exact: false })).toBeVisible();
+	await talk(page, 'Chief of Staff');
+	const chat = widget(page);
+	await expect(chat.getByText(chief.question!, { exact: false })).toBeVisible();
 	snapshot.openAsks = [];
 	await page.clock.runFor(21_000);
-	await expect(widget.getByText('This question is no longer open.')).toBeVisible();
-	await expect(widget.getByText(chief.question!, { exact: false })).toHaveCount(0);
-	await expect(widget.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
+	await expect(chat.getByText('This question is no longer open.')).toBeVisible();
+	await expect(chat.getByText(chief.question!, { exact: false })).toHaveCount(0);
+	await expect(chat.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
 });

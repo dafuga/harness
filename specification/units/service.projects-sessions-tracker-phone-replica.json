@@ -587,17 +587,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-is-tracker-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-sanitize-tracker-text",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "function.projects-sessions-tracker-ask-options",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-personal-reminder",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -617,6 +617,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-upcoming-reminder",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
@@ -628,6 +633,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-phone-replica-service-phone-ask-attachments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-phone-replica-service-phone-replica-queries",
 			"via": "import",
 			"origin": "derived"
 		},

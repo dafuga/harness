@@ -16,7 +16,7 @@ export async function open(page: Page, size: keyof typeof sizes, address = '/') 
 	await page.setViewportSize(sizes[size]);
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	await page.goto(address);
-	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
 }
 
 export const row = (page: Page) => page.getByRole('group', { name: 'Notifications' });

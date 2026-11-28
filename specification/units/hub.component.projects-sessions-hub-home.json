@@ -14,7 +14,6 @@
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
-			"hub.component.projects-sessions-hub-home-live",
 			"hub.component.projects-sessions-hub-home-notifications",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
@@ -100,11 +99,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.projects-sessions-hub-home-live",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.projects-sessions-hub-home-notifications",
 			"via": "import",
 			"origin": "derived"
@@ -150,7 +144,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.function.projects-sessions-hub-home-reads",
+			"unit": "hub.function.projects-sessions-hub-home-source",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -161,21 +155,6 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-spec-document",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.module.realtime-hub-live-updates",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.page.tracker-overview",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.service.networking-security-linked-home",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -200,17 +179,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-realtime-realtime-types",
 			"via": "import",
 			"origin": "derived"
 		}

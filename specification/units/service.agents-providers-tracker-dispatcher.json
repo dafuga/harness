@@ -14,7 +14,9 @@
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryIntent.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runGiveUp.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runIdentity.ts",
@@ -61,9 +63,11 @@
 			"TrackerItemStatus",
 			"TrackerDispatchOutcome",
 			"TrackerLaunchOptions",
+			"TrackerDispatchItemModel",
 			"TrackerLaunchIntent",
 			"TrackerDispatchItem",
 			"TrackerLaunchRung",
+			"TrackerRetryAttempt",
 			"TrackerLaunchPick",
 			"TrackerDispatchPolicy",
 			"TrackerDuePolicy",
@@ -98,18 +102,24 @@
 			"activeRun",
 			"hasOpenSession",
 			"attemptKey",
+			"continuesStartedRun",
 			"matchesRequest",
 			"trackerReminderTitle",
+			"chooseDueTarget",
 			"requestLaunch",
 			"previewDueLaunch",
+			"currentPick",
+			"retryStart",
 			"recoveryIntent",
 			"unattendedIntent",
+			"recoveryPick",
 			"launchStartupGrace",
 			"claimLaunch",
 			"prepareRetry",
 			"retireUnstartedRun",
 			"retryRung",
 			"giveUp",
+			"continuesStartedRun",
 			"activeRun",
 			"hasOpenSession",
 			"attemptKey",
@@ -403,8 +413,14 @@
 				"required": true
 			},
 			{
+				"name": "automaticRequestHold.continuingStartedWork",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
 				"name": "schedulingHold.item",
-				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'recurring' | 'parkedUntil' >",
+				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
 				"required": true
 			},
 			{
@@ -435,6 +451,21 @@
 			{
 				"name": "isDueNow.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "chooseDueTarget.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "chooseDueTarget.owner",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "chooseDueTarget.policy",
+				"type": "TrackerDispatchPolicy",
 				"required": true
 			},
 			{
@@ -470,6 +501,41 @@
 			{
 				"name": "previewDueLaunch.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "currentPick.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "currentPick.pick",
+				"type": "TrackerLaunchPick | { error: string }",
+				"required": true
+			},
+			{
+				"name": "currentPick.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true
+			},
+			{
+				"name": "retryStart.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "retryStart.run",
+				"type": "Run",
+				"required": true
+			},
+			{
+				"name": "retryStart.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
+				"name": "retryStart.policy",
+				"type": "TrackerDispatchPolicy",
 				"required": true
 			},
 			{
@@ -515,6 +581,21 @@
 			{
 				"name": "unattendedIntent.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recoveryPick.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "recoveryPick.rung",
+				"type": "TrackerLaunchRung | undefined",
+				"required": true
+			},
+			{
+				"name": "recoveryPick.policy",
+				"type": "TrackerDispatchPolicy",
 				"required": true
 			},
 			{
@@ -617,6 +698,21 @@
 				"name": "giveUp.reopen",
 				"type": "TrackerDispatchWrites['item']",
 				"required": false
+			},
+			{
+				"name": "continuesStartedRun.source",
+				"type": "TrackerLaunchSource",
+				"required": true
+			},
+			{
+				"name": "continuesStartedRun.runs",
+				"type": "readonly Pick<TrackerRunReceipt, 'node' | 'started_at'>[]",
+				"required": true
+			},
+			{
+				"name": "continuesStartedRun.policy",
+				"type": "Pick<TrackerDispatchPolicy, 'node' | 'resolveHost'>",
+				"required": true
 			},
 			{
 				"name": "activeRun.run",
@@ -1524,6 +1620,12 @@
 						"name": "automaticRequestHold.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "automaticRequestHold.continuingStartedWork",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -1540,7 +1642,7 @@
 				"inputs": [
 					{
 						"name": "schedulingHold.item",
-						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'recurring' | 'parkedUntil' >",
+						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
 						"required": true
 					},
 					{
@@ -1610,6 +1712,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chooseDueTarget",
+				"inputs": [
+					{
+						"name": "chooseDueTarget.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "chooseDueTarget.owner",
+						"type": "string | null",
+						"required": true
+					},
+					{
+						"name": "chooseDueTarget.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chooseDueTarget",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "requestLaunch",
 				"inputs": [
 					{
@@ -1664,6 +1794,67 @@
 				"outputs": [
 					{
 						"name": "previewDueLaunch",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "currentPick",
+				"inputs": [
+					{
+						"name": "currentPick.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "currentPick.pick",
+						"type": "TrackerLaunchPick | { error: string }",
+						"required": true
+					},
+					{
+						"name": "currentPick.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "currentPick",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "retryStart",
+				"inputs": [
+					{
+						"name": "retryStart.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "retryStart.run",
+						"type": "Run",
+						"required": true
+					},
+					{
+						"name": "retryStart.runs",
+						"type": "readonly TrackerRunReceipt[]",
+						"required": true
+					},
+					{
+						"name": "retryStart.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryStart",
 						"type": "unknown"
 					}
 				],
@@ -1736,6 +1927,34 @@
 					{
 						"name": "unattendedIntent",
 						"type": "TrackerDispatchDecision"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recoveryPick",
+				"inputs": [
+					{
+						"name": "recoveryPick.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "recoveryPick.rung",
+						"type": "TrackerLaunchRung | undefined",
+						"required": true
+					},
+					{
+						"name": "recoveryPick.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recoveryPick",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1902,6 +2121,34 @@
 					{
 						"name": "giveUp",
 						"type": "TrackerDispatchWrites['item']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "continuesStartedRun",
+				"inputs": [
+					{
+						"name": "continuesStartedRun.source",
+						"type": "TrackerLaunchSource",
+						"required": true
+					},
+					{
+						"name": "continuesStartedRun.runs",
+						"type": "readonly Pick<TrackerRunReceipt, 'node' | 'started_at'>[]",
+						"required": true
+					},
+					{
+						"name": "continuesStartedRun.policy",
+						"type": "Pick<TrackerDispatchPolicy, 'node' | 'resolveHost'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "continuesStartedRun",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubQuotaPills.ts"],
-		"symbols": ["quotaPills"]
+		"symbols": ["shortNames", "quotaPills"]
 	},
 	"contract": {
 		"origin": "declared",

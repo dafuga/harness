@@ -15,7 +15,9 @@
 			"statusWords",
 			"stageLabel",
 			"workStateLabel",
+			"workNow",
 			"span",
+			"updatedWorkAge",
 			"workAge",
 			"workTimes",
 			"workFacts",
@@ -41,6 +43,12 @@
 				"description": "The row whose run state and latest recorded outcome are worded."
 			},
 			{
+				"name": "workNow.row",
+				"type": "HomeWorkRow",
+				"required": true,
+				"description": "Home work row with its status text and optional automatic launch hold."
+			},
+			{
 				"name": "span.from",
 				"type": "string",
 				"required": true,
@@ -48,6 +56,18 @@
 			},
 			{
 				"name": "span.now",
+				"type": "number",
+				"required": true,
+				"description": "The current time in milliseconds."
+			},
+			{
+				"name": "updatedWorkAge.updatedAt",
+				"type": "string",
+				"required": true,
+				"description": "The most recent Tracker update as an ISO time."
+			},
+			{
+				"name": "updatedWorkAge.now",
 				"type": "number",
 				"required": true,
 				"description": "The current time in milliseconds."
@@ -133,6 +153,11 @@
 				"description": "The elapsed time in its largest whole unit."
 			},
 			{
+				"name": "updatedWorkAge",
+				"type": "string",
+				"description": "Time since the last Tracker update, formatted for a job card."
+			},
+			{
 				"name": "workAge",
 				"type": "unknown",
 				"description": "How long the run has been going or waiting, and how long ago the task changed."
@@ -202,6 +227,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "workNow",
+				"inputs": [
+					{
+						"name": "workNow.row",
+						"type": "HomeWorkRow",
+						"required": true,
+						"description": "Home work row with its status text and optional automatic launch hold."
+					}
+				],
+				"outputs": [
+					{
+						"name": "workNow",
+						"type": "string | null",
+						"description": "Status text, with the Lisbon deadline appended for a temporary launch pause."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "span",
 				"inputs": [
 					{
@@ -222,6 +267,32 @@
 						"name": "span",
 						"type": "unknown",
 						"description": "The elapsed time in its largest whole unit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "updatedWorkAge",
+				"inputs": [
+					{
+						"name": "updatedWorkAge.updatedAt",
+						"type": "string",
+						"required": true,
+						"description": "The most recent Tracker update as an ISO time."
+					},
+					{
+						"name": "updatedWorkAge.now",
+						"type": "number",
+						"required": true,
+						"description": "The current time in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "updatedWorkAge",
+						"type": "string",
+						"description": "Time since the last Tracker update, formatted for a job card."
 					}
 				],
 				"errors": [],

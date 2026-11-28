@@ -2,15 +2,22 @@ import { expect, test, type Locator, type Page } from '../../../../test/support/
 import { fit, hubHomeFixture, unavailableHome } from './hub-home-fixture';
 import type { CapturePosition, HomeFixture } from './hub-home-fixture.types';
 import { capture, fullDialog } from './hub-home-capture';
-import { planClickThrough, scheduledClickThrough } from './hub-home-click-through';
+import {
+	cardPanel,
+	headerButton,
+	needCards,
+	planClickThrough,
+	scheduledClickThrough,
+	showColumn,
+	talk,
+	widget
+} from './hub-home-click-through';
 import manifest from '../../../../specification/scenarios/hub-home.json' with { type: 'json' };
 const screens = [
-	{ id: 'agents', title: 'Agents' },
 	{ id: 'quota', title: 'Quota' },
 	{ id: 'plans', title: 'Plans' },
 	{ id: 'scheduled', title: 'Scheduled' },
-	{ id: 'projects', title: 'Projects' },
-	{ id: 'wip', title: 'Work in progress' }
+	{ id: 'projects', title: 'Projects' }
 ] as const;
 test.setTimeout(90000);
 for (const viewport of manifest.viewports) {
@@ -31,20 +38,8 @@ for (const viewport of manifest.viewports) {
 					);
 				await page.goto('/');
 				await expect(page).toHaveTitle('Harness · Home');
-				await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-					mode === 'loading'
-						? 'Loading your home…'
-						: mode === 'empty'
-							? 'Nothing is running yet'
-							: /running.*, .* need[s]? you/
-				);
-				if (mode === 'default' || mode === 'busy') {
-					await expect(page.locator('.hh-projects .hh-change').first()).toBeVisible();
-					const agents = page.getByRole('region', { name: 'Agents', exact: true });
-					await expect(agents.locator('.hh-agent-list > *')).toHaveCount(1);
-					await expect(agents.locator('.hh-agent-list')).toContainText('Chief of Staff');
-					await expect(agents.locator('.hh-agent-list')).toContainText('sub-agent session');
-				}
+				await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home board');
+				await homeState(page, mode);
 				await fit(page, viewport.width);
 				await capture(page, path, 'root');
 				const fullMatrix =
@@ -53,22 +48,53 @@ for (const viewport of manifest.viewports) {
 				if (mode === 'default') {
 					await planClickThrough(page, path, fixture);
 					await scheduledClickThrough(page, path, fixture);
+					if (viewport.id === 'phone') {
+						// The chat checks below count their own messages, not the scheduled run's.
+						fixture.sent.length = 0;
+						await agentChat(page, path, fixture);
+						await talk(page, 'Chief of Staff');
+						await optionTap(widget(page), fixture);
+						await page.keyboard.press('Escape');
+						await expect(cardPanel(page)).toHaveCount(0);
+					}
 				}
 				if (mode === 'loading') {
 					fixture.release();
-					await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-						/running.*, .* need[s]? you/
-					);
+					await expect(asking(page)).toHaveCount(0);
+					await showColumn(page, 'Blocked');
+					await expect(needCards(page)).toHaveCount(1);
 				}
 			});
 		}
 	}
 }
 
+const asking = (page: Page) => page.getByText('Asking your linked Mac for its tasks…');
+
+/** What the board says while it loads, with nothing to show, and with a question waiting. */
+async function homeState(page: Page, mode: 'default' | 'busy' | 'empty' | 'loading') {
+	if (mode === 'loading') return expect(asking(page)).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	if (mode === 'empty') {
+		await expect(needCards(page)).toHaveCount(0);
+		await expect(page.locator('.hb-column').filter({ hasText: 'Nothing here' })).toHaveCount(4);
+		return;
+	}
+	await showColumn(page, 'Blocked');
+	await expect(needCards(page)).toHaveCount(mode === 'busy' ? 2 : 1);
+	await page.getByRole('button', { name: /^Agents,/ }).click();
+	const dock = page.locator('dialog.hd-panel');
+	await expect(dock.locator('.hd-row').filter({ hasText: 'Chief of Staff' })).toHaveCount(1);
+	await dock.getByRole('button', { name: 'Close agents' }).click();
+	await expect(dock).toHaveCount(0);
+}
+
 async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixture) {
 	for (const screen of screens) {
-		const card = page.getByRole('region', { name: screen.title, exact: true });
-		const opener = card.getByRole('button', { name: /^(See all|All \d+)/ });
+		const opener =
+			screen.id === 'quota'
+				? page.getByRole('button', { name: 'Quota details' })
+				: headerButton(page, screen.title);
 		await opener.click();
 		const dialog = page.getByRole('dialog', { name: screen.title, exact: true });
 		await expect(dialog).toBeVisible();
@@ -87,9 +113,6 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 			await expect(history.getByText('Today', { exact: true })).toBeVisible();
 		}
 		await fullDialog(page, position, screen.id);
-		if (screen.id === 'agents' && position[0] === 'phone' && position[2] === 'default')
-			await agentChat(page, position, fixture);
-		if (screen.id === 'wip') await workByProject(page, position);
 		if (screen.id === 'quota' && position[2] === 'busy') {
 			const stale = dialog.locator('.hh-q-plan').last();
 			await expect(stale.getByText('Unknown', { exact: true })).toBeVisible();
@@ -111,6 +134,8 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 }
 
 async function agentChat(page: Page, position: CapturePosition, fixture: HomeFixture) {
+	const entry = headerButton(page, 'Agents');
+	await entry.click();
 	const dialog = page.getByRole('dialog'); // titled by the agent once the phone chat opens
 	if (fixture.snapshot.overview.status === 'ready')
 		await expect(dialog.getByText(/live sessions? across Tracker/)).toContainText(
@@ -142,10 +167,7 @@ async function agentChat(page: Page, position: CapturePosition, fixture: HomeFix
 	await dialog.getByRole('button', { name: 'Back to agents' }).click();
 	await expect(chat).toBeHidden();
 	await page.keyboard.press('Escape');
-	await page.getByRole('button', { name: 'Talk to Chief of Staff', exact: true }).first().click();
-	await optionTap(widget, fixture);
-	await page.keyboard.press('Escape');
-	await page.getByRole('button', { name: 'See all agents' }).click();
+	await expect(entry).toBeFocused();
 }
 
 /** Option buttons list the recommended choice first; a deploy ask needs its confirm step. */
@@ -176,17 +198,4 @@ async function optionTap(chat: Locator, fixture: HomeFixture) {
 		option: 1,
 		confirmed: true
 	});
-}
-
-async function workByProject(page: Page, position: CapturePosition) {
-	const dialog = page.getByRole('dialog', { name: 'Work in progress', exact: true });
-	await dialog.getByRole('button', { name: 'By project' }).click();
-	await capture(page, position, 'wip-projects');
-	await fullDialog(page, position, 'wip-projects');
-	if (position[2] === 'default' || position[2] === 'busy') {
-		await expect(dialog.getByRole('heading', { name: 'iOS pairing', exact: true })).toHaveCount(0);
-		const toggle = dialog.getByRole('button', { name: 'Show done' });
-		await toggle.click();
-		await expect(dialog.getByRole('heading', { name: 'iOS pairing', exact: true })).toBeVisible();
-	}
 }

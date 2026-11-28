@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { atlas, hostedFixture } from './hosted-fixture';
+import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { overviewFixture } from './tracker-overview-fixture';
 
@@ -18,7 +19,10 @@ async function box(locator: Locator) {
 
 /** Nothing on an overview asks for input until a dialog opens. */
 async function overview(page: Page) {
-	await expect(page.locator('form, input, select, textarea')).toHaveCount(0);
+	// A search field in its own landmark only narrows the list; it is no form.
+	await expect(
+		page.locator(':is(form, input, select, textarea):not([role="search"] *)')
+	).toHaveCount(0);
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 	);
@@ -65,6 +69,7 @@ async function checkLink(scope: Page | Locator, url: string) {
 async function homeWithLinks(page: Page) {
 	const fixture = await hubHomeFixture(page, 'default');
 	const chief = fixture.snapshot.agents.find((agent) => agent.id === 'cos')!;
+	chief.task = `Review ${itemLinks.title}`;
 	chief.question = `Review (${itemLinks.question}).`;
 	chief.options![0] = {
 		label: `Approve ${itemLinks.label}`,
@@ -137,9 +142,15 @@ for (const size of sizes) {
 	test(`Hub links open apart from Tracker actions at ${size.id}`, async ({ page }) => {
 		await page.setViewportSize(size);
 		const fixture = await homeWithLinks(page);
-		const needs = page.getByRole('region', { name: 'Blocked - needs you' });
-		const work = page.getByRole('region', { name: 'Work in progress', exact: true });
-		await checkLink(work, itemLinks.title);
+		await showColumn(page, 'Blocked');
+		const board = column(page, 'Blocked');
+		const asked = needCards(page).filter({ hasText: itemLinks.title.slice(8, 23) });
+		await checkLink(asked, itemLinks.question);
+		await expect(board.locator('button a, a button')).toHaveCount(0);
+		await overview(page);
+		await asked.getByRole('button', { name: /^Answer / }).click();
+		const needs = cardPanel(page);
+		await checkLink(needs, itemLinks.title);
 		const question = await checkLink(needs, itemLinks.question);
 		await checkLink(needs, itemLinks.label);
 		await expect(needs.locator('button a, a button')).toHaveCount(0);
@@ -147,7 +158,6 @@ for (const size of sizes) {
 			await page.evaluate(() => document.fonts.ready.then(() => {}));
 			await needs.screenshot({ path: test.info().outputPath(`home-links-${size.id}.png`) });
 		}
-		await overview(page);
 		const bounds = await box(question);
 		expect(bounds.x + bounds.width).toBeLessThanOrEqual(size.width);
 		expect(bounds.height).toBeGreaterThan(18);
@@ -160,9 +170,9 @@ for (const size of sizes) {
 		await expect(source.getByText('Choice source')).toBeVisible();
 		await source.close();
 		expect(fixture.sent).toHaveLength(0);
-		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.getByRole('dialog')).toHaveCount(1);
 
-		await needs.getByRole('button', { name: 'Talk to Chief of Staff', exact: true }).click();
+		await needs.getByRole('button', { name: 'Open chat', exact: true }).click();
 		const detail = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
 		await checkLink(detail, itemLinks.question);
 		await checkLink(detail, itemLinks.label);
@@ -178,13 +188,12 @@ for (const size of sizes) {
 		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 		await hubHomeFixture(page, 'default');
 		await page.goto('/');
-		const agents = page.getByRole('region', { name: 'Agents', exact: true });
-		await expect(agents.getByText('Chief of Staff').first()).toBeVisible();
+		await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
 		await overview(page);
-		await agents.getByRole('button', { name: 'Message an agent', exact: true }).click();
-		const chat = page.getByRole('dialog').getByRole('region', { name: 'Chat with Chief of Staff' });
-		await expect(chat.getByRole('textbox')).toHaveCount(0);
-		await chat.getByRole('button', { name: 'Open chat', exact: true }).click();
+		await page.getByRole('button', { name: /^Agents,/ }).click();
+		const dock = page.locator('dialog.hd-panel');
+		await expect(dock.getByRole('textbox')).toHaveCount(0);
+		await dock.getByRole('button', { name: /Chief of Staff/ }).click();
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
 	});
 }

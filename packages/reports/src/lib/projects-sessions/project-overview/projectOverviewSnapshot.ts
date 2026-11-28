@@ -13,6 +13,7 @@ import type {
 } from './projectOverviewTracker.types';
 import {
 	compareItems,
+	compareOverviewMachines,
 	DAY_MS,
 	isWithin,
 	isoTime,
@@ -41,12 +42,13 @@ export function projectOverviewSnapshot(sources: TrackerSources, now: number): O
 			.map((machine) => machine.node)
 	);
 	const machines = sources.machines
-		.map(({ node, status, remoteRuns }) => ({
+		.map(({ node, status, remoteRuns, utilization }) => ({
 			name: sanitizeText(node),
 			status,
-			...(remoteRuns !== undefined && { remoteRuns })
+			...(remoteRuns !== undefined && { remoteRuns }),
+			...(utilization && { utilization })
 		}))
-		.sort((a, b) => compareText(a.name, b.name));
+		.sort(compareOverviewMachines);
 	const items = sources.items.filter(isIncludedItem);
 	const liveByItem = countLiveRuns(sources.runs, new Set(items.map((item) => item.id)), offline);
 	const cards = [...groupByAgent(items).entries()]
