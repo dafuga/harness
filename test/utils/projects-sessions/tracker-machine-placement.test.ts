@@ -81,6 +81,19 @@ test('fits demand to live CPU and RAM across different host shapes', () => {
 	);
 	expect(trackerObservedDemand('browser-tests', samples)).toEqual({ cores: 2.5, ramGB: 3 });
 	expect(trackerObservedDemand('codex', samples)).toEqual({ cores: 0.25, ramGB: 1.5 });
+	const nested = samples.map((sample) => ({
+		...sample,
+		top_cpu: sample.top_cpu.map((test) => ({
+			...test,
+			label: `codex pid ${test.pid}`,
+			kind: 'codex' as const,
+			cpu: test.cpu + 30,
+			rss_mb: test.rss_mb + 768,
+			test_usage: { cpu: test.cpu, rss_mb: test.rss_mb }
+		}))
+	}));
+	expect(trackerObservedDemand('browser-tests', nested)).toEqual({ cores: 2.5, ramGB: 3 });
+	expect(trackerObservedDemand('codex', nested)).toEqual({ cores: 0.3, ramGB: 0.75 });
 	const memoryBusy = row(mb2.node, {
 		ram: { total_mb: 65_536, used_mb: 49_152, available_mb: 16_384, available_pct: 25 }
 	});

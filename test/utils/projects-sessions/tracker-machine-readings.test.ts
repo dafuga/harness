@@ -63,7 +63,8 @@ test('groups agent sessions without keeping any command line', () => {
 			label: 'claude in tmux:auto-abc123-r4',
 			procs: 2,
 			cpu: 95.5,
-			rss_mb: 3
+			rss_mb: 3,
+			test_usage: { cpu: 90, rss_mb: 1 }
 		},
 		{ kind: 'test-runner', pid: 20, label: 'test-runner pid 20', procs: 1, cpu: 50, rss_mb: 4 }
 	]);
