@@ -1,0 +1,61 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-TfiLXs/source
+
+ ❯ test/services/projects-sessions/tracker-local-api.test.ts (5 tests | 2 failed) 88ms
+   ✓ commits item and notes under the actor, serves the overview feed and returns tombstones 39ms
+   ✓ rejects duplicate and malformed inputs without changing the journal 5ms
+   ✓ blocks, unblocks and reopens an item with durable notes 17ms
+   × holds a session decision until Chief of Staff releases it 9ms
+     → expected { id: 'r315gpdky7', …(45) } to match object { needs_daniel: false, question: null }
+(46 matching properties omitted from actual)
+   × holds a Daniel blocker privately and records a Chief of Staff answer 6ms
+     → expected '{"id":"bw66v1j0gb","kind":"task","pri…' not to contain 'Waiting on Daniel for fixture access'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-local-api.test.ts > holds a session decision until Chief of Staff releases it
+AssertionError: expected { id: 'r315gpdky7', …(45) } to match object { needs_daniel: false, question: null }
+(46 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "needs_daniel": false,[39m
+[32m-   "question": null,[39m
+[31m+   "needs_daniel": true,[39m
+[31m+   "question": "Which fixture can we use?",[39m
+[2m  }[22m
+
+ ❯ test/services/projects-sessions/tracker-local-api.test.ts:202:55
+    200|   request(`/items/${id}/${verb}`, 'POST', body, actor);
+    201|  expect((await mark('flag', decision)).status).toBe(200);
+    202|  expect(await (await request(`/items/${id}`)).json()).toMatchObject({
+       |                                                       ^
+    203|   needs_daniel: false,
+    204|   question: null
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/services/projects-sessions/tracker-local-api.test.ts > holds a Daniel blocker privately and records a Chief of Staff answer
+AssertionError: expected '{"id":"bw66v1j0gb","kind":"task","pri…' not to contain 'Waiting on Daniel for fixture access'
+
+Expected: [32m"Waiting on Daniel for fixture access"[39m
+Received: [31m"{"id":"bw66v1j0gb","kind":"task","priority":"normal","title":"Fixture access handoff","status":"blocked","stage":"idea","planning":{"artifacts":{},"promotions":[]},"blocked_reason":"Waiting on Daniel for fixture access","due":null,"remind_at":null,"auto":null,"project":null,"repo":null,"computer":null,"launch_target":null,"launch_source":null,"launch_pick":null,"schedule_off":false,"schedule_status":null,"model":null,"sensitive":false,"recurring":false,"every":null,"every_tz":null,"occurrence":null,"last_result":null,"missed":null,"owner":null,"agent":null,"parent":null,"notes":null,"notes_log":[{"at":"2026-11-21T12:00:00.000Z","node":"fixture-mac","text":"blocked: Waiting on Daniel for fixture access"}],"needs_daniel":false,"question":null,"answer":null,"answered_at":null,"answered_by":null,"resolved":false,"callback":null,"created_at":"2026-11-21T12:00:00.000Z","created_by":"fixture-mac","updated_at":"2026-11-21T12:00:00.000Z","deleted":false,"schedule_preview":null}"[39m
+
+ ❯ test/services/projects-sessions/tracker-local-api.test.ts:224:38
+    222|  expect((await mark('block', { reason })).status).toBe(200);
+    223|  const pending = await (await request(`/items/${id}`)).json();
+    224|  expect(JSON.stringify(pending)).not.toContain(reason);
+       |                                      ^
+    225|  expect(await (await request('/digest')).json()).toMatchObject({ to_un…
+    226|  expect((await mark('answer', { answer: 'Use the test account' }, 'Dan…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  17:54:43
+   Duration  3.95s (transform 363ms, setup 136ms, collect 401ms, tests 88ms, environment 0ms, prepare 29ms)
+
