@@ -37,6 +37,7 @@ export async function executeCandidate(
 	const started = performance.now();
 	const previous = release ? undefined : queue.plan(candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
+	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	const finish = candidateOutcome(candidate, plan, started);
 	const cache = new SharedCheckCache(queue, candidate);
@@ -141,6 +142,7 @@ async function runPlan(
 	);
 	for (const check of setup) {
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
@@ -173,6 +175,7 @@ async function runChecks(
 			continue;
 		}
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		observed.push({
 			id: check.id,
 			key: checkKey(check),

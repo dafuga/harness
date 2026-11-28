@@ -1,0 +1,45 @@
+{
+	"name": "shared-check-cancellation",
+	"goal": "A queued or running check can be cancelled or superseded without losing other requests, and identical failing trees run once.",
+	"createdAt": "2026-11-28T23:24:39.979Z",
+	"updatedAt": "2026-11-28T23:32:06.087Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:24:49.756Z",
+			"evidence": "Daniel’s Tracker scope requires queued and running cancellation and supersession. Proof covers durable outcomes, batch survivors, and the release incident where two requests repeated the same failed tree."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:31:55.919Z",
+			"evidence": "CLI cancellation and atomic same-item supersession persist in the shared queue, interrupt the active candidate, preserve surviving requests, and reuse failed trees during isolation."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:32:06.087Z",
+			"evidence": "MB2 one-worker fixture suite passed 6 cases. It covered an active child process stopping, a surviving batch member passing, queued supersession, duplicate work elision and exact-tree cache reuse."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
