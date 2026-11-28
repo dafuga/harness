@@ -14,8 +14,13 @@ function forgetAddress() {
 	if (new URL(location.href).searchParams.has('needs')) replaceState(resolve('/'), {});
 }
 
+/** The board's Needs you number. Pressing it also picks Blocked on a phone's one column. */
+const needsNumber = () => document.querySelector<HTMLElement>('.hb-stat-needs');
+
 async function showList(close: (() => void) | null) {
 	close?.();
+	await tick();
+	needsNumber()?.click();
 	await tick();
 	const list = document.getElementById('hh-needs-title')?.closest('section');
 	list?.scrollIntoView({ block: 'start' });
@@ -26,7 +31,8 @@ async function showList(close: (() => void) | null) {
 async function showAsk(itemId: string, openAsk: OpenHomeCosAsk, close: (() => void) | null) {
 	close?.();
 	await tick();
-	const trigger = document.getElementById(`hh-ask-${itemId}`);
+	// A card behind "Show more" or a filter has no button; the chat opens all the same.
+	const trigger = document.getElementById(`hh-ask-${itemId}`) ?? needsNumber();
 	if (trigger) openAsk(trigger, itemId);
 }
 

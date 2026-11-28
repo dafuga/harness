@@ -60,7 +60,8 @@
 	position: absolute;
 	inset: 0;
 }
-.hh-home :is(.hb-pr, .hb-answer) {
+/* A card's other controls and links sit above the title button, which covers the whole card. */
+.hh-home :is(.hb-pr, .hb-answer, .hb-line a) {
 	position: relative;
 	z-index: 1;
 }

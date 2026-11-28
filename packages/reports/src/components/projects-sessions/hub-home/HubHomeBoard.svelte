@@ -101,13 +101,15 @@
 			{/each}
 		</hx-div>
 		<hx-div class="hb-tools">
-			<hx-input
-				type="search"
-				class="hb-search"
-				placeholder="Search tasks"
-				aria-label="Search tasks"
-				bind:value={search}
-			/>
+			<hx-div class="hb-search-landmark" role="search">
+				<hx-input
+					type="search"
+					class="hb-search"
+					placeholder="Search tasks"
+					aria-label="Search tasks"
+					bind:value={search}
+				/>
+			</hx-div>
 			<hx-button
 				type="button"
 				class="po-action hh-primary hb-new"

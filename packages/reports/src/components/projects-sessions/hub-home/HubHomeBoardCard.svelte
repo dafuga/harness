@@ -3,6 +3,7 @@
 <!-- @harness-uid u_ycw5bcmp23 -->
 <script lang="ts">
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
+	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -44,7 +45,7 @@
 	>
 	{#if card.ask}
 		<hx-div class="hb-ask">
-			<hx-span class="hb-line">{card.ask.question}</hx-span>
+			<hx-span class="hb-line"><LinkifiedText text={card.ask.question} /></hx-span>
 			<hx-button
 				id={`hh-ask-${card.row.itemId}`}
 				type="button"
@@ -57,7 +58,7 @@
 	{:else if card.column === 'blocked'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"
-				>{reason}</hx-span
+				><LinkifiedText text={reason} /></hx-span
 			></hx-p
 		>
 	{:else if card.column === 'done'}

@@ -39,6 +39,9 @@
 	flex: none;
 	gap: var(--hx-space-12);
 }
+.hh-home .hb-search-landmark {
+	display: contents;
+}
 .hh-home .hb-search {
 	width: 16rem;
 	min-height: 44px;

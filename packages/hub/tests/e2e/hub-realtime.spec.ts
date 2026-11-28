@@ -4,7 +4,7 @@ import { expect, test } from '../../../../test/support/browserTest';
 import { hubHomeFixture } from './hub-home-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { clickDuringRefresh } from './hub-home-answer-motion';
-import { rowOf } from './hub-home-click-through';
+import { cardPanel, rowOf, showColumn } from './hub-home-click-through';
 import { startChain } from './hub-realtime-chain';
 import type { Chain } from './hub-realtime.spec.types';
 
@@ -172,11 +172,15 @@ test('a seeded Tracker decision survives a live reorder during a slow write', as
 		await chain.tracker.ask('fixtureother', original);
 		await page.goto('/');
 		await expect(indicator(page)).toHaveText('Live');
+		await showColumn(page, 'Blocked');
 		await shows(page, original);
 		chain.tracker.add('fixturelive', 'Fixture realtime item');
 		const question = 'Hold for the next window?';
 		await chain.tracker.ask('fixturelive', question);
-		const choice = rowOf(page, question).getByRole('button', { name: 'Hold', exact: true });
+		await rowOf(page, question)
+			.getByRole('button', { name: /^Answer / })
+			.click();
+		const choice = cardPanel(page).getByRole('button', { name: /^Hold\b/ });
 		await choice.scrollIntoViewIfNeeded();
 		await captureNeedsYou(page, 'tracker-answer-before-phone');
 		const cdp = await page.context().newCDPSession(page);
