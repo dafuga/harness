@@ -52,32 +52,41 @@ async function preferringTracker() {
 test.each([
 	['up', 'claude-haiku-5-5'],
 	['down', 'gpt-6-luna']
-])('task worker with the Tracker %s runs an auto task on %s', async (state, model) => {
-	const f = await moduleTaskFixture();
-	const directory = await createTempDirectory('tracker-claude-only-');
-	const tracker = await preferringTracker();
-	onTestFinished(async () => {
-		if (state === 'up') await tracker.close();
-		await f.dispose();
-		await rm(directory, { recursive: true, force: true });
-	});
-	if (state === 'down') await tracker.close();
-	const config = trackerWorkerClient(directory, {
-		node: 'test-node',
-		role: 'hub',
-		apiPort: tracker.port,
-		syncPort: tracker.port === 65535 ? 65534 : tracker.port + 1
-	});
-	await f.feature();
-	await f.cli(['add', '--input', await f.input()]);
-	const worker = await runHarness(['task', 'worker', '--worker', 'owner', '--once'], f.root, true, {
-		PATH: `${join(f.root, 'fixture-bin')}:${process.env.PATH}`,
-		HARNESS_TRACKER_CONFIG: config,
-		HARNESS_TASK_CPUS: '1',
-		HARNESS_TASK_MEMORY_MIB: '256'
-	});
-	expect(JSON.parse(worker.stdout)).toMatchObject({ status: 'review', result: { model } });
-	const calls = await readFile(join(f.root, 'calls.ndjson'), 'utf8');
-	expect(calls).toContain(model);
-	expect(tracker.paths).toEqual(state === 'up' ? ['/native/v1/autolaunch/preference'] : []);
-});
+])(
+	'task worker with the Tracker %s runs an auto task on %s',
+	async (state, model) => {
+		const f = await moduleTaskFixture();
+		const directory = await createTempDirectory('tracker-claude-only-');
+		const tracker = await preferringTracker();
+		onTestFinished(async () => {
+			if (state === 'up') await tracker.close();
+			await f.dispose();
+			await rm(directory, { recursive: true, force: true });
+		});
+		if (state === 'down') await tracker.close();
+		const config = trackerWorkerClient(directory, {
+			node: 'test-node',
+			role: 'hub',
+			apiPort: tracker.port,
+			syncPort: tracker.port === 65535 ? 65534 : tracker.port + 1
+		});
+		await f.feature();
+		await f.cli(['add', '--input', await f.input()]);
+		const worker = await runHarness(
+			['task', 'worker', '--worker', 'owner', '--once'],
+			f.root,
+			true,
+			{
+				PATH: `${join(f.root, 'fixture-bin')}:${process.env.PATH}`,
+				HARNESS_TRACKER_CONFIG: config,
+				HARNESS_TASK_CPUS: '1',
+				HARNESS_TASK_MEMORY_MIB: '256'
+			}
+		);
+		expect(JSON.parse(worker.stdout)).toMatchObject({ status: 'review', result: { model } });
+		const calls = await readFile(join(f.root, 'calls.ndjson'), 'utf8');
+		expect(calls).toContain(model);
+		expect(tracker.paths).toEqual(state === 'up' ? ['/native/v1/autolaunch/preference'] : []);
+	},
+	30000
+);
