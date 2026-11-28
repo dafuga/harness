@@ -4,7 +4,7 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
-import { isOutageAlert } from './trackerCosAlertKinds';
+import { isChiefReviewAlert, isOutageAlert } from './trackerCosAlertKinds';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
@@ -90,5 +90,7 @@ function sentIds(store: TrackerPersistenceService) {
 function alertRank(kind: string) {
 	if (kind === urgentQueueAlertKind) return 0;
 	if (isOutageAlert(kind)) return 1;
+	// A held ask reaches Daniel only through Chief of Staff, so routine alerts never queue ahead.
+	if (isChiefReviewAlert(kind)) return 1.5;
 	return kind === launchWithoutRunKind ? 2 : 3;
 }
