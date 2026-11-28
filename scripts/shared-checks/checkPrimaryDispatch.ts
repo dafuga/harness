@@ -61,7 +61,7 @@ export async function runSplitUnitCheck(
 		...outcome,
 		survivors: [...first.survivors, ...(second?.survivors ?? [])],
 		unknown: first.unknown || !!second?.unknown,
-		resisted: first.resisted + (second?.resisted ?? 0),
+		resisted: (first.resisted ?? 0) + (second?.resisted ?? 0),
 		durationMs: performance.now() - started,
 		shardLogs: [
 			first.log.path,

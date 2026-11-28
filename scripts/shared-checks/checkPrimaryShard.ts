@@ -62,6 +62,7 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 	];
 	for (const check of setup) {
 		const result = await runCheckAttempt(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		console.log(`${check.id} ${result.status}. Primary log: ${result.log.path}`);
 		if (result.status !== 'passed') return 75;
 	}
@@ -69,6 +70,7 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 		snapshot,
 		unitShard({ id: 'test:unit', command: unitTestCommand, timeoutMs: rootUnitTimeoutMs }, 2)
 	);
+	snapshot.signal.throwIfAborted();
 	console.log(`test:unit shard 2/2 ${result.status}. Primary log: ${result.log.path}`);
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	return result.status === 'passed' ? 0 : result.status === 'timeout' ? 124 : 66;
