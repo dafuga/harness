@@ -72,16 +72,26 @@ export function readTrackerRunEndpoint(
 		case 'items':
 			if (parts.length === 3 && parts[2] === 'pick') {
 				const item = items.get(parts[1]);
-				return itemPick(item, runs, {
-					cfg: ladderConfig,
-					evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
-					claudePreferredUntil: options.claudePreferredUntil?.()
-				});
+				return itemPick(item, runs, pickOptions(item, runs, options));
 			}
 			return undefined;
 		default:
 			return undefined;
 	}
+}
+
+/** The same settings and item history a launch would choose with. */
+function pickOptions(
+	item: TrackerItem,
+	runs: TrackerRunReadRepository,
+	api: TrackerLocalApiOptions
+) {
+	return {
+		cfg: api.ladderConfig,
+		evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
+		claudePreferredUntil: api.claudePreferredUntil?.(),
+		taskTable: api.taskTable?.()
+	};
 }
 
 function itemPick(

@@ -11,11 +11,10 @@ import { TrackerItemReadRepository } from '../../../src/repositories/projects-se
 import { recoveryRung } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory';
 import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
 import { withTempDir } from '../../support/temporary';
+import type { TrackerTaskTypeHost as Host } from './tracker-task-type-launch.test.types';
 
 const start = Date.parse('2026-11-28T20:00:00Z');
 const prefer = { provider: 'claude', until: '2026-11-29T21:00:00.000Z' };
-type Host = ReturnType<typeof quotaHost> & { endSessions(): void };
-
 function withHost(run: (host: Host) => Promise<void>) {
 	return withTempDir('hnt-task-type-', async (root) => {
 		// The synthetic driver lists every session it started until the test ends them.

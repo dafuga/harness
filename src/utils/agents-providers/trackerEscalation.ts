@@ -1,5 +1,5 @@
 // @harness-uid u_gs5pnxnxt4
-import { parseUnpinned } from './trackerTaskRoutes';
+import { parseUnpinned } from './fixedTaskRoute';
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	TrackerGeminiAdapter,
@@ -76,7 +76,7 @@ export function escalationRungs(
 }
 
 /** The rung hard work moves to once Opus struggles, or undefined while it does not. */
-export function hardEscalation(
+export function trackerEscalation(
 	evidence: TrackerModelEvidence | undefined,
 	{
 		ladder,

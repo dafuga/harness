@@ -10,7 +10,7 @@ export function hasExplicitModel({ model, explicit_model: named }: TrackerModelI
 }
 
 /** An explicit --model always wins: no provider preference, floor or climb replaces it. */
-export function explicitModelSelection(
+export function trackerExplicitModel(
 	item: TrackerModelItem,
 	ladder: readonly TrackerModelRung[],
 	kind: TrackerModelSelection['kind']

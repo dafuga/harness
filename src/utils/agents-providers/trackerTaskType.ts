@@ -8,27 +8,41 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from './classifyTrackerTask';
-import {
-	trackerTaskTypes,
-	type TrackerModelItem,
-	type TrackerTaskType
-} from './classifyTrackerTask.types';
+import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+
+export const trackerTaskTypes = [
+	'coordinator',
+	'design',
+	'deploy',
+	'computer-use',
+	'module-job',
+	'simple',
+	'default',
+	'hard'
+] as const satisfies readonly TrackerTaskType[];
 
 // A coordinator is named by its role, never by a passing mention of one.
 const coordinatorTitle = [
 	/\[(?:coordinator|orchestrator|orchestration)\]/i,
-	/^\W*(?:chief of staff|coordinator|orchestrator)(?:\s+(?:session|run|agent|duty|role))?\s*(?::|—|–| - |$)/i,
+	/^\W*(?:chief of staff|coordinator|orchestrator)(?:\s*\([^)]*\))?(?:\s+(?:session|run|agent|duty|role))?\s*(?::|—|–| - |$)/i,
+	/:\s+(?:the )?(?:orchestrator|coordinator)\s+(?:-|—|–)\s/i,
+	/\borchestrator (?:defines|splits|steers|writes)\b/i,
 	/^\W*(?:coordinate|orchestrate|steer|supervise)\b/i,
+	/^\W*(?:split the work\b|run (?:the |a )(?:[\w-]+ )?pipeline\b)/i,
 	/^\W*write (?:the )?(?:[\w-]+ ){0,2}(?:module|interface|work|worker) contracts?\b/i
 ];
 const coordinatorRole = /\byou are (?:the |a |an )(?:[\w-]+ ){0,2}(?:orchestrator|coordinator)\b/i;
 // UI polish and restyling are build work, so they are not listed here.
-const designTitle = [
-	/\[design\]|\bdesign (?:review|canvas)\b|^\W*design\s*:/i,
-	/^\W*(?:mock[ -]?ups?|wireframes?|designs? for|visual designs?|review (?:the )?designs)\b/i,
-	/\b(?:design|redesign|build|create|draw|generate|review|revise|prepare)\b[^.!?\n;]*\b(?:mock[ -]?ups?|wireframes?|visual designs?)\b/i,
+const designRules = [
+	/\[design\]|\bdesign (?:review|pass|fix)\b|\bvisual design\b|\bdesigns only\b/i,
+	/\b(?:dashboard|screen) designs\b|\b(?:fable|app) designs\b/i,
+	/^\W*(?:[\w-]+ ){0,2}designs?\s*:/i,
+	/^\W*(?:mock[ -]?ups?|wireframes?|designs? for|review (?:the )?designs)\b/i,
+	/\b(?:design|redesign|build|create|draw|generate|review|revise|prepare)\b[^.!?\n;]*\b(?:mock[ -]?ups?|wireframes?)\b/i,
 	/\b(?:design|redesign)\s+(?:the |a |an )?(?:[\w-]+ ){0,3}(?:screens?|ui|dashboard|pages?|views?|layouts?)\b/i
 ];
+// Work that builds, ships or checks an existing design is not design work.
+const designFollowUp = /\b(?:implement\w*|release|deploy\w*|verify|commit|click-through)\b/i;
 const systemDesign = /\b(?:schema|database|api|protocol|architecture|system design)\b/i;
 
 export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
@@ -46,11 +60,13 @@ export function trackerTaskType(item: TrackerModelItem): TrackerTaskType {
 	return workType(item);
 }
 
-// Mockups, visual design and design review. Only the title counts: this is the costliest route.
+// Mockups, visual design and design review. Only the headline counts: this is the costliest
+// route, and long titles mention designs in passing.
 function isDesign(title: string) {
-	if (systemDesign.test(title)) return false;
-	const parts = [title, ...title.split(/[;\n]+|:\s+/)];
-	return parts.some((part) => designTitle.some((rule) => rule.test(part.trim())));
+	const headline = title.split(/\(|\.\s|;\s/)[0];
+	if (designFollowUp.test(headline) || systemDesign.test(headline)) return false;
+	const parts = [headline, ...headline.split(/:\s+/)];
+	return parts.some((part) => designRules.some((rule) => rule.test(part.trim())));
 }
 
 function isCoordinator({ title, notes, brief }: TrackerModelItem) {

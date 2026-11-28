@@ -10,8 +10,9 @@ import type { TrackerRunRow } from './trackerRunReport.types';
 export function pickTrackerModelFromRuns(
 	item: TrackerModelItem,
 	finished: () => readonly TrackerRunRow[],
-	{ cfg, now, claudePreferredUntil, evidence }: Omit<TrackerModelSelectionOptions, 'history'> = {}
+	options: Omit<TrackerModelSelectionOptions, 'history'> = {}
 ) {
+	const { cfg } = options;
 	const history = item.model
 		? undefined
 		: trackerModelHistory(
@@ -19,5 +20,5 @@ export function pickTrackerModelFromRuns(
 				{ kind: classifyTrackerTask(item), project: projectOf(item) },
 				cfg?.autolaunch?.learning?.minSamples
 			);
-	return pickTrackerModel(item, { cfg, history, now, claudePreferredUntil, evidence });
+	return pickTrackerModel(item, { ...options, history });
 }

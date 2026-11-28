@@ -28,8 +28,8 @@
 			"TrackerTaskKind",
 			"TrackerTaskSize",
 			"TrackerTaskRoute",
-			"trackerTaskTypes",
 			"TrackerTaskType",
+			"trackerTaskTypes",
 			"isTrackerTaskType",
 			"trackerTaskType"
 		]

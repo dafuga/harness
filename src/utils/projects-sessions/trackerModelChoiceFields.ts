@@ -1,6 +1,5 @@
 // @harness-uid u_4pgfvaopdt
-import { isTrackerTaskType } from '../agents-providers/trackerTaskType';
-import { trackerTaskTypes } from '../agents-providers/classifyTrackerTask.types';
+import { isTrackerTaskType, trackerTaskTypes } from '../agents-providers/trackerTaskType';
 import type { TrackerItemInput, TrackerItemValue } from './normalizeTrackerItemFields.types';
 import { trackerItemError } from './trackerItemError';
 

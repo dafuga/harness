@@ -3,6 +3,7 @@ import type { TrackerTaskRoute, TrackerTaskSize } from './classifyTrackerTask.ty
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
+import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
@@ -13,6 +14,8 @@ export interface TrackerModelSelectionOptions {
 	now?: number;
 	/** The operator's Claude preference: automatic and Codex choices go to Claude before this. */
 	claudePreferredUntil?: string;
+	/** The coordinator, design and deploy models model-status.md names. */
+	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
 	evidence?: TrackerModelEvidence;
 }
@@ -35,6 +38,8 @@ export interface TrackerRetryRun {
 
 export interface TrackerRouteContext {
 	cfg?: TrackerLadderConfig;
+	/** The coordinator, design and deploy models model-status.md names. */
+	table?: TrackerTaskTable;
 	claudeOnly?: boolean;
 }
 
@@ -54,4 +59,12 @@ export type SelectionContext = PinContext & {
 	size: TrackerTaskSize;
 	preferred?: string;
 	cfg?: TrackerLadderConfig;
+	table?: TrackerTaskTable;
 };
+
+/** A model chosen before the launch: a scheduled pick, a queued retry or a handoff. */
+export interface TrackerEarlierChoice {
+	cli: string;
+	model: string;
+	effort?: string | null;
+}

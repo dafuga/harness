@@ -16,7 +16,7 @@ import { solEfforts } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
 import { preferredClaudeRoute } from './preferredClaudeRoute';
-import { configuredTaskRoute, fixedTaskRoute } from './trackerTaskRoutes';
+import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 // model-status.md before the reset: the cheapest Claude rung by task type, then Sonnet high, then Opus high.
@@ -64,14 +64,14 @@ function codexRoute(item: TrackerModelItem, ids: TrackerModelRung[], type: Track
 export function trackerModelRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ preferred, claude, restrictions, cfg }: SelectionContext
+	{ preferred, claude, restrictions, cfg, table }: SelectionContext
 ): ClaudeRoute {
 	const restricted = restrictions.length > 0;
-	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg });
+	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
 	const type = trackerTaskType(item);
 	const chosen =
 		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude }) ??
-		fixedTaskRoute(item, ladder, type);
+		fixedTaskRoute(item, ladder, type, table);
 	if (chosen) return chosen;
 	if (claude) return claudeRoute(item, ladder, restricted);
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);

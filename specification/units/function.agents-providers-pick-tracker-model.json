@@ -9,6 +9,9 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/utils/agents-providers/fixedTaskRoute.ts",
+			"src/utils/agents-providers/parseTrackerModelStatus.ts",
+			"src/utils/agents-providers/parseTrackerModelStatus.types.ts",
 			"src/utils/agents-providers/pickTrackerModel.ts",
 			"src/utils/agents-providers/pickTrackerModel.types.ts",
 			"src/utils/agents-providers/preferredClaudeRoute.ts",
@@ -17,10 +20,15 @@
 			"src/utils/agents-providers/trackerEscalation.ts",
 			"src/utils/agents-providers/trackerEscalation.types.ts",
 			"src/utils/agents-providers/trackerExplicitModel.ts",
-			"src/utils/agents-providers/trackerModelRoute.ts",
-			"src/utils/agents-providers/trackerTaskRoutes.ts"
+			"src/utils/agents-providers/trackerModelRoute.ts"
 		],
 		"symbols": [
+			"fixedTaskRoute",
+			"claudeTaskRoute",
+			"configuredTaskRoute",
+			"parseUnpinned",
+			"parseTrackerModelStatus",
+			"TrackerTaskTable",
 			"trackerSelectionContext",
 			"pickTrackerModel",
 			"TrackerModelHistory",
@@ -32,6 +40,7 @@
 			"ClaudeRoute",
 			"PinContext",
 			"SelectionContext",
+			"TrackerEarlierChoice",
 			"claudePreferenceNote",
 			"activePreferenceEnd",
 			"preferredClaudeRoute",
@@ -41,22 +50,91 @@
 			"retryTrackerModel",
 			"climbedStep",
 			"escalationRungs",
-			"hardEscalation",
+			"trackerEscalation",
 			"TrackerModelFailure",
 			"TrackerModelEvidence",
 			"TrackerGeminiAdapter",
 			"hasExplicitModel",
-			"explicitModelSelection",
-			"trackerModelRoute",
-			"fixedTaskRoute",
-			"claudeTaskRoute",
-			"configuredTaskRoute",
-			"parseUnpinned"
+			"trackerExplicitModel",
+			"trackerModelRoute"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "fixedTaskRoute.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "fixedTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "fixedTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true
+			},
+			{
+				"name": "fixedTaskRoute.table",
+				"type": "TrackerTaskTable",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "claudeTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true
+			},
+			{
+				"name": "claudeTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "claudeTaskRoute.restricted",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "configuredTaskRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "configuredTaskRoute.type",
+				"type": "TrackerTaskType",
+				"required": true
+			},
+			{
+				"name": "configuredTaskRoute.cfg",
+				"type": "TrackerLadderConfig | undefined",
+				"required": true,
+				"description": "Routing settings with the operator task-type table."
+			},
+			{
+				"name": "configuredTaskRoute.claudeOnly",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "Drop Codex steps outside computer use."
+			},
+			{
+				"name": "parseUnpinned.spec",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseUnpinned.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "parseTrackerModelStatus.text",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "trackerSelectionContext.item",
 				"type": "TrackerModelItem",
@@ -137,10 +215,10 @@
 				"required": true
 			},
 			{
-				"name": "switchedSelection.cfg",
-				"type": "TrackerLadderConfig | undefined",
+				"name": "switchedSelection.context",
+				"type": "TrackerRouteContext",
 				"required": true,
-				"description": "Routing settings with the operator task-type table."
+				"description": "Routing settings and the model-status.md table."
 			},
 			{
 				"name": "nextRouteRung.steps",
@@ -160,7 +238,7 @@
 			},
 			{
 				"name": "redirectTrackerRung.choice",
-				"type": "EarlierChoice",
+				"type": "TrackerEarlierChoice",
 				"required": true
 			},
 			{
@@ -212,22 +290,22 @@
 				"required": false
 			},
 			{
-				"name": "hardEscalation.evidence",
+				"name": "trackerEscalation.evidence",
 				"type": "TrackerModelEvidence | undefined",
 				"required": true
 			},
 			{
-				"name": "hardEscalation.ladder",
+				"name": "trackerEscalation.ladder",
 				"type": "TrackerModelRung[]",
 				"required": true
 			},
 			{
-				"name": "hardEscalation.cfg",
+				"name": "trackerEscalation.cfg",
 				"type": "TrackerLadderConfig",
 				"required": false
 			},
 			{
-				"name": "hardEscalation.claudeOnly",
+				"name": "trackerEscalation.claudeOnly",
 				"type": "boolean",
 				"required": true
 			},
@@ -244,17 +322,17 @@
 				"description": "Model last named with --model."
 			},
 			{
-				"name": "explicitModelSelection.item",
+				"name": "trackerExplicitModel.item",
 				"type": "TrackerModelItem",
 				"required": true
 			},
 			{
-				"name": "explicitModelSelection.ladder",
+				"name": "trackerExplicitModel.ladder",
 				"type": "readonly TrackerModelRung[]",
 				"required": true
 			},
 			{
-				"name": "explicitModelSelection.kind",
+				"name": "trackerExplicitModel.kind",
 				"type": "TrackerModelSelection['kind']",
 				"required": true
 			},
@@ -293,66 +371,10 @@
 				"description": "Ladder, learning and task-type table settings."
 			},
 			{
-				"name": "fixedTaskRoute.item",
-				"type": "TrackerModelItem",
-				"required": true
-			},
-			{
-				"name": "fixedTaskRoute.ladder",
-				"type": "TrackerModelRung[]",
-				"required": true
-			},
-			{
-				"name": "fixedTaskRoute.type",
-				"type": "TrackerTaskType",
-				"required": true
-			},
-			{
-				"name": "claudeTaskRoute.type",
-				"type": "TrackerTaskType",
-				"required": true
-			},
-			{
-				"name": "claudeTaskRoute.ladder",
-				"type": "TrackerModelRung[]",
-				"required": true
-			},
-			{
-				"name": "claudeTaskRoute.restricted",
-				"type": "boolean",
-				"required": true
-			},
-			{
-				"name": "configuredTaskRoute.ladder",
-				"type": "TrackerModelRung[]",
-				"required": true
-			},
-			{
-				"name": "configuredTaskRoute.type",
-				"type": "TrackerTaskType",
-				"required": true
-			},
-			{
-				"name": "configuredTaskRoute.cfg",
-				"type": "TrackerLadderConfig | undefined",
+				"name": "trackerModelRoute.table",
+				"type": "TrackerTaskTable | undefined",
 				"required": true,
-				"description": "Routing settings with the operator task-type table."
-			},
-			{
-				"name": "configuredTaskRoute.claudeOnly",
-				"type": "boolean | undefined",
-				"required": true,
-				"description": "Drop Codex steps outside computer use."
-			},
-			{
-				"name": "parseUnpinned.spec",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "parseUnpinned.ladder",
-				"type": "TrackerModelRung[]",
-				"required": true
+				"description": "Fixed-route models from model-status.md."
 			}
 		],
 		"outputs": [
@@ -370,6 +392,144 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "fixedTaskRoute",
+				"inputs": [
+					{
+						"name": "fixedTaskRoute.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "fixedTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "fixedTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true
+					},
+					{
+						"name": "fixedTaskRoute.table",
+						"type": "TrackerTaskTable",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixedTaskRoute",
+						"type": "ClaudeRoute | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeTaskRoute",
+				"inputs": [
+					{
+						"name": "claudeTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true
+					},
+					{
+						"name": "claudeTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "claudeTaskRoute.restricted",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeTaskRoute",
+						"type": "ClaudeRoute"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "configuredTaskRoute",
+				"inputs": [
+					{
+						"name": "configuredTaskRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "configuredTaskRoute.type",
+						"type": "TrackerTaskType",
+						"required": true
+					},
+					{
+						"name": "configuredTaskRoute.cfg",
+						"type": "TrackerLadderConfig | undefined",
+						"required": true,
+						"description": "Routing settings with the operator task-type table."
+					},
+					{
+						"name": "configuredTaskRoute.claudeOnly",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "Drop Codex steps outside computer use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredTaskRoute",
+						"type": "ClaudeRoute | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseUnpinned",
+				"inputs": [
+					{
+						"name": "parseUnpinned.spec",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "parseUnpinned.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseUnpinned",
+						"type": "TrackerModelRung"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerModelStatus",
+				"inputs": [
+					{
+						"name": "parseTrackerModelStatus.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerModelStatus",
+						"type": "TrackerTaskTable"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "trackerSelectionContext",
 				"inputs": [
@@ -519,10 +679,10 @@
 						"required": true
 					},
 					{
-						"name": "switchedSelection.cfg",
-						"type": "TrackerLadderConfig | undefined",
+						"name": "switchedSelection.context",
+						"type": "TrackerRouteContext",
 						"required": true,
-						"description": "Routing settings with the operator task-type table."
+						"description": "Routing settings and the model-status.md table."
 					}
 				],
 				"outputs": [
@@ -568,7 +728,7 @@
 					},
 					{
 						"name": "redirectTrackerRung.choice",
-						"type": "EarlierChoice",
+						"type": "TrackerEarlierChoice",
 						"required": true
 					},
 					{
@@ -670,32 +830,32 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "hardEscalation",
+				"name": "trackerEscalation",
 				"inputs": [
 					{
-						"name": "hardEscalation.evidence",
+						"name": "trackerEscalation.evidence",
 						"type": "TrackerModelEvidence | undefined",
 						"required": true
 					},
 					{
-						"name": "hardEscalation.ladder",
+						"name": "trackerEscalation.ladder",
 						"type": "TrackerModelRung[]",
 						"required": true
 					},
 					{
-						"name": "hardEscalation.cfg",
+						"name": "trackerEscalation.cfg",
 						"type": "TrackerLadderConfig",
 						"required": false
 					},
 					{
-						"name": "hardEscalation.claudeOnly",
+						"name": "trackerEscalation.claudeOnly",
 						"type": "boolean",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "hardEscalation",
+						"name": "trackerEscalation",
 						"type": "unknown"
 					}
 				],
@@ -728,27 +888,27 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "explicitModelSelection",
+				"name": "trackerExplicitModel",
 				"inputs": [
 					{
-						"name": "explicitModelSelection.item",
+						"name": "trackerExplicitModel.item",
 						"type": "TrackerModelItem",
 						"required": true
 					},
 					{
-						"name": "explicitModelSelection.ladder",
+						"name": "trackerExplicitModel.ladder",
 						"type": "readonly TrackerModelRung[]",
 						"required": true
 					},
 					{
-						"name": "explicitModelSelection.kind",
+						"name": "trackerExplicitModel.kind",
 						"type": "TrackerModelSelection['kind']",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "explicitModelSelection",
+						"name": "trackerExplicitModel",
 						"type": "unknown"
 					}
 				],
@@ -791,126 +951,18 @@
 						"type": "TrackerLadderConfig | undefined",
 						"required": true,
 						"description": "Ladder, learning and task-type table settings."
+					},
+					{
+						"name": "trackerModelRoute.table",
+						"type": "TrackerTaskTable | undefined",
+						"required": true,
+						"description": "Fixed-route models from model-status.md."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerModelRoute",
 						"type": "ClaudeRoute"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "fixedTaskRoute",
-				"inputs": [
-					{
-						"name": "fixedTaskRoute.item",
-						"type": "TrackerModelItem",
-						"required": true
-					},
-					{
-						"name": "fixedTaskRoute.ladder",
-						"type": "TrackerModelRung[]",
-						"required": true
-					},
-					{
-						"name": "fixedTaskRoute.type",
-						"type": "TrackerTaskType",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "fixedTaskRoute",
-						"type": "ClaudeRoute | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "claudeTaskRoute",
-				"inputs": [
-					{
-						"name": "claudeTaskRoute.type",
-						"type": "TrackerTaskType",
-						"required": true
-					},
-					{
-						"name": "claudeTaskRoute.ladder",
-						"type": "TrackerModelRung[]",
-						"required": true
-					},
-					{
-						"name": "claudeTaskRoute.restricted",
-						"type": "boolean",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "claudeTaskRoute",
-						"type": "ClaudeRoute"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "configuredTaskRoute",
-				"inputs": [
-					{
-						"name": "configuredTaskRoute.ladder",
-						"type": "TrackerModelRung[]",
-						"required": true
-					},
-					{
-						"name": "configuredTaskRoute.type",
-						"type": "TrackerTaskType",
-						"required": true
-					},
-					{
-						"name": "configuredTaskRoute.cfg",
-						"type": "TrackerLadderConfig | undefined",
-						"required": true,
-						"description": "Routing settings with the operator task-type table."
-					},
-					{
-						"name": "configuredTaskRoute.claudeOnly",
-						"type": "boolean | undefined",
-						"required": true,
-						"description": "Drop Codex steps outside computer use."
-					}
-				],
-				"outputs": [
-					{
-						"name": "configuredTaskRoute",
-						"type": "ClaudeRoute | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "parseUnpinned",
-				"inputs": [
-					{
-						"name": "parseUnpinned.spec",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "parseUnpinned.ladder",
-						"type": "TrackerModelRung[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "parseUnpinned",
-						"type": "TrackerModelRung"
 					}
 				],
 				"errors": [],

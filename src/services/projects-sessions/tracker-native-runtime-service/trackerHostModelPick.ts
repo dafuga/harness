@@ -14,6 +14,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerItemModelEvidence } from './trackerItemModelEvidence';
 import { trackerClaudePreferredUntil } from './trackerProviderPreference';
+import { trackerTaskTable } from './trackerTaskTable';
 
 /**
  * Model selection and run limits for one host. Unset limits keep the dispatcher's defaults.
@@ -33,7 +34,8 @@ export function trackerHostModelPolicy(
 		return {
 			cfg: ladderConfig,
 			now: at,
-			claudePreferredUntil: trackerClaudePreferredUntil(store, at)
+			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)
 		};
 	};
 	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.

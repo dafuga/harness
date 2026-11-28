@@ -29,16 +29,13 @@ export type TrackerTaskSize = 'small' | 'medium' | 'large';
 
 export type TrackerTaskRoute = 'live-deploy' | 'computer-use' | 'visual' | 'default';
 
-export const trackerTaskTypes = [
-	'coordinator',
-	'design',
-	'deploy',
-	'computer-use',
-	'module-job',
-	'simple',
-	'default',
-	'hard'
-] as const;
-
 /** What kind of work an item is; it selects the model route. */
-export type TrackerTaskType = (typeof trackerTaskTypes)[number];
+export type TrackerTaskType =
+	| 'coordinator'
+	| 'design'
+	| 'deploy'
+	| 'computer-use'
+	| 'module-job'
+	| 'simple'
+	| 'default'
+	| 'hard';

@@ -27,8 +27,8 @@ import type {
 	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
-import { climbedStep, hardEscalation } from './trackerEscalation';
-import { explicitModelSelection } from './trackerExplicitModel';
+import { climbedStep, trackerEscalation } from './trackerEscalation';
+import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
@@ -53,7 +53,8 @@ export function trackerSelectionContext(
 		route: trackerTaskRoute(item),
 		restrictions: floorReasons(item),
 		claude: Boolean(preferred) || claudeOnly(options),
-		cfg: options.cfg
+		cfg: options.cfg,
+		table: options.taskTable
 	};
 }
 
@@ -65,7 +66,7 @@ export function pickTrackerModel(
 	const context = trackerSelectionContext(item, options);
 	const taskType = trackerTaskType(item);
 	const selection =
-		explicitModelSelection(item, ladder, context.kind) ??
+		trackerExplicitModel(item, ladder, context.kind) ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
@@ -78,10 +79,10 @@ function pinnedSelection(
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ) {
-	const { kind, size, preferred, cfg } = context;
+	const { kind, size, preferred, cfg, table } = context;
 	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
 	if (preferred && rung.cli === 'codex' && trackerTaskType(item) !== 'computer-use')
-		return switchedSelection(item, ladder, { kind, until: preferred, cfg });
+		return switchedSelection(item, ladder, { kind, until: preferred, cfg, table });
 	const raised = raisedPinReason(item, rung, context);
 	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };
 	const replacement = trackerModelRoute(item, ladder, {
@@ -112,7 +113,7 @@ function automaticSelection(
 	const escalation =
 		trackerTaskType(item) === 'computer-use'
 			? undefined
-			: hardEscalation(evidence, { ladder, cfg, claudeOnly: claude });
+			: trackerEscalation(evidence, { ladder, cfg, claudeOnly: claude });
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];

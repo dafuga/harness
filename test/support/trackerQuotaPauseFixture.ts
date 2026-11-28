@@ -79,6 +79,7 @@ function writeConfig(root: string, extra: { codexPausedUntil?: string }) {
 			database: join(root, 'db'),
 			legacyFenceFile: join(root, 'fence'),
 			syncSecretFile,
+			routing: { modelStatusFile: join(root, 'model-status.md') },
 			hostEffects: {
 				mode: 'active',
 				checkpoint: 'fixture',

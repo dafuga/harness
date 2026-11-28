@@ -1,16 +1,14 @@
 // @harness-uid u_gs5pnxnxt4
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { pickTrackerModel } from './pickTrackerModel';
-import type { TrackerModelSelection, TrackerModelSelectionOptions } from './pickTrackerModel.types';
+import type {
+	TrackerEarlierChoice,
+	TrackerModelSelection,
+	TrackerModelSelectionOptions
+} from './pickTrackerModel.types';
 import { activePreferenceEnd } from './preferredClaudeRoute';
 import { hasExplicitModel } from './trackerExplicitModel';
 import { trackerTaskType } from './trackerTaskType';
-
-interface EarlierChoice {
-	cli: string;
-	model: string;
-	effort?: string | null;
-}
 
 /**
  * The replacement for a model chosen earlier (a scheduled pick, a queued retry or a watchdog
@@ -19,7 +17,7 @@ interface EarlierChoice {
  */
 export function redirectTrackerRung(
 	item: TrackerModelItem,
-	choice: EarlierChoice,
+	choice: TrackerEarlierChoice,
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
@@ -30,7 +28,7 @@ export function redirectTrackerRung(
 
 function explicitRedirect(
 	item: TrackerModelItem,
-	choice: EarlierChoice,
+	choice: TrackerEarlierChoice,
 	options: TrackerModelSelectionOptions
 ) {
 	const picked = pickTrackerModel(item, options);
@@ -39,6 +37,6 @@ function explicitRedirect(
 	return same ? null : replaced(choice, picked);
 }
 
-function replaced({ model }: EarlierChoice, picked: TrackerModelSelection) {
+function replaced({ model }: TrackerEarlierChoice, picked: TrackerModelSelection) {
 	return { ...picked, reason: `${model} replaced; ${picked.reason}` };
 }

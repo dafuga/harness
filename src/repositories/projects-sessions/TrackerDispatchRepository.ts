@@ -24,7 +24,8 @@ import type {
 } from './TrackerDispatchRepository.types';
 import {
 	dispatchItem,
-	dispatchLaunchSource
+	dispatchLaunchSource,
+	trackerBriefProjection
 } from './tracker-dispatch-repository/dispatchItemFields';
 import {
 	adoptLegacyDispatchRun,
@@ -37,10 +38,7 @@ import {
 import { commitDecision, dueStartKey } from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
 import { trackerDispatchControl } from './tracker-dispatch-repository/dispatchLaunchControl';
-import {
-	ensureTrackerRunSchema,
-	trackerBriefProjection
-} from './tracker-dispatch-repository/trackerRunSchema';
+import { ensureTrackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
 
 const previousDueStartKey = 'harness_dispatch_last_due_start';
 

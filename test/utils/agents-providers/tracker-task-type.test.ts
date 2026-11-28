@@ -27,6 +27,16 @@ test('infers the task type from the title, and --kind overrides it', () => {
 		['Hub: wireframes for the plan view', 'design'],
 		['Design review of the new needs-you cards', 'design'],
 		['Redesign the dashboard page', 'design'],
+		[
+			'Harbor design: Fable designs for the Harbor desktop app + mobile app - social recovery, chat (E2E encrypted)',
+			'design'
+		],
+		['Harbor app designs: desktop + mobile screens', 'design'],
+		['Harbor app: proper visual design by Fable', 'design'],
+		['Hub: DESIGN the new dashboard - board as the main view', 'design'],
+		['Chief of Staff (box): always-on session, status reporting', 'coordinator'],
+		['Phase 4 finish: orchestrator - fix the failing units', 'coordinator'],
+		['Rebuild the app: Opus orchestrator defines modules and contracts', 'coordinator'],
 		['Deploy to preprod', 'deploy'],
 		['Open the dashboard in Chrome', 'computer-use'],
 		['Fix a race condition in the queue', 'hard'],
@@ -50,7 +60,13 @@ test('a passing mention never selects the coordinator or design route', () => {
 		'Polish the dashboard layout',
 		'Fix mockup upload',
 		'Design: database schema for reminders',
-		'Review the API design notes'
+		'Review the API design notes',
+		'Hub: IMPLEMENT the approved redesign from the mockup source',
+		'Harness: verify the approved Hub home redesign (designs, mockup source)',
+		'Harness: commit the untracked design files',
+		'Harness design canvas (Daniel: build one that works the same way)',
+		'Hub click-through: opening a plan shows the detail view with its designs',
+		'Harness: run and supervise its own orchestrator as a built-in feature'
 	])
 		expect(['coordinator', 'design'], title).not.toContain(trackerTaskType({ title }));
 });

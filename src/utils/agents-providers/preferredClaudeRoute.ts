@@ -1,6 +1,7 @@
 // @harness-uid u_gs5pnxnxt4
 import { floorReasons } from './classifyTrackerTask';
-import type { TrackerModelItem } from './classifyTrackerTask.types';
+import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	ClaudeRoute,
@@ -8,7 +9,7 @@ import type {
 	TrackerRetryRun,
 	TrackerRouteContext
 } from './pickTrackerModel.types';
-import { claudeTaskRoute, configuredTaskRoute, fixedTaskRoute } from './trackerTaskRoutes';
+import { claudeTaskRoute, configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 /** The reason text every run records while the provider preference is on. */
@@ -34,19 +35,35 @@ export function preferredClaudeRoute(
 	const type = trackerTaskType(item);
 	return (
 		configuredTaskRoute(ladder, type, { ...context, claudeOnly: true }) ??
-		fixedTaskRoute(item, ladder, type) ??
+		claudeFixedRoute(item, ladder, type, context.table) ??
 		claudeTaskRoute(type, ladder, restricted)
 	);
+}
+
+// A table row naming a Codex model waits until the preference ends.
+function claudeFixedRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	type: TrackerTaskType,
+	table?: TrackerTaskTable
+) {
+	const named = fixedTaskRoute(item, ladder, type, table);
+	const claude = named?.steps.every(({ cli }) => cli === 'claude');
+	return claude ? named : fixedTaskRoute(item, ladder, type);
 }
 
 /** A Codex pin cannot start while Daniel prefers Claude, so it takes the work kind's Claude rung. */
 export function switchedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ kind, until, cfg }: { kind: TrackerModelSelection['kind']; until: string } & TrackerRouteContext
+	{
+		kind,
+		until,
+		...context
+	}: { kind: TrackerModelSelection['kind']; until: string } & TrackerRouteContext
 ): Omit<TrackerModelSelection, 'taskType'> {
 	const restricted = floorReasons(item).length > 0;
-	const { steps, why } = preferredClaudeRoute(item, ladder, restricted, { cfg });
+	const { steps, why } = preferredClaudeRoute(item, ladder, restricted, context);
 	const [rung] = steps;
 	return {
 		rung: { ...rung, pinned: true },

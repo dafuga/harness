@@ -13,30 +13,7 @@ import { trackerItemLaunchFields } from './trackerItemLaunchFields';
 import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
-
-const apiFields = [
-	'kind',
-	'title',
-	'status',
-	'due',
-	'owner',
-	'agent',
-	'notes',
-	'parent',
-	'question',
-	'options',
-	'confirm',
-	'needs_daniel',
-	'auto',
-	'remind_at',
-	'project',
-	'repo',
-	'computer',
-	'model',
-	'sensitive',
-	'every',
-	'every_tz'
-];
+import { trackerItemApiFields as apiFields } from './trackerItemApiFields';
 
 export function trackerItemInput(
 	body: TrackerItemInput,

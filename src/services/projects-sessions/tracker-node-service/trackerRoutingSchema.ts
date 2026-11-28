@@ -1,6 +1,6 @@
 // @harness-uid u_57drtxvxop
 import { z } from 'zod';
-import { trackerTaskTypes } from '../../../utils/agents-providers/classifyTrackerTask.types';
+import { trackerTaskTypes } from '../../../utils/agents-providers/trackerTaskType';
 
 const price = z.strictObject({
 	input: z.number().nonnegative(),
@@ -32,6 +32,7 @@ export const trackerRoutingSchema = z.strictObject({
 	taskRoutes: z
 		.partialRecord(z.enum(trackerTaskTypes), z.array(z.string().min(1).max(160)).min(1).max(6))
 		.optional(),
+	modelStatusFile: z.string().startsWith('/').max(1000).optional(),
 	gemini: z
 		.strictObject({ enabled: z.boolean().optional(), model: z.string().min(1).max(120).optional() })
 		.optional()

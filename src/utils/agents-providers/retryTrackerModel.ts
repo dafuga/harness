@@ -5,8 +5,8 @@ import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import { pickTrackerModel, trackerSelectionContext } from './pickTrackerModel';
 import type { TrackerRetryOptions, TrackerRetryRun } from './pickTrackerModel.types';
 import { nextRouteRung } from './preferredClaudeRoute';
-import { hardEscalation } from './trackerEscalation';
-import { explicitModelSelection } from './trackerExplicitModel';
+import { trackerEscalation } from './trackerEscalation';
+import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
@@ -18,13 +18,13 @@ export function retryTrackerModel(
 ): TrackerModelRung {
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
-	const explicit = explicitModelSelection(item, ladder, context.kind);
+	const explicit = trackerExplicitModel(item, ladder, context.kind);
 	if (explicit) return explicit.rung;
 	if (run.pinned)
 		return pickTrackerModel({ ...item, model: `${run.model}:${run.effort ?? ''}` }, options).rung;
 	const next = nextRouteRung(trackerModelRoute(item, ladder, context), run);
 	if (trackerTaskType(item) === 'computer-use') return next;
-	const escalation = hardEscalation(options.evidence, {
+	const escalation = trackerEscalation(options.evidence, {
 		ladder,
 		cfg: options.cfg,
 		claudeOnly: context.claude

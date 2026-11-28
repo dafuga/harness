@@ -83,6 +83,12 @@ function relaunchRung(rung: TrackerLaunchRung, run: TrackerListedRun, item: Trac
 	return lostWithoutHandoff(run, item.notes_log) ? climbingRung(rung, run) : rung;
 }
 
+/** The model part of a relaunch note. */
+export function relaunchModel(rung?: TrackerLaunchRung) {
+	if (!rung) return '';
+	return rung.climbFrom ? `, one rung up from ${rung.model}` : ` using ${rung.model}`;
+}
+
 function climbingRung(rung: TrackerLaunchRung, run: TrackerListedRun): TrackerLaunchRung {
 	const { id: runId, node = '', kind } = run;
 	const { id, cli, model, effort = null, pinned } = rung;

@@ -7,7 +7,6 @@ import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTyp
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchSnapshot,
-	TrackerDispatchWrites,
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
@@ -18,6 +17,10 @@ import {
 import type { TrackerItem } from '../TrackerItemReadRepository.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerDispatchRow } from '../TrackerDispatchRepository.types';
+
+/** The item's first BRIEF note, which task-type inference reads. */
+export const trackerBriefProjection = `(SELECT n.text FROM item_notes n WHERE n.item_id = i.id
+	AND n.text GLOB 'BRIEF*' ORDER BY n.hlc LIMIT 1) AS brief`;
 
 export function dispatchItem(
 	row: TrackerDispatchRow,
@@ -110,48 +113,6 @@ function answeredBlock(
 
 function hasRecentAnswer(row: TrackerDispatchRow, answer: string, question: string): boolean {
 	return Boolean(row.answered_at && row.resolved && !row.needs_daniel && answer > question);
-}
-
-function launchJournalFields(intent: TrackerLaunchIntent | null) {
-	return {
-		auto: intent?.token ?? null,
-		launch_target: intent?.target ?? null,
-		launch_source: intent?.source ?? null,
-		launch_pick: intent?.scheduledPick ? JSON.stringify(intent.scheduledPick) : null
-	};
-}
-
-/** A new question replaces the earlier ask, so its choices must not stay attached. */
-function replacedAsk(question: string | null | undefined): Record<string, unknown> {
-	return question ? { question, options: null, confirm: null } : {};
-}
-
-function launchRequestNote({ source, target, scheduledPick }: TrackerLaunchIntent) {
-	if (source === 'manual') return `auto-launch requested on ${target}`;
-	if (source !== 'due' || !scheduledPick) return undefined;
-	const pick = [scheduledPick.rung.model, scheduledPick.rung.effort].filter(Boolean).join(':');
-	return `due scheduler requested launch on ${target} (${pick})`;
-}
-
-// Only a manual launch writes the model through here, from its --model.
-function launchModelChoice({ model }: NonNullable<TrackerDispatchWrites['item']>) {
-	return model === undefined ? {} : { explicit_model: model };
-}
-
-export function dispatchJournalFields(item: NonNullable<TrackerDispatchWrites['item']>) {
-	const fields = replacedAsk(item.question);
-	for (const key of ['computer', 'project', 'repo', 'model', 'sensitive', 'status'] as const) {
-		if (item[key] !== undefined) fields[key] = item[key];
-	}
-	Object.assign(fields, launchModelChoice(item));
-	if (item.launch !== undefined) Object.assign(fields, launchJournalFields(item.launch));
-	const requested = item.launch && launchRequestNote(item.launch);
-	if (requested) fields['note+'] = requested;
-	if (item.appendNote) fields['note+'] = item.appendNote;
-	if (item.blockedReason !== undefined) fields.blocked_reason = item.blockedReason;
-	if (item.awaitingAnswer !== undefined) fields.needs_daniel = item.awaitingAnswer;
-	if (item.answeredCurrentBlock === false) fields.resolved = false;
-	return fields;
 }
 
 export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {

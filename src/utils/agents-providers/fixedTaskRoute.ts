@@ -2,6 +2,7 @@
 import { projectOf } from './classifyTrackerTask';
 import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
 import { parseTrackerModelSpec } from './parseTrackerModelSpec';
+import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, TrackerRouteContext } from './pickTrackerModel.types';
 
@@ -20,19 +21,39 @@ function claudeSteps(ladder: TrackerModelRung[]) {
 	};
 }
 
-/** The routes that hold with or without a provider preference. */
+/**
+ * The routes that hold with or without a provider preference, with the models model-status.md
+ * names for them and these when it names none.
+ */
 export function fixedTaskRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	type: TrackerTaskType
+	type: TrackerTaskType,
+	table: TrackerTaskTable = {}
 ): ClaudeRoute | undefined {
-	const { high, top } = claudeSteps(ladder);
-	if (type === 'coordinator') return plan([top], 'coordinator: Opus high');
-	if (type === 'design') return plan([parseUnpinned('fable:high', ladder)], 'design: Fable high');
-	if (type !== 'deploy') return undefined;
-	return /buildflexity/i.test(projectOf(item) ?? item.title ?? '')
-		? plan([top], 'deploy: Opus high')
-		: plan([high, top], 'deploy: Sonnet high');
+	if (type === 'deploy') return deployRoute(item, ladder, table);
+	if (type !== 'coordinator' && type !== 'design') return undefined;
+	const builtIn = { coordinator: 'opus:high', design: 'fable:high' }[type];
+	return routeFrom(table[type] ?? builtIn, ladder, type);
+}
+
+// BuildFlexity deploys stay on one model; other projects' deploys retry on Opus.
+function deployRoute(item: TrackerModelItem, ladder: TrackerModelRung[], table: TrackerTaskTable) {
+	if (/buildflexity/i.test(projectOf(item) ?? item.title ?? ''))
+		return routeFrom(table.deployBuildflexity ?? 'opus:high', ladder, 'deploy');
+	return routeFrom(table.deploy ?? 'sonnet:high', ladder, 'deploy', [claudeSteps(ladder).top]);
+}
+
+function routeFrom(
+	spec: string,
+	ladder: TrackerModelRung[],
+	type: TrackerTaskType,
+	retry: TrackerModelRung[] = []
+) {
+	const first = parseUnpinned(spec, ladder);
+	const name = first.id[0].toUpperCase() + first.id.slice(1);
+	const steps = [first, ...retry.filter(({ model }) => model !== first.model)];
+	return plan(steps, `${type}: ${name} ${first.effort}`);
 }
 
 /** model-status.md's Claude rung for each task type. Later steps are the retry escalation. */

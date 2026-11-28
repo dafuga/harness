@@ -49,10 +49,6 @@ CREATE TABLE IF NOT EXISTS launch_events(
 CREATE UNIQUE INDEX IF NOT EXISTS runs_watch_pane ON runs(watch_pane) WHERE watch_pane IS NOT NULL;
 `;
 
-/** The item's first BRIEF note, which task-type inference reads. */
-export const trackerBriefProjection = `(SELECT n.text FROM item_notes n WHERE n.item_id = i.id
-	AND n.text GLOB 'BRIEF*' ORDER BY n.hlc LIMIT 1) AS brief`;
-
 /** Create the run tables and add the columns that older databases do not have yet. */
 export function ensureTrackerRunSchema(database: SqliteDatabase): void {
 	database.exec(trackerRunSchema);

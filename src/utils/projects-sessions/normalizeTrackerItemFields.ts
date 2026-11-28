@@ -10,6 +10,7 @@ import { trackerAskNormalizers } from './trackerAskOptions';
 import { trackerItemPriority } from './trackerItemPriority';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
+import { trackerTextFields as textFields } from './trackerTextFields';
 import type {
 	TrackerItemClock,
 	TrackerItemFields,
@@ -21,38 +22,6 @@ const kinds = ['task', 'plan', 'goal', 'recurring', 'reminder'];
 const statuses = ['open', 'in_progress', 'blocked', 'done', 'ignored'];
 const recurringClearValues = new Set<TrackerItemValue>([null, '', 'none']);
 
-const textFields = new Set([
-	'owner',
-	'agent',
-	'notes',
-	'parent',
-	'question',
-	'next_step',
-	'answer',
-	'answered_at',
-	'answered_by',
-	'created_at',
-	'created_by',
-	'blocked_reason',
-	'project',
-	'computer',
-	'model',
-	'explicit_model',
-	'task_type',
-	'launch_target',
-	'launch_source',
-	'launch_pick',
-	'schedule_status',
-	'schedule_hold_reason',
-	'ignored_reason',
-	'ignored_by',
-	'ignored_at',
-	'ignored_prev_status',
-	'adapter_notice',
-	'adapter_instructions',
-	'adapter_due_owner',
-	'chase+'
-]);
 const flagFields = new Set([
 	'needs_daniel',
 	'resolved',

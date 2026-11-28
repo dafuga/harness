@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerTaskTable } from '../tracker-native-runtime-service/trackerTaskTable';
 import { TrackerAdapterSourceRepository } from '../../../repositories/projects-sessions/TrackerAdapterSourceRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { ladderFrom } from '../../../utils/agents-providers/parseTrackerModelSpec';
@@ -64,6 +65,7 @@ function autolaunchStatus(
 		},
 		...trackerCodexPause(store, runtime.now()),
 		provider_preference: activeTrackerProviderPreference(store, runtime.now()),
+		task_table: trackerTaskTable(store, undefined, runtime.now()) ?? null,
 		scheduler: readTrackerDuePreview(runtime),
 		active: active.map((run) => ({
 			run: run.id,
