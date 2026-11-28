@@ -10,7 +10,10 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
-import { trackerClaudePreferredUntil } from './trackerProviderPreference';
+import {
+	trackerClaudePreferredSince,
+	trackerClaudePreferredUntil
+} from './trackerProviderPreference';
 
 /**
  * Model selection and run limits for one host. Unset limits keep the dispatcher's defaults.
@@ -29,7 +32,8 @@ export function trackerHostModelPolicy(
 		return {
 			cfg: ladderConfig,
 			now: at,
-			claudePreferredUntil: trackerClaudePreferredUntil(store, at)
+			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			claudePreferredSince: trackerClaudePreferredSince(store, at)
 		};
 	};
 	return {

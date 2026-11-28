@@ -12,6 +12,8 @@ export interface TrackerModelSelectionOptions {
 	now?: number;
 	/** The operator's Claude preference: automatic and Codex choices go to Claude before this. */
 	claudePreferredUntil?: string;
+	/** When that preference began. A model named on an item since then is kept. */
+	claudePreferredSince?: number;
 }
 
 export type TrackerRetryOptions = Omit<TrackerModelSelectionOptions, 'history'>;
@@ -44,7 +46,15 @@ export type SelectionContext = PinContext & {
 	kind: TrackerTaskKind;
 	size: TrackerTaskSize;
 	preferred?: string;
+	/** When the preference began. */
+	since?: number;
 };
+
+export interface PinReplacementContext {
+	route: TrackerTaskRoute;
+	since?: number;
+	ladder: TrackerModelRung[];
+}
 
 export interface PreferredSelectionContext {
 	kind: TrackerTaskKind;
