@@ -3,4 +3,6 @@ export type TrackerProviderPreference = {
 	provider: 'claude' | null;
 	until: string | null;
 	set_at: number;
+	/** When the preference now in force began; extending it keeps this. */
+	since?: number;
 };

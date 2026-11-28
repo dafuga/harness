@@ -40,6 +40,7 @@ export function dispatchItem(
 		repo: row.repo,
 		computer: row.computer,
 		model: row.model,
+		...(clocks.model && { modelNamedAt: trackerClockMilliseconds(clocks.model) }),
 		sensitive: flag(row.sensitive),
 		createdBy: row.created_by ?? undefined,
 		adapterDueOwner: row.adapter_due_owner,

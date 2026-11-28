@@ -147,7 +147,10 @@ saved before the switch. `pause codex --until <ISO>` does the same, and
 `prefer default` or `resume codex` ends it early. Simple work uses Sonnet low,
 default work Sonnet medium, hard work Sonnet high and Harness module jobs Haiku
 medium. Deploys keep their model and computer use stays on Terra. A Codex model
-named on an item is replaced; a Claude one is kept.
+saved on an item before the preference began is replaced; a Claude one is kept.
+A model named while the preference is on, for example with `tracker launch <id>
+--model <model>`, wins over it, including on retries and handoffs. Extending the
+preference keeps its start; after it ends or is cleared, a new one starts again.
 
 Set it on the hub to reach every computer through sync. Set on another computer,
 it applies there until the hub sets a newer one. `autolaunch status` and Hub
@@ -1320,7 +1323,7 @@ timeout is three minutes and the maximum is ten.
 
 After a nonzero exit, the worker sends a bounded diagnostic tail to the same
 provider session. It allows three repair turns and records each check outcome and
-duration in `task show`. A timeout, cancellation or command error stops the
+duration in `harness task show`. A timeout, cancellation or command error stops the
 attempt. The offline Docker pilot does not run host checks. Only enable host
 checks in queues whose executable commands and task code you trust.
 
