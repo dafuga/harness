@@ -6,6 +6,8 @@ export interface TrackerModelItem {
 	agent?: string | null;
 	sensitive?: boolean | number | null;
 	model?: string | null;
+	/** Epoch milliseconds the item's model was last written. */
+	modelNamedAt?: number;
 }
 
 export type TrackerTaskKind =

@@ -10,6 +10,7 @@ import {
 import {
 	activeTrackerProviderPreference,
 	readTrackerProviderPreference,
+	trackerClaudePreferredSince,
 	writeTrackerProviderPreference
 } from './trackerProviderPreference';
 
@@ -29,7 +30,10 @@ export function trackerAutolaunchAdmin(
 		},
 		/** On the hub this reaches every computer; on another computer only that one. */
 		prefer(request: unknown) {
-			writeTrackerProviderPreference(store, preferenceFrom(request, now()));
+			const at = now();
+			const next = preferenceFrom(request, at);
+			const since = trackerClaudePreferredSince(store, at) ?? at;
+			writeTrackerProviderPreference(store, next.provider ? { ...next, since } : next);
 			return {
 				provider_preference: activeTrackerProviderPreference(store, now()),
 				applies_to: role === 'hub' ? 'every computer that syncs with this hub' : store.node

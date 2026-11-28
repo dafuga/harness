@@ -11,17 +11,16 @@ import {
 	trackerTaskRoute
 } from './classifyTrackerTask';
 import {
+	pinnedRunItem,
+	replacesPin,
 	activePreferenceEnd,
+	claudeOnly,
 	nextClaudeRung,
 	preferredClaudeRoute,
 	preferredSelection,
 	switchedSelection
 } from './preferredClaudeRoute';
-import type {
-	TrackerLadderConfig,
-	TrackerLearningConfig,
-	TrackerModelRung
-} from './parseTrackerModelSpec.types';
+import type { TrackerLearningConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	TrackerModelHistory,
 	ClaudeRoute,
@@ -33,13 +32,6 @@ import type {
 	TrackerRetryRun
 } from './pickTrackerModel.types';
 import type { TrackerModelItem, TrackerTaskRoute } from './classifyTrackerTask.types';
-
-const codexResetAt = Date.parse('2026-11-27T10:39:00Z');
-
-function claudeOnly({ cfg, now }: { cfg?: TrackerLadderConfig; now?: number }) {
-	const until = Date.parse(cfg?.autolaunch?.claudeOnlyUntil ?? '');
-	return (now ?? Date.now()) < (Number.isNaN(until) ? codexResetAt : until);
-}
 
 // model-status.md before the reset: the cheapest Claude rung by task type, then Sonnet high, then Opus high.
 function claudeRoute(item: TrackerModelItem, ladder: TrackerModelRung[], restricted: boolean) {
@@ -84,6 +76,7 @@ export function pickTrackerModel(
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),
 		restrictions: floorReasons(item),
+		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options)
 	};
 	return item.model
@@ -96,9 +89,9 @@ function pinnedSelection(
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ): TrackerModelSelection {
-	const { kind, size, route, preferred } = context;
+	const { kind, size, preferred } = context;
 	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
-	if (preferred && rung.cli === 'codex' && route !== 'computer-use')
+	if (preferred && replacesPin(item, rung, { ...context, ladder }))
 		return switchedSelection(item, ladder, { kind, until: preferred });
 	const raised = raisedPinReason(item, rung, context);
 	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };
@@ -167,8 +160,7 @@ export function retryTrackerModel(
 	run: TrackerRetryRun,
 	options: TrackerRetryOptions = {}
 ): TrackerModelRung {
-	if (run.pinned)
-		return pickTrackerModel({ ...item, model: `${run.model}:${run.effort ?? ''}` }, options).rung;
+	if (run.pinned) return pickTrackerModel(pinnedRunItem(item, run, options), options).rung;
 	const restricted = floorReasons(item).length > 0;
 	const ladder = ladderFrom(options.cfg);
 	const claudeSteps = retryClaudeRoute(options);

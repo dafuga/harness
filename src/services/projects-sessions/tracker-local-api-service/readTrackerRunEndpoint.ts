@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerRunCost } from '../../agents-providers/module-task-analytics-service/trackerRunRecords';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
@@ -69,10 +70,7 @@ export function readTrackerRunEndpoint(
 			return undefined;
 		case 'items':
 			if (parts.length === 3 && parts[2] === 'pick') {
-				return itemPick(items.get(parts[1]), runs, {
-					cfg: ladderConfig,
-					claudePreferredUntil: options.claudePreferredUntil?.()
-				});
+				return itemPick(namedItem(items, parts[1]), runs, pickSelection(options));
 			}
 			return undefined;
 		default:
@@ -80,8 +78,24 @@ export function readTrackerRunEndpoint(
 	}
 }
 
+// The same selection inputs a launch uses.
+function pickSelection(options: TrackerLocalApiOptions): TrackerRetryOptions {
+	return {
+		cfg: options.ladderConfig,
+		claudePreferredUntil: options.claudePreferredUntil?.(),
+		claudePreferredSince: options.claudePreferredSince?.()
+	};
+}
+
+// The preview needs to know when the item's model was written, as a launch does.
+function namedItem(items: TrackerItemReadRepository, idOrPrefix: string) {
+	const { id, clocks } = items.resolve(idOrPrefix);
+	const written = (JSON.parse(clocks) as Record<string, string>).model;
+	return { ...items.get(id), ...(written && { modelNamedAt: trackerClockMilliseconds(written) }) };
+}
+
 function itemPick(
-	item: TrackerItem,
+	item: TrackerItem & { modelNamedAt?: number },
 	runs: TrackerRunReadRepository,
 	selection: TrackerRetryOptions
 ) {
