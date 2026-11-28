@@ -123,6 +123,8 @@ test('only an answer to an open question leaves a blocked item releasable', () =
 		expect(status(action, asked, { keep_blocked: true })).toBe('blocked');
 		expect(status(action, held, { done: true })).toBe('done');
 		expect(status(action, { ...held, status: 'in_progress' })).toBeUndefined();
+		const underReview = JSON.stringify({ fields: { needs_daniel: 1, question: 'Proceed?' } });
+		expect(status(action, { ...held, chief_review: underReview })).toBeUndefined();
 	}
 });
 

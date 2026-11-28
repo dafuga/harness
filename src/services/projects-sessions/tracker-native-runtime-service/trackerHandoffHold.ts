@@ -3,7 +3,10 @@ import type { TrackerModelItem } from '../../../utils/agents-providers/classifyT
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerProviderHold } from './trackerProviderHolds';
-import { trackerClaudePreferredUntil } from './trackerProviderPreference';
+import {
+	trackerClaudePreferredSince,
+	trackerClaudePreferredUntil
+} from './trackerProviderPreference';
 
 /** A handoff waits only for a hold on the provider it will start, not the one it leaves. */
 export function trackerHandoffHold(
@@ -11,6 +14,10 @@ export function trackerHandoffHold(
 	{ item, run, now }: { item: TrackerModelItem; run: { cli: string; model: string }; now: number }
 ): string | null {
 	const claudePreferredUntil = trackerClaudePreferredUntil(store, now);
-	const next = redirectTrackerRung(item, run, { now, claudePreferredUntil })?.rung.cli;
+	const next = redirectTrackerRung(item, run, {
+		now,
+		claudePreferredUntil,
+		claudePreferredSince: trackerClaudePreferredSince(store, now)
+	})?.rung.cli;
 	return trackerProviderHold(store, next ?? run.cli, now);
 }

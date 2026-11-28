@@ -10,14 +10,7 @@ export async function planClickThrough(
 	fixture: HomeFixture
 ) {
 	const plan = fixture.snapshot.plans[0];
-	const card = page.getByRole('region', { name: 'Plans', exact: true });
-	const preview = card.getByRole('button', { name: plan.title, exact: true });
-	await card.scrollIntoViewIfNeeded();
-	await capture(page, position, 'plan-preview');
-	await expect.soft(preview).toBeVisible({ timeout: 3000 });
-	if (!(await preview.isVisible())) return;
-	await checkPlan(page, position, preview, plan.title, 'plan-detail');
-	const all = card.getByRole('button', { name: 'See all plans' });
+	const all = headerButton(page, 'Plans');
 	await all.click();
 	const list = page.getByRole('dialog', { name: 'Plans', exact: true });
 	await checkPlan(
@@ -62,13 +55,13 @@ export async function scheduledClickThrough(
 	fixture: HomeFixture
 ) {
 	const run = fixture.snapshot.scheduled.find(({ source }) => source === 'tracker')!;
-	const card = page.getByRole('region', { name: 'Scheduled', exact: true });
-	const opener = card.getByRole('button', { name: run.title, exact: true });
-	await card.scrollIntoViewIfNeeded();
-	await capture(page, position, 'scheduled-preview');
+	const all = headerButton(page, 'Scheduled');
+	await all.click();
+	const list = page.getByRole('dialog', { name: 'Scheduled', exact: true });
+	const opener = list.getByRole('button', { name: run.title, exact: true });
 	await expect(opener).toBeVisible({ timeout: 3000 });
 	await opener.click();
-	const chat = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
+	const chat = widget(page);
 	await expect(chat.getByLabel('Attached item')).toContainText(run.title);
 	await capture(page, position, 'scheduled-chat');
 	await chat.getByRole('textbox', { name: 'Message Chief of Staff' }).fill('Can we move this?');
@@ -83,14 +76,6 @@ export async function scheduledClickThrough(
 	expect(fixture.sent.at(-1)).toMatchObject({ text: expect.stringContaining('Can we move this?') });
 	await page.keyboard.press('Escape');
 	await expect(opener).toBeFocused();
-	const all = card.getByRole('button', { name: 'See all scheduled runs' });
-	await all.click();
-	const list = page.getByRole('dialog', { name: 'Scheduled', exact: true });
-	const scheduled = list.getByRole('button', { name: run.title, exact: true });
-	await scheduled.click();
-	await expect(chat.getByLabel('Attached item')).toContainText(run.title);
-	await page.keyboard.press('Escape');
-	await expect(scheduled).toBeFocused();
 	await page.keyboard.press('Escape');
 	await expect(all).toBeFocused();
 }
@@ -152,37 +137,66 @@ export async function expectAnswerGrid(choices: Locator, phone: boolean) {
 		.toEqual(tiles.map(() => first.width));
 }
 
+/** Inside the card's side panel the deploy confirm and the Other answer stay out of any list. */
 export async function expectAnswerDialogs(
 	page: Page,
-	deploy: Locator,
+	panel: Locator,
 	screens: { confirm: string; other: string }
 ) {
-	await deploy.getByRole('button', { name: /Approve Saturday/ }).click();
-	const confirmation = page.getByRole('dialog', { name: 'Confirm answer' });
+	const approve = panel.getByRole('button', { name: /Approve Saturday/ });
+	await approve.click();
+	const confirmation = panel.getByRole('group', { name: 'Confirm this deploy answer' });
 	await expect(confirmation.getByText('Approve Saturday 09:00', { exact: true })).toBeVisible();
-	await expect(deploy.getByRole('group', { name: /Confirm this deploy answer/ })).toHaveCount(0);
 	await captureNeedsYou(page, screens.confirm);
-	await page.keyboard.press('Escape');
+	await confirmation.getByRole('button', { name: 'Cancel' }).click();
 	await expect(confirmation).toHaveCount(0);
-	await expect(deploy.getByRole('button', { name: /Approve Saturday/ })).toBeFocused();
-	const other = deploy.getByRole('button', { name: 'Other…', exact: true });
+	await expect(approve).toBeFocused();
+	const other = panel.getByRole('button', { name: /^Other…/ });
 	await other.click();
 	const answer = page.getByRole('dialog', { name: 'Other answer' });
 	await expect(answer.getByRole('textbox', { name: 'Your answer' })).toBeFocused();
-	await expect(deploy.locator('input, textarea, select, form')).toHaveCount(0);
+	await expect(needsYou(page).locator('input, textarea, select, form')).toHaveCount(0);
 	await captureNeedsYou(page, screens.other);
 	await page.keyboard.press('Escape');
 	await expect(answer).toHaveCount(0);
+	await expect(panel).toBeVisible();
 	await expect(other).toBeFocused();
 }
 
-export const needsYou = (page: Page) => page.getByRole('region', { name: /^Blocked - needs you/ });
-export const openers = (page: Page) =>
-	needsYou(page).getByRole('button', { name: 'Talk to Chief of Staff', exact: true });
+export const headerButton = (page: Page, name: 'Projects' | 'Scheduled' | 'Plans' | 'Agents') =>
+	page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name, exact: true });
+export const column = (page: Page, name: 'To do' | 'In progress' | 'Blocked' | 'Done') =>
+	page.getByRole('region', { name, exact: true });
+export const needsYou = (page: Page) => column(page, 'Blocked');
+export const needCards = (page: Page) => needsYou(page).locator('.hb-card[data-needs]');
+export const rowOf = (page: Page, project: string) => needCards(page).filter({ hasText: project });
 export const widget = (page: Page) =>
 	page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
-export const talk = (page: Page, project: string) =>
-	rowOf(page, project).getByRole('button', { name: 'Talk to Chief of Staff', exact: true });
-export const rowOf = (page: Page, project: string) =>
-	needsYou(page).getByRole('listitem').filter({ hasText: project });
-export const agentsCard = (page: Page) => page.getByRole('region', { name: 'Agents', exact: true });
+/** The open card's side panel, or its full-screen sheet on a phone. */
+export const cardPanel = (page: Page) =>
+	page.getByRole('dialog').filter({ has: page.locator('[data-harness-component="board-detail"]') });
+
+/** A phone shows one column at a time, picked from the four-part switch. */
+export async function showColumn(page: Page, name: 'In progress' | 'Blocked' | 'Done' | 'To do') {
+	await expect(page.locator('.hb-columns')).toBeVisible();
+	const picker = page.getByRole('group', { name: 'Show one column' });
+	if (await picker.isVisible())
+		await picker.getByRole('button', { name: new RegExp(name) }).click();
+	await expect(column(page, name)).toBeVisible();
+}
+
+export async function openAsk(page: Page, project: string) {
+	await showColumn(page, 'Blocked');
+	await rowOf(page, project)
+		.getByRole('button', { name: /^Answer / })
+		.click();
+	const panel = cardPanel(page);
+	await expect(panel).toBeVisible();
+	return panel;
+}
+
+/** A card's question reaches Chief of Staff through its panel. */
+export async function talk(page: Page, project: string) {
+	const panel = await openAsk(page, project);
+	await panel.getByRole('button', { name: 'Open chat', exact: true }).click();
+}

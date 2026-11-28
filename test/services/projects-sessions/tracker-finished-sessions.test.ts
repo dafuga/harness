@@ -86,7 +86,8 @@ async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
 		});
 		await hub.request(
 			`/items/${item}/answer`,
-			item === 'liveclaude' ? { answer: 'Synthetic free text' } : { option: 1 }
+			item === 'liveclaude' ? { answer: 'Synthetic free text' } : { option: 1 },
+			'Chief of Staff'
 		);
 		await hub.advance(3 * minute);
 		expect.soft(hub.runtime.watchdog!.alerts()).toContainEqual(
@@ -124,7 +125,7 @@ async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
 	await hub.advance(5_000);
 	expect(hub.runs(id)).toEqual([finished('blocked')]);
 	await hub.request(`/items/${id}/flag`, { question: 'Choose the synthetic region' });
-	await hub.request(`/items/${id}/answer`, { answer: 'Use the first region' });
+	await hub.request(`/items/${id}/answer`, { answer: 'Use the first region' }, 'Chief of Staff');
 	await hub.advance(minute);
 	expect(hub.panes()).toContain(name);
 	expect(hub.runs(id)).toEqual([running]);
@@ -146,10 +147,12 @@ test('a blocked run closes and stays down until its answer allows a relaunch', (
 		// Model a finished run with no closer receipt, such as after the provider exits itself.
 		hub.database.exec("DELETE FROM meta WHERE k = 'tracker_closed_blocked_run:1'");
 		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Correct, keep it blocked' });
-		await hub.request('/items/blocked001/flag', { question: 'Choose the synthetic region' });
+		const flag = (question: string) =>
+			hub.request('/items/blocked001/flag', { question }, 'Chief of Staff');
+		await flag('Choose the synthetic region');
 		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Wait', keep_blocked: true });
 		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Still the right call' });
-		await hub.request('/items/blocked001/flag', { question: 'Choose the synthetic region now' });
+		await flag('Choose the synthetic region now');
 		await hub.request('/items/blocked001/answer', { answer: 'Use the first region' });
 		await hub.advance(minute);
 		expect.soft(hub.item('blocked001').status).toBe('in_progress');

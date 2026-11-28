@@ -1,7 +1,7 @@
 import type { WebSocketRoute } from '@playwright/test';
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { captureNeedsYou } from './hub-home-capture';
-import { needsYou } from './hub-home-click-through';
+import { needsYou, rowOf } from './hub-home-click-through';
 import { needsYouHome, needsYouSizes } from './hub-home-fixture';
 
 type Size = keyof typeof needsYouSizes;
@@ -30,11 +30,11 @@ export async function liveNeedsYouHome(page: Page, size: Size) {
 
 export async function recordAnswerMotion(
 	page: Page,
-	row: Locator,
+	panel: Locator,
 	size: 'desktop' | 'tablet' | 'phone',
 	refresh: () => Promise<void>
 ) {
-	const choice = row.getByRole('button', { name: /Hold harbor/ });
+	const choice = panel.getByRole('button', { name: /Hold harbor/ });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await choice.scrollIntoViewIfNeeded();
 	await page.evaluate(() => document.fonts.ready.then(() => {}));
@@ -59,9 +59,10 @@ export async function recordAnswerMotion(
 		await captureNeedsYou(page, `answer-sending-${size}`);
 		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 		release();
-		await expect(row.getByRole('status')).toContainText(/Answer sent.*Hold harbor/);
+		await expect(panel.getByRole('status')).toContainText(/Answer sent.*Hold harbor/);
 		await captureNeedsYou(page, `answer-confirmed-${size}`);
-		await expect(row).toHaveCount(0);
+		// The confirmed question leaves the board before the next reading drops it.
+		await expect(rowOf(page, 'harbor')).toHaveCount(0);
 	} finally {
 		release();
 		if (record) await page.screencast.stop();
@@ -94,8 +95,10 @@ async function watchAnswerFrame(choice: Locator) {
 			() => {
 				const start = performance.now();
 				requestAnimationFrame(() => {
-					const status = button.closest('li')?.querySelector('[role=status]');
-					const sending = status?.textContent?.includes('Sending answer');
+					const statuses = button.closest('dialog')?.querySelectorAll('[role=status]');
+					const sending = [...(statuses ?? [])].some((status) =>
+						status.textContent?.includes('Sending answer')
+					);
 					button.setAttribute(
 						'data-feedback-ms',
 						sending && button.hasAttribute('data-chosen')

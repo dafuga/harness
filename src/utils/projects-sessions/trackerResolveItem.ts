@@ -7,6 +7,7 @@ import type {
 } from './planTrackerItemMutation.types';
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemValueOr } from './trackerItemValueOr';
+import { trackerOpenDecision } from '../../helpers/projects-sessions/trackerOpenDecision';
 
 export function trackerResolveItem(
 	item: TrackerItemSnapshot,
@@ -33,7 +34,7 @@ export function trackerResolveItem(
  */
 function resolvedBlock(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	if (item.status !== 'blocked' || body.done) return { fields: {} };
-	const asked = Boolean(item.needs_daniel) && !item.resolved;
+	const asked = Boolean(trackerOpenDecision(item));
 	if (asked && !body.keep_blocked) return { fields: {} };
 	return {
 		fields: { status: 'blocked' },
