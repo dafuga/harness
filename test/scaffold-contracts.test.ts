@@ -1,7 +1,9 @@
 import { rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { format } from 'prettier';
 import { expect, test } from 'vitest';
 import type { CheckReport } from '../src/cli/program/manageUnits.types';
+import { pieceFiles } from '../src/templates/development-tooling/pieces';
 import { runHarness } from './support/cli';
 import { withTempDir } from './support/temporary';
 import { projectAt, unitProject, type UnitProject } from './support/unitProject';
@@ -33,6 +35,17 @@ test('every generator in a fresh app leaves a registry that passes units check',
 		await rm(dirname(project.root), { recursive: true, force: true });
 	}
 }, 180_000);
+
+test.each(['validator', 'serializer', 'form', 'hook'] as const)(
+	'a %s starter with an everyday two-word name is already formatted',
+	async (kind) => {
+		const style = { useTabs: true, singleQuote: true, trailingComma: 'none', printWidth: 100 };
+		for (const file of pieceFiles(kind, 'UserProfile', {}))
+			expect(file.contents, file.path).toBe(
+				await format(file.contents, { ...style, trailingComma: 'none', filepath: file.path })
+			);
+	}
+);
 
 test.each(['2d', '3d'])(
 	'a fresh %s game passes units check',

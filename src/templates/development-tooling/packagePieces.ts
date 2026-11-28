@@ -66,7 +66,7 @@ export function adapterFiles(name: string): PlannedFile[] {
 export function validatorFiles(name: string): PlannedFile[] {
 	const className = `${toPascalCase(name)}Validator`;
 	const fileName = toKebabCase(name);
-	const contents = `export interface ${className}Input {\n\tname: string;\n}\n\nexport interface ${className}Result {\n\tvalid: boolean;\n\terrors: string[];\n}\n\nexport class ${className} {\n\tvalidate(input: ${className}Input): ${className}Result {\n\t\tconst errors = input.name.trim() ? [] : ['name is empty'];\n\t\treturn { valid: errors.length === 0, errors };\n\t}\n}\n`;
+	const contents = `export interface ${className}Result {\n\tvalid: boolean;\n\terrors: string[];\n}\n\nexport class ${className} {\n\tvalidate(input: { name: string }): ${className}Result {\n\t\tconst errors = input.name.trim() ? [] : ['name is empty'];\n\t\treturn { valid: errors.length === 0, errors };\n\t}\n}\n`;
 
 	return entityFiles({
 		folder: 'validators',
