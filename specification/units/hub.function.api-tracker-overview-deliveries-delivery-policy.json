@@ -4,8 +4,8 @@
 	"uid": "u_4hq6xjhb6t",
 	"kind": "function",
 	"title": "deliveryPolicy",
-	"responsibility": "Owns the deliveryPolicy shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Serves the feature delivery API to the signed-in owner: a project query returns a page of deliveries, and an item plus sha query returns that delivery video.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,27 +15,36 @@
 		"symbols": ["serveFeatureDeliveries", "DeliveryDeps"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "serveFeatureDeliveries.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "The request to the feature delivery API path."
 			},
 			{
 				"name": "serveFeatureDeliveries.deps",
 				"type": "DeliveryDeps",
-				"required": true
+				"required": true,
+				"description": "The owner actor id, the session resolver, and the R2 bucket, which may be undefined."
 			}
 		],
 		"outputs": [
 			{
 				"name": "serveFeatureDeliveries",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "A private, no-store response: the delivery feed JSON or the video, 404 for another path or no owner, 401 without a session, 403 for another actor, 405 for methods other than GET and HEAD, 400 for invalid query parameters, and 503 when the feed has no bucket or anything fails."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Unavailable",
+				"type": "HTTP response",
+				"description": "Any failure while serving, including session or R2 errors, becomes a 503 {error: 'unavailable'} response instead of being thrown."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "serveFeatureDeliveries",
@@ -43,22 +52,31 @@
 					{
 						"name": "serveFeatureDeliveries.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The request to the feature delivery API path."
 					},
 					{
 						"name": "serveFeatureDeliveries.deps",
 						"type": "DeliveryDeps",
-						"required": true
+						"required": true,
+						"description": "The owner actor id, the session resolver, and the R2 bucket, which may be undefined."
 					}
 				],
 				"outputs": [
 					{
 						"name": "serveFeatureDeliveries",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "A private, no-store response: the delivery feed JSON or the video, 404 for another path or no owner, 401 without a session, 403 for another actor, 405 for methods other than GET and HEAD, 400 for invalid query parameters, and 503 when the feed has no bucket or anything fails."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Unavailable",
+						"type": "HTTP response",
+						"description": "Any failure while serving, including session or R2 errors, becomes a 503 {error: 'unavailable'} response instead of being thrown."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

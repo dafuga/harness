@@ -4,8 +4,8 @@
 	"uid": "u_6ge2cfqn3l",
 	"kind": "function",
 	"title": "hubDesignCanvases",
-	"responsibility": "Owns the hubDesignCanvases shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Reads the design canvases committed at a branch tip or a pinned commit of a project's source repository and returns their summaries plus the artboards of the asked canvas (else the first).",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,27 +15,46 @@
 		"symbols": ["hubDesignCanvases", "DesignCanvasQuery", "Input"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "hubDesignCanvases.input",
 				"type": "Input",
-				"required": true
+				"required": true,
+				"description": "The actor, source history adapter, collaboration cache and project summary; the project's membership is already checked by the caller."
 			},
 			{
 				"name": "hubDesignCanvases.query",
 				"type": "DesignCanvasQuery",
-				"required": true
+				"required": true,
+				"description": "The asked branch (null for 'main' or else the first branch), a pinned commit (null for the branch tip) and a canvas name (null for the first canvas)."
 			}
 		],
 		"outputs": [
 			{
 				"name": "hubDesignCanvases",
-				"type": "Promise<DesignCanvasPage>"
+				"type": "Promise<DesignCanvasPage>",
+				"description": "The commit, branch name, all branch names, up to 100 canvas summaries (an unreadable manifest is still listed with 0 artboards) and the chosen canvas's boards, or null when there are no canvases."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "HarnessArtifactUnavailableError",
+				"type": "thrown",
+				"description": "Code 'not-found' when there is no branch to read, or the asked canvas is not in the revision."
+			},
+			{
+				"name": "HarnessArtifactUnavailableError",
+				"type": "thrown",
+				"description": "Code 'artifact-corrupt' when the chosen canvas's manifest cannot be parsed."
+			},
+			{
+				"name": "Source adapter failure",
+				"type": "propagated",
+				"description": "Source adapter failures listing branches, opening the revision or reading files are passed through."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "hubDesignCanvases",
@@ -43,22 +62,41 @@
 					{
 						"name": "hubDesignCanvases.input",
 						"type": "Input",
-						"required": true
+						"required": true,
+						"description": "The actor, source history adapter, collaboration cache and project summary; the project's membership is already checked by the caller."
 					},
 					{
 						"name": "hubDesignCanvases.query",
 						"type": "DesignCanvasQuery",
-						"required": true
+						"required": true,
+						"description": "The asked branch (null for 'main' or else the first branch), a pinned commit (null for the branch tip) and a canvas name (null for the first canvas)."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubDesignCanvases",
-						"type": "Promise<DesignCanvasPage>"
+						"type": "Promise<DesignCanvasPage>",
+						"description": "The commit, branch name, all branch names, up to 100 canvas summaries (an unreadable manifest is still listed with 0 artboards) and the chosen canvas's boards, or null when there are no canvases."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "HarnessArtifactUnavailableError",
+						"type": "thrown",
+						"description": "Code 'not-found' when there is no branch to read, or the asked canvas is not in the revision."
+					},
+					{
+						"name": "HarnessArtifactUnavailableError",
+						"type": "thrown",
+						"description": "Code 'artifact-corrupt' when the chosen canvas's manifest cannot be parsed."
+					},
+					{
+						"name": "Source adapter failure",
+						"type": "propagated",
+						"description": "Source adapter failures listing branches, opening the revision or reading files are passed through."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

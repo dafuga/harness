@@ -4,30 +4,39 @@
 	"uid": "u_ukg7o7reue",
 	"kind": "function",
 	"title": "homeLivePayload",
-	"responsibility": "Owns the homeLivePayload shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Parses the Home a linked computer sent over the encrypted connection, keeping its live tracker overview when it is readable and dropping it otherwise.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/hub-home/homeLivePayload.ts"],
 		"symbols": ["parseLinkedHome"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "parseLinkedHome.value",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"description": "The decoded Home payload from the linked computer.",
+				"unknownReason": "Untrusted JSON from the linked computer; the function validates its shape with zod schemas."
 			}
 		],
 		"outputs": [
 			{
 				"name": "parseLinkedHome",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The parsed Home snapshot, with a liveOverview field added when the payload carries one this Hub can read."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The value fails the Home snapshot schema of parseHomePayload; an unreadable live overview alone is dropped, not thrown."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "parseLinkedHome",
@@ -35,17 +44,26 @@
 					{
 						"name": "parseLinkedHome.value",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "The decoded Home payload from the linked computer.",
+						"unknownReason": "Untrusted JSON from the linked computer; the function validates its shape with zod schemas."
 					}
 				],
 				"outputs": [
 					{
 						"name": "parseLinkedHome",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "The parsed Home snapshot, with a liveOverview field added when the payload carries one this Hub can read."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The value fails the Home snapshot schema of parseHomePayload; an unreadable live overview alone is dropped, not thrown."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

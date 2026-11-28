@@ -4,8 +4,8 @@
 	"uid": "u_2ugtx5atfo",
 	"kind": "function",
 	"title": "syncGrants",
-	"responsibility": "Owns the syncGrants shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Stores and lists the sealed sync key grants of the signed-in account: opaque HPKE-wrapped scope keys addressed to one device, where the first grant for a scope, epoch and device is kept.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,31 +15,56 @@
 		"symbols": ["putGrants", "readGrants", "Grant"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "putGrants.call",
 				"type": "SyncCall",
-				"required": true
+				"required": true,
+				"description": "The authenticated sync call whose JSON body, at most 64 KiB, is one grant or an array of up to 32, each naming this account, a scope id, an epoch, a device id and base64url enc and ct fields."
 			},
 			{
 				"name": "readGrants.call",
 				"type": "SyncCall",
-				"required": true
+				"required": true,
+				"description": "The authenticated sync call whose `device` query parameter is the device id to list grants for."
 			}
 		],
 		"outputs": [
 			{
 				"name": "putGrants",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "A private 201 JSON response with the number of grants newly stored; repeats of an existing scope, epoch and device are ignored."
 			},
 			{
 				"name": "readGrants",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "A private 200 JSON response with up to 500 grants written for the device, ordered by scope and then epoch."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the body is too large or not JSON, holds more than 32 grants, or any grant names another account or has a malformed scope, device, epoch, enc or ct."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 batch insert rejects the promise."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the `device` query parameter is missing or not a device id."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 query rejects the promise."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "putGrants",
@@ -47,17 +72,30 @@
 					{
 						"name": "putGrants.call",
 						"type": "SyncCall",
-						"required": true
+						"required": true,
+						"description": "The authenticated sync call whose JSON body, at most 64 KiB, is one grant or an array of up to 32, each naming this account, a scope id, an epoch, a device id and base64url enc and ct fields."
 					}
 				],
 				"outputs": [
 					{
 						"name": "putGrants",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "A private 201 JSON response with the number of grants newly stored; repeats of an existing scope, epoch and device are ignored."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the body is too large or not JSON, holds more than 32 grants, or any grant names another account or has a malformed scope, device, epoch, enc or ct."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 batch insert rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "readGrants",
@@ -65,17 +103,30 @@
 					{
 						"name": "readGrants.call",
 						"type": "SyncCall",
-						"required": true
+						"required": true,
+						"description": "The authenticated sync call whose `device` query parameter is the device id to list grants for."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readGrants",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "A private 200 JSON response with up to 500 grants written for the device, ordered by scope and then epoch."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the `device` query parameter is missing or not a device id."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 query rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

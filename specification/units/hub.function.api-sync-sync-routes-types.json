@@ -4,19 +4,19 @@
 	"uid": "u_2hd3qsbmei",
 	"kind": "function",
 	"title": "syncRoutes",
-	"responsibility": "Owns the syncRoutes shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Declares the Handler type every sealed sync route implements: a function from one authenticated sync call to a response.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/syncRoutes.types.ts"],
 		"symbols": ["Handler"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

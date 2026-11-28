@@ -4,8 +4,8 @@
 	"uid": "u_jwwut3gun5",
 	"kind": "function",
 	"title": "syncEnvelope",
-	"responsibility": "Owns the syncEnvelope shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Reads the clear header of a sealed record envelope (scope, epoch, object id and revision) without ever looking at the ciphertext.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,22 +15,24 @@
 		"symbols": ["recordHeader", "RecordHeader"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "recordHeader.envelope",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The sealed record envelope as unpadded base64url text."
 			}
 		],
 		"outputs": [
 			{
 				"name": "recordHeader",
-				"type": "RecordHeader | null"
+				"type": "RecordHeader | null",
+				"description": "The header's scope, epoch, object id, revision (null past 2^53), byte size and decoded bytes, or null when the text is not canonical base64url, is shorter than header plus minimum ciphertext, or does not start with version byte 1."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "recordHeader",
@@ -38,17 +40,19 @@
 					{
 						"name": "recordHeader.envelope",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The sealed record envelope as unpadded base64url text."
 					}
 				],
 				"outputs": [
 					{
 						"name": "recordHeader",
-						"type": "RecordHeader | null"
+						"type": "RecordHeader | null",
+						"description": "The header's scope, epoch, object id, revision (null past 2^53), byte size and decoded bytes, or null when the text is not canonical base64url, is shorter than header plus minimum ciphertext, or does not start with version byte 1."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

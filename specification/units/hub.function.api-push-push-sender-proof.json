@@ -4,8 +4,8 @@
 	"uid": "u_cizwld4n54",
 	"kind": "function",
 	"title": "pushSenderProof",
-	"responsibility": "Owns the pushSenderProof shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Checks that a push sender request carries an ES256 bearer token signed by the private half of the Hub's VAPID public key, bound to the Hub origin and the sender subject and type.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -15,37 +15,42 @@
 		"symbols": ["verifiedSender", "PushSenderProof"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "verifiedSender.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "The request whose Authorization header should hold 'Bearer <token>'."
 			},
 			{
 				"name": "verifiedSender.publicKey",
-				"type": "unknown",
-				"required": true
+				"type": "string",
+				"required": true,
+				"description": "The base64url uncompressed P-256 VAPID public key the token must verify against."
 			},
 			{
 				"name": "verifiedSender.origin",
-				"type": "unknown",
-				"required": true
+				"type": "string",
+				"required": true,
+				"description": "The Hub's public origin, required as the token audience."
 			},
 			{
 				"name": "verifiedSender.now",
-				"type": "unknown",
-				"required": true
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds used to check the token's expiry and 3-minute maximum age, with 60 s clock tolerance."
 			}
 		],
 		"outputs": [
 			{
 				"name": "verifiedSender",
-				"type": "Promise<boolean>"
+				"type": "Promise<boolean>",
+				"description": "True when the token verifies; false when it is missing, malformed, expired or signed by another key."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "verifiedSender",
@@ -53,32 +58,37 @@
 					{
 						"name": "verifiedSender.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The request whose Authorization header should hold 'Bearer <token>'."
 					},
 					{
 						"name": "verifiedSender.publicKey",
-						"type": "unknown",
-						"required": true
+						"type": "string",
+						"required": true,
+						"description": "The base64url uncompressed P-256 VAPID public key the token must verify against."
 					},
 					{
 						"name": "verifiedSender.origin",
-						"type": "unknown",
-						"required": true
+						"type": "string",
+						"required": true,
+						"description": "The Hub's public origin, required as the token audience."
 					},
 					{
 						"name": "verifiedSender.now",
-						"type": "unknown",
-						"required": true
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds used to check the token's expiry and 3-minute maximum age, with 60 s clock tolerance."
 					}
 				],
 				"outputs": [
 					{
 						"name": "verifiedSender",
-						"type": "Promise<boolean>"
+						"type": "Promise<boolean>",
+						"description": "True when the token verifies; false when it is missing, malformed, expired or signed by another key."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

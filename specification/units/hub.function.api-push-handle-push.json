@@ -4,35 +4,44 @@
 	"uid": "u_ip7ine4lu5",
 	"kind": "function",
 	"title": "handlePush",
-	"responsibility": "Owns the handlePush shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Serves the Hub's /api/push routes by building push dependencies (owner, VAPID public key, origin, sessions, D1 database, current time) from the environment and handing the request to servePush.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/push/handlePush.ts"],
 		"symbols": ["handlePush"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "handlePush.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "The incoming /api/push request."
 			},
 			{
 				"name": "handlePush.platform",
 				"type": "App.Platform | undefined",
-				"required": true
+				"required": true,
+				"description": "The Cloudflare platform whose env overrides the process env when building the Hub config; when undefined only the process env is used."
 			}
 		],
 		"outputs": [
 			{
 				"name": "handlePush",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "The response servePush produces for the request."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "hubEnvConfig error",
+				"type": "propagated",
+				"description": "Whatever hubEnvConfig or overviewSessions throws for an invalid configuration is not caught here."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "handlePush",
@@ -40,22 +49,31 @@
 					{
 						"name": "handlePush.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The incoming /api/push request."
 					},
 					{
 						"name": "handlePush.platform",
 						"type": "App.Platform | undefined",
-						"required": true
+						"required": true,
+						"description": "The Cloudflare platform whose env overrides the process env when building the Hub config; when undefined only the process env is used."
 					}
 				],
 				"outputs": [
 					{
 						"name": "handlePush",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "The response servePush produces for the request."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "hubEnvConfig error",
+						"type": "propagated",
+						"description": "Whatever hubEnvConfig or overviewSessions throws for an invalid configuration is not caught here."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

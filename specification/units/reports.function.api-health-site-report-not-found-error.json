@@ -4,19 +4,19 @@
 	"uid": "u_tnfko7k2df",
 	"kind": "function",
 	"title": "SiteReportNotFoundError",
-	"responsibility": "Owns the SiteReportNotFoundError shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Error class, named 'SiteReportNotFoundError', that the site report repository throws when a report does not belong to this site.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/routes/api/health/SiteReportNotFoundError.ts"],
 		"symbols": ["SiteReportNotFoundError"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

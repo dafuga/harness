@@ -4,39 +4,45 @@
 	"uid": "u_ccffr3hfmc",
 	"kind": "function",
 	"title": "syncScope",
-	"responsibility": "Owns the syncScope shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Recognises sealed sync scope ids (16 bytes) and object ids (32 bytes) spelled as canonical unpadded base64url.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/syncScope.ts"],
 		"symbols": ["isScopeId", "isObjectId"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "isScopeId.value",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"description": "Any value taken from a request path, query or body.",
+				"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
 			},
 			{
 				"name": "isObjectId.value",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"description": "Any value taken from a request path, query or body.",
+				"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
 			}
 		],
 		"outputs": [
 			{
 				"name": "isScopeId",
-				"type": "value is string"
+				"type": "value is string",
+				"description": "True when the value is 22 base64url characters that decode canonically to 16 bytes."
 			},
 			{
 				"name": "isObjectId",
-				"type": "value is string"
+				"type": "value is string",
+				"description": "True when the value is 43 base64url characters that decode canonically to 32 bytes."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "isScopeId",
@@ -44,17 +50,20 @@
 					{
 						"name": "isScopeId.value",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "Any value taken from a request path, query or body.",
+						"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isScopeId",
-						"type": "value is string"
+						"type": "value is string",
+						"description": "True when the value is 22 base64url characters that decode canonically to 16 bytes."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "isObjectId",
@@ -62,17 +71,20 @@
 					{
 						"name": "isObjectId.value",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "Any value taken from a request path, query or body.",
+						"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isObjectId",
-						"type": "value is string"
+						"type": "value is string",
+						"description": "True when the value is 43 base64url characters that decode canonically to 32 bytes."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

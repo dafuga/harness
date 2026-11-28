@@ -4,30 +4,39 @@
 	"uid": "u_b4552fgn2l",
 	"kind": "function",
 	"title": "syncChainHash",
-	"responsibility": "Owns the syncChainHash shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Computes the hex SHA-256 of a signed chain entry's canonical JSON, the value the next entry names as `prev` and the same bytes as the sealed core's chainEntryHash.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/syncChainHash.ts"],
 		"symbols": ["chainHash"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "chainHash.entry",
 				"type": "Record<string, unknown>",
-				"required": true
+				"required": true,
+				"description": "The signed chain entry; only its seq, prev, at, by, body and sig fields are hashed, with keys sorted and undefined fields left out.",
+				"unknownReason": "The entry comes from request JSON and its body is opaque to the server; only the six signed fields are read."
 			}
 		],
 		"outputs": [
 			{
 				"name": "chainHash",
-				"type": "Promise<string>"
+				"type": "Promise<string>",
+				"description": "Lower-case hex SHA-256 of the canonical entry."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "crypto.subtle.digest failure",
+				"type": "propagated",
+				"description": "A failure of the Web Crypto digest rejects the promise."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "chainHash",
@@ -35,17 +44,26 @@
 					{
 						"name": "chainHash.entry",
 						"type": "Record<string, unknown>",
-						"required": true
+						"required": true,
+						"description": "The signed chain entry; only its seq, prev, at, by, body and sig fields are hashed, with keys sorted and undefined fields left out.",
+						"unknownReason": "The entry comes from request JSON and its body is opaque to the server; only the six signed fields are read."
 					}
 				],
 				"outputs": [
 					{
 						"name": "chainHash",
-						"type": "Promise<string>"
+						"type": "Promise<string>",
+						"description": "Lower-case hex SHA-256 of the canonical entry."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "crypto.subtle.digest failure",
+						"type": "propagated",
+						"description": "A failure of the Web Crypto digest rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

@@ -4,45 +4,56 @@
 	"uid": "u_p3rptfs7vh",
 	"kind": "function",
 	"title": "deliveryMedia",
-	"responsibility": "Owns the deliveryMedia shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Serves a feature delivery's WebM video from R2, honouring a single HTTP byte range and HEAD requests.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/tracker-overview/deliveries/deliveryMedia.ts"],
 		"symbols": ["deliveryMedia"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "deliveryMedia.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "The GET or HEAD request; its Range header, when present, asks for part of the video."
 			},
 			{
 				"name": "deliveryMedia.bucket",
 				"type": "R2Bucket",
-				"required": true
+				"required": true,
+				"description": "The R2 bucket that holds the delivery videos."
 			},
 			{
 				"name": "deliveryMedia.id",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The delivery item id that names the video."
 			},
 			{
 				"name": "deliveryMedia.sha256",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The video's SHA-256 digest that names the stored file."
 			}
 		],
 		"outputs": [
 			{
 				"name": "deliveryMedia",
-				"type": "unknown"
+				"type": "Promise<Response>",
+				"description": "A 200 response with the whole video, 206 with the asked range and Content-Range, an empty body for HEAD, 416 for an unsatisfiable range, or 404 when no non-empty WebM video is stored."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "R2Error",
+				"type": "propagated",
+				"description": "An R2 bucket list, read or head failure is passed through to the caller."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "deliveryMedia",
@@ -50,32 +61,43 @@
 					{
 						"name": "deliveryMedia.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The GET or HEAD request; its Range header, when present, asks for part of the video."
 					},
 					{
 						"name": "deliveryMedia.bucket",
 						"type": "R2Bucket",
-						"required": true
+						"required": true,
+						"description": "The R2 bucket that holds the delivery videos."
 					},
 					{
 						"name": "deliveryMedia.id",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The delivery item id that names the video."
 					},
 					{
 						"name": "deliveryMedia.sha256",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The video's SHA-256 digest that names the stored file."
 					}
 				],
 				"outputs": [
 					{
 						"name": "deliveryMedia",
-						"type": "unknown"
+						"type": "Promise<Response>",
+						"description": "A 200 response with the whole video, 206 with the asked range and Content-Range, an empty body for HEAD, 416 for an unsatisfiable range, or 404 when no non-empty WebM video is stored."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "R2Error",
+						"type": "propagated",
+						"description": "An R2 bucket list, read or head failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
