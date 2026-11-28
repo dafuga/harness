@@ -17,10 +17,16 @@ import {
 	matchesTrackerTmuxPane,
 	trackerPaneFormat,
 	trackerSessionName,
-	trackerTmuxPane
+	trackerTmuxPane,
+	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
-import { closePaneCandidate, closePaneNames } from './tracker-tmux-adapter/trackerTmuxClose';
+import { trackerTmuxWindows } from './tracker-tmux-adapter/trackerTmuxWindows';
+import {
+	closePaneCandidate,
+	closePaneNames,
+	killUnchangedPane
+} from './tracker-tmux-adapter/trackerTmuxClose';
 import {
 	sendTrackerTmuxNudge,
 	trackerTmuxCwd
@@ -30,6 +36,8 @@ const noServer =
 	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
 const unsafeInput = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const decisions = new WatchdogPaneService();
+const shouldReadCwd = (names: RegExp, { pane }: TrackerTmuxPane) =>
+	names === trackerSessionName || pane.name === 'cos';
 
 function closableScreen(
 	{ cli, force, keepBackground }: TrackerTmuxClose,
@@ -46,7 +54,7 @@ export class TrackerTmuxAdapter {
 
 	constructor(config: TrackerTmuxAdapterConfig) {
 		this.executable = controlledTrackerExecutable(config.executable);
-		this.sockets = config.node === 'harbor-mbp-2' ? ['claude', 'default'] : ['default'];
+		this.sockets = trackerTmuxSockets(config.node);
 	}
 
 	async scan(signal: AbortSignal, names: RegExp = trackerSessionName): Promise<WatchdogPane[]> {
@@ -54,13 +62,25 @@ export class TrackerTmuxAdapter {
 		const captured = [];
 		for (const [index, layout] of layouts.entries())
 			captured.push(
-				index < 100 ? await this.capture(layout, signal, names === trackerSessionName) : layout
+				index < 100 ? await this.capture(layout, signal, shouldReadCwd(names, layout)) : layout
 			);
 		return captured.map(({ pane }) => pane);
 	}
 
 	async inventory(signal: AbortSignal): Promise<WatchdogPane[]> {
 		return (await this.layouts(signal, trackerSessionName)).map(({ pane }) => pane);
+	}
+
+	/** Read the screen of one inventoried pane; it stays null if the pane changed or is unreadable. */
+	async captured(pane: WatchdogPane, signal: AbortSignal): Promise<WatchdogPane> {
+		const layout = (await this.layouts(signal, trackerSessionName)).find(
+			({ pane: current }) => current.key === pane.key && current.name === pane.name
+		);
+		return layout ? (await this.capture(layout, signal)).pane : pane;
+	}
+
+	windows(signal: AbortSignal) {
+		return trackerTmuxWindows(this.sockets, (socket, args) => this.command(socket, args, signal));
 	}
 
 	async nudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<boolean> {
@@ -99,17 +119,9 @@ export class TrackerTmuxAdapter {
 		if (!candidate) return false;
 		const observed = await this.capture(candidate, signal);
 		if (!closableScreen(input, observed.pane) || !stillComplete()) return false;
-		const { socket, id, raw } = observed;
-		const identity = `#{==:${trackerPaneFormat},${raw}}`;
-		const owner = `#{==:#{HARNESS_TRACKER_ATTEMPT},${attempt ?? ''}}`;
-		const guard = `#{&&:${identity},${owner}}`;
-		const closed = 'tracker-session-closed';
-		const result = await this.command(
-			socket,
-			['if-shell', '-F', '-t', id, guard, `display-message -p ${closed} ; kill-session -t ${id}`],
-			signal
+		return killUnchangedPane(observed, attempt, (args) =>
+			this.command(observed.socket, args, signal)
 		);
-		return result.code === 0 && result.stdout.trim() === closed;
 	}
 
 	private async layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
@@ -124,7 +136,7 @@ export class TrackerTmuxAdapter {
 			if (result.code !== 0)
 				throw new TrackerHostProcessError('Tracker tmux pane inventory failed');
 			for (const raw of result.stdout.trimEnd().split('\n')) {
-				const layout = trackerTmuxPane(raw, { socket, runnerSocket: index === 0, names });
+				const layout = trackerTmuxPane(raw, { socket, primarySocket: index === 0, names });
 				if (layout) layouts.push(layout);
 			}
 		}

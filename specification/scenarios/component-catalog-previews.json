@@ -28,8 +28,10 @@
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-choices",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-detail",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-record",
+		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminders",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-rows",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-writes",
+		"desktop.component.development-tooling-tracker-work",
 		"desktop.component.entity-card",
 		"desktop.component.entity-view",
 		"desktop.component.environment-picker",
@@ -66,6 +68,7 @@
 		"desktop.component.project-agent",
 		"desktop.component.project-gate",
 		"desktop.component.project-switcher",
+		"desktop.component.projects-sessions-desktop-home",
 		"desktop.component.recorded-preview",
 		"desktop.component.reference-text",
 		"desktop.component.relationships-panel",
@@ -122,14 +125,25 @@
 		"hub.component.projects-sessions-hub-home-cards",
 		"hub.component.projects-sessions-hub-home-choices",
 		"hub.component.projects-sessions-hub-home-composer",
+		"hub.component.projects-sessions-hub-home-cos-chat",
 		"hub.component.projects-sessions-hub-home-dialogs",
+		"hub.component.projects-sessions-hub-home-directory",
 		"hub.component.projects-sessions-hub-home-header",
+		"hub.component.projects-sessions-hub-home-live",
+		"hub.component.projects-sessions-hub-home-live-project",
 		"hub.component.projects-sessions-hub-home-needs-you",
 		"hub.component.projects-sessions-hub-home-not-started",
+		"hub.component.projects-sessions-hub-home-notification-settings",
+		"hub.component.projects-sessions-hub-home-notifications",
+		"hub.component.projects-sessions-hub-home-plan-detail",
+		"hub.component.projects-sessions-hub-home-plannable",
 		"hub.component.projects-sessions-hub-home-plans",
 		"hub.component.projects-sessions-hub-home-project-card",
 		"hub.component.projects-sessions-hub-home-projects",
 		"hub.component.projects-sessions-hub-home-quota",
+		"hub.component.projects-sessions-hub-home-quota-pills",
+		"hub.component.projects-sessions-hub-home-reminder",
+		"hub.component.projects-sessions-hub-home-reminders",
 		"hub.component.projects-sessions-hub-home-row",
 		"hub.component.projects-sessions-hub-home-schedule",
 		"hub.component.projects-sessions-hub-home-skeleton",
@@ -151,6 +165,7 @@
 		"hub.page.public-site-about",
 		"hub.page.root",
 		"hub.page.tracker-overview",
+		"reports.component.accounts-access-device-list-row",
 		"reports.component.activity-list",
 		"reports.component.audio-comparison",
 		"reports.component.audio-comparison-viewer",
@@ -252,6 +267,7 @@
 		"reports.component.projects-sessions-project-overview-project-overview-card",
 		"reports.component.projects-sessions-project-overview-project-overview-item",
 		"reports.component.projects-sessions-project-overview-project-overview-state",
+		"reports.component.projects-sessions-tracker-planning-details",
 		"reports.component.provider-picker",
 		"reports.component.provider-picker-cards",
 		"reports.component.recorded-value",
@@ -355,6 +371,7 @@
 		"reports.component.shared-primitives-compare-panes",
 		"reports.component.shared-primitives-data-table",
 		"reports.component.shared-primitives-detail-list",
+		"reports.component.shared-primitives-linkified-text",
 		"reports.component.shared-primitives-loading-state",
 		"reports.component.source-code-action",
 		"reports.component.source-content",
@@ -859,6 +876,12 @@
 			"units": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-record"]
 		},
 		{
+			"id": "desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminders",
+			"title": "TrackerInboxReminders",
+			"coverage": "required",
+			"units": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminders"]
+		},
+		{
 			"id": "desktop-component-development-tooling-tracker-inbox-tracker-inbox-rows",
 			"title": "Tracker item rows",
 			"coverage": "required",
@@ -869,6 +892,12 @@
 			"title": "Tracker write states",
 			"coverage": "required",
 			"units": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-writes"]
+		},
+		{
+			"id": "desktop-component-development-tooling-tracker-work",
+			"title": "Tracker work",
+			"coverage": "required",
+			"units": ["desktop.component.development-tooling-tracker-work"]
 		},
 		{
 			"id": "desktop-component-entity-card",
@@ -1669,6 +1698,12 @@
 			"units": ["desktop.component.project-switcher"]
 		},
 		{
+			"id": "desktop-component-projects-sessions-desktop-home",
+			"title": "DesktopHome",
+			"coverage": "required",
+			"units": ["desktop.component.projects-sessions-desktop-home"]
+		},
+		{
 			"id": "desktop-component-recorded-preview",
 			"title": "RecordedPreview",
 			"coverage": "required",
@@ -2221,16 +2256,40 @@
 			"units": ["hub.component.projects-sessions-hub-home-composer"]
 		},
 		{
+			"id": "hub-component-projects-sessions-hub-home-cos-chat",
+			"title": "HubHomeCosChat",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-cos-chat"]
+		},
+		{
 			"id": "hub-component-projects-sessions-hub-home-dialogs",
 			"title": "HubHomeDialogs",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-home-dialogs"]
 		},
 		{
+			"id": "hub-component-projects-sessions-hub-home-directory",
+			"title": "HubHomeDirectory",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-directory"]
+		},
+		{
 			"id": "hub-component-projects-sessions-hub-home-header",
 			"title": "HubHomeHeader",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-home-header"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-live",
+			"title": "HubHomeLive",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-live"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-live-project",
+			"title": "HubHomeLiveProject",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-live-project"]
 		},
 		{
 			"id": "hub-component-projects-sessions-hub-home-needs-you",
@@ -2243,6 +2302,30 @@
 			"title": "HubHomeNotStarted",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-home-not-started"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-notification-settings",
+			"title": "HubHomeNotificationSettings",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-notification-settings"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-notifications",
+			"title": "HubHomeNotifications",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-notifications"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-plan-detail",
+			"title": "Hub plan detail",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-plan-detail"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-plannable",
+			"title": "Hub plans and schedule",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-plannable"]
 		},
 		{
 			"id": "hub-component-projects-sessions-hub-home-plans",
@@ -2267,6 +2350,24 @@
 			"title": "HubHomeQuota",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-home-quota"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-quota-pills",
+			"title": "HubHomeQuotaPills",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-quota-pills"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-reminder",
+			"title": "HubHomeReminder",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-reminder"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-home-reminders",
+			"title": "HubHomeReminders",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-home-reminders"]
 		},
 		{
 			"id": "hub-component-projects-sessions-hub-home-row",
@@ -2393,6 +2494,12 @@
 			"title": "/tracker-overview",
 			"coverage": "required",
 			"units": ["hub.page.tracker-overview"]
+		},
+		{
+			"id": "reports-component-accounts-access-device-list-row",
+			"title": "DeviceListRow",
+			"coverage": "required",
+			"units": ["reports.component.accounts-access-device-list-row"]
 		},
 		{
 			"id": "reports-component-activity-list",
@@ -6637,6 +6744,12 @@
 			"units": ["reports.component.projects-sessions-project-overview-project-overview-state"]
 		},
 		{
+			"id": "reports-component-projects-sessions-tracker-planning-details",
+			"title": "Tracker planning details",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-tracker-planning-details"]
+		},
+		{
 			"id": "reports-component-provider-picker",
 			"title": "Session model picker",
 			"coverage": "required",
@@ -8059,6 +8172,12 @@
 			"units": ["reports.component.shared-primitives-detail-list"]
 		},
 		{
+			"id": "reports-component-shared-primitives-linkified-text",
+			"title": "Tracker text with a web link",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-linkified-text"]
+		},
+		{
 			"id": "reports-component-shared-primitives-loading-state",
 			"title": "Accessible data loading status",
 			"coverage": "required",
@@ -8815,8 +8934,10 @@
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-choices",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-detail",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-record",
+				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminders",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-rows",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-writes",
+				"desktop-component-development-tooling-tracker-work",
 				"desktop-component-entity-card",
 				"desktop-component-entity-view",
 				"desktop-component-entity-view-source",
@@ -8930,6 +9051,7 @@
 				"desktop-component-project-switcher-empty",
 				"desktop-component-project-switcher-busy",
 				"desktop-component-project-switcher-long",
+				"desktop-component-projects-sessions-desktop-home",
 				"desktop-component-recorded-preview",
 				"desktop-component-reference-text",
 				"desktop-component-relationships-panel",
@@ -9021,15 +9143,26 @@
 				"hub-component-projects-sessions-hub-home-card",
 				"hub-component-projects-sessions-hub-home-cards",
 				"hub-component-projects-sessions-hub-home-choices",
+				"hub-component-projects-sessions-hub-home-cos-chat",
 				"hub-component-projects-sessions-hub-home-composer",
 				"hub-component-projects-sessions-hub-home-dialogs",
+				"hub-component-projects-sessions-hub-home-directory",
 				"hub-component-projects-sessions-hub-home-header",
+				"hub-component-projects-sessions-hub-home-live",
+				"hub-component-projects-sessions-hub-home-live-project",
 				"hub-component-projects-sessions-hub-home-needs-you",
 				"hub-component-projects-sessions-hub-home-not-started",
+				"hub-component-projects-sessions-hub-home-notification-settings",
+				"hub-component-projects-sessions-hub-home-notifications",
+				"hub-component-projects-sessions-hub-home-plan-detail",
+				"hub-component-projects-sessions-hub-home-plannable",
 				"hub-component-projects-sessions-hub-home-plans",
 				"hub-component-projects-sessions-hub-home-project-card",
 				"hub-component-projects-sessions-hub-home-projects",
 				"hub-component-projects-sessions-hub-home-quota",
+				"hub-component-projects-sessions-hub-home-quota-pills",
+				"hub-component-projects-sessions-hub-home-reminder",
+				"hub-component-projects-sessions-hub-home-reminders",
 				"hub-component-projects-sessions-hub-home-row",
 				"hub-component-projects-sessions-hub-home-schedule",
 				"hub-component-projects-sessions-hub-home-skeleton",
@@ -9051,6 +9184,7 @@
 				"hub-page-public-site-about",
 				"hub-page-root",
 				"hub-page-tracker-overview",
+				"reports-component-accounts-access-device-list-row",
 				"reports-component-activity-list",
 				"reports-component-activity-list-empty",
 				"reports-component-activity-list-short",
@@ -9758,6 +9892,7 @@
 				"reports-component-projects-sessions-project-overview-project-overview-card",
 				"reports-component-projects-sessions-project-overview-project-overview-item",
 				"reports-component-projects-sessions-project-overview-project-overview-state",
+				"reports-component-projects-sessions-tracker-planning-details",
 				"reports-component-provider-picker",
 				"reports-component-provider-picker-loading",
 				"reports-component-provider-picker-connection-error",
@@ -9995,6 +10130,7 @@
 				"reports-component-shared-primitives-detail-list-duplicate-labels",
 				"reports-component-shared-primitives-detail-list-flat",
 				"reports-component-shared-primitives-detail-list-attributes",
+				"reports-component-shared-primitives-linkified-text",
 				"reports-component-shared-primitives-loading-state",
 				"reports-component-shared-primitives-loading-state-default-label",
 				"reports-component-shared-primitives-loading-state-long",

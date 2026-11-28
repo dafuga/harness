@@ -1,18 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import {
-	existsSync,
-	readFileSync,
-	readdirSync,
-	realpathSync,
-	unlinkSync,
-	writeFileSync
-} from 'node:fs';
+import { existsSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, vi } from 'vitest';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
-import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
+import { idleNodeRuntime } from './trackerHostResourceFixture';
 import {
 	managedFixtureBindings,
 	managedForegroundConfig,
@@ -20,8 +13,10 @@ import {
 } from './trackerManagedProcessFixture';
 import {
 	seedTask,
+	verifyContextContinuation,
 	verifyFailureBudget,
 	verifyKilledReminder,
+	verifyResumeBrief,
 	verifyStoppedRun
 } from './trackerRecoveryAssertions';
 import { measureWorkload } from './measureWorkload';
@@ -46,16 +41,13 @@ export function proveTrackerTmuxRecovery() {
 
 async function proveRecovery(root: string) {
 	const { config } = managedFixtureBindings(root);
-	const socket = 'harness-' + basename(root);
-	writeFileSync(config.tmux, isolatedTmux(socket), { mode: 0o700 });
+	const tmux = prepareIsolatedTmux(root, config.tmux);
 	writeFileSync(config.native.codex, '#!/bin/sh\nexec /bin/sleep 120\n', { mode: 0o700 });
-	const tmux = (...args: string[]) =>
-		execFileSync(tmuxExecutable!, ['-L', socket, ...args], { encoding: 'utf8', stdio: 'pipe' });
 	const database = new DatabaseSync(':memory:');
 	let offset = Date.parse('2026-11-25T09:00:00Z') - Date.now();
 	const realNow = Date.now;
 	const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
-	const options = trackerNodeRuntime(managedForegroundConfig(root, config, 'macos'));
+	const options = idleNodeRuntime(managedForegroundConfig(root, config, 'macos'));
 	const makeRuntime = () =>
 		new TrackerNativeRuntimeService(database, {
 			...options,
@@ -85,10 +77,11 @@ async function proveRecovery(root: string) {
 		writeFileSync(join(root, 'reject-boot'), '');
 		runtime = makeRuntime();
 		await verifyFailureBudget({ id, watchdog, items, database });
-		const rejectBoot = join(root, 'reject-boot');
-		unlinkSync(rejectBoot);
+		unlinkSync(join(root, 'reject-boot'));
 		await verifyStoppedRun(runtime, { dispatch, tmux, watchdog });
 		await verifyKilledReminder(runtime, { dispatch, tmux, watchdog });
+		offset = 0;
+		await verifyContextContinuation(runtime, config, { dispatch, tmux, watchdog });
 	} finally {
 		try {
 			tmux('kill-server');
@@ -99,6 +92,7 @@ async function proveRecovery(root: string) {
 		clock.mockRestore();
 	}
 }
+
 async function verifyEligibleRecovery(
 	runtime: TrackerNativeRuntimeService,
 	{
@@ -117,8 +111,14 @@ async function verifyEligibleRecovery(
 	}
 ) {
 	expect(database.prepare('SELECT COUNT(*) AS total FROM runs').get()).toEqual({ total: 1 });
-	expect(items.getStored(id).auto).not.toBeNull();
-	runtime.store.appendLocal({ itemId: id, fields: { schedule_off: 0 } });
+	expect(items.getStored(id)).toMatchObject({
+		status: 'open',
+		schedule_hold: { reason: 'Automatic launch paused by operator', until: expect.any(String) }
+	});
+	runtime.store.appendLocal({
+		itemId: id,
+		fields: { schedule_off: 0, status: 'in_progress', blocked_reason: null }
+	});
 	await waitForRecoveryCapacity(runtime, database, { dispatch, tmux, watchdog });
 	await watchdog(11 * minute);
 	await expect
@@ -154,9 +154,14 @@ async function waitForRecoveryCapacity(
 		.toEqual({ state: 'running' });
 	for (let step = 0; step < 4; step++) await watchdog(11 * minute);
 	const waiting = new TrackerItemReadRepository(database).getStored(id);
-	expect(waiting.needs_daniel).toBe(false);
+	expect(waiting).toMatchObject({ status: 'open', needs_daniel: false });
 	expect(waiting.notes_log.some(({ text }) => /Relaunch [0-9]+\/3 failed:/.test(text))).toBe(false);
-	expect(database.prepare('SELECT COUNT(*) AS total FROM runs').get()).toEqual({ total: 2 });
+	expect(
+		database.prepare('SELECT id, state FROM runs WHERE item_id = ? ORDER BY id').all(id)
+	).toEqual([
+		{ id: 1, state: 'finished' },
+		{ id: 3, state: 'queued' }
+	]);
 	expect((await managedTrackerItemRequest(runtime, occupantId, 'done')).ok).toBe(true);
 	tmux('kill-session', '-t', '=auto-occupy-r2');
 }
@@ -179,7 +184,11 @@ async function startAndDrop(
 	expect((await managedTrackerItemRequest(runtime, id, 'start')).ok).toBe(true);
 	runtime.store.appendLocal({
 		itemId: id,
-		fields: { schedule_off: true, model: 'gpt-6.2-sol:low' }
+		fields: {
+			schedule_off: 1,
+			schedule_hold_reason: 'Automatic launch paused by operator',
+			model: 'gpt-6.2-sol:low'
+		}
 	});
 	tmux('kill-session', '-t', '=auto-recovr-r1');
 	await dispatch();
@@ -189,20 +198,11 @@ async function startAndDrop(
 	});
 }
 
-function verifyResumeBrief(directory: string, run: number) {
-	const brief = readBrief(directory, run);
-	expect(brief).toContain('Resume the synthetic task');
-	expect(brief).toContain('Progress note 11');
-	expect(brief).toContain('resume from: checkpoint commit');
-}
-
-function readBrief(state: string, run: number) {
-	for (const attempt of readdirSync(state)) {
-		const receipt = join(state, attempt, 'receipt.json');
-		if (existsSync(receipt) && JSON.parse(readFileSync(receipt, 'utf8')).runId === run)
-			return readFileSync(join(state, attempt, 'brief.md'), 'utf8');
-	}
-	return '';
+function prepareIsolatedTmux(root: string, executable: string) {
+	const socket = 'harness-' + basename(root);
+	writeFileSync(executable, isolatedTmux(socket), { mode: 0o700 });
+	return (...args: string[]) =>
+		execFileSync(tmuxExecutable!, ['-L', socket, ...args], { encoding: 'utf8', stdio: 'pipe' });
 }
 
 function isolatedTmux(socket: string) {

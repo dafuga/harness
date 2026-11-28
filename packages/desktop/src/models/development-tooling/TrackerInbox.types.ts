@@ -13,9 +13,10 @@ import type {
 } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
 
 export type InboxBucket = 'needs-you' | 'blocked' | 'active' | 'quiet' | 'done';
-export type InboxFilter = 'all' | InboxBucket;
+export type InboxFilter = 'all' | InboxBucket | 'reminders';
 
-export type WriteAction = 'note' | 'flag' | 'answer';
+/** `done` and `remind` (snooze) are the two taps on a reminder. */
+export type WriteAction = 'note' | 'flag' | 'answer' | 'done' | 'remind';
 
 /** One item's header as the phone replica holds it. */
 export interface InboxHeader {
@@ -26,6 +27,15 @@ export interface InboxHeader {
 	stage?: TrackerStage;
 	updatedAt: string | null;
 	dueAt: string | null;
+	/** Set on an active personal item: when it reminds next. */
+	reminder?: {
+		at: string;
+		repeats: string | null;
+		/** Older computers send only personal reminders and omit these. */
+		group?: 'work' | 'personal';
+		due?: string;
+		allDay?: true;
+	};
 }
 
 /** One tappable answer to an open ask. `recommended` is the one the asking session suggests. */
@@ -73,6 +83,8 @@ export interface InboxRow {
 	bucket: InboxBucket;
 	/** The open structured ask of a Needs you row: its question and when it was raised. */
 	ask?: { question: string; since: string | null };
+	/** The item behind a Needs you row, read for its choices. Its revision is what a tap answers. */
+	review?: InboxDetail;
 }
 
 export interface InboxDetail {
@@ -121,6 +133,8 @@ export interface ConfirmedWrite {
 	revision: string | null;
 	/** The 1-based number of the tapped option; `text` is then that option's label. */
 	option?: number;
+	/** A reminder tap names the armed time it was shown; a snooze's `text` is the new time. */
+	armed?: string;
 }
 
 export interface InboxWriteReceipt {
@@ -142,9 +156,18 @@ export interface InboxReply<T> {
 
 export interface InboxOverview {
 	rows: InboxRow[];
+	/** Upcoming and overdue reminders, work and personal, soonest first. */
+	reminders: InboxHeader[];
 	unresolvedFlags: number;
 	/** True when the phone returned its full cap of Needs you items, so more may exist. */
 	needsYouCapped: boolean;
+}
+
+export interface TrackerInboxProps {
+	source: TrackerInboxSource;
+	mode?: 'phone' | 'mac';
+	home?: boolean;
+	project?: string;
 }
 
 /** The reads and confirmed writes supplied by the Mac bridge or the phone replica. */

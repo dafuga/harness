@@ -1,3 +1,4 @@
+import { verifyBlockedLaunchCli } from './trackerObservedRunFixture';
 import { mkdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -92,10 +93,13 @@ export async function verifyExpiredClaim(
 		clock.mockReturnValue(daytime.getTime() + 6 * 60_000);
 		await tick();
 		await tick();
-		expect(runs()).toEqual([
-			{ id: 6, state: 'finished', attempt: 1, started_at: null },
-			{ id: 7, state: 'running', attempt: 2, started_at: expect.any(Number) }
-		]);
+		const expired = { id: 6, state: 'finished', attempt: 1, started_at: null };
+		const held = { id: 7, state: 'queued', attempt: 2, started_at: null };
+		expect(runs(), 'a future due time holds the unattended retry').toEqual([expired, held]);
+		runtime.store.appendLocal({ itemId, fields: { due: '2020-03-04' } });
+		await tick();
+		const resumed = { ...held, state: 'running', started_at: expect.any(Number) };
+		expect(runs()).toEqual([expired, resumed]);
 	} finally {
 		clock.mockRestore();
 	}
@@ -136,19 +140,19 @@ export async function verifyLegacyQueuedClaim(
 export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: string) {
 	const short = id.slice(0, 6);
 	const { id: visualId } = await fixtureTrackerJson(spoke, ['add', 'Design a dashboard mockup']);
-	// The Tracker process uses the real clock: Claude Sonnet until the Codex reset, then Sol.
-	const claudeOnly = Date.now() < Date.parse('2026-11-27T10:39:00Z');
-	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject(
-		claudeOnly
-			? {
-					rung: 'sonnet',
-					model: 'claude-sonnet-5-5',
-					cli: 'claude',
-					effort: 'medium',
-					pinned: false
-				}
-			: { rung: 'sol', model: 'gpt-6.2-sol', cli: 'codex', effort: 'medium', pinned: false }
-	);
+	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
+		task_type: 'design', // Design work starts on Fable whatever the provider window is.
+		rung: 'fable',
+		model: 'claude-fable-5-2',
+		cli: 'claude',
+		effort: 'high',
+		pinned: false
+	});
+	await fixtureTrackerJson(spoke, ['update', visualId, '--kind', 'coordinator']);
+	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
+		task_type: 'coordinator',
+		model: 'claude-opus-5-5'
+	});
 	const launch = ['launch', short, '--project', 'Tracker', '--model', 'Fable:high'];
 	const rejected = await trackerProcess(spoke, launch).exited;
 	expect(rejected).toMatchObject({
@@ -173,6 +177,7 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 		effort: 'high',
 		pinned: true
 	});
+	await verifyBlockedLaunchCli(spoke, short, launched.auto);
 	expect((await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited).code).toBe(
 		1
 	);
@@ -197,4 +202,18 @@ async function verifyLaunchCliTimeout(spoke: TrackerNodeFixture, short: string, 
 		stderr: expect.stringContaining('no run confirmation within 20 seconds on grok-box')
 	});
 	expect(await fixtureTrackerJson(spoke, clear)).toMatchObject({ id, auto: null });
+}
+
+export function verifyManagedBrief(launched: { brief: string; cwd: string }, root: string) {
+	expect(launched.brief).toContain('Run 1, attempt 1');
+	expect(launched.brief).toContain('Project: Harness');
+	expect(launched.brief).toContain('2099-03-04');
+	expect(launched.brief).toContain(root);
+	expect(launched.brief).toContain('private git worktree');
+	expect(launched.brief).toContain(launched.cwd);
+	expect(launched.brief).toContain('Greymass remote');
+	expect(launched.brief).toMatch(
+		/## Parent[\s\S]+Parent assignment[\s\S]+Inspect the pending sibling/
+	);
+	expect(launched.brief).not.toContain('## Earlier attempts');
 }

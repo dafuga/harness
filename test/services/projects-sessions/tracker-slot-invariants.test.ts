@@ -46,6 +46,13 @@ const outcomes: Record<
 	},
 	async timed_out(hub) {
 		await hub.advance(481 * minute);
+		expect(hub.runs(item)).toEqual([{ state: 'running', outcome: null }]);
+		// Upgraded journals can still contain a legacy timeout while its pane is alive.
+		hub.database
+			.prepare(
+				"UPDATE runs SET state = 'finished', outcome = 'timed_out', ended_at = ? WHERE item_id = ?"
+			)
+			.run(hub.now(), item);
 	}
 };
 
@@ -199,4 +206,5 @@ test('the Chief of Staff message lists the held slots for each computer', () =>
 		);
 		expect(hub.tmuxInput()).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');
 		expect(hub.tmuxInput()).toContain('harbor-mbp-2: 0/8 held');
+		expect(hub.tmuxInput()).toMatch(/Watchdog receipts: [\da-f]{24},[\da-f]{24}/);
 	}));

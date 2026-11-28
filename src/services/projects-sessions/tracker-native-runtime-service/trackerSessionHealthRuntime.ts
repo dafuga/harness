@@ -13,7 +13,8 @@ import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
 import { runSessionName } from './trackerFinishedSessions';
 import { readTrackerSlotState } from './trackerSlotInvariants';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { trackerProviderHold } from './trackerProviderHolds';
+import { blockMissingItem, recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { trackerSessionHealth } from './trackerSessionHealth';
 import { flagRecoveryError, recoverTrackerSession } from './trackerSessionRecovery';
@@ -103,16 +104,45 @@ async function publishIssue(
 	}: { now: number; items: readonly TrackerItem[]; launch?: TrackerWatchdogLaunch }
 ) {
 	const candidate = items.find(({ id, deleted }) => id === issue.item_id && !deleted);
-	const item = candidate && new TrackerItemReadRepository(store.database).getStored(candidate.id);
-	if (launch && item?.launch_source === 'recovery' && issue.kind === 'launch-stuck') {
-		flagRecoveryError(store, item, now, issue.reason);
-		return;
-	}
+	const item =
+		candidate && new TrackerItemReadRepository(store.database, () => now).getStored(candidate.id);
+	if (resolveRecoveryHold(store, { item, candidate, launch }, issue, now)) return;
 	const recovery =
 		issue.recover && item && launch
 			? await recoverTrackerSession(store, { item, launch, now })
 			: null;
+	if (recovery?.startsWith('Tracker requested relaunch')) return;
 	publishHealthNote(store, issue, { item, recovery, now });
+}
+
+function resolveRecoveryHold(
+	store: TrackerPersistenceService,
+	{
+		item,
+		candidate,
+		launch
+	}: { item?: TrackerItem; candidate?: TrackerItem; launch?: TrackerWatchdogLaunch },
+	issue: TrackerSessionHealthIssue,
+	now: number
+) {
+	if (!item) return false;
+	if (issue.blockReason) {
+		blockMissingItem(store, { item, candidate, reason: issue.blockReason });
+		return true;
+	}
+	if (!launch || item.launch_source !== 'recovery' || issue.kind !== 'launch-stuck') return false;
+	if (recoveryProviderHold(store, item.id, now)) return false;
+	flagRecoveryError(store, item, now, issue.reason);
+	return true;
+}
+
+/** A relaunch waiting for its provider is held, not stuck. */
+function recoveryProviderHold(store: TrackerPersistenceService, itemId: string, now: number) {
+	const latest = new TrackerRunReadRepository(store.database, store.node)
+		.list({ itemId })
+		.filter(({ node }) => node === store.node)
+		.at(-1);
+	return latest ? trackerProviderHold(store, latest.cli, now) : null;
 }
 
 function publishHealthNote(
@@ -165,7 +195,7 @@ export async function recheckTrackerRecovery(
 	launch: TrackerWatchdogLaunch,
 	now: number
 ): Promise<TrackerDispatchResult> {
-	const repository = new TrackerItemReadRepository(store.database);
+	const repository = new TrackerItemReadRepository(store.database, () => now);
 	const panes = await (driver.inventory?.(signal) ?? driver.scan(signal));
 	signal.throwIfAborted();
 	if (!panes) return { status: 'ignored', reason: 'tmux inventory unavailable' } as const;

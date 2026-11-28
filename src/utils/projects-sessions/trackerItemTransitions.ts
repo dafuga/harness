@@ -17,6 +17,7 @@ import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
+import { trackerOpenDecision } from './trackerOpenDecision';
 import {
 	guardTrackerDuplicate,
 	trackerMoveOn,
@@ -24,7 +25,7 @@ import {
 	trackerParkNextStep,
 	trackerResolveItem
 } from './trackerItemInput';
-import { finishTrackerOccurrence } from './finishTrackerOccurrence';
+import { finishTrackerOccurrence, finishTrackerReminder } from './finishTrackerOccurrence';
 const start = { status: 'in_progress' };
 
 export const trackerItemTransitions: Record<
@@ -48,7 +49,8 @@ export const trackerItemTransitions: Record<
 			throw trackerItemError('only active items can be reminded', 409);
 		const remind_at = normalizeTrackerReminder(body.at, context.now);
 		if (!body.reminder) return { fields: { remind_at } };
-		if (item.every) throw trackerItemError('a reminder uses a scheduled time');
+		if (item.every && item.kind !== 'reminder')
+			throw trackerItemError('this item repeats a job; remove --every before converting it');
 		return { fields: { remind_at, kind: 'reminder', ...trackerReminderLaunchFields } };
 	},
 	answer: trackerAskTransitions.answer,
@@ -121,6 +123,7 @@ function finishItem(
 ): TrackerItemChange {
 	if (item.every && body.next_step !== undefined)
 		throw trackerItemError('recurring items cannot have a next step');
+	if (item.kind === 'reminder' && item.every) return finishTrackerReminder(item, body, context);
 	if (item.every) return finishTrackerOccurrence(item, body, context);
 	if (body.failed) throw trackerItemError('--failed is only for recurring items');
 	guardOpenDecision(item, body);
@@ -130,9 +133,9 @@ function finishItem(
 
 /** A finished item must not bury a question Daniel has not answered; pings and an explicit next step for Daniel do not count. */
 function guardOpenDecision(item: TrackerItemSnapshot, body: TrackerItemInput): void {
-	const open = Boolean(item.needs_daniel) && !item.resolved;
+	const ask = trackerOpenDecision(item);
 	const handsOff = body.next_step !== undefined || Boolean(item.next_step);
-	if (!open || handsOff || body.force || isTrackerPing(item.question)) return;
+	if (!ask || handsOff || body.force || isTrackerPing(ask.question)) return;
 	throw trackerItemError(
 		'item has an unanswered flag for Daniel: answer, resolve or unflag it first (or pass --force to finish it and keep the flag in the digest)',
 		409

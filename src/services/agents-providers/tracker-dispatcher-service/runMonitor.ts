@@ -22,7 +22,7 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
-	if (event.session === 'lost') return abandon(run, 'Managed tmux session disappeared', clock.now);
+	if (event.session === 'lost') return abandonLost(run, clock.now);
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');
 		return recordRun(reviseRun(run, { state: 'running' }));
@@ -86,16 +86,12 @@ function monitorRunning(
 	}
 	if (event.session === 'exited' || event.exitCode != null)
 		return finishExitedRun(snapshot, run, event, clock);
-	const timeout = timeoutReason(run, item, event, clock);
-	if (timeout)
-		return failRun(
-			snapshot,
-			run,
-			{ outcome: 'timed_out', reason: timeout, usage: event.usage },
-			clock
-		);
-	return skip('held', 'run still active');
+	// The session is still alive here, so ending the run could start a second one beside it.
+	const overdue = overdueReason(run, item, event, clock);
+	return skip('held', overdue ? overdue + liveOverdueSuffix : 'run still active');
 }
+
+export const liveOverdueSuffix = '; its session is still alive';
 
 function finishExitedRun(
 	snapshot: TrackerDispatchSnapshot,
@@ -104,14 +100,15 @@ function finishExitedRun(
 	clock: { policy: TrackerDispatchPolicy; now: number }
 ) {
 	const code = event.exitCode;
-	const reason = `session exited without tracker done${code == null ? '' : ` (exit ${code})`}`;
+	const exit = `session exited without tracker done${code == null ? '' : ` (exit ${code})`}`;
+	const reason = event.diagnostic ? `${exit}: ${event.diagnostic}` : exit;
 	const failure = { outcome: 'failed', reason, exitCode: code, usage: event.usage } as const;
 	if (snapshot.item?.status === 'in_progress' && clock.policy.recoverDroppedSessions)
 		return recordRun(finishRun(run, { ...failure, now: clock.now }));
 	return failRun(snapshot, run, failure, clock);
 }
 
-function timeoutReason(
+function overdueReason(
 	run: TrackerRunReceipt,
 	item: TrackerDispatchItem,
 	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
@@ -126,7 +123,7 @@ function timeoutReason(
 		now - activity <= (policy.stallMinutes ?? 45) * minute
 	)
 		return null;
-	return `stalled past its ETA (no activity for ${Math.round((now - activity) / minute)} min)`;
+	return `stalled past its ETA (no activity for over ${policy.stallMinutes ?? 45} min)`;
 }
 
 function lastActivity(run: TrackerRunReceipt, item: TrackerDispatchItem, activityAt = 0) {
@@ -139,6 +136,18 @@ function activeSince(run: TrackerRunReceipt) {
 
 function pastRunCap(run: TrackerRunReceipt, policy: TrackerDispatchPolicy, now: number) {
 	return now - activeSince(run) > (policy.maxRunMinutes ?? 480) * minute;
+}
+
+function abandonLost(run: TrackerRunReceipt, now: number): TrackerDispatchDecision {
+	const lost = finishRun(run, {
+		outcome: 'abandoned',
+		reason: 'Managed tmux session disappeared',
+		now
+	});
+	return {
+		result: { status: 'recorded', run: lost },
+		writes: { runs: [lost], failedRunId: run.id }
+	};
 }
 
 function abandon(run: TrackerRunReceipt, reason: string, now: number) {

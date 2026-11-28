@@ -1,9 +1,15 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerTaskTable } from '../tracker-native-runtime-service/trackerTaskTable';
 import { TrackerAdapterSourceRepository } from '../../../repositories/projects-sessions/TrackerAdapterSourceRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { ladderFrom } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { trackerNodeNames } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { readTrackerDuePreview } from '../tracker-native-runtime-service/readTrackerDuePreview';
+import {
+	trackerCodexPause,
+	trackerQuotaHold
+} from '../tracker-native-runtime-service/trackerProviderHolds';
+import { activeTrackerProviderPreference } from '../tracker-native-runtime-service/trackerProviderPreference';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerSupervisorService } from '../TrackerSupervisorService';
 import { readTrackerBackupList } from './readTrackerBackupList';
@@ -16,15 +22,26 @@ export function readTrackerNodeInspection(
 	switch (path) {
 		case '/autolaunch':
 			return Response.json(autolaunchStatus(runtime, supervisor));
+		case '/autolaunch/preference':
+			return Response.json({
+				provider_preference: activeTrackerProviderPreference(runtime.store, runtime.now())
+			});
 		case '/autolaunch/dry-run':
 			return Response.json(readTrackerDuePreview(runtime));
 		case '/adapters':
 			return adapterList(runtime);
 		case '/backup/list':
-			return Response.json(readTrackerBackupList(runtime.backupDirectory));
+			return Response.json(backupList(runtime));
 		default:
 			return undefined;
 	}
+}
+
+function backupList({
+	backups: { directory, externalDirectory, service }
+}: TrackerNativeRuntimeService) {
+	const hub = service && { status: service.status(), externalDirectory };
+	return readTrackerBackupList(directory, hub);
 }
 
 function autolaunchStatus(
@@ -43,9 +60,12 @@ function autolaunchStatus(
 				: 'runner: launches items assigned to this computer',
 		names: trackerNodeNames(store.node, role === 'hub'),
 		quota_holds: {
-			codex: readQuotaHold(store.getMeta('autolaunch_quota_codex')),
-			claude: readQuotaHold(store.getMeta('autolaunch_quota_claude'))
+			codex: trackerQuotaHold(store, 'codex'),
+			claude: trackerQuotaHold(store, 'claude')
 		},
+		...trackerCodexPause(store, runtime.now()),
+		provider_preference: activeTrackerProviderPreference(store, runtime.now()),
+		task_table: trackerTaskTable(store, undefined, runtime.now()) ?? null,
 		scheduler: readTrackerDuePreview(runtime),
 		active: active.map((run) => ({
 			run: run.id,
@@ -60,10 +80,6 @@ function autolaunchStatus(
 		waiting_on: scheduler?.runnerStatus().waiting_on ?? null,
 		pending_events: runs.pendingEvents()
 	};
-}
-
-function readQuotaHold(value: string | null): string | null {
-	return value === '' ? null : value;
 }
 
 function adapterList({ store, adapter }: TrackerNativeRuntimeService) {

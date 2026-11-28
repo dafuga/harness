@@ -44,6 +44,7 @@ const columns = [
 	'cost_usd',
 	'credits_balance'
 ] as const;
+const extra = ['tmux', 'source_repo', 'session_name', 'task_type'] as const; // Not signed.
 const reservationPrefix = 'harness_dispatch_run:';
 export const legacyUnstarted = `r.state = 'queued' AND r.started_at IS NULL AND r.ended_at IS NULL
 	AND r.tmux IS NULL AND r.session_name IS NULL AND r.session_id IS NULL
@@ -172,11 +173,11 @@ export function persistDispatchRun(
 		throw new DOMException('Cannot write an unowned Tracker attempt', 'InvalidStateError');
 	const previous = localRows(store.database, 'WHERE r.id = ?', run.id)[0];
 	if (previous) assertRunVersion(receipt(previous, node), run);
-	const fields = [...columns, 'tmux'];
+	const fields = [...columns, ...extra];
 	const command = previous
 		? `UPDATE runs SET ${fields.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`
 		: `INSERT INTO runs (${fields.join(', ')}, id) VALUES (${fields.map(() => '?').join(', ')}, ?)`;
-	store.database.prepare(command).run(...values(run), run.tmux ?? null, run.id);
+	store.database.prepare(command).run(...values(run), ...extra.map((c) => run[c] ?? null), run.id);
 	writeReservation(store, run);
 }
 

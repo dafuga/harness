@@ -110,8 +110,18 @@
 	font-weight: var(--hx-style-weight-semibold);
 	white-space: nowrap;
 }
-.po-eta[data-tone='overdue'] {
+.po-eta[data-tone='blocked'] {
 	border-color: var(--hx-color-error-line);
 	background: var(--hx-color-error-soft);
 	color: var(--po-error-text);
+}
+
+.po-item-with-link {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.po-item-title:has(.hx-text-link) {
+	display: block;
+	overflow: visible;
 }

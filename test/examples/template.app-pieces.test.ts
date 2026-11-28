@@ -162,7 +162,7 @@ test('Plans a hook as a SvelteKit handle', () => {
 		'test/hooks/session.test.ts'
 	]);
 	expect(files[0]?.contents).toContain('export const sessionHook: Handle = async');
-	expect(files[0]?.contents).toContain('return resolve(event);');
+	expect(files[0]?.contents).toContain('return input.resolve(input.event);');
 
 	const cases = ['session', 'request-context'].map((name) => ({
 		name: `${name} plans an exported Handle named with the Hook suffix`,

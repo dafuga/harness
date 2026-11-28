@@ -1,37 +1,40 @@
 // @harness-uid u_bl6xl2h4a3
 import { randomUUID } from 'node:crypto';
-import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
-import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchResult,
 	TrackerLaunchRung
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { trackerHandoffHold } from './trackerHandoffHold';
+import { flagRecovery, saveRecovery } from './trackerRecoveryFlag';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
-import { recoveryRung, resetBudget } from './trackerRecoveryHistory';
-
-const maxAttempts = 3;
-const requestTimeout = sessionHealthInterval;
-const emptyState: TrackerRecoveryState = { token: null, requestedAt: 0, retryAt: 0, failures: [] };
+import {
+	emptyRecoveryState,
+	hostWait,
+	maxRecoveryAttempts,
+	recoveryBudget,
+	recoveryRung,
+	relaunchModel
+} from './trackerRecoveryHistory';
 
 export async function recoverTrackerSession(
 	store: TrackerPersistenceService,
 	input: { item: TrackerItem; launch: TrackerWatchdogLaunch; now: number }
 ): Promise<string | null> {
 	const { item, launch, now } = input;
-	const history = new TrackerRunReadRepository(store.database, store.node).list({
-		itemId: item.id
-	});
+	const runs = new TrackerRunReadRepository(store.database, store.node);
+	const history = runs.list({ itemId: item.id });
 	const latest = history.filter(({ node }) => node === store.node).at(-1);
 	const key = `tracker_session_recovery:${item.id}`;
 	const state = recoveryBudget(store, { key, latest, item });
+	const held = waitForRecoveryProvider(store, latest, state, { item, key, now });
+	if (held) return held;
 	if (state.token) return checkRecovery(store, { item, key, state, latest }, now);
 	if (now < state.retryAt) return null;
 	const rung = recoveryRung(latest, item, store.node);
@@ -45,19 +48,18 @@ export async function recoverTrackerSession(
 	return submitRecovery(store, { item, key, state, launch }, { now, rung });
 }
 
-function recoveryBudget(
+function waitForRecoveryProvider(
 	store: TrackerPersistenceService,
-	{ key, latest, item }: { key: string; latest?: TrackerListedRun; item: TrackerItem }
-): TrackerRecoveryState {
-	const stored = JSON.parse(store.getMeta(key) ?? 'null') as TrackerRecoveryState | null;
-	const exhausted = stored?.failures.length === maxAttempts;
-	// Unblocking the held item is how Chief of Staff allows another attempt.
-	const cleared = item.status !== 'blocked';
-	if (!stored || (exhausted && cleared) || resetBudget(stored, latest, item)) return emptyState;
-	return {
-		...stored,
-		failures: stored.failures.filter((reason) => reason !== trackerHostCapacityHold)
-	};
+	latest: TrackerListedRun | undefined,
+	state: TrackerRecoveryState,
+	{ item, key, now }: { item: TrackerItem; key: string; now: number }
+) {
+	if (!latest || latest.auto_token === state.token) return null;
+	if (!state.token && item.status !== 'in_progress') return null;
+	const held = trackerHandoffHold(store, { item, run: latest, now });
+	if (!held) return null;
+	if (state.token) saveRecovery(store, key, { ...state, requestedAt: now });
+	return `Tracker relaunch is waiting: ${held}.`;
 }
 
 async function submitRecovery(
@@ -74,7 +76,7 @@ async function submitRecovery(
 	saveRecovery(store, key, pending);
 	const result = await launch(item, { token: pending.token, rung }).catch(() => undefined);
 	if (result?.status === 'requested' || result?.status === 'existing')
-		return `Tracker requested relaunch ${state.failures.length + 1}/${maxAttempts} on ${store.node}${rung ? ` using ${rung.model}` : ''}.`;
+		return `Tracker requested relaunch ${state.failures.length + 1}/${maxRecoveryAttempts} on ${store.node}${relaunchModel(rung)}.`;
 	return rejectRecoverySubmission(store, { item, key, state }, now, result);
 }
 
@@ -90,12 +92,14 @@ function rejectRecoverySubmission(
 	}
 	const reason =
 		result && 'reason' in result ? result.reason : 'Tracker could not submit the launch request.';
-	if (reason === trackerHostCapacityHold) {
+	if (hostWait(reason)) {
 		saveRecovery(store, key, state);
-		return 'Tracker is waiting for a free host session slot.';
+		return reason === trackerHostCapacityHold
+			? 'Tracker is waiting for a free host session slot.'
+			: `Tracker is waiting for host resources. ${reason}.`;
 	}
 	if (
-		/^(?:no approved Tracker repository or platform|no supported Tracker provider|Tracker model cannot be selected|launcher disabled)/.test(
+		/^(?:no approved Tracker repository or platform|no supported Tracker provider|Tracker model cannot be selected|(?:automatic )?launcher disabled)/.test(
 			reason
 		)
 	)
@@ -125,7 +129,7 @@ function checkRecovery(
 		const evidence = `run #${latest.id} ${latest.outcome ?? 'ended'}${latest.failure_reason ? ` (${latest.failure_reason})` : ''}`;
 		return recordFailure(store, { item, key, state }, now, evidence);
 	}
-	if (now - state.requestedAt < requestTimeout) return null;
+	if (now - state.requestedAt < sessionHealthInterval) return null;
 	if (item.auto === state.token) {
 		const run = new TrackerRunReadRepository(store.database, store.node)
 			.list({ itemId: item.id })
@@ -154,15 +158,15 @@ function recordFailure(
 		failures,
 		retryAt: now + recoveryPollInterval * 2 ** (failures.length - 1)
 	};
-	if (failures.length >= maxAttempts)
+	if (failures.length >= maxRecoveryAttempts)
 		return flagRecovery(
 			store,
 			{ ...context, state },
 			now,
-			`${maxAttempts} relaunch attempts failed. ${failures.join('; ')}.`
+			`${maxRecoveryAttempts} relaunch attempts failed. ${failures.join('; ')}.`
 		);
 	saveRecovery(store, context.key, state);
-	return `Relaunch ${failures.length}/${maxAttempts} failed: ${reason}. Tracker will retry.`;
+	return `Relaunch ${failures.length}/${maxRecoveryAttempts} failed: ${reason}. Tracker will retry.`;
 }
 
 export function flagRecoveryError(
@@ -173,39 +177,5 @@ export function flagRecoveryError(
 ) {
 	const key = `tracker_session_recovery:${item.id}`;
 	const state = JSON.parse(store.getMeta(key) ?? 'null') as TrackerRecoveryState | null;
-	return flagRecovery(store, { item, key, state: state ?? emptyState }, now, detail);
-}
-
-function flagRecovery(
-	store: TrackerPersistenceService,
-	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
-	now: number,
-	detail: string
-): null {
-	const current = new TrackerItemReadRepository(store.database).getStored(item.id);
-	if (
-		current.deleted ||
-		current.status !== 'in_progress' ||
-		current.auto !== item.auto ||
-		(current.needs_daniel && !current.resolved && trackerFlagBlocksRecovery(current.question))
-	)
-		return null;
-	const reason = `Tracker recovery: ${detail}`;
-	recordWatchdogAlert(
-		store,
-		{
-			itemId: item.id,
-			kind: 'recovery-failed',
-			reason,
-			identity: `${key}:${now}`,
-			persist: () => saveRecovery(store, key, { ...state, token: null })
-		},
-		now,
-		`${reason} On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`
-	);
-	return null;
-}
-
-function saveRecovery(store: TrackerPersistenceService, key: string, state: TrackerRecoveryState) {
-	store.writeMeta({ [key]: JSON.stringify(state) });
+	return flagRecovery(store, { item, key, state: state ?? emptyRecoveryState }, now, detail);
 }

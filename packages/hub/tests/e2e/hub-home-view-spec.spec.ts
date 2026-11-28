@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { talk } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /**
@@ -93,18 +94,16 @@ async function chatWithSpec(page: Page, size: keyof typeof sizes) {
 		route.fulfill({ json: { markdown, images: { 'sketch.png': pixel } } })
 	);
 	await page.goto('/');
-	await page
-		.getByRole('region', { name: /^Blocked - needs you/ })
-		.getByRole('button')
-		.filter({ hasText: 'service spec' })
-		.click();
+	await talk(page, 'notes');
 	return { fixture, outside, proof };
 }
 
 for (const size of ['desktop', 'phone'] as const) {
 	test(`View spec reads the document beside the answer choices (${size})`, async ({ page }) => {
 		const { fixture, outside, proof } = await chatWithSpec(page, size);
-		const open = page.getByRole('button', { name: /View spec/ });
+		const open = page
+			.getByRole('dialog', { name: 'Chief of Staff', exact: true })
+			.getByRole('button', { name: /View spec/ });
 		await expect(open).toContainText(`PR ${attachment.pr}`);
 		await shot(page, `hub-chat-view-spec-${size}`);
 		await open.click();

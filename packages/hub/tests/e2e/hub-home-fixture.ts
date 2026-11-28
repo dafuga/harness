@@ -1,3 +1,4 @@
+import { headerButton, needCards, planArtifacts, showColumn } from './hub-home-click-through';
 import type { Page } from '@playwright/test';
 import { expect } from '../../../../test/support/browserTest';
 import {
@@ -57,7 +58,7 @@ async function projectFixture(page: Page, projects: FixtureProject[], held?: Pro
 	});
 }
 
-export async function hubHomeFixture(page: Page, mode: HomeFixtureState) {
+export async function hubHomeFixture(page: Page, mode: HomeFixtureState, live = false) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({ json: { computers: [] } })
@@ -68,6 +69,7 @@ export async function hubHomeFixture(page: Page, mode: HomeFixtureState) {
 	await page.clock.setFixedTime(homeClock);
 	const data = mockup(mode);
 	const snapshot = homeData(data);
+	await planArtifacts(page, snapshot.plans[0]);
 	if (mode === 'busy')
 		snapshot.providers.routinesReadAt = new Date(homeClock - 10_800_000).toISOString();
 	if (mode === 'empty') snapshot.providers.quota = null;
@@ -93,7 +95,7 @@ export async function hubHomeFixture(page: Page, mode: HomeFixtureState) {
 		const granted = state.signedIn && state.actor.id === ada.id;
 		const hasSnapshot = granted && (mode !== 'unavailable' || released);
 		await route.fulfill({
-			json: { granted, snapshot: hasSnapshot ? snapshot : null, controlled: [...controlled] }
+			json: { granted, snapshot: hasSnapshot ? snapshot : null, controlled: [...controlled], live }
 		});
 	});
 	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
@@ -127,14 +129,16 @@ export async function unavailableHome(
 		waitForHubStatus(page, '/api/hub-home', 200),
 		page.goto('/')
 	]);
-	const projects = page.getByRole('region', { name: 'Projects', exact: true });
-	await expect(projects).toBeVisible();
 	await fit(page, page.viewportSize()!.width);
 	await capture('root');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connect your Mac');
-	await expect(page.getByRole('status').filter({ hasText: 'same Google account' })).toBeVisible();
-	await expect(projects.getByText('Loading projects…')).toHaveCount(0);
-	await projects.getByRole('button', { name: 'See all projects' }).click();
+	const notice = page.getByRole('status').filter({ hasText: 'same Google account' });
+	await expect(notice).toContainText('Connect your Mac');
+	await expect(page.getByRole('link', { name: 'Connect a computer' })).toHaveAttribute(
+		'href',
+		'/downloads/Harness-mac-arm64.zip'
+	);
+	const opener = headerButton(page, 'Projects');
+	await opener.click();
 	const dialog = page.getByRole('dialog', { name: 'Projects', exact: true });
 	await expect(dialog.getByText('Loading projects…')).toHaveCount(0);
 	await capture('projects');
@@ -151,16 +155,59 @@ export async function unavailableHome(
 	);
 	await capture('projects-recovered');
 	await page.keyboard.press('Escape');
-	await expect(projects.getByText(name, { exact: true })).toBeVisible();
-	await capture('tracker-projects');
+	await expect(opener).toBeFocused();
 }
 
+/** The page never scrolls sideways; a phone shows one board column, wider screens all four. */
 export async function fit(page: Page, width: number) {
-	const bounds = await page.evaluate(() => ({
-		width: document.documentElement.scrollWidth,
-		columns: getComputedStyle(document.querySelector('.hh-grid')!).gridTemplateColumns.split(' ')
-			.length
-	}));
-	expect(bounds.width).toBeLessThanOrEqual(width);
-	expect(bounds.columns).toBe(width === 390 ? 1 : width === 834 ? 2 : width === 1440 ? 3 : 4);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+		width
+	);
+	const shown = page.locator('.hb-column').filter({ visible: true });
+	await expect(shown).toHaveCount(width === 390 ? 1 : 4);
+}
+
+export const needsYouSizes = {
+	desktop: { width: 1440, height: 900 },
+	tablet: { width: 820, height: 1180 },
+	phone: { width: 390, height: 844 }
+};
+
+export async function needsYouHome(
+	page: Page,
+	size: keyof typeof needsYouSizes,
+	change: 'two-asks' | 'no-choices',
+	live = false
+) {
+	await page.setViewportSize(needsYouSizes[size]);
+	await page.emulateMedia({
+		colorScheme: size === 'tablet' ? 'light' : 'dark',
+		reducedMotion: 'reduce'
+	});
+	const fixture = await hubHomeFixture(page, 'default', live);
+	const [chief] = fixture.snapshot.agents;
+	if (change === 'two-asks')
+		fixture.snapshot.agents.push({
+			...chief,
+			id: 'harbor',
+			name: 'harbor',
+			itemId: 'item-harbor',
+			question: 'Ship harbor?',
+			confirm: undefined,
+			messages: [],
+			options: [
+				{ label: 'Ship harbor now', effect: 'Merges and releases.', recommended: true },
+				{ label: 'Hold harbor', effect: 'Waits a day.' }
+			]
+		});
+	else
+		for (const agent of fixture.snapshot.agents) {
+			delete agent.options;
+			delete agent.confirm;
+		}
+	await page.goto('/');
+	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await showColumn(page, 'Blocked');
+	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
+	return fixture;
 }
