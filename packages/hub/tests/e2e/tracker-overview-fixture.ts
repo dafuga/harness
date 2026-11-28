@@ -1,6 +1,7 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect } from '../../../../test/support/browserTest';
 import type { ScenarioManifest } from '../../../../src/core/unitTypes';
 import { buildStamp } from '../../../../src/utils/buildStamp';
@@ -39,7 +40,31 @@ function item(
 	return { id, title, status, updatedAt: at, due: null, live, stale: false };
 }
 
-const cutover = item('SYN-1', 'Confirm the cutover window', 'in_progress');
+const cutover = {
+	...item('SYN-1', 'Confirm the cutover window', 'in_progress'),
+	stage: 'design' as const,
+	planning: {
+		artifacts: {
+			design: {
+				summary: 'Review the cutover screens.',
+				pages: [
+					{
+						name: 'Cutover dashboard',
+						states: { empty: 'Show the next available window.' },
+						links: [
+							{
+								label: 'Dashboard design',
+								url: 'https://example.test/dashboard.png',
+								kind: 'image' as const
+							}
+						]
+					}
+				]
+			}
+		},
+		promotions: [{ stage: 'design' as const, by: 'fixture-planner', at }]
+	}
+};
 const audit = item('SYN-2', 'Rotate the audit key', 'blocked');
 const docs = item('SYN-3', 'Draft the release notes', 'in_progress', true);
 const notes = item('SYN-4', 'Summarise the field notes', 'open');
@@ -136,6 +161,11 @@ export async function overviewFixture(
 		open = resolve;
 	});
 	const overview: OverviewControl = { mode, calls: [], release: () => open() };
+	await page.route('https://example.test/dashboard.png', (route) =>
+		route.fulfill({
+			path: fileURLToPath(new URL('../../static/icons/harness-192.png', import.meta.url))
+		})
+	);
 	await page.route('**/api/tracker-overview/deliveries?project=*', (route) =>
 		route.fulfill({ json: { deliveries: [], cursor: null } })
 	);
@@ -200,6 +230,11 @@ async function buildOf(page: Page): Promise<string> {
 
 export async function capture(page: Page, testInfo: TestInfo, state: string, viewport: Viewport) {
 	await page.evaluate(() => document.fonts.ready);
+	await page
+		.locator('.tracker-planning-image')
+		.evaluateAll((images) =>
+			Promise.all(images.map((image) => (image as HTMLImageElement).decode()))
+		);
 	const buildId = await buildOf(page);
 	const body = await page.screenshot({ animations: 'disabled', caret: 'hide' });
 	await testInfo.attach(`${state}-${viewport.id}.png`, { body, contentType: 'image/png' });
