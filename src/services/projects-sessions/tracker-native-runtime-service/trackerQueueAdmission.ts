@@ -12,7 +12,6 @@ import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
 	TrackerLaunchIntent,
-	TrackerLaunchRung,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
 import {
@@ -21,6 +20,7 @@ import {
 	continuesStartedRun,
 	isDueNow
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { retryStart } from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,
@@ -34,7 +34,7 @@ export function automaticQueueHold(
 		policy?: TrackerDispatchPolicy;
 		intent: TrackerLaunchIntent;
 		now: number;
-		queued?: TrackerLaunchRung;
+		queued?: TrackerRunReceipt;
 		runs?: readonly TrackerRunReceipt[];
 	}
 ) {
@@ -48,7 +48,8 @@ export function automaticQueueHold(
 	);
 	if (held) return held;
 	// Admit with the model, so a held provider never takes a fleet slot from another one.
-	return policy.admit(item, intent, queued ?? intendedRung(item, intent, policy));
+	const retrying = queued && queuedRung(item, queued, { runs, policy });
+	return policy.admit(item, intent, retrying ?? intendedRung(item, intent, policy));
 }
 
 export function automaticHostHold(
@@ -75,9 +76,14 @@ function intendedRung(
 	return 'error' in pick ? null : pick.rung;
 }
 
-export function queuedRung(run: TrackerRunReceipt) {
-	const { rung: id, cli, model, effort, pinned } = run;
-	return cli === 'none' ? undefined : { id, cli, model, effort, pinned };
+/** A queued retry is admitted for the model it will start, so an old provider's hold cannot trap it. */
+function queuedRung(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	{ runs, policy }: { runs: readonly TrackerRunReceipt[]; policy: TrackerDispatchPolicy }
+) {
+	const { cli } = run;
+	return cli === 'none' ? undefined : retryStart(item, { ...run, cli }, { runs, policy }).rung;
 }
 
 /** Only the current owner may move a portable request and only before a run exists. */

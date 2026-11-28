@@ -529,6 +529,11 @@
 				"required": true
 			},
 			{
+				"name": "retryStart.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
 				"name": "retryStart.policy",
 				"type": "TrackerDispatchPolicy",
 				"required": true
@@ -1834,6 +1839,11 @@
 					{
 						"name": "retryStart.run",
 						"type": "Run",
+						"required": true
+					},
+					{
+						"name": "retryStart.runs",
+						"type": "readonly TrackerRunReceipt[]",
 						"required": true
 					},
 					{
