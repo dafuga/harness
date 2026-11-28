@@ -11,11 +11,12 @@
 		"level": "organism",
 		"uses": [
 			"desktop.component.game-create",
+			"desktop.component.projects-sessions-native-account-menu",
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
-			"hub.component.projects-sessions-hub-home-live",
 			"reports.component.modal",
+			"reports.component.projects-sessions-hub-home-hub-home-board",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -25,7 +26,7 @@
 	},
 	"owns": {
 		"source": ["packages/desktop/src/components/projects-sessions/DesktopHome.svelte"],
-		"symbols": ["DesktopHome", "DesktopHome.accountMenu"]
+		"symbols": ["DesktopHome", "DesktopHome.accountMenu", "DesktopHome.projectActions"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -62,6 +63,24 @@
 				"required": false,
 				"default": false,
 				"description": "Displays the shared decision cards with links to Home and the full Tracker inbox."
+			},
+			{
+				"name": "DesktopHome.surface",
+				"type": "'mac' | 'phone'",
+				"required": false,
+				"default": "mac"
+			},
+			{
+				"name": "DesktopHome.overview",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "DesktopHome.unread",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -87,6 +106,18 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "DesktopHome.projectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "DesktopHome.projectActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
@@ -97,22 +128,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.component.projects-sessions-native-account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.function.projects-sessions-desktop-home-view",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.module.development-tooling-tracker-inbox-follow-tracker-source",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.service.project-sync",
+			"unit": "desktop.store.projects-sessions-native-home",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "desktop.store.workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.style.native-home",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -132,22 +168,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.projects-sessions-hub-home-live",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.public-site-home-page",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-chat-context",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -162,12 +188,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.explorer-ui-explorer-kit-spec-document-view",
+			"unit": "reports.component.modal",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.modal",
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -198,11 +224,6 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-realtime-realtime-types",
 			"via": "import",
 			"origin": "derived"
 		}

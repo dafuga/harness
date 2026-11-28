@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/desktop/src/utils/projects-sessions/desktopHomeView.ts"],
-		"symbols": ["desktopHomeView"]
+		"source": [
+			"packages/desktop/src/utils/projects-sessions/desktopHomeView.ts",
+			"packages/desktop/src/utils/projects-sessions/desktopHomeView.types.ts"
+		],
+		"symbols": ["desktopHomeView", "DesktopHomeReading"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -37,6 +40,12 @@
 				"type": "number",
 				"required": true,
 				"description": "Current Unix time in milliseconds, used to classify scheduled and past-due work."
+			},
+			{
+				"name": "desktopHomeView.surface",
+				"type": "string",
+				"required": false,
+				"default": "mac"
 			}
 		],
 		"outputs": [
@@ -75,6 +84,12 @@
 						"type": "number",
 						"required": true,
 						"description": "Current Unix time in milliseconds, used to classify scheduled and past-due work."
+					},
+					{
+						"name": "desktopHomeView.surface",
+						"type": "string",
+						"required": false,
+						"default": "mac"
 					}
 				],
 				"outputs": [

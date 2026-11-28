@@ -98,6 +98,12 @@
 				"type": "() => void",
 				"required": true,
 				"description": "Dismisses the modal and returns focus to its opener."
+			},
+			{
+				"name": "HubHomeDialogs.projectActions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

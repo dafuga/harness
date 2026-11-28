@@ -26,7 +26,7 @@
 	},
 	"owns": {
 		"source": ["packages/desktop/src/routes/+page.svelte"],
-		"symbols": ["+page", "+page.blockers", "+page.phoneAccess"]
+		"symbols": ["+page", "+page.blockers", "+page.phoneAccess", "+page.savedInbox"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -61,6 +61,18 @@
 				"outputs": [
 					{
 						"name": "+page.phoneAccess",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "+page.savedInbox",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "+page.savedInbox",
 						"type": "markup"
 					}
 				],

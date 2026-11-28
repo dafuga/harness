@@ -1,4 +1,9 @@
 /* @harness-uid u_ycw5bcss23 */
+/* The apps' document styles give paragraphs and headings their own margins; the board and its
+   panel space everything with gaps. Later rules here may still add a margin. */
+.hh-home .hb-board :where(p, h2, h3) {
+	margin: 0;
+}
 /* One or two quiet lines: the page's section padding would leave a hole above the numbers. */
 .hh-home .po-page.hb-header-extras {
 	padding-block: var(--hx-space-12);

@@ -81,6 +81,13 @@ export function boardTitle(title: string): string {
 
 /** @pure Why the board shows only questions, and where to get the Mac app when none is linked. */
 export function boardNotice(view: HomeView): { text: string; connect?: string } {
+	// The Mac and iPhone apps read one computer themselves, and say how that read went.
+	const own = view.native?.boardNotice;
+	return own ? { text: own } : linkedNotice(view);
+}
+
+/** @pure The same, for the computers linked to a signed-in Hub account. */
+function linkedNotice(view: HomeView): { text: string; connect?: string } {
 	const reading = view.computers;
 	if (!reading || view.agents === null) return { text: 'Asking your linked Mac for its tasks…' };
 	const connect = view.linkedComputers ? undefined : view.connectMacHref;

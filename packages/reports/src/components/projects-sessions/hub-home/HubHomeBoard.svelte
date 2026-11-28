@@ -6,6 +6,7 @@
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 	import { boardView } from './hubHomeBoardView';
+	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice } from './hubHomeBoardText';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
@@ -37,6 +38,10 @@
 	let limits = $state<Partial<Record<HomeBoardColumn, number>>>({});
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
+	const swipe = boardColumnSwipe(
+		() => column,
+		(next) => (column = next)
+	);
 	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
@@ -146,7 +151,7 @@
 				? `, and ${board.unlistedOpen} more open tasks are not listed`
 				: ''}. Update Harness on your Mac to see the whole board.</hx-p
 		>{/if}
-	<hx-div class="hb-columns">
+	<hx-div class="hb-columns" {@attach swipe}>
 		{#each board.columns as entry (entry.id)}
 			{@const limit = limits[entry.id] ?? firstShown}
 			{@const rest = entry.cards.length - Math.min(limit, entry.cards.length)}
