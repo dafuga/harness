@@ -12,7 +12,12 @@
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.ts",
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.types.ts"
 		],
-		"symbols": ["trackerLaunchPlacement", "TrackerPlacedLaunch", "TrackerFleetView"]
+		"symbols": [
+			"trackerLaunchPlacement",
+			"TrackerPlacementReservation",
+			"TrackerPlacedLaunch",
+			"TrackerFleetView"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -29,7 +34,7 @@
 			},
 			{
 				"name": "trackerLaunchPlacement.reserved",
-				"type": "ReadonlyMap<string, TrackerWorkDemand>",
+				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
 				"required": false
 			}
 		],
@@ -57,7 +62,7 @@
 					},
 					{
 						"name": "trackerLaunchPlacement.reserved",
-						"type": "ReadonlyMap<string, TrackerWorkDemand>",
+						"type": "ReadonlyMap<string, TrackerPlacementReservation>",
 						"required": false
 					}
 				],

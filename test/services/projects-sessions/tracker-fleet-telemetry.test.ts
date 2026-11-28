@@ -49,6 +49,8 @@ test('both computers see each other in machines, place and status', async () => 
 			const placed = await call(runtime, ['place', '--kind', 'claude']);
 			expect(placed.data.recommended).toBe(peerNode);
 			expect(placed.text).toContain('use harbor-mbp-2 (claude, needs 2 GB)');
+			const heavy = await call(runtime, ['place', '--kind', 'build']);
+			expect(heavy.data).toMatchObject({ recommended: hubNode, needs_cores: 5, needs_ram_gb: 4 });
 		}
 		const detail = await call(nodes.hub, ['machines', 'mb2', '--hours', '1']);
 		expect(detail.data.history.length).toBeGreaterThan(0);

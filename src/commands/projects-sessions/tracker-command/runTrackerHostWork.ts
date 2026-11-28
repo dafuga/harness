@@ -3,9 +3,11 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:os';
 import { clearInterval, setInterval } from 'node:timers';
+import { setTimeout as delay } from 'node:timers/promises';
 import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWork';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerHostWorkClaim } from '../../../repositories/projects-sessions/TrackerHostWorkRepository.types';
+import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerFleetNodes } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import { fetchNativeTracker } from './fetchNativeTracker';
 
@@ -61,18 +63,7 @@ async function runTrackedHostWork(
 async function chooseHeavyTestHost(config: TrackerNodeConfig, command: string[]) {
 	if (!(Number(process.env.TRACKER_RUN_ID) > 0))
 		throw new Error('Run this inside a managed session.');
-	const response = await fetchNativeTracker(
-		config,
-		{ method: 'GET', path: '/place?kind=build' },
-		`tracker-run-${process.env.TRACKER_RUN_ID}@${config.node}`
-	);
-	if (!response.ok) throw new Error(`Heavy test placement failed (HTTP ${response.status}).`);
-	const placement = await response.json();
-	const host = placement.ranked?.find(
-		(row: { node: string; role: string; fits: boolean }) =>
-			row.fits && row.role !== 'shared' && trackerFleetNodes.includes(row.node)
-	)?.node;
-	if (!host) throw new Error('No Mac has CPU and RAM available for a heavy test lane.');
+	const { host, placement } = await waitForHeavyTestHost(config);
 	const cpus = String(Math.max(1, Math.ceil(placement.needs_cores)));
 	const memory = String(Math.max(512, Math.ceil(placement.needs_ram_gb * 1024)));
 	const argv = [
@@ -89,7 +80,44 @@ async function chooseHeavyTestHost(config: TrackerNodeConfig, command: string[])
 	];
 	if (host === config.node) return { host, argv };
 	const remote = argv.map((arg) => "'" + arg.replaceAll("'", "'\\''") + "'").join(' ');
-	return { host, argv: ['ssh', '-o', 'BatchMode=yes', '--', host, remote] };
+	return { host, argv: [...sshBatch, '--', host, remote] };
+}
+
+const sshBatch = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
+
+async function waitForHeavyTestHost(config: TrackerNodeConfig) {
+	const wait = AbortSignal.timeout(30 * 60_000);
+	let announced = false;
+	while (true) {
+		const placement = await readHeavyTestPlacement(config);
+		const candidates = placement.ranked.filter(
+			(row) => row.fits && row.role !== 'shared' && trackerFleetNodes.includes(row.node)
+		);
+		for (const { node } of candidates) {
+			if (
+				node === config.node ||
+				(await runCommand([...sshBatch, '--', node, '/usr/bin/true'], async () => {})) === 0
+			)
+				return { host: node, placement };
+		}
+		if (candidates.length) throw new Error('Eligible test computers are unreachable over SSH.');
+		if (!announced) console.error('Waiting for a Mac with CPU and RAM for a heavy test lane.');
+		announced = true;
+		await delay(5000, undefined, { signal: wait });
+	}
+}
+
+async function readHeavyTestPlacement(config: TrackerNodeConfig): Promise<TrackerPlacement> {
+	const response = await fetchNativeTracker(
+		config,
+		{ method: 'GET', path: '/place?kind=build' },
+		`tracker-run-${process.env.TRACKER_RUN_ID}@${config.node}`
+	);
+	if (!response.ok) throw new Error(`Heavy test placement failed (HTTP ${response.status}).`);
+	const placement = (await response.json()) as TrackerPlacement;
+	if (!(placement.needs_cores > 0 && placement.needs_ram_gb > 0 && Array.isArray(placement.ranked)))
+		throw new Error('This Tracker service did not provide a CPU and RAM estimate.');
+	return placement;
 }
 
 async function updateClaim(

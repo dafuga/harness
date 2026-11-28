@@ -1,7 +1,7 @@
 // @harness-uid u_ozo3bmxmpo
 import {
 	trackerActualUtilization,
-	trackerUtilizationTargets
+	trackerMachineTargets
 } from '../../../utils/projects-sessions/placeTrackerWork';
 import type { TrackerMachineRow } from '../../../utils/projects-sessions/trackerMachine.types';
 
@@ -18,7 +18,10 @@ export function trackerMachineSummary(row: TrackerMachineRow) {
 		...(sample && {
 			cores: sample.cores,
 			...(status !== 'offline' && {
-				utilization: { actual: trackerActualUtilization(sample), target: trackerUtilizationTargets }
+				utilization: {
+					actual: trackerActualUtilization(sample),
+					target: trackerMachineTargets(row, sample)
+				}
 			}),
 			load: sample.load,
 			cpu_busy_pct: sample.cpu_busy_pct,

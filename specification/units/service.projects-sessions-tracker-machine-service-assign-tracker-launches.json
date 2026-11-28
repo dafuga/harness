@@ -52,11 +52,6 @@
 	},
 	"dependencies": [
 		{
-			"unit": "function.projects-sessions-tracker-machine-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "repository.projects-sessions-tracker-item-read",
 			"via": "import",
 			"origin": "derived"

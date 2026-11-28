@@ -37,8 +37,10 @@ const noWork = { cores: 0, ramGB: 0 };
 
 export function trackerActualUtilization(sample: TrackerResourceSample) {
 	return {
-		cpu: sample.cpu_busy_pct === null ? null : Math.round(sample.cpu_busy_pct),
-		ram: Math.round(100 - (sample.ram.pressure_free_pct ?? sample.ram.available_pct))
+		cpu: sample.cpu_busy_pct === null ? null : Math.round(100 * clamp(sample.cpu_busy_pct / 100)),
+		ram: Math.round(
+			100 * (1 - clamp((sample.ram.pressure_free_pct ?? sample.ram.available_pct) / 100))
+		)
 	};
 }
 
@@ -150,6 +152,14 @@ function placementCapacity(
 				totalGB - (row.role === 'shared' ? 4 : 2)
 			);
 	return { cores: sample.cores * (trackerUtilizationTargets.cpu / 100), ramGB };
+}
+
+export function trackerMachineTargets(row: TrackerMachineRow, sample: TrackerResourceSample) {
+	const limits = placementCapacity(row, sample);
+	return {
+		cpu: trackerUtilizationTargets.cpu,
+		ram: Math.round(100 * clamp((limits.ramGB * 1024) / sample.ram.total_mb))
+	};
 }
 
 function placementHeadroom(

@@ -1,4 +1,8 @@
-import type { TrackerPlacedLaunch, TrackerFleetView } from './trackerLaunchPlacement.types';
+import type {
+	TrackerPlacedLaunch,
+	TrackerFleetView,
+	TrackerPlacementReservation
+} from './trackerLaunchPlacement.types';
 // @harness-uid u_5hr7siszzq
 import { classifyTrackerTask, sizeOf } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
@@ -21,7 +25,7 @@ const browserWork = /\b(browser|playwright|e2e)\b/i;
 export function trackerLaunchPlacement(
 	item: TrackerModelItem & { repo?: string | null },
 	view: TrackerFleetView,
-	reserved?: ReadonlyMap<string, TrackerWorkDemand>
+	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
@@ -34,7 +38,9 @@ export function trackerLaunchPlacement(
 		reserved,
 		agentSession: true
 	});
-	const best = placement.ranked.find((entry) => entry.fits && eligible.has(entry.node));
+	const best = placement.ranked.find(
+		({ node, fits }) => fits && (eligible.get(node) ?? 0) > (reserved?.get(node)?.sessions ?? 0)
+	);
 	if (!best) return undefined;
 	const reasons = best.reasons.slice(0, 2).join('; ');
 	return {
@@ -52,16 +58,18 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 	}
 }
 
-function launcherNodes(view: TrackerFleetView, project: string): Set<string> {
+function launcherNodes(view: TrackerFleetView, project: string): Map<string, number> {
 	const now = view.now();
 	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
-	return new Set(
+	return new Map(
 		view.samples().flatMap((value) => {
 			const sample = trackerMachineSample.safeParse(value).data;
 			if (!sample || !fresh(sample.at)) return [];
 			const { enabled, last_error, last_tick_at, capacity } = sample.runner;
 			if (!enabled || last_error || !fresh(last_tick_at)) return [];
-			return capacity?.freeSlots && capacity.projects[project] ? [sample.node] : [];
+			return capacity?.freeSlots && capacity.projects[project]
+				? [[sample.node, capacity.freeSlots] as const]
+				: [];
 		})
 	);
 }

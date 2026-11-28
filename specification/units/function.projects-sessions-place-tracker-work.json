@@ -19,6 +19,7 @@
 			"trackerWorkDemand",
 			"trackerObservedDemand",
 			"placeTrackerWork",
+			"trackerMachineTargets",
 			"TrackerWorkPreference"
 		]
 	},
@@ -57,6 +58,16 @@
 				"required": false,
 				"default": {},
 				"description": "Kind of work, RAM it needs in GB and computers to leave out. Defaults to general work with none left out."
+			},
+			{
+				"name": "trackerMachineTargets.row",
+				"type": "TrackerMachineRow",
+				"required": true
+			},
+			{
+				"name": "trackerMachineTargets.sample",
+				"type": "TrackerResourceSample",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -155,6 +166,29 @@
 						"name": "placeTrackerWork",
 						"type": "TrackerPlacement",
 						"description": "Candidates ranked with fitting ones first, their reasons, and the recommended computer or null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineTargets",
+				"inputs": [
+					{
+						"name": "trackerMachineTargets.row",
+						"type": "TrackerMachineRow",
+						"required": true
+					},
+					{
+						"name": "trackerMachineTargets.sample",
+						"type": "TrackerResourceSample",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineTargets",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
