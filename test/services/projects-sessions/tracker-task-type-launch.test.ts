@@ -1,5 +1,3 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import {
@@ -9,64 +7,16 @@ import {
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { recoveryRung } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory';
-import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
-import { withTempDir } from '../../support/temporary';
-import type { TrackerTaskTypeHost as Host } from './tracker-task-type-launch.test.types';
-
-const start = Date.parse('2026-11-28T20:00:00Z');
-const prefer = { provider: 'claude', until: '2026-11-29T21:00:00.000Z' };
-function withHost(run: (host: Host) => Promise<void>) {
-	return withTempDir('hnt-task-type-', async (root) => {
-		// The synthetic driver lists every session it started until the test ends them.
-		const endSessions = () => writeFileSync(join(root, 'sessions'), '[]');
-		const host = { ...quotaHost(root), endSessions };
-		host.clock.now = start;
-		try {
-			await run(host);
-		} finally {
-			host.database.close();
-		}
-	});
-}
-
-const latestRun = (host: Host, itemId: string) =>
-	host.database
-		.prepare(
-			`SELECT id, rung, cli, model, effort, task_type, state, reason FROM runs
-			WHERE item_id = ? ORDER BY id DESC LIMIT 1`
-		)
-		.get(itemId) as Record<string, string> & { id: number };
-
-async function create(host: Host, title: string, fields: object = {}) {
-	const { status, body } = await host.api('POST', '/items', {
-		title,
-		project: 'Harness',
-		force: true,
-		...fields
-	});
-	expect(status, JSON.stringify(body)).toBeLessThan(300);
-	return (body.item ?? body).id as string;
-}
-
-async function launch(host: Host, id: string, options: object = {}) {
-	const body = { computer: quotaNode, ...options };
-	const response = await host.api('POST', `/items/${id}/launch`, body);
-	expect(response.status, JSON.stringify(response.body)).toBeLessThan(300);
-	await host.tick();
-}
-
-async function fail(host: Host, itemId: string) {
-	const { id } = latestRun(host, itemId);
-	const meta = host.runtime.store.getMeta(`harness_dispatch_run:${id}`)!;
-	const { revision } = JSON.parse(meta) as { revision: number };
-	host.clock.now += 60_000;
-	await host.runtime.dispatch!.record(
-		itemId,
-		{ id, revision },
-		{ type: 'monitor', session: 'exited', exitCode: 1 }
-	);
-	host.endSessions();
-}
+import { quotaNode } from '../../support/trackerQuotaPauseFixture';
+import {
+	create,
+	fail,
+	latestRun,
+	launch,
+	prefer,
+	start,
+	withHost
+} from '../../support/trackerTaskTypeHost';
 
 test('add and update --kind set the task type that show and list report', () =>
 	withHost(async (host) => {
@@ -192,39 +142,6 @@ test('a lost session relaunches one rung up, and a context handoff keeps its mod
 			task_type: 'default'
 		});
 	}));
-
-test.each(['failed', 'timed_out', 'abandoned'])(
-	'a watchdog retry of a %s run takes the current routing, not that model',
-	(outcome) =>
-		withHost(async (host) => {
-			await host.api('POST', '/autolaunch/prefer', prefer);
-			const id = await create(host, 'Add the synthetic export view');
-			await launch(host, id);
-			const runs = new TrackerRunReadRepository(host.database, quotaNode);
-			const items = new TrackerItemReadRepository(host.database, () => host.clock.now);
-			const old = {
-				...runs.list({ itemId: id })[0],
-				state: 'finished' as const,
-				outcome,
-				failure_reason: 'synthetic failure',
-				model: 'claude-fable-5-2',
-				rung: 'fable'
-			};
-			const rung = recoveryRung(old, items.getStored(id), quotaNode)!;
-			host.database.prepare("UPDATE runs SET state = 'finished', outcome = ?").run(outcome);
-			host.endSessions();
-			host.runtime.store.appendLocal({ itemId: id, fields: { status: 'in_progress', auto: null } });
-			const result = await host.runtime.dispatch!.request(id, {
-				source: 'recovery',
-				token: 'relaunch-token',
-				expectedAuto: null,
-				rung
-			});
-			expect(result).toMatchObject({ status: 'requested' });
-			expect(latestRun(host, id).id).toBeGreaterThan(old.id);
-			expect(latestRun(host, id).model).toBe('claude-sonnet-5-5');
-		})
-);
 
 test('older run tables gain the task type and an older peer cannot erase it', () => {
 	const database = new DatabaseSync(':memory:');
