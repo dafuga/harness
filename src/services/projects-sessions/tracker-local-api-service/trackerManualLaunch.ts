@@ -24,8 +24,9 @@ export function planTrackerManualLaunch(
 			fields: {
 				...(off && { auto: null }),
 				schedule_off: off ? 1 : 0,
+				schedule_hold_reason: off ? 'Automatic launch paused by operator' : null,
 				schedule_status: null,
-				'note+': off ? 'auto-launch turned off' : 'automatic due launch allowed'
+				'note+': off ? 'auto-launch turned off for 24 hours' : 'automatic due launch allowed'
 			}
 		};
 	}

@@ -1,1 +1,3 @@
 {"event":"loop.created","timestamp":"2026-11-28T10:21:58.987Z","name":"7pbgwx-auto-launch","goal":"Prove operator holds expire, open launch holds explain why work is waiting, and a held preferred Mac can fall back safely","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-28T10:24:00.457Z","loop":"7pbgwx-auto-launch","step":"spec","evidence":"Scheduler retained explicit unlaunch past 24h, legacy opt-outs had no reason/expiry and digest omitted the hold."}
+{"event":"step.completed","timestamp":"2026-11-28T10:24:02.425Z","loop":"7pbgwx-auto-launch","step":"coverage","evidence":"Extended the existing runtime due tick, native dry-run and digest project cases."}

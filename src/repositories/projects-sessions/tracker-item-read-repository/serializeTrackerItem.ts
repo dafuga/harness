@@ -1,4 +1,5 @@
 // @harness-uid u_xba7ieg4je
+import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerAttachments } from '../../../utils/projects-sessions/trackerAttachments';
 import { trackerItemPriority } from '../../../utils/projects-sessions/trackerItemPriority';
 import type { SqliteStatement } from '../../../core/development-tooling/sqliteTypes';
@@ -13,7 +14,12 @@ import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOp
 import { TrackerItemReadError } from './TrackerItemReadError';
 
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
-export function serializeTrackerItem(row: TrackerItemRow, notes: SqliteStatement): TrackerItem {
+export function serializeTrackerItem(
+	row: TrackerItemRow,
+	notes: SqliteStatement,
+	now: number
+): TrackerItem {
+	const hold = trackerScheduleHold(row, now);
 	return {
 		id: row.id,
 		...itemClassification(row),
@@ -35,7 +41,8 @@ export function serializeTrackerItem(row: TrackerItemRow, notes: SqliteStatement
 		launch_target: nullIfEmpty(row.launch_target),
 		launch_source: nullIfEmpty(row.launch_source),
 		launch_pick: nullIfEmpty(row.launch_pick),
-		schedule_off: Boolean(Number(row.schedule_off)),
+		schedule_off: Boolean(hold) || (row.kind === 'reminder' && row.schedule_off === '1'),
+		...(hold && row.kind !== 'reminder' && { schedule_hold: hold }),
 		schedule_status: nullIfEmpty(row.schedule_status),
 		model: nullIfEmpty(row.model),
 		sensitive: Boolean(Number(row.sensitive)),

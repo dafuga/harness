@@ -1,4 +1,5 @@
 // @harness-uid u_xba7ieg4je
+import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerItemPriority } from '../../../utils/projects-sessions/trackerItemPriority';
 import type {
 	TrackerDigest,
@@ -34,12 +35,17 @@ export function buildTrackerDigest(
 		due_today: [],
 		recurring_missed: [],
 		chased_7d: [],
-		queued: []
+		queued: [],
+		launch_holds: []
 	};
 	for (const row of rows) {
 		const item = summarize(row, nowMs);
 		followThrough(groups, { row, item, nowMs, runs });
-		if (digestActive(row, nowMs)) groupActive(groups, row, item, { today, timeZone });
+		if (digestActive(row, nowMs)) {
+			groupActive(groups, row, item, { today, timeZone });
+			const held = openLaunchHold(row, item, nowMs);
+			if (held) groups.launch_holds.push(held);
+		}
 	}
 	splitTrackerAsks(groups);
 	groups.chased_7d.sort((a, b) => (b.chased_at ?? '').localeCompare(a.chased_at ?? ''));
@@ -77,6 +83,19 @@ function followThrough(
 	if (item.needs_daniel) groups.needs_daniel.push(item);
 	const queue = queuedLaunch(row, item, nowMs, runs);
 	if (queue) groups.queued.push(queue);
+}
+
+function openLaunchHold(row: TrackerItemRow, item: TrackerDigestItem, now: number) {
+	if (
+		row.status !== 'open' ||
+		(row.kind ?? 'task') !== 'task' ||
+		row.every ||
+		item.needs_daniel ||
+		row.auto
+	)
+		return undefined;
+	const hold = trackerScheduleHold(row, now);
+	return hold ? { ...item, ...hold } : undefined;
 }
 
 function groupActive(

@@ -79,7 +79,7 @@ function trackerStopControl(
 ) {
 	return {
 		stopTarget(reference: string) {
-			const items = new TrackerItemReadRepository(store.database);
+			const items = new TrackerItemReadRepository(store.database, now);
 			const runId = localRunId(reference);
 			const itemId = stopItemId(store, items, { reference, runId });
 			const item = items.getStored(itemId);
@@ -89,13 +89,14 @@ function trackerStopControl(
 				itemId,
 				fields: {
 					schedule_off: 1,
+					schedule_hold_reason: 'Run stopped by operator',
 					auto: null,
 					launch_target: null,
 					launch_source: null,
 					launch_pick: null,
 					'note+': run
-						? `stop requested for run #${run.id}; automatic launch turned off`
-						: 'launch stopped; automatic launch turned off'
+						? `stop requested for run #${run.id}; automatic launch paused for 24 hours`
+						: 'launch stopped; automatic launch paused for 24 hours'
 				}
 			});
 			return { item: items.getStored(itemId), run };

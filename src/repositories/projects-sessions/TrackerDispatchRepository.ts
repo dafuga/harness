@@ -1,4 +1,5 @@
 // @harness-uid u_ksy76trvsj
+import { trackerManualIntakeProjection } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
 import {
 	trackerBudgetNode,
 	trackerHomeProject
@@ -133,7 +134,9 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	readSnapshot(itemId: string): TrackerDispatchSnapshot {
 		const database = this.store.database;
 		const row = database
-			.prepare(`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source FROM items i WHERE i.id = ?`)
+			.prepare(
+				`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection} FROM items i WHERE i.id = ?`
+			)
 			.get(itemId) as TrackerDispatchRow | undefined;
 		const runs = dispatchRunRows(database, this.node, itemId);
 		const { id } = database
@@ -145,7 +148,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		const lastDueStartAt =
 			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
 		return {
-			item: row ? dispatchItem(row, runs) : null,
+			item: row ? dispatchItem(row, runs, this.options.now?.() ?? Date.now()) : null,
 			runs,
 			nextRunId: id,
 			activeSessionKeys: sessions?.activeSessionKeys,

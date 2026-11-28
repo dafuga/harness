@@ -140,6 +140,7 @@ export function schedulingHold(
 		| 'deleted'
 		| 'awaitingAnswer'
 		| 'scheduleOff'
+		| 'scheduleHoldReason'
 		| 'recurring'
 		| 'parkedUntil'
 	>,
@@ -147,7 +148,7 @@ export function schedulingHold(
 ): string | null {
 	if (item.deleted || item.status === 'done' || item.status === 'ignored')
 		return 'item is inactive';
-	if (item.scheduleOff) return 'automatic launch opted out';
+	if (item.scheduleOff) return item.scheduleHoldReason ?? 'automatic launch opted out';
 	if (item.kind !== 'task') return `item is a ${item.kind}; only tasks can launch`;
 	if (item.recurring) return 'recurring item';
 	if (item.awaitingAnswer) return 'waiting on Daniel';
