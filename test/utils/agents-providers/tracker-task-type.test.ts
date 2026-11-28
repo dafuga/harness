@@ -129,6 +129,21 @@ test('two failed Opus attempts send hard work to Fable, then Astra', () => {
 	expect(pickTrackerModel(item, { ...on, evidence: both }).rung.id).toBe('fable');
 });
 
+test('lost Opus sessions climb but never count as Opus struggling', () => {
+	const lost = { ...failedOpus, lost: true };
+	const evidence = { failed: [lost, lost, lost], incidents: [] };
+	const coordinator = { title: 'Coordinate the release push' };
+	expect(pickTrackerModel(coordinator, { ...off, evidence }).rung.id).toBe('opus');
+	expect(retryTrackerModel(coordinator, opus, { ...off, evidence }).id).toBe('opus');
+	const sonnet = { model: 'claude-sonnet-5-5', effort: 'medium', lost: true };
+	expect(
+		pickTrackerModel(
+			{ title: 'Add CSV export' },
+			{ ...on, evidence: { failed: [sonnet], incidents: [] } }
+		).rung
+	).toMatchObject({ id: 'sonnet', effort: 'high' });
+});
+
 test('one model-quality incident on Opus escalates, and Astra is never a first choice', () => {
 	const item = { title: 'Fix a race condition' };
 	const evidence = { failed: [], incidents: ['claude-opus-5-5:high'] };

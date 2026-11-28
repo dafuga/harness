@@ -14,11 +14,37 @@ export function trackerItemModelEvidence(
 	notes: TrackerEvidenceNotes
 ): TrackerModelEvidence {
 	return {
-		failed: runs
-			.filter((run) => attemptFailed(run, notes))
-			.map(({ model, effort }) => ({ model, effort: effort ?? null })),
+		failed: runs.filter((run) => attemptFailed(run, notes)).map((run) => modelFailure(run, notes)),
 		incidents: notes.flatMap(({ text }) => incidentNote.exec(text)?.[1] ?? [])
 	};
+}
+
+/**
+ * The item's evidence including the attempt now being retried, which may not be saved yet.
+ * A saved lost session keeps being judged as lost.
+ */
+export function trackerRetryEvidence(
+	saved: readonly TrackerEvidenceRun[],
+	notes: TrackerEvidenceNotes,
+	failing?: Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>
+): TrackerModelEvidence {
+	const same = (run: TrackerEvidenceRun) => failing?.id === run.id && failing.node === run.node;
+	const evidence = trackerItemModelEvidence(
+		saved.filter((run) => !same(run)),
+		notes
+	);
+	if (!failing) return evidence;
+	const retried = modelFailure({ ...saved.find(same), ...failing }, notes);
+	return { ...evidence, failed: [...evidence.failed, retried] };
+}
+
+function modelFailure(
+	run: Pick<TrackerEvidenceRun, 'model' | 'effort'> & Partial<TrackerEvidenceRun>,
+	notes: TrackerEvidenceNotes
+) {
+	const { model, effort = null } = run;
+	const lost = lostWithoutHandoff(run as TrackerEvidenceRun, notes);
+	return { model, effort, ...(lost && { lost }) };
 }
 
 function attemptFailed(run: TrackerEvidenceRun, notes: TrackerEvidenceNotes) {

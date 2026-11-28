@@ -12,7 +12,7 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
-import { trackerItemModelEvidence } from './trackerItemModelEvidence';
+import { trackerRetryEvidence } from './trackerItemModelEvidence';
 import { trackerClaudePreferredUntil } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
 
@@ -40,15 +40,9 @@ export function trackerHostModelPolicy(
 	};
 	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
 	const withEvidence = (item: TrackerDispatchItem, failing?: TrackerRetryAttempt) => {
-		const runs = history
-			.list({ itemId: item.id })
-			.filter(({ id, node }) => !(failing?.id === id && failing.node === node));
-		const evidence = trackerItemModelEvidence(runs, items.getStored(item.id).notes_log);
-		if (failing) {
-			const { model, effort = null } = failing;
-			evidence.failed = [...evidence.failed, { model, effort }];
-		}
-		return { ...selection(), evidence };
+		const saved = history.list({ itemId: item.id });
+		const notes = items.getStored(item.id).notes_log;
+		return { ...selection(), evidence: trackerRetryEvidence(saved, notes, failing) };
 	};
 	return {
 		maxRetries,

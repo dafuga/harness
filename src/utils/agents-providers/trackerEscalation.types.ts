@@ -4,6 +4,8 @@ import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 export interface TrackerModelFailure {
 	model: string;
 	effort: string | null;
+	/** The session vanished, which climbs a rung but does not show the model struggling. */
+	lost?: boolean;
 }
 
 /** What has already gone wrong on one item. */

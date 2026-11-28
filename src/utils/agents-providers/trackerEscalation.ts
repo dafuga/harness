@@ -51,16 +51,20 @@ function incidentFailure(spec: string): TrackerModelFailure {
 	return { model, effort: effort ?? null };
 }
 
+// A lost session may be a restart or an install, so only real failures count against a model.
+const struggles = ({ failed }: TrackerModelEvidence) => failed.filter(({ lost }) => !lost);
+
 /** Opus is struggling after two failed attempts on the item, or one model-quality incident. */
-function opusStruggles({ failed, incidents }: TrackerModelEvidence) {
+function opusStruggles(evidence: TrackerModelEvidence) {
 	const opus = (model: string) => sameModel('claude-opus-5-5', model);
-	return failed.filter(({ model }) => opus(model)).length >= 2 || incidents.some(opus);
+	const failures = struggles(evidence).filter(({ model }) => opus(model));
+	return failures.length >= 2 || evidence.incidents.some(opus);
 }
 
-function struck(rung: TrackerModelRung, { failed, incidents }: TrackerModelEvidence) {
+function struck(rung: TrackerModelRung, evidence: TrackerModelEvidence) {
 	return (
-		failed.some(({ model }) => model === rung.model) ||
-		incidents.some((named) => sameModel(rung.model, named))
+		struggles(evidence).some(({ model }) => model === rung.model) ||
+		evidence.incidents.some((named) => sameModel(rung.model, named))
 	);
 }
 

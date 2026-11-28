@@ -302,6 +302,7 @@
 			"spokeGrant",
 			"spokeAutomaticPermit",
 			"trackerItemModelEvidence",
+			"trackerRetryEvidence",
 			"lostWithoutHandoff",
 			"hasContextCheckpoint",
 			"TrackerEvidenceRun",
@@ -1640,6 +1641,21 @@
 				"name": "trackerItemModelEvidence.notes",
 				"type": "TrackerEvidenceNotes",
 				"required": true
+			},
+			{
+				"name": "trackerRetryEvidence.saved",
+				"type": "readonly TrackerEvidenceRun[]",
+				"required": true
+			},
+			{
+				"name": "trackerRetryEvidence.notes",
+				"type": "TrackerEvidenceNotes",
+				"required": true
+			},
+			{
+				"name": "trackerRetryEvidence.failing",
+				"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+				"required": false
 			},
 			{
 				"name": "lostWithoutHandoff.run",
@@ -5129,6 +5145,34 @@
 				"outputs": [
 					{
 						"name": "trackerItemModelEvidence",
+						"type": "TrackerModelEvidence"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRetryEvidence",
+				"inputs": [
+					{
+						"name": "trackerRetryEvidence.saved",
+						"type": "readonly TrackerEvidenceRun[]",
+						"required": true
+					},
+					{
+						"name": "trackerRetryEvidence.notes",
+						"type": "TrackerEvidenceNotes",
+						"required": true
+					},
+					{
+						"name": "trackerRetryEvidence.failing",
+						"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRetryEvidence",
 						"type": "TrackerModelEvidence"
 					}
 				],
