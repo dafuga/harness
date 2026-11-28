@@ -8,12 +8,30 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts"],
-		"symbols": ["listHomeSchedule", "splitHomeSchedule"]
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts"
+		],
+		"symbols": [
+			"homeLaunchPause",
+			"listHomeSchedule",
+			"splitHomeSchedule"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "homeLaunchPause.item",
+				"type": "TrackerItemRecord",
+				"required": true,
+				"description": "Tracker item with its current status, launch request, and reported pause."
+			},
+			{
+				"name": "homeLaunchPause.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds used to exclude expired pauses."
+			},
 			{
 				"name": "listHomeSchedule.items",
 				"type": "TrackerItemRecord[]",
@@ -47,6 +65,11 @@
 		],
 		"outputs": [
 			{
+				"name": "homeLaunchPause",
+				"type": "{ reason: string; until: string | null } | undefined",
+				"description": "Active reason and expiry for an open task eligible for the pause row."
+			},
+			{
 				"name": "listHomeSchedule",
 				"type": "unknown"
 			},
@@ -58,6 +81,32 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "homeLaunchPause",
+				"inputs": [
+					{
+						"name": "homeLaunchPause.item",
+						"type": "TrackerItemRecord",
+						"required": true,
+						"description": "Tracker item with its current status, launch request, and reported pause."
+					},
+					{
+						"name": "homeLaunchPause.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds used to exclude expired pauses."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeLaunchPause",
+						"type": "{ reason: string; until: string | null } | undefined",
+						"description": "Active reason and expiry for an open task eligible for the pause row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
 			{
 				"name": "listHomeSchedule",
 				"inputs": [

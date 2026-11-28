@@ -16,6 +16,7 @@ import type {
 } from './homeLive.types';
 import { homeText } from './homeTrackerText';
 import { homeWorkNow } from './homeWorkNow';
+import { homeLaunchPause } from './homeSchedule';
 
 export const homeLiveLimits = { projects: 200, rows: 100 } as const;
 const stateOrder: HomeWorkState[] = ['running', 'offline', 'queued', 'blocked', 'finished'];
@@ -78,40 +79,27 @@ function restingRow(work: ItemWork): HomeWorkRow[] {
 		item.launchRequested &&
 		!runs.some((run) => run.auto_token && run.auto_token === item.launchToken);
 	if (pending && ['open', 'in_progress'].includes(item.status)) return [workRow(work, 'queued')];
-	if (item.status === 'in_progress') {
-		const last = endedToday(work);
-		const reason = homeText(item.blocked_reason ?? last?.failure_reason, 240);
+	if (item.status === 'in_progress') return [unreconciledRow(work)];
+	const hold = homeLaunchPause(item, work.now);
+	if (hold)
 		return [
 			{
 				...workRow(work, 'blocked'),
-				status: 'blocked',
-				now: reason ?? 'Waiting for Tracker to reconcile this item'
+				now: homeText(hold.reason, 200),
+				launchHold: { until: hold.until }
 			}
 		];
-	}
-	const paused = pausedRow(work);
-	if (paused) return [paused];
 	const last = endedToday(work);
 	return last ? [workRow(work, 'finished', last)] : [];
 }
 
-function pausedRow(work: ItemWork): HomeWorkRow | undefined {
-	const { item, now } = work;
-	const hold = item.scheduleHold;
-	if (
-		!hold ||
-		item.status !== 'open' ||
-		item.launchRequested ||
-		item.recurring ||
-		(item.kind && item.kind !== 'task') ||
-		(item.needs_daniel && !item.resolved) ||
-		(hold.until !== null && Date.parse(hold.until) <= now)
-	)
-		return undefined;
+function unreconciledRow(work: ItemWork): HomeWorkRow {
+	const last = endedToday(work);
+	const reason = homeText(work.item.blocked_reason ?? last?.failure_reason, 240);
 	return {
 		...workRow(work, 'blocked'),
-		now: homeText(hold.reason, 200),
-		launchHold: { until: hold.until }
+		status: 'blocked',
+		now: reason ?? 'Waiting for Tracker to reconcile this item'
 	};
 }
 

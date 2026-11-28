@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../test/support/browserTest';
-import { captureNeedsYou } from './hub-home-capture';
+import { captureHomeTop, captureNeedsYou, expectLaunchPause } from './hub-home-capture';
 import { recordedTracker } from '../../test/support/recordedTracker';
 import {
 	checkProjectDisclosure,
@@ -45,7 +45,6 @@ for (const [device, width, height] of [
 		const requests = await productionHome(page, answer);
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		await page.goto('/');
-
 		const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
 		const groups = overview(page).locator('details.hh-live-project');
 		await expect(groups.first()).toBeVisible();
@@ -64,10 +63,7 @@ for (const [device, width, height] of [
 		expect((await alert.boundingBox())!.y).toBeLessThan(
 			(await page.getByRole('heading', { level: 1 }).boundingBox())!.y
 		);
-		if (process.env.TAKE_SCREENSHOT === 'true') {
-			await page.evaluate(() => document.fonts.ready.then(() => {}));
-			await page.screenshot({ path: test.info().outputPath(`home-top-${device}.png`) });
-		}
+		await captureHomeTop(page, test.info().outputPath(`home-top-${device}.png`));
 		await expectComputerWorkload(page, device);
 		await checkProjectDisclosure(page, answer.liveOverview!.projects, device);
 		await expandProjects(page);
@@ -79,21 +75,11 @@ for (const [device, width, height] of [
 		await expectRecordedProjects(page, tracker);
 		await expandProjects(page);
 		await expectLiveDisposition(page, test.info().outputPath(`live-disposition-${device}.png`));
-		const hold = overview(page).locator('.hh-live-row', { hasText: 'Waiting on CI maintenance' });
-		if (process.env.TAKE_SCREENSHOT === 'true') {
-			await page.evaluate(async () => {
-				await document.fonts.ready;
-				await Promise.all([...document.images].map((img) => img.decode()));
-			});
-			await page.screenshot({
-				path: test.info().outputPath(`launch-hold-${device}.png`),
-				animations: 'disabled',
-				fullPage: true
-			});
-		}
-		await expect(hold).toContainText('Launch paused');
-		await expect(hold).toContainText('Automatic launch paused by operator until');
-		await expect(page.getByRole('heading', { level: 1 })).toContainText('for 14 agents');
+		await expectLaunchPause(
+			page,
+			overview(page),
+			test.info().outputPath(`launch-hold-${device}.png`)
+		);
 		await expect(overview(page)).toContainText('over an encrypted connection · read');
 		await expectNoSidewaysScroll(page, width);
 		if (device === 'phone') await expectEvenHeaderSpacing(page);
@@ -111,7 +97,6 @@ test('a paragraph-long title keeps its row short on a phone', async ({ page }) =
 	await productionHome(page, await macAnswer(tracker));
 	await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 	await page.goto('/');
-
 	await expandProjects(page);
 	const title = overview(page).getByTitle(item.title);
 	await expect(title).toBeVisible();
