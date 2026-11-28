@@ -175,7 +175,8 @@ export function buildHomeLiveOverview(sources: TrackerSources, now: number): Hom
 		machines: sources.machines.map((entry) => ({
 			name: homeText(entry.node, 200) ?? '',
 			status: entry.status,
-			...(entry.remoteRuns !== undefined && { remoteRuns: entry.remoteRuns })
+			...(entry.remoteRuns !== undefined && { remoteRuns: entry.remoteRuns }),
+			...(entry.utilization && { utilization: entry.utilization })
 		})),
 		hiddenRuns,
 		omittedRows:
