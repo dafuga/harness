@@ -148,11 +148,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.style.native-home",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.projects-sessions-hub-home-cards",
 			"via": "import",
 			"origin": "derived"

@@ -4,10 +4,7 @@
 	"createdAt": "2026-11-28T22:08:03.853Z",
 	"updatedAt": "2026-11-28T22:08:03.853Z",
 	"template": "visual-change",
-	"templateLineage": [
-		"feature",
-		"visual-change"
-	],
+	"templateLineage": ["feature", "visual-change"],
 	"enforceOrder": false,
 	"steps": [
 		{

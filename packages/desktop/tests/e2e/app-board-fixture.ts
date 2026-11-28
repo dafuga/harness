@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { AppSurface, SampleCall } from './app-board-fixture.types';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
 import { remotePhoneFixture } from './ui-remote-phone-fixture';
@@ -10,12 +11,8 @@ import type { OwnerHomeSnapshot } from '../../../reports/src/lib/projects-sessio
  * wears a MOCK badge. Fixtures live only in tests, so no shipped app can turn this on.
  */
 export const sizes = { mac: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
-export type AppSurface = keyof typeof sizes;
 
-export interface SampleCall {
-	method: string;
-	input?: unknown;
-}
+export type { AppSurface, SampleCall };
 
 function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
 	const host = window as unknown as Record<string, never> & {

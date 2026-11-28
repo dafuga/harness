@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import type { Page } from '@playwright/test';
 import {
@@ -27,9 +28,10 @@ async function expectReadsOnly(page: Page) {
 	return calls;
 }
 
-/** Opens the overview from the landing page, as Daniel does: the link is shown, then clicked. */
+/** Opens the overview from the board Home, as Daniel does: Projects, then the link it shows. */
 async function openFromLanding(page: Page) {
 	await page.goto('/');
+	await openHomeProjects(page);
 	await overviewLink(page).click();
 	await expect(page).toHaveURL(/\/projects$/);
 }
@@ -40,6 +42,7 @@ test('a paired owner opens the overview from the landing link and sees the synth
 	await page.setViewportSize(phone);
 	await pairedPhoneFixture(page, 'owner');
 	await page.goto('/');
+	await openHomeProjects(page);
 	await overviewLink(page).click();
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 	await expect(page.getByText('fixture-done', { exact: true }).first()).toBeVisible();

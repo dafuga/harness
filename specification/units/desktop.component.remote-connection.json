@@ -37,6 +37,12 @@
 				"default": false,
 				"description": "Controls the compact mode passed to the selected host or phone panel. It defaults to false and has no effect when neither panel renders.",
 				"examples": [false, true]
+			},
+			{
+				"name": "RemoteConnection.inline",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [

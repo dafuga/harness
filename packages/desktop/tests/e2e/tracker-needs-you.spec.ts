@@ -4,12 +4,14 @@ import {
 	verifyPlanWork,
 	verifyScheduledChat
 } from './support/trackerWorkEvidence';
+import { openHomeNeeds } from './support/homeNeeds';
 import { trackerWorkFixture } from './support/trackerWorkFixture';
 import { macSpecPage, phoneSpecPage, specItem, specTracker } from './support/viewSpecInboxFixture';
 
 /**
- * The "N need you" count sits with its items in the blocked section of the Mac and iPhone inbox,
- * in headless Chromium. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
+ * The "N need you" count sits with its items: in the blocked section of the Mac and iPhone inbox,
+ * and on the board Home in the "Needs you" number and the Blocked column it opens. Headless
+ * Chromium. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60_000);
 
@@ -39,11 +41,11 @@ for (const name of ['mac', 'iphone'] as const)
 			const messages = await trackerWorkFixture(page, name);
 			await blockedSection(page, name);
 			await page.goto('/');
-			const first = page.getByRole('main').locator('section').first();
-			await expect(first).toHaveAccessibleName('Blocked - needs you');
+			const home = await openHomeNeeds(page);
 			if (name === 'iphone') {
-				await expect(first.getByText('1 needs you', { exact: true })).toBeVisible();
-				await expect(first).toContainText('Approve the service spec');
+				await expect(home.count).toHaveText('1');
+				await expect(home.waiting).toBeVisible();
+				await expect(home.waiting).toContainText('Approve the service spec');
 				await capturePlanWork(page, name, 'home');
 				const cleared = await tracker.fetcher(`http://127.0.0.1:7701/items/${specItem}/unflag`, {
 					method: 'POST',
@@ -51,13 +53,16 @@ for (const name of ['mac', 'iphone'] as const)
 				});
 				expect(cleared.ok).toBe(true);
 				await page.reload();
-				await expect(first).toHaveAccessibleName('Blocked - needs you');
+				await openHomeNeeds(page);
 			}
-			await expect(first.getByText('0', { exact: true })).toBeVisible();
-			await expect(first).toContainText('Nothing needs you right now');
+			await expect(home.count).toHaveText('0');
+			await expect(home.numbers).toContainText('Nothing waiting');
+			await expect(home.waiting).toHaveCount(0);
 			await capturePlanWork(page, name, 'home-empty');
-			if (name === 'iphone')
+			if (name === 'iphone') {
+				await page.getByRole('button', { name: 'Account', exact: true }).click();
 				await page.getByRole('link', { name: 'Plans and schedule', exact: true }).click();
+			}
 			await verifyPlanWork(page, name);
 			await verifyScheduledChat(page, name, messages);
 		} finally {

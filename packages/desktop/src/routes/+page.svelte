@@ -126,7 +126,7 @@
 		{overview}
 		accountName={account.accountName}
 		signOut={account.signOut}
-		phone={phoneBoard || workspace.remote.host ? phoneAccess : undefined}
+		phone={phoneBoard ? boardConnection : workspace.remote.host ? phoneAccess : undefined}
 		unread={phoneBoard ? savedInbox : undefined}
 	/>
 	{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p>{/if}
@@ -168,6 +168,7 @@
 	</ProjectGate>{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p
 		>{/if}{/if}
 {#snippet phoneAccess()}<RemoteConnection {workspace} />{/snippet}
+{#snippet boardConnection()}<RemoteConnection {workspace} inline />{/snippet}
 {#snippet savedInbox()}{#if inbox}<TrackerInbox source={inbox} mode="phone" home />{/if}{/snippet}
 
 <style>
