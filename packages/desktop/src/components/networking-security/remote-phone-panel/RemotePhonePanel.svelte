@@ -108,7 +108,7 @@
 				{@render failure()}
 			</hx-section>{/if}
 	{:else if status.state === 'online' && inline}
-		<hx-section class="remote-connection" aria-label="Computer connection">
+		<hx-section class="connection-inline" aria-label="Computer connection">
 			<hx-h3>{labels.title}</hx-h3>
 			{@render details()}
 			{@render failure()}
@@ -195,6 +195,14 @@
 		display: grid;
 		gap: var(--hx-space-12);
 		text-align: start;
+	}
+	.connection-inline {
+		display: grid;
+		gap: var(--hx-space-12);
+		text-align: start;
+	}
+	.connection-inline :is(h3, p) {
+		margin: 0;
 	}
 	.connection-actions {
 		display: flex;

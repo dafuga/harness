@@ -36,4 +36,9 @@
 		color: var(--hx-color-text-supporting);
 		white-space: nowrap;
 	}
+	/** Each entry keeps to one line, so the menu's rows read alike. */
+	.po-action {
+		justify-content: center;
+		white-space: nowrap;
+	}
 </style>
