@@ -9,7 +9,12 @@ import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptio
 import type { HomeAskInput } from '../hub-home/hubHome.types';
 import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
-import { TRACKER_GET_URLS, ITEM_STATUSES, MACHINE_STATUSES } from './trackerReadTargets';
+import {
+	TRACKER_GET_URLS,
+	ITEM_STATUSES,
+	MACHINE_STATUSES,
+	trackerUtilizationSchema
+} from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 
@@ -105,9 +110,11 @@ function parseRun(value: unknown, includeHomeFields: boolean): Tracker.TrackerRu
 function parseMachine(value: unknown): Tracker.TrackerSources['machines'][number] {
 	const row = asRecord(value, 'machine');
 	const count = row.remote_runs;
+	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
 	const whole = typeof count === 'number' && Number.isSafeInteger(count);
 	return {
 		...(whole && count >= 0 && count <= 1_000_000 && { remoteRuns: count }),
+		...(utilization && { utilization }),
 		node: requiredText(row.node, 'machine node'),
 		status: oneOf(row.status, MACHINE_STATUSES, 'machine status') as MachineStatus
 	};

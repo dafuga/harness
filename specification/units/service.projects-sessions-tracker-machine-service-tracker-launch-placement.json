@@ -26,6 +26,11 @@
 				"name": "trackerLaunchPlacement.view",
 				"type": "TrackerFleetView",
 				"required": true
+			},
+			{
+				"name": "trackerLaunchPlacement.reserved",
+				"type": "ReadonlyMap<string, TrackerWorkDemand>",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -49,6 +54,11 @@
 						"name": "trackerLaunchPlacement.view",
 						"type": "TrackerFleetView",
 						"required": true
+					},
+					{
+						"name": "trackerLaunchPlacement.reserved",
+						"type": "ReadonlyMap<string, TrackerWorkDemand>",
+						"required": false
 					}
 				],
 				"outputs": [

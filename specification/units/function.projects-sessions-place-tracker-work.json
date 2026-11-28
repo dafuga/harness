@@ -12,11 +12,39 @@
 			"src/utils/projects-sessions/placeTrackerWork.ts",
 			"src/utils/projects-sessions/placeTrackerWork.types.ts"
 		],
-		"symbols": ["trackerWorkRamGB", "placeTrackerWork", "TrackerWorkPreference"]
+		"symbols": [
+			"trackerWorkRamGB",
+			"trackerUtilizationTargets",
+			"trackerActualUtilization",
+			"trackerWorkDemand",
+			"trackerObservedDemand",
+			"placeTrackerWork",
+			"TrackerWorkPreference"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "trackerActualUtilization.sample",
+				"type": "TrackerResourceSample",
+				"required": true
+			},
+			{
+				"name": "trackerWorkDemand.kind",
+				"type": "TrackerWorkKind",
+				"required": true
+			},
+			{
+				"name": "trackerObservedDemand.kind",
+				"type": "TrackerWorkKind",
+				"required": true
+			},
+			{
+				"name": "trackerObservedDemand.history",
+				"type": "readonly TrackerResourceSample[]",
+				"required": true
+			},
 			{
 				"name": "placeTrackerWork.rows",
 				"type": "readonly TrackerMachineRow[]",
@@ -46,6 +74,65 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "trackerActualUtilization",
+				"inputs": [
+					{
+						"name": "trackerActualUtilization.sample",
+						"type": "TrackerResourceSample",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerActualUtilization",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerWorkDemand",
+				"inputs": [
+					{
+						"name": "trackerWorkDemand.kind",
+						"type": "TrackerWorkKind",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWorkDemand",
+						"type": "TrackerWorkDemand"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerObservedDemand",
+				"inputs": [
+					{
+						"name": "trackerObservedDemand.kind",
+						"type": "TrackerWorkKind",
+						"required": true
+					},
+					{
+						"name": "trackerObservedDemand.history",
+						"type": "readonly TrackerResourceSample[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerObservedDemand",
+						"type": "TrackerWorkDemand"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "placeTrackerWork",
 				"inputs": [

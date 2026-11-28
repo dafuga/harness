@@ -1,6 +1,7 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
+import { trackerUtilizationSchema } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -52,7 +53,8 @@ const liveOverview = z.object({
 			z.object({
 				name: short,
 				status: z.enum(['ok', 'busy', 'overloaded', 'offline']),
-				remoteRuns: count.optional()
+				remoteRuns: count.optional(),
+				utilization: trackerUtilizationSchema.optional()
 			})
 		)
 		.max(200),

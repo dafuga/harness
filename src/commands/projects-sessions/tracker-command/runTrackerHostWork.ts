@@ -6,14 +6,35 @@ import { clearInterval, setInterval } from 'node:timers';
 import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWork';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerHostWorkClaim } from '../../../repositories/projects-sessions/TrackerHostWorkRepository.types';
+import { trackerFleetNodes } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import { fetchNativeTracker } from './fetchNativeTracker';
 
 export async function runTrackerHostWork(
 	args: string[],
 	config: TrackerNodeConfig
 ): Promise<number> {
-	const [kind, host, ...command] = args;
+	const [kind, requestedHost, ...command] = args;
 	if (command[0] === '--') command.shift();
+	try {
+		if (kind === 'ssh' && requestedHost === 'auto' && command.length) {
+			const routed = await chooseHeavyTestHost(config, command);
+			if (routed.host === config.node) return await runCommand(routed.argv, async () => {});
+			return await runTrackedHostWork(config, kind, routed.host, routed.argv);
+		}
+		return await runTrackedHostWork(config, kind, requestedHost, command);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : 'host work unavailable';
+		console.error(`tracker: ${message}`);
+		return 1;
+	}
+}
+
+async function runTrackedHostWork(
+	config: TrackerNodeConfig,
+	kind: string,
+	host: string,
+	command: string[]
+): Promise<number> {
 	const claim = trackerHostWork.claim.safeParse({
 		kind,
 		host,
@@ -27,20 +48,48 @@ export async function runTrackerHostWork(
 		return 2;
 	}
 	const update = (method: 'POST' | 'DELETE') => updateClaim(config, claim, method);
+	await update('POST');
 	try {
-		await update('POST');
-		try {
-			return await runCommand(command, () => update('POST'));
-		} finally {
-			await update('DELETE').catch(() => {
-				console.error('tracker: could not release host work. The lease will expire.');
-			});
-		}
-	} catch (error) {
-		const message = error instanceof Error ? error.message : 'host work unavailable';
-		console.error(`tracker: ${message}`);
-		return 1;
+		return await runCommand(command, () => update('POST'));
+	} finally {
+		await update('DELETE').catch(() => {
+			console.error('tracker: could not release host work. The lease will expire.');
+		});
 	}
+}
+
+async function chooseHeavyTestHost(config: TrackerNodeConfig, command: string[]) {
+	if (!(Number(process.env.TRACKER_RUN_ID) > 0))
+		throw new Error('Run this inside a managed session.');
+	const response = await fetchNativeTracker(
+		config,
+		{ method: 'GET', path: '/place?kind=build' },
+		`tracker-run-${process.env.TRACKER_RUN_ID}@${config.node}`
+	);
+	if (!response.ok) throw new Error(`Heavy test placement failed (HTTP ${response.status}).`);
+	const placement = await response.json();
+	const host = placement.ranked?.find(
+		(row: { node: string; role: string; fits: boolean }) =>
+			row.fits && row.role !== 'shared' && trackerFleetNodes.includes(row.node)
+	)?.node;
+	if (!host) throw new Error('No Mac has CPU and RAM available for a heavy test lane.');
+	const cpus = String(Math.max(1, Math.ceil(placement.needs_cores)));
+	const memory = String(Math.max(512, Math.ceil(placement.needs_ram_gb * 1024)));
+	const argv = [
+		'harness',
+		'resources',
+		'run',
+		'--heavy-test',
+		'--cpus',
+		cpus,
+		'--memory-mib',
+		memory,
+		'--',
+		...command
+	];
+	if (host === config.node) return { host, argv };
+	const remote = argv.map((arg) => "'" + arg.replaceAll("'", "'\\''") + "'").join(' ');
+	return { host, argv: ['ssh', '-o', 'BatchMode=yes', '--', host, remote] };
 }
 
 async function updateClaim(

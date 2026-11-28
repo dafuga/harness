@@ -25,6 +25,10 @@ vi.mock(
 test('both computers see each other in machines, place and status', async () => {
 	const nodes = fleet();
 	try {
+		nodes.readings[hubNode] = {
+			cores: 18,
+			ram: { total_mb: 36_864, used_mb: 8192, available_mb: 28_672, available_pct: 78 }
+		};
 		await nodes.tick();
 		nodes.clock.at += minute;
 		await nodes.tick();
@@ -38,6 +42,10 @@ test('both computers see each other in machines, place and status', async () => 
 				[peerNode, 'ok']
 			]);
 			expect(text).toContain('harbor-mbp-2  OK  (runner)');
+			expect(data.find(({ node }: { node: string }) => node === peerNode).utilization).toEqual({
+				actual: { cpu: 5, ram: 25 },
+				target: { cpu: 80, ram: 75 }
+			});
 			const placed = await call(runtime, ['place', '--kind', 'claude']);
 			expect(placed.data.recommended).toBe(peerNode);
 			expect(placed.text).toContain('use harbor-mbp-2 (claude, needs 2 GB)');

@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { placeTrackerWork } from '../../../src/utils/projects-sessions/placeTrackerWork';
+import {
+	placeTrackerWork,
+	trackerObservedDemand
+} from '../../../src/utils/projects-sessions/placeTrackerWork';
 import {
 	trackerMachineRole,
 	trackerMachineStatus
@@ -60,6 +63,24 @@ test('fits demand to live CPU and RAM across different host shapes', () => {
 	expect(placeTrackerWork(rows, { needsRamGB: 200 }).recommended).toBeNull();
 	const cpuBusy = row(primary.node, { ...primary.sample, cpu_busy_pct: 80 });
 	expect(placeTrackerWork([cpuBusy, mb2], { kind: 'browser-tests' }).recommended).toBe(mb2.node);
+	const reserved = new Map([[primary.node, { cores: 12, ramGB: 4 }]]);
+	expect(placeTrackerWork(rows, { kind: 'browser-tests', reserved }).recommended).toBe(mb2.node);
+	const samples = Array.from({ length: 4 }, (_, pid) =>
+		resourceSample(now, {
+			top_cpu: [
+				{
+					pid,
+					label: `test-runner pid ${pid}`,
+					kind: 'test-runner',
+					cpu: 250,
+					rss_mb: 3072,
+					procs: 4
+				}
+			]
+		})
+	);
+	expect(trackerObservedDemand('browser-tests', samples)).toEqual({ cores: 2.5, ramGB: 3 });
+	expect(trackerObservedDemand('codex', samples)).toEqual({ cores: 0.25, ramGB: 1.5 });
 	const memoryBusy = row(mb2.node, {
 		ram: { total_mb: 65_536, used_mb: 49_152, available_mb: 16_384, available_pct: 25 }
 	});

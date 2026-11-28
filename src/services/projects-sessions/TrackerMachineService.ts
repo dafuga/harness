@@ -5,7 +5,10 @@ import { trackerHostWork } from '../../utils/projects-sessions/trackerHostWork';
 import type { TrackerHostWork } from '../../utils/projects-sessions/trackerHostWork.types';
 import { TrackerMachineRepository } from '../../repositories/projects-sessions/TrackerMachineRepository';
 import { trackerResourceSample } from '../../repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
-import { placeTrackerWork } from '../../utils/projects-sessions/placeTrackerWork';
+import {
+	placeTrackerWork,
+	trackerObservedDemand
+} from '../../utils/projects-sessions/placeTrackerWork';
 import {
 	trackerMachineRole,
 	trackerSessionOverload,
@@ -122,7 +125,14 @@ export class TrackerMachineService {
 	}
 
 	place(request: TrackerPlacementRequest) {
-		return placeTrackerWork(this.rows(), request);
+		const rows = this.rows();
+		const history = rows.flatMap(({ node }) => this.history(node, 6));
+		const demand = trackerObservedDemand(request.kind ?? 'general', history);
+		return placeTrackerWork(rows, {
+			...request,
+			needsCores: request.needsCores ?? demand.cores,
+			needsRamGB: request.needsRamGB ?? demand.ramGB
+		});
 	}
 
 	/**

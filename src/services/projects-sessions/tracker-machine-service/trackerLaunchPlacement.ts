@@ -4,24 +4,24 @@ import { classifyTrackerTask, sizeOf } from '../../../utils/agents-providers/cla
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type {
-	TrackerPlacementCandidate,
+	TrackerWorkDemand,
 	TrackerWorkKind
 } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;
-const preferred = 60;
 const lightKinds = new Set(['docs', 'chore', 'triage']);
 const browserWork = /\b(browser|playwright|e2e)\b/i;
 
 /**
  * The best computer for a task, among those whose launcher is polling, maps the task's project
- * and has a free slot. Heavy work prefers the primary Mac and light work the shared box.
+ * and has a free slot. The score uses the work estimate and both host resources.
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
 	item: TrackerModelItem & { repo?: string | null },
-	view: TrackerFleetView
+	view: TrackerFleetView,
+	reserved?: ReadonlyMap<string, TrackerWorkDemand>
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
@@ -31,16 +31,17 @@ export function trackerLaunchPlacement(
 	const work = workShape(item, cli);
 	const placement = view.machines.place({
 		kind: work.kind,
-		needsRamGB: work.light ? 1 : undefined,
+		reserved,
 		agentSession: true
 	});
-	const [best] = placement.ranked
-		.filter((entry) => entry.fits && eligible.has(entry.node))
-		.map((entry) => ({ entry, score: (entry.score ?? 0) + bonus(entry, work) }))
-		.sort((left, right) => right.score - left.score);
+	const best = placement.ranked.find((entry) => entry.fits && eligible.has(entry.node));
 	if (!best) return undefined;
-	const reasons = best.entry.reasons.slice(0, 2).join('; ');
-	return { node: best.entry.node, why: `${work.label} work; ${reasons}` };
+	const reasons = best.reasons.slice(0, 2).join('; ');
+	return {
+		node: best.node,
+		why: `${work.label} work; ${reasons}`,
+		demand: { cores: placement.needs_cores, ramGB: placement.needs_ram_gb }
+	};
 }
 
 function pickedCli(item: TrackerModelItem, now: number): string | undefined {
@@ -93,9 +94,4 @@ function placementKind(work: {
 	if (work.heavy) return 'build';
 	if (work.light) return 'general';
 	return work.cli === 'codex' ? 'codex' : 'claude';
-}
-
-function bonus(entry: TrackerPlacementCandidate, work: { heavy: boolean; light: boolean }) {
-	if (work.heavy && entry.role === 'primary') return preferred;
-	return work.light && entry.role === 'shared' ? preferred : 0;
 }

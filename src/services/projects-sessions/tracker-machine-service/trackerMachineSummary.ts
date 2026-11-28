@@ -1,4 +1,8 @@
 // @harness-uid u_ozo3bmxmpo
+import {
+	trackerActualUtilization,
+	trackerUtilizationTargets
+} from '../../../utils/projects-sessions/placeTrackerWork';
 import type { TrackerMachineRow } from '../../../utils/projects-sessions/trackerMachine.types';
 
 /** One computer without its process groups, for lists and service status. */
@@ -13,6 +17,9 @@ export function trackerMachineSummary(row: TrackerMachineRow) {
 		remote_runs,
 		...(sample && {
 			cores: sample.cores,
+			...(status !== 'offline' && {
+				utilization: { actual: trackerActualUtilization(sample), target: trackerUtilizationTargets }
+			}),
 			load: sample.load,
 			cpu_busy_pct: sample.cpu_busy_pct,
 			ram: sample.ram,

@@ -27,7 +27,13 @@ for (const [device, width, height] of [
 		const tracker = recordedTracker();
 		await page.setViewportSize({ width, height });
 		tracker.machines.push(
-			Object.assign({ node: 'harbor-mbp-2', status: 'overloaded' }, { remote_runs: 2 })
+			Object.assign(
+				{ node: 'harbor-mbp-2', status: 'overloaded' },
+				{
+					remote_runs: 2,
+					utilization: { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } }
+				}
+			)
 		);
 		seedLiveDisposition(tracker);
 		const answer = await macAnswer(tracker);
@@ -69,6 +75,9 @@ for (const [device, width, height] of [
 			await page.screenshot({ path: test.info().outputPath(`home-top-${device}.png`) });
 		}
 		await expectComputerWorkload(page, device);
+		await expect(page.getByRole('list', { name: 'Computers' })).toContainText(
+			/CPU 42% \/ 80% · RAM 61% \/ 75% target/
+		);
 		await checkProjectDisclosure(page, answer.liveOverview!.projects, device);
 		await expandProjects(page);
 		await expect(liveRows(page)).toHaveCount(live.length);

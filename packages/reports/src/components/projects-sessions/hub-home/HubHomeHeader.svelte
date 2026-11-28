@@ -118,7 +118,12 @@
 		{#if machines.length}
 			<hx-ul class="po-machines" aria-label="Computers">
 				{#each machines as machine (machine.name)}
-					<Pill as="li" tone="po-machine" state={machine.status}>
+					<Pill
+						as="li"
+						tone="po-machine"
+						state={machine.status}
+						class={machine.utilization ? 'hh-machine-with-usage' : ''}
+					>
 						<hx-span class="po-machine-mark" aria-hidden="true"></hx-span>
 						{machine.name}
 						<hx-span class="po-machine-status"
@@ -126,6 +131,14 @@
 								? ` · ${count(machine.remoteRuns, 'remote run')}`
 								: ''}</hx-span
 						>
+						{#if machine.utilization}
+							<hx-span class="po-machine-utilization">
+								CPU {machine.utilization.actual.cpu === null
+									? 'unknown'
+									: `${machine.utilization.actual.cpu}%`} / {machine.utilization.target.cpu}% · RAM {machine
+									.utilization.actual.ram}% / {machine.utilization.target.ram}% target
+							</hx-span>
+						{/if}
 					</Pill>
 				{/each}
 			</hx-ul>

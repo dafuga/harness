@@ -68,11 +68,17 @@ describe('how the browser receives it', () => {
 	test('the overview arrives from the linked computer, with credentials redacted', async () => {
 		const secret = 'ghp_' + 'a'.repeat(36);
 		itemOf(liveRuns()[0].item_id).title = `Use ${secret}`;
+		const utilization = { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } };
+		Object.assign(tracker.machines[0], { utilization });
 		const answer = await recordedMacAnswer(tracker);
 		answer.liveOverview.projects[0].rows[0].title = `Again ${secret}`;
 		const { snapshot } = await linked(answer);
 
 		expect(snapshot?.liveOverview?.projects).toHaveLength(answer.liveOverview.projects.length);
+		expect(
+			snapshot?.liveOverview?.machines.find(({ name }) => name === tracker.machines[0].node)
+				?.utilization
+		).toEqual(utilization);
 		expect(JSON.stringify(snapshot)).not.toContain(secret);
 		expectInitialProjectList(snapshot!.liveOverview!);
 	});
