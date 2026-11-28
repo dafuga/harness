@@ -1,5 +1,4 @@
-import type { HomeWorkProject } from '../../../reports/src/lib/projects-sessions/hub-home/homeLive.types';
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect } from '../../../../test/support/browserTest';
 import type { Page } from '@playwright/test';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
 import {
@@ -13,9 +12,14 @@ import {
 	recordedTrackerFetch,
 	type RecordedTracker
 } from '../../test/support/recordedTracker';
+import { cardPanel, column } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import {
+	boardComputerName,
+	boardModel
+} from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardText';
 
 /** What an updated Mac answers `homeSnapshot` with, built from the recorded Tracker reading. */
 export async function macAnswer(tracker: RecordedTracker) {
@@ -41,17 +45,13 @@ export async function productionHome(page: Page, answer?: object, live = false) 
 	return requests;
 }
 
-export const overview = (page: Page) =>
-	page.getByRole('region', { name: 'Live overview', exact: true });
-export const liveCards = (page: Page) =>
-	overview(page).locator('.hh-live-card[data-state="running"]');
-
 export function seedLiveDisposition(tracker: RecordedTracker) {
 	seedLaunchPause(tracker);
 	const live = new Set(
 		tracker.runs.filter((run) => run.ended_at === null).map((run) => run.item_id)
 	);
 	const [queued, blocked] = tracker.items.filter((item) => !live.has(item.id));
+	queued.title = 'Synthetic queued task';
 	queued.status = 'open';
 	blocked.status = 'blocked';
 	blocked.blocked_reason = 'Waiting on Daniel';
@@ -74,140 +74,105 @@ export function seedLiveDisposition(tracker: RecordedTracker) {
 	return blocked.title;
 }
 
+/** The card of one task, found by its title in one column. */
+export const taskCard = (
+	page: Page,
+	name: 'To do' | 'In progress' | 'Blocked' | 'Done',
+	title: string
+) =>
+	column(page, name)
+		.getByRole('listitem')
+		.filter({ has: page.getByRole('button', { name: title, exact: true }) });
+
+export const columnCount = (page: Page, name: 'In progress' | 'Done') =>
+	column(page, name).locator('.hb-column-head .hb-count');
+
+async function openCard(
+	page: Page,
+	name: 'To do' | 'In progress' | 'Blocked',
+	title: string,
+	check: { card?: RegExp; panel: RegExp }
+) {
+	await page.getByRole('searchbox', { name: 'Search tasks' }).fill(title);
+	const card = taskCard(page, name, title);
+	const group = page.getByRole('group', { name: 'Show one column' });
+	if (await group.isVisible()) await group.getByRole('button', { name: new RegExp(name) }).click();
+	if (check.card) await expect(card).toContainText(check.card);
+	const trigger = card.getByRole('button', { name: title, exact: true });
+	await trigger.click();
+	const panel = cardPanel(page);
+	await expect(panel).toContainText(check.panel);
+	await captureNeedsYou(page, `board-detail-${name}`, panel);
+	await panel.getByRole('button', { name: 'Close' }).click();
+	await expect(trigger).toBeFocused();
+}
+
+/** A queued job, a block that waits on Daniel and a paused launch each keep their own words. */
 export async function expectLiveDisposition(page: Page, blockedTitle: string) {
-	const region = overview(page);
-	const queued = region.locator('.hh-live-card[data-state="queued"]').filter({
-		hasText: 'Queued #2,000'
+	await openCard(page, 'To do', 'Synthetic queued task', {
+		card: /Queued #2,000/,
+		panel: /Waiting for a slot/
 	});
-	await queued.getByRole('button').click();
-	const detail = page.getByRole('dialog', { name: 'Job details' });
-	await expect(detail).toContainText('Waiting for a slot');
-	await detail.getByRole('button', { name: 'Close' }).click();
-	const blocked = region.locator('.hh-live-card[data-state="blocked"]').filter({
-		has: page.getByRole('button', { name: blockedTitle, exact: true })
+	await openCard(page, 'Blocked', blockedTitle, {
+		card: /Waiting on Daniel/,
+		panel: /Waiting on Daniel/
 	});
-	await expect(blocked).toContainText('Blocked');
-	await expect(blocked).not.toContainText('Waiting on Daniel');
-	await blocked.getByRole('button').click();
-	await expect(detail).toContainText('Waiting on Daniel');
-	await detail.getByRole('button', { name: 'Close' }).click();
-	await expect(region).not.toContainText('No live run');
+	await openCard(page, 'To do', 'Waiting on CI maintenance', {
+		card: /Launch paused/,
+		panel: /Automatic launch paused by operator until .+, Lisbon time/
+	});
+	await page.getByRole('searchbox', { name: 'Search tasks' }).fill('');
+}
+
+/** Every job live now is a card In progress that says where it runs. */
+export async function expectLiveCards(page: Page, tracker: RecordedTracker, titles: string[]) {
+	const live = column(page, 'In progress');
+	await expect(columnCount(page, 'In progress')).toHaveText(String(titles.length));
+	const more = live.getByRole('button', { name: /^Show \d+ more$/ });
+	while (await more.count()) await more.click();
+	await expect(live.locator('.hb-card')).toHaveCount(titles.length);
+	for (const title of titles) {
+		const item = tracker.items.find((entry) => entry.title === title)!;
+		const run = tracker.runs.find(
+			(entry) => entry.item_id === item.id && entry.state === 'running' && !entry.ended_at
+		)!;
+		const card = taskCard(page, 'In progress', title);
+		await expect(card).toBeVisible();
+		await expect(card.getByRole('list', { name: 'Model and computer' })).toContainText(
+			boardComputerName(run.node)!
+		);
+		await expect(card).toContainText(
+			boardModel(run.effort ? `${run.model}:${run.effort}` : run.model)!
+		);
+	}
+}
+
+/** The tasks that are live now and wait on nothing, each listed once however many runs it has. */
+export function liveTitles(tracker: RecordedTracker, asked: string[]) {
+	const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
+	const ids = new Set(live.map((run) => run.item_id));
+	return tracker.items
+		.filter((item) => ids.has(item.id) && !asked.includes(item.id))
+		.filter((item) => item.status !== 'blocked' && item.status !== 'done')
+		.map((item) => item.title);
 }
 
 export async function expectNoSidewaysScroll(page: Page, width: number) {
-	const wide = await page.evaluate(() => {
-		const rows = [...document.querySelectorAll('.hh-live-overview *')];
-		return {
-			page: document.documentElement.scrollWidth,
-			right: Math.max(...rows.map((node) => node.getBoundingClientRect().right))
-		};
-	});
-	expect(wide.page).toBeLessThanOrEqual(width);
-	expect(wide.right).toBeLessThanOrEqual(width);
-}
-
-export async function expectEvenHeaderSpacing(page: Page) {
-	const [heading, summary, source] = await Promise.all(
-		[
-			overview(page).getByRole('heading', { name: 'Live overview' }),
-			overview(page).getByRole('status'),
-			overview(page).getByText(/^From \d+ of /)
-		].map(async (line) => (await line.boundingBox())!)
-	);
-	const above = summary.y - (heading.y + heading.height);
-	const below = source.y - (summary.y + summary.height);
-	expect(Math.abs(below - above)).toBeLessThanOrEqual(2);
-	expect(below).toBeLessThanOrEqual(8);
-}
-
-export async function expandProjects(page: Page) {
-	await expect(overview(page).locator('details.hh-live-project > summary').first()).toBeVisible();
-	const summaries = overview(page).locator('details.hh-live-project:not([open]) > summary');
-	while (await summaries.count()) await summaries.first().click();
-}
-
-export async function checkProjectDisclosure(
-	page: Page,
-	projects: HomeWorkProject[],
-	device: string
-) {
-	const region = overview(page);
-	const names = region.locator('.hh-live-name');
-	const active = projects.filter((p) => p.running > 0);
-	const waiting = projects.filter(
-		(p) => !p.running && (p.counts.open || p.counts.in_progress || p.counts.blocked)
-	);
-	const idle = projects.filter((p) => !p.running && !waiting.includes(p));
-	expect(waiting.length).toBeGreaterThan(0);
-	expect(idle.length).toBeGreaterThan(0);
-	await expect(names).toHaveText(active.map((p) => p.agent));
-	const toggle = region.getByRole('button', {
-		name: `See all projects (${projects.length})`,
-		exact: true
-	});
-	if (process.env.TAKE_SCREENSHOT === 'true') {
-		await page.evaluate(() => document.fonts.ready.then(() => {}));
-		await region.screenshot({
-			path: test.info().outputPath(`projects-running-${device}.png`),
-			animations: 'disabled'
-		});
-	}
-	await toggle.click();
-	await expect(region.getByRole('heading', { name: 'Blocked or open' })).toBeVisible();
-	await expect(region.getByRole('heading', { name: 'Nothing in motion' })).toBeVisible();
-	await expect(names).toHaveText([...active, ...waiting, ...idle].map((p) => p.agent));
-	await expect(region.locator('summary.hh-live-head').last()).toContainText(
-		/Running 0 · Blocked 0 · Not running \d+/
-	);
-	if (process.env.TAKE_SCREENSHOT === 'true')
-		await region.screenshot({
-			path: test.info().outputPath(`projects-all-${device}.png`),
-			animations: 'disabled'
-		});
-	await region.getByRole('button', { name: 'Show running projects only' }).click();
-	await expect(names).toHaveText(active.map((p) => p.agent));
-}
-
-export async function expectLiveCardFacts(page: Page, tracker: RecordedTracker) {
-	const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
-	for (const run of live) {
-		const item = tracker.items.find((entry) => entry.id === run.item_id)!;
-		const card = liveCards(page).filter({
-			has: page.getByText(item.title, { exact: true })
-		});
-		await expect(card).toBeVisible();
-		for (const fact of [
-			'Running',
-			run.node,
-			run.effort ? `${run.model}:${run.effort}` : run.model,
-			/updated (under )?\d+[mhd] ago/
-		])
-			await expect(card).toContainText(fact);
-	}
-}
-
-export async function expectRecordedProjects(page: Page, tracker: RecordedTracker) {
-	await overview(page)
-		.getByRole('button', { name: /^See all projects/ })
-		.click();
-	const projects = new Set(tracker.items.map((item) => item.agent));
-	for (const agent of projects)
-		await expect(
-			overview(page).locator('.hh-live-name', { hasText: agent! }).first()
-		).toBeAttached();
+	const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+	expect(wide).toBeLessThanOrEqual(width);
 }
 
 export async function expectComputerWorkload(page: Page, device: string, titles: string[]) {
 	const computers = page.getByRole('list', { name: 'Computers' });
-	const computer = computers.getByRole('listitem').filter({ hasText: 'harbor-mbp-2' });
-	await expect(computer).toBeVisible();
-	await page.evaluate(() => window.scrollTo(0, 0));
-	await captureNeedsYou(page, `host-work-${device}`);
 	await expect(computers.getByRole('button')).toHaveText(
-		expectedComputerOrder.map((name) => new RegExp(`^\\s*${name} ·`))
+		expectedComputerOrder.map((name) => new RegExp(`^\\s*${boardComputerName(name)}`)),
+		{ useInnerText: true }
 	);
-	await expect(computer).toContainText('2 agents');
-	const trigger = computer.getByRole('button');
+	const trigger = computers.getByRole('button', { name: /^MacBook 2/ });
+	await expect(trigger).toHaveText(device.startsWith('phone') ? /35% load/ : /High load/, {
+		useInnerText: true
+	});
+	await captureNeedsYou(page, `host-work-${device}`);
 	await trigger.click();
 	const detail = page.getByRole('dialog', { name: 'harbor-mbp-2' });
 	await expect(detail).toBeVisible();
@@ -217,12 +182,12 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	await expect(detail).toContainText('3.5 load / 10 cores');
 	await expect(detail).toContainText('6.5 estimated free cores');
 	await expect(detail).toContainText('45.5 GB free');
+	await expect(detail).toContainText(/CPU 42% \/ 80% ·\s+RAM\s+61% \/ 75% target/);
 	for (const title of titles) await expect(detail.getByText(title)).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(detail).toBeHidden();
 	await expect(trigger).toBeFocused();
-	await expect(page.getByRole('button', { name: /travel-mac.*5 agents/ })).toBeVisible();
-	const offline = page.getByRole('button', { name: /grok-box.*offline/ });
+	const offline = computers.getByRole('button', { name: /^Box.*Offline/s });
 	await offline.click();
 	const offlineDetail = page.getByRole('dialog', { name: 'grok-box' });
 	await expect(offlineDetail).toContainText('No current resource reading');
