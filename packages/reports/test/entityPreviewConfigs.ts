@@ -106,7 +106,9 @@ async function inspectConfigStrings(page: Page): Promise<void> {
 			.toHaveCount(0);
 		if (!(await text.count())) continue;
 		await expect.soft(text).toHaveText(literal);
-		const layout = await text.evaluate((element) => {
+		const code = text.locator('code');
+		await expect.soft(code).toHaveAttribute('title', literal);
+		const layout = await code.evaluate((element) => {
 			const style = getComputedStyle(element);
 			return {
 				width: element.clientWidth,
@@ -117,9 +119,13 @@ async function inspectConfigStrings(page: Page): Promise<void> {
 			};
 		});
 		expect.soft(layout.width, 'the beginning has visible space').toBeGreaterThan(0);
-		expect.soft(layout.lines, 'multiline strings occupy one line').toBeLessThan(1.1);
-		expect.soft(layout.clipped).toBe(name !== 'defaultSort');
-		if (name !== 'defaultSort') {
+		if (literal.includes('\n')) {
+			expect.soft(layout.lines, 'multiline strings retain their lines').toBeGreaterThan(1);
+			expect.soft(layout.whitespace).toBe('pre-wrap');
+			expect.soft(layout.clipped).toBe(false);
+		} else {
+			expect.soft(layout.lines, 'single-line strings stay compact').toBeLessThan(1.1);
+			expect.soft(layout.clipped).toBe(name !== 'defaultSort');
 			expect.soft(layout.ellipsis).toBe('ellipsis');
 			expect.soft(layout.whitespace).toBe('nowrap');
 		}
