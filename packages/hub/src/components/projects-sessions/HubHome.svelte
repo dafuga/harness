@@ -152,7 +152,7 @@
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} accountName={session.actor?.name}>
+		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
 			{#snippet accountMenu()}<AccountMenu />{/snippet}
 			{#snippet notifications()}<HubHomeNotifications />{/snippet}
 		</HubHomeHeader>

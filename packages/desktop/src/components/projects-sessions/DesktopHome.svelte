@@ -100,7 +100,7 @@
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home native-home" data-surface={surface}>
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} link={source.link} {accountName} {accountMenu} {needsOnly} {open} board={!needsOnly} needsHref={resolve('/') + '?view=needs-you'} />
+		<HubHomeHeader {view} link={source.link} freshness={source.freshness} {accountName} {accountMenu} {needsOnly} {open} board={!needsOnly} needsHref={resolve('/') + '?view=needs-you'} />
 		{#if source.link === 'live'}
 			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state="live">
 				Live
