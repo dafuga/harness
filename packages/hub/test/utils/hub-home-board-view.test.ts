@@ -49,17 +49,21 @@ describe('Needs you and Waiting', () => {
 	test('For you comes first and holds decisions and unread updates', () => {
 		const asks = [ask('later', '2026-11-28T18:00:00Z'), ask('asking', '2026-11-28T09:00:00Z')];
 		const sent = live();
-		sent.forYou = [{
-			itemId: 'asking',
-			title: 'Update on asking',
-			project: 'harness',
-			messages: [{
-				id: '001795953600000-000001-fixture',
-				text: 'The options are ready to review.',
-				by: 'Fixture',
-				at: '2026-11-29T12:00:00.000Z'
-			}]
-		}];
+		sent.forYou = [
+			{
+				itemId: 'asking',
+				title: 'Update on asking',
+				project: 'harness',
+				messages: [
+					{
+						id: '001795953600000-000001-fixture',
+						text: 'The options are ready to review.',
+						by: 'Fixture',
+						at: '2026-11-29T12:00:00.000Z'
+					}
+				]
+			}
+		];
 		const view = boardView(sent, asks, all);
 
 		expect(view.columns.map((entry) => entry.label)).toEqual([
@@ -70,12 +74,16 @@ describe('Needs you and Waiting', () => {
 			'Done'
 		]);
 		expect(ids(view, 'needs')).toEqual(['asking', 'later', 'asking']);
-		expect(view.columns[0].cards.map(({ ask, info }) => (ask ? 'decision' : info ? 'info' : 'task')))
-			.toEqual(['decision', 'decision', 'info']);
-		expect(ids(boardView({ ...sent, forYou: [] }, asks, all), 'needs')).toEqual(['asking', 'later']);
+		expect(
+			view.columns[0].cards.map(({ ask, info }) => (ask ? 'decision' : info ? 'info' : 'task'))
+		).toEqual(['decision', 'decision', 'info']);
+		expect(ids(boardView({ ...sent, forYou: [] }, asks, all), 'needs')).toEqual([
+			'asking',
+			'later'
+		]);
 		expect(ids(boardView(sent, [], all), 'needs')).toEqual(['asking']);
 		expect(ids(view, 'waiting')).toEqual(['stuck']);
-		expect(totals(view)).toEqual([2, 1, 1, 1, 1]);
+		expect(totals(view)).toEqual([3, 1, 1, 1, 1]);
 	});
 
 	test('a blocked task without an open question waits; it never needs you', () => {

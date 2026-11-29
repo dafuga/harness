@@ -4,6 +4,7 @@ import { SqliteAdapter } from '../../adapters/development-tooling/SqliteAdapter'
 import { TrackerSchemaAdapter } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
 import type { TrackerSchemaAdapterConfig } from '../../adapters/projects-sessions/TrackerSchemaAdapter.types';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
+import { trackerForYouJournalIndexes } from '../../repositories/projects-sessions/tracker-item-read-repository/trackerForYou';
 import { TrackerOperationRepository } from '../../repositories/projects-sessions/TrackerOperationRepository';
 import type {
 	TrackerLocalCommit,
@@ -36,6 +37,7 @@ export class TrackerPersistenceService {
 		this.journal = new TrackerOperationRepository(database, this.now, options.chiefReview);
 		this.storage = new SqliteAdapter(database, []);
 		const identity = this.schema.initialize();
+		database.exec(trackerForYouJournalIndexes);
 		this.dbId = identity.dbId;
 		this.createdAt = identity.createdAt;
 	}

@@ -4,9 +4,11 @@ export const trackerQuestionRoutingRule = `Send tool or process questions to Chi
 
 For coordination addressed only to another running Tracker session, use \`tracker alert <id> "<message>" --peer\`.
 
-Every draft ask awaits Chief of Staff review. Tracker sends session flags, alerts and blocks waiting on Daniel to Chief of Staff. Tracker plumbing stays in that inbox. An answer from Chief of Staff goes back to the session. Daniel only receives released decisions, flags from Chief of Staff, and decisions he creates himself. Daniel-facing delivery waits from 22:00 to 08:00 Lisbon. The one urgent fallback names only the size of the stalled review queue.
+Every draft ask awaits Chief of Staff review. Tracker sends session flags, alerts and blocks waiting on Daniel to Chief of Staff. Tracker plumbing stays in that inbox. An answer from Chief of Staff goes back to the session. Daniel receives decisions through released asks and information through For you. Daniel-facing delivery waits from 22:00 to 08:00 Lisbon. The one urgent fallback names only the size of the stalled review queue.
 
-Use \`tracker flag\` when you believe Daniel has a decision to make. Write the question in plain English and say what you want to do and why in one sentence. Leave out internal command or field names such as "move-on", "launched run", and "next-step record". Include run numbers or commit SHAs only when Daniel needs them to decide.`;
+Use \`tracker flag\` when you believe Daniel has a decision to make. Write the question in plain English and say what you want to do and why in one sentence. Leave out internal command or field names such as "move-on", "launched run", and "next-step record". Include run numbers or commit SHAs only when Daniel needs them to decide.
+
+Use \`tracker inform <id> "<what Daniel should know>"\` when you have an answer, deliver work Daniel asked about, or find an update he should see. If he asked for information and you need time, record what is pending on the item and follow up with the answer there. It stays in For you until Daniel marks it read.`;
 
 export const trackerAskOptionsRule = `## Asking Daniel
 

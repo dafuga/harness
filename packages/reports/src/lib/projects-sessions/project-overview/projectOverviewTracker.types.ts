@@ -1,4 +1,5 @@
 // @harness-uid u_nves237tvx
+import type { TrackerInfoMessage } from '../../../../../../src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
 import type { HomeProviderPreference } from '../hub-home/hubHome.types';
 import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
 import type { HomeComputerResources } from '../hub-home/homeLive.types';
@@ -37,6 +38,7 @@ export type TrackerItemRecord = {
 	attachments?: TrackerAttachment[];
 	area_claim?: string | null;
 	notes_log?: TrackerNote[];
+	unread_info?: TrackerInfoMessage[];
 	kind?: string | null;
 	parent?: string | null;
 	computer?: string | null;

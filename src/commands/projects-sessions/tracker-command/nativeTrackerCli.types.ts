@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import type { TrackerInfoMessage } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
@@ -28,6 +29,7 @@ export interface NativeTrackerRequest {
 export type NativeTrackerAskValues = Record<string, string | string[] | boolean | undefined>;
 
 export interface NativeTrackerItem {
+	unread_info?: TrackerInfoMessage[];
 	review_status?: string;
 	chief_answered?: boolean;
 	/** Set by reject: the auto-run charged with the rejected result. */
@@ -73,6 +75,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	answered_by?: string;
 	answered_at?: string;
 	notes?: string;
+	info_history?: TrackerInfoMessage[];
 	notes_log?: { at: string; node: string; text: string }[];
 	callback?: { target: string; node: string };
 	occurrence?: string;
