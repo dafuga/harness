@@ -26,7 +26,7 @@
 			},
 			{
 				"name": "bridgeScreen.admitted",
-				"type": "unknown",
+				"type": "() => boolean",
 				"required": false
 			}
 		],
@@ -54,7 +54,7 @@
 					},
 					{
 						"name": "bridgeScreen.admitted",
-						"type": "unknown",
+						"type": "() => boolean",
 						"required": false
 					}
 				],

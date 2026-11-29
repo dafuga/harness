@@ -6,7 +6,11 @@ import type { WebSocket } from 'ws';
 const maxBuffered = 8 * 1024 * 1024;
 
 /** Copies VNC bytes both ways between an approved viewer and the container's screen. */
-export function bridgeScreen(socket: WebSocket, screen: Duplex, admitted = () => true): void {
+export function bridgeScreen(
+	socket: WebSocket,
+	screen: Duplex,
+	admitted: () => boolean = () => true
+): void {
 	const allowed = () => {
 		if (admitted()) return true;
 		screen.destroy();
