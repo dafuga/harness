@@ -11,8 +11,6 @@ import { trackerDigestSession } from './trackerDigestSession';
 import { allowedTrackerTransport } from './trackerUpstreamLink';
 import { TrackerNodeTransportError } from './TrackerNodeTransportError';
 
-const defaultSuggestions = ['play guitar', 'play video games', 'practice a language', 'just relax'];
-
 export function trackerNodeNotifications(
 	config: TrackerNodeConfig
 ): TrackerNativeNotificationOptions | undefined {
@@ -54,7 +52,7 @@ export function trackerNodeNotifications(
 }
 
 function digestWebhook(
-	{ webhook, suggestions = defaultSuggestions }: NonNullable<TrackerNodeConfig['notifications']>,
+	{ webhook, suggestions }: NonNullable<TrackerNodeConfig['notifications']>,
 	destination: (id: string) => TrackerDestination
 ) {
 	return webhook ? { destination: destination(webhook), suggestions } : undefined;

@@ -140,16 +140,18 @@ operator verifies the stopped database and chooses a rollback.
   		"grok": { "url": "https://example.invalid/digest", "bearerFile": "/private/token" }
   	},
   	"webhook": "claude",
-  	"suggestions": ["play guitar", "practice a language", "just relax"]
+  	"suggestions": ["abc123defg", "hjk456mnpq"]
   }
   ```
 
   To switch, change `webhook` to another target ID and restart the service.
   Queued lines go to the new target. Session targets are digest only. Tracker
   types into one only while its composer is idle; a busy session is retried
-  after two minutes. From 08:00 to 22:00 Lisbon each digest adds the next entry of
-  `suggestions`; an empty list turns them off. Setting `webhook` also starts
-  the hub's recurring scheduler.
+  after two minutes. From 08:00 to 22:00 Lisbon, digests rotate through the
+  configured `suggestions` item IDs and show the selected item's ID and current
+  title. Only existing, open, undeleted items are eligible. Omitted or empty
+  lists and lists with no eligible entries produce no footer. Old free-text
+  entries are skipped. Setting `webhook` also starts the hub's recurring scheduler.
 
 - **Watchdog.** Configure `watchdog.tmux` on each fenced node to run a
   local health scan every ten minutes. Tracker reports missing sessions,
