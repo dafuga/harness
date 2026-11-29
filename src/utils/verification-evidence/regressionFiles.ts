@@ -3,6 +3,7 @@ import { EvidenceTreeAdapter } from '../../adapters/verification-evidence/Eviden
 import { CommitTreeAdapter } from '../../adapters/git-source-history/CommitTreeAdapter';
 import { UnitRegistryRepository } from '../../repositories/verification-evidence/UnitRegistryRepository';
 import { pathMatches } from '../../core/development-tooling/unitsConfig';
+import { sameRegressionInputs } from '../git-source-history/regressionHistory';
 import { fail } from '../../core/development-tooling/errors';
 import type { RegressionRecord } from '../../core/verification-evidence/regressionTypes';
 
@@ -19,10 +20,16 @@ const configuration = (path: string) =>
 export const metadata = (path: string) =>
 	path.startsWith('specification/loops/') || path.endsWith('.md');
 
-/** Freeze the complete test corpus, including shared fixtures and runner configuration. */
-export async function regressionFiles(root: string, commit: string, tests: string[]) {
+/** Read the complete test corpus, including shared fixtures and runner configuration. */
+export async function regressionFiles(
+	root: string,
+	commit: string,
+	tests: string[],
+	fixInputs: string[] = []
+) {
 	if (!tests.length) return fail('Name the strengthened test with --test.');
 	const files = await new EvidenceTreeAdapter(root).list(commit);
+	validateFixInputs(files, tests, fixInputs);
 	const units = await new UnitRegistryRepository(root).read(
 		await CommitTreeAdapter.open(root, commit)
 	);
@@ -41,7 +48,22 @@ export async function regressionFiles(root: string, commit: string, tests: strin
 		.map(([path, hash]) => ({ path, hash }));
 }
 
-/** The fix descends from a different commit and changes none of the frozen test inputs. */
+function validateFixInputs(files: Map<string, string>, tests: string[], fixInputs: string[]) {
+	for (const path of fixInputs) {
+		if (
+			!files.has(path) ||
+			!configuration(path) ||
+			testPath(path) ||
+			tests.includes(path) ||
+			path === 'harness.verify.json'
+		)
+			fail(
+				`Fix input ${path} must be tracked build or runner configuration outside the regression tests and Harness verification manifest.`
+			);
+	}
+}
+
+/** A descendant fix must change product code or declared configuration and preserve frozen inputs. */
 export async function regressionFixCommit(
 	root: string,
 	commit: string,
@@ -50,14 +72,20 @@ export async function regressionFixCommit(
 	const tree = new EvidenceTreeAdapter(root);
 	if (commit === red.source.commit || !(await tree.contains(commit, red.source.commit)))
 		fail('Record a separate fix commit descended from the failing-test commit.');
-	const inputs = await regressionFiles(root, commit, red.tests);
-	if (JSON.stringify(inputs) !== JSON.stringify(red.inputs))
+	const inputs = await regressionFiles(root, commit, red.tests, red.fixInputs);
+	if (!sameRegressionInputs(red.inputs, inputs, red.fixInputs))
 		fail('The regression tests, fixtures and runner configuration must remain unchanged.');
-	const changed = (await tree.git.run(['diff', '--name-only', `${commit}^`, commit]))
-		.split('\n')
+	const changed = (await tree.git.run(['diff', '--name-only', '-z', `${commit}^`, commit]))
+		.split('\0')
 		.filter(Boolean);
-	if (!changed.some((path) => !testPath(path) && !metadata(path) && !configuration(path)))
-		fail('The separate fix commit must change product code.');
+	if (
+		!changed.some(
+			(path) =>
+				red.fixInputs?.includes(path) === true ||
+				(!testPath(path) && !metadata(path) && !configuration(path))
+		)
+	)
+		fail('The separate fix commit must change product code or a declared fix input.');
 }
 
 export { regressionTestCommit } from '../../workflows/verification-evidence/record-regression/regressionFiles';
