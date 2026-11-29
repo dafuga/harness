@@ -73,6 +73,16 @@ describe('primary shard results', () => {
 		expect(result.shardLogs).toEqual(['--shard=1/2', 'primary', '--shard=2/2']);
 	});
 
+	test.each([75, 124])('preserves unsafe primary cleanup for exit %s', async (code) => {
+		const local = vi.fn(async () => runResult(0, 'local'));
+		const result = await runSplitUnitCheck(check, new AbortController().signal, {
+			local,
+			primary: async () => ({ ...runResult(code, 'primary'), unknown: true })
+		});
+		expect(result).toMatchObject({ status: 'failed', unknown: true });
+		expect(local).toHaveBeenCalledOnce();
+	});
+
 	test.each([
 		[0, 'passed'],
 		[66, 'failed'],
