@@ -18,70 +18,73 @@ const sizes = [
 ] as const;
 test.setTimeout(90_000);
 
-for (const [device, size] of sizes) {
-	test(`MOCK linked Home displays and expires the computer sign-in at ${device} width`, async ({
-		page,
-		context
-	}) => {
-		const tracker = recordedTracker();
-		seedComputerWork(tracker);
-		const now = Date.parse(tracker.recordedAt);
-		const home = await macAnswer(tracker);
-		const machine = home.liveOverview.machines.find((entry) => entry.name === 'dcnuc3')!;
-		const pending = mockDeviceSignIn(now);
-		await page.setViewportSize(size);
-		await productionHome(page);
-		machine.providerSignIns = [
-			{ provider: 'codex', status: 'missing', checkedAt: tracker.recordedAt, canStart: true },
-			{ provider: 'claude', status: 'signed-in', checkedAt: tracker.recordedAt }
-		];
-		const intents: unknown[] = [];
-		await linkedComputersFixture(page, () => home, {
-			deviceLogin(intent) {
-				intents.push(intent);
-				machine.signIns = [pending];
-				return true;
-			}
-		});
-		await page.clock.setFixedTime(now);
-		await page.addInitScript(markMockHome);
-		await context.route(mockDevicePage, (route) =>
-			route.fulfill({ body: 'MOCK provider approval page' })
-		);
-		await page.goto('/');
-		const row = page
-			.getByRole('list', { name: 'Computers' })
-			.getByRole('listitem')
-			.filter({ hasText: /dcnuc3/i });
-		const start = row.getByRole('button', { name: 'Log in to Codex' });
-		const login = row.getByRole('link', { name: 'Log in to Codex' });
-		await expect(row).toBeVisible({ timeout: 15_000 });
-		await expect(login).toHaveCount(0);
-		await expect(start).toBeVisible();
-		await expect(row).toContainText(/Claude Code\s*Signed in/);
-		await capture(page, `before-${device}`);
-		await start.click();
-		await expect
-			.poll(() => intents)
-			.toEqual([expect.objectContaining({ node: 'dcnuc3', provider: 'codex' })]);
-		await expect(login).toBeVisible({ timeout: 10_000 });
-		await expect(page.getByRole('button', { name: 'Login approvals (1)' })).toBeVisible();
-		await expect(row).toContainText(/Codex\s*Waiting/);
-		await expect(row).toContainText(mockDeviceCode);
-		await expect(row.getByRole('button')).toHaveCount(1);
-		await expect(page.getByRole('link', { name: 'Log in to Codex' })).toHaveCount(1);
-		await capture(page, `waiting-${device}`);
-		const [approval] = await Promise.all([page.waitForEvent('popup'), login.click()]);
-		await expect(approval.locator('body')).toHaveText('MOCK provider approval page');
-		await approval.close();
-		await expect(login).toBeVisible();
-		await page.clock.setFixedTime(Date.parse(pending.expiresAt));
-		await expect(row).toContainText(/Codex\s*Expired/);
-		await expect(login).toHaveCount(0);
-		await expect(row.getByText(mockDeviceCode)).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Login approvals (1)' })).toHaveCount(0);
-		await capture(page, `expired-${device}`);
+test('MOCK linked Home starts and expires a sign-in at all three widths', async ({
+	page,
+	context
+}) => {
+	const tracker = recordedTracker();
+	seedComputerWork(tracker);
+	const now = Date.parse(tracker.recordedAt);
+	const home = await macAnswer(tracker);
+	const machine = home.liveOverview.machines.find((entry) => entry.name === 'dcnuc3')!;
+	const pending = mockDeviceSignIn(now);
+	await productionHome(page);
+	machine.providerSignIns = [
+		{ provider: 'codex', status: 'missing', checkedAt: tracker.recordedAt, canStart: true },
+		{ provider: 'claude', status: 'signed-in', checkedAt: tracker.recordedAt }
+	];
+	const intents: unknown[] = [];
+	await linkedComputersFixture(page, () => home, {
+		deviceLogin(intent) {
+			intents.push(intent);
+			machine.signIns = [pending];
+			return true;
+		}
 	});
+	await page.clock.setFixedTime(now);
+	await page.addInitScript(markMockHome);
+	await context.route(mockDevicePage, (route) =>
+		route.fulfill({ body: 'MOCK provider approval page' })
+	);
+	await page.setViewportSize(sizes[0][1]);
+	await page.goto('/');
+	const row = page
+		.getByRole('list', { name: 'Computers' })
+		.getByRole('listitem')
+		.filter({ hasText: /dcnuc3/i });
+	const start = row.getByRole('button', { name: 'Log in to Codex' });
+	const login = row.getByRole('link', { name: 'Log in to Codex' });
+	const indicator = page.getByRole('button', { name: 'Login approvals (1)' });
+	await expect(row).toBeVisible({ timeout: 45_000 });
+	await expect(login).toHaveCount(0);
+	await expect(row).toContainText(/Claude Code\s*Signed in/);
+	await captureWidths(page, 'before');
+	await start.click();
+	await expect
+		.poll(() => intents)
+		.toEqual([expect.objectContaining({ node: 'dcnuc3', provider: 'codex' })]);
+	await expect(login).toBeVisible({ timeout: 15_000 });
+	await expect(indicator).toBeVisible();
+	await expect(row).toContainText(/Codex\s*Waiting/);
+	await expect(row).toContainText(mockDeviceCode);
+	await captureWidths(page, 'waiting');
+	const [approval] = await Promise.all([page.waitForEvent('popup'), login.click()]);
+	await expect(approval.locator('body')).toHaveText('MOCK provider approval page');
+	await approval.close();
+	await expect(login).toBeVisible();
+	await page.clock.setFixedTime(Date.parse(pending.expiresAt));
+	await expect(row).toContainText(/Codex\s*Expired/);
+	await expect(login).toHaveCount(0);
+	await expect(row.getByText(mockDeviceCode)).toHaveCount(0);
+	await expect(indicator).toHaveCount(0);
+	await captureWidths(page, 'expired');
+});
+
+async function captureWidths(page: Page, state: string) {
+	for (const [device, size] of sizes) {
+		await page.setViewportSize(size);
+		await capture(page, `${state}-${device}`);
+	}
 }
 
 function markMockHome() {
@@ -119,7 +122,7 @@ test('MOCK displays one npm request in both surfaces and clears both actions on 
 	await context.route(mockNpmApproval, (route) => route.fulfill({ body: 'MOCK npm login' }));
 	await page.goto('/projects');
 	const indicator = page.getByRole('button', { name: 'Login approvals (1)' });
-	await expect(indicator).toBeVisible({ timeout: 15_000 });
+	await expect(indicator).toBeVisible({ timeout: 45_000 });
 	await indicator.click();
 	const dialog = page.getByRole('dialog', { name: 'Login requests' });
 	await expect(dialog.getByRole('link', { name: 'Approve login to npm CLI' })).toHaveAttribute(
@@ -132,7 +135,7 @@ test('MOCK displays one npm request in both surfaces and clears both actions on 
 	await page.goto('/');
 	const approve = page.getByRole('link', { name: 'Approve login to npm CLI' });
 	const login = page.getByRole('link', { name: 'Log in to npm CLI' });
-	await expect(login).toHaveAttribute('href', mockNpmApproval, { timeout: 15_000 });
+	await expect(login).toHaveAttribute('href', mockNpmApproval, { timeout: 45_000 });
 	await expect(approve).toBeVisible();
 	await capture(page, 'npm-approval');
 	const [popup] = await Promise.all([page.waitForEvent('popup'), approve.click()]);

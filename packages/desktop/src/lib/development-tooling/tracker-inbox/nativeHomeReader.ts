@@ -21,10 +21,18 @@ export function nativeHomeReader(environment: Environment): NativeHomeReader {
 }
 
 function homeOperations(trackerHome: Environment['trackerHome'], bridge: Environment['bridge']) {
+	const local = bridge
+		? {
+				read: bridge.homeSnapshot,
+				send: bridge.homeChat,
+				startDeviceLogin: bridge.homeDeviceLogin
+			}
+		: {};
+	const reader = trackerHome ?? local;
 	return {
-		read: trackerHome?.read ?? bridge?.homeSnapshot,
+		read: reader.read,
+		send: reader.send,
 		openDeviceLogin: trackerHome?.openDeviceLogin,
-		startDeviceLogin: trackerHome?.startDeviceLogin ?? bridge?.homeDeviceLogin,
-		send: trackerHome?.send ?? bridge?.homeChat
+		startDeviceLogin: reader.startDeviceLogin ?? local.startDeviceLogin
 	};
 }

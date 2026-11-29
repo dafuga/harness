@@ -52,10 +52,14 @@ async function refresh(state: Readings, reading: Reading, computersOnly = false)
 	if (reading.reads !== reads || reading.readTurn !== turn) return;
 	const snapshot = liveSnapshot(state);
 	if (snapshot) saveReading(state, snapshot);
-	else if (!state.cached && !state.fallback)
-		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
+	else rememberFallback(state);
 	state.fresh = Boolean(snapshot);
 	state.updating = false;
+}
+
+function rememberFallback(state: Readings) {
+	if (!state.cached && !state.fallback)
+		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
 }
 
 function refreshAll(state: Readings, reading: Reading) {
@@ -113,6 +117,10 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 	};
 }
 
+function currentHomeDecision(state: Readings, message: HomeChatInput) {
+	return state.fresh && homeShowsDecision(state.cached?.snapshot ?? null, message);
+}
+
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {
 	return {
 		/** Without a reading there is nothing to send through, so the message is not accepted. */
@@ -123,12 +131,7 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			const decision = message.kind === 'answer' || Boolean(message.armed);
 			if (decision && state.cached && !state.fresh) {
 				await refresh(state, reading);
-				if (
-					reads !== reading.reads ||
-					!state.fresh ||
-					!homeShowsDecision(state.cached?.snapshot ?? null, message)
-				)
-					return refused;
+				if (reads !== reading.reads || !currentHomeDecision(state, message)) return refused;
 			}
 			return reads.send(message);
 		},
