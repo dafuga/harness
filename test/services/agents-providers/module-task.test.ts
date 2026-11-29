@@ -7,15 +7,18 @@ import { moduleTaskFixture } from '../../support/moduleTaskFixture';
 import { readFile } from 'node:fs/promises';
 import { taskSelection } from '../../../src/services/agents-providers/module-task-service/taskPrompt';
 import { observedTaskOperation } from '../../support/taskProfiles';
+
+const checkoutFeature = {
+	id: 'checkout',
+	goal: 'Reliable checkout',
+	tldr: 'Build validated orders.'
+};
+
 test('admission rejects missing contracts, unknown modules and mutable task identities', async () => {
 	const f = await moduleTaskFixture();
 	try {
 		const service = new ModuleTaskService(f.root);
-		await service.feature({
-			id: 'checkout',
-			goal: 'Reliable checkout',
-			tldr: 'Build validated orders.'
-		});
+		await service.feature(checkoutFeature);
 		const input = JSON.parse(await readFile(await f.input(), 'utf8'));
 		await expect(service.add({ ...input, wantedContract: undefined })).rejects.toThrow(
 			'wantedContract'
@@ -70,11 +73,7 @@ test('retry preserves abandoned claims and refuses to steal an active owner', as
 	try {
 		const service = new ModuleTaskService(f.root),
 			owner = await service.repository.owner();
-		await service.feature({
-			id: 'checkout',
-			goal: 'Reliable checkout',
-			tldr: 'Build validated orders.'
-		});
+		await service.feature(checkoutFeature);
 		await service.add(JSON.parse(await readFile(await f.input(), 'utf8')));
 		const token = '733715ae-dd63-4896-b94b-58a51d693a58';
 		await service.repository.update((q) => {

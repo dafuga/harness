@@ -776,6 +776,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.agents-providers-module-task-repository-task-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-module-task-worker",
 			"via": "import",
 			"origin": "derived"

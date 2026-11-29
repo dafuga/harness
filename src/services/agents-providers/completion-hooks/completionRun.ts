@@ -10,6 +10,7 @@ import type {
 	CompletionReceipt,
 	CompletionRun
 } from './completionRun.types';
+import { taskUsageSchema } from '../../../repositories/agents-providers/module-task-repository/taskUsage';
 import { redactSecrets } from '../../../utils/agents-providers/redactSecrets';
 import { CompletionCheckError } from './CompletionCheckError';
 
@@ -122,9 +123,15 @@ export async function askCompletion(
 		supervision: undefined,
 		onRotation: undefined,
 		[completionTurn]: readOnly
-	}).finally(() => {
-		receipt.providerDurationMs = Math.round(performance.now() - start);
-	});
+	})
+		.catch((error: unknown) => {
+			if (error instanceof Error && 'usage' in error)
+				receipt.usage = taskUsageSchema.safeParse(error.usage).data;
+			throw error;
+		})
+		.finally(() => {
+			receipt.providerDurationMs = Math.round(performance.now() - start);
+		});
 	receipt.usage = reply.usage;
 	input.signal.throwIfAborted();
 	const result = completionReply(reply.text);
