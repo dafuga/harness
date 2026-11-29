@@ -134,7 +134,10 @@ function eligible(
 	const target = recipient(row, options, context.chief);
 	if (!target) return drop(row, 'no route');
 	if (target.route === null) {
-		if (options.webhook?.batch !== false) return drop(row, 'chief of staff gets the batch only');
+		const explicitFallback =
+			row.itemId && options.webhook?.unrouted?.[row.kind] === 'cos' && !attentionOutboxEvent(row);
+		if (options.webhook?.batch !== false && !explicitFallback)
+			return drop(row, 'chief of staff gets the batch only');
 		if (context.paused) return undefined;
 	}
 	return sendReady(row, live, options, context.now) ? target : undefined;

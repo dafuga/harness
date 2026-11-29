@@ -119,11 +119,13 @@ operator verifies the stopped database and chooses a rollback.
   IDs to `{ "url": "...", "bearerFile": "/optional/private/bearer-token" }`.
   Name IDs in `itemCallbacks` to bind the exact legacy item or agent HTTP
   URL, in `chiefOfStaff` for direct attention reminders, and in the hub's
-  `webhook` for batched attention and recurring wakes. `webhook.routes` maps
+  `webhook` for batched attention and recurring wakes. `notifications.routes` maps
   bot names to `{ "target": "ID", "aliases": [...] }`, and
-  `webhook.unrouted` sets `cos` or `drop` per event (`needs_daniel`, `due`,
-  `blocked`, `done`, `resolved`, `changed`, `recurring_due`, `autolaunch`)
-  for events no route claims. Both require `webhook`. The foreground
+  `notifications.unrouted` sets the outbox fallback for item events no route claims.
+  `cos` sends ordinary events such as recurring wakes and completion updates to
+  the hub's webhook. `drop` skips unrouted delivery. Direct asks and the scheduled
+  attention digest keep their own delivery rules. Both settings require `webhook`.
+  The foreground
   supervisor runs the durable notification tick and transmits a stable
   `Idempotency-Key`. The receiver must honor that key across retries.
   The target owner must reconcile migrated callback mappings and pending
