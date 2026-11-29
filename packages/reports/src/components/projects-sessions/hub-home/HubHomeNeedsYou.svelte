@@ -16,16 +16,20 @@
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import type { SendHomeChat } from './hubHomeView.types';
+	import HubHomeLoginRequest from './HubHomeLoginRequest.svelte';
+	import type { HomeLoginRequest } from './homeLoginRequests';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 
 	let {
 		asks,
+		loginRequests = [],
 		now,
 		reading = 'ready',
 		send,
 		receipt
 	}: {
 		asks: HomeOpenAsk[];
+		loginRequests?: HomeLoginRequest[];
 		now: number;
 		/** Whether Home has received a snapshot that can establish the blocker count. */
 		reading?: 'loading' | 'ready' | 'unavailable';
@@ -57,6 +61,7 @@
 			if (current ? askKey(current) !== key : held.dismissed) chat.answers.delete(key);
 		}
 	});
+	const total = $derived(shown.length + loginRequests.length);
 	const activeDetail = $derived(
 		asks.some((ask) => askKey(ask) === detail?.key) ? detail?.content : undefined
 	);
@@ -70,13 +75,16 @@
 <hx-section class="hh-needs" aria-labelledby="hh-needs-title">
 	<hx-div class="hh-needs-head">
 		<hx-h2 class="hh-needs-title" id="hh-needs-title">Blocked - needs you</hx-h2>
-		{#if shown.length}<Pill tone="hh-tone po-state po-needs-you" state="needs-you"
-				><hx-span class="po-mark" aria-hidden="true"></hx-span>{shown.length}
-				{shown.length === 1 ? 'needs' : 'need'} you</Pill
+		{#if total}<Pill tone="hh-tone po-state po-needs-you" state="needs-you"
+				><hx-span class="po-mark" aria-hidden="true"></hx-span>{total}
+				{total === 1 ? 'needs' : 'need'} you</Pill
 			>
 		{:else if reading === 'ready'}<hx-span class="po-sessions">0</hx-span>{/if}
 	</hx-div>
-	{#if shown.length}<hx-ul class="hh-needs-list">
+	{#if total}<hx-ul class="hh-needs-list">
+			{#each loginRequests as login (login.request.id)}
+				<HubHomeLoginRequest {login} />
+			{/each}
 			{#each shown as ask (ask.itemId)}
 				{@const viewerUrl = browserViewerUrl(ask.question)}
 				<hx-li

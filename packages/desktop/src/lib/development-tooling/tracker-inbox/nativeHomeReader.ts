@@ -9,13 +9,22 @@ import { phoneTrackerInboxSource } from './phoneTrackerInboxSource';
  */
 export function nativeHomeReader(environment: Environment): NativeHomeReader {
 	const { trackerHome, bridge, phone, tracker } = environment;
-	const read = trackerHome?.read ?? bridge?.homeSnapshot;
+	const { read, ...actions } = homeOperations(trackerHome, bridge);
 	return {
 		read: async () => {
 			if (phone && (await phone.status()).state !== 'online') return null;
 			return (await read?.()) ?? null;
 		},
-		send: trackerHome?.send ?? bridge?.homeChat,
+		...actions,
 		inbox: tracker ? phoneTrackerInboxSource(tracker) : bridge?.trackerInbox
+	};
+}
+
+function homeOperations(trackerHome: Environment['trackerHome'], bridge: Environment['bridge']) {
+	return {
+		read: trackerHome?.read ?? bridge?.homeSnapshot,
+		openDeviceLogin: trackerHome?.openDeviceLogin,
+		startDeviceLogin: trackerHome?.startDeviceLogin ?? bridge?.homeDeviceLogin,
+		send: trackerHome?.send ?? bridge?.homeChat
 	};
 }

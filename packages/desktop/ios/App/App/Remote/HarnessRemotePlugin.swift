@@ -1,6 +1,7 @@
 import Capacitor
 import Foundation
 import LocalAuthentication
+import SafariServices
 import UIKit
 
 /// The one bridge between the page and this phone's connection to a computer. The page gets a
@@ -16,6 +17,7 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "connectAccountComputer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "disconnect", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openProviderApproval", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "trackerTool", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "refreshTracker", returnType: CAPPluginReturnPromise)
     ]
@@ -26,6 +28,57 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
         session.onStatus = { [weak self] status in self?.notifyListeners("status", data: status) }
         session.onEvent = { [weak self] event in self?.notifyListeners("event", data: event) }
         session.start()
+    }
+
+    @objc func openProviderApproval(_ call: CAPPluginCall) {
+        guard let value = call.getString("url"), let url = Self.providerApprovalURL(value) else {
+            return call.reject("Invalid provider approval page.")
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let presenter = self?.bridge?.viewController,
+                  presenter.presentedViewController == nil else {
+                return call.reject("Could not open the provider approval page.")
+            }
+            presenter.present(SFSafariViewController(url: url), animated: true) { call.resolve() }
+        }
+    }
+
+    private static func providerApprovalURL(_ raw: String) -> URL? {
+        guard raw.utf8.count <= 1024, let page = URLComponents(string: raw),
+              page.scheme == "https", let host = page.host,
+              page.user == nil, page.password == nil, page.port == nil, page.fragment == nil else { return nil }
+        switch host {
+        case "auth.openai.com": return page.path == "/codex/device" && page.query == nil ? page.url : nil
+        case "github.com": return page.path == "/login/device" && page.query == nil ? page.url : nil
+        case "www.google.com": return page.path == "/device" && page.query == nil ? page.url : nil
+        case "www.npmjs.com": return npmLoginPage(page) ? page.url : nil
+        case "claude.com": return claudeLoginPage(page, path: "/cai/oauth/authorize") ? page.url : nil
+        case "claude.ai", "platform.claude.com", "auth.claude.com":
+            return claudeLoginPage(page, path: "/oauth/authorize") ? page.url : nil
+        default: return nil
+        }
+    }
+
+    private static func npmLoginPage(_ page: URLComponents) -> Bool {
+        let path: String
+        if page.path == "/login", let pairs = page.queryItems, pairs.count == 1, pairs[0].name == "next" {
+            path = pairs[0].value ?? ""
+        } else if page.query == nil {
+            path = page.path
+        } else { return false }
+        return path.range(of: "^/login/cli/[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                          options: .regularExpression) != nil
+    }
+
+    private static func claudeLoginPage(_ page: URLComponents, path: String) -> Bool {
+        let allowed: Set<String> = ["code", "client_id", "response_type", "redirect_uri", "scope",
+                                    "code_challenge_method", "code_challenge", "state"]
+        let callbacks: Set<String> = ["https://platform.claude.com/oauth/code/callback",
+                                      "https://platform.claude.com/auth/code/callback",
+                                      "https://console.anthropic.com/oauth/code/callback"]
+        guard page.path == path, let pairs = page.queryItems, pairs.count == allowed.count,
+              Set(pairs.map(\.name)) == allowed else { return false }
+        return pairs.contains { $0.name == "redirect_uri" && callbacks.contains($0.value ?? "") }
     }
 
     @objc func trackerTool(_ call: CAPPluginCall) {

@@ -1,4 +1,8 @@
 // @harness-uid u_gvqtr5mdwv
+import type {
+	DeviceLoginIntent,
+	DeviceSignInProvider
+} from '../../../utils/projects-sessions/trackerDeviceSignIn.types';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerHostEffectsMode } from '../tracker-native-runtime-service/nativeTrackerHostEffects.types';
 
@@ -20,6 +24,8 @@ interface TrackerNodeConfigFields {
 	syncSecretFile: string;
 	backupDirectory?: string;
 	hostEffects?: TrackerHostEffectsMode;
+	providerSignIns?: DeviceSignInProvider[];
+	deviceLoginStarts?: DeviceLoginIntent['provider'][];
 	autolaunch?: { enabled: boolean };
 	/** Model ladder, learning and Claude-only window overrides. */
 	routing?: NonNullable<TrackerLadderConfig['autolaunch']>;

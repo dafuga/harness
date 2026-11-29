@@ -16,6 +16,7 @@ import { channels } from '../../../models/development-tooling/DesktopBridge.type
 import type { EvidenceArtifactResult as Artifact } from '../../../models/verification-evidence/DesktopEvidence.types';
 import { binaryAnswer } from '../../../utils/reports-media/binaryAnswer';
 import { IpcRequestValidator } from '../../../validators/development-tooling/IpcRequestValidator';
+import { startHomeDeviceLogin } from './tracker-overview-publisher/startHomeDeviceLogin';
 import { MacTrackerInboxService } from './MacTrackerInboxService';
 import { UnexpectedOverviewFieldsError } from './UnexpectedOverviewFieldsError';
 const controls: Record<string, keyof LocalControl> = {
@@ -72,11 +73,10 @@ export class LocalOperationsService {
 		if (typeof operation !== 'function')
 			throw new DesktopOperationUnavailableError('Desktop operation unavailable.');
 		const value = await (operation as Operation)(payload);
-		if (method === 'artifact')
-			return binaryAnswer((value as Artifact).bytes, (value as Artifact).mediaType);
-		return method === 'image' ? binaryAnswer(value as Uint8Array) : value;
+		return operationValue(method, value);
 	}
 	private home(method: RemoteMethod, input: Fields) {
+		if (method === 'homeDeviceLogin' && this.options.home) return startHomeDeviceLogin(input);
 		if (method === 'homeChat' && this.options.homeChat) return this.options.homeChat(input);
 		if (method === 'homeSnapshot' && this.options.home && !Object.keys(input).length)
 			return this.options.home();
@@ -90,3 +90,9 @@ export class LocalOperationsService {
 }
 
 export type { LocalControl, LocalOperationsOptions } from './LocalOperationsService.types';
+
+function operationValue(method: RemoteMethod, value: unknown) {
+	if (method === 'artifact')
+		return binaryAnswer((value as Artifact).bytes, (value as Artifact).mediaType);
+	return method === 'image' ? binaryAnswer(value as Uint8Array) : value;
+}

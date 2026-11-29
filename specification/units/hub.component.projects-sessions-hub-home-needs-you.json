@@ -13,6 +13,7 @@
 			"hub.component.projects-sessions-hub-home-ask",
 			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.modal",
+			"reports.component.projects-sessions-hub-home-hub-home-login-request",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
@@ -38,6 +39,12 @@
 				"type": "HomeOpenAsk[]",
 				"required": true,
 				"description": "Current structured asks in snapshot order. The view preserves the order of rows already shown."
+			},
+			{
+				"name": "HubHomeNeedsYou.loginRequests",
+				"type": "HomeLoginRequest[]",
+				"required": false,
+				"default": []
 			},
 			{
 				"name": "HubHomeNeedsYou.now",
@@ -104,6 +111,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-login-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
@@ -150,6 +162,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-home-login-requests",
 			"via": "import",
 			"origin": "derived"
 		},

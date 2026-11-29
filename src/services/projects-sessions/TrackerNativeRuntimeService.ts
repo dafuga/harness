@@ -37,12 +37,15 @@ import { composeTrackerDispatch } from './tracker-native-runtime-service/nativeT
 import { trackerItemViews } from './tracker-native-runtime-service/trackerLaunchWait';
 import {
 	composeTrackerLinks,
-	trackerSpokeStatus
+	trackerSpokeStatus,
+	validateTrackerLinks
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
+import { requestTrackerDeviceLogin } from './tracker-native-runtime-service/requestTrackerDeviceLogin';
+import { trackerDeviceSignInRegistry } from './tracker-native-runtime-service/trackerDeviceSignInRegistry';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
 
 /** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
@@ -68,15 +71,18 @@ export class TrackerNativeRuntimeService {
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
 	readonly machines: TrackerMachineService;
+	readonly deviceLogin: ReturnType<typeof requestTrackerDeviceLogin>;
+	readonly deviceSignIns: ReturnType<typeof trackerDeviceSignInRegistry>;
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
 	constructor(database: SqliteDatabase, options: TrackerNativeRuntimeOptions) {
-		validateLinks(options);
+		validateTrackerLinks(options);
 		const { node, now = Date.now, hostEffects, role } = options;
 		const store = (this.store = openTrackerReviewStore(database, options, now));
 		this.role = role;
 		this.ladderConfig = options.ladderConfig;
 		this.now = now;
+		this.deviceSignIns = trackerDeviceSignInRegistry(now, options);
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
 		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
@@ -97,6 +103,7 @@ export class TrackerNativeRuntimeService {
 		} = composed);
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
+		this.deviceLogin = requestTrackerDeviceLogin(this, options);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
@@ -166,18 +173,6 @@ function composeItemApi(
 	});
 }
 
-function validateLinks({
-	links = [],
-	role,
-	recurring,
-	notification
-}: TrackerNativeRuntimeOptions): void {
-	if (role === 'hub' && links.length) throw new TypeError('A Tracker hub cannot have spoke links');
-	if (recurring && (role !== 'hub' || !notification?.webhook))
-		throw new TypeError('Tracker recurrence needs a hub with a configured notification outbox');
-	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
-	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
-}
 /** What the node sends out: its notification outbox and Daniel's browser notifications. */
 function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
 	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;

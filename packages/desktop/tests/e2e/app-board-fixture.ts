@@ -15,7 +15,9 @@ export const sizes = { mac: { width: 1440, height: 900 }, phone: { width: 390, h
 
 export type { AppSurface, SampleCall };
 
-function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
+type BoardSample = [AppSurface, OwnerHomeSnapshot | null, boolean];
+
+function installSample([surface, home, deviceLogin]: BoardSample) {
 	const host = window as unknown as Record<string, never> & {
 		harness?: Record<string, unknown>;
 		__remotePhone?: { computer: Record<string, unknown> };
@@ -31,6 +33,11 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 		host.__sample.push({ method: 'homeChat', input });
 		return { id: input.id, status: 'sent' };
 	};
+	if (deviceLogin)
+		computer.homeDeviceLogin = async (input: unknown) => {
+			host.__sample.push({ method: 'homeDeviceLogin', input });
+			return true;
+		};
 	if (surface === 'mac')
 		computer.hostedStatus = async () => ({
 			configured: true,
@@ -54,19 +61,32 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 export async function appBoard(
 	page: Page,
 	surface: AppSurface,
-	options: { scheme?: 'light' | 'dark'; answers?: boolean; state?: string } = {}
+	options: {
+		scheme?: 'light' | 'dark';
+		answers?: boolean;
+		state?: string;
+		home?: OwnerHomeSnapshot;
+		deviceLogin?: boolean;
+	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online' } = options;
+	const {
+		scheme = 'light',
+		answers = true,
+		state = 'online',
+		home = sampleHome(),
+		deviceLogin = false
+	} = options;
 	await page.setViewportSize(sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null] as [
-		AppSurface,
-		OwnerHomeSnapshot | null
-	]);
+	await page.addInitScript(installSample, [
+		surface,
+		answers ? home : null,
+		deviceLogin
+	] as BoardSample);
 	await page.goto('/');
 }
 

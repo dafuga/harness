@@ -1,4 +1,8 @@
 // @harness-uid u_xyoozv6qf7
+import {
+	readHomeDeviceSignIns,
+	withHomeDeviceSignIns
+} from '$reports/lib/projects-sessions/hub-home/readHomeDeviceSignIns';
 import { buildHomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLiveOverview';
 import { buildHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -15,12 +19,18 @@ export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaS
 	const providers = createHomeProviderReader(providerFile, sources);
 	return async (): Promise<OwnerHomeSnapshot> => {
 		const now = Date.now();
-		const [readings, sources] = await Promise.all([
+		const [readings, sources, signIns] = await Promise.all([
 			providers(now),
-			readTrackerSources(fetch, true).catch(() => null)
+			readTrackerSources(fetch, true).catch(() => null),
+			readHomeDeviceSignIns(fetch)
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);
 		// Added here only: the uploaded copy is built without it and never carries every item.
-		return sources ? { ...snapshot, liveOverview: buildHomeLiveOverview(sources, now) } : snapshot;
+		return sources
+			? {
+					...snapshot,
+					liveOverview: withHomeDeviceSignIns(buildHomeLiveOverview(sources, now), signIns)
+				}
+			: snapshot;
 	};
 }

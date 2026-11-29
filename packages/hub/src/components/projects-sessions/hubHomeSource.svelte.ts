@@ -4,16 +4,17 @@ import { SvelteSet } from 'svelte/reactivity';
 import {
 	homeShowsDecision,
 	listedHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+} from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
+	HomeDeviceLogin,
 	OwnerHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
@@ -132,6 +133,8 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			return reads.send(message);
 		},
 		receipt: (id: string) => browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id }),
+		startDeviceLogin: (async (intent) =>
+			(await reading.reads?.startDeviceLogin(intent)) === true) satisfies HomeDeviceLogin,
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),

@@ -20,7 +20,7 @@ export class DeviceSessionService {
 	private readonly trackerLifetime = new AbortController();
 	constructor(options: DeviceSessionOptions) {
 		const { host, device, grant, epoch, locked, ...rest } = options,
-			{ home, homeChat, homeDocument, trackerPull, trackerPush, ...shared } = rest,
+			{ home, homeChat, homeDocument, homeDeviceLogin, trackerPull, trackerPush, ...shared } = rest,
 			{ providers, arbiter } = shared;
 		const projects = new ClientProjectsService({
 			...shared,
@@ -34,6 +34,7 @@ export class DeviceSessionService {
 			home,
 			homeChat,
 			homeDocument,
+			homeDeviceLogin,
 			trackerPull,
 			trackerPush: trackerPush && ((input) => trackerPush(input, this.trackerLifetime.signal))
 		});

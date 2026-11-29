@@ -18,6 +18,7 @@
 			"LinkedHomeService.constructor",
 			"LinkedHomeService.read",
 			"LinkedHomeService.chat",
+			"LinkedHomeService.startDeviceLogin",
 			"LinkedHomeService.readDocument",
 			"LinkedHomeService.close",
 			"LinkedHome",
@@ -48,6 +49,11 @@
 			{
 				"name": "LinkedHomeService.chat.message",
 				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "LinkedHomeService.startDeviceLogin.intent",
+				"type": "unknown",
 				"required": true
 			},
 			{
@@ -97,6 +103,24 @@
 					{
 						"name": "LinkedHomeService.chat",
 						"type": "Promise<HomeChatReceipt | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "LinkedHomeService.startDeviceLogin",
+				"inputs": [
+					{
+						"name": "LinkedHomeService.startDeviceLogin.intent",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedHomeService.startDeviceLogin",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

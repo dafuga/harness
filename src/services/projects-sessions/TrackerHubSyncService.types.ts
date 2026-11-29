@@ -1,3 +1,4 @@
+import type { requestTrackerDeviceLogin } from './tracker-native-runtime-service/requestTrackerDeviceLogin';
 import type { LandingDecision } from './tracker-hub-sync/trackerLandingQueue.types';
 import type { AreaDecision } from './tracker-hub-sync/trackerAreaClaim.types';
 // @harness-uid u_jkomno4o5u
@@ -45,6 +46,7 @@ export type TrackerHubPayload =
 	  }
 	| { ok: true; hub: string; db_id: string; max: number }
 	| { allowed: boolean }
+	| { queued: boolean }
 	| { ok: true; machines: readonly unknown[]; run_history?: readonly unknown[] };
 
 export interface TrackerHubStore {
@@ -70,6 +72,7 @@ export interface TrackerHubRunStore {
 }
 
 export interface TrackerHubOptions {
+	deviceLogin?: Pick<ReturnType<typeof requestTrackerDeviceLogin>, 'request' | 'offers'>;
 	reviewIncomingAdds?: (ids: string[]) => void;
 	landing?: (input: unknown, node: string) => LandingDecision;
 	claimAreas?: (input: unknown, node: string) => AreaDecision;

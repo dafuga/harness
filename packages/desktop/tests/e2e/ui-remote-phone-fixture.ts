@@ -130,7 +130,12 @@ function installPhonePlugin() {
 			set('unpaired');
 			return status();
 		},
-		request: (call: Call) => request(call)
+		request: (call: Call) => request(call),
+		openProviderApproval: async (input: { url: string }) => {
+			const sample = (window as unknown as { __sample?: Array<{ method: string; input: unknown }> })
+				.__sample;
+			sample?.push({ method: 'openProviderApproval', input });
+		}
 	};
 	let serial = 0;
 	const listen = (_plugin: string, method: string, input: Listen, callback: Callback) => {

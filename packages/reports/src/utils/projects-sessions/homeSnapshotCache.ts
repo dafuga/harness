@@ -5,7 +5,7 @@ import type { HomeSnapshotCache } from './homeSnapshotCache.types';
 
 const prefix = 'harness:home:v1:';
 const omitted =
-	/^(attachments|planning|notes|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
+	/^(attachments|planning|notes|signIns|providerSignIns|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
 
 /** Storage is scoped both to this origin (or Electron profile) and the verified account. */
 function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {
@@ -50,7 +50,10 @@ function saveHomeSnapshotCache(record: HomeSnapshotCache): void {
 		overdue: snapshot.overdue,
 		liveOverview: snapshot.liveOverview && {
 			...snapshot.liveOverview,
-			machines: snapshot.liveOverview.machines.map(({ sessions: _sessions, ...machine }) => machine)
+			machines: snapshot.liveOverview.machines.map(
+				({ sessions: _sessions, signIns: _signIns, providerSignIns: _providers, ...machine }) =>
+					machine
+			)
 		},
 		providers: {
 			...snapshot.providers,

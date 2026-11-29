@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "command.projects-sessions-tracker-command-run-tracker-device-sign-in",
+	"uid": "u_3br3x25v6q",
+	"kind": "command",
+	"title": "runTrackerDeviceSignIn",
+	"responsibility": "Owns the runTrackerDeviceSignIn command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/projects-sessions/tracker-command/runTrackerDeviceSignIn.ts"],
+		"symbols": ["trackerDeviceSignInUsage", "runTrackerDeviceSignIn"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runTrackerDeviceSignIn.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "runTrackerDeviceSignIn.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeviceSignInUsage",
+				"type": "unknown"
+			},
+			{
+				"name": "runTrackerDeviceSignIn",
+				"type": "Promise<number>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runTrackerDeviceSignIn",
+				"inputs": [
+					{
+						"name": "runTrackerDeviceSignIn.args",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "runTrackerDeviceSignIn.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTrackerDeviceSignIn",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.projects-sessions-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-provider-login",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/projects-sessions/tracker-command/runTrackerDeviceSignIn.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/projects-sessions/tracker-command/runTrackerDeviceSignIn.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

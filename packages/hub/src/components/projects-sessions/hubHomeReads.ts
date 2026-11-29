@@ -106,6 +106,12 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			() => closed,
 			follower
 		),
+		async startDeviceLogin(intent) {
+			if (closed || linkedHome?.actor !== actor()) return false;
+			const started = (await linkedHome?.service.startDeviceLogin(intent)) === true;
+			if (started) follower.start();
+			return started;
+		},
 		readDocument: homeDocumentReader(
 			options,
 			() => linkedHome,

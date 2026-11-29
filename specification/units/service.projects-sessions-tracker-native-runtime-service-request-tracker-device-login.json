@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-request-tracker-device-login",
+	"uid": "u_qnk65iavn3",
+	"kind": "service",
+	"title": "requestTrackerDeviceLogin",
+	"responsibility": "Owns the requestTrackerDeviceLogin service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/requestTrackerDeviceLogin.ts"
+		],
+		"symbols": ["trackerDeviceLoginPath", "requestTrackerDeviceLogin"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "requestTrackerDeviceLogin.runtime",
+				"type": "Pick<TrackerNativeRuntimeService, 'deviceSignIns' | 'fleetSamples' | 'store' | 'now'>",
+				"required": true
+			},
+			{
+				"name": "requestTrackerDeviceLogin.options",
+				"type": "TrackerNativeRuntimeOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeviceLoginPath",
+				"type": "unknown"
+			},
+			{
+				"name": "requestTrackerDeviceLogin",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "requestTrackerDeviceLogin",
+				"inputs": [
+					{
+						"name": "requestTrackerDeviceLogin.runtime",
+						"type": "Pick<TrackerNativeRuntimeService, 'deviceSignIns' | 'fleetSamples' | 'store' | 'now'>",
+						"required": true
+					},
+					{
+						"name": "requestTrackerDeviceLogin.options",
+						"type": "TrackerNativeRuntimeOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requestTrackerDeviceLogin",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-device-login-queue",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-spoke-sync",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/requestTrackerDeviceLogin.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/requestTrackerDeviceLogin.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

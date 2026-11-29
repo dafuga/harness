@@ -1,4 +1,5 @@
 // @harness-uid u_kda7xezayo
+import type { DeviceLoginIntent } from '../../../../../../src/utils/projects-sessions/trackerDeviceSignIn.types';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { OverviewSnapshot, ProjectState } from '../project-overview/projectOverview.types';
 import type * as Planning from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
@@ -211,7 +212,13 @@ export interface OwnerHomeSnapshot {
 }
 
 /** The active local Mac or approved connection used by the installed apps. */
+export type HomeDeviceLogin = (input: DeviceLoginIntent) => Promise<boolean>;
+
+export type OpenHomeDeviceLogin = (url: string) => Promise<boolean>;
+
 export interface TrackerHomeSource {
+	openDeviceLogin?: OpenHomeDeviceLogin;
+	startDeviceLogin?: HomeDeviceLogin;
 	outgoing?: HomeOutgoingSource;
 	read(): Promise<OwnerHomeSnapshot>;
 	send(message: HomeChatInput): Promise<HomeChatReceipt>;

@@ -10,6 +10,7 @@
 	import { quotaReset, warningFor, warningLabel } from './hubHomePresentation';
 	import { shortNames } from './hubQuotaPills';
 	import { shortLine } from './hubQuotaWindows';
+	import HubHomeComputerSignIns from './HubHomeComputerSignIns.svelte';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
 	import type {
@@ -20,11 +21,13 @@
 	let {
 		view,
 		live,
+		loginRequests = 0,
 		open,
 		showColumn
 	}: {
 		view: HomeView;
 		live?: HomeLiveOverview;
+		loginRequests?: number;
 		open: OpenHomeSection;
 		showColumn: (column: 'progress' | 'needs') => void;
 	} = $props();
@@ -65,13 +68,17 @@
 	<hx-button
 		type="button"
 		class="hb-stat hb-stat-needs"
-		data-needs={view.openAsks.length > 0 || undefined}
+		data-needs={view.openAsks.length + loginRequests > 0 || undefined}
 		onclick={() => showColumn('needs')}
 	>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Needs you</hx-span></hx-span>
-		<hx-strong class="hb-number">{view.openAsks.length}</hx-strong>
+		<hx-strong class="hb-number">{view.openAsks.length + loginRequests}</hx-strong>
 		<hx-span class="hb-sub hb-wide"
-			>{oldest ? `Oldest waiting ${waitAge(oldest, view.now)}` : 'Nothing waiting'}</hx-span
+			>{oldest
+				? `Oldest waiting ${waitAge(oldest, view.now)}`
+				: loginRequests
+					? 'Login approval needed'
+					: 'Nothing waiting'}</hx-span
 		>
 		<hx-span class="hb-sub hb-narrow">Need you</hx-span>
 	</hx-button>
@@ -102,6 +109,12 @@
 							{@render resource('CPU', state.cpu)}
 							{@render resource('RAM', state.ram)}
 						</hx-button>
+						<HubHomeComputerSignIns
+							node={machine.name}
+							signIns={machine.signIns}
+							inventory={machine.providerSignIns}
+							offline={machine.status === 'offline'}
+						/>
 					</hx-li>
 				{/each}
 			</hx-ul>

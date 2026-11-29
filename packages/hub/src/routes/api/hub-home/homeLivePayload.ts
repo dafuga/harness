@@ -1,5 +1,9 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
+import {
+	deviceProviderInventory,
+	deviceSignInList
+} from '../../../../../../src/utils/projects-sessions/trackerDeviceSignIn';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
 	trackerMemoryPressureSchema,
@@ -109,6 +113,8 @@ const liveOverview = z.object({
 						diskFreeGB: z.number().nonnegative().optional()
 					})
 					.optional(),
+				signIns: deviceSignInList.optional().catch(undefined),
+				providerSignIns: deviceProviderInventory.optional().catch(undefined),
 				sessions: z
 					.array(z.object({ key: text(300), title: text(500), origin: short.nullable() }))
 					.max(100)

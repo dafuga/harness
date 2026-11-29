@@ -14,6 +14,7 @@
 		homeCosChat,
 		provideHomeCosChat
 	} from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
+	import { provideHomeDeviceLogin } from '$reports/components/projects-sessions/hub-home/hubHomeDeviceLoginContext';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { setContext } from 'svelte';
 	import '$reports/lib/styles/home-scheme.css';
@@ -54,8 +55,10 @@
 		createNativeHomeStore(() => ({
 			read: async () => workspace.bridge?.homeSnapshot?.(),
 			send: workspace.bridge?.homeChat,
+			startDeviceLogin: workspace.bridge?.homeDeviceLogin,
 			inbox: workspace.bridge?.trackerInbox
 		}));
+	provideHomeDeviceLogin(source.startDeviceLogin, source.openDeviceLogin);
 	if (!homeCosChat())
 		provideHomeCosChat(
 			() => void source.sync(),

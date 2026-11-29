@@ -1,0 +1,196 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-device-sign-in",
+	"uid": "u_u4zrbwr3os",
+	"kind": "function",
+	"title": "trackerDeviceSignIn",
+	"responsibility": "Owns the trackerDeviceSignIn shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerDeviceSignIn.ts",
+			"src/utils/projects-sessions/trackerDeviceSignIn.types.ts"
+		],
+		"symbols": [
+			"deviceSignInLifetimeMs",
+			"deviceSignInProvider",
+			"trackerDeviceLoginIntentMs",
+			"trackerDeviceLoginProvider",
+			"deviceLoginIntent",
+			"deviceSignInLabels",
+			"isDeviceSignInPage",
+			"deviceSignInPrompt",
+			"deviceProviderInventory",
+			"deviceSignInRecord",
+			"deviceSignInList",
+			"deviceSignInHref",
+			"currentDeviceSignIn",
+			"DeviceSignInProvider",
+			"DeviceSignInPrompt",
+			"DeviceSignInRecord",
+			"DeviceProviderStatus",
+			"DeviceLoginIntent"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isDeviceSignInPage.href",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "deviceSignInHref.entry",
+				"type": "Extract<DeviceSignInRecord, { state: 'waiting' }>",
+				"required": true
+			},
+			{
+				"name": "currentDeviceSignIn.entry",
+				"type": "DeviceSignInRecord",
+				"required": true
+			},
+			{
+				"name": "currentDeviceSignIn.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "deviceSignInLifetimeMs",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceSignInProvider",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerDeviceLoginIntentMs",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerDeviceLoginProvider",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceLoginIntent",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceSignInLabels",
+				"type": "unknown"
+			},
+			{
+				"name": "isDeviceSignInPage",
+				"type": "boolean"
+			},
+			{
+				"name": "deviceSignInPrompt",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceProviderInventory",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceSignInRecord",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceSignInList",
+				"type": "unknown"
+			},
+			{
+				"name": "deviceSignInHref",
+				"type": "string"
+			},
+			{
+				"name": "currentDeviceSignIn",
+				"type": "DeviceSignInRecord | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isDeviceSignInPage",
+				"inputs": [
+					{
+						"name": "isDeviceSignInPage.href",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDeviceSignInPage",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "deviceSignInHref",
+				"inputs": [
+					{
+						"name": "deviceSignInHref.entry",
+						"type": "Extract<DeviceSignInRecord, { state: 'waiting' }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "deviceSignInHref",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "currentDeviceSignIn",
+				"inputs": [
+					{
+						"name": "currentDeviceSignIn.entry",
+						"type": "DeviceSignInRecord",
+						"required": true
+					},
+					{
+						"name": "currentDeviceSignIn.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "currentDeviceSignIn",
+						"type": "DeviceSignInRecord | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerDeviceSignIn.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerDeviceSignIn.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

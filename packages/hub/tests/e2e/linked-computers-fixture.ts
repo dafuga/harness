@@ -32,12 +32,14 @@ async function computerListRoutes(
 }
 
 /** A synthetic signed-in Hub and Mac, speaking the real encrypted wire protocol. */
+type LinkWrites = { deviceLogin: (input: unknown) => boolean };
+
 export async function linkedComputersFixture(
 	page: Page,
 	/** What the Mac answers to `homeSnapshot`, read again for every request when a function. */
 	home?: unknown,
 	/** Collects what the Mac is asked to write; without it the Mac offers no `homeChat`. */
-	chats?: unknown[],
+	writes?: unknown[] | LinkWrites,
 	/** The Mac's reply to one write; by default it was sent. */
 	answer?: (input: never) => unknown
 ) {
@@ -75,7 +77,7 @@ export async function linkedComputersFixture(
 			json: { deviceId: device?.deviceId, sealed: device?.sealed, credential: randomCredential() }
 		})
 	);
-	await connectFixture(page, { host, keys, grant, home, chats, answer, device: () => device! });
+	await connectFixture(page, { host, keys, grant, home, writes, answer, device: () => device! });
 }
 
 async function connectFixture(
@@ -86,16 +88,17 @@ async function connectFixture(
 		grant: RemoteGrant;
 		/** What the Mac answers to `homeSnapshot`; without it the method is not offered. */
 		home?: unknown;
-		chats?: unknown[];
+		writes?: unknown[] | LinkWrites;
 		answer?: (input: never) => unknown;
 		device: () => Awaited<ReturnType<HostPairingService['approve']>>;
 	}
 ) {
-	const { host, keys, grant, home, chats, answer, device } = input;
+	const { host, keys, grant, home, writes, answer, device } = input;
 	const offered = [
 		'listProjects' as const,
 		...(home === undefined ? [] : ['homeSnapshot' as const]),
-		...(chats ? ['homeChat' as const] : [])
+		...(Array.isArray(writes) ? ['homeChat' as const] : []),
+		...(writes && !Array.isArray(writes) ? ['homeDeviceLogin' as const] : [])
 	];
 	await page.routeWebSocket('**/api/remote/hosts/' + host.id + '/connect/*', (socket) => {
 		const approved = device();
@@ -113,9 +116,13 @@ async function connectFixture(
 			describe: () => ({ host, device: { id: approved.deviceId, name: 'Web browser' }, grant }),
 			handle: async (request) => {
 				if (request.method === 'homeChat') {
-					chats?.push(request.input);
+					if (Array.isArray(writes)) writes.push(request.input);
 					if (answer) return answer(request.input as never);
 					return { id: (request.input as { id: string }).id, status: 'sent' };
+				}
+				if (request.method === 'homeDeviceLogin' && writes && !Array.isArray(writes)) {
+					const { epoch: _epoch, ...intent } = request.input;
+					return writes.deviceLogin(intent);
 				}
 				if (request.method !== 'homeSnapshot') return [project];
 				return typeof home === 'function' ? (home as () => unknown)() : home;

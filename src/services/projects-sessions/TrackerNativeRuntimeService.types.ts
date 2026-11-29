@@ -1,4 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
+import type {
+	DeviceLoginIntent,
+	DeviceSignInProvider
+} from '../../utils/projects-sessions/trackerDeviceSignIn.types';
 import type { TrackerBackupOptions } from './TrackerBackupService.types';
 import type {
 	TrackerDispatchPolicy,
@@ -56,6 +60,9 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 	adapter?: TrackerAdapterPollDependencies;
 	hostEffects?: TrackerHostEffects;
 	hostEffectsHeld?: boolean;
+	providerSignIns?: DeviceSignInProvider[];
+	deviceLoginLifetime?: AbortSignal;
+	deviceLoginStarts?: DeviceLoginIntent['provider'][];
 	recurring?: { jobs?: TrackerBoxJobRunner };
 	automaticEnabled?(): boolean;
 	/** Reads this computer's resources. Without it the node reports none. */

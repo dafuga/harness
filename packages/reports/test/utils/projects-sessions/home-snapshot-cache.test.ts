@@ -21,8 +21,31 @@ test('Home cache reads the last good display snapshot for only its account', () 
 		scheduled: [],
 		providers: { routines: null, quota: null }
 	};
+	const code = 'MOCK-1234';
 	const secret = 'ghp_012345678901234567890123456789';
-	const display = { ...snapshot, authorization: secret };
+	const liveOverview = cacheFixtureOverview();
+	const display = {
+		...snapshot,
+		authorization: secret,
+		liveOverview: {
+			...liveOverview,
+			machines: [
+				{
+					...liveOverview.machines[0],
+					signIns: [
+						{
+							id: '97e31b08-6211-40df-81ba-e0acb6ac5300',
+							state: 'waiting' as const,
+							provider: 'codex' as const,
+							code,
+							expiresAt: '2026-11-29T16:01:00.000Z'
+						}
+					]
+				}
+			]
+		}
+	};
+	snapshot.liveOverview = liveOverview;
 	const record = { account: 'ada', at: 42, snapshot: display, controlled: [] };
 	expect(homeSnapshotCache.read('ada')).toBeNull();
 	homeSnapshotCache.save(record);
@@ -32,10 +55,13 @@ test('Home cache reads the last good display snapshot for only its account', () 
 	});
 	expect(homeSnapshotCache.read('ada')).toEqual({ ...record, snapshot });
 	expect([...storage.values()][0]).not.toContain(secret);
+	expect([...storage.values()][0]).not.toContain(code);
 	expect(homeSnapshotCache.read('grace')).toBeNull();
 	homeSnapshotCache.clear('ada');
 	expect(homeSnapshotCache.read('ada')).toBeNull();
+});
 
+test('formats a retained reading using the local clock', () => {
 	const lateReading = new Date(2026, 10, 29, 23, 7).getTime();
 	const clock = new Intl.DateTimeFormat(undefined, {
 		hour: '2-digit',
@@ -46,3 +72,13 @@ test('Home cache reads the last good display snapshot for only its account', () 
 	expect(homeSnapshotFreshness(lateReading, false)).toBe(`As of ${clock.format(lateReading)}`);
 	expect(homeSnapshotFreshness(null, false)).toBe('');
 });
+
+function cacheFixtureOverview(): NonNullable<OwnerHomeSnapshot['liveOverview']> {
+	return {
+		readAt: '2026-11-29T16:00:00.000Z',
+		projects: [],
+		hiddenRuns: 0,
+		omittedRows: 0,
+		machines: [{ name: 'dcnuc3', status: 'offline' }]
+	};
+}

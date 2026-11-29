@@ -43,7 +43,7 @@ export const readMethods = [
 /**
  * The account's Home view of this computer, its open ask documents, and its Tracker chat.
  */
-export const homeMethods = ['homeSnapshot', 'homeDocument', 'homeChat'] as const;
+export const homeMethods = ['homeSnapshot', 'homeDocument', 'homeChat', 'homeDeviceLogin'] as const;
 /** A person's own comment, and the thread it needs. No planning, approval or run comes with it. */
 export const commentMethods = ['addComment', 'openThread'] as const;
 /** Planning writes and agent runs: only with the `agents` permission of a grant. */
@@ -116,6 +116,7 @@ export const projectlessMethods: readonly RemoteMethod[] = [
 export const mutationMethods: readonly RemoteMethod[] = [
 	'trackerReplicaPush',
 	'homeChat',
+	'homeDeviceLogin',
 	'trackerInboxWrite',
 	'outgoingDrafts',
 	...commentMethods,

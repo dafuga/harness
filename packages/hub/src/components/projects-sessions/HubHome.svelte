@@ -14,6 +14,7 @@
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
+	import { provideHomeDeviceLogin } from '$reports/components/projects-sessions/hub-home/hubHomeDeviceLoginContext';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
@@ -86,6 +87,7 @@
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);
+	provideHomeDeviceLogin(source.startDeviceLogin);
 	function listProjects() {
 		const actor = session.actor?.id;
 		const request = ++flight;

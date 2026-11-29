@@ -3,6 +3,7 @@ import { getContext, setContext } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import type {
 	HomeChatReceipt,
+	HomeDeviceLogin,
 	OwnerHomeSnapshot,
 	SendHomeChat
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -102,6 +103,17 @@ function uncachedHomeReading(reader: () => NativeHomeReader) {
 	};
 }
 
+function startNativeDeviceLogin(
+	reader: () => NativeHomeReader,
+	refresh: () => void
+): HomeDeviceLogin {
+	return async (intent) => {
+		const accepted = (await reader().startDeviceLogin?.(intent)) === true;
+		if (accepted) refresh();
+		return accepted;
+	};
+}
+
 /**
  * One reading of this device's Home, shared by the Home page and the agents dock on every page.
  * It reads while started: at once, on a pushed Tracker change, on return and on an interval.
@@ -150,6 +162,8 @@ export function createNativeHomeStore(
 			return () => void pages--;
 		},
 		sync: () => sync.sync(),
+		openDeviceLogin: reader().openDeviceLogin,
+		startDeviceLogin: startNativeDeviceLogin(reader, () => void sync.sync()),
 		start,
 		...chatActions(
 			(input) => reading.send(input),

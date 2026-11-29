@@ -9,6 +9,7 @@ import { RelaySocketAdapter } from '../../../../adapters/networking-security/Rel
 import { RemoteHostStoreAdapter } from '../../../../adapters/networking-security/RemoteHostStoreAdapter';
 import { RemoteRegistrationAdapter } from '../RemoteRegistrationAdapter';
 import { liveQuotaSources } from '../tracker-overview-publisher/liveQuotaSources';
+import { startHomeDeviceLogin } from '../tracker-overview-publisher/startHomeDeviceLogin';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
@@ -40,6 +41,7 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 			...stores,
 			home,
 			homeChat,
+			homeDeviceLogin: startHomeDeviceLogin,
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),
 			trackerWrite:

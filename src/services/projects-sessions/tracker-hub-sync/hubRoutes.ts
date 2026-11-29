@@ -6,6 +6,17 @@ import type {
 	TrackerWireValue,
 	TrackerWireObject
 } from '../TrackerHubSyncService.types';
+import {
+	trackerMachineRole,
+	trackerMacRole
+} from '../../../utils/projects-sessions/trackerMachineStatus';
+import { trackerFleetNodes } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	currentDeviceSignIn,
+	deviceSignInList
+} from '../../../utils/projects-sessions/trackerDeviceSignIn';
+import { trackerDeviceLoginPath } from '../tracker-native-runtime-service/requestTrackerDeviceLogin';
+export { trackerDeviceLoginPath };
 import { trackerHubResponse } from './hubHttp';
 import { TrackerHubInputError } from './TrackerHubInputError';
 
@@ -53,6 +64,16 @@ export function grantDuePermission(
 	return trackerHubResponse(200, { allowed });
 }
 
+export function trackerDeviceLoginStart(options: TrackerHubOptions, body: string, peer: string) {
+	if (
+		!options.deviceLogin ||
+		!options.nodeAuth?.has(peer) ||
+		!trackerMacRole(trackerMachineRole(peer))
+	)
+		return trackerHubResponse(404, { error: 'not found' });
+	return trackerHubResponse(200, { queued: options.deviceLogin.request(parseBody(body)) });
+}
+
 export function recordFleetTelemetry(
 	options: TrackerHubOptions,
 	body: string,
@@ -65,11 +86,29 @@ export function recordFleetTelemetry(
 	const { sample, runs } = parseBody(body);
 	recordMachineSample(machines, sample, peer);
 	if (runStore && Array.isArray(runs)) runStore.importRemote(peer, runs);
-	return trackerHubResponse(200, {
+	const scoped = isRecord(sample) && sample.device_login_node === peer;
+	const response = trackerHubResponse(200, {
 		ok: true,
-		machines: machines?.latestSamples() ?? [],
-		...(runStore ? { run_history: runStore.historyRowsFor(peer) } : {})
+		machines: fleetSamples(options, peer, scoped),
+		...fleetLoginOffers(options, peer, scoped),
+		...(runStore && { run_history: runStore.historyRowsFor(peer) })
 	});
+	response.headers.set('Cache-Control', 'private, no-store');
+	return response;
+}
+
+function fleetSamples(options: TrackerHubOptions, peer: string, scoped: boolean) {
+	const mayRead = scoped && trackerMacRole(trackerMachineRole(peer));
+	const now = options.now?.() ?? Date.now();
+	return (options.machines?.latestSamples() ?? []).map((sample) =>
+		displayMachineSample(sample, mayRead, now)
+	);
+}
+
+function fleetLoginOffers(options: TrackerHubOptions, peer: string, scoped: boolean) {
+	return scoped && options.nodeAuth?.has(peer) && options.deviceLogin
+		? { device_login_requests: options.deviceLogin.offers(peer) }
+		: {};
 }
 
 function recordMachineSample(
@@ -79,7 +118,22 @@ function recordMachineSample(
 ): void {
 	if (!sample) return;
 	if (!isRecord(sample)) throw new TrackerHubInputError(400, 'malformed machine sample');
-	machines?.record({ ...sample, node: peer });
+	const { device_login_node, device_sign_ins, device_providers, ...report } = sample;
+	const scoped = device_login_node === peer && trackerFleetNodes.includes(peer);
+	machines?.record({
+		...report,
+		node: peer,
+		...(scoped && { device_sign_ins, device_providers })
+	});
+}
+
+function displayMachineSample(value: unknown, mayRead: boolean, now: number) {
+	if (!isRecord(value)) return value;
+	const { device_sign_ins, device_providers, ...sample } = value;
+	if (!mayRead) return sample;
+	const signIns = deviceSignInList.safeParse(device_sign_ins).data;
+	const current = signIns?.flatMap((entry) => currentDeviceSignIn(entry, now) ?? []);
+	return { ...sample, device_providers, ...(current?.length && { device_sign_ins: current }) };
 }
 
 export function parseBody(body: string): TrackerWireObject {
