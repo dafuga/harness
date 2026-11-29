@@ -1,5 +1,4 @@
 // @harness-uid u_u5ye4kbgg5
-import { exposeMacDictation } from '../speech-dictation/exposeMacDictation';
 import type {
 	InboxReply,
 	InboxWriteReceipt,
@@ -124,6 +123,5 @@ const remote: RemoteDesktopControl = {
 export function initializePreload(): void {
 	contextBridge.exposeInMainWorld('harness', Object.freeze(bridge));
 	contextBridge.exposeInMainWorld('harnessRemote', Object.freeze(remote));
-	exposeMacDictation();
 }
 initializePreload();

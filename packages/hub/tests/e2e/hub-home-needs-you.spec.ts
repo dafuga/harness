@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
-import { denyDictation, dictate, mockDictation } from './support/dictationMock';
+import { denyDictation, dictate, mockDictation } from '../../../../test/support/dictationMock';
 import { captureNeedsYou } from './hub-home-capture';
 import {
 	cardPanel,

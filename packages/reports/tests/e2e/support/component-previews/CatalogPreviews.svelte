@@ -161,6 +161,10 @@
 					<ExplorerFramePreview props={fixture.props as never} />
 				{:else if id === 'reports.component.harness-harness-selectors' && ['tip', 'at-tip'].includes(variant)}
 					<div class="hx-nav"><Component {...fixture.props} /></div>
+				{:else if id === 'reports.component.shared-primitives-dictation-field'}
+					<Component {...fixture.props}>
+						<textarea aria-label="Draft message" rows={3}></textarea>
+					</Component>
 				{:else if id in presentationIds}
 					<PresentationPreviews {id} {variant} />
 				{:else if id === 'desktop.component.shared-primitives-choice-rows'}

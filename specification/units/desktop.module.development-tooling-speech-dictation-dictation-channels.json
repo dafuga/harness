@@ -1,0 +1,62 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-speech-dictation-dictation-channels",
+	"kind": "module",
+	"title": "dictationChannels",
+	"responsibility": "Names the three private Electron speech channels and the packaged helper path.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/speech-dictation/dictationChannels.ts"
+		],
+		"symbols": ["dictationStart", "dictationStop", "dictationUpdate", "dictationBinary"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "dictationStart",
+				"type": "string",
+				"description": "Renderer request to start a session with a language and session ID."
+			},
+			{
+				"name": "dictationStop",
+				"type": "string",
+				"description": "Renderer request to stop its session by ID."
+			},
+			{
+				"name": "dictationUpdate",
+				"type": "string",
+				"description": "Main-process transcript or status update for an identified session."
+			},
+			{
+				"name": "dictationBinary",
+				"type": "string",
+				"description": "Path to the Apple Speech executable relative to the app bundle."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/speech-dictation/dictationChannels.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/speech-dictation/dictationChannels.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

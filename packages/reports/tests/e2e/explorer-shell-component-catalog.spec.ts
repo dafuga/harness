@@ -1,3 +1,5 @@
+import { denyDictation, dictate, mockDictation } from '../../../../test/support/dictationMock';
+import type { Locator, Page } from '@playwright/test';
 import { assertVideoReviewControls } from './support/component-previews/videoReviewControls';
 import { expect, test } from '../../../../test/support/browserTest';
 import { buildShellFixture, removeShellFixture, captureShell } from './support/shellFixture';
@@ -81,6 +83,7 @@ for (const viewport of catalogViewports) {
 for (const viewport of catalogViewports) {
 	for (const { unit, variant: state } of catalogCases) {
 		const variant = explorerPreviewInteraction(unit.id, state);
+		const isDictation = unit.id === 'reports.component.shared-primitives-dictation-field';
 		const isProjectAgent = unit.id === 'desktop.component.project-agent';
 		const title = `${unit.id}${state ? `:${state}` : ''} at ${viewport.id}`;
 		test(title, async ({ page, browserErrors }) => {
@@ -89,6 +92,7 @@ for (const viewport of catalogViewports) {
 				viewport
 			});
 			await page.setViewportSize(viewport);
+			if (isDictation) await mockDictation(page);
 			await preview.openPreview(page, home, unit.id, variant);
 			await expect(page.locator('#preview-title')).toHaveText(unit.title);
 			const component = await preview.readyPreview(page, unit.id, variant);
@@ -96,6 +100,7 @@ for (const viewport of catalogViewports) {
 			const context = { page, component, unit, variant, viewport };
 			const early = await captureCatalogBeforeActions(context, home);
 			await test.step('Prepare state', () => prepareCatalogState(component, unit.id, variant));
+			if (isDictation) await prepareDictation(page, component, state);
 			await assertCatalogBeforeCapture(context);
 			const capture = early ? undefined : await preview.capturePreview(page, home, unit.id, target);
 			if (unit.id === 'reports.component.evidence-viewer' && !variant)
@@ -114,5 +119,25 @@ for (const viewport of catalogViewports) {
 			if (isProjectAgent)
 				expect(projectErrors, 'ProjectAgent produces no unexpected browser errors').toEqual([]);
 		});
+	}
+}
+
+async function prepareDictation(page: Page, component: Locator, state: string) {
+	const start = component.getByRole('button', { name: 'Start dictation' });
+	await expect(start).toHaveCSS('width', '44px');
+	await expect(start).toHaveCSS('height', '44px');
+	if (!state) return;
+	await start.click();
+	await expect(component.getByRole('status')).toContainText('Listening…');
+	if (state === 'permission-denied') {
+		await denyDictation(page);
+		await expect(component.getByRole('status')).toHaveText(
+			'Allow microphone access to use dictation.'
+		);
+	} else {
+		await dictate(page, 'I will review the draft this afternoon.');
+		await expect(component.getByRole('textbox', { name: 'Draft message' })).toHaveValue(
+			'I will review the draft this afternoon.'
+		);
 	}
 }
