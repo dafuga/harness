@@ -10,7 +10,6 @@
 	"composition": {
 		"level": "page",
 		"uses": [
-			"desktop.component.development-tooling-tracker-inbox-tracker-inbox",
 			"desktop.component.projects-sessions-desktop-home",
 			"desktop.component.remote-connection",
 			"desktop.component.workspace-shell",
@@ -25,8 +24,7 @@
 		],
 		"symbols": [
 			"+page",
-			"+page.connection",
-			"+page.savedInbox"
+			"+page.connection"
 		]
 	},
 	"contract": {
@@ -36,7 +34,7 @@
 			{
 				"name": "+page",
 				"type": "markup",
-				"description": "Renders the open workspace or the Home board on both native runtimes. The phone keeps its connection controls and saved inbox inside Home. A standalone browser preview shows a read-only notice."
+				"description": "Renders the open workspace or the Home board on both native runtimes. The phone keeps its connection controls in the board account menu. A standalone browser preview shows a read-only notice."
 			}
 		],
 		"errors": [],
@@ -55,27 +53,10 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
-			},
-			{
-				"name": "+page.savedInbox",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "+page.savedInbox",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
 			}
 		]
 	},
 	"dependencies": [
-		{
-			"unit": "desktop.component.development-tooling-tracker-inbox-tracker-inbox",
-			"via": "import",
-			"origin": "derived"
-		},
 		{
 			"unit": "desktop.component.projects-sessions-desktop-home",
 			"via": "import",
@@ -98,11 +79,6 @@
 		},
 		{
 			"unit": "desktop.model.environment-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-source",
 			"via": "import",
 			"origin": "derived"
 		},
