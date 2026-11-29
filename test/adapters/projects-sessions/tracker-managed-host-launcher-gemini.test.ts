@@ -2,6 +2,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
+import type {
+	TrackerHostLaunchPort,
+	TrackerHostStartRequest
+} from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
 
@@ -21,21 +25,19 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 		const itemId = 'gemini0001';
 		const key = JSON.stringify([itemId, 'mock-gemini', 1]);
 		const signal = new AbortController().signal;
-		const started = await launcher.start(
-			{
-				node,
-				itemId,
-				key,
-				runId: 1,
-				repo: root,
-				platform: 'macos',
-				backend: 'native',
-				brief: 'MOCK Gemini fixture. Do not use the network.',
-				queuedAt: Date.now(),
-				selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
-			},
-			signal
-		);
+		const input = {
+			node,
+			itemId,
+			key,
+			runId: 1,
+			repo: root,
+			platform: 'macos',
+			backend: 'native',
+			brief: 'MOCK Gemini fixture. Do not use the network.',
+			queuedAt: Date.now(),
+			selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
+		} as const;
+		const started = await launcher.start(input, signal);
 		expect(started).toMatchObject({
 			status: 'started',
 			session: { key, itemId, tmux: 'auto-gemini-r1' }
@@ -55,7 +57,28 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 			'--print'
 		]);
 		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
+		await expectUnavailableModelRejected(launcher, input, signal);
 	}));
+
+async function expectUnavailableModelRejected(
+	launcher: TrackerHostLaunchPort,
+	input: TrackerHostStartRequest,
+	signal: AbortSignal
+) {
+	const unavailable = {
+		...input,
+		runId: 2,
+		key: JSON.stringify([input.itemId, 'mock-gemini', 2]),
+		selection: { provider: 'gemini', model: 'gemini-4-carbon', intelligence: 'high' } as const
+	};
+	await expect(launcher.start(unavailable, signal)).resolves.toMatchObject({
+		status: 'rejected',
+		detail: expect.stringContaining('requested Gemini model is unavailable')
+	});
+	await expect(
+		launcher.inspect({ node: input.node, keys: [unavailable.key] }, signal)
+	).resolves.toEqual([]);
+}
 
 function mockProgram(proof: string) {
 	return `const { writeFileSync } = require('node:fs');

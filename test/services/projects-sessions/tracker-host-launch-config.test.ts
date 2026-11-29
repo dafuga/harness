@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { trackerHostLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch';
+import { trackerHostAdmission } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission';
+import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
 import {
 	configuredLaunchRuntime,
 	fixtureNow,
@@ -64,6 +66,94 @@ test('configured run limits reach the dispatch policy', () =>
 			expect(trackerHostLaunch(runtime.store, config).policy).toMatchObject(limits);
 			expect(() => configuredLaunchRuntime(root, { launch: { maxRetries: -1 } })).toThrow();
 			expect(() => configuredLaunchRuntime(root, { launch: { stallMinutes: 0 } })).toThrow();
+		} finally {
+			database.close();
+		}
+	}));
+
+test('Gemini admission requires a native Antigravity binding and protects BuildFlexity deploys', () =>
+	withTempDir('hnt-gemini-', (root) => {
+		const { database, runtime } = configuredLaunchRuntime(root);
+		const native = {
+			agy: `${root}/agy`,
+			codex: `${root}/codex`,
+			claude: `${root}/claude`,
+			profile: root
+		};
+		const config = {
+			managed: { tmux: `${root}/tmux`, stateDirectory: root, trackerBinDirectory: root, native },
+			repositories: {}
+		};
+		const route = { repo: `${root}/buildflexity`, platform: 'macos' } as const;
+		const options = { config, routeFor: () => route, now: () => fixtureNow };
+		const rung = {
+			id: 'gemini-4-hydrogen',
+			model: 'gemini-4-hydrogen',
+			cli: 'gemini',
+			effort: 'low'
+		} as const;
+		const intent = { token: 'mock', target: 'daniel-primary-mbp', source: 'manual' } as const;
+		const item = {
+			id: 'gemini0001',
+			title: 'Update README',
+			kind: 'task',
+			status: 'open'
+		} as const;
+		try {
+			const admit = trackerHostAdmission(runtime.store, options);
+			expect(admit(item, intent, rung)).toBeNull();
+			expect(admit({ ...item, title: 'Promote to preprod' }, intent, rung)).toContain(
+				'BuildFlexity'
+			);
+			const unbound = trackerHostAdmission(runtime.store, {
+				...options,
+				config: { ...config, managed: { ...config.managed, native: { ...native, agy: undefined } } }
+			});
+			expect(unbound(item, intent, rung)).toContain('no configured native Antigravity CLI');
+		} finally {
+			database.close();
+		}
+	}));
+
+test('the receiving native host picks Hydrogen for a due item without an explicit model', () =>
+	withTempDir('hnt-gemini-due-', (root) => {
+		const { database, runtime } = configuredLaunchRuntime(root);
+		const config = {
+			managed: {
+				tmux: `${root}/tmux`,
+				stateDirectory: root,
+				trackerBinDirectory: root,
+				native: {
+					agy: `${root}/agy`,
+					codex: `${root}/codex`,
+					claude: `${root}/claude`,
+					profile: root
+				}
+			},
+			repositories: {}
+		};
+		const item = {
+			id: 'gemini0002',
+			title: 'Update README',
+			kind: 'task',
+			status: 'open'
+		} as const;
+		const scheduled = { cli: 'codex', model: 'gpt-6.2-sol', effort: 'low' };
+		const launch = { token: 'mock-due', target: runtime.store.node, source: 'due' } as const;
+		try {
+			runtime.store.appendLocal({
+				itemId: item.id,
+				fields: { title: item.title, status: 'open', kind: 'task' }
+			});
+			const models = trackerHostModelPolicy(runtime.store, config, {
+				now: () => Date.parse('2026-11-30T08:05:00Z')
+			});
+			expect(models.redirectPick({ ...item, launch }, scheduled)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'low' }
+			});
+			expect(
+				models.redirectPick({ ...item, launch: { ...launch, target: 'harbor-mbp-2' } }, scheduled)
+			).toBeNull();
 		} finally {
 			database.close();
 		}

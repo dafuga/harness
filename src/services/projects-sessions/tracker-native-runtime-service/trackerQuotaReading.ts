@@ -8,8 +8,12 @@ const freshness = 10 * 60_000;
 const reading = z.tuple([z.int().nonnegative(), z.number().min(0).max(100)]);
 
 /** Read only the locally published timestamp and percent, with no account information. */
-export function trackerQuotaRemaining(provider: TrackerProvider, now: number): number | null {
-	const path = join(homedir(), '.cache', 'harness', 'tracker-quota', `${provider}.json`);
+export function trackerQuotaRemaining(
+	provider: TrackerProvider,
+	now: number,
+	directory = join(homedir(), '.cache', 'harness', 'tracker-quota')
+): number | null {
+	const path = join(directory, `${provider}.json`);
 	try {
 		const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
 		try {
