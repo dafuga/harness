@@ -2,7 +2,7 @@
 	"name": "5n8a0g-hub-live-recovery",
 	"goal": "A visible Hub tab resumes encrypted Home reads after Tracker restarts, showing a fresh as-of time and real available provider quota.",
 	"createdAt": "2026-11-29T19:21:44.108Z",
-	"updatedAt": "2026-11-29T19:26:54.476Z",
+	"updatedAt": "2026-11-29T20:01:12.989Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:01:09.108Z",
+			"evidence": "Committed regression 5ad6c9a07d produces two named Vitest failures: projection has 21 messages, and the reopened link reports answered 0. Harness red checkpoint recorded."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:01:12.989Z",
+			"evidence": "Mac caps at 20 after appending the active question/answer. Web accepts and trims one legacy overflow, and labels a successful live reading with its accepted time. Existing linked-connection polling and stored Home behavior are preserved."
 		},
 		{
 			"id": "green",
