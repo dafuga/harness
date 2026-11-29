@@ -43,7 +43,7 @@ function coversInvocation(scenario: PlannedCheck, file: PlannedCheck): boolean {
 		scenario.cwd === file.cwd &&
 		scenario.command === file.command &&
 		scenario.timeoutMs >= file.timeoutMs &&
-		(!scenario.fullOnly || file.fullOnly === true)
+		(!deferredLiteCheck(scenario) || deferredLiteCheck(file))
 	);
 }
 

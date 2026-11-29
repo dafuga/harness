@@ -215,5 +215,8 @@ test('An exact scenario command covers the selected file invocation', () => {
 	input.selectedTests = [unitPath];
 	input.scenarios[0].tests[0].target = unitCommand;
 	input.config.checks = [{ path: unitPath, command: unitCommand, timeoutMs: 240000 }];
-	expect(verifyPlan(input).map(({ id }) => id)).toEqual([unitPath, 'evidence-grid.populated:renders']);
+	expect(verifyPlan(input).map(({ id }) => id)).toEqual([
+		unitPath,
+		'evidence-grid.populated:renders'
+	]);
 });
