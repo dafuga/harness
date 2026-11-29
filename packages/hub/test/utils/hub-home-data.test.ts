@@ -57,16 +57,20 @@ test('Tracker plan artifacts, children, due items, current question and privacy 
 		recurring: true,
 		paused: false
 	};
-	const fetcher = vi
-		.fn<typeof fetch>()
-		.mockImplementation(async (url) =>
-			Response.json(
-				String(url).includes('/items?')
-					? [{ ...plan, stage: 'design', planning }, work, completed, sensitive]
-					: []
-			)
-		);
-	const sources = await readTrackerSources(fetcher, true);
+	const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => {
+		if (!String(url).includes('/items?')) return Response.json([]);
+		await new Promise((resolve) => setTimeout(resolve, 3100));
+		return Response.json([{ ...plan, stage: 'design', planning }, work, completed, sensitive]);
+	});
+	vi.useFakeTimers();
+	const pending = readTrackerSources(fetcher, true);
+	void pending.catch(() => undefined);
+	try {
+		await vi.advanceTimersByTimeAsync(3100);
+	} finally {
+		vi.useRealTimers();
+	}
+	const sources = await pending;
 	const home = buildHomeSnapshot(
 		sources,
 		{ ...noProviders, routines: [routine], routinesReadAt: updated_at },
