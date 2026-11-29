@@ -165,9 +165,10 @@ export async function expectAnswerDialogs(
 
 export const headerButton = (page: Page, name: 'Projects' | 'Scheduled' | 'Plans' | 'Agents') =>
 	page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name, exact: true });
-export const column = (page: Page, name: 'To do' | 'In progress' | 'Blocked' | 'Done') =>
+export type ColumnName = 'Needs you' | 'To do' | 'In progress' | 'Waiting' | 'Done';
+export const column = (page: Page, name: ColumnName) =>
 	page.getByRole('region', { name, exact: true });
-export const needsYou = (page: Page) => column(page, 'Blocked');
+export const needsYou = (page: Page) => column(page, 'Needs you');
 export const needCards = (page: Page) => needsYou(page).locator('.hb-card[data-needs]');
 export const rowOf = (page: Page, project: string) => needCards(page).filter({ hasText: project });
 export const widget = (page: Page) =>
@@ -176,8 +177,8 @@ export const widget = (page: Page) =>
 export const cardPanel = (page: Page) =>
 	page.getByRole('dialog').filter({ has: page.locator('[data-harness-component="board-detail"]') });
 
-/** A phone shows one column at a time, picked from the four-part switch. */
-export async function showColumn(page: Page, name: 'In progress' | 'Blocked' | 'Done' | 'To do') {
+/** A phone shows one column at a time, picked from the five-part switch. */
+export async function showColumn(page: Page, name: ColumnName) {
 	await expect(page.locator('.hb-columns')).toBeVisible();
 	const picker = page.getByRole('group', { name: 'Show one column' });
 	if (await picker.isVisible())
@@ -186,7 +187,7 @@ export async function showColumn(page: Page, name: 'In progress' | 'Blocked' | '
 }
 
 export async function openAsk(page: Page, project: string) {
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await rowOf(page, project)
 		.getByRole('button', { name: /^Answer / })
 		.click();

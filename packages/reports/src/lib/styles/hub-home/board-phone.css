@@ -83,7 +83,7 @@
 	}
 	.hh-home .hb-switch {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--hx-space-3);
 		padding: var(--hx-space-8);
 		border-radius: var(--hx-radius-large, 12px);
@@ -100,8 +100,9 @@
 		background: none;
 		color: var(--hx-color-text-muted);
 		font: inherit;
-		font-size: 0.8125rem;
-		white-space: nowrap;
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-snug);
+		text-align: center;
 	}
 	.hh-home .hb-segment[aria-pressed='true'] {
 		border-color: var(--hx-color-border-strong);
@@ -113,10 +114,6 @@
 	.hh-home .hb-segment hx-strong {
 		color: var(--hx-color-text);
 		font-size: 1rem;
-	}
-	.hh-home .hb-diamond {
-		margin-inline-start: var(--hx-space-3);
-		color: var(--home-accent);
 	}
 	.hh-home .hb-columns {
 		grid-template-columns: minmax(0, 1fr);
@@ -131,5 +128,16 @@
 	}
 	.hh-home .hb-column-head {
 		display: none;
+	}
+}
+/* Five segments on the narrowest phones: the longest word, "progress", must still fit. */
+@media (max-width: 360px) {
+	.hh-home .hb-switch {
+		gap: 0;
+		padding: var(--hx-space-3);
+	}
+	.hh-home .hb-segment {
+		padding-inline: 0;
+		font-size: var(--hx-type-size-2xs);
 	}
 }

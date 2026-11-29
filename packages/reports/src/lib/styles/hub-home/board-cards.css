@@ -71,9 +71,24 @@
 }
 .hh-home .hb-ask {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--hx-space-12);
+	gap: var(--hx-space-8) var(--hx-space-12);
+}
+/* In a narrow column the button takes its own row, so the question stays readable. */
+.hh-home .hb-ask .hb-line {
+	flex: 1 1 11rem;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+/* A question card also says how long it waited, so its top row may wrap before a name is cut. */
+.hh-home .hb-card[data-needs] .hb-card-top {
+	flex-wrap: wrap;
+	row-gap: var(--hx-space-3);
+}
+.hh-home .hb-card[data-needs] .hb-urgent {
+	margin-inline-start: auto;
 }
 .hh-home .hb-line {
 	display: -webkit-box;
@@ -95,10 +110,16 @@
 	gap: var(--hx-space-8);
 }
 .hh-home .hb-reason .hb-mark {
+	flex: none;
 	width: 0.5rem;
 	height: 0.5rem;
-	border-radius: 2px;
-	background: var(--hx-color-error);
+	border-radius: var(--hx-radius-hairline);
+	background: var(--hx-color-text-muted);
+}
+/* What a task waits on is the point of its card, so it gets up to three lines. */
+.hh-home .hb-reason .hb-line {
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
 }
 .hh-home .hb-tags {
 	display: flex;

@@ -45,7 +45,8 @@ test('with no Mac linked and nothing stored, Home asks to connect a Mac as the f
 		'same Google account'
 	);
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toBeVisible();
-	await expect(column(page, 'Blocked')).toContainText('Nothing here');
+	await expect(column(page, 'Needs you')).toContainText('Nothing needs you');
+	await expect(column(page, 'Waiting')).toContainText('Nothing here');
 });
 
 test('with nothing stored on the Hub, a card answer goes to the linked Mac over its connection', async ({

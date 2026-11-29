@@ -61,7 +61,7 @@
 }
 .hh-home .hb-columns {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(15rem, 1fr));
+	grid-template-columns: repeat(5, minmax(13rem, 1fr));
 	align-items: stretch;
 	gap: var(--hx-space-12);
 	overflow-x: auto;
@@ -94,23 +94,15 @@
 	border: 2px dashed var(--hx-color-text-muted);
 	background: none;
 }
-.hh-home .hb-column[data-column='blocked'] .hb-column-head .hb-mark {
-	border-radius: 2px;
-	background: var(--hx-color-error);
+.hh-home .hb-column[data-column='needs'] .hb-column-head .hb-mark {
+	background: var(--home-accent);
+}
+.hh-home .hb-column[data-column='waiting'] .hb-column-head .hb-mark {
+	border-radius: var(--hx-radius-hairline);
+	background: var(--hx-color-text-muted);
 }
 .hh-home .hb-column[data-column='done'] .hb-column-head .hb-mark {
 	background: var(--hx-color-success);
-}
-.hh-home .hb-needing {
-	margin-inline-start: auto;
-	padding: var(--hx-space-2) var(--hx-space-8);
-	border: 1px solid var(--home-accent);
-	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-primary-soft);
-	color: var(--home-accent);
-	font-size: 0.75rem;
-	font-weight: 700;
-	white-space: nowrap;
 }
 .hh-home .hb-cards {
 	display: grid;
