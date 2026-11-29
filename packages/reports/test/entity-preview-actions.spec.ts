@@ -19,6 +19,7 @@ import {
 } from './entityPreviewPage';
 import { commits, ids } from './entityUnits';
 import { reviewUsage, reviewRelationPaging } from './entityPreviewUsage';
+import { reviewLargeHelperCatalog } from './entityPreviewHelperCatalog';
 const page = { category: 'pages' as const, entity: ids.page };
 for (const [name, size] of Object.entries(viewports)) {
 	test(`visual overviews lead with screenshots at ${name} width`, async ({ page: tab }) => {
@@ -157,24 +158,7 @@ for (const [name, size] of Object.entries(viewports)) {
 			.getByRole('tablist', { name: 'Code categories' })
 			.getByRole('tab', { name: 'Helpers', exact: true })
 			.click();
-		const helperStatus = tab.getByRole('status').filter({ hasText: /helpers (shown|found)/ });
-		await expect(helperStatus).toHaveText(/1003 of 1003 helpers (shown|found)/);
-		const categoryMs = (await tab.evaluate(() => performance.now())) - categoryStart;
-		const helperCards = tab.locator('.ex-index article');
-		const moreHelpers = tab.getByRole('button', { name: 'View more Helpers' });
-		await capture(tab, `helpers-initial-${name}`, undefined, false);
-		await expect(helperCards).toHaveCount(24);
-		await expect(helperStatus).toHaveText('1003 of 1003 helpers found');
-		await moreHelpers.press('Enter');
-		await expect(helperCards).toHaveCount(48);
-		await expect(helperCards.nth(24).getByRole('link').first()).toBeFocused();
-		await capture(tab, `helpers-expanded-${name}`, undefined, false);
-		const searchStart = await tab.evaluate(() => performance.now());
-		await tab.getByRole('searchbox', { name: 'Search helpers' }).fill('generated 999');
-		await expect(helperStatus).toHaveText('1 of 1003 helpers shown');
-		await expect(helperCards).toHaveCount(1);
-		await expect(moreHelpers).toHaveCount(0);
-		const searchMs = (await tab.evaluate(() => performance.now())) - searchStart;
+		const { categoryMs, searchMs } = await reviewLargeHelperCatalog(tab, name, categoryStart);
 		await tab.evaluate(async () => {
 			await document.fonts.ready;
 		});

@@ -2,7 +2,7 @@
 	"name": "xt89zg-landing-guards",
 	"goal": "Keep the selected registry and Explorer checks passing on the combined main repair, with real alias bindings and existing page-card behavior preserved",
 	"createdAt": "2026-11-29T04:58:13.802Z",
-	"updatedAt": "2026-11-29T05:14:50.687Z",
+	"updatedAt": "2026-11-29T05:17:54.595Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T05:17:54.595Z",
+			"evidence": "siblings-32ef1731-22b3-4daf-9262-863a6a65ec2f.json"
 		},
 		{
 			"id": "verify",

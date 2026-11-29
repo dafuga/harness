@@ -1,0 +1,424 @@
+{
+	"schemaVersion": 1,
+	"revision": "c0a0041a00bc3f0390b4dc681d26676261d6aaa6",
+	"bugClass": {
+		"id": "config-change-impact-seeding",
+		"title": "Reference config changes expand impact globally or miss consumers",
+		"cause": "Impact planning treats a reference-binding edit as a global configuration change, or narrows verification without seeding the affected importers.",
+		"criteria": "A site exhibits this cause when impact or dependency analysis either expands a declarative reference-binding-only config edit to all files, or narrows config changes without adding the changed references' direct importers as graph seeds. Each behavior independently qualifies; unrelated config edits must retain conservative global fallback.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "global-change",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "unclassified-change",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "config.references",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "expansions.push",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "changedImporters",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "graphSeeds",
+				"weight": 4
+			}
+		],
+		"contextTerms": [
+			"compileroptions",
+			"paths",
+			"baseurl",
+			"references",
+			"importers",
+			"aliases",
+			"dependents",
+			"graph",
+			"config"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -3
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10042,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "4916e90e35aa67bcae00",
+			"path": "test/examples/function.impact-seeds.test.ts",
+			"line": 74,
+			"lastLine": 75,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "unclassified-change",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "Lines 67–75 show a test where changing only registry references yields no expansions, supporting selective treatment. But the excerpt does not show whether the changed references’ direct importers are added as graph seeds, so the full criterion is unestablished."
+		},
+		{
+			"id": "238c9c2ad29f7314c1d4",
+			"path": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"line": 75,
+			"lastLine": 76,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "unclassified-change",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 71–76 show how already classified `global` and `other` changes map to expansion reasons. This excerpt does not show how a reference-binding-only config edit is classified or whether its direct importers become seeds."
+		},
+		{
+			"id": "dd4a71599dfc133b51e1",
+			"path": "test/shared-workspace-registry.test.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 119–123 show a changed source file expanding to direct and indirect units; lines 129–135 test that declaring imports changes only the corresponding references. The excerpt does not show whether edits to those reference bindings seed their direct importers."
+		},
+		{
+			"id": "db66faab9e137b6df80c",
+			"path": "src/core/development-tooling/sourceTypes.ts",
+			"line": 14,
+			"lastLine": 16,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unclassified-change",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 14–16 define `global-change` and `unclassified-change` as uncertainty reasons. Type declarations alone do not establish how reference edits are classified, expanded, or seeded."
+		},
+		{
+			"id": "e678f6062a44cb97271f",
+			"path": "src/services/development-tooling/source-index-service/SourceIndexService.ts",
+			"line": 196,
+			"lastLine": 196,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 188–196 resolve imports by looking up declared references for a source path and specifier. This shows reference consumption during indexing, but not how edits to those bindings are analyzed or whether importers are graph seeds."
+		},
+		{
+			"id": "5fc0dcbbb2fc5810a23e",
+			"path": "src/services/explorer-ui/revision-detail-service/helperConsumers.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 33–37 resolve a helper binding through `config.references`, returning its declared target when present. The excerpt does not show config-change impact planning or importer seeding."
+		},
+		{
+			"id": "4ff4f5925e2eff3be07c",
+			"path": "test/shared-alias-index.test.ts",
+			"line": 152,
+			"lastLine": 152,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Line 152 and nearby test code inspect differences in resolved references after alias declarations change. This test excerpt does not establish how impact planning handles reference-only edits or seeds affected importers."
+		},
+		{
+			"id": "e025435e440f314961f3",
+			"path": "test/shared-select-impact.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 65–77 test whether written aliases resolve through declared references. They do not show reference-edit impact classification or importer seeding."
+		},
+		{
+			"id": "f1ba40e6ca401cd64273",
+			"path": "test/shared-search-impact.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The test filters a `config.references` entry for the nav bar before indexing (lines 24–36), but the excerpt does not show impact planning for a config change or establish whether changed references seed their importers."
+		},
+		{
+			"id": "313dc30e921bca5cb0f7",
+			"path": "test/shared-search-impact.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The test establishes a declared reference and derived stored dependency for the nav bar (lines 61–73), but the excerpt does not show impact planning when that binding changes or prove whether the importer is seeded."
+		},
+		{
+			"id": "bf715eb84c37f4f76996",
+			"path": "test/shared-select-impact.test.ts",
+			"line": 196,
+			"lastLine": 196,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "config.references",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The excerpt at lines 184–196 shows a test that removes the `$shared/Select.svelte` reference and compares indexed references, but it does not show impact planning, importer seeding, or selection behavior for that config edit."
+		},
+		{
+			"id": "e0008ee355bd8497058e",
+			"path": "test/examples/function.impact-report.test.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 95–107 show a test fixture for a generic `global-change` expansion; the excerpt does not establish how reference-binding config edits are classified or whether changed references' importers seed the graph."
+		},
+		{
+			"id": "2578fcba2477f0410722",
+			"path": "test/examples/workflow.run-impact.test.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 142–154 show expected rendered text for a generic widened `global-change`; they do not show config-change classification or dependency analysis for changed references."
+		},
+		{
+			"id": "e768df55a2df7b4a4a33",
+			"path": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "expansions.push",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The implementation special-cases a modified units config file, compares configs excluding `references`, and for reference-only changes adds each changed source path as a seed plus its owning unit to `direct` (lines 37–56). When other config fields differ, it falls through to `expansionReason` and records an expansion, preserving conservative fallback."
+		},
+		{
+			"id": "828fdf9179200cb67fb5",
+			"path": "test/examples/function.impact-seeds.test.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The test explicitly expects reference-only registry edits to have no expansions and to seed both old and new importer files, with the owning unit direct; changing another config field instead expects `global-change` (lines 80–92). This demonstrates the guarded behavior rather than the bug."
+		},
+		{
+			"id": "60809c749849bc7d1f2e",
+			"path": "test/examples/function.impact-report.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This test snippet uses a `global-change` expansion as a fixture when `expanded` is true (lines 42–54); it does not show the implementation deciding how a reference-only config edit seeds importers or expands globally."
+		},
+		{
+			"id": "edf1cb0abc50b704d87b",
+			"path": "test/examples/workflow.run-impact.test.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This test fixture records `global-change` uncertainty for a file (lines 118–130), but does not show reference-binding config analysis or importer seeding."
+		},
+		{
+			"id": "c6cc33fe25c30096c3a3",
+			"path": "test/impact-uncertainty.e2e.test.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unclassified-change",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This test changes an unclassified asset and expects expansion with `unclassified-change` (lines 63–75); that is a different trigger from a reference-binding-only config edit."
+		},
+		{
+			"id": "73879e1393f2bca679e4",
+			"path": "test/impact.e2e.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "global-change",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The test changes `package.json` metadata and expects global expansion (lines 129–141), a different config change from reference bindings; it does not show that a reference-only edit expands globally or omits importer seeds."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/config-change-impact-seeding.json"
+}
