@@ -181,7 +181,9 @@ describe('the stats strip and card words', () => {
 			work: 'Not reachable'
 		});
 	});
+});
 
+describe('card words', () => {
 	test('models and computers read as names, and unknown ones are kept as recorded', () => {
 		expect(boardModel('claude-sonnet-5-5:high')).toBe('Sonnet 5.5');
 		expect(boardModel('gpt-6.2-sol')).toBe('Sol 6.2');
