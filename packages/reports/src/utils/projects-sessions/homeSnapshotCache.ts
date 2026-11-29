@@ -75,6 +75,11 @@ export function homeSnapshotFreshness(at: number | null, updating: boolean): str
 	if (updating) return 'Updating…';
 	if (at === null) return '';
 	return (
-		'As of ' + new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+		'As of ' +
+		new Date(at).toLocaleTimeString(undefined, {
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23'
+		})
 	);
 }
