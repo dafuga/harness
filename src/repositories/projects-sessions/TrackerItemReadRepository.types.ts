@@ -176,6 +176,8 @@ export type TrackerDigestGroups = {
 	due_today: TrackerDigestItem[];
 	recurring_missed: TrackerRecurringProblem[];
 	chased_7d: TrackerDigestItem[];
+	/** Open work without a scheduled time, launch request or active run. */
+	open_not_queued: TrackerDigestItem[];
 	launch_holds: (TrackerDigestItem & { reason: string; until: string | null })[];
 	queued: (TrackerDigestItem & {
 		requested_at: string;

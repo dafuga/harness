@@ -8,6 +8,7 @@ import { clearsTrackerRecurrence, requestsTrackerLaunch } from './normalizeTrack
 import { nextTrackerReminder } from './finishTrackerOccurrence';
 import { normalizeTrackerReminder } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
+import { trackerPlanLaunchHold } from './trackerUnattendedHold';
 
 export const trackerReminderLaunchFields = {
 	auto: null,
@@ -60,9 +61,10 @@ export function trackerItemLaunchFields(
 	context: TrackerItemMutationContext,
 	current?: TrackerItemSnapshot
 ) {
-	if ((fields.kind ?? current?.kind) === 'reminder')
-		return reminderInput(fields, current, context.now);
+	const kind = fields.kind ?? current?.kind;
+	if (kind === 'reminder') return reminderInput(fields, current, context.now);
 	if (!requestsTrackerLaunch(fields.auto)) return fields;
+	if (kind === 'plan') throw trackerItemError(trackerPlanLaunchHold, 409);
 	if (!context.planLaunch)
 		throw new TypeError('Tracker launch planning requires a placement collaborator');
 	return context.planLaunch(fields, current);
