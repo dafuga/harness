@@ -1,5 +1,5 @@
 // @harness-uid u_rblaovqgl5
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, rmdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TrackerManagedReceipt } from './trackerManagedHostLauncher.types';
 import { checkTrackerManagedReceipt, trackerManagedToken } from './trackerManagedLaunchReceipt';
@@ -10,6 +10,18 @@ import type {
 	TrackerWorktreeReclaimTarget,
 	TrackerWorktreeSession
 } from './trackerWorktreeReclaim.types';
+
+const launcherFiles = new Set([
+	'brief.md',
+	'exit',
+	'guest-auth.json',
+	'launch.sh',
+	'receipt.json',
+	'started',
+	'startup-error',
+	'tracker-client.json',
+	'working-directory'
+]);
 
 /** Attempt directories that still hold a checkout, in a stable order. */
 export function trackerAttemptCheckouts(stateDirectory: string): string[] {
@@ -39,7 +51,7 @@ export function readTrackerAttemptReceipt(
 }
 
 /**
- * Remove one finished attempt's checkout and keep its receipts. Returns why it was kept, or
+ * Remove one finished attempt and its checkout. Returns why it was kept, or
  * null once removed. Git is never forced, so it also refuses a locked or newly changed checkout.
  */
 export async function reclaimTrackerWorktree(
@@ -49,6 +61,8 @@ export async function reclaimTrackerWorktree(
 ): Promise<string | null> {
 	const { path, repositories, remotes } = target;
 	const { tmux, receipt } = session;
+	if (!lstatSync(path).isDirectory() || !launcherMetadataOnly(path, true))
+		return 'has files outside the managed checkout';
 	const socket = trackerSocket(receipt.node, receipt.socket);
 	// Without the token, a session of this name under any owner keeps the checkout.
 	const presence = await probeManagedTmuxSession({ tmux, socket }, receipt.tmux, undefined, signal);
@@ -59,9 +73,25 @@ export async function reclaimTrackerWorktree(
 	const reason = await inspectTrackerWorktree(worktree, { repo, remotes }, signal);
 	if (reason) return reason;
 	if (!session.stillReleased()) return 'a tracker record now holds it';
+	if (!launcherMetadataOnly(path, true)) return 'new files outside the managed checkout';
 	const removed = await trackerWorktreeGit(repo, ['worktree', 'remove', worktree], signal, {
 		// Installed packages make large trees; stopping half way would leave them looking edited.
 		timeoutMs: 600_000
 	});
-	return removed.code === 0 ? null : 'git refused to remove it';
+	if (removed.code !== 0) return 'git refused to remove it';
+	if (!launcherMetadataOnly(path, false)) return 'new files outside the managed checkout';
+	for (const entry of readdirSync(path)) {
+		if (entry !== 'receipt.json' && launcherFiles.has(entry)) unlinkSync(join(path, entry));
+	}
+	unlinkSync(join(path, 'receipt.json'));
+	rmdirSync(path);
+	return null;
+}
+
+function launcherMetadataOnly(path: string, hasCheckout: boolean): boolean {
+	return readdirSync(path, { withFileTypes: true }).every((entry) =>
+		entry.name === 'worktree' && hasCheckout
+			? entry.isDirectory()
+			: entry.isFile() && launcherFiles.has(entry.name)
+	);
 }
