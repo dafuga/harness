@@ -1,5 +1,10 @@
 // @harness-uid u_dpe5j4r3is
 import { DAY_MS, isoTime } from '../project-overview/projectOverviewItems';
+import {
+	trackerNonWorkAgent,
+	trackerReminderTitle
+} from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
+import { trackerReminderGroup } from '../../../../../../src/utils/projects-sessions/trackerUpcomingReminder';
 import { isIncludedItem } from '../project-overview/projectOverviewPrivacy';
 import type {
 	IncludedTrackerItem,
@@ -17,8 +22,8 @@ import type {
 import { homeText } from './homeTrackerText';
 import { buildHomeMachines, isActiveHomeRun } from './buildHomeMachines';
 import { homeLaunchPause } from './homeSchedule';
-import { queuedReason, workRow } from './homeWorkRows';
-import { buildHomeBoard } from './homeBoardCards';
+import { workRow } from './homeWorkRows';
+import { buildHomeBoard, homeBoardColumn, type HomeBoardWork } from './homeBoardCards';
 
 export const homeLiveLimits = { projects: 200, rows: 100 } as const;
 const stateOrder: HomeWorkState[] = ['running', 'offline', 'queued', 'blocked', 'finished'];
@@ -150,6 +155,18 @@ function boardWork(work: ItemWork) {
 	return { item, row: item.status === 'blocked' ? workRow(work, 'blocked') : row };
 }
 
+function belongsOnBoard({ item, row }: HomeBoardWork): boolean {
+	if (homeBoardColumn(row) !== 'todo') return true;
+	return (
+		(!item.kind || item.kind === 'task') &&
+		!item.recurring &&
+		!item.every &&
+		!trackerReminderTitle(item.title) &&
+		!trackerReminderGroup(item) &&
+		!trackerNonWorkAgent(item.agent)
+	);
+}
+
 /**
  * @pure Every project, session and run these Tracker records hold. Private and ignored items are
  * never described; their live runs are only counted, so the totals stay honest.
@@ -173,7 +190,9 @@ export function buildHomeLiveOverview(sources: TrackerSources, now: number): Hom
 	);
 	const projects = built.map((entry) => entry.project).sort(byActivity);
 	const board = buildHomeBoard(
-		items.map((item) => boardWork({ item, runs: runs.get(item.id) ?? [], offline, now })),
+		items
+			.map((item) => boardWork({ item, runs: runs.get(item.id) ?? [], offline, now }))
+			.filter(belongsOnBoard),
 		now
 	);
 	return {

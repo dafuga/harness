@@ -15,6 +15,7 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/groupTrackerLaunches.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
@@ -49,6 +50,7 @@
 			"StoredRecurringResult",
 			"TrackerDigestSources",
 			"formatTrackerDigest",
+			"groupTrackerLaunches",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
@@ -169,6 +171,31 @@
 			{
 				"name": "formatTrackerDigest.digest",
 				"type": "TrackerDigest",
+				"required": true
+			},
+			{
+				"name": "groupTrackerLaunches.groups",
+				"type": "TrackerDigestGroups",
+				"required": true
+			},
+			{
+				"name": "groupTrackerLaunches.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "groupTrackerLaunches.item",
+				"type": "TrackerDigestItem",
+				"required": true
+			},
+			{
+				"name": "groupTrackerLaunches.nowMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "groupTrackerLaunches.runs",
+				"type": "TrackerRunReadRepository",
 				"required": true
 			},
 			{
@@ -580,6 +607,44 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "groupTrackerLaunches",
+				"inputs": [
+					{
+						"name": "groupTrackerLaunches.groups",
+						"type": "TrackerDigestGroups",
+						"required": true
+					},
+					{
+						"name": "groupTrackerLaunches.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "groupTrackerLaunches.item",
+						"type": "TrackerDigestItem",
+						"required": true
+					},
+					{
+						"name": "groupTrackerLaunches.nowMs",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "groupTrackerLaunches.runs",
+						"type": "TrackerRunReadRepository",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "groupTrackerLaunches",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "serializeTrackerItem",
 				"inputs": [
 					{
@@ -901,6 +966,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-unattended-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
@@ -937,6 +1007,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		}
