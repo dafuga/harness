@@ -2,6 +2,8 @@
 	import { setContext, onDestroy, untrack } from 'svelte';
 	import { Controls, SvelteFlow, type Edge, type Node } from '@xyflow/svelte';
 	import { key } from '../../../../../hub/src/utils/browserContext';
+	import { browserContext } from '../../../../../hub/src/utils/development-tooling/browserContext';
+	import { provideHubHomeSource } from '../../../../../hub/src/components/projects-sessions/hubHomeSource.svelte';
 	import {
 		nativeAccountContext,
 		remoteContext
@@ -84,6 +86,10 @@
 	);
 	let flowEdges = $state.raw<Edge[]>([]);
 	setContext(key, fixture.hub);
+	if (id === 'hub.component.projects-sessions-hub-agent-dock') {
+		const browser = browserContext();
+		provideHubHomeSource(browser, () => browser.session.actor?.id);
+	}
 	setContext(remoteContext, fixture.remote);
 	if (id === 'desktop.page.tracker')
 		setContext<NativeAccountContext>(nativeAccountContext, {
