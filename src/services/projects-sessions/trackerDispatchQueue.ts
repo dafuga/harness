@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { awaitStartEvidence, trackerStartError } from './trackerStartError';
 import {
 	automaticQueueHold,
-	queuedRung,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
@@ -12,7 +11,6 @@ import type {
 	TrackerDispatcherService,
 	TrackerLaunchIntent,
 	TrackerDispatchResult,
-	TrackerLaunchRung,
 	TrackerRunReceipt
 } from '../agents-providers/TrackerDispatcherService';
 import {
@@ -44,7 +42,7 @@ export class TrackerDispatchQueue {
 		if (
 			current?.launch?.token === token &&
 			!schedulingHold(current, policyNow(this.options)) &&
-			!(await this.automaticPermission(id, current.launch, signal, queuedRung(run)))
+			!(await this.automaticPermission(id, current.launch, signal, run))
 		)
 			return false;
 		const decision = await prepareQueuedRun(run, this.dispatcher, this.options, signal);
@@ -88,7 +86,7 @@ export class TrackerDispatchQueue {
 		id: string,
 		intent: TrackerLaunchIntent,
 		signal: AbortSignal,
-		queued?: TrackerLaunchRung
+		queued?: TrackerRunReceipt
 	) {
 		const { policy, permitAutomatic } = this.options;
 		if (!permitAutomatic) return true;

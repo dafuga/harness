@@ -47,7 +47,6 @@
 			"activePreferenceEnd",
 			"namedDuringPreference",
 			"replacesPin",
-			"pinnedRunItem",
 			"preferredClaudeRoute",
 			"switchedSelection",
 			"nextRouteRung",
@@ -245,24 +244,6 @@
 				"type": "PinReplacementContext",
 				"required": true,
 				"description": "The work route, the preference start and the model ladder. Computer-use work keeps its model."
-			},
-			{
-				"name": "pinnedRunItem.item",
-				"type": "TrackerModelItem",
-				"required": true,
-				"description": "The item being retried."
-			},
-			{
-				"name": "pinnedRunItem.run",
-				"type": "TrackerRetryRun",
-				"required": true,
-				"description": "The earlier pinned run whose model and effort the retry repeats."
-			},
-			{
-				"name": "pinnedRunItem.options",
-				"type": "TrackerRetryOptions",
-				"required": true,
-				"description": "Retry settings, including the ladder and when the preference began."
 			},
 			{
 				"name": "preferredClaudeRoute.item",
@@ -830,37 +811,6 @@
 				"outputs": [
 					{
 						"name": "replacesPin",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pinnedRunItem",
-				"inputs": [
-					{
-						"name": "pinnedRunItem.item",
-						"type": "TrackerModelItem",
-						"required": true,
-						"description": "The item being retried."
-					},
-					{
-						"name": "pinnedRunItem.run",
-						"type": "TrackerRetryRun",
-						"required": true,
-						"description": "The earlier pinned run whose model and effort the retry repeats."
-					},
-					{
-						"name": "pinnedRunItem.options",
-						"type": "TrackerRetryOptions",
-						"required": true,
-						"description": "Retry settings, including the ladder and when the preference began."
-					}
-				],
-				"outputs": [
-					{
-						"name": "pinnedRunItem",
 						"type": "unknown"
 					}
 				],

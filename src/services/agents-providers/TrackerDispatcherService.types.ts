@@ -77,6 +77,8 @@ export interface TrackerLaunchRung {
 	pinned?: boolean;
 	/** A watchdog relaunch of this lost run climbs one rung instead of resuming it. */
 	climbFrom?: TrackerRetryAttempt;
+	/** A relaunch without a handoff takes the current pin or routing, not this recorded model. */
+	reroute?: boolean;
 }
 
 /** What choosing the next rung needs to know about the attempt that failed. */

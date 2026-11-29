@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "function.projects-sessions-is-tracker-resume-note",
-	"uid": "u_6g4bzp2pvv",
+	"uid": "u_4orrqhupc5",
 	"kind": "function",
 	"title": "isTrackerResumeNote",
 	"responsibility": "Owns the isTrackerResumeNote shared function.",
