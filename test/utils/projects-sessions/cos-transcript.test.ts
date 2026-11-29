@@ -49,6 +49,14 @@ test('omits tool output, automated local command output, internal prompts and ot
 	expect(cosTranscript('{"partial":', sessionId)).toBeUndefined();
 });
 
+test('requires a conversation role that matches the JSONL record type', () => {
+	const mismatched = sample('assistant', 'Internal text', {
+		message: { role: 'user', content: 'Internal text' }
+	});
+	expect(cosTranscript(mismatched, sessionId)).toBeUndefined();
+	expect(cosTranscript(sample('tool', 'Internal text'), sessionId)).toBeUndefined();
+});
+
 test('classifies a tick, correlates a Hub send, and redacts token-like strings', () => {
 	expect(
 		cosTranscript(
