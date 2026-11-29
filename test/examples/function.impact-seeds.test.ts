@@ -5,6 +5,10 @@ import { recordExampleCases } from '../support/recordExampleCases';
 import { impactSeeds } from '../../src/services/reports-media/impact-service/impactSeeds';
 import type { Sides } from '../../src/services/reports-media/impact-service/impactSeeds.types';
 import type { ImpactSeeds } from '../../src/utils/reports-media/impactSeeds';
+import {
+	defaultVerifyConfig,
+	verifyConfigFile
+} from '../../src/core/verification-evidence/verifyTypes';
 
 const UNIT = 'function.impact-seeds';
 const OWNED = 'src/services/reports-media/impact-service/impactSeeds.ts';
@@ -162,4 +166,32 @@ test('Changed unit manifest seeds its unit and owned files', () => {
 			}
 		]
 	);
+});
+
+test('Check recipe changes seed only their registered test files', () => {
+	const registered = 'test/example.test.ts';
+	const graph = {
+		nodes: [{ id: `file:${registered}`, kind: 'test' as const }],
+		edges: [],
+		uncertain: []
+	};
+	const current = { ...side([]), graph };
+	const base = { ...current, verificationConfig: JSON.stringify(defaultVerifyConfig) };
+	const changes: Changes = [{ path: verifyConfigFile, status: 'modified' }];
+	const config = {
+		...defaultVerifyConfig,
+		checks: [{ path: registered, command: 'bun x vitest run {target} --config custom.ts' }]
+	};
+	const select = (verificationConfig: string) =>
+		impactSeeds(changes, { base, head: { ...current, verificationConfig } });
+	const recipes = select(JSON.stringify(config));
+	expect(recipes.expansions).toEqual([]);
+	expect(recipes.seeds).toEqual([`file:${verifyConfigFile}`, `file:${registered}`]);
+	expect(
+		select(JSON.stringify({ ...config, setup: [{ command: 'bun install' }] })).expansions
+	).toMatchObject([{ node: `file:${verifyConfigFile}`, reason: 'global-change' }]);
+	expect(
+		select(JSON.stringify({ ...config, checks: [{ path: 'missing.test.ts', command: 'vitest' }] }))
+			.expansions
+	).toMatchObject([{ node: `file:${verifyConfigFile}`, reason: 'global-change' }]);
 });
