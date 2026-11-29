@@ -152,6 +152,7 @@ export type TrackerDigestItem = Pick<
 		remind_at?: string;
 		asked_at?: string;
 		waiting_minutes?: number;
+		blocker_superseded?: boolean;
 	};
 
 export type TrackerRecurringProblem = TrackerDigestItem & {

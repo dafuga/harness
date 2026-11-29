@@ -21,8 +21,14 @@ export function trackerBriefNotes(item: TrackerItem, recovery: boolean) {
 		: undefined;
 	return [
 		recentNotes(item, handoff),
-		handoff && `## Last handoff\n\n${cut(handoff.text, handoffChars)}`
+		handoff &&
+			`## Last handoff\n\n${supersededWarning(item, handoff)}${cut(handoff.text, handoffChars)}`
 	];
+}
+
+function supersededWarning(item: TrackerItem, handoff: TrackerItemNote) {
+	if (!(Date.parse(item.answered_at ?? '') > Date.parse(handoff.at))) return '';
+	return `This handoff is older than the latest answer (${item.answered_at}). Where they differ about who owns a step or what blocks it, follow the newer answer and notes.\n\n`;
 }
 
 function recentNotes(item: TrackerItem, handoff?: TrackerItemNote) {
