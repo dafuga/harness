@@ -27,6 +27,10 @@ export function verifyAdmissionAfterProviderSwitch(
 	{ item, policy }: ReturnType<typeof dispatcherFixture>,
 	request: TrackerDispatchResult
 ) {
+	expect(request).toMatchObject({
+		status: 'requested',
+		intent: { source: 'due', target: primary, scheduledPick: { rung: { id: 'haiku' } } }
+	});
 	if (request.status !== 'requested') throw new Error('Expected a due launch request');
 	const admission: TrackerDispatchPolicy = {
 		...policy,

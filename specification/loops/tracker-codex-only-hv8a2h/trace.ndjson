@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-11-29T19:55:43.306Z","loop":"tracker-codex-only-hv8a2h","step":"red","evidence":"CLI command and native HTTP route reject Codex preference on the unchanged code."}
 {"event":"step.completed","timestamp":"2026-11-29T19:55:46.106Z","loop":"tracker-codex-only-hv8a2h","step":"implement","evidence":"7470044fe3 adds Codex-only CLI, sync, preview, launch, retry and watchdog routing."}
 {"event":"step.completed","timestamp":"2026-11-29T19:56:16.907Z","loop":"tracker-codex-only-hv8a2h","step":"green","evidence":"All 16 Tracker launch, preview, handoff and preference regression cases pass."}
+{"event":"step.completed","timestamp":"2026-11-29T20:36:28.311Z","loop":"tracker-codex-only-hv8a2h","step":"siblings","evidence":"siblings-3d7b5079-42b6-49f2-a243-a4c7ddb652f4.json"}

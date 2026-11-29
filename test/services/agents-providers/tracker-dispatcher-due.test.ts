@@ -55,12 +55,7 @@ test('due intent uses a local-zone date, holds future or ineligible work and kee
 		expect(item.notes).toBe('Synthetic scope for model classification.');
 		return defaultPick(item);
 	};
-	const requested = await service.request(sampleId, due);
-	expect(requested).toMatchObject({
-		status: 'requested',
-		intent: { source: 'due', target: primary, scheduledPick: { rung: { id: 'haiku' } } }
-	});
-	verifyAdmissionAfterProviderSwitch(fixture, requested);
+	verifyAdmissionAfterProviderSwitch(fixture, await service.request(sampleId, due));
 	expect(runs()).toEqual([]);
 	policy.pickModel = () => ({ error: 'changed ladder from preview' });
 	expect(started(await service.claim(sampleId, sampleToken)).selection).toEqual({

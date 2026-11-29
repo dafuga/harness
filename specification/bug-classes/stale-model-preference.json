@@ -1,0 +1,165 @@
+{
+	"schemaVersion": 1,
+	"revision": "fc5e9955b84db5f48412c649b0c39c4183724f0f",
+	"bugClass": {
+		"id": "stale-model-preference",
+		"title": "Launch paths bypass the live provider preference",
+		"cause": "Model selection is distributed across launch boundaries, and some paths use a cached or default model/provider choice instead of resolving the current provider preference. This can affect fresh launches, retries, watchdog recovery, scheduled snapshots, fallback selection, alternate selectors, and auto module workers independently.",
+		"criteria": "Classify another site when at least one runtime model-launch or recovery path can select a provider/model from a snapshot, fallback, default, or alternate selector without honoring the current provider preference. Check each launch boundary separately, including new launch, retry, watchdog recovery, scheduled work, and auto-started workers. Do not classify based only on RAM placement or status display logic.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "providerPreference",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "modelSnapshot",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "defaultProvider",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "providerFallback",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "selectedModel",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "preferredProvider",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "watchdog",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "autoStart",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "resolveModel",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "selectProvider",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getPreferredProvider",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "launchWorker",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "retryLaunch",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "recoverWorker",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "startModuleWorker",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getDefaultModel",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "scheduleSnapshot",
+				"weight": 3
+			},
+			{
+				"kind": "construct",
+				"value": "Worker",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"provider",
+			"model",
+			"preference",
+			"snapshot",
+			"fallback",
+			"selector",
+			"launch",
+			"retry",
+			"watchdog",
+			"worker"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -3
+			}
+		]
+	}
+}

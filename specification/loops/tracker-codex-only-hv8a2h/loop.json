@@ -2,7 +2,7 @@
 	"name": "tracker-codex-only-hv8a2h",
 	"goal": "Prove Codex-only routing through launch previews, retries, watchdog recovery, replicated preference and automatic module jobs",
 	"createdAt": "2026-11-29T19:49:55.061Z",
-	"updatedAt": "2026-11-29T19:56:16.907Z",
+	"updatedAt": "2026-11-29T20:36:28.311Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:36:28.311Z",
+			"evidence": "siblings-3d7b5079-42b6-49f2-a243-a4c7ddb652f4.json"
 		},
 		{
 			"id": "verify",

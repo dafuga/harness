@@ -19,7 +19,7 @@ const reply = z.object({
 		.nullable()
 });
 
-/** The local Tracker's provider preference. Without a readable Tracker it counts as off. */
+/** The local Tracker's preference. Configured workers stay on Codex when Tracker cannot answer. */
 export class TrackerProviderPreferenceAdapter implements ProviderPreferenceReader {
 	constructor(private readonly config: TrackerProviderPreferenceAdapterConfig = {}) {}
 
@@ -29,21 +29,33 @@ export class TrackerProviderPreferenceAdapter implements ProviderPreferenceReade
 	}
 
 	async active(): Promise<ActiveProviderPreference | undefined> {
+		const node = this.node();
+		if (!node) return undefined;
 		try {
-			const response = await this.read();
-			if (!response.ok) return undefined;
-			const preference = reply.parse(await response.json()).provider_preference;
+			const response = await this.read(node);
+			if (!response.ok) throw new Error('Tracker preference is unavailable.');
+			const { provider_preference: preference } = reply.parse(await response.json());
 			if (!preference) return undefined;
 			const indefinite = preference.provider === 'codex' && preference.until === null;
 			return indefinite || activePreferenceEnd(preference.until) ? preference : undefined;
+		} catch {
+			return { provider: 'codex', until: null };
+		}
+	}
+
+	private node() {
+		try {
+			return loadTrackerNodeConfig(this.config.path ?? configPath());
 		} catch {
 			return undefined;
 		}
 	}
 
-	/** A computer with no native Tracker configuration throws here, before any request. */
-	private read(): Promise<Response> {
-		const { apiPort, node, role } = loadTrackerNodeConfig(this.config.path ?? configPath());
+	private read({
+		apiPort,
+		node,
+		role
+	}: ReturnType<typeof loadTrackerNodeConfig>): Promise<Response> {
 		const send = this.config.fetch ?? fetch;
 		return send(`http://127.0.0.1:${apiPort}/native/v1/autolaunch/preference`, {
 			headers: { 'x-harness-tracker-node': node, 'x-harness-tracker-role': role },
