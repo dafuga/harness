@@ -77,6 +77,7 @@ test(
 					expect(prompts[0]).toContain(queue[1].reason.slice(0, 200));
 					expect(prompts[1]).toContain(queue[2].reason.slice(0, 200));
 					expect(prompts[2]).toContain(queue[0].reason.slice(0, 200));
+					for (const prompt of prompts) expect(prompt).toMatch(/\bage \d+m\b/);
 					expect(prompts[0]).not.toContain('FYI');
 					expect(prompts[1]).not.toContain('FYI');
 					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toHaveLength(3);
