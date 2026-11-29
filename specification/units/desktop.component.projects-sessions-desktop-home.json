@@ -102,12 +102,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.model.environment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-follow-tracker-source",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "desktop.service.project-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.store.projects-sessions-desktop-home-reading",
 			"via": "import",
 			"origin": "derived"
 		},
