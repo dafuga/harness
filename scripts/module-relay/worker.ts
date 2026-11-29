@@ -1,7 +1,8 @@
 // @harness-uid u_amb7f445i6
 import { ModuleRelayError } from './ModuleRelayError';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { statSync } from 'node:fs';
 import type { GitAdapter } from '../../src/adapters/git-source-history/GitAdapter';
 import { ModuleTaskRepository } from '../../src/repositories/agents-providers/ModuleTaskRepository';
 import { ModuleTaskWorkerService } from '../../src/services/agents-providers/ModuleTaskWorkerService';
@@ -11,18 +12,15 @@ import { attemptDigest } from './protocol';
 import { pinnedTask, requireAncestry, reserveStart } from './queue';
 
 export function requireNucAccount() {
-	const lookup = spawnSync('/usr/bin/id', ['-u', 'harness'], {
-		encoding: 'utf8',
-		env: {},
-		timeout: 5_000
-	});
+	const homedir = '/home/harness';
+	const profile = statSync(homedir, { throwIfNoEntry: false });
 	if (
 		process.platform !== 'linux' ||
-		lookup.status !== 0 ||
-		lookup.stdout?.trim() !== String(process.geteuid?.())
+		!profile?.isDirectory() ||
+		profile.uid !== process.geteuid?.()
 	)
 		throw new ModuleRelayError('Run the NUC relay as the dedicated Linux harness account.');
-	return { username: 'harness', homedir: '/home/harness' };
+	return { username: 'harness', homedir };
 }
 
 export function nucWorkerEnvironment() {
