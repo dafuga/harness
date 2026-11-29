@@ -146,6 +146,11 @@ html[data-environment='capacitor'] body::before {
 html[data-environment='capacitor'] .workspace {
 	min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
+/* Viewport-sized dialogs sit outside the body's padded content in the top layer. */
+html[data-environment='capacitor']
+	:is(.hh-home dialog.hh-dialog, .hh-home dialog.hd-panel, dialog.lightbox, dialog.design-full) {
+	padding-top: env(safe-area-inset-top);
+}
 @media (max-width: 850px) {
 	html[data-environment='capacitor'] .thread-panel {
 		bottom: env(safe-area-inset-bottom);
