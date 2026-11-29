@@ -515,9 +515,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"tracker-watchdog-parity"
-	],
+	"scenarios": ["tracker-watchdog-parity"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",
