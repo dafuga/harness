@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { openPrivateTab } from './github_issues_browser.mjs';
 import { captureGitHubToken } from './github_issues_token_capture.mjs';
 
-const chromePath = process.env.VAULT_CANARY_CHROME ||
-	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chromePath =
+	process.env.VAULT_CANARY_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const pythonPath = process.env.VAULT_CANARY_PYTHON || '/opt/homebrew/bin/python3';
 const formPath = '/settings/personal-access-tokens/new';
 const resultPath = '/settings/personal-access-tokens';
@@ -76,13 +76,15 @@ test(
 		const stopped = once(browser, 'exit');
 		const seen = [];
 		const resultRequests = [];
+		let resultMode = 'success';
 		let html = form.replace(' value="buildflexity-slack-qa-github-issues"', '');
 		const server = createServer(async (request, response) => {
 			response.setHeader('Content-Type', 'text/html');
 			if (request.method === 'GET' && request.url === formPath) return response.end(html);
-			if (request.method === 'GET' && request.url === resultPath + '/12345') {
+			if (request.method === 'GET' && request.url?.startsWith(resultPath + '/12345')) {
 				resultRequests.push('result');
-				return response.end(`<!doctype html><output>${dummy}</output>
+				const ambiguous = resultMode === 'ambiguous' ? 'github_pat_' + 'different_'.repeat(8) : '';
+				return response.end(`<!doctype html><output>${dummy} ${ambiguous}</output>
 					<script>fetch('/result-rendered')</script>`);
 			}
 			if (request.method === 'GET' && request.url === '/result-rendered') {
@@ -95,7 +97,8 @@ test(
 				const fields = new URLSearchParams(body);
 				seen.push(fields.get('privacy') ?? fields.get('user_programmatic_access[description]'));
 				if (fields.has('user_programmatic_access[name]')) {
-					return response.writeHead(303, { Location: resultPath + '/12345' }).end();
+					const query = resultMode === 'unsafe-redirect' ? '?credential=' + dummy : '';
+					return response.writeHead(303, { Location: resultPath + '/12345' + query }).end();
 				}
 				await sleep(1_000);
 				return response.end(`<!doctype html><code id="new-oauth-token">${dummy}</code>
@@ -125,7 +128,8 @@ test(
 								returnByValue: true
 							});
 							const receipt = await dummySink(credential);
-							return (requireCurrentForm || result.value === true) && receipt === 'stored; GitHub API HTTP 200'
+							return (requireCurrentForm || result.value === true) &&
+								receipt === 'stored; GitHub API HTTP 200'
 								? 'dummy stored'
 								: 'dummy failed';
 						},
@@ -171,6 +175,17 @@ test(
 			);
 			assert.equal(await maskedTransfer(true), 'dummy stored', 'redirected private result');
 			assert.deepEqual(resultRequests, ['result'], 'provider result never executes in Chrome');
+			const unconfirmed = 'credential capture unconfirmed; check provider state before retrying';
+			resultMode = 'unsafe-redirect';
+			assert.equal(
+				await maskedTransfer(true),
+				unconfirmed,
+				'rejects a credential-bearing redirect'
+			);
+			assert.deepEqual(resultRequests, ['result'], 'unsafe redirect never reaches the server');
+			resultMode = 'ambiguous';
+			assert.equal(await maskedTransfer(true), unconfirmed, 'rejects multiple distinct candidates');
+			assert.deepEqual(resultRequests, ['result', 'result'], 'ambiguous response never executes');
 			html = form;
 			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
@@ -199,7 +214,7 @@ test(
 				),
 				'confirmation unavailable; check provider state before retrying'
 			);
-			assert.deepEqual(seen, ['true', 'true']);
+			assert.deepEqual(seen, Array(4).fill('true'));
 		} finally {
 			server.close();
 			browser.kill();

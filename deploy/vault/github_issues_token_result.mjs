@@ -12,9 +12,12 @@ export async function armGitHubResult(tab, origin, consume) {
 	const receipt = Promise.withResolvers();
 	const state = { requests: new Set(), redirects: new Map() };
 	tab.listen('Fetch.requestPaused', (event) => {
-		handlePause(tab, event, { origin, frameId, state }).then((result) => {
-			if (result !== undefined) receipt.resolve(result);
-		}, () => receipt.resolve(null));
+		handlePause(tab, event, { origin, frameId, state }).then(
+			(result) => {
+				if (result !== undefined) receipt.resolve(result);
+			},
+			() => receipt.resolve(null)
+		);
 	});
 	await tab.send('Network.enable', {});
 	await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -36,7 +39,8 @@ export async function armGitHubResult(tab, origin, consume) {
 
 async function handlePause(tab, event, scope) {
 	const { origin, frameId, state } = scope;
-	const { requestId, request, redirectedRequestId, responseStatusCode, responseErrorReason } = event;
+	const { requestId, request, redirectedRequestId, responseStatusCode, responseErrorReason } =
+		event;
 	if (responseStatusCode !== undefined || responseErrorReason) {
 		return await handleResponse(tab, event, state, origin);
 	}
@@ -61,7 +65,8 @@ async function handlePause(tab, event, scope) {
 
 async function handleResponse(tab, event, state, origin) {
 	const { requestId, request, responseStatusCode, responseHeaders = [] } = event;
-	const header = (name) => responseHeaders.find((entry) => entry.name.toLowerCase() === name)?.value;
+	const header = (name) =>
+		responseHeaders.find((entry) => entry.name.toLowerCase() === name)?.value;
 	if (state.requests.has(requestId) && redirectStatus.has(responseStatusCode)) {
 		const location = approvedRedirect(header('location'), request.url, origin);
 		if (location && state.redirects.size < 3) {
@@ -103,7 +108,8 @@ function approvedRedirect(location, base, origin) {
 			!url.hash &&
 			(!url.search || url.search === '?type=beta') &&
 			path.test(url.pathname)
-		) return url.href;
+		)
+			return url.href;
 	} catch {
 		return null;
 	}
