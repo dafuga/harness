@@ -1,0 +1,61 @@
+{
+	"name": "hub-private-collaboration",
+	"goal": "Prove Hub API project and collaboration records persist in private D1 using local fixtures while source history remains read-only on GitHub",
+	"createdAt": "2026-11-29T12:40:52.019Z",
+	"updatedAt": "2026-11-29T12:41:54.250Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T12:41:52.153Z",
+			"evidence": "Hub records and source shared a GitHub App with write Contents for the records branch. Authorized behavior stores records in private D1 and reads source through a read-only App while preserving API and member authorization. Local D1 and intercepted provider fixtures cost $0. A separately authorized live smoke requires App registration and migration and takes several minutes."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T12:41:54.250Z",
+			"evidence": "hub.function.hub-runtime only asserted service construction. Extend the existing configured-repository example to exercise persistent project, membership, invitation and discussion operations through the runtime, observe source-only read calls, and verify records across runtime reconstruction."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
