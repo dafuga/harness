@@ -14,6 +14,49 @@
 				background: #f2f1eb;
 				color-scheme: light;
 			}
+
+			.startup-status {
+				position: fixed;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				padding: var(--hx-space-24, 24px);
+				color: var(--hx-color-text-supporting, #e9edf2);
+				font: 500 0.875rem system-ui, sans-serif;
+				text-align: center;
+			}
+			html[data-theme='light'] .startup-status {
+				color: var(--hx-color-text-supporting, #17243a);
+			}
+			html[data-environment] .startup-before-mount {
+				display: none;
+			}
+			.startup-content {
+				display: grid;
+				justify-items: center;
+				gap: var(--hx-space-16, 16px);
+			}
+			.startup-spinner {
+				box-sizing: border-box;
+				width: var(--hx-space-24, 24px);
+				height: var(--hx-space-24, 24px);
+				border: 2px solid currentColor;
+				border-top-color: transparent;
+				border-radius: 50%;
+				animation: startup-spin 800ms linear infinite;
+			}
+			.startup-content p {
+				margin: 0;
+			}
+			.startup-retry {
+				min-height: 44px;
+			}
+			@keyframes startup-spin {
+				to { transform: rotate(360deg); }
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.startup-spinner { animation: none; }
+			}
 		</style>
 		<script>
 			(function () {
@@ -36,6 +79,13 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div class="startup-status startup-before-mount" role="status">
+			<div class="startup-content">
+				<img src="%sveltekit.assets%/favicon.svg" alt="Harness" width="40" height="40" />
+				<span class="startup-spinner" aria-hidden="true"></span>
+				<span>Loading Harness…</span>
+			</div>
+		</div>
 		<div>%sveltekit.body%</div>
 	</body>
 </html>

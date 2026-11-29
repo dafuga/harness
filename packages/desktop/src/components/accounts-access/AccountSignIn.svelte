@@ -27,6 +27,15 @@
 	const address = $derived(hostedAddress(code ? status?.handoff?.verificationUrl : undefined));
 </script>
 
+{#if !status && !error}
+	<hx-main class="startup-status">
+		<hx-div class="startup-content" role="status">
+			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
+			<hx-span class="startup-spinner" aria-hidden="true"></hx-span>
+			<hx-span>Loading Harness…</hx-span>
+		</hx-div>
+	</hx-main>
+{:else}
 <hx-main class="sign-in" data-harness-component="account-sign-in">
 	<hx-section class="sign-in-inner" aria-label="Sign in to Harness">
 		<hx-span class="sign-in-mark" role="img" aria-label="Harness"><BrandMark size={40} /></hx-span>
@@ -59,12 +68,11 @@
 		{:else if error || status}
 			{#if !error}<hx-p role="alert">Sign-in is unavailable for this build.</hx-p>{/if}
 			<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
-		{:else}
-			<hx-p role="status">Checking sign-in…</hx-p>
 		{/if}
 		{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 	</hx-section>
 </hx-main>
+{/if}
 
 <style>
 	.sign-in-mark {
