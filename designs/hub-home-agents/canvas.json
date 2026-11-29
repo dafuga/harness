@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub home: Agents section above polished reminders",
+	"artboards": [
+		{
+			"file": "HomeDesktop.html",
+			"title": "Home: Agents above reminders (desktop)"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home: Agents above reminders (phone)"
+		},
+		{
+			"file": "HomeDesktopDone.html",
+			"title": "Reminder marked done fades out (desktop)"
+		},
+		{
+			"file": "ReminderDetailDesktop.html",
+			"title": "Reminder detail: full text, Done and Snooze (desktop)"
+		},
+		{
+			"file": "ReminderDetailPhone.html",
+			"title": "Reminder detail sheet (phone)"
+		}
+	]
+}
