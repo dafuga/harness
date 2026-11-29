@@ -21,12 +21,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubDockList.svelte"
-		],
-		"symbols": [
-			"HubDockList"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubDockList.svelte"],
+		"symbols": ["HubDockList"]
 	},
 	"contract": {
 		"origin": "declared",

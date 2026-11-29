@@ -40,15 +40,15 @@
 				"name": "readOutgoingDraft.value",
 				"type": "unknown",
 				"required": true,
-				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component.",
-				"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema."
+				"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema.",
+				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			},
 			{
 				"name": "readOutgoingQueue.value",
 				"type": "unknown",
 				"required": true,
-				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component.",
-				"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records."
+				"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records.",
+				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			}
 		],
 		"outputs": [
@@ -108,8 +108,8 @@
 						"name": "readOutgoingDraft.value",
 						"type": "unknown",
 						"required": true,
-						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component.",
-						"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema."
+						"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema.",
+						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [
@@ -129,8 +129,8 @@
 						"name": "readOutgoingQueue.value",
 						"type": "unknown",
 						"required": true,
-						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component.",
-						"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records."
+						"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records.",
+						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [

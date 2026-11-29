@@ -24,12 +24,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte"
-		],
-		"symbols": [
-			"HubDock"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte"],
+		"symbols": ["HubDock"]
 	},
 	"contract": {
 		"origin": "declared",

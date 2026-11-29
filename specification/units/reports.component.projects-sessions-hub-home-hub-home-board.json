@@ -29,12 +29,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"
-		],
-		"symbols": [
-			"HubHomeBoard"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"],
+		"symbols": ["HubHomeBoard"]
 	},
 	"contract": {
 		"origin": "declared",

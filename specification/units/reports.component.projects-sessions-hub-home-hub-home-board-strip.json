@@ -25,9 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte"
 		],
-		"symbols": [
-			"HubHomeBoardStrip"
-		]
+		"symbols": ["HubHomeBoardStrip"]
 	},
 	"contract": {
 		"origin": "declared",

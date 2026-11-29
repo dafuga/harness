@@ -25,9 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderGroup.svelte"
 		],
-		"symbols": [
-			"HubHomeReminderGroup"
-		]
+		"symbols": ["HubHomeReminderGroup"]
 	},
 	"contract": {
 		"origin": "declared",

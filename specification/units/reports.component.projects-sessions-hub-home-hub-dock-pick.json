@@ -18,12 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubDockPick.svelte"
-		],
-		"symbols": [
-			"HubDockPick"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubDockPick.svelte"],
+		"symbols": ["HubDockPick"]
 	},
 	"contract": {
 		"origin": "declared",

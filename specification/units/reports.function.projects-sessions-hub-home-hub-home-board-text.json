@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts"
-		],
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts"],
 		"symbols": [
 			"boardComputerName",
 			"boardModel",

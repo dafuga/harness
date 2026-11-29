@@ -23,9 +23,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCard.svelte"
 		],
-		"symbols": [
-			"HubHomeBoardCard"
-		]
+		"symbols": ["HubHomeBoardCard"]
 	},
 	"contract": {
 		"origin": "declared",

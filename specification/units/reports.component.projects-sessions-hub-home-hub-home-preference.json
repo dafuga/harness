@@ -9,17 +9,13 @@
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-p"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
 	},
 	"owns": {
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomePreference.svelte"
 		],
-		"symbols": [
-			"HubHomePreference"
-		]
+		"symbols": ["HubHomePreference"]
 	},
 	"contract": {
 		"origin": "declared",
