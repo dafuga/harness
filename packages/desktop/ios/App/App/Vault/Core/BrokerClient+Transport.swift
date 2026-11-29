@@ -43,7 +43,7 @@ extension BrokerClient {
 
     private func challenge(for path: BrokerPath, sign: Sign) async throws -> Challenge {
         let nonce = try BrokerProtocol.base64url(BrokerProtocol.random32Bytes())
-        let privateBrowser = path == .privateBrowserOffer || path == .privateBrowserSubmit
+        let privateBrowser = path == .privateBrowserOffer || path == .privateBrowserSubmit || path == .privateBrowserViewerGrant
         let endpoint: BrokerPath = privateBrowser ? .privateBrowserChallenge : .challenge
         let expiresAt = Int64(Date().timeIntervalSince1970 * 1_000) + (privateBrowser ? 20_000 : 30_000)
         let payload = try JSONEncoder().encode(ChallengeRequest(path: path.rawValue, expiresAt: expiresAt))

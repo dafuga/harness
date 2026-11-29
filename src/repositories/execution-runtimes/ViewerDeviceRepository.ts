@@ -19,11 +19,18 @@ export class ViewerDeviceRepository {
 		private readonly lifetimeMs?: number
 	) {}
 
-	access(token: string | undefined): ViewerAccess {
+	access(token: string | undefined, mode?: 'exclusive'): ViewerAccess {
 		if (!token) return { status: 'unknown' };
 		const state = this.load();
+		if (mode === 'exclusive' && state.devices.length > 1) return { status: 'unknown' };
 		const hash = digest(token);
-		if (state.devices.some((device) => device.hash === hash)) return { status: 'approved' };
+		if (
+			state.devices.some(
+				(device) => device.hash === hash && (mode !== 'exclusive' || device.vaultApproved)
+			)
+		) {
+			return { status: 'approved' };
+		}
 		const waiting = state.pending.find((pairing) => pairing.hash === hash);
 		return waiting ? { status: 'pending', code: waiting.code } : { status: 'unknown' };
 	}
@@ -44,12 +51,17 @@ export class ViewerDeviceRepository {
 		return { token, code };
 	}
 
-	approve(code: string): boolean {
+	approve(code: string, mode?: 'exclusive'): boolean {
 		const state = this.load();
+		if (mode === 'exclusive' && state.devices.length !== 0) return false;
 		const found = state.pending.find((pairing) => pairing.code === code);
 		if (!found) return false;
 		state.pending = state.pending.filter((pairing) => pairing !== found);
-		state.devices.push({ hash: found.hash, approvedAt: new Date(this.now()).toISOString() });
+		state.devices.push({
+			hash: found.hash,
+			approvedAt: new Date(this.now()).toISOString(),
+			...(mode === 'exclusive' ? { vaultApproved: true } : {})
+		});
 		this.save(state);
 		return true;
 	}

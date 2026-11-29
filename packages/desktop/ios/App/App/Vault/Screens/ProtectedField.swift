@@ -6,11 +6,13 @@ struct ProtectedField: UIViewRepresentable {
     private let label: String
     @Binding private var text: String
     private let secure: Bool
+    private let keyboard: UIKeyboardType
 
-    init(_ label: String, text: Binding<String>, secure: Bool = false) {
+    init(_ label: String, text: Binding<String>, secure: Bool = false, keyboard: UIKeyboardType = .default) {
         self.label = label
         self._text = text
         self.secure = secure
+        self.keyboard = keyboard
     }
 
     func makeUIView(context: Context) -> UITextField {
@@ -18,6 +20,7 @@ struct ProtectedField: UIViewRepresentable {
         field.placeholder = label
         field.accessibilityLabel = label
         field.isSecureTextEntry = secure
+        field.keyboardType = keyboard
         field.font = .preferredFont(forTextStyle: .body)
         field.adjustsFontForContentSizeCategory = true
         field.autocapitalizationType = .none

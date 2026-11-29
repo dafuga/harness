@@ -70,6 +70,13 @@ extension BrokerClient {
         return reply.offer
     }
 
+    public func approveBrowserViewer(code: String, sign: Sign) async throws -> Bool {
+        guard BrokerProtocol.validViewerCode(code) else { throw BrokerError.invalidRequest }
+        let payload = try JSONEncoder().encode(["code": code])
+        let reply: ViewerGrantReply = try await authenticated(.privateBrowserViewerGrant, payload: payload, sign: sign)
+        return reply.status == .approved
+    }
+
     /// The native caller confirms locally before providing the field. Only its sealed bytes are sent.
     public func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: Sign

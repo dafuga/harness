@@ -23,7 +23,16 @@ export function retryViewerNavigation(response: ServerResponse): void {
 }
 
 /** The only page an unapproved device can see. It shows nothing of the browser. */
-export function sendPairingPage(response: ServerResponse, code: string, cookie?: string): void {
+export function sendPairingPage(
+	response: ServerResponse,
+	code: string,
+	cookie?: string,
+	pairing?: ViewerAdmission['pairing']
+): void {
+	const instructions =
+		pairing === 'vault'
+			? 'In Harness Vault Settings, select the paired computer and choose Pair browser viewer.'
+			: 'Send this code to Harness. This page opens the browser once the code is approved.';
 	response.writeHead(200, cookie ? { ...headers, 'set-cookie': cookie } : headers);
 	response.end(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,7 +40,7 @@ export function sendPairingPage(response: ServerResponse, code: string, cookie?:
 <body style="font-family:system-ui;margin:0;padding:32px 16px;text-align:center">
 <h1 style="font-size:20px">Approve this device</h1>
 <p style="font-size:44px;letter-spacing:6px;font-variant-numeric:tabular-nums">${code}</p>
-<p>Send this code to Harness. This page opens the browser once the code is approved.</p>
+<p>${instructions}</p>
 </body></html>`);
 }
 
@@ -48,14 +57,14 @@ export function sendViewerPairing(
 		return;
 	}
 	if (access.status === 'pending') {
-		sendPairingPage(response, access.code);
+		sendPairingPage(response, access.code, undefined, admission.pairing);
 		return;
 	}
 	const { token, code } = admission.devices.request();
 	const secure = admission.expiresAt !== undefined;
 	const age = secure ? viewerSessionMs / 1000 : 31_536_000;
 	const cookie = `${viewerCookie(secure)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}`;
-	sendPairingPage(response, code, secure ? `${cookie}; Secure` : cookie);
+	sendPairingPage(response, code, secure ? `${cookie}; Secure` : cookie, admission.pairing);
 }
 
 /** The noVNC frame remains same-origin and keeps control of the remote display. */

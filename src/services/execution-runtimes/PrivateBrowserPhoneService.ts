@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import type { VaultChallenge } from '../../repositories/accounts-access/VaultDeviceRepository.types';
+import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import {
 	VaultWireValidator,
 	binary,
@@ -23,7 +24,8 @@ import type {
 export const privateBrowserPhonePaths = {
 	challenge: '/v1/private-browser/challenge',
 	offer: '/v1/private-browser/offer',
-	submit: '/v1/private-browser/submit'
+	submit: '/v1/private-browser/submit',
+	viewerGrant: '/v1/private-browser/viewer-grant'
 } as const;
 const deliveryMs = 60_000;
 const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u);
@@ -57,8 +59,13 @@ const submission = z.strictObject({
 });
 const reviewedScope = z.strictObject(fieldScope);
 const offerQuery = z.strictObject({});
+const viewerGrantRequest = z.strictObject({ code: z.string().regex(/^\d{6}$/u) });
 const challengeRequest = z.strictObject({
-	path: z.enum([privateBrowserPhonePaths.offer, privateBrowserPhonePaths.submit]),
+	path: z.enum([
+		privateBrowserPhonePaths.offer,
+		privateBrowserPhonePaths.submit,
+		privateBrowserPhonePaths.viewerGrant
+	]),
 	expiresAt: z.number().int()
 });
 
@@ -101,11 +108,31 @@ export class PrivateBrowserPhoneService {
 			Buffer.from(proof.payload, 'base64url'),
 			'challenge request'
 		);
+		if (path === privateBrowserPhonePaths.viewerGrant) this.viewerGranter(proof.deviceId);
 		return this.config.devices.issueSigned(proof, {
 			requestPath: privateBrowserPhonePaths.challenge,
 			responsePath: path,
 			expiresAt
 		});
+	}
+
+	/** Grants the pending viewer only after a fresh signature from the assigned approver. */
+	grantViewer(proof: VaultProof): boolean {
+		const { approve } = this.viewerGranter(proof.deviceId);
+		this.config.devices.authenticate(privateBrowserPhonePaths.viewerGrant, proof, 'required');
+		const { code } = this.wire.json(
+			viewerGrantRequest,
+			Buffer.from(proof.payload, 'base64url'),
+			'viewer grant'
+		);
+		return approve(code);
+	}
+
+	private viewerGranter(deviceId: string) {
+		const grant = this.config.viewerGrant;
+		if (!grant) throw new VaultBrokerError(404, 'Viewer enrollment is unavailable.');
+		if (grant.deviceId !== deviceId) throw new VaultBrokerError(403, 'Viewer grant refused.');
+		return grant;
 	}
 
 	/** An enrolled device can discover only its own currently usable offer. */

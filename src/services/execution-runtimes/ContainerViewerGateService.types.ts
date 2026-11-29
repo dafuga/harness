@@ -20,6 +20,7 @@ export interface ViewerAdmission {
 	devices: ViewerDeviceRepository;
 	origin: string;
 	expiresAt?: number;
+	pairing?: 'vault';
 }
 
 export interface ViewerConnection extends ViewerAdmission {

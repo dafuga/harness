@@ -106,7 +106,8 @@ If the tab or field cannot be reviewed, the executor disposes of the form and
 refuses the request. Device requests travel through the enrolled Vault path.
 
 The optional private routes on the executor-owned Vault broker are JSON POSTs
-under `/v1/private-browser/`: `challenge`, `offer`, and `submit`. A signed
+under `/v1/private-browser/`: `challenge`, `offer`, `submit`, and, when enabled,
+`viewer-grant`. A signed
 challenge start names the next route and expires in at most 30 seconds. The
 reply nonce answers only that route. The offer request signs an empty JSON
 object. Only the device assigned to the active window receives the offer.
@@ -115,6 +116,16 @@ multiple values, the signed scope pins the complete field list in order. The
 broker returns `completed` only after tab disposal and result verification. Expose only these
 private routes through the paired native transport. Keep the socket and the
 other Vault routes private to the executor.
+
+For phone pairing, the enrolled approver opens Vault Settings, selects the
+executor's connection and chooses **Pair browser viewer**. Enter the six-digit
+code displayed in the Access-protected viewer and approve with biometrics. The
+phone requests a route-scoped challenge, then sends a proof signed for
+`/v1/private-browser/viewer-grant` with `{ "code": "<six digits>" }` as the
+payload. The broker consumes the nonce, approves only the current pending
+cookie in its own store, and returns only the grant status. An ordinary Vault
+challenge, a different device, and a replay each fail. Keep the code out of
+Tracker, commands, and evidence.
 
 After the candidate binds the Unix socket, run these commands inside the
 installed agent job. The job supplies `PRIVATE_BROWSER_AGENT_SOCKET` from its
@@ -183,9 +194,12 @@ driver must recover and dispose restored private views before reads resume.
 
 Set the driver's `viewer` field for a reviewed form entered in stock Chrome.
 Supply the Access host and verifier, its independent approved-device store,
-the chosen device's cookie digest, the noVNC assets and an executor-only
+the noVNC assets and an executor-only
 screen pipe. Pin the loopback viewer port in the service and in its protected
-ingress rule. The driver prepares the form with an abort signal after reviewed
+ingress rule. Set `pairedDevice` to `vault` with a fresh, executor-owned store
+to enable the signed grant. The store admits one device at a time. A fixed
+approved cookie digest continues to support explicitly pinned deployments.
+The driver prepares the form with an abort signal after reviewed
 operations drain. Use the separate profile's verified result check after
 screen revocation and form disposal. A failed verification keeps reads paused
 and allows the paired device to start a fresh request.

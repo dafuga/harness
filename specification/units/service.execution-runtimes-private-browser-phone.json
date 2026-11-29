@@ -18,6 +18,7 @@
 			"PrivateBrowserPhoneService.constructor",
 			"PrivateBrowserPhoneService.offer",
 			"PrivateBrowserPhoneService.challenge",
+			"PrivateBrowserPhoneService.grantViewer",
 			"PrivateBrowserPhoneService.activeOffer",
 			"PrivateBrowserPhoneService.submit",
 			"PrivateBrowserFieldScope",
@@ -57,7 +58,13 @@
 				"name": "PrivateBrowserPhoneService.challenge.proof",
 				"type": "VaultProof",
 				"required": true,
-				"description": "A device-signed challenge start for private offer discovery or field submission."
+				"description": "A device-signed challenge start for offer discovery, field submission or viewer enrollment."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.grantViewer.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The assigned approver's proof over a six-digit code and a fresh viewer-grant nonce."
 			},
 			{
 				"name": "PrivateBrowserPhoneService.activeOffer.proof",
@@ -147,7 +154,7 @@
 						"name": "PrivateBrowserPhoneService.challenge.proof",
 						"type": "VaultProof",
 						"required": true,
-						"description": "A device-signed challenge start for private offer discovery or field submission."
+						"description": "A device-signed challenge start for offer discovery, field submission or viewer enrollment."
 					}
 				],
 				"outputs": [
@@ -162,6 +169,32 @@
 						"name": "VaultBrokerError",
 						"type": "thrown",
 						"description": "Malformed challenge request, unknown or ineligible device, invalid signature, expired or repeated challenge start, or full challenge window."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.grantViewer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.grantViewer.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The assigned approver's proof over a six-digit code and a fresh viewer-grant nonce."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.grantViewer",
+						"type": "boolean",
+						"description": "True when the pending viewer cookie was approved. False for a missing or expired code or an occupied viewer store."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "Viewer enrollment is disabled, the approver or proof is invalid, or the signed code is malformed."
 					}
 				],
 				"errorStatus": "declared"

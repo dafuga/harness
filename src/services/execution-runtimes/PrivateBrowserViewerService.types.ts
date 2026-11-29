@@ -7,7 +7,7 @@ export interface PrivateBrowserViewerConfig {
 	assets: string;
 	gate: PrivateBrowserGateService;
 	deviceId: string;
-	/** The executor-selected approved device's cookie digest. */
+	/** An approved cookie digest, or 'vault' for a dedicated store with signed enrollment. */
 	pairedDevice: string;
 	remote: NonNullable<ContainerViewerGateConfig['remote']>;
 	pipe(): Duplex;

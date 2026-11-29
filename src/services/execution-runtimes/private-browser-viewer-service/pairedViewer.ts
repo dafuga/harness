@@ -22,18 +22,20 @@ export async function pairedViewer(request: IncomingMessage, config: PrivateBrow
 	if (!admission?.expiresAt) return undefined;
 	const { devices, expiresAt } = admission;
 	const token = viewerToken(request, true);
-	const access = devices.access(token);
+	const mode = config.pairedDevice === 'vault' ? 'exclusive' : undefined;
+	const access = devices.access(token, mode);
 	const matches =
 		access.status === 'approved' &&
 		token !== undefined &&
-		createHash('sha256').update(token).digest('hex') === config.pairedDevice;
+		(mode === 'exclusive' ||
+			createHash('sha256').update(token).digest('hex') === config.pairedDevice);
 	return {
-		admission,
+		admission: mode === 'exclusive' ? { ...admission, pairing: 'vault' as const } : admission,
 		access,
 		matches,
 		current: () => {
 			try {
-				return Date.now() < expiresAt && devices.access(token).status === 'approved';
+				return Date.now() < expiresAt && devices.access(token, mode).status === 'approved';
 			} catch {
 				return false;
 			}

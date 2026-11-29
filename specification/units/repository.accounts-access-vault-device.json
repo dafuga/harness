@@ -85,6 +85,12 @@
 				"description": "Device id, challenge nonce, payload and signature."
 			},
 			{
+				"name": "VaultDeviceRepository.authenticate.scope",
+				"type": "'required'",
+				"required": false,
+				"description": "When required, the nonce must come from a signed challenge for this exact route."
+			},
+			{
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
 				"type": "VaultProof",
 				"required": true,
@@ -235,6 +241,12 @@
 						"type": "VaultProof",
 						"required": true,
 						"description": "Device id, challenge nonce, payload and signature."
+					},
+					{
+						"name": "VaultDeviceRepository.authenticate.scope",
+						"type": "'required'",
+						"required": false,
+						"description": "When required, the nonce must come from a signed challenge for this exact route."
 					}
 				],
 				"outputs": [
