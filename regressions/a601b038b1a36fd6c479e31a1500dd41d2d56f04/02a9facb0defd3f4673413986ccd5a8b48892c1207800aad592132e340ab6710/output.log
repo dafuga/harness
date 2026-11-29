@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-N0arP4/source/packages/desktop
+
+ ❯ test/utils/hub-home-option-delivery.test.ts (5 tests | 1 failed) 13ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > records the option number, by Daniel via Hub 5ms
+   × a Hub option tap reaches the tracker as one structured answer > finds a reordered choice by its original label and effect 4ms
+     → expected 'refused' to be 'sent' // Object.is equality
+   ✓ a Hub option tap reaches the tracker as one structured answer > refuses a tap that is not an option of the open ask 0ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > a deploy, money or secret ask needs the confirm step 0ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > free-text answers still go as text 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/hub-home-option-delivery.test.ts > a Hub option tap reaches the tracker as one structured answer > finds a reordered choice by its original label and effect
+AssertionError: expected 'refused' to be 'sent' // Object.is equality
+
+Expected: "sent"
+Received: "refused"
+
+ ❯ test/utils/hub-home-option-delivery.test.ts:73:90
+     71|   const input = tap({ choice: { effect: options[0].effect } });
+     72|   const reordered = [options[1], options[0]];
+     73|   expect((await deliverHomeChat(input, homeOf({ options: reordered }),…
+       |                                                                                          ^
+     74|    'sent'
+     75|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  17:01:55
+   Duration  388ms (transform 121ms, setup 154ms, collect 44ms, tests 13ms, environment 0ms, prepare 39ms)
+
