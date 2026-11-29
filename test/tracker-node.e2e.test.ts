@@ -31,7 +31,7 @@ import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
 test('foreground hub and spoke converge over signed loopback and route compatibility commands and notifications', async () => {
 	await withTempDir('hnt-', async (temporary) => {
 		const root = realpathSync(temporary);
-		trackerFixtureFiles(root);
+		trackerFixtureFiles(root, Date.parse('2026-11-29T12:00:00Z'));
 		const [hubApi, spokeApi, hubSync, callbackPort] = await freeTrackerPorts(4);
 		const sink = await notificationSink(callbackPort);
 		const hub = writeTrackerFixture(root, {

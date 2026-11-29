@@ -6,7 +6,7 @@ import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
-import { expect } from 'vitest';
+import { expect, onTestFinished, vi } from 'vitest';
 import type { TrackerNodeConfig } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerFixtureResult, TrackerNodeFixture } from './trackerNodeProcess.types';
 
@@ -34,17 +34,34 @@ export async function freeTrackerPorts(count: number): Promise<number[]> {
 	}
 }
 
-export function trackerFixtureFiles(root: string): void {
+export function trackerFixtureFiles(root: string, officeHoursStart?: number): void {
 	mkdirSync(join(root, 'home'));
 	privateFixture(join(root, 'sync.key'), trackerFixtureKey);
-	writeFileSync(join(root, 'harness'), '#!/bin/sh\nexec bun "$TRACKER_FIXTURE_ENTRY" "$@"\n', {
-		mode: 0o700
-	});
+	const preload = officeHoursStart === undefined ? '' : fixtureClockPreload(root, officeHoursStart);
+	writeFileSync(
+		join(root, 'harness'),
+		`#!/bin/sh\nexec bun ${preload}"$TRACKER_FIXTURE_ENTRY" "$@"\n`,
+		{
+			mode: 0o700
+		}
+	);
 	writeFileSync(
 		join(root, 'legacy'),
 		'#!/bin/sh\nprintf used > "$TRACKER_FIXTURE_LEGACY_MARKER"\nexit 99\n',
 		{ mode: 0o700 }
 	);
+}
+
+function fixtureClockPreload(root: string, start: number): string {
+	const realNow = Date.now.bind(Date);
+	const offset = start - realNow();
+	const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+	onTestFinished(() => clock.mockRestore());
+	privateFixture(
+		join(root, 'clock.ts'),
+		`const now = Date.now; Date.now = () => now() + (${offset});\n`
+	);
+	return '--preload "$HOME/../clock.ts" ';
 }
 
 export function writeTrackerFixture(root: string, config: TrackerNodeConfig): TrackerNodeFixture {
