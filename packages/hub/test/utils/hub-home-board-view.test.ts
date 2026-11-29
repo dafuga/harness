@@ -165,20 +165,22 @@ describe('the stats strip and card words', () => {
 			cpu: { value: '9 load / 8 cores', filled: 100 },
 			ram: { value: '12 / 16 GB used', filled: 75 },
 			pressure: 'Elevated pressure',
-			reason: 'Memory pressure is elevated',
-			work: '2 test runners'
+			activity: '2 workers',
+			workers: '2 test runners'
 		});
 		expect(boardComputer(machine)).toMatchObject({
 			cpu: null,
 			ram: null,
-			work: 'Work not reported'
+			activity: undefined,
+			workers: ''
 		});
 		expect(boardComputer({ ...loaded, status: 'offline' })).toMatchObject({
 			word: 'Offline',
 			cpu: null,
 			ram: null,
 			pressure: undefined,
-			work: 'Not reachable'
+			activity: undefined,
+			workers: ''
 		});
 	});
 });

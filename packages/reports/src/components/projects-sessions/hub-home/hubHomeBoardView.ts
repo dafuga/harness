@@ -155,25 +155,31 @@ function ramReading({ ramAvailableMB, ramTotalMB }: NonNullable<HomeComputer['re
 	};
 }
 
-function computerWork({
+function computerWorkers({ modelProcessCount, testRunnerCount }: HomeComputer) {
+	return [
+		modelProcessCount && count(modelProcessCount, 'model process', 'model processes'),
+		testRunnerCount && count(testRunnerCount, 'test runner')
+	]
+		.filter(Boolean)
+		.join(' · ');
+}
+
+function computerActivity({
 	agentCount,
 	remoteRuns,
 	modelProcessCount,
 	testRunnerCount
 }: HomeComputer) {
-	const part = (value: number | undefined, label: string, plural?: string) =>
-		value ? count(value, label, plural) : null;
-	const entries = [
-		agentCount === undefined ? part(remoteRuns, 'remote run') : part(agentCount, 'run'),
-		part(modelProcessCount, 'model process', 'model processes'),
-		part(testRunnerCount, 'test runner')
-	];
-	return entries.filter(Boolean).join(' · ') || (agentCount === 0 ? '0 runs' : 'Work not reported');
+	const runs = agentCount ?? remoteRuns;
+	if (runs) return count(runs, 'run');
+	const workers = (modelProcessCount ?? 0) + (testRunnerCount ?? 0);
+	if (workers) return count(workers, 'worker');
+	return runs === 0 ? '0 runs' : undefined;
 }
 
 /** @pure A computer's reported health, resources and active work. */
 export function boardComputer(machine: HomeComputer) {
-	const { name, status, reasons } = machine;
+	const { name, status } = machine;
 	const offline = status === 'offline';
 	const resources = offline ? {} : (machine.resources ?? {});
 	return {
@@ -183,8 +189,8 @@ export function boardComputer(machine: HomeComputer) {
 		cpu: cpuReading(resources),
 		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
-		work: offline ? 'Not reachable' : computerWork(machine),
-		reason: status === 'busy' || status === 'overloaded' ? reasons?.[0] : undefined
+		activity: offline ? undefined : computerActivity(machine),
+		workers: offline ? '' : computerWorkers(machine)
 	};
 }
 

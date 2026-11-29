@@ -170,19 +170,27 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	);
 	const trigger = computers.getByRole('button', { name: /^MacBook 2/ });
 	await captureNeedsYou(page, `host-work-${device}`, computers);
-	await expect(trigger.getByText('Overloaded', { exact: true })).toBeVisible();
+	const header = trigger.locator('.hb-meter-head');
+	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 runs/);
 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('3.5 load / 10 cores', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('RAM', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('52 / 64 GB used', { exact: true })).toBeVisible();
-	await expect(trigger.getByText('Critical pressure', { exact: true })).toBeVisible();
-	await expect(trigger).toContainText('2 runs · 2 model processes · 3 test runners');
-	await expect(trigger.getByText('memory pressure is critical', { exact: true })).toBeVisible();
+	await expect(computers).not.toContainText(/pressure not reported|5-min load/i);
+	await expect(trigger.locator('.hb-bar')).toHaveCount(2);
+	const heights = await computers
+		.getByRole('button')
+		.evaluateAll((buttons) =>
+			buttons.map((button) => Math.round(button.getBoundingClientRect().height))
+		);
+	expect(new Set(heights).size, 'online and offline computer cards have the same height').toBe(1);
 	await trigger.click();
 	const detail = page.getByRole('dialog', { name: 'harbor-mbp-2' });
 	await expect(detail).toBeVisible();
 	await captureNeedsYou(page, `host-detail-${device}`);
 	await expect(detail).toContainText('memory pressure is critical');
+	await expect(detail).toContainText('Critical pressure');
+	await expect(detail).toContainText('2 model processes · 3 test runners');
 	await expect(detail).toContainText('12 GB free of 64 GB');
 	await expect(detail).toContainText('3.5 load / 10 cores');
 	await expect(detail).toContainText('6.5 estimated free cores');
