@@ -1,0 +1,32 @@
+{
+	"name": "ct7cts-personal-design",
+	"goal": "Review the Personal calendar, curated people, correspondence, image viewer and outgoing draft approval on web, Mac and iPhone, with private on-device data handling and mock-first build proof.",
+	"createdAt": "2026-11-29T20:04:09.322Z",
+	"updatedAt": "2026-11-29T20:12:32.264Z",
+	"completion": {
+		"version": 1,
+		"kind": "planning",
+		"plan": "specification/features/planned/hub-personal.md"
+	},
+	"steps": [
+		{
+			"id": "scope",
+			"title": "Specify data sources, privacy and stage-two proof",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:11:28.360Z",
+			"evidence": "The review spec maps all requested screens, source bindings, device-scope privacy, draft approval and mock-first product acceptance."
+		},
+		{
+			"id": "screens",
+			"title": "Render and inspect the responsive HTML design canvas",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:12:32.264Z",
+			"evidence": "Harness canvas renderer on harbor-mbp-2 rendered all 18 artboards in light and dark. Inspected desktop, tablet, Mac and phone captures for spacing, labels, legibility and image detail. Chromium confirmed no overflow, missing images or console errors."
+		},
+		{
+			"id": "review",
+			"title": "Obtain Daniel’s approval before implementation",
+			"status": "pending"
+		}
+	]
+}
