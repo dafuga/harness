@@ -66,37 +66,6 @@ describe('a Hub option tap reaches the tracker as one structured answer', () => 
 		]);
 	});
 
-	test('finds a reordered choice by its original label and effect', async () => {
-		const { calls, fetcher } = recorder();
-		const input = tap({ choice: { effect: options[0].effect } });
-		const reordered = [options[1], options[0]];
-		expect((await deliverHomeChat(input, homeOf({ options: reordered }), fetcher)).status).toBe(
-			'sent'
-		);
-		expect(calls.map(({ body }) => body)).toEqual([
-			{
-				option: 2,
-				confirmed: false,
-				by: 'Daniel via Hub',
-				reviewed_ask: {
-					question: 'Ship it?',
-					label: 'Ship it',
-					effect: options[0].effect,
-					confirm: null
-				}
-			}
-		]);
-		for (const changed of [
-			[{ ...options[0], effect: 'Releases to a different environment.' }, options[1]],
-			[options[0], { ...options[0] }]
-		]) {
-			expect((await deliverHomeChat(input, homeOf({ options: changed }), fetcher)).status).toBe(
-				'refused'
-			);
-		}
-		expect(calls).toHaveLength(1);
-	});
-
 	test('refuses a tap that is not an option of the open ask', async () => {
 		const { calls, fetcher } = recorder();
 		for (const input of [tap({ option: 3 }), tap({ text: 'Other label' })])
@@ -127,4 +96,35 @@ describe('a Hub option tap reaches the tracker as one structured answer', () => 
 		);
 		expect(calls[1].body).toEqual({ option: 2, confirmed: false, by: 'QA automation via Hub' });
 	});
+});
+
+test('finds a reordered choice by its original label and effect', async () => {
+	const { calls, fetcher } = recorder();
+	const input = tap({ choice: { effect: options[0].effect } });
+	const reordered = [options[1], options[0]];
+	expect((await deliverHomeChat(input, homeOf({ options: reordered }), fetcher)).status).toBe(
+		'sent'
+	);
+	expect(calls.map(({ body }) => body)).toEqual([
+		{
+			option: 2,
+			confirmed: false,
+			by: 'Daniel via Hub',
+			reviewed_ask: {
+				question: 'Ship it?',
+				label: 'Ship it',
+				effect: options[0].effect,
+				confirm: null
+			}
+		}
+	]);
+	for (const changed of [
+		[{ ...options[0], effect: 'Releases to a different environment.' }, options[1]],
+		[options[0], { ...options[0] }]
+	]) {
+		expect((await deliverHomeChat(input, homeOf({ options: changed }), fetcher)).status).toBe(
+			'refused'
+		);
+	}
+	expect(calls).toHaveLength(1);
 });
