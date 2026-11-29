@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/hubHomeClient.ts"
-		],
-		"symbols": [
-			"readHome",
-			"homeSnapshot",
-			"homeOutgoing"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
+		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
 	},
 	"contract": {
 		"origin": "declared",

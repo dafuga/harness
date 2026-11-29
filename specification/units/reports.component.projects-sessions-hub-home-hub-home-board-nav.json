@@ -15,12 +15,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardNav.svelte"
-		],
-		"symbols": [
-			"HubHomeBoardNav"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardNav.svelte"],
+		"symbols": ["HubHomeBoardNav"]
 	},
 	"contract": {
 		"origin": "declared",

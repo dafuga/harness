@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/projects-sessions/trackerReminderName.ts"
-		],
-		"symbols": [
-			"trackerReminderName",
-			"trackerPersonalName"
-		]
+		"source": ["src/utils/projects-sessions/trackerReminderName.ts"],
+		"symbols": ["trackerReminderName", "trackerPersonalName"]
 	},
 	"contract": {
 		"origin": "declared",

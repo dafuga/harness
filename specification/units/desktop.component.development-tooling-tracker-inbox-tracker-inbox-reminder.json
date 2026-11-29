@@ -22,9 +22,7 @@
 		"source": [
 			"packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxReminder.svelte"
 		],
-		"symbols": [
-			"TrackerInboxReminder"
-		]
+		"symbols": ["TrackerInboxReminder"]
 	},
 	"contract": {
 		"origin": "declared",

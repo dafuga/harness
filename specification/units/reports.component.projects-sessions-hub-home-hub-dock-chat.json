@@ -20,12 +20,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte"
-		],
-		"symbols": [
-			"HubDockChat"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte"],
+		"symbols": ["HubDockChat"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/utils/networking-security/hubDockPage.ts"
-		],
-		"symbols": [
-			"hubDockPage"
-		]
+		"source": ["packages/hub/src/utils/networking-security/hubDockPage.ts"],
+		"symbols": ["hubDockPage"]
 	},
 	"contract": {
 		"origin": "declared",

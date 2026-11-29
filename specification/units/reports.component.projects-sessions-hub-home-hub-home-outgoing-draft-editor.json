@@ -26,10 +26,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeOutgoingDraftEditor.svelte"
 		],
-		"symbols": [
-			"HubHomeOutgoingDraftEditor",
-			"HubHomeOutgoingDraftEditor.footer"
-		]
+		"symbols": ["HubHomeOutgoingDraftEditor", "HubHomeOutgoingDraftEditor.footer"]
 	},
 	"contract": {
 		"origin": "declared",
