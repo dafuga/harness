@@ -28,8 +28,12 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/desktop/src/components/development-tooling/TrackerWork.svelte"],
-		"symbols": ["TrackerWork"]
+		"source": [
+			"packages/desktop/src/components/development-tooling/TrackerWork.svelte"
+		],
+		"symbols": [
+			"TrackerWork"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -49,7 +53,8 @@
 			{
 				"name": "TrackerWork.signedIn",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether a Hub account is signed in, which allows the work view to use the outgoing draft source when available."
 			}
 		],
 		"outputs": [
