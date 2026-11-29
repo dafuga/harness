@@ -37,7 +37,7 @@ export interface HubAuth {
 	handle(request: Request): Promise<Response | null>;
 	/** Re-proves GitHub admin and installation access on every call. Throws AuthFailure. */
 	authorizeRepository(actor: Actor, repositoryId: number): Promise<RepositoryIdentity>;
-	/** Server-side only. Write is limited to the configured collaboration repository. */
+	/** Server-side only. Hosted Hub permits repository-scoped source reads. */
 	token(input: InstallationTokenInput): Promise<string>;
 }
 
