@@ -19,12 +19,16 @@ const emptyAllowlist: TrackerNativeNotificationOptions = {
 	}
 };
 
+function activeNotification(options: TrackerNativeRuntimeOptions) {
+	if (options.hostEffectsHeld || !options.hostEffects) return options.notification;
+	return options.notification ?? emptyAllowlist;
+}
+
 export function configuredTrackerReminderHost(
 	options: TrackerNativeRuntimeOptions
 ): TrackerNativeNotificationOptions | undefined {
 	const { node, role, hostEffects, hostEffectsHeld } = options;
-	const notification =
-		options.notification ?? (hostEffects && !hostEffectsHeld ? emptyAllowlist : undefined);
+	const notification = activeNotification(options);
 	const watchdog = hostEffects?.watchdog;
 	if (role !== 'hub' || node !== 'daniel-primary-mbp' || hostEffectsHeld || !watchdog?.chiefOfStaff)
 		return notification;

@@ -86,12 +86,16 @@ function skipUnlistedCallback(row: CallbackRow) {
 	row.legacyTarget = '{}';
 }
 
+function pendingItemUrl(row: CallbackRow): boolean {
+	if (row.targetId !== 'item' || row.status !== 'pending') return false;
+	const target = JSON.parse(row.legacyTarget ?? '{}');
+	return typeof target?.url === 'string' && target.cmd === undefined;
+}
+
 /** Recheck pending URL bindings after a node restarts with a different allowlist. */
 export function recoverCallbackSkips(state: TrackerNotificationState) {
 	for (const row of state.callbacks.values()) {
-		if (row.targetId !== 'item' || row.status !== 'pending') continue;
-		const target = JSON.parse(row.legacyTarget ?? '{}');
-		if (typeof target?.url !== 'string' || target.cmd !== undefined) continue;
+		if (!pendingItemUrl(row)) continue;
 		const issued = state.inFlight;
 		const replaying = issued?.kind === 'callback' && issued.keys[0] === row.key;
 		if (row.destination) {
