@@ -51,6 +51,10 @@ const dbFolders: Record<string, string> = { 'seed-data': 'seeder', migrations: '
 
 /** Derives the conventional unit identity of a workspace-relative source path. */
 export function unitIdentity(path: string, workspace = ''): UnitIdentity | undefined {
+	// The native profile compiles each Swift file in this folder with the same check script.
+	if (workspace === 'desktop' && /^ios\/Checks\/Native\/[^/]+\.swift$/.test(path)) {
+		return { id: 'desktop.script.check-ios-native', kind: 'script', name: 'check-ios-native' };
+	}
 	const segments = path.split('/');
 	const derived = segments[0] === 'crates' ? crate(segments) : derive(segments);
 	if (!derived?.name) return undefined;
