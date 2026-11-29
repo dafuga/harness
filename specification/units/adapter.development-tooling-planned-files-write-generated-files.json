@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.development-tooling-planned-files-write-generated-files",
+	"uid": "u_ro56hhmobe",
+	"kind": "adapter",
+	"title": "writeGeneratedFiles",
+	"responsibility": "Owns the writeGeneratedFiles integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/development-tooling/planned-files/writeGeneratedFiles.ts"],
+		"symbols": ["writeGeneratedFiles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "writeGeneratedFiles.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writeGeneratedFiles.files",
+				"type": "PlannedFile[]",
+				"required": true
+			},
+			{
+				"name": "writeGeneratedFiles.options",
+				"type": "WriteFilesOptions",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "writeGeneratedFiles",
+				"type": "Promise<FileWriteResult[]>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "writeGeneratedFiles",
+				"inputs": [
+					{
+						"name": "writeGeneratedFiles.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writeGeneratedFiles.files",
+						"type": "PlannedFile[]",
+						"required": true
+					},
+					{
+						"name": "writeGeneratedFiles.options",
+						"type": "WriteFilesOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeGeneratedFiles",
+						"type": "Promise<FileWriteResult[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.files",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/development-tooling/planned-files/writeGeneratedFiles.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/development-tooling/planned-files/writeGeneratedFiles.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
