@@ -49,10 +49,9 @@ function callbackTargets(item: TrackerNotificationItem, source: TrackerNotificat
 function queueItemCallbacks(
 	state: TrackerNotificationState,
 	item: TrackerNotificationItem,
-	options: TrackerNotificationOptions,
+	source: TrackerNotificationSource,
 	now: number
 ): void {
-	const { source } = options;
 	const eventsByClock = completionEvents(item);
 	if (!eventsByClock.size) return;
 	const targets = callbackTargets(item, source);
@@ -93,7 +92,7 @@ function pendingItemUrl(row: CallbackRow): boolean {
 }
 
 /** Recheck pending URL bindings after a node restarts with a different allowlist. */
-export function recoverCallbackSkips(state: TrackerNotificationState) {
+export function recoverCallbackSkips(state: TrackerNotificationState): CallbackRow[] {
 	for (const row of state.callbacks.values()) {
 		if (!pendingItemUrl(row)) continue;
 		const issued = state.inFlight;
@@ -119,7 +118,7 @@ export function reportCallbackSkips(
 	options: TrackerNotificationOptions,
 	rows: readonly CallbackRow[],
 	now: number
-) {
+): void {
 	for (const { itemId, key, lastError: reason } of rows) {
 		if (!reason) continue;
 		options.onCallbackSkipped?.({ itemId, key, reason }, now);
@@ -132,15 +131,14 @@ export function reportCallbackSkips(
 
 export function scanCallbacks(
 	state: TrackerNotificationState,
-	options: TrackerNotificationOptions,
+	source: TrackerNotificationSource,
 	now: number,
 	itemIds?: readonly string[]
-) {
-	const { source } = options;
+): CallbackRow[] {
 	const rows = itemIds ? itemIds.map((id) => source.item(id)) : source.items();
 	for (const item of rows) {
 		if (item?.title && !item.deleted && item.status !== 'ignored') {
-			queueItemCallbacks(state, item, options, now);
+			queueItemCallbacks(state, item, source, now);
 		}
 	}
 	return unreportedCallbackSkips(state);

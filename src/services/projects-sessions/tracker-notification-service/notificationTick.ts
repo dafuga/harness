@@ -66,7 +66,7 @@ function scan(
 		scanScheduledReminders(state, options, now);
 		scanDirectReminders(state, options, now);
 		if (options.scheduledOnly) return [];
-		const skipped = scanCallbacks(state, options, now, itemIds);
+		const skipped = scanCallbacks(state, options.source, now, itemIds);
 		if (webhookReady && options.webhook) {
 			scanWebhookEvents(state, options.source, options.webhook, now);
 			if (options.webhook.batch === false && !options.chiefOfStaff)

@@ -228,6 +228,7 @@
 			"TrackerCosSafetyNotice",
 			"TrackerCosRoundPorts",
 			"cosSafetyMessage",
+			"trackerCallbackSkipKind",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
 			"trackerCosRound",
@@ -311,6 +312,7 @@
 			"TrackerWatchdogAlerts",
 			"TrackerWatchdogAlert",
 			"urgentQueueAlertKind",
+			"reportTrackerCallbackSkip",
 			"recordStartupAlerts",
 			"recordWatchdogAlert",
 			"contextAlert",
@@ -323,6 +325,7 @@
 			"watchdogItem",
 			"localWatchdogRuns",
 			"readWatchdogAlerts",
+			"trackerCallbackSkipAlerts",
 			"finishObservedRuns",
 			"watchdogSnapshot",
 			"paneNudgeKey",
@@ -1595,6 +1598,12 @@
 				"required": false
 			},
 			{
+				"name": "reportTrackerCallbackSkip.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker item journal and Chief of Staff inbox storage."
+			},
+			{
 				"name": "recordStartupAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1738,6 +1747,18 @@
 				"name": "readWatchdogAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
+			},
+			{
+				"name": "trackerCallbackSkipAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker storage for local alerts when the node has no watchdog."
+			},
+			{
+				"name": "trackerCallbackSkipAlerts.now",
+				"type": "number",
+				"required": true,
+				"description": "Current epoch milliseconds used to apply the inbox retention window."
 			},
 			{
 				"name": "finishObservedRuns.store",
@@ -5330,6 +5351,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "reportTrackerCallbackSkip",
+				"inputs": [
+					{
+						"name": "reportTrackerCallbackSkip.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker item journal and Chief of Staff inbox storage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportTrackerCallbackSkip",
+						"type": "NonNullable<TrackerNotificationOptions['onCallbackSkipped']>",
+						"description": "Reporter that writes an item note and inbox entry, deduplicated by the callback delivery key."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "recordStartupAlerts",
 				"inputs": [
 					{
@@ -5586,6 +5627,32 @@
 					{
 						"name": "readWatchdogAlerts",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCallbackSkipAlerts",
+				"inputs": [
+					{
+						"name": "trackerCallbackSkipAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker storage for local alerts when the node has no watchdog."
+					},
+					{
+						"name": "trackerCallbackSkipAlerts.now",
+						"type": "number",
+						"required": true,
+						"description": "Current epoch milliseconds used to apply the inbox retention window."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCallbackSkipAlerts",
+						"type": "TrackerWatchdogAlert[]",
+						"description": "Local callback-skip alerts still within the Chief of Staff inbox retention window."
 					}
 				],
 				"errors": [],

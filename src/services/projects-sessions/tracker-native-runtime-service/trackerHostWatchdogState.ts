@@ -15,6 +15,7 @@ import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLo
 import type { TrackerHandoffAttempt } from './trackerWatchdogContext.types';
 import { heldTrackerProviders } from './trackerProviderHolds';
 import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
+import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { trackerCallbackSkipKind, trackerCosInboxRetention } from './trackerCosInbox';
@@ -55,11 +56,11 @@ export function readWatchdogAlerts(store: TrackerPersistenceService) {
 	return trackerWatchdogAlerts.parse(JSON.parse(store.getMeta('watchdog_alerts') ?? '{}'));
 }
 
-export function trackerCallbackSkipAlerts({
-	store,
-	now
-}: Pick<TrackerNativeRuntimeService, 'store' | 'now'>) {
-	const cutoff = now() - trackerCosInboxRetention;
+export function trackerCallbackSkipAlerts(
+	store: TrackerPersistenceService,
+	now: number
+): TrackerWatchdogAlert[] {
+	const cutoff = now - trackerCosInboxRetention;
 	return Object.values(readWatchdogAlerts(store)).filter(
 		({ kind, at }) => kind === trackerCallbackSkipKind && at > cutoff
 	);

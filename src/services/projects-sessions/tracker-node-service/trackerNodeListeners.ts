@@ -141,7 +141,9 @@ function trackerOperationalApi(
 			return trackerWatchdogDryRun(request, runtime);
 		case 'GET /needs-attention':
 		case 'GET /watchdog/alerts':
-			return Response.json(runtime.watchdog?.alerts() ?? trackerCallbackSkipAlerts(runtime));
+			return Response.json(
+				runtime.watchdog?.alerts() ?? trackerCallbackSkipAlerts(runtime.store, runtime.now())
+			);
 		case 'POST /stop':
 			return stopTrackerRun(request, runtime);
 		case 'POST /sync':
