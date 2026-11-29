@@ -61,3 +61,50 @@ export async function assertInstalledBroker(
 		await unsafe.stop();
 	}
 }
+
+export async function assertPhoneIngress(
+	port: number | undefined,
+	origin: string,
+	phone: FakePhone,
+	expectedOffer: unknown
+) {
+	expect(port).toBeGreaterThan(0);
+	const phoneUrl = `http://127.0.0.1:${port}`;
+	const post = (route: string, value: unknown) =>
+		fetch(phoneUrl + route, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(value)
+		});
+	const start = '/v1/private-browser/challenge';
+	const path = '/v1/private-browser/offer';
+	const blocked = [
+		'/',
+		'/v1/device/decision',
+		'/v1/device/pair/submit',
+		'/v1/session/requests',
+		`${start}/`,
+		`${start}?query=1`
+	];
+	expect(await Promise.all(blocked.map(async (route) => (await post(route, {})).status))).toEqual(
+		blocked.map(() => 404)
+	);
+	expect((await fetch(phoneUrl + start)).status).toBe(404);
+	const queued = await post('/v1/device/challenge', { deviceId: phone.deviceId });
+	expect(queued.status).toBe(200);
+	const queuePath = '/v1/device/requests';
+	const queue = await post(queuePath, phone.prove(origin, queuePath, (await queued.json()).nonce));
+	expect(queue.status).toBe(200);
+	expect(await queue.json()).toEqual([]);
+	const challengeProof = (audience: string) =>
+		phone.prove(audience, start, randomNonce(), { path, expiresAt: Date.now() + 20_000 });
+	const refused = await post(start, challengeProof('https://different-origin.example.test'));
+	expect(refused.status).toBe(401);
+	const challenge = await post(start, challengeProof(origin));
+	expect(challenge.status).toBe(200);
+	const proof = phone.prove(origin, path, (await challenge.json()).nonce);
+	const offer = await post(path, proof);
+	expect(offer.status).toBe(200);
+	expect(await offer.json()).toMatchObject({ offer: expectedOffer });
+	expect((await post(path, proof)).status).toBe(401);
+}

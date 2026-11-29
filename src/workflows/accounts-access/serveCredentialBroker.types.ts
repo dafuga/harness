@@ -32,12 +32,14 @@ export interface PrivateBrowserExecutorOptions {
 	reviewedField(): PrivateBrowserFieldScope | undefined;
 	submitField: PrivateBrowserPhoneConfig['submitField'];
 	viewer?: PrivateBrowserViewerDriver;
+	/** Optional loopback listener for the signed native device and private browser routes. */
+	phonePort?: number;
 }
 
 /** Default export from the operator-reviewed driver loaded by the installed CLI. */
 export interface PrivateBrowserDriver extends Pick<
 	PrivateBrowserExecutorOptions,
-	'cleanup' | 'reviewedField' | 'submitField' | 'viewer'
+	'cleanup' | 'reviewedField' | 'submitField' | 'viewer' | 'phonePort'
 > {
 	peerBinary: string;
 	agentSocket: string;
