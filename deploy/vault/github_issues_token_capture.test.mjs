@@ -143,13 +143,18 @@ test(
 			html = currentForm;
 			const checkCurrent = () =>
 				withTab(port, (tab) =>
-					captureGitHubToken(tab, origin, async () => 'unexpected credential', { dryRun: true })
+					captureGitHubToken(tab, origin, async () => 'unexpected credential', {
+						dryRun: true,
+						requireCurrentForm: true
+					})
 				);
 			assert.equal(
 				await checkCurrent(),
 				'scope verified; no submission',
 				'current GitHub POST form scope'
 			);
+			html = form;
+			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
 				['695389920', '695389921'],
 				['value="90"', 'value="180"'],

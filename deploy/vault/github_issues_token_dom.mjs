@@ -1,31 +1,5 @@
-/* global document, location, window, getComputedStyle, CSSStyleSheet, MutationObserver, FormData */
-// Runs before page scripts on each document in the task-owned tab.
-export function installPrivacyMask() {
-	const cover = new CSSStyleSheet();
-	cover.replaceSync('* { visibility: hidden !important; } ::backdrop { opacity: 0 !important; }');
-	document.adoptedStyleSheets = [...document.adoptedStyleSheets, cover];
-	const mask = () => {
-		const root = document.documentElement;
-		if (!root) return;
-		if (!document.adoptedStyleSheets.includes(cover))
-			document.adoptedStyleSheets = [...document.adoptedStyleSheets, cover];
-		if (
-			root.style.getPropertyValue('opacity') !== '0' ||
-			root.style.getPropertyPriority('opacity') !== 'important'
-		)
-			root.style.setProperty('opacity', '0', 'important');
-		if (root.getAttribute('aria-hidden') !== 'true') root.setAttribute('aria-hidden', 'true');
-	};
-	new MutationObserver(mask).observe(document, {
-		childList: true,
-		subtree: true,
-		attributes: true,
-		attributeFilter: ['style', 'aria-hidden']
-	});
-	mask();
-}
-
-export function githubTokenPage(stage, path, origin, expires) {
+/* global document, location, window, getComputedStyle, FormData */
+export function githubTokenPage(stage, path, origin, expires, requireCurrentForm) {
 	const formPath = '/settings/personal-access-tokens/new';
 	const generateSelector = '[data-target="fgpat-confirmation-dialog.button"]';
 	const text = (node) => node?.textContent.trim().replace(/\s+/g, ' ');
@@ -113,6 +87,7 @@ export function githubTokenPage(stage, path, origin, expires) {
 	function scopeMatches(scope) {
 		const currentOwner = one(scope, '#resource-owner-select-panel-button');
 		if (currentOwner) return currentScopeMatches(scope, currentOwner);
+		if (requireCurrentForm) return false;
 		const tokenName = one(scope, 'input', (input) => fieldLabel(input, 'Token name'));
 		const owner = button(scope, 'Resource owner');
 		const onlySelected = one(

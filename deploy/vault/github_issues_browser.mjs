@@ -1,3 +1,30 @@
+/* global document, CSSStyleSheet, MutationObserver */
+// Runs before page scripts on each document in the task-owned tab.
+export function installPrivacyMask() {
+	const cover = new CSSStyleSheet();
+	cover.replaceSync('* { visibility: hidden !important; } ::backdrop { opacity: 0 !important; }');
+	document.adoptedStyleSheets = [...document.adoptedStyleSheets, cover];
+	const mask = () => {
+		const root = document.documentElement;
+		if (!root) return;
+		if (!document.adoptedStyleSheets.includes(cover))
+			document.adoptedStyleSheets = [...document.adoptedStyleSheets, cover];
+		if (
+			root.style.getPropertyValue('opacity') !== '0' ||
+			root.style.getPropertyPriority('opacity') !== 'important'
+		)
+			root.style.setProperty('opacity', '0', 'important');
+		if (root.getAttribute('aria-hidden') !== 'true') root.setAttribute('aria-hidden', 'true');
+	};
+	new MutationObserver(mask).observe(document, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['style', 'aria-hidden']
+	});
+	mask();
+}
+
 /** Private transport for one task-owned automation Chrome tab. */
 export async function openPrivateTab(port = 9333) {
 	const endpoint = `http://127.0.0.1:${port}`;

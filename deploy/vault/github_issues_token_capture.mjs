@@ -1,8 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openPrivateTab } from './github_issues_browser.mjs';
-import { githubTokenPage, installPrivacyMask } from './github_issues_token_dom.mjs';
+import { installPrivacyMask, openPrivateTab } from './github_issues_browser.mjs';
+import { githubTokenPage } from './github_issues_token_dom.mjs';
 import { prepareGitHubToken } from './github_issues_token_prepare.mjs';
 import { prepareCurrentGitHubForm } from './github_issues_token_prepare_current.mjs';
 
@@ -24,12 +24,17 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 		});
 		await tab.send('Page.navigate', { url: origin + formPath });
 		const expires = expirationDate();
-		const scope = { origin, expires };
+		const scope = { origin, expires, requireCurrentForm: options?.requireCurrentForm === true };
 		if (options?.prepare) {
 			status = 'form preparation unconfirmed';
 			const prepared = await waitFor(
 				() =>
-					evaluate(tab, prepareGitHubToken, [origin, formPath, expires], prepareCurrentGitHubForm),
+					evaluate(
+						tab,
+						prepareGitHubToken,
+						[origin, formPath, expires, scope.requireCurrentForm],
+						prepareCurrentGitHubForm
+					),
 				45
 			);
 			if (prepared !== 'form prepared') return status;
@@ -55,7 +60,13 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 }
 
 function run(tab, stage, path, scope) {
-	return evaluate(tab, githubTokenPage, [stage, path, scope.origin, scope.expires]);
+	return evaluate(tab, githubTokenPage, [
+		stage,
+		path,
+		scope.origin,
+		scope.expires,
+		scope.requireCurrentForm
+	]);
 }
 
 async function evaluate(tab, action, args, callback) {
@@ -149,6 +160,7 @@ async function main() {
 		tab = await openPrivateTab();
 		const outcome = await captureGitHubToken(tab, github, store, {
 			dryRun: argument === '--scope-only',
+			requireCurrentForm: true,
 			prepare: true
 		});
 		console.log(outcome);

@@ -1,6 +1,6 @@
 /* global document, location, window, Event, getComputedStyle */
 // Each invocation advances only form controls. Issuance lives in the separate capture policy.
-export function prepareGitHubToken(origin, path, expires, prepareCurrent) {
+export function prepareGitHubToken(origin, path, expires, requireCurrentForm, prepareCurrent) {
 	if (
 		window !== window.top ||
 		location.origin !== origin ||
@@ -75,6 +75,7 @@ export function prepareGitHubToken(origin, path, expires, prepareCurrent) {
 	const currentOwner = form.querySelector('#resource-owner-select-panel-button');
 	if (currentOwner)
 		return prepareCurrent(form, currentOwner, { text, field, set, one, click, control });
+	if (requireCurrentForm) return null;
 
 	const owner = control(form, 'Resource owner');
 	const name = field('input[type="text"],input:not([type])', 'Token name');
