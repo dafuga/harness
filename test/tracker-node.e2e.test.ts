@@ -25,13 +25,15 @@ import {
 } from './support/trackerNodeProcess';
 import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
+import { useTrackerOfficeHours } from './support/trackerNodeReview';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
 
 test('foreground hub and spoke converge over signed loopback and route compatibility commands and notifications', async () => {
 	await withTempDir('hnt-', async (temporary) => {
 		const root = realpathSync(temporary);
-		trackerFixtureFiles(root, Date.parse('2026-11-29T12:00:00Z'));
+		trackerFixtureFiles(root);
+		useTrackerOfficeHours(root);
 		const [hubApi, spokeApi, hubSync, callbackPort] = await freeTrackerPorts(4);
 		const sink = await notificationSink(callbackPort);
 		const hub = writeTrackerFixture(root, {
@@ -72,7 +74,6 @@ test('foreground hub and spoke converge over signed loopback and route compatibi
 		expect(existsSync(join(root, 'legacy-used'))).toBe(false);
 	});
 }, 70_000);
-
 function seedSpokeRun({ config }: TrackerNodeFixture) {
 	const database = new DatabaseSync(config.database);
 	try {
@@ -138,9 +139,7 @@ test(
 	proveTrackerLandingCli,
 	60000
 );
-
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
-
 async function verifyCompetingOwners(
 	root: string,
 	hub: TrackerNodeFixture,
