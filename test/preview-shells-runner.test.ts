@@ -93,6 +93,20 @@ test('every entity preview spec of the reports package is run by the config that
 		]);
 });
 
+test('the declared Explorer behavior suite discovers its contract browser cases', () => {
+	const [check] = planned('packages/reports/test/entity-preview-test-cases.spec.ts');
+	const listed = spawnSync('/bin/sh', ['-c', `${check.command} --list`], {
+		cwd: resolve(check.cwd),
+		env: { ...ownEnvironment(), PLAYWRIGHT_BROWSERS_PATH: '/unavailable-harness-browser' },
+		encoding: 'utf8',
+		timeout: 20_000
+	});
+	expect(listed.status, listed.stderr).toBe(0);
+	expect(listed.stdout, 'registered runner discovers the contract cases').toContain(
+		'component contracts expose Props and keep verification states on States'
+	);
+});
+
 /** Setup data must load before Vite, Vitest or a browser has installed renderer hooks. */
 function assertPlainSetupImports() {
 	const entries = config.setup.flatMap(({ command }) =>
