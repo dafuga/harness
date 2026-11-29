@@ -3,6 +3,7 @@ import { NativeInstallError } from './native-install/NativeInstallError';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { activateNativeTarget } from './native-install/activateNativeTarget';
+import { stampIphoneRenderer } from './native-install/nativeInstallArtifacts';
 import {
 	nativeInstallEffects,
 	nativeInstallRoot,
@@ -17,9 +18,13 @@ import { runNativeInstallCommand } from './native-install/runNativeInstallComman
 
 async function main() {
 	const [action, file, targetId, proof, ...extra] = process.argv.slice(2);
+	if (action === 'stamp-ios' && file && !targetId) {
+		await stampIphoneRenderer(file);
+		return;
+	}
 	if (!file || extra.length || (action !== 'status' && (action !== 'activate' || !targetId)))
 		throw new NativeInstallError(
-			'Usage: bun scripts/native-install.ts status PLAN [RECEIPT_ROOT] | activate PLAN TARGET [PRIMARY_RECEIPT]'
+			'Usage: bun scripts/native-install.ts status PLAN [RECEIPT_ROOT] | activate PLAN TARGET [PRIMARY_RECEIPT] | stamp-ios BUILD_DIRECTORY'
 		);
 	const plan = nativeInstallPlan.parse(JSON.parse(await readFile(file, 'utf8')));
 	const home = homedir();
