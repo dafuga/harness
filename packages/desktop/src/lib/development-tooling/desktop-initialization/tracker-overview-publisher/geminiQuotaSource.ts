@@ -50,9 +50,11 @@ function groupLimits(screen: string, now: number, other: boolean): HomeLimit[] {
 
 function geminiSubscription(screen: string, now: number): HomeSubscription | null {
 	if (!screen.includes(quotaTitle)) return null;
-	const [gemini, others = ''] = screen.split(/^\s*GEMINI MODELS\s*$/m)[1]?.split(usageGroup) ?? [];
-	const main = groupLimits(gemini?.trimStart() ?? '', now, false);
-	const extra = groupLimits(others.trimStart(), now, true);
+	const [, groups] = screen.split(/^\s*GEMINI MODELS\s*$/m);
+	if (!groups) return null;
+	const [gemini, others = ''] = groups.split(usageGroup);
+	const main = groupLimits(gemini, now, false);
+	const extra = groupLimits(others, now, true);
 	if (main.length !== 2 || (others && extra.length !== 2)) return null;
 	return {
 		id: 'gemini',
