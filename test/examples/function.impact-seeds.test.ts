@@ -85,11 +85,7 @@ test('Classifies changed paths into seeds and expansions', () => {
 	const head = { ...sides.head, config: { ...CONFIG, references: [after] } };
 	const referenceOnly = impactSeeds(registryChange, { base, head });
 	expect(referenceOnly.expansions, 'reference-only registry edits stay selective').toEqual([]);
-	expect(referenceOnly.seeds).toEqual([
-		`file:${REGISTRY}`,
-		`file:${LEGACY}`,
-		`file:${OWNED}`
-	]);
+	expect(referenceOnly.seeds).toEqual([`file:${REGISTRY}`, `file:${LEGACY}`, `file:${OWNED}`]);
 	expect([...referenceOnly.direct]).toEqual([UNIT]);
 	const global = { ...head, config: { ...head.config, ignored: [] } };
 	expect(impactSeeds(registryChange, { base, head: global }).expansions).toEqual([
