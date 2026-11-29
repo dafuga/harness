@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub pages: Home dashboard, Tasks, Reminders, Agents and top alerts",
+	"artboards": [
+		{
+			"file": "HomeDesktop.html",
+			"title": "Home: dashboard (web)"
+		},
+		{
+			"file": "HomeMac.html",
+			"title": "Home: dashboard (Mac app)"
+		},
+		{
+			"file": "HomeTablet.html",
+			"title": "Home: sidebar becomes an icon rail (tablet)"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home: dashboard (iPhone)"
+		},
+		{
+			"file": "TasksDesktop.html",
+			"title": "Tasks: the board on its own page (web and Mac)"
+		},
+		{
+			"file": "TasksPhone.html",
+			"title": "Tasks: one column at a time (iPhone)"
+		},
+		{
+			"file": "RemindersDesktop.html",
+			"title": "Reminders: Work and Personal on their own page (web and Mac)"
+		},
+		{
+			"file": "RemindersPhone.html",
+			"title": "Reminders: Work then Personal (iPhone)"
+		},
+		{
+			"file": "AgentsDesktop.html",
+			"title": "Agents: their own page (web and Mac)"
+		},
+		{
+			"file": "AgentsPhone.html",
+			"title": "Agents: their own tab (iPhone)"
+		},
+		{
+			"file": "MorePhone.html",
+			"title": "More: the other pages (iPhone)"
+		},
+		{
+			"file": "TopAlerts.html",
+			"title": "Top alerts on every page: states (web, Mac and iPhone)"
+		}
+	]
+}
