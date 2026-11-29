@@ -7,9 +7,6 @@ import type {
 	TrackerModelFailure
 } from './trackerEscalation.types';
 
-// No Gemini CLI launch route exists yet. Return its rung here once the launcher can start one.
-const geminiLaunchAdapter: TrackerGeminiAdapter | undefined = undefined;
-
 const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
 const astra: TrackerModelRung = {
 	id: 'astra',
@@ -18,6 +15,20 @@ const astra: TrackerModelRung = {
 	effort: 'high',
 	price: null
 };
+
+/** The ordinary Gemini route starts at the cheapest effort and exhausts it before changing models. */
+export function geminiOverflowRungs(ladder: TrackerModelRung[]): TrackerModelRung[] {
+	return ['gemini-4-hydrogen', 'gemini-4-neon'].flatMap((model) =>
+		efforts.slice(0, -1).map((effort) => parseUnpinned(`${model}:${effort}`, ladder))
+	);
+}
+
+/** Only a completed failure or quality incident advances the Gemini route. */
+export function geminiOverflowPick(ladder: TrackerModelRung[], evidence?: TrackerModelEvidence) {
+	const steps = geminiOverflowRungs(ladder);
+	const realEvidence = evidence && { ...evidence, failed: struggles(evidence) };
+	return steps[climbedStep(steps, realEvidence)];
+}
 
 const rank = (effort: string | null) => {
 	const index = efforts.indexOf(effort ?? '');
@@ -72,11 +83,14 @@ function struck(rung: TrackerModelRung, evidence: TrackerModelEvidence) {
 export function escalationRungs(
 	ladder: TrackerModelRung[],
 	cfg?: TrackerLadderConfig,
-	gemini: TrackerGeminiAdapter | undefined = geminiLaunchAdapter
+	gemini?: TrackerGeminiAdapter
 ): TrackerModelRung[] {
 	const rungs = [parseUnpinned('fable:high', ladder), astra];
 	const settings = cfg?.autolaunch?.gemini;
-	return settings?.enabled && gemini ? [...rungs, gemini(settings.model)] : rungs;
+	if (!settings?.enabled) return rungs;
+	const carbon =
+		gemini?.(settings.model) ?? parseUnpinned(settings.model ?? 'gemini-4-carbon:high', ladder);
+	return carbon.cli === 'gemini' ? [...rungs, carbon] : rungs;
 }
 
 /** The rung hard work moves to once Opus struggles, or undefined while it does not. */

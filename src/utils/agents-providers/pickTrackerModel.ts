@@ -29,9 +29,9 @@ import type {
 	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
-import { climbedStep, trackerEscalation } from './trackerEscalation';
+import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
-import { trackerModelRoute } from './trackerModelRoute';
+import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
@@ -51,6 +51,7 @@ export function trackerSelectionContext(
 		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
+		geminiOverflow: options.geminiOverflow,
 		table: options.taskTable
 	};
 }
@@ -67,6 +68,8 @@ export function pickTrackerModel(
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
+	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	if (hold) throw new RangeError(hold);
 	return { ...selection, taskType };
 }
 
@@ -103,14 +106,26 @@ function automaticSelection(
 ) {
 	const { kind, size, claude, preferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
+	if (plan.why === 'Gemini quota overflow') {
+		return {
+			rung: geminiOverflowPick(ladder, evidence),
+			kind,
+			reason: plan.why
+		};
+	}
 	const learned = preferred ? { index: 0, why: [] } : adjustByHistory(plan.steps, history, cfg);
 	const climbed = climbedStep(plan.steps, evidence);
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
+	const type = trackerTaskType(item);
 	const escalation =
-		trackerTaskType(item) === 'computer-use'
+		type === 'computer-use' || type === 'deploy'
 			? undefined
-			: trackerEscalation(evidence, { ladder, cfg, claudeOnly: claude });
+			: trackerEscalation(evidence, {
+					ladder,
+					cfg: type === 'hard' ? cfg : undefined,
+					claudeOnly: claude
+				});
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];

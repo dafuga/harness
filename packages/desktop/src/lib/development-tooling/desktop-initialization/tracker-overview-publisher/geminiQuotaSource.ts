@@ -1,0 +1,133 @@
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
+import { promisify } from 'node:util';
+import type {
+	HomeLimit,
+	HomeSubscription
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { QuotaSource } from './codexQuotaSource.types';
+
+const exec = promisify(execFile);
+const quotaTitle = 'Models & Quota';
+const usageGroup = /^\s*CLAUDE AND GPT MODELS\s*$/m;
+const timeUnit = { d: 86_400, h: 3_600, m: 60, s: 1 } as const;
+const appEnv = () => ({
+	HOME: homedir(),
+	PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin',
+	LANG: 'en_US.UTF-8'
+});
+
+function resetTime(line: string, now: number): string | null {
+	if (!line.trim().startsWith('Refreshes in ')) return null;
+	const units = line.matchAll(/\b(\d{1,3})([dhms])\b/g);
+	let seconds = 0;
+	for (const [, count, unit] of units)
+		seconds += Number(count) * timeUnit[unit as keyof typeof timeUnit];
+	return seconds ? new Date(now + seconds * 1_000).toISOString() : null;
+}
+
+function groupLimits(screen: string, now: number, other: boolean): HomeLimit[] {
+	const reading =
+		/^[ \t]*(Weekly|Five Hour) Limit Remaining[ \t]*\n[^\n]*? (\d{1,3}(?:\.\d+)?)%[ \t]*\n([^\n]*)/gm;
+	return [...screen.matchAll(reading)].flatMap(([, period, percent, reset]) => {
+		const left = Number(percent);
+		if (left > 100) return [];
+		const weekly = period === 'Weekly';
+		return [
+			{
+				id: `${weekly ? 'weekly' : 'session'}${other ? '-claude-gpt' : ''}`,
+				label: `${weekly ? 'Weekly' : '5-hour'}${other ? ' · Claude and GPT' : ' · Gemini'}`,
+				left,
+				resetsAt: resetTime(reset, now)
+			}
+		];
+	});
+}
+
+function geminiSubscription(screen: string, now: number): HomeSubscription | null {
+	if (!screen.includes(quotaTitle)) return null;
+	const [gemini, others = ''] = screen.split(/^\s*GEMINI MODELS\s*$/m)[1]?.split(usageGroup) ?? [];
+	const main = groupLimits(gemini?.trimStart() ?? '', now, false);
+	const extra = groupLimits(others.trimStart(), now, true);
+	if (main.length !== 2 || (others && extra.length !== 2)) return null;
+	return {
+		id: 'gemini',
+		provider: 'gemini',
+		plan: /\((Google AI (?:Ultra|Pro|Plus))\)/.exec(screen)?.[1] ?? null,
+		account: null,
+		readAt: new Date(now).toISOString(),
+		limits: [...main, ...extra],
+		credits: null,
+		history: [],
+		agents: []
+	};
+}
+
+async function waitForScreen(
+	run: (args: string[]) => Promise<string>,
+	ready: (screen: string) => boolean
+) {
+	for (let attempt = 0; attempt < 20; attempt++) {
+		const screen = await run(['capture-pane', '-p', '-t', 'quota']);
+		if (ready(screen)) return screen;
+		await setTimeout(250);
+	}
+	return '';
+}
+
+/** Reads the provider's own quota panel without sending a model prompt or reading Keychain values. */
+async function readGeminiQuotaScreen(): Promise<string> {
+	if (process.platform !== 'darwin') return '';
+	const agy = join(homedir(), '.local', 'bin', 'agy');
+	const tmux = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux'].find(existsSync);
+	if (!tmux || !existsSync(agy)) return '';
+	const directory = await mkdtemp(join(await realpath(tmpdir()), 'harness-gemini-quota-'));
+	const socket = join(directory, 'tmux');
+	const env = appEnv();
+	const run = (args: string[]) =>
+		exec(tmux, ['-f', '/dev/null', '-S', socket, ...args], { env, timeout: 2_000 }).then(
+			({ stdout }) => stdout
+		);
+	try {
+		await exec(agy, ['models'], { cwd: directory, env, timeout: 8_000 });
+		const settings = JSON.stringify({ useG1Credits: false, trustedWorkspaces: [directory] });
+		await run([
+			'new-session',
+			'-d',
+			'-x',
+			'120',
+			'-y',
+			'44',
+			'-s',
+			'quota',
+			'-c',
+			directory,
+			agy,
+			'--settings',
+			settings
+		]);
+		const ready = await waitForScreen(
+			run,
+			(screen) => screen.includes('? for shortcuts') && /[^\s@]+@[^\s@]+\.[^\s@]+/.test(screen)
+		);
+		if (!ready) return '';
+		await run(['send-keys', '-t', 'quota', '-l', '/usage']);
+		await run(['send-keys', '-t', 'quota', 'Enter']);
+		const panel = await waitForScreen(
+			run,
+			(screen) => geminiSubscription(screen, Date.now()) !== null
+		);
+		return panel ? `${ready}\n${panel}` : '';
+	} finally {
+		await run(['kill-session', '-t', 'quota']).catch(() => {});
+		await rm(directory, { recursive: true, force: true });
+	}
+}
+
+export function createGeminiQuotaSource(read = readGeminiQuotaScreen): QuotaSource {
+	return async (now) => geminiSubscription(await read(), now);
+}

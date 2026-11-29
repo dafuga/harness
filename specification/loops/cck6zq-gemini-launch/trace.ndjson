@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-29T20:33:09.686Z","name":"cck6zq-gemini-launch","goal":"Launch an isolated Tracker Gemini run through Antigravity CLI, record its lifecycle and quota, and keep Gemini overflow out of BuildFlexity deploys.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T20:36:43.274Z","loop":"cck6zq-gemini-launch","step":"spec","evidence":"Acceptance gates and mock/live proof are recorded in specification/features/planned/tracker-gemini-launch.md."}

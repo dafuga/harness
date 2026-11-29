@@ -18,6 +18,16 @@ import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
 import { preferredClaudeRoute } from './preferredClaudeRoute';
 import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
+import { geminiOverflowRungs } from './trackerEscalation';
+
+export function geminiTaskHold(item: TrackerModelItem, repository?: string): string | null {
+	const buildFlexity = [item.project, item.agent, item.title, repository].some((name) =>
+		/buildflexity/i.test(name ?? '')
+	);
+	return buildFlexity && trackerTaskRoute(item) === 'live-deploy'
+		? 'Gemini is unavailable for BuildFlexity preprod or production deploys'
+		: null;
+}
 
 // model-status.md before the reset: the cheapest Claude rung by task type, then Sonnet high, then Opus high.
 function claudeRoute(item: TrackerModelItem, ladder: TrackerModelRung[], restricted: boolean) {
@@ -64,7 +74,7 @@ function codexRoute(item: TrackerModelItem, ids: TrackerModelRung[], type: Track
 export function trackerModelRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ preferred, claude, restrictions, cfg, table }: SelectionContext
+	{ preferred, claude, restrictions, cfg, table, geminiOverflow }: SelectionContext
 ): ClaudeRoute {
 	const restricted = restrictions.length > 0;
 	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
@@ -74,6 +84,13 @@ export function trackerModelRoute(
 		fixedTaskRoute(item, ladder, type, table);
 	if (chosen) return chosen;
 	if (claude) return claudeRoute(item, ladder, restricted);
+	if (
+		geminiOverflow &&
+		!restricted &&
+		trackerTaskRoute(item) === 'default' &&
+		type !== 'computer-use'
+	)
+		return { steps: geminiOverflowRungs(ladder), why: 'Gemini quota overflow' };
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
 }

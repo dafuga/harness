@@ -18,6 +18,8 @@ export interface TrackerModelSelectionOptions {
 	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
 	evidence?: TrackerModelEvidence;
+	/** A managed host can start Gemini while the normal providers are low on quota. */
+	geminiOverflow?: boolean;
 	/** When that preference began. A model named on an item since then is kept. */
 	claudePreferredSince?: number;
 }
@@ -62,6 +64,7 @@ export type SelectionContext = PinContext & {
 	preferred?: string;
 	cfg?: TrackerLadderConfig;
 	table?: TrackerTaskTable;
+	geminiOverflow?: boolean;
 	/** When the preference began. */
 	since?: number;
 };

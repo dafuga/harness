@@ -1,7 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { watchTrackerQuota } from './trackerProviderHolds';
+import { observeTrackerExitQuota, watchTrackerQuota } from './trackerProviderHolds';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
@@ -39,6 +39,7 @@ export async function trackerHostInventory(
 		tmux?.windows(signal) ?? []
 	]);
 	signal.throwIfAborted();
+	observeTrackerExitQuota(store, { runs, sessions, now });
 	const direct = panes.flatMap((pane) => {
 		const evidence = legacyTmuxSession(pane);
 		return evidence &&
