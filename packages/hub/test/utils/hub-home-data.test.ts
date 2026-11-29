@@ -33,6 +33,16 @@ const flaggedAsk = {
 		{ label: 'No', effect: '' }
 	]
 };
+const routine = {
+	id: 'routine',
+	title: 'Synthetic routine',
+	at: '2026-11-21T23:00:00.000Z',
+	agent: null,
+	machine: 'Claude cloud',
+	source: 'claude' as const,
+	recurring: true,
+	paused: false
+};
 
 test('Tracker plan artifacts, children, due items, current question and privacy survive projection', async () => {
 	const planning = {
@@ -55,16 +65,6 @@ test('Tracker plan artifacts, children, due items, current question and privacy 
 	};
 	const completed = { ...base, id: 'step-two', parent: plan.id, status: 'done' as const };
 	const sensitive = { ...base, id: 'hidden', parent: plan.id, sensitive: true };
-	const routine = {
-		id: 'routine',
-		title: 'Synthetic routine',
-		at: '2026-11-21T23:00:00.000Z',
-		agent: null,
-		machine: 'Claude cloud',
-		source: 'claude' as const,
-		recurring: true,
-		paused: false
-	};
 	const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => {
 		if (!String(url).includes('/items?')) return Response.json([]);
 		await new Promise((resolve) => setTimeout(resolve, 3100));
@@ -78,9 +78,8 @@ test('Tracker plan artifacts, children, due items, current question and privacy 
 	} finally {
 		vi.useRealTimers();
 	}
-	const sources = await pending;
 	const home = buildHomeSnapshot(
-		sources,
+		await pending,
 		{ ...noProviders, routines: [routine], routinesReadAt: updated_at },
 		now
 	);

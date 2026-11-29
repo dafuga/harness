@@ -33,6 +33,11 @@ function liveSnapshot(state: Readings) {
 	return snapshot?.overview.status === 'ready' && !snapshot.incomplete ? snapshot : null;
 }
 
+function freshnessLabel(state: Readings, at: number | undefined, updating: boolean) {
+	const freshStoredHome = state.fresh && !state.live?.snapshot;
+	return homeSnapshotFreshness(freshStoredHome ? null : (at ?? null), updating);
+}
+
 function saveReading(state: Readings, snapshot: OwnerHomeSnapshot) {
 	const account = state.account;
 	if (!account) return;
@@ -199,13 +204,7 @@ export function provideHubHomeSource(
 		() => (mine && state.home?.granted && state.home.controlled) || cached?.controlled || []
 	);
 	const raw = $derived(mine ? (cached?.snapshot ?? state.fallback) : null);
-	const freshness = $derived.by(() => {
-		const freshStoredHome = state.fresh && !state.live?.snapshot;
-		return homeSnapshotFreshness(
-			freshStoredHome ? null : (cached?.at ?? null),
-			Boolean(raw && state.updating)
-		);
-	});
+	const freshness = $derived(freshnessLabel(state, cached?.at, Boolean(raw && state.updating)));
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
 	watchHome(browser, state, reading, () => account);
 	return setContext<HubHomeSource>(sourceKey, {
