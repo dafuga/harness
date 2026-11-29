@@ -10,12 +10,13 @@ const UNIT = 'function.impact-seeds';
 const OWNED = 'src/services/reports-media/impact-service/impactSeeds.ts';
 const LEGACY = 'src/utils/impactSeeds.ts';
 const UNIT_FILE = 'specification/units/function.impact-seeds.json';
+const REGISTRY = 'harness.units.json';
 
 const CONFIG: Sides['base']['config'] = {
 	schemaVersion: 1,
 	workspaces: [{ name: '', root: '.' }],
 	tests: ['test/', 'tests/'],
-	global: ['package.json'],
+	global: ['package.json', REGISTRY],
 	ignored: ['**/*.md', 'specification/features/', 'specification/loops/', '.gitignore'],
 	references: []
 };
@@ -77,6 +78,24 @@ test('Classifies changed paths into seeds and expansions', () => {
 	expect(ignoredOnly.expansions).toEqual([]);
 	expect(ignoredOnly.changed).toMatchObject([{ path: 'README.md', classification: 'ignored' }]);
 
+	const registryChange: Changes = [{ path: REGISTRY, status: 'modified' }];
+	const before = { from: LEGACY, specifier: '$shared/old', to: 'src/old.ts', reason: 'fixture' };
+	const after = { from: OWNED, specifier: '$shared/new', to: 'src/new.ts', reason: 'fixture' };
+	const base = { ...sides.base, config: { ...CONFIG, references: [before] } };
+	const head = { ...sides.head, config: { ...CONFIG, references: [after] } };
+	const referenceOnly = impactSeeds(registryChange, { base, head });
+	expect(referenceOnly.expansions, 'reference-only registry edits stay selective').toEqual([]);
+	expect(referenceOnly.seeds).toEqual([
+		`file:${REGISTRY}`,
+		`file:${LEGACY}`,
+		`file:${OWNED}`
+	]);
+	expect([...referenceOnly.direct]).toEqual([UNIT]);
+	const global = { ...head, config: { ...head.config, ignored: [] } };
+	expect(impactSeeds(registryChange, { base, head: global }).expansions).toEqual([
+		{ node: `file:${REGISTRY}`, reason: 'global-change', detail: REGISTRY }
+	]);
+
 	recordExampleCases(
 		{
 			unitId: 'function.impact-seeds',
@@ -95,6 +114,11 @@ test('Classifies changed paths into seeds and expansions', () => {
 				name: 'ignored markdown adds no seeds or expansions',
 				input: { changes: IGNORED, sides },
 				output: summarise(ignoredOnly)
+			},
+			{
+				name: 'reference-only registry edits seed both importers',
+				input: { changes: registryChange, sides: { base, head } },
+				output: summarise(referenceOnly)
 			}
 		]
 	);
