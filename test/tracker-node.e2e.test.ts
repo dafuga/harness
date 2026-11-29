@@ -138,13 +138,8 @@ test(
 	proveTrackerLandingCli,
 	60000
 );
-
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
-test(
-	'the native CLI persists local agent registrations and delivers completions',
-	proveTrackerAgentCommands,
-	45_000
-);
+test('persists local agent registrations via CLI', proveTrackerAgentCommands, 45_000);
 
 async function verifyCompetingOwners(
 	root: string,
