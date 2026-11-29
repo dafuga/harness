@@ -10,6 +10,7 @@ import type {
 	CompletionReceipt,
 	CompletionRun
 } from './completionRun.types';
+import { taskUsageSchema } from '../../../repositories/agents-providers/module-task-repository/taskUsage';
 import { redactSecrets } from '../../../utils/agents-providers/redactSecrets';
 import { CompletionCheckError } from './CompletionCheckError';
 
@@ -58,6 +59,7 @@ async function runCheck(
 		receipt.reason = 'The task was interrupted.';
 		return;
 	}
+	const start = performance.now();
 	try {
 		await evaluate();
 	} catch (error) {
@@ -65,6 +67,8 @@ async function runCheck(
 		if (error instanceof CompletionCheckError && error.summary) receipt.summary = error.summary;
 		receipt.reason =
 			error instanceof CompletionCheckError ? error.message : 'Completion check could not finish.';
+	} finally {
+		receipt.durationMs = Math.round(performance.now() - start);
 	}
 }
 
@@ -72,6 +76,8 @@ export function completionSummary(receipts: CompletionReceipt[]): string {
 	return receipts
 		.map((receipt) => {
 			const line = `Completion check ${receipt.name}: ${receipt.status}`;
+			if (receipt.status === 'disabled' && receipt.reason)
+				return line + ' (' + receipt.reason + ')';
 			const evidence =
 				receipt.before || receipt.after
 					? ` ${JSON.stringify({ before: receipt.before, after: receipt.after, disposition: receipt.disposition })}`
@@ -98,7 +104,7 @@ export async function askCompletion(
 	run: CompletionProvider,
 	input: TaskRunInput,
 	check: CompletionCheck,
-	readOnly: boolean
+	{ readOnly, receipt }: { readOnly: boolean; receipt: CompletionReceipt }
 ): Promise<string> {
 	const checkPrompt = [
 		`Harness completion check: ${check.name}`,
@@ -110,13 +116,23 @@ export async function askCompletion(
 		'Do not commit, push, land, contact Tracker, change configuration, start workers, or access credentials.',
 		'Return only JSON with status ("passed" or "failed") and summary. Give a short, concrete summary of what you simplified or found. Exclude secrets and raw logs.'
 	].join('\n\n');
+	const start = performance.now();
 	const reply = await run({
 		...input,
 		prompt: checkPrompt,
 		supervision: undefined,
 		onRotation: undefined,
 		[completionTurn]: readOnly
-	});
+	})
+		.catch((error: unknown) => {
+			if (error instanceof Error && 'usage' in error)
+				receipt.usage = taskUsageSchema.safeParse(error.usage).data;
+			throw error;
+		})
+		.finally(() => {
+			receipt.providerDurationMs = Math.round(performance.now() - start);
+		});
+	receipt.usage = reply.usage;
 	input.signal.throwIfAborted();
 	const result = completionReply(reply.text);
 	if (result.status === 'failed')

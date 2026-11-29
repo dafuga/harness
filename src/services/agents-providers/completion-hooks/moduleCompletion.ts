@@ -7,7 +7,7 @@ import { completionHooksConfig } from '../../../configs/agents-providers/complet
 import type { TaskRunInput } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { taskWrites } from '../module-task-worker-service/taskClaim';
 import { ModuleTaskWorktreeAdapter } from '../../../adapters/agents-providers/ModuleTaskWorktreeAdapter';
-import { assessReduction, measureBaseline } from './assessReduction';
+import { assessReduction, measureBaseline, verificationOnlyReduction } from './assessReduction';
 import { CompletionCheckError } from './CompletionCheckError';
 import { loadCompletionConfig } from './completionConfig';
 import {
@@ -42,9 +42,7 @@ export async function completeModule(input: ModuleCompletionInput): Promise<void
 	};
 	try {
 		const passed = await evaluateCompletion(run, config.checks, (check, receipt) =>
-			withModuleCandidate(input, config.moduleVerification, (candidate) =>
-				reviewModule(candidate, check, receipt)
-			)
+			withModuleCandidate(input, config.moduleVerification, check, receipt)
 		);
 		if (!passed)
 			throw new CompletionCheckError(
@@ -58,8 +56,14 @@ export async function completeModule(input: ModuleCompletionInput): Promise<void
 async function withModuleCandidate(
 	input: ModuleCompletionInput,
 	verification: ModuleCandidate['verification'],
-	review: (candidate: ModuleCandidate) => Promise<void>
+	check: CompletionCheck,
+	receipt: CompletionReceipt
 ): Promise<void> {
+	if (!verification && verificationOnlyReduction(input, check)) {
+		receipt.status = 'disabled';
+		receipt.reason = 'Only verification files are writable and the declared check passed.';
+		return;
+	}
 	const { owner, result } = input;
 	const base = await candidateCheckpoint(
 		input,
@@ -81,7 +85,8 @@ async function withModuleCandidate(
 		]);
 		added = true;
 		await input.prepare?.(scratch.root);
-		await review({ scratch, input, base, verification, reportDirectory: directory });
+		const candidate = { scratch, input, base, verification, reportDirectory: directory };
+		await reviewModule(candidate, check, receipt);
 	} finally {
 		if (added) await owner.run(['worktree', 'remove', '--force', scratch.root]);
 		await rm(directory, { recursive: true, force: true });
@@ -144,12 +149,10 @@ async function moduleReviewVerdict(
 ): Promise<boolean> {
 	const measured = check.name === completionHooksConfig.reduce;
 	try {
-		receipt.summary = await askCompletion(
-			context.runner.run.bind(context.runner),
-			input,
-			check,
-			!measured
-		);
+		receipt.summary = await askCompletion(context.runner.run.bind(context.runner), input, check, {
+			readOnly: !measured,
+			receipt
+		});
 		return true;
 	} catch (error) {
 		if (!measured || !(error instanceof CompletionCheckError) || !error.summary) throw error;

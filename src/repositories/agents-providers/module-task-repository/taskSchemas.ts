@@ -30,7 +30,7 @@ const checkRoundSchema = z.strictObject({
 	exitCode: z.number().int().nullable(),
 	durationMs: z.number().int().nonnegative()
 });
-export const taskInputSchema = z.strictObject({
+const taskDefinition = z.strictObject({
 	id,
 	title: text,
 	feature: id,
@@ -60,6 +60,15 @@ export const taskInputSchema = z.strictObject({
 	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']).optional(),
 	assignee: id.optional()
 });
+/** The queue persists the resolved write allowlist, including for older workers. */
+export const taskInputSchema = taskDefinition.extend({
+	verificationOnly: z
+		.boolean()
+		.optional()
+		.describe(
+			'Limit writes to verificationFiles. Requires at least one verification file and a declared check.'
+		)
+});
 const result = z.strictObject({
 	provider: z.enum(['claude', 'codex']),
 	model: text,
@@ -87,7 +96,7 @@ const claim = z.strictObject({
 	recoveredAt: z.iso.datetime().optional(),
 	owner: z.strictObject({ workspace: z.uuid(), pid: z.number().int().positive(), startedAt: text })
 });
-export const storedTaskSchema = taskInputSchema.omit({ module: true, feature: true }).extend({
+export const storedTaskSchema = taskDefinition.omit({ module: true, feature: true }).extend({
 	/** Preserve newer dispatch metadata; older workers decline these tasks. */
 	role: z.enum(['implementation', 'verification']).optional(),
 	assignedFiles: z.array(path).optional(),
