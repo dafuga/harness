@@ -1,4 +1,7 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { TrackerProviderPreferenceAdapter } from '../../../src/adapters/agents-providers/TrackerProviderPreferenceAdapter';
+import { trackerWorkerClient } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorkerClient';
 import { test } from 'vitest';
 import { ModuleTaskService } from '../../../src/services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
@@ -10,11 +13,12 @@ import { expect } from '../../verificationExpect';
 import { moduleTaskFixture } from '../../support/moduleTaskFixture';
 
 const later = () => new Date(Date.now() + 3_600_000).toISOString();
+const codexOnly = { provider: 'codex', until: null };
 const quota = () => Object.assign(new Error('quota'), { quotaRejected: true });
 
 /** One queued task, and a worker whose Tracker gives `answers` in turn, then the last one again. */
 async function dispatch(
-	answers: Array<string | undefined>,
+	answers: Array<string | typeof codexOnly | undefined>,
 	{ input = {}, rejections = 0 }: { input?: Record<string, unknown>; rejections?: number } = {}
 ) {
 	const f = await moduleTaskFixture();
@@ -34,9 +38,20 @@ async function dispatch(
 		},
 		undefined,
 		{
-			preference: {
-				claudeOnlyUntil: async () => answers[Math.min(reads++, answers.length - 1)]
-			}
+			preference: new TrackerProviderPreferenceAdapter({
+				path: trackerWorkerClient(join(f.root, '.git'), {
+					node: 'fixture',
+					role: 'hub',
+					apiPort: 4567,
+					syncPort: 4568
+				}),
+				fetch: async () => {
+					const answer = answers[Math.min(reads++, answers.length - 1)];
+					const active =
+						typeof answer === 'string' ? { provider: 'claude', until: answer } : answer;
+					return Response.json({ provider_preference: active ?? null });
+				}
+			})
 		}
 	);
 	const result = async () => (await service.show('orders-validation')).task.result;
@@ -77,6 +92,27 @@ test.each([
 		await f.dispose();
 	}
 });
+
+test.each([
+	['browser work with Codex-only set', [codexOnly], ['tests/e2e/orders.spec.ts']],
+	['headless work where Tracker becomes unreadable', [codexOnly, undefined], []],
+	['headless work where Codex-only begins during the run', [undefined, codexOnly], []]
+] as const)(
+	'keeps module jobs on Luna without a Claude quota fallback: %s',
+	async (_row, answers, files) => {
+		const { f, worker, calls, result } = await dispatch([...answers], {
+			input: { verificationFiles: [...files] },
+			rejections: 1
+		});
+		try {
+			expect((await worker.once('owner')).status).toBe('failed');
+			expect(calls).toEqual(['gpt-6-luna/medium']);
+			expect(await result()).toMatchObject({ provider: 'codex', fallback: false });
+		} finally {
+			await f.dispose();
+		}
+	}
+);
 
 test('after the preference ends a Claude quota rejection falls back to Codex again', async () => {
 	const ended = new Date(Date.now() - 1000).toISOString();

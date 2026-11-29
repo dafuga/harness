@@ -34,6 +34,17 @@ import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
+const codexOnlyModels = {
+	coordinator: 'sol:high',
+	design: 'sol:high',
+	deploy: 'sol:high',
+	hard: 'sol:high',
+	'module-job': 'luna:medium',
+	'computer-use': 'terra:medium',
+	simple: 'sol:low',
+	default: 'sol:medium'
+} as const;
+
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
 /** Everything a route depends on, read once for a pick, a retry or a redirect. */
@@ -62,12 +73,31 @@ export function pickTrackerModel(
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
 	const taskType = trackerTaskType(item);
+	const explicit = trackerExplicitModel(item, ladder, context.kind);
+	if (options.codexOnly)
+		return explicit?.rung.cli === 'codex'
+			? { ...explicit, taskType }
+			: codexOnlySelection(item, ladder, context, taskType);
 	const selection =
-		trackerExplicitModel(item, ladder, context.kind) ??
+		explicit ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
 	return { ...selection, taskType };
+}
+
+function codexOnlySelection(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	context: SelectionContext,
+	taskType: TrackerModelSelection['taskType']
+): TrackerModelSelection {
+	const saved = item.model && parseTrackerModelSpec(item.model, ladder);
+	const type = context.route === 'live-deploy' ? 'deploy' : taskType;
+	const model = saved && saved.cli === 'codex' ? saved : undefined;
+	const rung = model ?? parseTrackerModelSpec(codexOnlyModels[type], ladder);
+	const reason = model ? `named on the item (${item.model})` : 'Codex-only preference';
+	return { rung: { ...rung, pinned: Boolean(model) }, kind: context.kind, taskType, reason };
 }
 
 // A model saved on the item before --model choices were recorded.

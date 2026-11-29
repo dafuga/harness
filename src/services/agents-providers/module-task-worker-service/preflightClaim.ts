@@ -1,6 +1,9 @@
 // @harness-uid u_b4uzqkb2i6
 import type { ModuleTaskRepository } from '../../../repositories/agents-providers/ModuleTaskRepository';
-import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
+import type {
+	ModuleTask,
+	TaskSelection
+} from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { readCooldowns } from './providerCooldown';
 import { claimable, claimedTask } from './taskClaim';
 import { taskBlockers, workspacePreflight } from './taskPreflight';
@@ -13,9 +16,13 @@ export async function preflightClaim(
 	root: string,
 	repository: ModuleTaskRepository,
 	worker: string,
-	options: { modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }
+	options: {
+		modules: string[];
+		allowTaskChecks?: boolean;
+		preferredProvider?: TaskSelection['provider'];
+	}
 ): Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[] }> {
-	const { modules, allowTaskChecks, claudeOnly } = options;
+	const { modules, allowTaskChecks, preferredProvider } = options;
 	const workspace = await workspacePreflight(root);
 	if (workspace.length) return { blocked: workspace };
 	const cooldowns = await readCooldowns(root);
@@ -23,7 +30,7 @@ export async function preflightClaim(
 	const blocked = new Map<string, string[]>();
 	const runnable = new Set<string>();
 	for (const task of queue.tasks.filter((item) => claimable(item, worker, modules))) {
-		const problems = await taskBlockers(task, cooldowns, { claudeOnly });
+		const problems = await taskBlockers(task, cooldowns, { preferredProvider });
 		if (task.check && !allowTaskChecks)
 			problems.push(
 				'This task declares a host check. Use --allow-task-checks for a trusted queue.'

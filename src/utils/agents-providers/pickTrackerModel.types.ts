@@ -8,6 +8,8 @@ import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
 export interface TrackerModelSelectionOptions {
+	/** Only Codex choices may start, including when older work pinned Claude. */
+	codexOnly?: boolean;
 	cfg?: TrackerLadderConfig;
 	history?: TrackerModelHistory;
 	/** Epoch milliseconds that select the routing table; defaults to the current time. */

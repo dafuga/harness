@@ -46,20 +46,24 @@ export function moduleTaskPrompt(task: ModuleTask, commit: string): string {
 	].join('\n');
 }
 /**
- * Auto picks Luna for headless tasks and Haiku for browser-tested ones, since Chromium cannot start
- * in the Codex sandbox. While the Tracker prefers Claude only, every auto task runs on Haiku.
+ * Auto defaults to Luna for headless tasks and Haiku for browser-tested ones.
+ * Tracker can force either provider and Codex-only also replaces explicit Claude choices.
  */
 export function taskSelection(
 	task: Pick<ModuleTaskInput, 'model' | 'provider' | 'intelligence'> &
 		Partial<Pick<ModuleTaskInput, 'verificationFiles'>>,
-	claudeOnly = false
+	preferredProvider?: TaskSelection['provider']
 ): TaskSelection {
 	if (task.model === 'auto') {
 		requireAutoOwnsChoices(task);
-		return autoSelection(claudeOnly || browserTested(task.verificationFiles));
+		const onClaude = preferredProvider
+			? preferredProvider === 'claude'
+			: browserTested(task.verificationFiles);
+		return autoSelection(onClaude);
 	}
 	const provider = task.provider ?? modelProvider(task.model);
 	if (!provider) throw new ExpectedCliError('Set provider for this exact model id.');
+	if (provider === 'claude' && preferredProvider === 'codex') return autoSelection(false);
 	if (provider === 'claude' && task.intelligence === 'ultra')
 		throw new ExpectedCliError('Claude does not support ultra intelligence.');
 	return { provider, model: task.model, intelligence: task.intelligence ?? 'medium' };

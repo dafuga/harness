@@ -147,8 +147,8 @@
 				"examples": ["2222222222222222222222222222222222222222"]
 			},
 			{
-				"name": "ModuleTaskService.prepare.claudeOnly",
-				"type": "boolean",
+				"name": "ModuleTaskService.prepare.preferredProvider",
+				"type": "TaskSelection['provider']",
 				"required": false
 			},
 			{
@@ -381,10 +381,9 @@
 				]
 			},
 			{
-				"name": "taskSelection.claudeOnly",
-				"type": "boolean",
-				"required": false,
-				"default": false
+				"name": "taskSelection.preferredProvider",
+				"type": "TaskSelection['provider']",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -1335,8 +1334,8 @@
 						"examples": ["2222222222222222222222222222222222222222"]
 					},
 					{
-						"name": "ModuleTaskService.prepare.claudeOnly",
-						"type": "boolean",
+						"name": "ModuleTaskService.prepare.preferredProvider",
+						"type": "TaskSelection['provider']",
 						"required": false
 					}
 				],
@@ -1862,10 +1861,9 @@
 						]
 					},
 					{
-						"name": "taskSelection.claudeOnly",
-						"type": "boolean",
-						"required": false,
-						"default": false
+						"name": "taskSelection.preferredProvider",
+						"type": "TaskSelection['provider']",
+						"required": false
 					}
 				],
 				"outputs": [

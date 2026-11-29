@@ -16,6 +16,7 @@ export function retryTrackerModel(
 	run: TrackerRetryRun,
 	options: TrackerRetryOptions = {}
 ): TrackerModelRung {
+	if (options.codexOnly) return pickTrackerModel(item, options).rung;
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
 	const explicit = trackerExplicitModel(item, ladder, context.kind);

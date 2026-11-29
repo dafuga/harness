@@ -1,7 +1,12 @@
 // @harness-uid u_hvqrt7mn6q
+export type ActiveProviderPreference = {
+	provider: 'claude' | 'codex';
+	/** Null means Codex-only is active until cleared. */
+	until: string | null;
+};
+
 export interface ProviderPreferenceReader {
-	/** The end of the Claude-only preference while it is on. */
-	claudeOnlyUntil(): Promise<string | undefined>;
+	active(): Promise<ActiveProviderPreference | undefined>;
 }
 
 export interface TrackerProviderPreferenceAdapterConfig {

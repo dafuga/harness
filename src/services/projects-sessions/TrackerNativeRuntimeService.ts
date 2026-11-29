@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { activeTrackerProviderPreference } from './tracker-native-runtime-service/trackerProviderPreference';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type { TrackerLadderConfig } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
@@ -155,6 +156,7 @@ function composeItemApi(
 		planLaunch,
 		manualLaunch,
 		...trackerItemViews(runtime),
+		codexOnly: () => activeTrackerProviderPreference(store, runtimeNow())?.provider === 'codex',
 		reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
 		runs,
 		machines: runtime.machines,

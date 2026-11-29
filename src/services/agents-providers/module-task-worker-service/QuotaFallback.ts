@@ -1,20 +1,23 @@
 // @harness-uid u_b4uzqkb2i6
-import type { ProviderPreferenceReader } from '../../../adapters/agents-providers/TrackerProviderPreferenceAdapter';
+import type {
+	ActiveProviderPreference,
+	ProviderPreferenceReader
+} from '../../../adapters/agents-providers/TrackerProviderPreferenceAdapter.types';
 import type { TaskSelection } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { activePreferenceEnd } from '../../../utils/agents-providers/preferredClaudeRoute';
 import { recordCooldown } from './providerCooldown';
 import type { ProviderRejection } from './taskDispatch.types';
 
-/** What a quota rejection leads to, under the Claude-only preference one claim started with. */
+/** What a quota rejection leads to, under the provider preference at claim and retry. */
 export class QuotaFallback {
 	constructor(
 		private readonly root: string,
 		private readonly preference: ProviderPreferenceReader,
-		private readonly claudeOnlyUntil?: string
+		private readonly claimedPreference?: ActiveProviderPreference
 	) {}
 
-	get claudeOnly(): boolean {
-		return this.claudeOnlyUntil !== undefined;
+	get preferredProvider() {
+		return this.claimedPreference?.provider;
 	}
 
 	/** Records the provider's cooldown, then names the other provider when a retry is allowed. */
@@ -26,20 +29,18 @@ export class QuotaFallback {
 		const quota = quotaRejection(error);
 		if (!quota) return undefined;
 		await recordCooldown(this.root, provider, quota.resetsAt);
-		if (!retry) return undefined;
+		if (!retry || (await this.fallbackHeld(provider))) return undefined;
 		if (provider === 'codex')
 			return { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' };
-		if (await this.codexHeld()) return undefined;
 		return { provider: 'codex', model: 'gpt-6-luna', intelligence: 'max' };
 	}
 
-	/**
-	 * Codex stays off until the preference seen at the claim ends, even if the Tracker has gone
-	 * quiet since, and also when the preference began during the run.
-	 */
-	private async codexHeld(): Promise<boolean> {
-		if (activePreferenceEnd(this.claudeOnlyUntil)) return true;
-		return (await this.preference.claudeOnlyUntil()) !== undefined;
+	/** Retain a claim's unexpired policy even if Tracker becomes unreachable during the run. */
+	private async fallbackHeld(provider: TaskSelection['provider']): Promise<boolean> {
+		const claimed = this.claimedPreference;
+		if (claimed?.provider === provider && (!claimed.until || activePreferenceEnd(claimed.until)))
+			return true;
+		return (await this.preference.active())?.provider === provider;
 	}
 }
 

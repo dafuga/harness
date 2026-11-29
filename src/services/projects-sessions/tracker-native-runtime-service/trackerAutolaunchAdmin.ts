@@ -13,6 +13,7 @@ import {
 	trackerClaudePreferredSince,
 	writeTrackerProviderPreference
 } from './trackerProviderPreference';
+import type { TrackerProviderPreference } from './trackerProviderPreference.types';
 import { trackerTaskTablePolicy } from './trackerTaskTable';
 
 export const duePauseKey = 'due_scheduler_paused';
@@ -33,7 +34,8 @@ export function trackerAutolaunchAdmin(
 		prefer(request: unknown) {
 			const at = now();
 			const next = preferenceFrom(request, at);
-			const since = trackerClaudePreferredSince(store, at) ?? at;
+			const since =
+				next.provider === 'claude' ? (trackerClaudePreferredSince(store, at) ?? at) : at;
 			writeTrackerProviderPreference(store, next.provider ? { ...next, since } : next);
 			return {
 				provider_preference: activeTrackerProviderPreference(store, now()),
@@ -53,13 +55,19 @@ export function trackerAutolaunchAdmin(
 	};
 }
 
-function preferenceFrom(request: unknown, now: number) {
+function preferenceFrom(request: unknown, now: number): TrackerProviderPreference {
 	const { provider, until } = (request ?? {}) as { provider?: unknown; until?: unknown };
 	if (provider === null) return { provider, until: null, set_at: now };
+	if (provider !== 'claude' && provider !== 'codex')
+		throw trackerItemError('preference must be claude, codex or default', 400);
+	if (provider === 'codex' && until === undefined) return { provider, until: null, set_at: now };
 	const end = z.iso.datetime({ offset: true }).safeParse(until).data;
-	if (provider !== 'claude' || !end || Date.parse(end) <= now)
-		throw trackerItemError('prefer claude needs a future ISO --until time with an offset', 400);
-	return { provider: 'claude' as const, until: new Date(end).toISOString(), set_at: now };
+	if (!end || Date.parse(end) <= now)
+		throw trackerItemError(
+			`prefer ${provider} needs a future ISO --until time with an offset`,
+			400
+		);
+	return { provider, until: new Date(end).toISOString(), set_at: now };
 }
 
 /** What the hub tells each spoke with every journal pull. */

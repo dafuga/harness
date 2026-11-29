@@ -4,7 +4,7 @@
 	"uid": "u_hvqrt7mn6q",
 	"kind": "adapter",
 	"title": "TrackerProviderPreferenceAdapter",
-	"responsibility": "Read from the local Tracker whether its Claude-only provider preference is on, and report it off whenever the Tracker cannot be read.",
+	"responsibility": "Read the active provider preference from the local Tracker and route configured workers to Codex when the preference endpoint is unavailable.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -16,14 +16,16 @@
 			"TrackerProviderPreferenceAdapter",
 			"TrackerProviderPreferenceAdapter.constructor",
 			"TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+			"TrackerProviderPreferenceAdapter.active",
 			"ProviderPreferenceReader",
 			"TrackerProviderPreferenceAdapterConfig",
+			"ActiveProviderPreference",
 			"ProviderPreferenceReader",
 			"TrackerProviderPreferenceAdapterConfig"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerProviderPreferenceAdapter.constructor.config",
@@ -35,11 +37,17 @@
 		"outputs": [
 			{
 				"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
-				"type": "Promise<string | undefined>"
+				"type": "Promise<string | undefined>",
+				"description": "The expiry of an active Claude-only preference, if one exists."
+			},
+			{
+				"name": "TrackerProviderPreferenceAdapter.active",
+				"type": "Promise<ActiveProviderPreference | undefined>",
+				"description": "The active preference, indefinite Codex for an unavailable preference endpoint on a configured node, or undefined when neither applies."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
@@ -47,11 +55,25 @@
 				"outputs": [
 					{
 						"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
-						"type": "Promise<string | undefined>"
+						"type": "Promise<string | undefined>",
+						"description": "The expiry of an active Claude-only preference, if one exists."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerProviderPreferenceAdapter.active",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerProviderPreferenceAdapter.active",
+						"type": "Promise<ActiveProviderPreference | undefined>",
+						"description": "The active preference, indefinite Codex for an unavailable preference endpoint on a configured node, or undefined when neither applies."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [

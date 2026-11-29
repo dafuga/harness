@@ -1,0 +1,67 @@
+{
+	"name": "tracker-codex-only-hv8a2h",
+	"goal": "Prove Codex-only routing through launch previews, retries, watchdog recovery, replicated preference and automatic module jobs",
+	"createdAt": "2026-11-29T19:49:55.061Z",
+	"updatedAt": "2026-11-29T20:36:28.311Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:50:41.966Z",
+			"evidence": "Tracker rejects prefer codex. The operating table requires Codex Sol high for coordinator, design, deploy and hard work, Luna medium for module jobs, Terra medium for computer use, and Sol low or medium for simple or default."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:50:43.399Z",
+			"evidence": "The existing task type launch and provider preference cases cover only the default and Claude-only tables. Extend the same CLI/host fixtures with Codex-only dry-run, retry, recovery and hub sync, plus the module runner fixture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:43.306Z",
+			"evidence": "CLI command and native HTTP route reject Codex preference on the unchanged code."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:46.106Z",
+			"evidence": "7470044fe3 adds Codex-only CLI, sync, preview, launch, retry and watchdog routing."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:56:16.907Z",
+			"evidence": "All 16 Tracker launch, preview, handoff and preference regression cases pass."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:36:28.311Z",
+			"evidence": "siblings-3d7b5079-42b6-49f2-a243-a4c7ddb652f4.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
