@@ -48,6 +48,7 @@ RUN apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="$DOWNLOAD_KBPS" up
  && apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="$DOWNLOAD_KBPS" \
       install --yes --no-install-recommends chromium=156.0.8078.79-1~deb12u1 \
  && rm -rf /var/lib/apt/lists/*
+RUN install -d -m 0755 /etc/chromium/policies /etc/chromium/policies/managed
 COPY --chmod=0644 managed-browser-policy.json /etc/chromium/policies/managed/harness.json
 USER 10001:10001
 ENTRYPOINT ["/bin/bash", "/opt/browser/entrypoint.sh"]
