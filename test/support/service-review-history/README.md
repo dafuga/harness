@@ -121,3 +121,7 @@ Plan and schedule click-through retains implementation commits `8713ce6311`, `5c
 
 Hub Home ask documents retain implementation commit `abbae47c79` for the `homeDocument` device method in the
 desktop device session and operations services; the earlier `homeChat` reviews remain present.
+
+The shared landing guard retains `8b2697e504` for outgoing-draft operations across Mac and iPhone, and
+`2718024c41` for the unit registry's missing-identifier guidance. The original relocation definitions
+and previous reviews remain in the pack.
