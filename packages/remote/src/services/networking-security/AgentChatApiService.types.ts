@@ -1,3 +1,4 @@
+// @harness-uid u_vu3fax5ahm
 import type { SealedAgentChatThread } from '../../utils/networking-security/sealedAgentChatThread.types';
 
 export interface AgentChatApiOptions {
@@ -14,8 +15,6 @@ export interface AgentChatApiRequest {
 	method: 'GET' | 'POST' | 'PUT';
 	body?: unknown;
 }
-
-export type AgentChatDelivery = 'queued' | 'delivered' | 'refused' | 'unconfirmed';
 
 export interface AgentChatThreadSummary extends SealedAgentChatThread {
 	updatedAt: number;

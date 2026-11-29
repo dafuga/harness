@@ -1,3 +1,4 @@
+// @harness-uid u_tmwnecp7dj
 export type AgentChatContent =
 	| { kind: 'you' | 'agent' | 'blocked' | 'finished' | 'divider'; text: string }
 	| { kind: 'question'; text: string; choices: Array<{ id: string; label: string }> }
@@ -23,8 +24,15 @@ export interface SealedAgentChatMessage {
 	envelope: string;
 }
 
+export type AgentChatDelivery = 'queued' | 'delivered' | 'refused' | 'unconfirmed';
+
+export interface SealedAgentChatRow extends SealedAgentChatMessage {
+	sequence: number;
+	delivery?: AgentChatDelivery | null;
+}
+
 export interface AgentChatMessagePage {
-	messages: Array<SealedAgentChatMessage & { sequence: number }>;
+	messages: SealedAgentChatRow[];
 	more: boolean;
 }
 

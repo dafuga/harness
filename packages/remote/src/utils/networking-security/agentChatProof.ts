@@ -1,3 +1,4 @@
+// @harness-uid u_fo3cn23nkm
 import { cryptoSource, fromBase64Url, remoteBytes, sha256, toBase64Url } from './remoteBytes';
 import { sealedSigningCurve } from './sealedDevice';
 import type { AgentChatRequestBinding } from './agentChatProof.types';

@@ -89,11 +89,13 @@ export {
 } from './utils/networking-security/sealedAgentChat';
 export type {
 	AgentChatContent,
+	AgentChatDelivery,
 	AgentChatMessage,
 	AgentChatMessagePage,
 	AgentChatPageCursor,
 	AgentChatTransport,
-	SealedAgentChatMessage
+	SealedAgentChatMessage,
+	SealedAgentChatRow
 } from './utils/networking-security/sealedAgentChat.types';
 export { agentChatMock } from './utils/networking-security/agentChatMock';
 export { agentChatProof, verifyAgentChatProof } from './utils/networking-security/agentChatProof';
@@ -107,3 +109,4 @@ export type {
 	SealedAgentChatThread
 } from './utils/networking-security/sealedAgentChatThread.types';
 export { AgentChatApiService } from './services/networking-security/AgentChatApiService';
+export { AgentChatReaderService } from './services/networking-security/AgentChatReaderService';

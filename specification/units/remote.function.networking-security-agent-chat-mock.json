@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "remote.function.networking-security-agent-chat-mock",
+	"uid": "u_73gs2seb2p",
 	"kind": "function",
 	"title": "agentChatMock",
 	"responsibility": "Build an in-memory transport that runs the real chat codec against synthetic messages and simulates replies without starting a network client.",
@@ -37,12 +38,12 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "SealedError",
 				"type": "thrown",
 				"description": "Mock mode was requested in production, a fixture conversation was missing, or the fixture refused delivery."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "agentChatMock",
@@ -63,9 +64,8 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown",
-						"description": "Mock mode was requested in production, a fixture conversation was missing, or the fixture refused delivery."
+						"name": "SealedError",
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "unknown"
@@ -76,6 +76,11 @@
 	"dependencies": [
 		{
 			"unit": "remote.function.networking-security-sealed-agent-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
 			"via": "import",
 			"origin": "derived"
 		},

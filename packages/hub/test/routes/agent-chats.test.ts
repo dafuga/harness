@@ -1,3 +1,4 @@
+import { measureWorkload } from '../../../../test/support/measureWorkload';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type {
 	ScopeKeys,
@@ -140,46 +141,54 @@ async function checkPaging(thread: string, sealed: SealedAgentChatMessage, seque
 	return listing;
 }
 
-test('sealed chat stores a summary and paged messages, queues one delivery after retry, and acknowledges it', async () => {
-	const thread = await createThread();
-	const chatId = thread.slice(1);
-	const value = {
-		messageId: 'reply-1',
-		at: Date.now(),
-		recipientDevice: receiver.deviceId,
-		content
-	};
-	const sealed = await sealedAgentChat(keys, chatId, value);
-	const call = {
-		method: 'POST',
-		tail: thread,
-		body: { envelope: sealed.envelope, target: receiver.deviceId }
-	};
-	const first = await request(call);
-	expect(first.status).toBe(201);
-	const { sequence } = (await first.json()) as { sequence: number };
-	const retry = await request(call);
-	expect(retry.status).toBe(200);
-	expect(await retry.json()).toEqual({ sequence });
-	expect(await (await request({ tail: '/outbox' })).json()).toEqual({ messages: [], more: false });
-	const outbox = (await (
-		await request({ tail: '/outbox' }, receiver)
-	).json()) as AgentChatMessagePage;
-	expect(outbox.messages).toEqual([{ ...sealed, sequence, delivery: 'queued' }]);
-	expect(await openSealedAgentChat(keys, chatId, outbox.messages[0]!)).toEqual(value);
+test('sealed chat stores a summary and paged messages, queues one delivery after retry, and acknowledges it', () =>
+	measureWorkload(
+		'hub.endpoint.api-sync-v1-path',
+		'encrypted-chat-delivery-lifecycle',
+		async () => {
+			const thread = await createThread();
+			const chatId = thread.slice(1);
+			const value = {
+				messageId: 'reply-1',
+				at: Date.now(),
+				recipientDevice: receiver.deviceId,
+				content
+			};
+			const sealed = await sealedAgentChat(keys, chatId, value);
+			const call = {
+				method: 'POST',
+				tail: thread,
+				body: { envelope: sealed.envelope, target: receiver.deviceId }
+			};
+			const first = await request(call);
+			expect(first.status).toBe(201);
+			const { sequence } = (await first.json()) as { sequence: number };
+			const retry = await request(call);
+			expect(retry.status).toBe(200);
+			expect(await retry.json()).toEqual({ sequence });
+			expect(await (await request({ tail: '/outbox' })).json()).toEqual({
+				messages: [],
+				more: false
+			});
+			const outbox = (await (
+				await request({ tail: '/outbox' }, receiver)
+			).json()) as AgentChatMessagePage;
+			expect(outbox.messages).toEqual([{ ...sealed, sequence, delivery: 'queued' }]);
+			expect(await openSealedAgentChat(keys, chatId, outbox.messages[0]!)).toEqual(value);
 
-	const ack = { method: 'PUT', tail: '/outbox/' + sealed.id, body: { status: 'delivered' } };
-	expect((await request(ack)).status).toBe(409);
-	expect(await (await request(ack, receiver)).json()).toEqual({ delivery: 'delivered' });
-	expect(await (await request(ack, receiver)).json()).toEqual({ delivery: 'delivered' });
-	expect(await (await request({ tail: '/outbox' }, receiver)).json()).toEqual({
-		messages: [],
-		more: false
-	});
+			const ack = { method: 'PUT', tail: '/outbox/' + sealed.id, body: { status: 'delivered' } };
+			expect((await request(ack)).status).toBe(409);
+			expect(await (await request(ack, receiver)).json()).toEqual({ delivery: 'delivered' });
+			expect(await (await request(ack, receiver)).json()).toEqual({ delivery: 'delivered' });
+			expect(await (await request({ tail: '/outbox' }, receiver)).json()).toEqual({
+				messages: [],
+				more: false
+			});
 
-	const listing = await checkPaging(thread, sealed, sequence);
-	await checkCiphertext(listing.chats, sealed.envelope);
-});
+			const listing = await checkPaging(thread, sealed, sequence);
+			await checkCiphertext(listing.chats, sealed.envelope);
+		}
+	));
 
 test('chat denies unsigned requests, other accounts, malformed writes and revoked devices', async () => {
 	const thread = await createThread();

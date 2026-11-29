@@ -1,3 +1,4 @@
+// @harness-uid u_73gs2seb2p
 import type { ScopeKeys } from '../../models/networking-security/Sealed.types';
 import type { AgentChatMessage, AgentChatTransport } from './sealedAgentChat.types';
 

@@ -1,3 +1,4 @@
+// @harness-uid u_vcjvsqfjek
 export interface AgentChatThread {
 	conversation: string;
 	title: string;

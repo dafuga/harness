@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "remote.function.networking-security-sealed-agent-chat",
+	"uid": "u_tmwnecp7dj",
 	"kind": "function",
 	"title": "sealedAgentChat",
 	"responsibility": "Derive opaque chat and message IDs, then validate, seal and open the selected conversation rows with the verified scope keys.",
@@ -18,6 +19,8 @@
 			"AgentChatContent",
 			"AgentChatMessage",
 			"SealedAgentChatMessage",
+			"AgentChatDelivery",
+			"SealedAgentChatRow",
 			"AgentChatMessagePage",
 			"AgentChatPageCursor",
 			"AgentChatTransport",
@@ -192,8 +195,7 @@
 				"errors": [
 					{
 						"name": "SealedError",
-						"type": "thrown",
-						"description": "The chat row, route, opaque ID, scope or revision failed validation or record authentication."
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "unknown"

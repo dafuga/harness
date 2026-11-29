@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "remote.service.networking-security-agent-chat-api",
+	"uid": "u_vu3fax5ahm",
 	"kind": "service",
 	"title": "AgentChatApiService",
 	"responsibility": "Call the Hub’s signed chat endpoints to page records, persist sealed messages, and handle delivery and read receipts.",
@@ -23,7 +24,6 @@
 			"AgentChatApiService.acknowledge",
 			"AgentChatApiOptions",
 			"AgentChatApiRequest",
-			"AgentChatDelivery",
 			"AgentChatThreadSummary"
 		]
 	},
@@ -131,12 +131,12 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "SealedError",
 				"type": "thrown",
 				"description": "The origin or ID was invalid, or the Hub request failed. Provider response bodies stay private."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "AgentChatApiService.threads",
@@ -310,9 +310,8 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown",
-						"description": "The origin or ID was invalid, or the Hub request failed. Provider response bodies stay private."
+						"name": "SealedError",
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "unknown"
@@ -332,6 +331,11 @@
 		},
 		{
 			"unit": "remote.function.networking-security-sealed-agent-chat-thread",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -1,5 +1,8 @@
+// @harness-uid u_vu3fax5ahm
+import { SealedError } from '../../models/networking-security/SealedError';
 import { agentChatProof } from '../../utils/networking-security/agentChatProof';
 import type {
+	AgentChatDelivery,
 	AgentChatMessagePage,
 	AgentChatPageCursor,
 	AgentChatTransport,
@@ -9,7 +12,6 @@ import type { SealedAgentChatThread } from '../../utils/networking-security/seal
 import type {
 	AgentChatApiOptions,
 	AgentChatApiRequest,
-	AgentChatDelivery,
 	AgentChatThreadSummary
 } from './AgentChatApiService.types';
 
@@ -18,7 +20,7 @@ const acceptedScope = /^[A-Za-z0-9_-]{22}$/;
 const acceptedId = /^[A-Za-z0-9_-]{43}$/;
 
 function opaquePath(id: string): string {
-	if (!acceptedId.test(id)) throw new Error('Invalid opaque chat identifier.');
+	if (!acceptedId.test(id)) throw new SealedError('Invalid opaque chat identifier.');
 	return '/' + id;
 }
 
@@ -37,7 +39,7 @@ export class AgentChatApiService implements AgentChatTransport {
 		const secure =
 			url.protocol === 'https:' || (url.protocol === 'http:' && localHosts.has(url.hostname));
 		if (!secure || url.origin !== options.origin || !acceptedScope.test(options.scope))
-			throw new Error('Invalid sealed chat origin or scope.');
+			throw new SealedError('Invalid sealed chat origin or scope.');
 		this.base = '/api/sync/v1/chats/' + options.scope;
 	}
 
@@ -99,7 +101,7 @@ export class AgentChatApiService implements AgentChatTransport {
 		});
 		if (!response.ok) {
 			await response.body?.cancel();
-			throw new Error('Agent chat request failed (' + response.status + ').');
+			throw new SealedError('Agent chat request failed (' + response.status + ').');
 		}
 		return (await response.json()) as T;
 	}

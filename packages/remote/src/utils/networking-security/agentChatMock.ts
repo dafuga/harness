@@ -1,3 +1,5 @@
+// @harness-uid u_73gs2seb2p
+import { SealedError } from '../../models/networking-security/SealedError';
 import { openSealedAgentChat, sealedAgentChat } from './sealedAgentChat';
 import type { AgentChatMockOptions, AgentChatMockTransport } from './agentChatMock.types';
 import type {
@@ -31,7 +33,7 @@ function readRows(rows: ChatRows, cursor: AgentChatPageCursor): AgentChatMessage
 export async function agentChatMock(
 	options: AgentChatMockOptions
 ): Promise<AgentChatMockTransport> {
-	if (options.production) throw new Error('Agent chat MOCK mode is disabled in production.');
+	if (options.production) throw new SealedError('Agent chat MOCK mode is disabled in production.');
 	const { keys, fixtures, log } = options;
 	const chats = new Map(
 		await Promise.all(
@@ -54,9 +56,9 @@ export async function agentChatMock(
 		},
 		async append(record) {
 			const chat = chats.get(record.chatId);
-			if (!chat) throw new Error('MOCK conversation was not found.');
+			if (!chat) throw new SealedError('MOCK conversation was not found.');
 			const original = await openSealedAgentChat(keys, record.chatId, record);
-			if (chat.reply === 'refused') throw new Error('MOCK: delivery refused.');
+			if (chat.reply === 'refused') throw new SealedError('MOCK: delivery refused.');
 			const reply =
 				chat.reply === 'immediate' && original.content.kind === 'you'
 					? await sealedAgentChat(keys, record.chatId, {

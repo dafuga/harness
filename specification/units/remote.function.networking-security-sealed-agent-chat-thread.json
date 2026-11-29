@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "remote.function.networking-security-sealed-agent-chat-thread",
+	"uid": "u_vcjvsqfjek",
 	"kind": "function",
 	"title": "sealedAgentChatThread",
 	"responsibility": "Seal and open a revisioned chat summary and verify that its opaque ID belongs to the decrypted conversation.",
@@ -105,8 +106,7 @@
 				"errors": [
 					{
 						"name": "SealedError",
-						"type": "thrown",
-						"description": "The summary, route, scope, ciphertext or revision failed validation."
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "unknown"
@@ -137,8 +137,7 @@
 				"errors": [
 					{
 						"name": "SealedError",
-						"type": "thrown",
-						"description": "The summary, route, scope, ciphertext or revision failed validation."
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "unknown"

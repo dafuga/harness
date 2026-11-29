@@ -70,11 +70,13 @@
 			"sealedAgentChatId",
 			"openSealedAgentChat",
 			"AgentChatContent",
+			"AgentChatDelivery",
 			"AgentChatMessage",
 			"AgentChatMessagePage",
 			"AgentChatPageCursor",
 			"AgentChatTransport",
 			"SealedAgentChatMessage",
+			"SealedAgentChatRow",
 			"agentChatMock",
 			"agentChatProof",
 			"verifyAgentChatProof",
@@ -83,7 +85,8 @@
 			"openSealedAgentChatThread",
 			"AgentChatThread",
 			"SealedAgentChatThread",
-			"AgentChatApiService"
+			"AgentChatApiService",
+			"AgentChatReaderService"
 		]
 	},
 	"contract": {
@@ -253,6 +256,11 @@
 		},
 		{
 			"unit": "remote.service.networking-security-agent-chat-api",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.service.networking-security-agent-chat-reader",
 			"via": "reexport",
 			"origin": "derived"
 		},

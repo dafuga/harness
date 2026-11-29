@@ -1,3 +1,4 @@
+import { measureWorkload } from '../../../../../test/support/measureWorkload';
 import { expect, test } from 'vitest';
 import { fromBase64Url, toBase64Url } from '../../../src/utils/networking-security/remoteBytes';
 import {
@@ -31,16 +32,29 @@ async function fixture() {
 	return { keys, raw, chatId: await sealedAgentChatId(keys, 'fr2hsg') };
 }
 
-test('a Daniel-facing question retains only its allowed fields and stays opaque in transit', async () => {
-	const { keys, chatId } = await fixture();
-	const choices = message.content.choices.map((choice) => ({ ...choice, hidden: 'tool details' }));
-	const value = { ...message, content: { ...message.content, choices, internal: 'tool details' } };
-	const wire = await sealedAgentChat(keys, chatId, value);
-	const bytes = fromBase64Url(wire.envelope);
-	expect(JSON.stringify(wire)).not.toContain('fr2hsg');
-	expect(new TextDecoder().decode(bytes)).not.toMatch(/Synthetic Canary|First option|tool details/);
-	expect(await openSealedAgentChat(keys, chatId, wire)).toEqual(message);
-});
+test('a Daniel-facing question retains only its allowed fields and stays opaque in transit', () =>
+	measureWorkload(
+		'remote.function.networking-security-sealed-agent-chat',
+		'sealed-question-round-trip',
+		async () => {
+			const { keys, chatId } = await fixture();
+			const choices = message.content.choices.map((choice) => ({
+				...choice,
+				hidden: 'tool details'
+			}));
+			const value = {
+				...message,
+				content: { ...message.content, choices, internal: 'tool details' }
+			};
+			const wire = await sealedAgentChat(keys, chatId, value);
+			const bytes = fromBase64Url(wire.envelope);
+			expect(JSON.stringify(wire)).not.toContain('fr2hsg');
+			expect(new TextDecoder().decode(bytes)).not.toMatch(
+				/Synthetic Canary|First option|tool details/
+			);
+			expect(await openSealedAgentChat(keys, chatId, wire)).toEqual(message);
+		}
+	));
 
 test('retries and epoch rotations retain opaque chat and message ids', async () => {
 	const { keys, raw, chatId } = await fixture();

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "remote.function.networking-security-agent-chat-proof",
+	"uid": "u_fo3cn23nkm",
 	"kind": "function",
 	"title": "agentChatProof",
 	"responsibility": "Sign and verify a short-lived device proof bound to the account and exact chat HTTP operation.",
@@ -11,11 +12,7 @@
 			"packages/remote/src/utils/networking-security/agentChatProof.ts",
 			"packages/remote/src/utils/networking-security/agentChatProof.types.ts"
 		],
-		"symbols": [
-			"agentChatProof",
-			"verifyAgentChatProof",
-			"AgentChatRequestBinding"
-		]
+		"symbols": ["agentChatProof", "verifyAgentChatProof", "AgentChatRequestBinding"]
 	},
 	"contract": {
 		"origin": "declared",
