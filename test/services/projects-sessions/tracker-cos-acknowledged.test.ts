@@ -8,13 +8,12 @@ import {
 	confirmRepeatedAlertKeepsAge,
 	cosDeliveryFixture,
 	minute,
-	noon
+	noon,
+	replayCosAlert
 } from '../../support/trackerCosDeliveryFixture';
 
 const itemId = 'design0001';
 const signal = new AbortController().signal;
-
-/** One Chief of Staff channel that takes four alerts a message, like the real pane. */
 function channel(
 	store: TrackerPersistenceService,
 	accept: () => boolean = () => true,
@@ -58,15 +57,6 @@ function raise(store: TrackerPersistenceService, reason: string, at: number, kin
 	);
 }
 
-function replay(
-	store: TrackerPersistenceService,
-	{ itemId, kind = 'alert', reason }: { itemId: string; kind?: string; reason: string },
-	at: number
-) {
-	recordWatchdogAlert(store, { itemId, kind, reason, identity: reason }, at);
-}
-
-/** Item changes carry the clock of the moment they were made. */
 async function withItem(
 	prove: (ports: {
 		store: TrackerPersistenceService;
@@ -88,9 +78,7 @@ async function withItem(
 		() => clock
 	);
 }
-
 const batches = Array.from({ length: 11 }, (_, index) => `BATCH READY ${index + 1}`);
-
 for (const [name, fields] of [
 	['tracker resolve', { resolved: 1, answered_at: new Date(noon).toISOString() }],
 	['tracker resolve with an open next step', { answered_at: new Date(noon).toISOString() }],
@@ -128,7 +116,7 @@ test('an alert whose delivery was never proven is not sent again once resolved',
 async function replayLateAlerts() {
 	await withItem(async ({ store, change }) => {
 		const reason = 'CoS: confirm primary readback for the 0.1.5 tarball.';
-		replay(store, { itemId: '584ex6', kind: 'cos-message', reason }, noon - minute);
+		replayCosAlert(store, { itemId: '584ex6', kind: 'cos-message', reason }, noon - minute);
 		const cos = channel(store, undefined, () => {
 			change(noon, { resolved: 1, needs_daniel: 0, answered_at: new Date(noon).toISOString() });
 		});
@@ -139,12 +127,12 @@ async function replayLateAlerts() {
 	await withItem(async ({ store, change }) => {
 		const reason = 'Test drill: payer balance below threshold.';
 		change(noon - 3 * minute, { needs_daniel: 1, question: reason });
-		replay(store, { itemId: 'eha6tr', reason }, noon - 2 * minute);
+		replayCosAlert(store, { itemId: 'eha6tr', reason }, noon - 2 * minute);
 		change(noon, { needs_daniel: 0, question: null });
 		const cos = channel(store);
 		await cos.run(noon + minute);
 		expect.soft(cos.sent, 'eha6tr drill unflagged and cleared').toEqual([]);
-		replay(
+		replayCosAlert(
 			store,
 			{ itemId: 'eha6tr', reason: 'Test drill: RAM top-up paused.' },
 			noon + 2 * minute
@@ -158,7 +146,7 @@ async function replayLateAlerts() {
 async function replayResumeAlert() {
 	await withItem(async ({ store }) => {
 		const reason = 'Resume at 12:05 today';
-		replay(store, { itemId: 'n7d3cb', reason }, noon);
+		replayCosAlert(store, { itemId: 'n7d3cb', reason }, noon);
 		const cos = channel(store);
 		await cos.run(noon + 6 * minute);
 		expect.soft(cos.sent, 'n7d3cb scheduled time passed inside the default TTL').toEqual([]);
@@ -166,7 +154,7 @@ async function replayResumeAlert() {
 		ensureTrackerRunSchema(store.database);
 		store.database.exec(`INSERT INTO runs (item_id,rung,cli,model,state,queued_at,started_at)
 			VALUES ('n7d3cb','sol','codex','fixture','running',${noon + 4 * minute},${noon + 4 * minute})`);
-		replay(store, { itemId: 'n7d3cb', reason: 'Resume the accepted proof' }, noon + minute);
+		replayCosAlert(store, { itemId: 'n7d3cb', reason: 'Resume the accepted proof' }, noon + minute);
 		await cos.run(noon + 7 * minute);
 		expect
 			.soft(cos.sent.slice(earlier), 'n7d3cb resumed run superseded the pending reminder')

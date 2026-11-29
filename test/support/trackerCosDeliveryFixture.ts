@@ -6,6 +6,7 @@ import { TrackerItemReadRepository } from '../../src/repositories/projects-sessi
 import { TrackerLocalApiService } from '../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
 import { sendWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos';
+import { recordWatchdogAlert } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.types';
 import { watchCosDelivery } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery';
@@ -193,4 +194,12 @@ export async function confirmRepeatedAlertKeepsAge(
 	expect((await alert()).status).toBe(200);
 	const stored = Object.values(readWatchdogAlerts(store)).find(({ reason }) => reason === text);
 	expect(stored?.at, 'retries cannot renew an expired CoS alert').toBe(raisedAt);
+}
+
+export function replayCosAlert(
+	store: TrackerPersistenceService,
+	{ itemId, kind = 'alert', reason }: { itemId: string; kind?: string; reason: string },
+	at: number
+) {
+	recordWatchdogAlert(store, { itemId, kind, reason, identity: reason }, at);
 }
