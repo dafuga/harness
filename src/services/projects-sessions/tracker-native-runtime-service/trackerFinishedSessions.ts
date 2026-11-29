@@ -123,6 +123,10 @@ function readFinishedPaneRun(
 			AND i.resolved = 1 AND i.needs_daniel = 0 AND i.chief_review IS NULL
 			AND coalesce(json_extract(i.clocks,'$.answer'),'') > coalesce(json_extract(i.clocks,'$.question'),'')
 			AND coalesce(json_extract(i.clocks,'$.answer'),'') > coalesce(json_extract(i.clocks,'$.status'),'')
+			AND NOT coalesce(
+				json_extract(i.clocks,'$.machine_wait') = json_extract(i.clocks,'$.status')
+				AND json_extract(i.clocks,'$.machine_wait') = json_extract(i.clocks,'$.blocked_reason'), 0
+			)
 		)
 		AND (r.started_at IS NULL OR r.started_at BETWEEN ? AND ?)
 		AND (r.watch_pane IS NULL OR r.watch_pane = ?)

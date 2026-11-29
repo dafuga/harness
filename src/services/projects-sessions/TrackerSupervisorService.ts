@@ -9,6 +9,7 @@ import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/track
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
 import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
+import { trackerMachineWaitTick } from './tracker-native-runtime-service/trackerMachineWaits';
 import { publishApprovedReviews } from './tracker-native-runtime-service/trackerChiefReviewQueue';
 
 /** Owns one node's workers and drains in-flight work before returning database ownership. */
@@ -78,6 +79,7 @@ export class TrackerSupervisorService {
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
+			...machineWaitWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -119,4 +121,9 @@ function chiefMessageWorker(runtime: TrackerNativeRuntimeService) {
 	if (runtime.role !== 'hub') return undefined;
 	const { store, now, notifications } = runtime;
 	return trackerHubChiefDelivery({ store, now, channel: () => notifications?.chiefChannel() });
+}
+
+function machineWaitWorker(runtime: TrackerNativeRuntimeService) {
+	const tick = trackerMachineWaitTick(runtime);
+	return tick && { 'machine-waits': tick };
 }

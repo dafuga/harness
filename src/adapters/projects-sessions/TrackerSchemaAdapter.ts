@@ -45,6 +45,7 @@ export const trackerItemFields = [
 	'created_at',
 	'created_by',
 	'blocked_reason',
+	'machine_wait',
 	'auto',
 	'project',
 	'repo',

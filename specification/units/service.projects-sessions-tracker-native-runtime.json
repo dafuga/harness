@@ -57,6 +57,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaPulls.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCheckWaitEvidence.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
@@ -113,6 +114,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchEventBatch.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
@@ -220,6 +223,7 @@
 			"trackerAutolaunchAdmin",
 			"trackerHubDuePolicy",
 			"trackerBriefNotes",
+			"localCheckWaitProofs",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
 			"compactClaudeContext",
@@ -376,6 +380,9 @@
 			"trackerLegacyExitReceipt",
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
+			"trackerMachineWaitRows",
+			"TrackerMachineWaitRow",
+			"trackerMachineWaitTick",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
 			"trackerQuotaHold",
@@ -876,6 +883,21 @@
 				"name": "trackerBriefNotes.recovery",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "localCheckWaitProofs.waits",
+				"type": "readonly TrackerMachineWaitRow[]",
+				"required": true
+			},
+			{
+				"name": "localCheckWaitProofs.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "localCheckWaitProofs.path",
+				"type": "unknown",
+				"required": false
 			},
 			{
 				"name": "trackerChiefReviewAlerts.store",
@@ -2165,6 +2187,26 @@
 				"name": "trackerLegacySession.sessions",
 				"type": "readonly TrackerHostSession[]",
 				"required": true
+			},
+			{
+				"name": "trackerMachineWaitRows.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitRows.id",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerMachineWaitTick.runtime",
+				"type": "WaitRuntime",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitTick.queuePath",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "adoptTrackerHandLaunches.store",
@@ -4105,6 +4147,34 @@
 					{
 						"name": "trackerBriefNotes",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "localCheckWaitProofs",
+				"inputs": [
+					{
+						"name": "localCheckWaitProofs.waits",
+						"type": "readonly TrackerMachineWaitRow[]",
+						"required": true
+					},
+					{
+						"name": "localCheckWaitProofs.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "localCheckWaitProofs.path",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "localCheckWaitProofs",
+						"type": "z.infer<typeof trackerCheckWaitReports>"
 					}
 				],
 				"errors": [],
@@ -6705,6 +6775,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerMachineWaitRows",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitRows.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "trackerMachineWaitRows.id",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitRows",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitTick",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitTick.runtime",
+						"type": "WaitRuntime",
+						"required": true
+					},
+					{
+						"name": "trackerMachineWaitTick.queuePath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitTick",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "adoptTrackerHandLaunches",
 				"inputs": [
 					{
@@ -8301,6 +8417,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "adapter.open-sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "adapter.projects-sessions-tracker-adapter-lease",
 			"via": "import",

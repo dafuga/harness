@@ -11,6 +11,8 @@ import type {
 } from './TrackerDispatcherService.types';
 import { canonicalNode, skip } from './tracker-dispatcher-service/launchEligibility';
 import { requestLaunch } from './tracker-dispatcher-service/launchIntent';
+import { machineWaitIntent } from './tracker-dispatcher-service/machineWaitIntent';
+import type { TrackerMachineWait } from '../../utils/projects-sessions/trackerMachineWait';
 import { claimLaunch, prepareRetry } from './tracker-dispatcher-service/runClaim';
 import { transitionRun } from './tracker-dispatcher-service/runTransition';
 import { creditHumanRedo, rejectCompletion } from './tracker-dispatcher-service/runReview';
@@ -26,6 +28,20 @@ export class TrackerDispatcherService {
 		return this.store.update(itemId, (snapshot) =>
 			requestLaunch(snapshot, request, this.policy, this.policy.now())
 		);
+	}
+
+	/** Re-read the wait and its evidence within the launch transaction. */
+	retryMachineWait(
+		itemId: string,
+		ready: (now: number) => { version: string; wait: TrackerMachineWait } | undefined
+	): Promise<TrackerDispatchResult> {
+		return this.store.update(itemId, (snapshot) => {
+			const now = this.policy.now();
+			const request = ready(now);
+			return request
+				? machineWaitIntent(snapshot, request, this.policy, now)
+				: skip('held', 'machine wait changed or a prerequisite is still pending');
+		});
 	}
 
 	claim(itemId: string, token: string, grant?: TrackerDueGrant): Promise<TrackerDispatchResult> {

@@ -14,6 +14,7 @@
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/machineWaitIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
@@ -32,6 +33,7 @@
 			"TrackerDispatcherService",
 			"TrackerDispatcherService.constructor",
 			"TrackerDispatcherService.request",
+			"TrackerDispatcherService.retryMachineWait",
 			"TrackerDispatcherService.claim",
 			"TrackerDispatcherService.prepare",
 			"TrackerDispatcherService.record",
@@ -108,6 +110,7 @@
 			"chooseDueTarget",
 			"requestLaunch",
 			"previewDueLaunch",
+			"machineWaitIntent",
 			"currentPick",
 			"retryStart",
 			"recoveryIntent",
@@ -177,6 +180,16 @@
 				"type": "TrackerLaunchRequest",
 				"required": true,
 				"description": "Manual options or due intent with a candidate token. Retries of matching manual requests keep the original token."
+			},
+			{
+				"name": "TrackerDispatcherService.retryMachineWait.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatcherService.retryMachineWait.ready",
+				"type": "(now: number) => { version: string; wait: TrackerMachineWait } | undefined",
+				"required": true
 			},
 			{
 				"name": "TrackerDispatcherService.claim.itemId",
@@ -500,6 +513,26 @@
 			},
 			{
 				"name": "previewDueLaunch.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.request",
+				"type": "{ version: string; wait: TrackerMachineWait }",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.now",
 				"type": "number",
 				"required": true
 			},
@@ -1142,6 +1175,29 @@
 						"name": "TrackerDispatcherService.request",
 						"type": "Promise<TrackerDispatchResult>",
 						"description": "Returns a new or existing intent, or the hold or conflict reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatcherService.retryMachineWait",
+				"inputs": [
+					{
+						"name": "TrackerDispatcherService.retryMachineWait.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerDispatcherService.retryMachineWait.ready",
+						"type": "(now: number) => { version: string; wait: TrackerMachineWait } | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatcherService.retryMachineWait",
+						"type": "Promise<TrackerDispatchResult>"
 					}
 				],
 				"errors": [],
@@ -1795,6 +1851,39 @@
 					{
 						"name": "previewDueLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "machineWaitIntent",
+				"inputs": [
+					{
+						"name": "machineWaitIntent.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.request",
+						"type": "{ version: string; wait: TrackerMachineWait }",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "machineWaitIntent",
+						"type": "TrackerDispatchDecision"
 					}
 				],
 				"errors": [],
@@ -2847,6 +2936,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
 			"via": "import",
 			"origin": "derived"
 		},

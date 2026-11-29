@@ -103,5 +103,16 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		throw new TypeError(
 			'tracker block never asks Daniel; use tracker flag <id> "<question>" with --option and --recommend'
 		);
+	const wait = values['machine-wait'];
+	if (typeof wait === 'string')
+		return { reason, force: values.force, machine_wait: parseMachineWaitJson(wait) };
 	return { reason, force: values.force };
+}
+
+function parseMachineWaitJson(value: string): unknown {
+	try {
+		return JSON.parse(value);
+	} catch {
+		throw new TypeError('--machine-wait requires a JSON object');
+	}
 }

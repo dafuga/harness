@@ -16,6 +16,7 @@
 			"src/utils/projects-sessions/trackerItemInput.ts",
 			"src/utils/projects-sessions/trackerItemLaunchFields.ts",
 			"src/utils/projects-sessions/trackerItemTransitions.ts",
+			"src/utils/projects-sessions/trackerMachineWait.ts",
 			"src/utils/projects-sessions/trackerModelChoiceFields.ts",
 			"src/utils/projects-sessions/trackerOpenDecision.ts"
 		],
@@ -44,6 +45,12 @@
 			"trackerReminderLaunchFields",
 			"trackerItemLaunchFields",
 			"trackerItemTransitions",
+			"trackerMachineWait",
+			"TrackerMachineWait",
+			"trackerCheckWaitReports",
+			"readTrackerMachineWait",
+			"parseTrackerMachineWait",
+			"trackerMachineWaitReason",
 			"trackerModelChoiceFields",
 			"trackerOpenDecision"
 		]
@@ -164,6 +171,21 @@
 				"type": "TrackerItemSnapshot",
 				"required": false,
 				"description": "Existing item used for updates. Missing when this request creates an item."
+			},
+			{
+				"name": "readTrackerMachineWait.raw",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseTrackerMachineWait.input",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitReason.wait",
+				"type": "TrackerMachineWait",
+				"required": true
 			},
 			{
 				"name": "trackerModelChoiceFields.fields",
@@ -460,6 +482,60 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "readTrackerMachineWait.raw",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerMachineWait",
+						"type": "TrackerMachineWait | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "parseTrackerMachineWait.input",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerMachineWait",
+						"type": "TrackerMachineWait"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitReason",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitReason.wait",
+						"type": "TrackerMachineWait",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitReason",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerModelChoiceFields",
 				"inputs": [
 					{
@@ -534,6 +610,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-ask-transitions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		}
