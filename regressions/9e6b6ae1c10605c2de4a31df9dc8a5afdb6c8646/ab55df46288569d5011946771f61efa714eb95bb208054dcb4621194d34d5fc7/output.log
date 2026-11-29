@@ -1,0 +1,22 @@
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5819"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/e2e/hub-home-view-spec.spec.ts:73:2 › View design reads the pinned canvas beside the answer choices (desktop) (5.1s)
+  ✓  2 tests/e2e/hub-home-view-spec.spec.ts:73:2 › View design reads the pinned canvas beside the answer choices (tablet) (2.8s)
+  ✓  3 tests/e2e/hub-home-view-spec.spec.ts:73:2 › View design reads the pinned canvas beside the answer choices (phone) (2.1s)
+
+  3 passed (21.8s)
