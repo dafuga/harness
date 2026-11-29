@@ -111,7 +111,7 @@ export async function startTrackerHost(
 			selection,
 			brief,
 			...route,
-			backend: route.platform === 'macos' ? 'native' : 'docker',
+			backend: trackerRouteBackend(route),
 			queuedAt: run.queued_at,
 			...(cpuBudget && { cpuBudget }),
 			sessionName
@@ -128,6 +128,12 @@ export async function startTrackerHost(
 	)
 		return trackerHostStartupEvent(result.session);
 	return undefined;
+}
+
+export function trackerRouteBackend(route: TrackerHostTarget): 'native' | 'docker' {
+	return route.platform === 'macos' || ('backend' in route && route.backend === 'native')
+		? 'native'
+		: 'docker';
 }
 
 export function trackerHostStartupEvent(

@@ -11,6 +11,7 @@ import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.ty
 import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
+import { trackerRouteBackend } from './trackerHostLaunchPort';
 import {
 	trackerMachineRole,
 	trackerMacRole
@@ -41,7 +42,7 @@ export function trackerHostAdmission(
 	});
 	return (item, intent, rung) => {
 		const route = routeFor(item);
-		if (!route || !configuredLane(config, route.platform))
+		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
 		const unavailable = rung && providerAdmissionHold(store, rung.cli, now());
@@ -115,11 +116,10 @@ function trackerAdapterDiskHold(
 	}
 }
 
-function configuredLane(config: TrackerHostLaunchConfig, platform: 'linux' | 'macos'): boolean {
-	return (
-		'driver' in config ||
-		Boolean(platform === 'linux' ? config.managed.docker : config.managed.native)
-	);
+function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
+	if ('driver' in config) return true;
+	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
+	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
 }
 
 function adapterDueDiskHold({
