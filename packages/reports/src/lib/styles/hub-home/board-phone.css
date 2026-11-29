@@ -138,6 +138,19 @@
 		display: none;
 	}
 }
+@media (max-width: 420px) {
+	.hh-home .hb-computers .hb-meters {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.hh-home .hb-computer {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: var(--hx-space-8);
+	}
+	.hh-home .hb-computer .hb-meter-head {
+		grid-column: 1 / -1;
+	}
+}
 /* Five segments on the narrowest phones: the longest word, "progress", must still fit. */
 @media (max-width: 360px) {
 	.hh-home .hb-computer-reading .hb-sub {

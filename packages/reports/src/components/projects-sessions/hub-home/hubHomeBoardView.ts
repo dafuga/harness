@@ -155,33 +155,12 @@ function ramReading({ ramAvailableMB, ramTotalMB }: NonNullable<HomeComputer['re
 	};
 }
 
-function computerWorkers({ modelProcessCount, testRunnerCount }: HomeComputer) {
-	return [
-		modelProcessCount && count(modelProcessCount, 'model process', 'model processes'),
-		testRunnerCount && count(testRunnerCount, 'test runner')
-	]
-		.filter(Boolean)
-		.join(' · ');
-}
-
-function computerActivity({
-	agentCount,
-	remoteRuns,
-	modelProcessCount,
-	testRunnerCount
-}: HomeComputer) {
-	const runs = agentCount ?? remoteRuns;
-	if (runs) return count(runs, 'run');
-	const workers = (modelProcessCount ?? 0) + (testRunnerCount ?? 0);
-	if (workers) return count(workers, 'worker');
-	return runs === 0 ? '0 runs' : undefined;
-}
-
-/** @pure A computer's reported health, resources and active work. */
+/** @pure A computer's reported health, resources and running sessions. */
 export function boardComputer(machine: HomeComputer) {
-	const { name, status } = machine;
+	const { name, status, agentCount, remoteRuns } = machine;
 	const offline = status === 'offline';
 	const resources = offline ? {} : (machine.resources ?? {});
+	const sessions = agentCount ?? remoteRuns;
 	return {
 		name,
 		status,
@@ -189,8 +168,7 @@ export function boardComputer(machine: HomeComputer) {
 		cpu: cpuReading(resources),
 		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
-		activity: offline ? undefined : computerActivity(machine),
-		workers: offline ? '' : computerWorkers(machine)
+		activity: offline || sessions === undefined ? undefined : count(sessions, 'session')
 	};
 }
 

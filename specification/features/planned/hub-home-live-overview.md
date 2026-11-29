@@ -27,7 +27,7 @@ When several linked computers answer, the overview holding the newest Tracker ch
 ## Computers on Home
 
 Hub web, Harness Mac and iPhone Home use the shared board to show two meters per computer.
-The name, health chip and available run count share the header line. CPU shows the one-minute
+The name, health chip and available session count share the header line. CPU shows the one-minute
 load against the core count and RAM shows used and total GB. Each reading sits beside its label
 with the bar below it. Healthy, Busy and Overloaded follow Tracker's most severe current health
 reason. Offline computers use the same height with empty meters and no work count. The online
@@ -37,13 +37,12 @@ computer, including dcnuc3, uses the same fleet record.
 
 Runs are identified by their origin computer and run number. Tracked work delegated to a
 second computer also counts there, once per run even if it holds multiple leases. Finished and
-queued runs are excluded. When only model processes or standalone test runners are active,
-their worker count appears in the header. Private runs can contribute without exposing titles.
+queued runs are excluded. A computer with a current reading and no running Tracker sessions
+shows 0 sessions. Private runs can contribute without exposing titles.
 
 Selecting a computer opens a read-only detail with available and total RAM, one-minute load and
 core count, estimated spare cores, startup disk space, and the sessions using that computer.
-The detail shows reported memory pressure, all current Tracker health reasons and separate
-counts for model processes and standalone test runners.
+The detail shows reported memory pressure and all current Tracker health reasons.
 An offline computer has no current resource reading. Earlier Trackers may report delegated work
 as a count only. Historic completed-item totals are omitted from project rows and retained in
 the source counts.
