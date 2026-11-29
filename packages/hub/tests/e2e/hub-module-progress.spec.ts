@@ -24,6 +24,7 @@ for (const viewport of viewports) {
 		page
 	}) => {
 		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await chooseTheme(page, viewport.theme);
 		await progressHome(page, true);
 		await page.getByText('Module progress', { exact: true }).click();
@@ -44,6 +45,7 @@ for (const viewport of viewports) {
 
 	test(`shows unavailable module progress at ${viewport.id} width`, async ({ page }) => {
 		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await chooseTheme(page, viewport.theme);
 		await progressHome(page, false);
 		await page.getByText('Module progress', { exact: true }).click();
@@ -72,7 +74,9 @@ test('records the module progress walkthrough', async ({ browser, browserErrors,
 		await page.waitForTimeout(11000);
 		await page.setViewportSize(viewports[2]);
 		await page.waitForTimeout(5500);
-		await page.getByRole('region', { name: 'Harbor', exact: true }).scrollIntoViewIfNeeded();
+		await page.getByText('Scoped ETA', { exact: true }).evaluate((label) => {
+			label.scrollIntoView({ block: 'center' });
+		});
 		await page.waitForTimeout(5500);
 	} finally {
 		await context.close();
