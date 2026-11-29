@@ -21,13 +21,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def read_oauth(account=None):
-    command = ["/usr/bin/security", "find-generic-password", "-s", SERVICE]
-    if account is not None:
-        command.extend(["-a", account])
+def read_oauth(account):
     try:
         result = subprocess.run(
-            [*command, "-w"],
+            ["/usr/bin/security", "find-generic-password", "-s", SERVICE, "-a", account, "-w"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             check=True,
@@ -41,8 +38,18 @@ def read_oauth(account=None):
 
 
 def current_token(now_ms):
-    token = read_oauth().get("accessToken")
-    return token if isinstance(token, str) and token else None
+    oauth = read_oauth(pwd.getpwuid(os.getuid()).pw_name)
+    token = oauth.get("accessToken")
+    expiry = oauth.get("expiresAt")
+    if (
+        isinstance(token, str)
+        and token
+        and type(expiry) in (int, float)
+        and math.isfinite(expiry)
+        and expiry > now_ms
+    ):
+        return token
+    return None
 
 
 def read_quota(token):
