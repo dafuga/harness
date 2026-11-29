@@ -252,9 +252,12 @@ activation, using the approved host-work path for remote operations.
   `rollbackFrom` to the exact live revision that the approval names.
 - **`iphone`** runs on `daniel-primary-mbp` with the paired physical device's
   CoreDevice UUID in `device`. Use the signed `.app`, a unique fourteen-digit
-  build number in `build`, and set `HARNESS_SOURCE_REVISION` to the plan's
-  Git commit at Xcode build time. The installed build number is read directly
-  from the requested physical iPhone via `devicectl`.
+  build number in `build`. Build the renderer from the clean pinned checkout, then
+  run `bun scripts/native-install.ts stamp-ios packages/desktop/build` before
+  running `cap sync ios` from the desktop package. Sync copies the revision stamp
+  into the web assets that Xcode seals inside the signed app. The installed
+  build number is read directly from the requested physical iPhone via
+  `devicectl`.
 
 Both Mac activation paths share the same lock on that Mac. The primary Mac
 holds the distinct lock for the paired iPhone. The release command waits up to
