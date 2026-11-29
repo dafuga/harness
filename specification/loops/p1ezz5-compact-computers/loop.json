@@ -2,7 +2,7 @@
 	"name": "p1ezz5-compact-computers",
 	"goal": "Verify compact, equal-height CPU/RAM computer cards on Hub, Mac and iPhone with inline status and runs, readable bars and the enrolled NUC.",
 	"createdAt": "2026-11-29T16:33:09.032Z",
-	"updatedAt": "2026-11-29T16:39:19.291Z",
+	"updatedAt": "2026-11-29T16:52:17.708Z",
 	"template": "visual-change",
 	"templateLineage": [
 		"feature",
@@ -34,7 +34,9 @@
 		{
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T16:52:17.708Z",
+			"evidence": "25 focused Hub unit cases passed. Hub and Desktop typecheck each had zero errors; changed-source lint and formatting passed. The same two stale Tracker manifests are reported on the baseline and candidate. The built Hub browser fixture passed 10 cases and the final layout passed 10 more."
 		},
 		{
 			"id": "browser-proof",

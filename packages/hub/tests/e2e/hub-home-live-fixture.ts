@@ -172,6 +172,10 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	await captureNeedsYou(page, `host-work-${device}`, computers);
 	const header = trigger.locator('.hb-meter-head');
 	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 runs/);
+	const nameFits = await header
+		.locator('strong')
+		.evaluate((name) => name.scrollWidth <= name.clientWidth);
+	expect(nameFits, 'the overloaded computer name fits beside its status and run count').toBe(true);
 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('3.5 load / 10 cores', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('RAM', { exact: true })).toBeVisible();
