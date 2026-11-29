@@ -2,7 +2,7 @@
 import { chmodSync, mkdirSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dirname } from 'node:path';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
 	privateBrowserPhonePaths,
 	type PrivateBrowserPhoneService
@@ -23,13 +23,19 @@ import type {
 } from './VaultBrokerServerAdapter.types';
 
 const maxBody = 400 * 1024;
+const wire = new VaultWireValidator();
+const queueChallengePath = '/v1/device/challenge';
+const phoneQueuePath = '/v1/device/requests';
+const queueChallenge = z.strictObject({
+	path: z.literal(phoneQueuePath),
+	expiresAt: z.number().int()
+});
 
 /**
  * The broker's local endpoint: JSON over a Unix socket in an owner-only directory. Session
  * routes carry the kernel-verified peer user into every call; device routes carry phone proofs.
  */
 export class VaultBrokerServerAdapter {
-	private readonly wire = new VaultWireValidator();
 	private readonly routes: Record<string, Route>;
 	private readonly phoneRoutes: Record<string, Route>;
 	private server: Server | null = null;
@@ -37,11 +43,8 @@ export class VaultBrokerServerAdapter {
 
 	constructor(private readonly config: VaultBrokerServerConfig) {
 		const { broker, keeper, devices, privateBrowser } = config;
-		this.phoneRoutes = {
-			'/v1/device/challenge': route(vaultChallenge, (body) => devices.issue(body.deviceId)),
-			'/v1/device/requests': route(vaultProof, (body) => broker.queue(body)),
-			...(privateBrowser ? privateRoutes(privateBrowser) : {})
-		};
+		const browserRoutes = privateBrowser ? privateRoutes(privateBrowser) : {};
+		this.phoneRoutes = { ...nativeQueueRoutes(devices), ...browserRoutes };
 		this.routes = {
 			'/v1/session/requests': route(vaultSessionRequest, (body, uid) => broker.create(body, uid)),
 			'/v1/session/status': route(vaultTicket, (body, uid) => ({
@@ -61,7 +64,9 @@ export class VaultBrokerServerAdapter {
 				keeper.finish(body.lease, body.session, uid)
 			),
 			'/v1/device/decision': route(vaultProof, (body) => ({ status: broker.decide(body) })),
-			...this.phoneRoutes
+			[queueChallengePath]: route(vaultChallenge, (body) => devices.issue(body.deviceId)),
+			[phoneQueuePath]: route(vaultProof, (body) => broker.queue(body)),
+			...browserRoutes
 		};
 	}
 
@@ -131,7 +136,7 @@ export class VaultBrokerServerAdapter {
 				throw new VaultBrokerError(415, 'Expected an application/json request.');
 			}
 			const uid = this.config.peerUid?.(request.socket) ?? null;
-			const body = this.wire.json(route.schema, await readBody(request), 'request');
+			const body = wire.json(route.schema, await readBody(request), 'request');
 			send(response, 200, await route.run(body as never, uid));
 		} catch (error) {
 			const known = error instanceof VaultBrokerError;
@@ -169,6 +174,28 @@ async function closeListener(server: Server | null): Promise<void> {
 
 function route<T>(schema: z.ZodType<T>, run: (body: T, uid: number | null) => unknown): Route {
 	return { schema, run };
+}
+
+function nativeQueueRoutes(devices: VaultBrokerServerConfig['devices']): Record<string, Route> {
+	return {
+		[queueChallengePath]: route(vaultProof, (proof) => {
+			const { path, expiresAt } = wire.json(
+				queueChallenge,
+				Buffer.from(proof.payload, 'base64url'),
+				'device challenge'
+			);
+			return devices.issueSigned(proof, {
+				requestPath: queueChallengePath,
+				responsePath: path,
+				expiresAt
+			});
+		}),
+		[phoneQueuePath]: route(vaultProof, (proof) => {
+			devices.authenticate(phoneQueuePath, proof, 'required');
+			// This phone connection offers private-browser requests on a separate route.
+			return { serverTime: Date.now(), requests: [] };
+		})
+	};
 }
 
 function privateRoutes(delivery: PrivateBrowserPhoneService): Record<string, Route> {

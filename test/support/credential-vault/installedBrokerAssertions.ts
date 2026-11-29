@@ -90,12 +90,20 @@ export async function assertPhoneIngress(
 		blocked.map(() => 404)
 	);
 	expect((await fetch(phoneUrl + start)).status).toBe(404);
-	const queued = await post('/v1/device/challenge', { deviceId: phone.deviceId });
-	expect(queued.status).toBe(200);
+	const queueStart = '/v1/device/challenge';
 	const queuePath = '/v1/device/requests';
+	expect((await post(queueStart, { deviceId: phone.deviceId })).status).toBe(400);
+	const queued = await post(
+		queueStart,
+		phone.prove(origin, queueStart, randomNonce(), {
+			path: queuePath,
+			expiresAt: Date.now() + 30_000
+		})
+	);
+	expect(queued.status).toBe(200);
 	const queue = await post(queuePath, phone.prove(origin, queuePath, (await queued.json()).nonce));
 	expect(queue.status).toBe(200);
-	expect(await queue.json()).toEqual([]);
+	expect(await queue.json()).toEqual({ serverTime: expect.any(Number), requests: [] });
 	const challengeProof = (audience: string) =>
 		phone.prove(audience, start, randomNonce(), { path, expiresAt: Date.now() + 20_000 });
 	const refused = await post(start, challengeProof('https://different-origin.example.test'));
