@@ -4,6 +4,7 @@ import { capture, fits, open, openVerification, viewports } from './entityPrevie
 import { reviewServiceContract } from './entityPreviewServiceContract';
 import { reviewServiceExamples } from './entityPreviewServiceExamples';
 import { commits, ids } from './entityUnits';
+import './entityPreviewContractCases';
 
 const entity = { category: 'services' as const, entity: ids.store, tab: 'tests' as const };
 
