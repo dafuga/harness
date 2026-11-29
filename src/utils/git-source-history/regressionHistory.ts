@@ -90,11 +90,27 @@ function sameRun(red: RegressionRecord, green: RegressionRecord): boolean {
 }
 function sameInputs(red: RegressionRecord, green: RegressionRecord): boolean {
 	return (
-		canonicalJson(red.inputs) === canonicalJson(green.inputs) &&
+		canonicalJson(red.fixInputs ?? []) === canonicalJson(green.fixInputs ?? []) &&
+		sameRegressionInputs(red.inputs, green.inputs, red.fixInputs) &&
 		canonicalJson(red.units) === canonicalJson(green.units) &&
 		canonicalJson(red.tests) === canonicalJson(green.tests)
 	);
 }
+/** Compare every path and every blob outside the scope pinned by the red record. */
+export function sameRegressionInputs(
+	red: RegressionRecord['inputs'],
+	green: RegressionRecord['inputs'],
+	fixInputs: string[] = []
+): boolean {
+	return (
+		red.length === green.length &&
+		red.every(
+			({ path, hash }, index) =>
+				path === green[index].path && (hash === green[index].hash || fixInputs.includes(path))
+		)
+	);
+}
+
 async function regressionPoint(loaded: Loaded, media?: MediaPlacer): Promise<RegressionPoint> {
 	const { record, output } = loaded;
 	const captures = await Promise.all(
