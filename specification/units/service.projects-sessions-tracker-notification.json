@@ -1621,8 +1621,14 @@
 						"description": "Skips that still need an item note and inbox entry after pending URL bindings have been rechecked."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Invalid stored callback target",
+						"type": "thrown",
+						"description": "A pending item callback has a stored target that cannot be parsed as JSON."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "reportCallbackSkips",
@@ -1653,8 +1659,14 @@
 						"description": "Completes reporting before acknowledging each skipped delivery."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Skip reporting or acknowledgement failure",
+						"type": "thrown",
+						"description": "Propagates a failure from the reporting callback or queue update so the unacknowledged skip can be retried."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "scanCallbacks",

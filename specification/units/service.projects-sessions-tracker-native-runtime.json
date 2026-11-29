@@ -5364,11 +5364,11 @@
 					{
 						"name": "reportTrackerCallbackSkip",
 						"type": "NonNullable<TrackerNotificationOptions['onCallbackSkipped']>",
-						"description": "Reporter that writes an item note and inbox entry, deduplicated by the callback delivery key."
+						"description": "Reporter that writes an item note and inbox entry, deduplicated by the callback delivery key. Calling the reporter propagates alert-read and journal-write failures."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "recordStartupAlerts",
@@ -5655,8 +5655,14 @@
 						"description": "Local callback-skip alerts still within the Chief of Staff inbox retention window."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Stored alert read or validation failure",
+						"type": "thrown",
+						"description": "Propagates storage read failures and failures parsing or validating the stored watchdog alerts."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "finishObservedRuns",
