@@ -398,32 +398,38 @@
 			{
 				"name": "duplicateIntakeMatches.context",
 				"type": "TrackerAdapterIntakeContext",
-				"required": true
+				"required": true,
+				"description": "Tracker journal, intake policy and clock used to read candidate items."
 			},
 			{
 				"name": "duplicateIntakeMatches.source",
 				"type": "TrackerAdapterSource",
-				"required": true
+				"required": true,
+				"description": "Source whose project and prefix qualify the eligible matches."
 			},
 			{
 				"name": "duplicateIntakeMatches.record",
 				"type": "TrackerAdapterIntakeRecord",
-				"required": true
+				"required": true,
+				"description": "Proposed external issue or follow-up to compare against Tracker items."
 			},
 			{
 				"name": "recordDuplicateIntake.context",
 				"type": "TrackerAdapterIntakeContext",
-				"required": true
+				"required": true,
+				"description": "Tracker store and clock for the duplicate review note."
 			},
 			{
 				"name": "recordDuplicateIntake.source",
 				"type": "TrackerAdapterSource",
-				"required": true
+				"required": true,
+				"description": "Source identifier used to group repeated reports for the same external item."
 			},
 			{
 				"name": "recordDuplicateIntake.action",
 				"type": "TrackerAdapterAction",
-				"required": true
+				"required": true,
+				"description": "Refused intake and the matching Tracker IDs."
 			},
 			{
 				"name": "TrackerAdapterPollError.constructor.message",
@@ -541,11 +547,13 @@
 			},
 			{
 				"name": "duplicateIntakeMatches",
-				"type": "string[]"
+				"type": "string[]",
+				"description": "Matching Tracker IDs in rank order, with ignored matches taking priority."
 			},
 			{
 				"name": "recordDuplicateIntake",
-				"type": "void"
+				"type": "void",
+				"description": "Records the refusal for Chief of Staff without linking the remote issue."
 			},
 			{
 				"name": "assertTrackerPollActive",
@@ -1176,23 +1184,27 @@
 					{
 						"name": "duplicateIntakeMatches.context",
 						"type": "TrackerAdapterIntakeContext",
-						"required": true
+						"required": true,
+						"description": "Tracker journal, intake policy and clock used to read candidate items."
 					},
 					{
 						"name": "duplicateIntakeMatches.source",
 						"type": "TrackerAdapterSource",
-						"required": true
+						"required": true,
+						"description": "Source whose project and prefix qualify the eligible matches."
 					},
 					{
 						"name": "duplicateIntakeMatches.record",
 						"type": "TrackerAdapterIntakeRecord",
-						"required": true
+						"required": true,
+						"description": "Proposed external issue or follow-up to compare against Tracker items."
 					}
 				],
 				"outputs": [
 					{
 						"name": "duplicateIntakeMatches",
-						"type": "string[]"
+						"type": "string[]",
+						"description": "Matching Tracker IDs in rank order, with ignored matches taking priority."
 					}
 				],
 				"errors": [],
@@ -1204,23 +1216,27 @@
 					{
 						"name": "recordDuplicateIntake.context",
 						"type": "TrackerAdapterIntakeContext",
-						"required": true
+						"required": true,
+						"description": "Tracker store and clock for the duplicate review note."
 					},
 					{
 						"name": "recordDuplicateIntake.source",
 						"type": "TrackerAdapterSource",
-						"required": true
+						"required": true,
+						"description": "Source identifier used to group repeated reports for the same external item."
 					},
 					{
 						"name": "recordDuplicateIntake.action",
 						"type": "TrackerAdapterAction",
-						"required": true
+						"required": true,
+						"description": "Refused intake and the matching Tracker IDs."
 					}
 				],
 				"outputs": [
 					{
 						"name": "recordDuplicateIntake",
-						"type": "void"
+						"type": "void",
+						"description": "Records the refusal for Chief of Staff without linking the remote issue."
 					}
 				],
 				"errors": [],

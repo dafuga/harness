@@ -89,7 +89,8 @@
 			{
 				"name": "TrackerItemReadRepository.candidates.now",
 				"type": "number",
-				"required": false
+				"required": false,
+				"description": "UTC epoch milliseconds used to select recent completions. Defaults to the repository clock."
 			},
 			{
 				"name": "TrackerItemReadRepository.list.filters",
@@ -377,7 +378,8 @@
 					{
 						"name": "TrackerItemReadRepository.candidates.now",
 						"type": "number",
-						"required": false
+						"required": false,
+						"description": "UTC epoch milliseconds used to select recent completions. Defaults to the repository clock."
 					}
 				],
 				"outputs": [

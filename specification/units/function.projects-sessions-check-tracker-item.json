@@ -54,32 +54,38 @@
 			{
 				"name": "trackerAddDuplicateProbes.fields",
 				"type": "TrackerItemInput",
-				"required": true
+				"required": true,
+				"description": "Proposed title, question, agent and optional parent after input aliases are applied."
 			},
 			{
 				"name": "trackerAddDuplicateProbes.context",
 				"type": "TrackerItemMutationContext",
-				"required": true
+				"required": true,
+				"description": "Candidate items used to resolve the requested parent."
 			},
 			{
 				"name": "trackerAddDuplicateProbes.force",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether the caller permits creating an otherwise duplicate item."
 			},
 			{
 				"name": "trackerQuestionDuplicateProbe.fields",
 				"type": "TrackerItemInput",
-				"required": true
+				"required": true,
+				"description": "Proposed fields for an existing item, including whether to ask Daniel."
 			},
 			{
 				"name": "trackerQuestionDuplicateProbe.current",
 				"type": "TrackerItemSnapshot",
-				"required": true
+				"required": true,
+				"description": "Stored item whose existing question and identity constrain the search."
 			},
 			{
 				"name": "trackerQuestionDuplicateProbe.force",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether duplicate question refusal is bypassed."
 			},
 			{
 				"name": "trackerItemError.message",
@@ -156,23 +162,27 @@
 					{
 						"name": "trackerAddDuplicateProbes.fields",
 						"type": "TrackerItemInput",
-						"required": true
+						"required": true,
+						"description": "Proposed title, question, agent and optional parent after input aliases are applied."
 					},
 					{
 						"name": "trackerAddDuplicateProbes.context",
 						"type": "TrackerItemMutationContext",
-						"required": true
+						"required": true,
+						"description": "Candidate items used to resolve the requested parent."
 					},
 					{
 						"name": "trackerAddDuplicateProbes.force",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Whether the caller permits creating an otherwise duplicate item."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerAddDuplicateProbes",
-						"type": "{ parent: string | undefined; probes: TrackerDuplicateProbe[] }"
+						"type": "{ parent: string | undefined; probes: TrackerDuplicateProbe[] }",
+						"description": "A resolved parent ID when available and probes for the title and any question."
 					}
 				],
 				"errors": [],
@@ -184,23 +194,27 @@
 					{
 						"name": "trackerQuestionDuplicateProbe.fields",
 						"type": "TrackerItemInput",
-						"required": true
+						"required": true,
+						"description": "Proposed fields for an existing item, including whether to ask Daniel."
 					},
 					{
 						"name": "trackerQuestionDuplicateProbe.current",
 						"type": "TrackerItemSnapshot",
-						"required": true
+						"required": true,
+						"description": "Stored item whose existing question and identity constrain the search."
 					},
 					{
 						"name": "trackerQuestionDuplicateProbe.force",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Whether duplicate question refusal is bypassed."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerQuestionDuplicateProbe",
-						"type": "TrackerDuplicateProbe | undefined"
+						"type": "TrackerDuplicateProbe | undefined",
+						"description": "Search probe for a new question, or undefined when the update does not raise one."
 					}
 				],
 				"errors": [],
@@ -232,7 +246,8 @@
 				"outputs": [
 					{
 						"name": "trackerItemError",
-						"type": "TrackerItemRequestError"
+						"type": "TrackerItemRequestError",
+						"description": "Error carrying the HTTP status and optional structured duplicate details."
 					}
 				],
 				"errors": [],
