@@ -43,9 +43,16 @@ export function recordedHostEvent(
 		activityAt: session.activityAt,
 		exitCode: session.exitCode,
 		diagnostic: session.diagnostic,
-		contextHandoff:
-			session.state !== 'live' && store.getMeta(contextCloseKey(session.id)) === String(run.id)
+		contextHandoff: confirmedContextHandoff(run, session, store)
 	};
+}
+
+function confirmedContextHandoff(
+	run: TrackerRunReceipt,
+	session: TrackerHostSession,
+	store: TrackerPersistenceService
+) {
+	return session.state !== 'live' && store.getMeta(contextCloseKey(session.id)) === String(run.id);
 }
 
 function missingSessionEvent(

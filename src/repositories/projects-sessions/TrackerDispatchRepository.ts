@@ -33,10 +33,13 @@ import {
 	assertLegacyDispatchRollbackSafe,
 	dispatchRunRows,
 	legacyDispatchRuns,
-	legacyUnstarted,
 	managedDispatchRuns
 } from './tracker-dispatch-repository/dispatchRunRows';
-import { commitDecision, dueStartKey } from './tracker-dispatch-repository/dispatchCommit';
+import {
+	commitDecision,
+	dueStartKey,
+	retireLegacyRun
+} from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
 import { trackerDispatchControl } from './tracker-dispatch-repository/dispatchLaunchControl';
 import { ensureTrackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
@@ -93,19 +96,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	retireLegacy(run: TrackerRunReceipt): void {
-		this.store.commitLocal(() => {
-			const now = (this.options.now ?? this.store.now)();
-			this.store.database
-				.prepare(
-					`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',
-					failure_reason = 'legacy launch expired before startup', ended_at = ?
-				WHERE r.id = ? AND r.item_id = ? AND r.auto_token = ? AND r.queued_at = ?
-				AND ${legacyUnstarted}
-				AND NOT EXISTS (SELECT 1 FROM meta WHERE k = 'harness_dispatch_run:' || r.id)`
-				)
-				.run(now, run.id, run.item_id, run.auto_token, run.queued_at);
-			return { result: undefined };
-		});
+		retireLegacyRun(this.store, run, (this.options.now ?? this.store.now)());
 	}
 
 	/** Call after quiescing the native writer, before starting the legacy dispatcher. */

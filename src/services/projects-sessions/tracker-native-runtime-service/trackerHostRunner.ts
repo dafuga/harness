@@ -41,6 +41,11 @@ import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBud
 import { recordOverdueAlert } from './trackerHostWatchdogAlerts';
 import { automaticHostHold } from './trackerQueueAdmission';
 
+const automaticLaunchBlocked = {
+	type: 'startup-failed',
+	reason: 'automatic launch no longer permitted'
+} as const;
+
 export function trackerHostRunner(
 	store: TrackerPersistenceService,
 	driver: TrackerHostLaunchPort,
@@ -53,24 +58,19 @@ export function trackerHostRunner(
 	let inventory = emptyHostInventory();
 	const legacySession = legacySessionReader(legacyRunDirectory, () => inventory.sessions);
 	const report = trackerHostReport({ store, driver, routeFor, now }, options.verifyCommand);
+	const host = { store, driver, tmux, node };
 	return {
 		runner: {
 			async refresh(signal: AbortSignal, runs: readonly TrackerRunReceipt[]) {
 				report.retain(runs);
-				const refreshed = await trackerHostInventory(
-					{ store, driver, tmux, node, runs, keys: runs.map(attemptKey), now: now() },
-					signal
-				);
+				const refreshed = await refreshTrackerHostInventory({ ...host, runs, now: now() }, signal);
 				signal.throwIfAborted();
 				inventory = refreshed;
 			},
 			async start(reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) {
 				const item = items.getStored(reservation.run.item_id);
 				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
-					return {
-						type: 'startup-failed',
-						reason: 'automatic launch no longer permitted'
-					} as const;
+					return automaticLaunchBlocked;
 				const result = await launchApprovedItem(
 					{ driver, node, routeFor, store },
 					{ item, reservation, instructions },
@@ -99,6 +99,13 @@ export function trackerHostRunner(
 		},
 		sessions: (itemId: string) => itemSessions({ store, items, ...inventory }, itemId)
 	};
+}
+
+function refreshTrackerHostInventory(
+	input: Omit<Parameters<typeof trackerHostInventory>[0], 'keys'>,
+	signal: AbortSignal
+) {
+	return trackerHostInventory({ ...input, keys: input.runs.map(attemptKey) }, signal);
 }
 
 function emptyHostInventory() {

@@ -128,6 +128,29 @@ async function finishHandoff(
 		);
 		return;
 	}
+	if (await closeHandoff(store, driver, { pane, attempt, stillComplete }, signal))
+		contextAlert(
+			store,
+			target,
+			now,
+			'Saved the handoff and closed the idle pane. Tracker will request a fresh session.'
+		);
+}
+
+async function closeHandoff(
+	store: TrackerPersistenceService,
+	driver: TrackerWatchdogPort,
+	{
+		pane,
+		attempt,
+		stillComplete
+	}: {
+		pane: WatchdogPane;
+		attempt: TrackerHandoffAttempt;
+		stillComplete: () => boolean;
+	},
+	signal: AbortSignal
+) {
 	const key = attempt.token && contextCloseKey(attempt.token);
 	const closed = await driver.close?.(
 		{
@@ -144,14 +167,8 @@ async function finishHandoff(
 		},
 		signal
 	);
-	if (closed)
-		contextAlert(
-			store,
-			target,
-			now,
-			'Saved the handoff and closed the idle pane. Tracker will request a fresh session.'
-		);
-	else if (key) store.writeMeta({ [key]: '' });
+	if (!closed && key) store.writeMeta({ [key]: '' });
+	return closed;
 }
 
 function handoffAttempt(
