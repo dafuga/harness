@@ -88,7 +88,11 @@ export function trackerHostRunner(
 				() => inventory.panes
 			),
 			observe: (run: TrackerRunReceipt, key: string, signal: AbortSignal) =>
-				report(recordedHostEvent(run, { key, ...inventory, items, legacySession }), run, signal),
+				report(
+					recordedHostEvent(run, { key, ...inventory, items, store, legacySession }),
+					run,
+					signal
+				),
 			overdue: (run: TrackerRunReceipt, reason: string) =>
 				recordOverdueAlert(store, run, { reason, at: now() }),
 			...optionalHostControls(driver)
