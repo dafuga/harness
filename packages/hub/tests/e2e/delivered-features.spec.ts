@@ -108,17 +108,17 @@ async function readyVideo(section: Locator, count: number) {
 				)
 			)
 			.toBe(true);
+		await video.scrollIntoViewIfNeeded();
 		await video.evaluate(
 			(element: HTMLVideoElement) =>
 				new Promise<void>((resolve) => {
-					element.requestVideoFrameCallback(() => {
-						element.pause();
-						resolve();
-					});
-					void element.play();
+					element.addEventListener('seeked', () => resolve(), { once: true });
+					const midpoint = element.duration / 2;
+					element.currentTime = element.currentTime === midpoint ? 0 : midpoint;
 				})
 		);
 	}
+	await section.page().evaluate(() => window.scrollTo(0, 0));
 }
 for (const viewport of viewports) {
 	for (const scheme of ['light', 'dark'] as const) {
