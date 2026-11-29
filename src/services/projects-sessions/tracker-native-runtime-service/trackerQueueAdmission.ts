@@ -20,7 +20,10 @@ import {
 	continuesStartedRun,
 	isDueNow
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
-import { retryStart } from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
+import {
+	currentPick,
+	retryStart
+} from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,
@@ -72,7 +75,7 @@ function intendedRung(
 	intent: TrackerLaunchIntent,
 	policy: TrackerDispatchPolicy
 ) {
-	const pick = intent.scheduledPick ?? policy.pickModel(item);
+	const pick = currentPick(item, intent.scheduledPick ?? policy.pickModel(item), policy);
 	return 'error' in pick ? null : pick.rung;
 }
 
