@@ -17,9 +17,10 @@ export function impactSeeds(changes: TreeChange[], sides: Sides): ImpactSeeds {
 	const result: ImpactSeeds = { changed: [], seeds: [], direct: new Set(), expansions: [] };
 	for (const change of changes) {
 		const side = change.status === 'removed' ? sides.base : sides.head;
-		const { classification } = classifyPath(change.path, side.config);
+		const { classification: pathClass } = classifyPath(change.path, side.config);
 		const unit =
 			registryUnit(change.path) ?? owner(change.path, side) ?? owner(change.path, sides.base);
+		const classification = pathClass === 'other' && unit ? 'source' : pathClass;
 		result.changed.push({ ...change, classification, ...(unit ? { unit } : {}) });
 		if (unit) result.direct.add(unit);
 		if (classification !== 'ignored') addSelection(result, change, classification, sides);
