@@ -8,7 +8,7 @@ export async function readHome(api: BrowserApi): Promise<ReadHomeResult> {
 	try {
 		return await api.get<ReadHomeResult>('/api/hub-home');
 	} catch {
-		return { granted: false, snapshot: null };
+		return { granted: false, snapshot: null, transient: true };
 	}
 }
 

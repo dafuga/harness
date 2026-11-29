@@ -52,7 +52,12 @@ export class LinkedHomeService {
 		const listed = await this.computers();
 		const computers = listed ?? [];
 		const online = computers.filter((computer) => computer.online).slice(0, parallel);
-		const results = await Promise.all(online.map((computer) => this.ask(computer.hostId)));
+		const results = await Promise.all(
+			online.map(async (computer) => {
+				const snapshot = await this.ask(computer.hostId);
+				return snapshot?.overview.status === 'ready' ? snapshot : null;
+			})
+		);
 		this.shown.clear();
 		for (const [index, snapshot] of results.entries())
 			if (snapshot) this.shown.set(online[index].hostId, completeHomeSnapshot(snapshot));

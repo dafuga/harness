@@ -25,6 +25,7 @@
 		localOverview,
 		link,
 		accountName = '',
+		freshness,
 		accountMenu,
 		needsHref = resolve('/') + '?view=needs-you',
 		needsOnly = false,
@@ -36,6 +37,7 @@
 		localOverview?: HomeLiveOverview;
 		link: RealtimeState | null;
 		accountName?: string;
+		freshness?: string;
 		accountMenu?: Snippet;
 		needsHref?: string;
 		needsOnly?: boolean;
@@ -83,6 +85,11 @@
 		</hx-a>
 	{/if}
 	<hx-div class="hh-account">
+		{#if freshness !== undefined}<hx-span
+				class="hh-freshness"
+				role="status"
+				aria-label="Home data freshness">{freshness}</hx-span
+			>{/if}
 		<hx-button
 			type="button"
 			class="hh-account-trigger"

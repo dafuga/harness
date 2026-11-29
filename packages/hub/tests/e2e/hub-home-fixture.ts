@@ -93,9 +93,14 @@ export async function hubHomeFixture(page: Page, mode: HomeFixtureState, live = 
 	await page.route('**/api/hub-home', async (route) => {
 		if (mode === 'loading') await pending;
 		const granted = state.signedIn && state.actor.id === ada.id;
-		const hasSnapshot = granted && (mode !== 'unavailable' || released);
 		await route.fulfill({
-			json: { granted, snapshot: hasSnapshot ? snapshot : null, controlled: [...controlled], live }
+			json: {
+				granted,
+				...(granted && { actorId: state.actor.id }),
+				snapshot: granted && (mode !== 'unavailable' || released) ? snapshot : null,
+				controlled: [...controlled],
+				live
+			}
 		});
 	});
 	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
