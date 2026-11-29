@@ -1,5 +1,12 @@
 /* global document, location, window, getComputedStyle, FormData */
-export function githubTokenPage(stage, path, origin, expires, requireCurrentForm) {
+export function githubTokenPage(
+	stage,
+	path,
+	origin,
+	expires,
+	requireCurrentForm,
+	currentFieldsMatch
+) {
 	const formPath = '/settings/personal-access-tokens/new';
 	const generateSelector = '[data-target="fgpat-confirmation-dialog.button"]';
 	const text = (node) => node?.textContent.trim().replace(/\s+/g, ' ');
@@ -86,7 +93,8 @@ export function githubTokenPage(stage, path, origin, expires, requireCurrentForm
 
 	function scopeMatches(scope) {
 		const currentOwner = one(scope, '#resource-owner-select-panel-button');
-		if (currentOwner) return currentScopeMatches(scope, currentOwner);
+		if (currentOwner)
+			return text(currentOwner) === 'dafuga' && currentFieldsMatch(new FormData(scope));
 		if (requireCurrentForm) return false;
 		const tokenName = one(scope, 'input', (input) => fieldLabel(input, 'Token name'));
 		const owner = button(scope, 'Resource owner');
@@ -116,50 +124,6 @@ export function githubTokenPage(stage, path, origin, expires, requireCurrentForm
 			Boolean(button(scope, 'Repositories (2)')) &&
 			Boolean(button(scope, 'Account (0)')) &&
 			permissionLevelsMatch(scope)
-		);
-	}
-
-	function currentScopeMatches(scope, owner) {
-		const fields = new FormData(scope);
-		const sole = (field, expected) => {
-			const values = fields.getAll(field);
-			return values.length === 1 && values[0] === expected;
-		};
-		const owners = fields.getAll('target_name');
-		const permission = 'integration[default_permissions]';
-		const allowed = new Map([
-			[permission + '[issues]', 'write'],
-			[permission + '[metadata]', 'read']
-		]);
-		const formFields = new Set([
-			'authenticity_token',
-			'filter',
-			'target_name',
-			'install_target',
-			'repository_ids[]',
-			'user_programmatic_access[name]',
-			'user_programmatic_access[description]',
-			'user_programmatic_access[default_expires_at]',
-			'user_programmatic_access[custom_expires_at]'
-		]);
-		const allowedField = ([key, value]) => {
-			if (formFields.has(key)) return true;
-			return (
-				/^integration\[default_permissions\]\[[a-z_]+\]$/.test(key) &&
-				value === (allowed.get(key) || 'none')
-			);
-		};
-		return (
-			text(owner) === 'dafuga' &&
-			owners.length > 0 &&
-			owners.every((value) => value === 'dafuga') &&
-			sole('user_programmatic_access[name]', 'buildflexity-slack-qa-github-issues') &&
-			sole('install_target', 'selected') &&
-			sole('repository_ids[]', '695389920') &&
-			sole('user_programmatic_access[default_expires_at]', '90') &&
-			sole('user_programmatic_access[custom_expires_at]', '') &&
-			[...fields].every(allowedField) &&
-			[...allowed].every(([key, value]) => sole(key, value))
 		);
 	}
 
@@ -211,4 +175,43 @@ export function githubTokenPage(stage, path, origin, expires, requireCurrentForm
 		}
 		return candidates.size === 1 ? [...candidates][0] : null;
 	}
+}
+
+export function currentGitHubFieldsMatch(fields) {
+	const sole = (field, expected) => {
+		const values = fields.getAll(field);
+		return values.length === 1 && values[0] === expected;
+	};
+	const owners = fields.getAll('target_name');
+	const permission = 'integration[default_permissions]';
+	const allowed = new Map([
+		[permission + '[issues]', 'write'],
+		[permission + '[metadata]', 'read']
+	]);
+	const formFields = new Set([
+		'authenticity_token',
+		'filter',
+		'target_name',
+		'install_target',
+		'repository_ids[]',
+		'user_programmatic_access[name]',
+		'user_programmatic_access[description]',
+		'user_programmatic_access[default_expires_at]',
+		'user_programmatic_access[custom_expires_at]'
+	]);
+	const allowedField = ([key, value]) =>
+		formFields.has(key) ||
+		(/^integration\[default_permissions\]\[[a-z_]+\]$/.test(key) &&
+			value === (allowed.get(key) || 'none'));
+	return (
+		owners.length > 0 &&
+		owners.every((value) => value === 'dafuga') &&
+		sole('user_programmatic_access[name]', 'buildflexity-slack-qa-github-issues') &&
+		sole('install_target', 'selected') &&
+		sole('repository_ids[]', '695389920') &&
+		sole('user_programmatic_access[default_expires_at]', '90') &&
+		sole('user_programmatic_access[custom_expires_at]', '') &&
+		[...fields].every(allowedField) &&
+		[...allowed].every(([key, value]) => sole(key, value))
+	);
 }

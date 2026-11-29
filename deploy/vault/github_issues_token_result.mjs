@@ -1,3 +1,6 @@
+/* global document */
+import { currentGitHubFieldsMatch } from './github_issues_token_dom.mjs';
+
 const resultPath = '/settings/personal-access-tokens';
 const bodyLimit = 4 * 1024 * 1024;
 const redirectStatus = new Set([301, 302, 303]);
@@ -9,10 +12,15 @@ const maskedReceipt = Buffer.from('<!doctype html><title>Private Vault response<
 export async function armGitHubResult(tab, origin, consume) {
 	const { frameTree } = await tab.send('Page.getFrameTree', {});
 	const frameId = frameTree.frame.id;
+	const { executionContextId } = await tab.send('Page.createIsolatedWorld', {
+		frameId,
+		worldName: 'HarnessVaultResult'
+	});
 	const receipt = Promise.withResolvers();
 	const state = { requests: new Set(), redirects: new Map() };
+	const scope = { origin, frameId, state, executionContextId };
 	tab.listen('Fetch.requestPaused', (event) => {
-		handlePause(tab, event, { origin, frameId, state }).then(
+		handlePause(tab, event, scope).then(
 			(result) => {
 				if (result !== undefined) receipt.resolve(result);
 			},
@@ -42,18 +50,23 @@ async function handlePause(tab, event, scope) {
 	const { requestId, request, redirectedRequestId, responseStatusCode, responseErrorReason } =
 		event;
 	if (responseStatusCode !== undefined || responseErrorReason) {
-		return await handleResponse(tab, event, state, origin);
+		return await handleResponse(tab, event, scope);
 	}
 	const expectedRedirect = state.redirects.get(redirectedRequestId);
 	const url = new URL(request.url);
 	const initialPost = url.href === origin + resultPath && request.method === 'POST';
+	const navigation = event.resourceType === 'Document' && event.frameId === frameId;
 	if (!initialPost && !expectedRedirect) {
+		if (navigation || !['GET', 'HEAD'].includes(request.method)) {
+			await tab.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+			return navigation || url.pathname.startsWith(resultPath) ? null : undefined;
+		}
 		await tab.send('Fetch.continueRequest', { requestId });
 		return;
 	}
 	if (
 		event.frameId !== frameId ||
-		(initialPost && state.requests.size > 0) ||
+		(initialPost && (state.requests.size > 0 || !submissionMatches(request))) ||
 		(expectedRedirect && (url.href !== expectedRedirect || request.method !== 'GET'))
 	) {
 		await tab.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
@@ -63,7 +76,20 @@ async function handlePause(tab, event, scope) {
 	await tab.send('Fetch.continueRequest', { requestId, interceptResponse: true });
 }
 
-async function handleResponse(tab, event, state, origin) {
+function submissionMatches(request) {
+	const contentType = Object.entries(request.headers).find(
+		([name]) => name.toLowerCase() === 'content-type'
+	)?.[1];
+	return (
+		contentType?.split(';')[0].trim().toLowerCase() === 'application/x-www-form-urlencoded' &&
+		typeof request.postData === 'string' &&
+		request.postData.length < 32_768 &&
+		currentGitHubFieldsMatch(new URLSearchParams(request.postData))
+	);
+}
+
+async function handleResponse(tab, event, scope) {
+	const { state, origin, executionContextId } = scope;
 	const { requestId, request, responseStatusCode, responseHeaders = [] } = event;
 	const header = (name) =>
 		responseHeaders.find((entry) => entry.name.toLowerCase() === name)?.value;
@@ -77,9 +103,13 @@ async function handleResponse(tab, event, state, origin) {
 	}
 	let credential = null;
 	try {
-		if (state.requests.has(requestId) && responseStatusCode === 200) {
+		if (
+			state.requests.has(requestId) &&
+			responseStatusCode === 200 &&
+			header('content-type')?.split(';')[0].trim().toLowerCase() === 'text/html'
+		) {
 			const body = await tab.send('Fetch.getResponseBody', { requestId });
-			credential = findCredential(body);
+			credential = await findCredential(tab, executionContextId, body);
 		}
 	} finally {
 		await tab.send('Fetch.fulfillRequest', {
@@ -116,11 +146,27 @@ function approvedRedirect(location, base, origin) {
 	return null;
 }
 
-function findCredential({ body, base64Encoded }) {
+async function findCredential(tab, contextId, { body, base64Encoded }) {
 	if (body.length > bodyLimit) return null;
 	const content = base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body;
-	const matches = new Set(
-		content.match(/(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{40,117}(?![A-Za-z0-9_])/g)
-	);
+	const { result } = await tab.send('Runtime.evaluate', {
+		contextId,
+		expression: `(${readIssuanceField})(${JSON.stringify(content)})`,
+		returnByValue: true
+	});
+	return result?.value ?? null;
+}
+
+// An unattached template keeps provider scripts, markup and resources inert.
+function readIssuanceField(html) {
+	const template = document.createElement('template');
+	template.innerHTML = html;
+	const matches = new Set();
+	for (const field of template.content.querySelectorAll(
+		'#new-oauth-token,.new-token-value,clipboard-copy[value],output'
+	)) {
+		const value = field.getAttribute('value') ?? field.textContent.trim();
+		if (/^github_pat_[A-Za-z0-9_]{40,117}$/.test(value)) matches.add(value);
+	}
 	return matches.size === 1 ? matches.values().next().value : null;
 }

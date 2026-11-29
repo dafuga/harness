@@ -83,13 +83,19 @@ test(
 			if (request.method === 'GET' && request.url === formPath) return response.end(html);
 			if (request.method === 'GET' && request.url?.startsWith(resultPath + '/12345')) {
 				resultRequests.push('result');
-				const ambiguous = resultMode === 'ambiguous' ? 'github_pat_' + 'different_'.repeat(8) : '';
-				return response.end(`<!doctype html><output>${dummy} ${ambiguous}</output>
+				const second = 'github_pat_' + 'different_'.repeat(8);
+				const field = resultMode === 'comment' ? `<!-- ${dummy} -->` : `<output>${dummy}</output>`;
+				const ambiguous = resultMode === 'ambiguous' ? `<output>${second}</output>` : '';
+				return response.end(`<!doctype html>${field}${ambiguous}
 					<script>fetch('/result-rendered')</script>`);
 			}
 			if (request.method === 'GET' && request.url === '/result-rendered') {
 				resultRequests.push('rendered');
 				return response.end('');
+			}
+			if (request.method === 'POST' && request.url === '/unexpected-issuance') {
+				resultRequests.push('unexpected submission');
+				return response.writeHead(400).end();
 			}
 			if (request.method === 'POST' && request.url === resultPath) {
 				let body = '';
@@ -186,6 +192,20 @@ test(
 			resultMode = 'ambiguous';
 			assert.equal(await maskedTransfer(true), unconfirmed, 'rejects multiple distinct candidates');
 			assert.deepEqual(resultRequests, ['result', 'result'], 'ambiguous response never executes');
+			resultMode = 'comment';
+			assert.equal(await maskedTransfer(true), unconfirmed, 'ignores token-shaped comments');
+			assert.deepEqual(resultRequests, ['result', 'result', 'result']);
+			for (const change of [
+				"this.form.elements['repository_ids[]'].value = '1'",
+				"this.form.action = '/unexpected-issuance'"
+			]) {
+				html = currentForm.replace(
+					"onclick=\"document.querySelector('#privacy')",
+					`onclick="${change}; document.querySelector('#privacy')`
+				);
+				assert.equal(await maskedTransfer(true), unconfirmed, 'rejects changes during submission');
+			}
+			assert.deepEqual(resultRequests, ['result', 'result', 'result']);
 			html = form;
 			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
@@ -214,7 +234,7 @@ test(
 				),
 				'confirmation unavailable; check provider state before retrying'
 			);
-			assert.deepEqual(seen, Array(4).fill('true'));
+			assert.deepEqual(seen, Array(5).fill('true'));
 		} finally {
 			server.close();
 			browser.kill();

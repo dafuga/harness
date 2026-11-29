@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { installPrivacyMask, openPrivateTab } from './github_issues_browser.mjs';
-import { githubTokenPage } from './github_issues_token_dom.mjs';
+import { currentGitHubFieldsMatch, githubTokenPage } from './github_issues_token_dom.mjs';
 import { prepareGitHubToken } from './github_issues_token_prepare.mjs';
 import { prepareCurrentGitHubForm } from './github_issues_token_prepare_current.mjs';
 import { armGitHubResult } from './github_issues_token_result.mjs';
@@ -63,13 +63,12 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 }
 
 function run(tab, stage, path, scope) {
-	return evaluate(tab, githubTokenPage, [
-		stage,
-		path,
-		scope.origin,
-		scope.expires,
-		scope.requireCurrentForm
-	]);
+	return evaluate(
+		tab,
+		githubTokenPage,
+		[stage, path, scope.origin, scope.expires, scope.requireCurrentForm],
+		currentGitHubFieldsMatch
+	);
 }
 
 async function evaluate(tab, action, args, callback) {
