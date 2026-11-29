@@ -25,7 +25,8 @@ export const nativeJsonCommands = new Set([
 	'autolaunch',
 	'watchdog',
 	'needs-attention',
-	'review'
+	'review',
+	'draft'
 ]);
 
 export function formatNativeTrackerInspection(command: string, data: NativeTrackerInspection) {

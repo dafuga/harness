@@ -5,8 +5,8 @@
 	gap: var(--hx-space-8);
 	min-width: 0;
 	padding: var(--hx-space-12) var(--hx-space-16);
-	border: 1px solid var(--hx-color-border);
-	border-radius: var(--hx-radius-medium, 8px);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-small);
 	background: var(--hx-color-surface);
 }
 .hh-home .hb-card[data-needs] {
@@ -19,11 +19,11 @@
 	gap: var(--hx-space-8);
 	min-width: 0;
 	color: var(--hx-color-text-muted);
-	font-size: 0.8125rem;
+	font-size: var(--hx-type-size-compact);
 }
 .hh-home .hb-project {
 	overflow: hidden;
-	font-weight: 700;
+	font-weight: var(--hx-style-weight-bold);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -36,7 +36,7 @@
 }
 .hh-home .hb-urgent {
 	color: var(--hx-color-error);
-	font-weight: 700;
+	font-weight: var(--hx-style-weight-bold);
 }
 /* The title button covers the card, so the whole card opens the detail. */
 .hh-home .hb-open {
@@ -50,8 +50,8 @@
 	background: none;
 	color: var(--hx-color-text);
 	font: inherit;
-	font-weight: 600;
-	line-height: 1.4;
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: var(--hx-style-leading-snug);
 	text-align: start;
 	overflow-wrap: anywhere;
 }
@@ -63,7 +63,7 @@
 /* A card's other controls and links sit above the title button, which covers the whole card. */
 .hh-home :is(.hb-pr, .hb-answer, .hb-line a) {
 	position: relative;
-	z-index: 1;
+	z-index: var(--hx-layer-raised);
 }
 .hh-home .hb-pr {
 	color: var(--hx-color-info);
@@ -82,7 +82,7 @@
 	-webkit-line-clamp: 1;
 	line-clamp: 1;
 	color: var(--hx-color-text-supporting);
-	font-size: 0.875rem;
+	font-size: var(--hx-type-size-sm);
 	overflow-wrap: anywhere;
 }
 .hh-home .hb-answer {
@@ -97,7 +97,7 @@
 .hh-home .hb-reason .hb-mark {
 	width: 0.5rem;
 	height: 0.5rem;
-	border-radius: 2px;
+	border-radius: var(--hx-radius-hairline);
 	background: var(--hx-color-error);
 }
 .hh-home .hb-tags {
@@ -107,14 +107,14 @@
 }
 .hh-home .hb-tag {
 	padding: var(--hx-space-2) var(--hx-space-8);
-	border-radius: var(--hx-radius-small, 6px);
+	border-radius: var(--hx-radius-small);
 	background: var(--hx-color-surface-raised);
 	color: var(--hx-color-text-supporting);
-	font-size: 0.8125rem;
+	font-size: var(--hx-type-size-compact);
 }
 .hh-home :is(.hb-note, .hb-merged, .hb-empty) {
 	color: var(--hx-color-text-muted);
-	font-size: 0.8125rem;
+	font-size: var(--hx-type-size-compact);
 }
 .hh-home .hb-empty {
 	padding: var(--hx-space-8);
