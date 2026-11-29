@@ -70,6 +70,7 @@ async function proveWorkerLifecycle() {
 
 async function proveDispatchRecovery() {
 	vi.useFakeTimers();
+	vi.setSystemTime(now());
 	const database = new DatabaseSync(':memory:');
 	const runtime = configuredSpoke(database, () => Date.now());
 	const scheduler = runtime.scheduler!;
