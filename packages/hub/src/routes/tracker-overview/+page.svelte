@@ -9,6 +9,7 @@
 	import DeliveredFeatures from '../../components/projects-sessions/DeliveredFeatures.svelte';
 	import HubFrame from '../../components/shared-primitives/HubFrame.svelte';
 	import LoginPanel from '../../components/accounts-access/login-panel/LoginPanel.svelte';
+	import '$reports/lib/styles/home-scheme.css';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { readOverview, watchWhileVisible } from './overviewClient';
 	import type { OverviewOutcome } from './overviewClient.types';
@@ -51,28 +52,30 @@
 <svelte:head>
 	<title>Harness · Project overview</title>
 </svelte:head>
-<HubFrame>
-	{#if !session.actor}
-		<LoginPanel reason="Sign in with Google to see the Project Overview." />
-	{:else if outcome?.kind === 'denied'}
-		<Notice as="div" className="po-notice" role="alert"
-			>This account cannot read the Project Overview.</Notice
-		>
-	{:else if outcome?.kind === 'failed'}
-		<Notice as="div" className="po-notice" role="alert"
-			>The Project Overview could not be read. It is read again while this page is open.</Notice
-		>
-	{:else}
-		<ProjectOverview
-			snapshot={outcome?.kind === 'owner' ? outcome.snapshot : null}
-			{project}
-			standalone={false}
-		>
-			{#snippet deliveries()}
-				{#if outcome?.kind === 'owner' && project}
-					{#key project}<DeliveredFeatures {project} />{/key}
-				{/if}
-			{/snippet}
-		</ProjectOverview>
-	{/if}
-</HubFrame>
+<hx-div class="home-scheme">
+	<HubFrame>
+		{#if !session.actor}
+			<LoginPanel reason="Sign in with Google to see the Project Overview." />
+		{:else if outcome?.kind === 'denied'}
+			<Notice as="div" className="po-notice" role="alert"
+				>This account cannot read the Project Overview.</Notice
+			>
+		{:else if outcome?.kind === 'failed'}
+			<Notice as="div" className="po-notice" role="alert"
+				>The Project Overview could not be read. It is read again while this page is open.</Notice
+			>
+		{:else}
+			<ProjectOverview
+				snapshot={outcome?.kind === 'owner' ? outcome.snapshot : null}
+				{project}
+				standalone={false}
+			>
+				{#snippet deliveries()}
+					{#if outcome?.kind === 'owner' && project}
+						{#key project}<DeliveredFeatures {project} />{/key}
+					{/if}
+				{/snippet}
+			</ProjectOverview>
+		{/if}
+	</HubFrame>
+</hx-div>

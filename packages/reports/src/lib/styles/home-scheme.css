@@ -1,7 +1,6 @@
 /* @harness-uid u_uvdzwua6yi */
-/* The homepage follows the visitor's color scheme. Dark is the shared Harness palette. Light is
-   mixed from those same catalog colors: the outer .home-scheme reads them before .home-page
-   reassigns the public tokens, so every shared control inside the page follows the scheme too. */
+/* Opt-in Hub surfaces follow the visitor's color scheme. The wrapper reads the shared palette
+   before its content reassigns the public tokens for controls inside the light surface. */
 .home-scheme {
 	--home-ink: var(--hx-color-background);
 	--home-paper: var(--hx-color-text);
@@ -32,7 +31,12 @@
 	--home-light-success-soft: color-mix(in srgb, var(--home-pass) 18%, transparent);
 }
 @media (prefers-color-scheme: light) {
-	.home-page {
+	.home-scheme > .workspace {
+		color: var(--hx-color-text);
+		--hx-color-primary: var(--home-light-accent);
+	}
+	.home-page,
+	.home-scheme > .workspace {
 		color-scheme: light;
 		--home-accent: var(--home-light-accent);
 		--hx-color-background: var(--home-light-background);
