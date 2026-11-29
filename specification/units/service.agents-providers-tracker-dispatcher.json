@@ -2846,12 +2846,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "function.projects-sessions-tracker-unattended-hold",
+			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "repository.agents-providers-module-task",
+			"unit": "function.projects-sessions-tracker-unattended-hold",
 			"via": "import",
 			"origin": "derived"
 		}
