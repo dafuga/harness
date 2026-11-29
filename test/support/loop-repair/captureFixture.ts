@@ -1,3 +1,7 @@
+import { readRegression } from '../../../src/utils/regressionHistory';
+import { EvidenceTreeAdapter } from '../../../src/adapters/verification-evidence/EvidenceTreeAdapter';
+import { HistoryNoteRepository } from '../../../src/repositories/git-source-history/history-note-repository/HistoryNoteRepository';
+import { createHash } from 'node:crypto';
 import { ScenarioRepository } from '../../../src/repositories/verification-evidence/ScenarioRepository';
 import { UnitRegistryRepository } from '../../../src/repositories/verification-evidence/UnitRegistryRepository';
 import { readFile } from 'node:fs/promises';
@@ -148,3 +152,42 @@ if (directory) {
  writeFileSync(directory+'/captures.ndjson', [JSON.stringify({evidence:'sample', kind:'benchmark', state:'sample', file:'sample.json', mediaType:'application/json'}),JSON.stringify(screen),JSON.stringify({...screen,evidence:'sample-screen',file:'slot.png'})].join('\\n')+'\\n');
 }
 assert.equal(value, 3);`;
+
+/** A Git-backed rebuild keeps the pixels, while loss of those bytes rejects the proof. */
+export async function expectSavedScreens(root: string, commit: string): Promise<void> {
+	await expectSquashedScreens(root, commit);
+	const out = join(root, 'history');
+	await runHarness(['history', 'build', '--out', out, '--limit', '3'], root);
+	const index = JSON.parse(await readFile(join(out, 'index.json'), 'utf8'));
+	expect(index.benchmarks, 'history retains focused performance observations').toContainEqual(
+		expect.objectContaining({ unit: 'function.sample', metric: 'latency-warm-ms' })
+	);
+	const detail = JSON.parse(await readFile(join(out, 'revisions', commit + '.json'), 'utf8'));
+	expect(detail.regressions[0].green.captures).toContainEqual(
+		expect.objectContaining({
+			unit: 'function.sample',
+			capture: expect.objectContaining({ media: expect.stringMatching(/^media\//) })
+		})
+	);
+	const screen = detail.regressions[0].green.captures[0];
+	for (const kept of detail.regressions[0].green.captures) {
+		const bytes = await readFile(join(out, kept.capture.media));
+		expect(createHash('sha256').update(bytes).digest('hex')).toBe(kept.capture.sha256);
+	}
+	expect(screen.capture.media, 'rebuilt history resolves focused screenshot media').toMatch(
+		/^media\//
+	);
+	expect((await readFile(join(out, screen.capture.media))).length).toBe(screen.capture.bytes);
+	const note = (await new HistoryNoteRepository(root).read(commit)).entries.find(
+		(entry) => entry.kind === 'regression' && entry.phase === 'green'
+	);
+	if (note?.kind !== 'regression') throw new Error('Expected the recorded checkpoint');
+	const tree = new EvidenceTreeAdapter(root);
+	await expect(
+		readRegression(note, (path) =>
+			path === screen.capture.path
+				? Promise.resolve(undefined)
+				: tree.read(note.evidence.commit, note.evidence.path + '/' + path)
+		)
+	).rejects.toThrow(/capture.*missing/i);
+}
