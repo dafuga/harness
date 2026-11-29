@@ -7,7 +7,7 @@ import type {
 	OwnerHomeSnapshot
 } from './hubHome.types';
 import { agentOpenAsks, askChatAgents, withListedAsk } from './homeOpenAsks';
-import type { HomeLists } from './homeDirectAgents.types';
+import type { AnswerableAsk, HomeLists } from './homeDirectAgents.types';
 export type { HomeLists } from './homeDirectAgents.types';
 
 /**
@@ -117,9 +117,6 @@ export function resolveHomeDecision(
 	);
 	return resolveHomeAnswer(input, ask);
 }
-
-type AnswerableAsk = Pick<HomeOpenAsk, 'options' | 'confirm' | 'since'> &
-	Pick<HomeAgent, 'question'>;
 
 /** An option may move, but its question, effect and required confirmation still have to match. */
 export function resolveHomeAnswer(

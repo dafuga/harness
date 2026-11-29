@@ -23,6 +23,7 @@
 			"listedHomeSnapshot",
 			"resolveHomeDecision",
 			"resolveHomeAnswer",
+			"AnswerableAsk",
 			"HomeLists"
 		]
 	},
