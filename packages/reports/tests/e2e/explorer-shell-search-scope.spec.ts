@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '../../../../test/support/browserTest';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { sha, shellBranch, shellMount } from './support/shellData';
+import { sha, shellBranch, shellHref, shellMount } from './support/shellData';
 import {
 	buildShellFixture,
 	openShellPage,
@@ -54,13 +54,15 @@ test('while the host still holds the tip, a selected commit offers none of its r
 	await opened(page, info, 'shell-search-commit-change', { __searchLag: 900 });
 	await field(page).fill('order');
 	await expect(options(page)).toHaveCount(6);
-	await page.evaluate(
-		(to) => {
-			history.pushState(to, '', '');
-			dispatchEvent(new PopStateEvent('popstate'));
-		},
-		{ branch: shellBranch, commit: sha(3), category: 'functions' }
-	);
+	const commit = sha(3);
+	const previous = shellHref({ branch: shellBranch, commit, category: 'functions' });
+	await page.evaluate((previous) => {
+		const tip = window.location.href;
+		history.replaceState(null, '', previous);
+		history.pushState(null, '', tip);
+	}, previous);
+	await page.goBack();
+	await expect(page.getByRole('status', { name: 'Viewed commit' })).toHaveText(commit);
 	await expect(options(page)).toHaveCount(0);
 	await expect(page.getByText('Loading entities…').first()).toBeVisible();
 	await remember(page, info, 'shell-search-commit-loading');
