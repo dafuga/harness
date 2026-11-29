@@ -4,7 +4,7 @@ import type {
 	ChiefReview,
 	ChiefReviewRow
 } from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.types';
-import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
+import { trackerCosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindowStart';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -50,7 +50,7 @@ function reviewInstruction(id: string, { mode }: ChiefReview) {
 
 /** Publish what Chief of Staff or Daniel raised during the night hold. */
 export function publishApprovedReviews(store: TrackerPersistenceService, now: number): void {
-	if (cosSendWindowStart(now) === null) return;
+	if (trackerCosSendWindowStart(now) === null) return;
 	const query = store.database.prepare(
 		`SELECT id, chief_review FROM items WHERE deleted = 0 AND status <> 'ignored'
 		AND json_extract(chief_review, '$.mode') = 'approved'`

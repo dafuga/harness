@@ -8,7 +8,7 @@ import { TrackerHealthService } from '../../services/projects-sessions/TrackerHe
 import { loadTrackerNodeConfig } from '../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerHealthReport } from '../../services/projects-sessions/TrackerHealthService.types';
 import { rotateTrackerLog } from '../../services/projects-sessions/tracker-health-service/rotateTrackerLog';
-import { selectedTrackerConfig } from './tracker-command/runNativeTracker';
+import { selectedTrackerConfig } from './tracker-command/selectedTrackerConfig';
 
 const usage =
 	'Usage: harness tracker health [--alert] [--json] [--config <path>] [--log <service log>]...';

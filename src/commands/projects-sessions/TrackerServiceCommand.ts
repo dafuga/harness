@@ -11,7 +11,7 @@ import { TrackerHostInstallService } from '../../services/projects-sessions/Trac
 import type { TrackerHostInstallPorts } from '../../services/projects-sessions/TrackerHostInstallService.types';
 import { loadTrackerNodeConfig } from '../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import { harnessSelfCommand } from './tracker-command/harnessSelfCommand';
-import { selectedTrackerConfig } from './tracker-command/runNativeTracker';
+import { selectedTrackerConfig } from './tracker-command/selectedTrackerConfig';
 
 const usage =
 	'Usage: harness tracker service print|install|uninstall [--config <path>] [--executable <absolute Harness launcher>]';

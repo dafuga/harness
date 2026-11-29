@@ -128,7 +128,8 @@ function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {
 	});
 }
 
-export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
+export function primaryShardBootstrap(candidate: CandidateTree): string {
+	const { commit, tree } = candidate;
 	if (![commit, tree].every((value) => /^[0-9a-f]{40}$/.test(value))) return 'exit 75';
 	return [
 		'export PATH="$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"',

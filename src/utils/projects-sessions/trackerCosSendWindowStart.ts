@@ -6,7 +6,7 @@ const closesAt = 22;
 const minute = 60_000;
 
 /** @pure When today's 08:00 to 22:00 Lisbon send window opened, or null during the night hold. */
-export function cosSendWindowStart(now: number): number | null {
+export function trackerCosSendWindowStart(now: number): number | null {
 	const parts = new Intl.DateTimeFormat('en-GB', {
 		timeZone: trackerTimeZone,
 		hour: 'numeric',

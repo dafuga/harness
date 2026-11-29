@@ -11,6 +11,7 @@
 		"source": [
 			"src/repositories/projects-sessions/TrackerOperationRepository.ts",
 			"src/repositories/projects-sessions/TrackerOperationRepository.types.ts",
+			"src/repositories/projects-sessions/tracker-operation-repository/applyItemFields.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.types.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/closedChiefReviewFields.ts",
@@ -43,6 +44,7 @@
 			"TrackerOperationFilter",
 			"TrackerLocalOperation",
 			"TrackerLocalCommit",
+			"applyItemFields",
 			"chiefReviewFields",
 			"readChiefReview",
 			"ChiefReview",
@@ -142,6 +144,16 @@
 				"name": "TrackerOperationRepository.countOpsSince.onlyNode",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "applyItemFields.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "applyItemFields.operation",
+				"type": "TrackerOperation",
+				"required": true
 			},
 			{
 				"name": "chiefReviewFields.operation",
@@ -294,6 +306,10 @@
 			{
 				"name": "TrackerOperationRepository.countOpsSince",
 				"type": "number"
+			},
+			{
+				"name": "applyItemFields",
+				"type": "void"
 			},
 			{
 				"name": "chiefReviewFields",
@@ -489,6 +505,29 @@
 					{
 						"name": "TrackerOperationRepository.countOpsSince",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "applyItemFields",
+				"inputs": [
+					{
+						"name": "applyItemFields.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "applyItemFields.operation",
+						"type": "TrackerOperation",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "applyItemFields",
+						"type": "void"
 					}
 				],
 				"errors": [],
