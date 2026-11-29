@@ -1,0 +1,14 @@
+[WebServer] $ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/ui-remote-phone.spec.ts:28:1 › the iPhone loads straight from a reconnect into the Home board
+  1 passed (6.8s)
