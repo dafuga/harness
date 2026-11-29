@@ -199,6 +199,11 @@ export const commandHelp = [
 	),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
 	plainHelp(
+		'credential',
+		'Request, attach and finish Credential Vault logins; check site recipes.',
+		'credential [options]'
+	),
+	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
