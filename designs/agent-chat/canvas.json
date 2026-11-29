@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"title": "Agent chat: only the conversation, stored in Cloudflare",
+	"title": "Agent chat: conversations encrypted on your devices",
 	"artboards": [
 		{
 			"file": "ChatDesktop.html",
@@ -37,6 +37,10 @@
 		{
 			"file": "WhatIsShown.html",
 			"title": "What is a message, what is folded away, what is stored"
+		},
+		{
+			"file": "ChatPrivacy.html",
+			"title": "Approve a browser, search messages, and recover chats"
 		}
 	]
 }
