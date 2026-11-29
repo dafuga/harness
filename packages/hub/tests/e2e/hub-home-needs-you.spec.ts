@@ -125,13 +125,13 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
 	const release = await holdHome(page);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	await expect(marker).toHaveText('Updating…');
 	await captureNeedsYou(page, 'hub-home-cached');
 	const viewport = page.viewportSize()!;
 	await page.setViewportSize({ width: 390, height: 844 });
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await expect(rowOf(page, 'harbor')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 	const navigation = page.getByRole('navigation', { name: 'Pages', exact: true });
