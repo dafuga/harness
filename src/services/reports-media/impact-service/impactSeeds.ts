@@ -3,7 +3,7 @@ import type { Sides } from './impactSeeds.types';
 import { isDeepStrictEqual } from 'node:util';
 import type { ImpactSeeds } from '../../../utils/reports-media/impactSeeds';
 import type { ImpactSide } from '../../../core/development-tooling/impactTypes';
-import type { UncertainNode } from '../../../core/development-tooling/sourceTypes';
+import type { FileClass, UncertainNode } from '../../../core/development-tooling/sourceTypes';
 import {
 	scenariosDirectory,
 	unitsConfigFile,
@@ -22,25 +22,31 @@ export function impactSeeds(changes: TreeChange[], sides: Sides): ImpactSeeds {
 			registryUnit(change.path) ?? owner(change.path, side) ?? owner(change.path, sides.base);
 		result.changed.push({ ...change, classification, ...(unit ? { unit } : {}) });
 		if (unit) result.direct.add(unit);
-		if (classification === 'ignored') continue;
-		result.seeds.push(...seedsFor(change.path, sides));
-		if (change.path === unitsConfigFile && change.status === 'modified') {
-			const importers = referenceOnlySources(sides);
-			if (importers) {
-				for (const importer of importers) {
-					result.seeds.push(`file:${importer}`);
-					const consumer = owner(importer, sides.head) ?? owner(importer, sides.base);
-					if (consumer) result.direct.add(consumer);
-				}
-				continue;
-			}
-		}
-		const reason = expansionReason(classification);
-		if (reason) {
-			result.expansions.push({ node: `file:${change.path}`, reason, detail: change.path });
-		}
+		if (classification !== 'ignored') addSelection(result, change, classification, sides);
 	}
 	return result;
+}
+
+function addSelection(
+	result: ImpactSeeds,
+	change: TreeChange,
+	classification: FileClass,
+	sides: Sides
+): void {
+	const { path, status } = change;
+	result.seeds.push(...seedsFor(path, sides));
+	const importers =
+		path === unitsConfigFile && status === 'modified' ? referenceOnlySources(sides) : undefined;
+	if (importers) {
+		for (const importer of importers) {
+			result.seeds.push(`file:${importer}`);
+			const consumer = owner(importer, sides.head) ?? owner(importer, sides.base);
+			if (consumer) result.direct.add(consumer);
+		}
+		return;
+	}
+	const reason = expansionReason(classification);
+	if (reason) result.expansions.push({ node: `file:${path}`, reason, detail: path });
 }
 
 /** Only bindings have a bounded impact: their importers are seeds in both dependency graphs. */

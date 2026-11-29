@@ -2,7 +2,7 @@
 	"name": "xt89zg-landing-guards",
 	"goal": "Keep the selected registry and Explorer checks passing on the combined main repair, with real alias bindings and existing page-card behavior preserved",
 	"createdAt": "2026-11-29T04:58:13.802Z",
-	"updatedAt": "2026-11-29T05:09:39.244Z",
+	"updatedAt": "2026-11-29T05:14:50.687Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T05:14:50.687Z",
+			"evidence": "The same committed impact-seeds assertion passed on 8011eaf010 in the same pinned environment; prior failure at 82302a88ce. All 20 Explorer cases pass on 46dbc3a13d including 24/48-card keyboard playback and the unchanged 500 ms limit. Registry impact cases 16/16 and the native profile 3/3."
 		},
 		{
 			"id": "siblings",
