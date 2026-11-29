@@ -14,7 +14,6 @@
 	} from '../models/development-tooling/Environment.types';
 	import type {
 		Environment,
-		EnvironmentKind,
 		NativeAccountContext
 	} from '../models/development-tooling/Environment.types';
 	import { ProjectSyncService } from '../services/projects-sessions/ProjectSyncService';
@@ -35,7 +34,7 @@
 	};
 	setContext(remoteContext, remote);
 	let available = $state(false);
-	let kind = $state<EnvironmentKind>('web');
+	const kind = $derived(account.environment?.kind);
 	const phone = $derived(kind === 'capacitor');
 	const native = $derived(phone || (kind === 'electron' && account.signedIn));
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
@@ -53,14 +52,8 @@
 	// Keep the initial board covered through the first online read. Later connection changes
 	// belong in the board's Connection dialog, which must stay mounted while a user pairs.
 	$effect(() => {
-		if (
-			!phone ||
-			!phoneState ||
-			phoneReady ||
-			phoneState === 'connecting' ||
-			phoneState === 'offline'
-		)
-			return;
+		if (!phone || phoneReady || !phoneState) return;
+		if (phoneState === 'connecting' || phoneState === 'offline') return;
 		if (phoneState !== 'online') {
 			phoneReady = true;
 			return;
@@ -81,8 +74,6 @@
 		/** One adapter per runtime: the desktop preload, the phone's native plugin, or neither. */
 		const environment = account.environment;
 		if (!environment) return;
-		kind = environment.kind;
-		document.documentElement.dataset.environment = kind;
 		workspace.connect(environment.bridge, environment);
 		available = Boolean(environment.bridge);
 		const show = () => {
