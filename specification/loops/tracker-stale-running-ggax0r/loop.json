@@ -2,7 +2,7 @@
 	"name": "tracker-stale-running-ggax0r",
 	"goal": "Reconcile an owned Tracker run within minutes when its tmux session and provider are both gone, and admit the pending Codex relaunch without duplicating live work.",
 	"createdAt": "2026-11-29T20:04:44.144Z",
-	"updatedAt": "2026-11-29T20:08:01.036Z",
+	"updatedAt": "2026-11-29T20:10:23.940Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:10:22.483Z",
+			"evidence": "Committed regression 0430293fdc failed in the isolated Harness checkpoint with actual state live and expected state lost."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:10:23.940Z",
+			"evidence": "Probe the exact owned tmux session for live panes after verifying its attempt marker. A retained session with all panes dead now yields lost, and an unreadable pane inventory stays unknown."
 		},
 		{
 			"id": "green",
