@@ -60,13 +60,14 @@ function follow(
 /** A sent message is confirmed or refused once; its receipt stays for the open chat to ask for. */
 function chatActions(
 	sendMessage: (input: Parameters<SendHomeChat>[0]) => Promise<HomeChatReceipt> | undefined,
-	sent: () => void
+	sync: () => Promise<void>
 ) {
 	const receipts = new SvelteMap<string, HomeChatReceipt>();
 	const send: SendHomeChat = async (input) => {
 		const result = (await sendMessage(input)) ?? { id: input.id, status: 'refused' as const };
 		receipts.set(result.id, result);
-		sent();
+		if (input.kind === 'answer' && result.status === 'refused') await sync();
+		else void sync();
 		return result;
 	};
 	const receipt = async (id: string): Promise<HomeChatReceipt> =>
@@ -157,7 +158,7 @@ export function createNativeHomeStore(
 		start,
 		...chatActions(
 			(input) => reading.send(input),
-			() => void sync.sync()
+			() => sync.sync()
 		),
 		loadDocument: documentLoader(reader, () => reading.home)
 	};

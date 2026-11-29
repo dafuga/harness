@@ -1,4 +1,5 @@
 // @harness-uid u_72zuy2swaz
+import type { HomeAskConfirm } from './hubHome.types';
 /** What Home sends to the linked computer, and the receipt that comes back. */
 export interface HomeChatInput {
 	id: string;
@@ -12,6 +13,8 @@ export interface HomeChatInput {
 	runId?: string;
 	/** A tapped option's 1-based number. The text then carries that option's label. */
 	option?: number;
+	/** The choice as displayed. Older clients send its index and label only. */
+	choice?: { effect: string; confirm?: HomeAskConfirm; since?: string };
 	confirmed?: boolean;
 	/** Optional screenshot attached to a request for changes on a ready artifact. */
 	reviewScreenshot?: string;

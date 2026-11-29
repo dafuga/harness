@@ -100,28 +100,39 @@ export function listedHomeSnapshot(
 	};
 }
 
-/** A refreshed Home must still show the item and the exact choice under review. */
-export function homeShowsDecision(
+/** Resolve the answer against the latest question before it crosses a write boundary. */
+export function resolveHomeDecision(
 	snapshot: OwnerHomeSnapshot | null,
 	input: HomeChatInput
-): boolean {
-	if (!snapshot) return false;
+): HomeChatInput | null {
+	if (!snapshot) return null;
 	if (input.armed)
-		return (
-			snapshot.reminders?.some(
-				(entry) => entry.itemId === input.itemId && entry.at === input.armed
-			) ?? false
-		);
+		return snapshot.reminders?.some(
+			(entry) => entry.itemId === input.itemId && entry.at === input.armed
+		)
+			? input
+			: null;
 	const ask = completeHomeSnapshot(snapshot).openAsks.find(
-		(entry) =>
-			entry.itemId === input.itemId &&
-			entry.agentId === input.agentId &&
-			entry.question === input.question
+		(entry) => entry.itemId === input.itemId && entry.agentId === input.agentId
 	);
-	if (!ask) return false;
-	if (input.option === undefined) return true;
-	return (
-		ask.options[input.option - 1]?.label === input.text &&
-		(!ask.confirm || input.confirmed === true)
-	);
+	return resolveHomeAnswer(input, ask);
+}
+
+/** An option may move, but its question, effect and required confirmation still have to match. */
+export function resolveHomeAnswer(
+	input: HomeChatInput,
+	ask: Pick<HomeOpenAsk, 'question' | 'options' | 'confirm' | 'since'> | undefined
+): HomeChatInput | null {
+	if (!ask || ask.question !== input.question) return null;
+	if (input.option === undefined) return input;
+	if (ask.confirm && input.confirmed !== true) return null;
+	const choice = input.choice;
+	if (!choice) return ask.options[input.option - 1]?.label === input.text ? input : null;
+	if (choice.confirm !== ask.confirm || (ask.confirm && choice.since !== ask.since)) return null;
+	const matches = ask.options
+		.map(({ label, effect }, index) =>
+			label === input.text && effect === choice.effect ? index + 1 : 0
+		)
+		.filter(Boolean);
+	return matches.length === 1 ? { ...input, option: matches[0] } : null;
 }

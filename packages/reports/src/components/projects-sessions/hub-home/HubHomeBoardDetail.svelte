@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bdtl23 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { deliveryReviewKind } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 	import Modal from '$reports/components/Modal.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
@@ -34,8 +35,11 @@
 		askChief: (itemId: string) => void;
 	} = $props();
 	const chat = homeCosChat();
-	const title = $derived(boardTitle(card.row.title));
-	const waiting = $derived(card.column === 'waiting' ? waitingLine(card) : null);
+	// Keep the answer grid in place when the synthetic card gains work metadata.
+	const initial = untrack(() => card);
+	const display = $derived(initial.ask && card.ask?.itemId === initial.ask.itemId ? initial : card);
+	const title = $derived(boardTitle(display.row.title));
+	const waiting = $derived(display.column === 'waiting' ? waitingLine(display) : null);
 	/** A waiting task's full reason follows the short line, without repeating it. */
 	const why = $derived.by(() => {
 		const full = workNow(card.row);
@@ -43,16 +47,16 @@
 		const reason = waitingReason(full);
 		return reason && !waiting.endsWith(reason) ? reason : null;
 	});
-	const state = $derived(boardColumns.find((column) => column.id === card.column)?.label ?? '');
+	const state = $derived(boardColumns.find((column) => column.id === display.column)?.label ?? '');
 	const facts = $derived(
 		[
-			['Agent', card.row.owner],
-			['Computer', boardComputerName(card.row.computer)],
-			['Model', boardModel(card.row.model)],
-			['Task type', card.row.taskType],
-			['Started', card.row.startedAt && boardTime(card.row.startedAt, now)],
-			[card.column === 'progress' ? 'ETA' : 'Due', card.due && boardTime(card.due, now)],
-			['Task', card.row.itemId]
+			['Agent', display.row.owner],
+			['Computer', boardComputerName(display.row.computer)],
+			['Model', boardModel(display.row.model)],
+			['Task type', display.row.taskType],
+			['Started', display.row.startedAt && boardTime(display.row.startedAt, now)],
+			[display.column === 'progress' ? 'ETA' : 'Due', display.due && boardTime(display.due, now)],
+			['Task', display.row.itemId]
 		].filter((fact): fact is [string, string] => Boolean(fact[1]))
 	);
 </script>
@@ -60,7 +64,7 @@
 {#if card.ask?.attachments?.length && deliveryReviewKind(card.ask.question)}
 	<HubHomeAsk ask={card.ask} {send} {receipt} closeReview={close} />
 {:else}
-	<Modal isOpen clampTitle {title} summary={card.project} variant="section" onClose={close}>
+	<Modal isOpen clampTitle {title} summary={display.project} variant="section" onClose={close}>
 		<hx-div class="hb-detail" data-harness-component="board-detail">
 			<hx-div class="hb-detail-state">
 				{#if card.ask}<Pill tone="hh-tone po-state po-needs-you" state="needs-you"
@@ -70,8 +74,8 @@
 				{:else}<hx-span class="hb-tag">{state}</hx-span>{/if}
 			</hx-div>
 			{#if waiting}<hx-p class="hb-waiting-on"><LinkifiedText text={waiting} /></hx-p>{/if}
-			{#if title !== card.row.title}<hx-p class="hb-why"
-					><LinkifiedText text={card.row.title} /></hx-p
+			{#if title !== display.row.title}<hx-p class="hb-why"
+					><LinkifiedText text={display.row.title} /></hx-p
 				>{/if}
 			<hx-ul class="hb-facts">
 				{#each facts as [label, value] (label)}
@@ -92,8 +96,8 @@
 					class="po-action"
 					aria-haspopup="dialog"
 					onclick={(event) => {
-						if (card.ask) askChief(card.row.itemId);
-						else chat?.open(event.currentTarget, { id: card.row.itemId, title: card.row.title });
+						if (card.ask) askChief(display.row.itemId);
+						else chat?.open(event.currentTarget, { id: display.row.itemId, title: display.row.title });
 					}}>Open chat</hx-button
 				>
 				{#if card.pr}<hx-a

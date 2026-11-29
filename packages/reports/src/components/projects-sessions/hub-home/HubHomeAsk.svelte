@@ -19,7 +19,7 @@
 	import HubHomeChoices from './HubHomeChoices.svelte';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import { hubSpecDocuments } from './hubSpecDocument';
-	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
+	import { askChoiceKey, askKey, homeCosChat } from './hubHomeChatContext.svelte';
 
 	let {
 		ask,
@@ -70,6 +70,7 @@
 	const chat = homeCosChat();
 	const version = $derived(askKey(ask));
 	const shared = $derived(chat?.answers.get(version));
+	const selected = $derived(shared?.message.option === undefined ? undefined : shared.message.text);
 	let submission = $state<{ version: string; phase: keyof typeof feedback } | null>(null);
 	const phase = $derived(submission?.version === version ? submission.phase : null);
 	const busy = $derived(phase === 'sending' || phase === 'queued' || Boolean(shared));
@@ -78,7 +79,7 @@
 
 	async function answerWith(
 		text: string,
-		tap?: { number: number; confirmed: boolean },
+		tap?: { number: number; confirmed: boolean; effect: string },
 		reviewScreenshot?: string
 	) {
 		if (!text.trim() || busy) return;
@@ -90,18 +91,30 @@
 			question: ask.question,
 			text: text.trim(),
 			...(reviewScreenshot && { reviewScreenshot }),
-			...(tap && { option: tap.number, ...(tap.confirmed && { confirmed: true as const }) })
+			...(tap && {
+				option: tap.number,
+				choice: {
+					effect: tap.effect,
+					since: ask.since,
+					...(ask.confirm && { confirm: ask.confirm })
+				},
+				...(tap.confirmed && { confirmed: true as const })
+			})
 		};
 		const question = ask;
 		const reviewed = version;
 		report(question, message, 'sending');
 		try {
 			const result = await send(message);
-			if (version !== reviewed) return;
+			if (version !== reviewed) {
+				chat?.answers.delete(reviewed);
+				return;
+			}
 			submitted?.(message, result);
 			await settle(question, message, result);
 		} catch {
 			if (version === reviewed) report(question, message, 'unconfirmed');
+			else chat?.answers.delete(reviewed);
 		}
 	}
 
@@ -118,7 +131,7 @@
 			chat?.answers.set(key, {
 				ask: question,
 				status: `${feedback[next]} · ${message.text}`,
-				selection: message.option,
+				message,
 				dismissed
 			});
 	}
@@ -128,9 +141,15 @@
 		report(question, message, result.status);
 		for (let attempt = 0; attempt < 15 && result.status === 'queued'; attempt++) {
 			await new Promise((done) => setTimeout(done, 2000));
-			if (version !== reviewed) return;
+			if (version !== reviewed) {
+				chat?.answers.delete(reviewed);
+				return;
+			}
 			result = await receipt(result.id).catch(() => result);
-			if (version !== reviewed) return;
+			if (version !== reviewed) {
+				chat?.answers.delete(reviewed);
+				return;
+			}
 			report(question, message, result.status);
 		}
 		if (result.status === 'queued') report(question, message, 'unconfirmed');
@@ -145,16 +164,15 @@
 </script>
 
 {#snippet choices(done?: () => void)}
-	{#key version}
+	{#key askChoiceKey(ask)}
 		<HubHomeChoices
 			agent={ask}
 			{busy}
-			selected={shared?.selection}
+			{selected}
 			{present}
-			onpick={(number, confirmed) => {
-				const option = ask.options[number - 1];
+			onpick={({ number, option }, confirmed) => {
 				done?.();
-				if (option) void answerWith(option.label, { number, confirmed });
+				void answerWith(option.label, { number, confirmed, effect: option.effect });
 			}}
 			onother={(text) => {
 				done?.();

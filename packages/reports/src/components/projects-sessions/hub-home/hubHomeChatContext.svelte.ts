@@ -1,7 +1,10 @@
 // @harness-uid u_7j4igv6rwg
 import { SvelteMap } from 'svelte/reactivity';
 import { readOutgoingDraft, readOutgoingQueue } from './hubHomeOutgoingDraft';
-import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type {
+	HomeChatInput,
+	HomeOpenAsk
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { getContext, setContext, tick } from 'svelte';
 import type {
 	HomeCosChatTarget,
@@ -17,8 +20,20 @@ import type {
 
 const cosChatKey = Symbol('hub-home-cos-chat');
 
-/** An answer belongs to this question, including when Tracker reuses its item id. */
-export const askKey = (ask: HomeOpenAsk) => JSON.stringify([ask.itemId, ask.question, ask.since]);
+/** The choice layout stays steady across refreshes that only reorder the same options. */
+export const askChoiceKey = (ask: HomeOpenAsk) =>
+	JSON.stringify([
+		ask.itemId,
+		ask.question,
+		ask.confirm,
+		ask.confirm && ask.since,
+		ask.options
+			.map(({ label, effect, recommended }) => JSON.stringify([label, effect, recommended]))
+			.sort()
+	]);
+
+/** An answer belongs to this publication, including when Tracker reuses its item id. */
+export const askKey = (ask: HomeOpenAsk) => JSON.stringify([askChoiceKey(ask), ask.since]);
 
 /** Provides the one Chief of Staff chat to every entry point on Home. */
 export function provideHomeCosChat(
@@ -35,7 +50,7 @@ export function provideHomeCosChat(
 	};
 	const answers = new SvelteMap<
 		string,
-		{ ask: HomeOpenAsk; status: string; selection?: number; dismissed: boolean }
+		{ ask: HomeOpenAsk; status: string; message: HomeChatInput; dismissed: boolean }
 	>();
 	const outgoing = outgoingSource && followOutgoing(outgoingSource, () => target !== null);
 	const chat = {

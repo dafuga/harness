@@ -4,13 +4,15 @@ import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/home
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type * as View from './hubHomeBoardView.types';
 
+const askCardKey = (itemId: string) => `ask:${itemId}`;
+
 /** An ask whose item has no card still has to be answerable from the board. */
 function askCard(ask: HomeOpenAsk): HomeBoardCard {
 	return {
 		column: 'blocked',
 		project: ask.agentName,
 		row: {
-			key: `ask:${ask.itemId}`,
+			key: askCardKey(ask.itemId),
 			itemId: ask.itemId,
 			title: ask.title,
 			state: 'blocked',
@@ -38,7 +40,9 @@ export function askedCards(cards: HomeBoardCard[], asks: HomeOpenAsk[]): View.Bo
 	return [...cards, ...missing]
 		.map((card): View.BoardViewCard => {
 			const ask = card.column === 'done' ? undefined : open.get(card.row.itemId);
-			if (ask) return { ...card, column: 'needs', ask };
+			// A live work row can replace the synthetic row while the decision is open.
+			if (ask)
+				return { ...card, row: { ...card.row, key: askCardKey(ask.itemId) }, column: 'needs', ask };
 			return { ...card, column: card.column === 'blocked' ? 'waiting' : card.column };
 		})
 		.sort(

@@ -26,7 +26,9 @@ Daniel, 26 Nov 2026. Replaces the 25 Nov layout rule that kept answer controls o
   actions, with the same behavior in shared detail views.
 - A tap is a Tracker answer by Daniel, so the owner is notified as for any answer. Deploy, money
   and secret asks keep their confirm step (Face ID on the iPhone).
-- Mac and iPhone rows answer the revision they show. A replaced question is refused.
+- A tap follows the displayed choice when the same question and option effect remain open,
+  even when the option number changes. A new question or a changed option is shown for review.
+  A choice that needs confirmation uses the same published ask and confirmation type.
 - Hub web sends the answer to a linked Mac that showed the ask, over the end-to-end encrypted
   device connection (`homeChat`). The Hub does not read or store it, so it works with the Home
   upload off. With no such Mac, the earlier Hub queue is used. It is never tried after a Mac may
@@ -35,7 +37,8 @@ Daniel, 26 Nov 2026. Replaces the 25 Nov layout rule that kept answer controls o
   a listed agent's current item, checked against the Tracker at the time of the write.
 - While Hub Home is live, a snapshot refresh keeps existing answer targets in place. One
   activation selects the choice and shows “Sending answer…” on the next frame, within 100 ms,
-  while the write is pending. The row prevents repeat submissions and shows a recoverable error
-  if the write is refused or its receipt cannot be confirmed.
+  while the write is pending. The row prevents repeat submissions and refreshes the question after
+  a refusal. Closed questions leave the board. When a receipt is unconfirmed, the row asks the user
+  to check Tracker before retrying.
 - On web, Mac and iPhone, an open answer panel stays in place when Home receives the full
   Tracker card for the same question. One press spanning that update still answers once.

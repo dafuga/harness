@@ -31,6 +31,17 @@ export const homeChatInput = z
 		question: text.nullable(),
 		text: text.refine((value) => value.trim().length > 0),
 		option: z.number().int().min(1).max(4).optional(),
+		choice: z
+			.object({
+				effect: z
+					.string()
+					.max(400)
+					.transform((value) => sanitizeText(value)),
+				confirm: z.enum(['deploy', 'money', 'secret']).optional(),
+				since: z.string().datetime().optional()
+			})
+			.strict()
+			.optional(),
 		confirmed: z.literal(true).optional(),
 		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
 		runId: homeRunId.optional(),
@@ -40,7 +51,7 @@ export const homeChatInput = z
 	.strict()
 	.refine((value) => (value.kind === 'answer') === Boolean(value.question))
 	.refine((value) => value.option === undefined || value.kind === 'answer')
-	.refine((value) => value.confirmed === undefined || value.option !== undefined)
+	.refine((value) => (!value.confirmed && !value.choice) || value.option !== undefined)
 	.refine(
 		(value) =>
 			!value.reviewScreenshot ||

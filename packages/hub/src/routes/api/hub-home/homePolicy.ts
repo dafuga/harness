@@ -1,3 +1,4 @@
+import { resolveHomeAnswer } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeAgent,
 	HomeChatInput,
@@ -194,8 +195,7 @@ function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot)
 	if (message.kind === 'message') return matchesMessageTarget(message, agent);
 	if (message.kind === 'note') return agent?.itemId === message.itemId;
 	const ask = answerTarget(message, snapshot.openAsks, agent);
-	if (!ask || ask.question !== message.question) return false;
-	return message.option === undefined || matchesChosenOption(message, ask);
+	return Boolean(ask && resolveHomeAnswer(message, { ...ask, options: ask.options ?? [] }));
 }
 
 function answerTarget(message: HomeChatInput, asks?: HomeOpenAsk[], agent?: HomeAgent) {
@@ -210,11 +210,4 @@ function answerTarget(message: HomeChatInput, asks?: HomeOpenAsk[], agent?: Home
 function matchesMessageTarget(message: HomeChatInput, agent: HomeAgent | undefined) {
 	if (message.agentId === 'cos') return true;
 	return Boolean(agent?.runId) && agent?.itemId === message.itemId && agent.runId === message.runId;
-}
-
-/** A tap must name a real option of the open ask, and a deploy, money or secret ask must be confirmed. */
-function matchesChosenOption(message: HomeChatInput, ask: HomeAgent | HomeOpenAsk) {
-	const chosen = ask.options?.[(message.option ?? 0) - 1];
-	if (!chosen || message.text !== chosen.label) return false;
-	return !ask.confirm || message.confirmed === true;
 }

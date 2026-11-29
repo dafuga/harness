@@ -8,6 +8,7 @@ import type {
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { deliveryReviewKind } from '../../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
+import { resolveHomeAnswer } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import { deliverHomeMessage } from './homeTrackerMessage';
 
@@ -44,9 +45,11 @@ function chatWrite(input: HomeChatInput, home: Pick<OwnerHomeSnapshot, 'agents' 
 	const ask = home.openAsks?.find(
 		(entry) => entry.itemId === input.itemId && entry.agentId === input.agentId
 	);
-	const path = chatPath(input, home.agents, ask);
-	const text = path ? deliverableText(input, ask) : null;
-	return path && text !== null ? { path, body: chatBody(input, text, ask) } : null;
+	const resolved = input.kind === 'answer' ? resolveHomeAnswer(input, ask) : input;
+	if (!resolved) return null;
+	const path = chatPath(resolved, home.agents);
+	const text = sanitizeText(resolved.text).trim();
+	return path && text && text.length <= 2000 ? { path, body: chatBody(resolved, text, ask) } : null;
 }
 
 /** Done and snooze go only to a listed personal reminder still armed for the time shown. */
@@ -60,14 +63,6 @@ function reminderWrite(input: HomeChatInput, reminders: HomeReminder[] = []) {
 	return input.kind === 'reminder-snooze'
 		? { path: path + '/remind', body: { at: input.until, by } }
 		: { path: path + '/done', body: { occurrence: input.armed, by } };
-}
-
-/** The sanitized text to write, or null when it or the tapped option does not fit the ask. */
-function deliverableText(input: HomeChatInput, ask: HomeOpenAsk | undefined): string | null {
-	const text = sanitizeText(input.text).trim();
-	if (!text || text.length > 2000) return null;
-	if (input.option !== undefined && !validTap(input, ask, text)) return null;
-	return text;
 }
 
 function deliveryStatus(response: Response): HomeChatReceipt['status'] {
@@ -87,23 +82,29 @@ function chatBody(input: HomeChatInput, text: string, ask: HomeOpenAsk | undefin
 				...review,
 				...(input.reviewScreenshot && { review_screenshot: input.reviewScreenshot })
 			}
-		: { option: input.option, confirmed: input.confirmed === true, by, ...review };
-}
-
-/** A tap names one of the open ask's own options, and a deploy, money or secret ask is confirmed. */
-function validTap(input: HomeChatInput, ask: HomeOpenAsk | undefined, text: string) {
-	const chosen = ask?.options[(input.option ?? 0) - 1];
-	if (!chosen || chosen.label !== text) return false;
-	return !ask?.confirm || input.confirmed === true;
+		: {
+				option: input.option,
+				confirmed: input.confirmed === true,
+				by,
+				...review,
+				...(input.choice && {
+					reviewed_ask: {
+						question: input.question,
+						label: text,
+						effect: input.choice.effect,
+						confirm: input.choice.confirm ?? null,
+						since: input.choice.since
+					}
+				})
+			};
 }
 
 /** An answer goes to an open ask; a note goes to its agent's current item. */
-function chatPath(input: HomeChatInput, agents: HomeAgent[], ask: HomeOpenAsk | undefined) {
+function chatPath(input: HomeChatInput, agents: HomeAgent[]) {
 	if (!/^[a-z0-9-]+$/i.test(input.itemId)) return null;
 	const open =
-		input.kind === 'answer'
-			? ask?.question === input.question
-			: input.kind === 'note' &&
-				agents.some((entry) => entry.id === input.agentId && entry.itemId === input.itemId);
+		input.kind === 'answer' ||
+		(input.kind === 'note' &&
+			agents.some((entry) => entry.id === input.agentId && entry.itemId === input.itemId));
 	return open ? `/items/${input.itemId}/${input.kind}` : null;
 }
