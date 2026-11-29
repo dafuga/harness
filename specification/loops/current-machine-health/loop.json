@@ -2,9 +2,11 @@
 	"name": "current-machine-health",
 	"goal": "Prove the recorded primary Mac recovery clears the Hub overload chip on the next sample, with current machine reasons shared by Tracker and Hub.",
 	"createdAt": "2026-11-28T10:19:22.639Z",
-	"updatedAt": "2026-11-28T11:07:05.081Z",
+	"updatedAt": "2026-11-29T00:07:10.445Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -46,7 +48,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T00:07:10.445Z",
+			"evidence": "Recorded red 2415065a8d and green 92042fd8af preserve the same Tracker regression command and inputs. Current main integration: 17 focused Tracker tests, 15 Hub tests and 10/10 no-retry Chromium cases on the isolated app on harbor-mbp-2. Browser replay 6eaa5a4c covers the same Hub source and test files; subsequent base changes were scoped to Gmail grant preparation and the local change was fixture-only Tracker clock alignment. The earlier built Hub replay passed ten cases. Inspected five viewport/theme captures and the pre-fix desktop/phone evidence. Installed proof awaits its authorized release."
 		},
 		{
 			"id": "siblings",
