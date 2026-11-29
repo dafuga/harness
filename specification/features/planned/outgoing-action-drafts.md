@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Outgoing action drafts
 
 When Daniel asks Chief of Staff or a Harness session to contact someone or publish

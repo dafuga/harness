@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
+	import NativeHomeShell from '../components/projects-sessions/NativeHomeShell.svelte';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
 	import type { NativeHostedStatus } from '../models/projects-sessions/ProjectContext.types';
 	import { nativeAccountContext } from '../models/development-tooling/Environment.types';
@@ -131,7 +132,7 @@
 
 {#if environment && (!required || signedIn)}
 	{#key status?.actor?.id}
-		{@render children()}
+		<NativeHomeShell {environment}>{@render children()}</NativeHomeShell>
 	{/key}
 {:else if environment}
 	<AccountSignIn {status} {error} {busy} {connect} cancel={signOut} retry={refresh} />

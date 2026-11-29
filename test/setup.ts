@@ -9,6 +9,8 @@ const home = mkdtempSync(join(tmpdir(), 'harness-tests-analytics-'));
 process.env.HARNESS_ANALYTICS_HOME = home;
 process.env.PROJECT_REPORTS_HOME = join(home, 'reports');
 process.env.PROJECT_REPORTS_ASSET_STORAGE = 'local';
+// This computer's Tracker preference must not steer the models a test expects.
+process.env.HARNESS_TRACKER_CONFIG = join(home, 'no-tracker.json');
 afterAll(() => {
 	traceResources();
 	rmSync(home, { recursive: true, force: true });

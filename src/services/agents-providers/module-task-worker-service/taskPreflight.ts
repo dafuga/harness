@@ -30,9 +30,9 @@ export async function workspacePreflight(root: string): Promise<string[]> {
 export async function taskBlockers(
 	task: ModuleTask,
 	cooldowns: ProviderCooldowns,
-	path: string = process.env.PATH ?? ''
+	{ path = process.env.PATH ?? '', claudeOnly = false } = {}
 ): Promise<string[]> {
-	const { provider } = taskSelection(task);
+	const { provider } = taskSelection(task, claudeOnly);
 	const blockers: string[] = [];
 	const cooldown = cooldowns[provider];
 	if (cooldown) blockers.push(`The ${provider} quota is exhausted until ${cooldown.until}.`);

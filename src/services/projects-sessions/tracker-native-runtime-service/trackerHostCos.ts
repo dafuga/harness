@@ -5,10 +5,13 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
 import { trackerCosInboxKinds } from './trackerCosInbox';
-import { isChiefReviewAlert, isOutageAlert } from './trackerCosAlertKinds';
+import { isChiefReviewAlert, isCosQuestion, isOutageAlert } from './trackerCosAlertKinds';
+import { chiefReviewEmergency } from './trackerCosDelivery';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
+/** Inbox alerts live for a week, so forgetting a receipt sooner would send its alert again. */
+const rememberedReceipts = 5000;
 
 /** Alerts with no receipt for this queue ID or this CoS message's text. */
 export function unsentCosAlerts(
@@ -35,9 +38,9 @@ export async function sendWatchdogAlerts(
 	signal: AbortSignal
 ): Promise<void> {
 	const unsent = unsentCosAlerts(store, alerts).sort(
-		(a, b) => alertRank(a.kind) - alertRank(b.kind) || a.at - b.at
+		(a, b) => alertRank(a) - alertRank(b) || a.at - b.at
 	);
-	const batch = unsent.slice(0, driver.batchLimit ?? batchSize);
+	const batch = driver.selectBatch?.(unsent) ?? unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
 	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length }))) return;
 	recordCosReceipts(store, batch, alerts);
@@ -58,7 +61,10 @@ export function recordCosReceipts(
 		const key = messageReceiptKey(alert);
 		if (key) receipts[key] = '1';
 	}
-	store.writeMeta({ ...receipts, watchdog_cos_sent: JSON.stringify([...sent].slice(-1000)) });
+	store.writeMeta({
+		...receipts,
+		watchdog_cos_sent: JSON.stringify([...sent].slice(-rememberedReceipts))
+	});
 }
 
 export function cosReceiptReference(alert: TrackerWatchdogAlert): string {
@@ -91,13 +97,16 @@ function sentIds(store: TrackerPersistenceService) {
 	return new Set<string>(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]'));
 }
 
-function alertRank(kind: string) {
+function alertRank(alert: TrackerWatchdogAlert) {
+	const { kind, reason } = alert;
 	if (kind === urgentQueueAlertKind) return 0;
 	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
 	if (kind === 'chief-review') return 2;
-	if (trackerCosInboxKinds.has(kind)) return 3;
+	if (chiefReviewEmergency(kind, reason)) return 1;
+	if (isCosQuestion(alert) && trackerCosInboxKinds.has(kind)) return 3;
+	if (trackerCosInboxKinds.has(kind)) return 4;
 	if (isOutageAlert(kind)) return 1;
 	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
-	if (isChiefReviewAlert(kind)) return 4;
-	return kind === launchWithoutRunKind ? 5 : 6;
+	if (isChiefReviewAlert(kind)) return 5;
+	return kind === launchWithoutRunKind ? 6 : 7;
 }

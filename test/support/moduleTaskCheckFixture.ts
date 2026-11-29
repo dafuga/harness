@@ -28,7 +28,9 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 			status: 'blocked'
 		});
 		expect(calls).toHaveLength(0);
-		const worker = new ModuleTaskWorkerService(f.root, runner, undefined, true);
+		const worker = new ModuleTaskWorkerService(f.root, runner, undefined, {
+			allowTaskChecks: true
+		});
 		const result = await observedTaskOperation(
 			'service.agents-providers-module-task-worker',
 			'declared-check-with-synthetic-provider',

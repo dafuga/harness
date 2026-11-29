@@ -7,14 +7,16 @@ export const automatedNote =
 	/^(watchdog|auto-launch|launch |unblocked|hub message:|due scheduler|stopped: watchdog)/i;
 
 const longest = 240;
+/** The most the Hub accepts for this line: one longer row makes it drop a Mac's whole overview. */
+const hubLimit = 300;
 
 /** A sanitized line that fits the row; a longer one ends at a whole word with an ellipsis. */
-function line(value: string | null | undefined): string | null {
+function line(value: string | null | undefined, limit = longest): string | null {
 	const text = homeText(value, Number.MAX_SAFE_INTEGER);
-	if (!text || text.length <= longest) return text;
-	const cut = text.slice(0, longest);
+	if (!text || text.length <= limit) return text;
+	const cut = text.slice(0, limit);
 	const word = cut.lastIndexOf(' ');
-	return `${cut.slice(0, word > 0 ? word : longest - 1)}…`;
+	return `${cut.slice(0, word > 0 ? word : limit - 1)}…`;
 }
 
 /**
@@ -31,7 +33,7 @@ export function homeWorkNow(item: TrackerItemRecord): string | null {
 	for (let index = notes.length - 1; index >= 0; index -= 1) {
 		const text = notes[index]?.text.trim();
 		if (text && !automatedNote.test(text) && !text.startsWith('Area claim on '))
-			return [claim, line(text)].filter(Boolean).join(' · ');
+			return line([claim, line(text)].filter(Boolean).join(' · '), hubLimit);
 	}
 	return claim;
 }

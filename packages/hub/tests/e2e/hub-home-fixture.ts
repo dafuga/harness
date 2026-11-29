@@ -168,13 +168,13 @@ export async function unavailableHome(
 	await expect(opener).toBeFocused();
 }
 
-/** The page never scrolls sideways; a phone shows one board column, wider screens all four. */
+/** The page never scrolls sideways; a phone shows one board column, wider screens all five. */
 export async function fit(page: Page, width: number) {
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 		width
 	);
 	const shown = page.locator('.hb-column').filter({ visible: true });
-	await expect(shown).toHaveCount(width === 390 ? 1 : 4);
+	await expect(shown).toHaveCount(width === 390 ? 1 : 5);
 }
 
 export const needsYouSizes = {
@@ -217,7 +217,7 @@ export async function needsYouHome(
 		}
 	await page.goto('/');
 	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;
 }

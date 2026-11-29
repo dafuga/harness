@@ -156,6 +156,8 @@ function itemAction(
 			};
 		case 'launch':
 			return launchAction(id, [first, ...rest], values);
+		case 'unlaunch':
+			return unlaunchAction(id, rest, values.never === true);
 		case 'chase':
 			if (rest.length) throw new TypeError('usage: tracker chase <id> [--note text]');
 			return { method: 'POST', path: id + '/chase', body: { note: values.note } };
@@ -164,11 +166,21 @@ function itemAction(
 	}
 }
 
+function unlaunchAction(path: string, rest: string[], never: boolean): NativeTrackerRequest {
+	if (rest.length) throw new TypeError('usage: tracker unlaunch <id> [--never]');
+	return { method: 'POST', path: path + (never ? '/unlaunch-never' : '/unlaunch') };
+}
+
+function textActionBody(command: string, text: string, peer: unknown) {
+	if (command === 'alert') return { text, peer };
+	return { text };
+}
+
 const textVerbs = new Set(['note', 'progress', 'alert']);
 
 function actionBody(command: string, words: string[], values: Record<string, unknown>) {
 	const text = words.join(' ');
-	if (textVerbs.has(command)) return { text };
+	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
 	switch (command) {
 		case 'reject':
 			return { reason: text };

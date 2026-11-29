@@ -4,7 +4,11 @@ import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerT
 import { readClaudeCosReceipts } from '../../../adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema';
-import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isChiefReviewAlert,
+	isCosQuestion,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
@@ -12,6 +16,7 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
+import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
 
 const panes = new WatchdogPaneService();
@@ -58,17 +63,33 @@ const backlogInterval = 5 * minute;
 /** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
 const cosMessageLimit = 450;
 const cosBatchLimit = 4;
-const cosAlertLineLimit = 112;
+const cosAlertPreviewLength = 200;
 const rowSeparator = ' | ';
 
+/** Group decisions separately and fit complete previews before reducing the batch. */
+function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
+	if (!alerts.length) return [];
+	const batch = [alerts[0]];
+	const question = isCosQuestion(alerts[0]);
+	for (const alert of alerts.slice(1, cosBatchLimit)) {
+		if (isCosQuestion(alert) !== question) break;
+		if (Buffer.byteLength(cosSummary([...batch, alert])) > cosMessageLimit) break;
+		batch.push(alert);
+	}
+	return batch;
+}
+
 function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
+	const summary = cosSummary(alerts);
 	const slots = new Map(
 		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
 	);
-	if (!slots.size) return cosSummary(alerts);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = cosSummary(alerts, ` || Slots by computer: ${lines.join(' || ')}`);
-	return Buffer.byteLength(withSlots) <= cosMessageLimit ? withSlots : cosSummary(alerts);
+	const withSlots = lines.length
+		? `${summary} || Slots by computer: ${lines.join(' || ')}`
+		: summary;
+	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
+	return fitCosPreview(summary, cosMessageLimit);
 }
 
 function plain(text: string) {
@@ -78,7 +99,7 @@ function plain(text: string) {
 function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
 	let nextCosTick = 0;
 	return {
-		batchLimit: cosBatchLimit,
+		selectBatch: selectCosBatch,
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
@@ -100,7 +121,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		async send(alerts, signal, queue) {
 			const now = Date.now();
 			if (cosSendWindowStart(now) === null) return false;
-			if (now < nextCosTick && !alerts.some(({ kind }) => skipsCosTick(kind))) return false;
+			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
@@ -111,36 +132,42 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 	};
 }
 
-/** Held asks cannot wait for the half-hour tick: the safety notice is due after 30 minutes. */
-function skipsCosTick(kind: string) {
+/** Decisions and outages cannot wait behind the routine cadence. */
+function skipsCosTick(alert: TrackerWatchdogAlert) {
+	const { kind, reason } = alert;
 	return (
-		kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind || isChiefReviewAlert(kind)
+		kind === urgentQueueAlertKind ||
+		kind === staleDispatchHeartbeatKind ||
+		chiefReviewEmergency(kind, reason) ||
+		isChiefReviewAlert(kind) ||
+		isCosQuestion(alert)
 	);
 }
 
-function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {
+function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 	const references = alerts.map(cosReceiptReference).join(',');
 	const prefix =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
 		`Watchdog receipts: ${references} || `;
-	const available =
-		cosMessageLimit -
-		Buffer.byteLength(prefix) -
-		Buffer.byteLength(trailer) -
-		(alerts.length - 1) * rowSeparator.length;
-	const lineBudget = Math.min(cosAlertLineLimit, Math.floor(available / alerts.length));
 	return (
-		prefix + alerts.map((alert) => cosPromptLine(alert, lineBudget)).join(rowSeparator) + trailer
+		prefix +
+		alerts
+			.map(
+				(alert) =>
+					cosAlertPrefix(alert) +
+					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
+			)
+			.join(rowSeparator)
 	);
 }
 
-function cosPromptLine(alert: TrackerWatchdogAlert, budget: number) {
-	const full = cosAlertLine(alert);
-	if (Buffer.byteLength(full) <= budget) return full;
-	const id = cosAlertPrefix(alert);
-	const sentence = /^.*?[.!?](?=\s|$)/u.exec(plain(alert.reason).trim())?.[0];
-	if (sentence && Buffer.byteLength(id + sentence) <= budget) return id + sentence;
-	return id + 'See the full alert in Tracker.';
+function fitCosPreview(summary: string, budget: number) {
+	if (Buffer.byteLength(summary) <= budget) return summary;
+	// Remove any partial UTF-8 character at the composer boundary.
+	return Buffer.from(summary)
+		.subarray(0, budget)
+		.toString('utf8')
+		.replace(/\uFFFD$/u, '');
 }
 
 /** Rendered rows from before references and the composer budget are used to recover old receipts. */
