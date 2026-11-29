@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openPrivateTab } from './github_issues_browser.mjs';
 import { githubTokenPage, installPrivacyMask } from './github_issues_token_dom.mjs';
 import { prepareGitHubToken } from './github_issues_token_prepare.mjs';
+import { prepareCurrentGitHubForm } from './github_issues_token_prepare_current.mjs';
 
 const formPath = '/settings/personal-access-tokens/new';
 const resultPath = '/settings/personal-access-tokens';
@@ -16,6 +17,7 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 	let status = 'preflight failed';
 	try {
 		await tab.send('Page.enable', {});
+		await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 		await tab.send('Page.addScriptToEvaluateOnNewDocument', {
 			source: `(${installPrivacyMask})()`,
 			worldName: 'HarnessVaultMask'
@@ -26,7 +28,8 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 		if (options?.prepare) {
 			status = 'form preparation unconfirmed';
 			const prepared = await waitFor(
-				() => evaluate(tab, prepareGitHubToken, [origin, formPath, expires]),
+				() =>
+					evaluate(tab, prepareGitHubToken, [origin, formPath, expires], prepareCurrentGitHubForm),
 				45
 			);
 			if (prepared !== 'form prepared') return status;
@@ -55,9 +58,9 @@ function run(tab, stage, path, scope) {
 	return evaluate(tab, githubTokenPage, [stage, path, scope.origin, scope.expires]);
 }
 
-async function evaluate(tab, action, args) {
+async function evaluate(tab, action, args, callback) {
 	const { result } = await tab.send('Runtime.evaluate', {
-		expression: `(${action})(...${JSON.stringify(args)})`,
+		expression: `(${action})(...${JSON.stringify(args)}${callback ? `, (${callback})` : ''})`,
 		returnByValue: true
 	});
 	return result?.value;

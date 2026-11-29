@@ -1,4 +1,4 @@
-/* global document, location, window, getComputedStyle, CSSStyleSheet, MutationObserver */
+/* global document, location, window, getComputedStyle, CSSStyleSheet, MutationObserver, FormData */
 // Runs before page scripts on each document in the task-owned tab.
 export function installPrivacyMask() {
 	const cover = new CSSStyleSheet();
@@ -95,6 +95,7 @@ export function githubTokenPage(stage, path, origin, expires) {
 			!submit ||
 			submit.disabled ||
 			submit.type !== 'submit' ||
+			submit.name ||
 			!masked(submit) ||
 			submitForm !== form ||
 			submit.hasAttribute('formaction') ||
@@ -110,6 +111,8 @@ export function githubTokenPage(stage, path, origin, expires) {
 	return null;
 
 	function scopeMatches(scope) {
+		const currentOwner = one(scope, '#resource-owner-select-panel-button');
+		if (currentOwner) return currentScopeMatches(scope, currentOwner);
 		const tokenName = one(scope, 'input', (input) => fieldLabel(input, 'Token name'));
 		const owner = button(scope, 'Resource owner');
 		const onlySelected = one(
@@ -138,6 +141,50 @@ export function githubTokenPage(stage, path, origin, expires) {
 			Boolean(button(scope, 'Repositories (2)')) &&
 			Boolean(button(scope, 'Account (0)')) &&
 			permissionLevelsMatch(scope)
+		);
+	}
+
+	function currentScopeMatches(scope, owner) {
+		const fields = new FormData(scope);
+		const sole = (field, expected) => {
+			const values = fields.getAll(field);
+			return values.length === 1 && values[0] === expected;
+		};
+		const owners = fields.getAll('target_name');
+		const permission = 'integration[default_permissions]';
+		const allowed = new Map([
+			[permission + '[issues]', 'write'],
+			[permission + '[metadata]', 'read']
+		]);
+		const formFields = new Set([
+			'authenticity_token',
+			'filter',
+			'target_name',
+			'install_target',
+			'repository_ids[]',
+			'user_programmatic_access[name]',
+			'user_programmatic_access[description]',
+			'user_programmatic_access[default_expires_at]',
+			'user_programmatic_access[custom_expires_at]'
+		]);
+		const allowedField = ([key, value]) => {
+			if (formFields.has(key)) return true;
+			return (
+				/^integration\[default_permissions\]\[[a-z_]+\]$/.test(key) &&
+				value === (allowed.get(key) || 'none')
+			);
+		};
+		return (
+			text(owner) === 'dafuga' &&
+			owners.length > 0 &&
+			owners.every((value) => value === 'dafuga') &&
+			sole('user_programmatic_access[name]', 'buildflexity-slack-qa-github-issues') &&
+			sole('install_target', 'selected') &&
+			sole('repository_ids[]', '695389920') &&
+			sole('user_programmatic_access[default_expires_at]', '90') &&
+			sole('user_programmatic_access[custom_expires_at]', '') &&
+			[...fields].every(allowedField) &&
+			[...allowed].every(([key, value]) => sole(key, value))
 		);
 	}
 

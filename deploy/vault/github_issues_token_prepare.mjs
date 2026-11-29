@@ -1,6 +1,6 @@
 /* global document, location, window, Event, getComputedStyle */
 // Each invocation advances only form controls. Issuance lives in the separate capture policy.
-export function prepareGitHubToken(origin, path, expires) {
+export function prepareGitHubToken(origin, path, expires, prepareCurrent) {
 	if (
 		window !== window.top ||
 		location.origin !== origin ||
@@ -57,16 +57,24 @@ export function prepareGitHubToken(origin, path, expires) {
 		node.dispatchEvent(new Event('change', { bubbles: true }));
 	};
 	const click = (node) => {
+		const control = node?.closest('a,button,input,label');
 		if (
+			(control && control !== node) ||
 			!node ||
 			!node.getClientRects().length ||
 			node.disabled ||
-			node.matches('button:not([type="button"]),input:not([type="radio"],[type="checkbox"]),a')
+			node.matches(
+				'button:not([type="button"]),input:not([type="radio"],[type="checkbox"]),a,label'
+			)
 		)
 			return false;
 		node.click();
 		return true;
 	};
+
+	const currentOwner = form.querySelector('#resource-owner-select-panel-button');
+	if (currentOwner)
+		return prepareCurrent(form, currentOwner, { text, field, set, one, click, control });
 
 	const owner = control(form, 'Resource owner');
 	const name = field('input[type="text"],input:not([type])', 'Token name');

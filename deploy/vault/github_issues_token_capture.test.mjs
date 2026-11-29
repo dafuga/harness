@@ -37,19 +37,18 @@ const form = `<!doctype html><form method="post" action="${resultPath}">
 <dialog><button type="submit" onclick="document.querySelector('#privacy').value = String(${masked})">Generate token</button></dialog>
 </form>`;
 
-const currentForm = form
-	.replace('<label>Token name <input value=', '<label>Token name * <input name="user_programmatic_access[name]" value=')
-	.replace('aria-label="Resource owner"', 'id="resource-owner-select-panel-button"')
-	.replace('<input type="radio" checked>', '<input type="radio" name="install_target" value="selected" checked>')
-	.replace(
-		'<label for="expiry">Expiration</label><select id="expiry"><option>90 days</option></select>',
-		'<input type="hidden" name="target_name" value="dafuga"><input type="hidden" name="target_name" value="dafuga">' +
-		'<input type="hidden" name="user_programmatic_access[default_expires_at]" value="90">' +
-		'<input type="date" name="user_programmatic_access[custom_expires_at]" hidden>'
-	)
-	.replace('<p>Selected 1 repository.</p>', '<input type="hidden" name="repository_ids[]" value="695389920">')
-	.replace('<button type="button">Repositories (2)</button>', '<input type="hidden" name="integration[default_permissions][issues]" value="write">')
-	.replace('<button type="button">Account (0)</button>', '<input type="hidden" name="integration[default_permissions][metadata]" value="read">');
+const currentForm = `<!doctype html><form method="post" action="${resultPath}">
+<label>Token name * <input name="user_programmatic_access[name]" value="buildflexity-slack-qa-github-issues"></label>
+<button type="button" id="resource-owner-select-panel-button">dafuga</button>
+<label><input type="radio" name="install_target" value="selected" checked> Only select repositories</label>
+<input type="hidden" name="target_name" value="dafuga"><input type="hidden" name="target_name" value="dafuga">
+<input type="hidden" name="user_programmatic_access[default_expires_at]" value="90">
+<input type="date" name="user_programmatic_access[custom_expires_at]" hidden>
+<input type="hidden" name="repository_ids[]" value="695389920">
+<input type="hidden" name="integration[default_permissions][issues]" value="write">
+<input type="hidden" name="integration[default_permissions][metadata]" value="read">
+<input type="hidden" name="integration[default_permissions][contents]" value="none">
+${form.slice(form.indexOf('<input id="privacy"'))}`;
 
 test(
 	'masked dummy GitHub creation goes through a private pipe and rejects scope drift',
@@ -143,20 +142,40 @@ test(
 
 			html = currentForm;
 			const checkCurrent = () =>
-				withTab(port, (tab) => captureGitHubToken(tab, origin, async () => 'unexpected credential', { dryRun: true }));
-			assert.equal(await checkCurrent(), 'scope verified; no submission', 'current GitHub POST form scope');
+				withTab(port, (tab) =>
+					captureGitHubToken(tab, origin, async () => 'unexpected credential', { dryRun: true })
+				);
+			assert.equal(
+				await checkCurrent(),
+				'scope verified; no submission',
+				'current GitHub POST form scope'
+			);
 			for (const [before, after] of [
 				['695389920', '695389921'],
 				['value="90"', 'value="180"'],
 				['value="write"', 'value="read"'],
 				['value="read"', 'value="write"'],
-				['</form>', '<input name="integration[default_permissions][contents]" value="read"></form>'],
+				[
+					'</form>',
+					'<input name="integration[default_permissions][contents]" value="read"></form>'
+				],
+				['</form>', '<input name="integration[permissions][contents]" value="write"></form>'],
 				['</form>', '<input name="repository_ids[]" value="1"></form>']
 			]) {
 				html = currentForm.replace(before, after);
 				assert.equal(await checkCurrent(), 'scope unconfirmed');
 			}
 
+			html = currentForm.replace(
+				'<button type="submit"',
+				'<button type="submit" name="repository_ids[]" value="1"'
+			);
+			assert.equal(
+				await withTab(port, (tab) =>
+					captureGitHubToken(tab, origin, async () => 'unexpected credential')
+				),
+				'confirmation unavailable; check provider state before retrying'
+			);
 			assert.deepEqual(seen, ['true']);
 		} finally {
 			server.close();
