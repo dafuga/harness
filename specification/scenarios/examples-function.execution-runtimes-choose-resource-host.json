@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-choose-resource-host",
+	"title": "function.execution-runtimes-choose-resource-host examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-choose-resource-host"],
+	"builds": [],
+	"states": [
+		{
+			"id": "chooses-the-primary-computer-for-heavy-codex-work",
+			"title": "Chooses the primary computer for heavy codex work",
+			"coverage": "required"
+		},
+		{
+			"id": "prefers-the-shared-box-for-light-work",
+			"title": "Prefers the shared box for light work",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-no-runner-for-no-hosts",
+			"title": "Returns no runner for no hosts",
+			"coverage": "required"
+		},
+		{
+			"id": "explains-every-blocked-host",
+			"title": "Explains every blocked host",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-choose-resource-host.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"chooses-the-primary-computer-for-heavy-codex-work",
+				"prefers-the-shared-box-for-light-work",
+				"returns-no-runner-for-no-hosts",
+				"explains-every-blocked-host"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"chooses-the-primary-computer-for-heavy-codex-work",
+				"prefers-the-shared-box-for-light-work",
+				"returns-no-runner-for-no-hosts",
+				"explains-every-blocked-host"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"chooses-the-primary-computer-for-heavy-codex-work",
+				"prefers-the-shared-box-for-light-work",
+				"returns-no-runner-for-no-hosts",
+				"explains-every-blocked-host"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
