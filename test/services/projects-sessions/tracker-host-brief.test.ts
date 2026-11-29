@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { formatTrackerHostBrief } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief';
 import { managedBrief } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess';
+import { trackerComputerHygieneRule } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerComputerHygieneRule';
 import { trackerDoneProofRule } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDoneProofRule';
 import type { TrackerItem } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
 
@@ -14,6 +15,7 @@ const item = {
 
 test('every session brief tells the agent to flag with 2 to 4 options and one recommendation', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+	expect(brief).toContain(trackerComputerHygieneRule);
 	expect(brief).toContain('## Asking Daniel');
 	expect(brief).toContain('tracker draft create <file.json>');
 	expect(brief).toContain('Daniel approves the exact draft by tapping Send');
@@ -104,6 +106,7 @@ test('a truncated Docker brief keeps the done proof rule within its 15,900 byte 
 		expect(brief).toContain('an automated test proving zero paid calls in mock mode');
 		expect(brief).toContain('Run only the tests relevant to your change');
 		expect(brief).toContain('Never merge into a Greymass repository');
+		expect(brief.split(trackerComputerHygieneRule)).toHaveLength(2);
 		expect(brief).toContain('Read the full task with `tracker show abcdef1234567890`.');
 		expect(brief).not.toContain('�');
 		expect(Buffer.byteLength(brief)).toBeLessThanOrEqual(15_900);
