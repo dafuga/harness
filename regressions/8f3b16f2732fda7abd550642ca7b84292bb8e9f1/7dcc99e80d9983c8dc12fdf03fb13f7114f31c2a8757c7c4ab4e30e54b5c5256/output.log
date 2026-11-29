@@ -1,0 +1,77 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-97tJyZ/source
+
+ ❯ test/services/projects-sessions/watchdog-pane.test.ts (8 tests | 1 failed) 12ms
+   ✓ idlePrompt accepts the active empty composer in each provider 3ms
+   ✓ idlePrompt rejects typed text, busy output, other cursors and unsafe captures 1ms
+   ✓ startupPrompt recognizes the active provider menu and only confirms selected detached trust dialogs 1ms
+   ✓ startupPrompt recognizes alert-only menus and returns only their classification 1ms
+   ✓ manualItem resolves exact IDs before prefixes and rejects ambiguity across item states 0ms
+   ✓ isStopped requires a local handoff and a quiet pane, including legacy nudge activity 1ms
+   ✓ matchesRun requires the exact live pane name on the runner socket 0ms
+   × an idle Codex draft is detected with a wrapped cursor, while faded hints and active work are ignored 2ms
+     → service.hasIdleCodexDraft is not a function
+ ❯ test/services/projects-sessions/tracker-hub-messages.test.ts (5 tests | 1 failed) 86ms
+   ✓ a message to Chief of Staff needs no item, is stored once and is never typed into a pane 22ms
+   ✓ a session message goes only to that exact live run, on the computer that runs it 22ms
+   ✓ a replaced or ended run is refused and never handed to another session 9ms
+   ✓ messages and replies are checked before anything is written 8ms
+   × a message left in the composer has a failed receipt and a content-free Chief of Staff alert 10ms
+     → expected "spy" to be called 1 times, but got 2 times
+ ❯ test/adapters/projects-sessions/tracker-tmux.test.ts (1 test | 1 failed) 6817ms
+   × rechecks the idle pane and sends literal keys only to its unchanged socket identity 6813ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-tmux.test.ts > rechecks the idle pane and sends literal keys only to its unchanged socket identity
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ proveTmuxPaneIdentity test/adapters/projects-sessions/tracker-tmux.test.ts:48:4
+     46|  expect(
+     47|   await tmux.nudge({ pane: fresh, cli: 'codex', message: "Don't send; …
+     48|  ).toBe(true);
+       |    ^
+     49|  const keys = JSON.parse(readFileSync(trace, 'utf8'));
+     50|  expect(keys.slice(0, 5)).toEqual(['-L', 'claude', 'if-shell', '-F', '…
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/services/projects-sessions/tracker-hub-messages.test.ts > a message left in the composer has a failed receipt and a content-free Chief of Staff alert
+AssertionError: expected "spy" to be called 1 times, but got 2 times
+ ❯ test/services/projects-sessions/tracker-hub-messages.test.ts:179:18
+    177|  now += 60_000;
+    178|  await poll(signal);
+    179|  expect(deliver).toHaveBeenCalledTimes(1);
+       |                  ^
+    180|  expect(thread(itemId)).toMatchObject([
+    181|   { id, status: 'refused', reason: expect.stringContaining('composer')…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/services/projects-sessions/watchdog-pane.test.ts > an idle Codex draft is detected with a wrapped cursor, while faded hints and active work are ignored
+TypeError: service.hasIdleCodexDraft is not a function
+ ❯ test/services/projects-sessions/watchdog-pane.test.ts:135:17
+    133|  const text = codex.replace('\u001b[2mAsk a question\u001b[0m', 'Typed…
+    134|  const draft = pane({ screen: text, x: 16, y: 3 });
+    135|  expect(service.hasIdleCodexDraft(draft)).toBe(true);
+       |                 ^
+    136|  expect(service.idlePrompt(draft)).toBeNull();
+    137|  expect(service.hasIdleCodexDraft(pane())).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 11 passed (14)
+   Start at  22:53:34
+   Duration  10.96s (transform 666ms, setup 510ms, collect 875ms, tests 6.91s, environment 0ms, prepare 120ms)
+
