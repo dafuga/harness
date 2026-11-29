@@ -65,6 +65,7 @@ export interface HomeWorkProject {
 export interface HomeComputerResources {
 	ramAvailableMB?: number;
 	ramTotalMB?: number;
+	memoryPressure?: 'normal' | 'warn' | 'critical';
 	cores?: number;
 	loadOne?: number;
 	diskFreeGB?: number;
@@ -79,6 +80,8 @@ export interface HomeComputerSession {
 /** Older linked apps and offline computers omit live details. */
 export interface HomeComputer extends OverviewMachine {
 	agentCount?: number;
+	modelProcessCount?: number;
+	testRunnerCount?: number;
 	reasons?: string[];
 	resources?: HomeComputerResources;
 	sessions?: HomeComputerSession[];

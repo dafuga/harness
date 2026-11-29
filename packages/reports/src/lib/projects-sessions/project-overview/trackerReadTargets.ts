@@ -32,3 +32,16 @@ export const trackerUtilizationSchema = z.strictObject({
 	actual: z.strictObject({ cpu: percent.nullable(), ram: percent }),
 	target: z.strictObject({ cpu: percent, ram: percent })
 });
+
+export const trackerMemoryPressureSchema = z.enum(['normal', 'warn', 'critical']);
+export const trackerMachineRamSchema = z.object({
+	available_mb: z.number().nonnegative(),
+	total_mb: z.number().positive(),
+	pressure: trackerMemoryPressureSchema.optional().catch(undefined)
+});
+const processCount = z.int().min(0).max(500_000);
+export const trackerMachineAgentsSchema = z.object({
+	claude: processCount,
+	codex: processCount,
+	test_runners: processCount
+});

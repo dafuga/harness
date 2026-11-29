@@ -66,6 +66,8 @@ function homeComputer(
 		...(utilization && { utilization }),
 		remoteRuns,
 		agentCount: runs.size + (remoteRunRefs ? 0 : (remoteRuns ?? 0)),
+		modelProcessCount: machine.modelProcessCount,
+		testRunnerCount: machine.testRunnerCount,
 		sessions: sessions.slice(0, maxListedSessions)
 	};
 }

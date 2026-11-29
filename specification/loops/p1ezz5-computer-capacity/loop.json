@@ -2,7 +2,7 @@
 	"name": "p1ezz5-computer-capacity",
 	"goal": "Prove the Hub Computers rows show CPU load, used RAM and pressure, health reasons and active hosted work from recorded fleet telemetry across the shared renderer.",
 	"createdAt": "2026-11-29T15:08:52.525Z",
-	"updatedAt": "2026-11-29T15:10:42.907Z",
+	"updatedAt": "2026-11-29T15:19:30.515Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:27.559Z",
+			"evidence": "Frozen f14f226bd2 fails because the linked payload omits memory pressure, model process counts and test runner counts. Initial before recordings in artifacts-v72mjq on harbor-mbp-2 fail on missing Overloaded label."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:30.515Z",
+			"evidence": "Render two labelled meters and preserve Tracker's health reasons. Attribute active Tracker runs by host and show sampled model processes and test runners as separate counts."
 		},
 		{
 			"id": "green",

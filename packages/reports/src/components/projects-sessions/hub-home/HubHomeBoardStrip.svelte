@@ -72,11 +72,7 @@
 		{#if machines.length}
 			<hx-ul class="hb-meters" aria-label="Computers">
 				{#each machines as machine (machine.name)}
-					{@const state = boardComputer(machine, live)}
-					{@const reason =
-						machine.status === 'busy' || machine.status === 'overloaded'
-							? machine.reasons?.[0]
-							: undefined}
+					{@const state = boardComputer(machine)}
 					<hx-li>
 						<hx-button
 							type="button"
@@ -91,14 +87,17 @@
 							<hx-span class="hb-meter-head">
 								<hx-span class="hb-mark" aria-hidden="true"></hx-span>
 								<hx-strong>{boardComputerName(state.name)}</hx-strong>
-								<hx-span class="hb-word hb-wide">{state.word}</hx-span>
+								<hx-span class="hb-word">{state.word}</hx-span>
 							</hx-span>
-							<hx-span class="hb-bar hb-wide" aria-hidden="true"
-								><hx-span style:width={`${Math.min(state.load ?? 0, 100)}%`}></hx-span></hx-span
-							>
-							<hx-span class="hb-sub hb-wide">{state.detail}</hx-span>
-							<hx-span class="hb-sub hb-narrow">{state.short}</hx-span>
-							{#if reason}<hx-span class="hb-sub hb-computer-reason">{reason}</hx-span>{/if}
+							{#if state.status !== 'offline'}
+								{@render resource('CPU', state.cpu)}
+								{@render resource('RAM', state.ram)}
+								<hx-span class="hb-sub">{state.pressure ?? 'Pressure not reported'}</hx-span>
+							{/if}
+							<hx-span class="hb-sub">{state.work}</hx-span>
+							{#if state.reason}
+								<hx-span class="hb-sub hb-computer-reason">{state.reason}</hx-span>
+							{/if}
 						</hx-button>
 					</hx-li>
 				{/each}
@@ -146,3 +145,15 @@
 	</hx-button>
 </hx-section>
 {#if selected}<HubHomeComputerDetail machine={selected} {close} />{/if}
+
+{#snippet resource(label: string, reading: { value: string; filled: number } | null)}
+	<hx-span class="hb-computer-resource">
+		<hx-span class="hb-computer-reading">
+			<hx-strong>{label}</hx-strong>
+			<hx-span class="hb-sub">{reading?.value ?? 'Not reported'}</hx-span>
+		</hx-span>
+		<hx-span class="hb-bar" aria-hidden="true">
+			<hx-span style:width={`${reading?.filled ?? 0}%`}></hx-span>
+		</hx-span>
+	</hx-span>
+{/snippet}
