@@ -22,6 +22,8 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
+	if (event.contextHandoff)
+		return abandon(run, 'Managed tmux session ended for context handoff', clock.now);
 	if (event.session === 'lost') return abandonLost(run, clock.now);
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');

@@ -16,6 +16,8 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 const panes = new WatchdogPaneService();
 
+export const contextCloseKey = (session: string) => `tracker_context_close:${session}`;
+
 export async function trackerContextHandoffs(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
@@ -126,24 +128,30 @@ async function finishHandoff(
 		);
 		return;
 	}
-	if (
-		await driver.close?.(
-			{
-				pane,
-				cli: attempt.cli,
-				attempt: attempt.token,
-				observed: attempt.observed,
-				stillComplete
-			},
-			signal
-		)
-	)
+	const key = attempt.token && contextCloseKey(attempt.token);
+	const closed = await driver.close?.(
+		{
+			pane,
+			cli: attempt.cli,
+			attempt: attempt.token,
+			observed: attempt.observed,
+			stillComplete: () => {
+				if (!stillComplete()) return false;
+				// Persist the approved close before tmux can act, even if the hub stops mid-command.
+				if (key) store.writeMeta({ [key]: String(attempt.runId) });
+				return true;
+			}
+		},
+		signal
+	);
+	if (closed)
 		contextAlert(
 			store,
 			target,
 			now,
 			'Saved the handoff and closed the idle pane. Tracker will request a fresh session.'
 		);
+	else if (key) store.writeMeta({ [key]: '' });
 }
 
 function handoffAttempt(
