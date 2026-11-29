@@ -10,5 +10,6 @@ export interface TrackerCosSafetyNotice {
 
 export interface TrackerCosRoundPorts {
 	now(): number;
+	automaticEnabled?(): boolean;
 	local(): readonly TrackerWatchdogAlert[];
 }
