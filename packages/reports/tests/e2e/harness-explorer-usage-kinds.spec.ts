@@ -50,8 +50,14 @@ test('a service keeps its contract and both usage directions in dedicated tabs',
 	await expect(tabs).toHaveText(named);
 	for (const name of ['Contract', 'Used In', 'Uses']) await expect(card(page, name)).toHaveCount(0);
 	await page.getByRole('tab', { name: 'Contract', exact: true }).click();
-	await expect(card(page, 'Contract').getByRole('heading', { name: /^Inputs/ })).toBeVisible();
-	await expect(card(page, 'Contract').getByRole('heading', { name: /^Outputs/ })).toBeVisible();
+	const run = card(page, 'Contract').getByRole('region', { name: 'run method' });
+	await checkpoint(page, 'kinds-service-contract');
+	await expect(run.getByRole('table', { name: 'Parameters' }).getByRole('rowheader')).toHaveText(
+		'value'
+	);
+	await expect(run.getByRole('table', { name: 'Returns' }).getByRole('rowheader')).toHaveText(
+		'returnValue'
+	);
 	await page.getByRole('tab', { name: 'Uses', exact: true }).click();
 	await expect(card(page, 'Uses')).toBeVisible();
 	await expect(card(page, 'Used In')).toHaveCount(0);
