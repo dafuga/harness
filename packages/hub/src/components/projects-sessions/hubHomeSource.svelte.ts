@@ -68,7 +68,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 		home: (result) => {
 			state.home = result;
 			state.now = Date.now();
-			if (result.actorId === account && state.live?.snapshot.overview.status !== 'ready') {
+			if (result.actorId === account && state.live?.snapshot?.overview.status !== 'ready') {
 				saveReading(state, homeSnapshot(result));
 			}
 		},
