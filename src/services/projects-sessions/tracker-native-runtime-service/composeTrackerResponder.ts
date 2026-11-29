@@ -38,7 +38,7 @@ export function composeTrackerResponder(
 		...(role === 'hub' && {
 			reviewIncomingAdds: (ids: string[]) => reviewIncomingAdds(store, ids, now),
 			landing: trackerLandingAuthority(store, now),
-			claimAreas: trackerAreaAuthority(store, now),
+			claimAreas: trackerAreaAuthority(store),
 			deviceLogin: runtime.deviceLogin
 		}),
 		outgoingDrafts: runtime.outgoingDrafts.service,
