@@ -16,6 +16,7 @@
 			"src/utils/projects-sessions/normalizeTrackerItemFields.types.ts",
 			"src/utils/projects-sessions/trackerItemPriority.ts",
 			"src/utils/projects-sessions/trackerItemValueOr.ts",
+			"src/utils/projects-sessions/trackerTextFields.ts",
 			"src/utils/projects-sessions/trackerWorkstream.ts",
 			"src/utils/projects-sessions/trackerWorkstream.types.ts"
 		],
@@ -44,6 +45,7 @@
 			"TrackerItemPriority",
 			"trackerItemPriority",
 			"trackerItemValueOr",
+			"trackerTextFields",
 			"readTrackerWorkstream",
 			"normalizeTrackerWorkstream",
 			"normalizeTrackerWorkstreamEvidence",
