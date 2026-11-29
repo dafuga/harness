@@ -58,7 +58,11 @@ async function projectFixture(page: Page, projects: FixtureProject[], held?: Pro
 	});
 }
 
-export async function hubHomeFixture(page: Page, mode: HomeFixtureState, live = false) {
+export async function hubHomeFixture(
+	page: Page,
+	mode: HomeFixtureState,
+	{ live = false, outgoingDrafts = false } = {}
+) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({ json: { computers: [] } })
@@ -95,7 +99,13 @@ export async function hubHomeFixture(page: Page, mode: HomeFixtureState, live = 
 		const granted = state.signedIn && state.actor.id === ada.id;
 		const hasSnapshot = granted && (mode !== 'unavailable' || released);
 		await route.fulfill({
-			json: { granted, snapshot: hasSnapshot ? snapshot : null, controlled: [...controlled], live }
+			json: {
+				granted,
+				snapshot: hasSnapshot ? snapshot : null,
+				controlled: [...controlled],
+				live,
+				outgoingDrafts: granted && outgoingDrafts
+			}
 		});
 	});
 	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
@@ -184,7 +194,7 @@ export async function needsYouHome(
 		colorScheme: size === 'tablet' ? 'light' : 'dark',
 		reducedMotion: 'reduce'
 	});
-	const fixture = await hubHomeFixture(page, 'default', live);
+	const fixture = await hubHomeFixture(page, 'default', { live });
 	const [chief] = fixture.snapshot.agents;
 	if (change === 'two-asks')
 		fixture.snapshot.agents.push({

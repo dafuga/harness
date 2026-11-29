@@ -961,10 +961,21 @@ stage that was offered later; run `harness hooks install` there again to adopt i
 Tracker runs supply their item via `TRACKER_ITEM_ID`. Use `--commit <sha>` to pin an explicit
 revision and `--priority urgent|normal|low` to order waiting requests. Use `--exact` when a landing gate requires proof of only that candidate on current `main`. One worker per host
 batches compatible waiting commits on a refreshed `main`, checks the combined tree in a
-disposable worktree, and splits a failed batch to identify the failing candidates. The normal
+disposable worktree, and splits a failed batch to identify the failing candidates. Each failing
+tree is executed at most once during the split. The normal
 plan runs dependency-selected tests and scenarios, smoke and type/lint checks on touched files.
 Unknown impact requires broad proof from the combined release or matching CI. Automated E2E on Daniel's Macs runs on harbor-mbp-2.
 Submit the combined release with `bun run check --release`, through the same queue.
+
+The release unit step reserves up to four test workers using current CPU and memory headroom.
+For an exact published `main` tree, MB2 can give half of that step to the primary Mac when
+Tracker reports capacity and the primary check worker is idle. If it becomes unavailable,
+MB2 runs that partition in its own worker.
+
+The submission prints a request ID. From a Harness worktree on the same host, use
+`bun run check --cancel <request-id>` to cancel it, or add `--supersede <request-id>` to a new
+submission on the same Tracker item. The worker stops the running batch and rebuilds it from
+the remaining requests. Tracker records the cancelled request and any replacement ID.
 
 The queue elects one active worker even across worktrees. A foreground `bun run check --serve`
 worker can keep serving the host and retry Tracker delivery after submitters leave. Results report
