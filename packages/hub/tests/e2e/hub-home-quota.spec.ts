@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { waitForHubStatus } from './hosted-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /** The quota a person reads at a glance: the stats strip and the dialog, down to nothing left. */
@@ -14,7 +15,7 @@ async function home(page: Page, width: number) {
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
-	await page.goto('/');
+	await Promise.all([waitForHubStatus(page, '/api/hub-home', 200), page.goto('/')]);
 	await expect(strip(page)).toContainText('64%');
 	return fixture;
 }
