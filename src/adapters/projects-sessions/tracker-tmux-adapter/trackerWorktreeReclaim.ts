@@ -79,6 +79,10 @@ export async function reclaimTrackerWorktree(
 		timeoutMs: 600_000
 	});
 	if (removed.code !== 0) return 'git refused to remove it';
+	return removeLauncherMetadata(path);
+}
+
+function removeLauncherMetadata(path: string): string | null {
 	if (!launcherMetadataOnly(path, false)) return 'new files outside the managed checkout';
 	for (const entry of readdirSync(path)) {
 		if (entry !== 'receipt.json' && launcherFiles.has(entry)) unlinkSync(join(path, entry));
