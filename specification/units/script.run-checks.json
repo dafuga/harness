@@ -406,13 +406,8 @@
 				"required": true
 			},
 			{
-				"name": "primaryShardBootstrap.commit",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "primaryShardBootstrap.tree",
-				"type": "unknown",
+				"name": "primaryShardBootstrap.candidate",
+				"type": "CandidateTree",
 				"required": true
 			},
 			{
@@ -1361,13 +1356,8 @@
 				"name": "primaryShardBootstrap",
 				"inputs": [
 					{
-						"name": "primaryShardBootstrap.commit",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "primaryShardBootstrap.tree",
-						"type": "unknown",
+						"name": "primaryShardBootstrap.candidate",
+						"type": "CandidateTree",
 						"required": true
 					}
 				],
