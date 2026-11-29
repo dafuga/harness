@@ -34,6 +34,7 @@ test(
 				const second = 'github_pat_' + 'different_'.repeat(8);
 				const fields = {
 					comment: `<!-- ${dummy} -->`,
+					conflicting: `<output class="new-token-value" value="${second}">${dummy}</output>`,
 					unrelated: `<output>${dummy}</output><clipboard-copy value="${dummy}"></clipboard-copy>`
 				};
 				const field = fields[resultMode] ?? `<output class="new-token-value">${dummy}</output>`;
@@ -155,6 +156,12 @@ test(
 				'ignores unrelated output and copy widgets'
 			);
 			assert.deepEqual(resultRequests, ['result', 'result', 'result', 'result']);
+			resultMode = 'conflicting';
+			assert.equal(
+				await maskedTransfer(true),
+				unconfirmed,
+				'rejects conflicting values in one field'
+			);
 			for (const change of [
 				"this.form.elements['repository_ids[]'].value = '1'",
 				"this.form.action = '/unexpected-issuance'"
@@ -165,7 +172,7 @@ test(
 				);
 				assert.equal(await maskedTransfer(true), unconfirmed, 'rejects changes during submission');
 			}
-			assert.deepEqual(resultRequests, ['result', 'result', 'result', 'result']);
+			assert.deepEqual(resultRequests, Array(5).fill('result'));
 			html = form;
 			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
@@ -194,7 +201,7 @@ test(
 				),
 				'confirmation unavailable; check provider state before retrying'
 			);
-			assert.deepEqual(seen, Array(6).fill('true'));
+			assert.deepEqual(seen, Array(7).fill('true'));
 		} finally {
 			server.close();
 			await browser.close();

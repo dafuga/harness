@@ -167,8 +167,9 @@ function readIssuanceField(html) {
 	for (const field of template.content.querySelectorAll(
 		'#new-oauth-token,.new-token-value,.new-token-value clipboard-copy[value]'
 	)) {
-		const value = field.getAttribute('value') ?? field.textContent.trim();
-		if (/^github_pat_[A-Za-z0-9_]{40,117}$/.test(value)) matches.add(value);
+		for (const value of [field.getAttribute('value'), field.textContent.trim()]) {
+			if (/^github_pat_[A-Za-z0-9_]{40,117}$/.test(value)) matches.add(value);
+		}
 	}
 	return matches.size === 1 ? matches.values().next().value : null;
 }
