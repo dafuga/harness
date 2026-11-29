@@ -9,6 +9,7 @@ import { stopTrackerRun } from './confirmTrackerLaunch';
 import { extendTrackerSlowRequest } from './extendTrackerSlowRequest';
 import { trackerAdapterRoute } from './trackerAdapterRoutes';
 import { serveTrackerChanges } from '../tracker-change-feed/serveTrackerChanges';
+import { trackerCallbackSkipAlerts } from '../tracker-native-runtime-service/trackerHostWatchdogState';
 
 const host = '127.0.0.1';
 const nativePrefix = '/native/v1';
@@ -140,7 +141,9 @@ function trackerOperationalApi(
 			return trackerWatchdogDryRun(request, runtime);
 		case 'GET /needs-attention':
 		case 'GET /watchdog/alerts':
-			return Response.json(runtime.watchdog?.alerts() ?? []);
+			return Response.json(
+				runtime.watchdog?.alerts() ?? trackerCallbackSkipAlerts(runtime.store, runtime.now())
+			);
 		case 'POST /stop':
 			return stopTrackerRun(request, runtime);
 		case 'POST /sync':

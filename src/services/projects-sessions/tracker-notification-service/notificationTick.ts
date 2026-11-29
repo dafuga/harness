@@ -6,7 +6,12 @@ import type {
 } from '../TrackerNotificationService.types';
 import type { DeliveryAttempt, TrackerNotificationState } from './notificationState.types';
 import { nextAttention } from './attentionBatch';
-import { nextCallback, scanCallbacks } from './callbackDelivery';
+import {
+	nextCallback,
+	reportCallbackSkips,
+	scanCallbacks,
+	recoverCallbackSkips
+} from './callbackDelivery';
 import { completeDelivery } from './completeDelivery';
 import { currentDirectAttempt, nextDirectReminder, scanDirectReminders } from './directReminders';
 import {
@@ -56,21 +61,19 @@ function scan(
 	now: number,
 	webhookReady: boolean,
 	itemIds?: readonly string[]
-): void {
-	options.queue.update((state) => {
+) {
+	return options.queue.update((state) => {
 		scanScheduledReminders(state, options, now);
-		if (options.scheduledOnly) {
-			scanDirectReminders(state, options, now);
-			return;
-		}
-		scanCallbacks(state, options.source, now, itemIds);
+		scanDirectReminders(state, options, now);
+		if (options.scheduledOnly) return [];
+		const skipped = scanCallbacks(state, options.source, now, itemIds);
 		if (webhookReady && options.webhook) {
 			scanWebhookEvents(state, options.source, options.webhook, now);
 			if (options.webhook.batch === false && !options.chiefOfStaff)
 				scanWebhookFlags(state, options, now);
 			scanWebhookDue(state, options, now);
 		}
-		scanDirectReminders(state, options, now);
+		return skipped;
 	});
 }
 
@@ -150,18 +153,20 @@ function parkedRequest(
 }
 function replayState(options: TrackerNotificationOptions) {
 	return options.queue.update((state) => {
+		const skipped = options.scheduledOnly ? [] : recoverCallbackSkips(state);
 		const issued = state.inFlight;
 		const paused = Boolean(state.paused);
-		if (!issued) return { paused };
+		if (!issued) return { paused, skipped };
 		if (!issueStillCurrent(state, issued, options) || parkedRequest(state, issued, options)) {
 			delete state.inFlight;
-			return { paused };
+			return { paused, skipped };
 		}
 		const asking =
 			askIds(state, issued).length > 0 || isScheduledReminderAttempt(state, issued, options.source);
 		return {
 			issued,
 			paused,
+			skipped,
 			held:
 				holdIssued(issued, options, paused) || (asking && pausedForChief(issued, options, paused))
 		};
@@ -194,12 +199,13 @@ export async function runNotificationTick(
 	options: TrackerNotificationOptions,
 	itemIds?: readonly string[]
 ): Promise<void> {
-	const { issued, paused, held } = replayState(options);
+	const { issued, paused, held, skipped } = replayState(options);
+	reportCallbackSkips(options, skipped, options.now());
 	if (held) return;
 	if (issued) await deliver(options, issued);
 	const now = options.now();
 	const chief = availableWebhook(options);
-	scan(options, now, Boolean(chief), itemIds);
+	reportCallbackSkips(options, scan(options, now, Boolean(chief), itemIds), now);
 	await drain(options, (state) => nextScheduledReminder(state, options, now));
 	await deliverDirectReminder(options, { now, paused, issued });
 	if (options.scheduledOnly) return;
