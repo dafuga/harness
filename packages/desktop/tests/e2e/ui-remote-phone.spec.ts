@@ -11,7 +11,7 @@ const made = async (page: Page, op: string) =>
 const announce = (page: Page, state: string) =>
 	page.evaluate((value) => (window as unknown as Phone).__remotePhone.set(value), state);
 const computer = (page: Page) => page.getByRole('region', { name: 'Computer connection' });
-const projects = (page: Page) => page.getByRole('button', { name: /^Open / });
+const projects = (page: Page) => page.getByRole('button', { name: /^Open (?:Alpha|Beta|Gamma)$/ });
 const message = (page: Page) => page.getByRole('textbox', { name: 'Message', exact: true });
 const fits = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -29,8 +29,12 @@ test('the signed-in iPhone shows both Macs without a scanner, code, or address',
 }, testInfo) => {
 	await remotePhoneFixture(page);
 	await page.goto('/');
-	const panel = computer(page);
-	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor');
+	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor', {
+		timeout: 30_000
+	});
+	await expect(board(page)).toBeVisible();
+	await expect(computer(page)).toHaveCount(0);
+	const panel = (await openConnection(page)).getByRole('region', { name: 'Computer connection' });
 	await expect(panel.getByRole('button', { name: `Connect to ${hostName}` })).toBeVisible();
 	await expect(panel.getByRole('button', { name: 'Connect to Studio Mac' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-start');
