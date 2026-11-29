@@ -118,7 +118,7 @@ test('native show prints recent runs and returns the enriched JSON for a prefix'
 			expect.stringContaining('run #8 [taskfi]')
 		])
 	);
-	expect(human.out.match(/^  run #/gm)).toHaveLength(5);
+	expect(human.out.match(/^ {2}run #/gm)).toHaveLength(5);
 	expect(human.out).toContain('tracker runs --item taskfixture');
 	const json = await run('show', 'taskfi', '--json');
 	expect(JSON.parse(json.out)).toMatchObject({
