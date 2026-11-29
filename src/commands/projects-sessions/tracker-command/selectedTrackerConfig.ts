@@ -1,3 +1,4 @@
+// @harness-uid u_r7qgepnoax
 import { lstatSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
