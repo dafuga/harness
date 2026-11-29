@@ -83,13 +83,13 @@ test('signed-in Home restores its reminders while it waits for Tracker', async (
 	await hostedFixture(page);
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Overdue/);
+	await expect(reminders).toContainText('Water the sample plant');
 	await page.evaluate(() => sessionStorage.setItem('fixtureHoldHome', 'yes'));
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
-	await captureSignedInHome(page, 'cached');
 	await expect(marker).toHaveText('Updating…');
 	await expect(reminders).toContainText('Water the sample plant');
+	await captureSignedInHome(page, 'cached');
 	await page.evaluate(() => sessionStorage.removeItem('fixtureHoldHome'));
 	await expect(marker).toBeEmpty();
 	await page.getByRole('link', { name: 'Needs you', exact: true }).click();

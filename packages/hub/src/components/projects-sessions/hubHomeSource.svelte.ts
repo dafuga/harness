@@ -6,7 +6,8 @@ import {
 } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
-	HomeChatReceipt
+	HomeChatReceipt,
+	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotFreshness,
@@ -30,11 +31,9 @@ function liveSnapshot(state: Readings) {
 	return state.cached && snapshot?.overview.status !== 'ready' ? null : snapshot;
 }
 
-function saveReading(state: Readings) {
+function saveReading(state: Readings, snapshot: OwnerHomeSnapshot | null | undefined) {
 	const account = state.account;
 	if (!account) return;
-	const published = state.home?.actorId === account ? homeSnapshot(state.home) : null;
-	const snapshot = state.live?.snapshot ?? published;
 	if (snapshot?.overview.status !== 'ready') return;
 	const record = { account, at: Date.now(), snapshot, controlled: state.home?.controlled ?? [] };
 	saveHomeSnapshotCache(record);
@@ -49,7 +48,6 @@ async function refresh(state: Readings, reading: Reading, computersOnly = false)
 	await (computersOnly ? reads.computers() : reads.read());
 	if (reading.reads !== reads || reading.readTurn !== turn) return;
 	state.updating = false;
-	saveReading(state);
 }
 
 function refreshAll(state: Readings, reading: Reading) {
@@ -67,8 +65,18 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 	const reads = hubHomeReads({
 		api,
 		actor: () => (session.actor?.id === account ? account : undefined),
-		home: (result) => ((state.home = result), (state.now = Date.now())),
-		linked: (result) => ((state.live = result), (state.now = Date.now()))
+		home: (result) => {
+			state.home = result;
+			state.now = Date.now();
+			if (result.actorId === account && state.live?.snapshot.overview.status !== 'ready') {
+				saveReading(state, homeSnapshot(result));
+			}
+		},
+		linked: (result) => {
+			state.live = result;
+			state.now = Date.now();
+			saveReading(state, result?.snapshot);
+		}
 	});
 	reading.reads = reads;
 	refreshAll(state, reading);
