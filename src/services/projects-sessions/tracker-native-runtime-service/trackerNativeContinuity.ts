@@ -6,6 +6,7 @@ import { trackerStoredSchedulingHold } from '../../../repositories/projects-sess
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 
+const approvalPrefix = 'Approved native rollout ';
 const resumePrefix = 'Tracker native rollout wake-up for ';
 const approvalPattern =
 	/^Approved native rollout ([a-f0-9]{40}); pending: (?:mac|mb2|iphone)(?:, (?:mac|mb2|iphone))*$/;
@@ -36,9 +37,7 @@ export function reconcileNativeRollouts(
 		.all() as { id: string }[];
 	for (const { id } of rows) {
 		const item = items.getStored(id);
-		const approval = item.notes_log
-			.filter(({ text }) => text.startsWith('Approved native rollout '))
-			.at(-1);
+		const approval = item.notes_log.filter(({ text }) => text.startsWith(approvalPrefix)).at(-1);
 		const commit = approval && approvalPattern.exec(approval.text)?.[1];
 		if (!commit) continue;
 		const history = runs.list({ itemId: id });
@@ -187,10 +186,9 @@ function releaseCheckHold(
 		const previous = item.notes_log.some(
 			({ text }) => text.startsWith(resumePrefix) && text.includes(`one retry for main ${base}.`)
 		);
-		return (
-			previous &&
-			`The native rollout already retried against main ${base}. The release owner must reconcile the new failure.`
-		);
+		if (previous)
+			return `The native rollout already retried against main ${base}. The release owner must reconcile the new failure.`;
+		return undefined;
 	}
 	if (status === 'passed' && text.includes(' Mode release.')) return undefined;
 	return `Native release check ${request} ended ${status} without qualifying release verification. The release owner must reconcile its receipt.`;
