@@ -2,7 +2,7 @@
 	"name": "tracker-codex-only-hv8a2h",
 	"goal": "Prove Codex-only routing through launch previews, retries, watchdog recovery, replicated preference and automatic module jobs",
 	"createdAt": "2026-11-29T19:49:55.061Z",
-	"updatedAt": "2026-11-29T19:50:43.399Z",
+	"updatedAt": "2026-11-29T19:56:16.907Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:43.306Z",
+			"evidence": "CLI command and native HTTP route reject Codex preference on the unchanged code."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:46.106Z",
+			"evidence": "7470044fe3 adds Codex-only CLI, sync, preview, launch, retry and watchdog routing."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T19:56:16.907Z",
+			"evidence": "All 16 Tracker launch, preview, handoff and preference regression cases pass."
 		},
 		{
 			"id": "siblings",
