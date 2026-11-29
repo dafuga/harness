@@ -138,6 +138,13 @@ function mergeLiveOverview(snapshots: OwnerHomeSnapshot[]): HomeLiveOverview | u
 		)[0];
 }
 
+function mergedCosTranscript(snapshots: OwnerHomeSnapshot[]) {
+	const cosTranscript =
+		snapshots.find((entry) => entry.cosTranscript?.connected)?.cosTranscript ??
+		snapshots.find((entry) => entry.cosTranscript)?.cosTranscript;
+	return cosTranscript ? { cosTranscript } : {};
+}
+
 /**
  * One Home view from what each linked computer reported. Work the Tracker syncs between
  * computers appears once: the most urgent, then the most recent, entry of each id wins.
@@ -148,9 +155,6 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 	const overview = snapshots
 		.map((entry) => entry.overview)
 		.reduce((a, b) => (betterOverview(b, a) ? b : a));
-	const cosTranscript =
-		snapshots.find((entry) => entry.cosTranscript?.connected)?.cosTranscript ??
-		snapshots.find((entry) => entry.cosTranscript)?.cosTranscript;
 	const providers = snapshots.map((entry) => entry.providers);
 	const liveOverview = mergeLiveOverview(snapshots);
 	const directory =
@@ -182,7 +186,7 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 			...mergeRoutines(providers)
 		},
 		liveOverview,
-		...(cosTranscript && { cosTranscript })
+		...mergedCosTranscript(snapshots)
 	};
 }
 

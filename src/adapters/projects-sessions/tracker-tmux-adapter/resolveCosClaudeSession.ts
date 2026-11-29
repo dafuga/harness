@@ -55,27 +55,26 @@ export async function readCosProcessSession(root: string, pid: number, paneCreat
 	try {
 		const info = await file.stat();
 		if (!info.isFile() || info.uid !== process.getuid?.() || info.size > 16384) return undefined;
-		const {
-			sessionId,
-			cwd,
-			startedAt,
-			pid: registeredPid
-		} = JSON.parse(await file.readFile('utf8'));
-		if (
-			registeredPid !== pid ||
-			typeof sessionId !== 'string' ||
-			!cosSessionIdPattern.test(sessionId) ||
-			typeof cwd !== 'string' ||
-			!cwd.startsWith('/') ||
-			typeof startedAt !== 'number' ||
-			startedAt < paneCreated
-		)
-			return undefined;
-		const directory = cwd.replace(/[^a-z0-9-]/gi, '-');
-		return { id: sessionId, path: join(root, 'projects', directory, `${sessionId}.jsonl`) };
+		return parseCosProcessSession(await file.readFile('utf8'), root, pid, paneCreated);
 	} catch {
 		return undefined;
 	} finally {
 		await file.close();
 	}
+}
+
+function parseCosProcessSession(metadata: string, root: string, pid: number, paneCreated: number) {
+	const { sessionId, cwd, startedAt, pid: registeredPid } = JSON.parse(metadata);
+	if (
+		registeredPid !== pid ||
+		typeof sessionId !== 'string' ||
+		!cosSessionIdPattern.test(sessionId) ||
+		typeof cwd !== 'string' ||
+		!cwd.startsWith('/') ||
+		typeof startedAt !== 'number' ||
+		startedAt < paneCreated
+	)
+		return undefined;
+	const directory = cwd.replace(/[^a-z0-9-]/gi, '-');
+	return { id: sessionId, path: join(root, 'projects', directory, `${sessionId}.jsonl`) };
 }

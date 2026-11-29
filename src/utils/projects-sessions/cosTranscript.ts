@@ -11,6 +11,7 @@ const hubPrompt =
 const pastedPrompt = /^<pasted_content(?: id="[^"]+")?>\s*(.*?)\s*<\/pasted_content>$/s;
 const systemPrompt =
 	/^(?:Tracker (?:watchdog alerts for Chief of Staff|digest \(automated|answer delivery|reminder for Chief of Staff)|(?:Chief of Staff|CoS)[ -]+tick\b|\[?(?:automated|scheduled)[ -]+(?:CoS[ -]+)?tick\b|NEW FLAG TRIAGE \(automated)/i;
+const localPrompt = /^\s*<(?:local-command-|command-|system-reminder)/;
 const credential =
 	/\b(?:ya29\.[\w-]{16,}|(?:sk|rk|pk)_(?:live|test)_[\w-]{8,}|[A-Za-z0-9_+/=-]{40,})\b/g;
 
@@ -31,31 +32,39 @@ export function cosTranscript(line: string, session: string): CosTranscriptEntry
 		if (
 			row.sessionId !== session ||
 			!cosSessionIdPattern.test(row.uuid ?? '') ||
-			row.isSidechain ||
-			row.isMeta ||
-			row.isCompactSummary ||
+			[row.isSidechain, row.isMeta, row.isCompactSummary].some(Boolean) ||
 			!Number.isFinite(Date.parse(row.timestamp))
 		)
 			return undefined;
-		const role = row.type;
-		if ((role !== 'user' && role !== 'assistant') || row.message?.role !== role) return undefined;
-		const content = textBlocks(row.message.content);
-		const raw = role === 'user' ? (pastedPrompt.exec(content)?.[1] ?? content) : content;
-		if (!raw || (role === 'user' && /^\s*<(?:local-command-|command-|system-reminder)/.test(raw)))
-			return undefined;
-		const hub = role === 'user' ? hubPrompt.exec(raw) : null;
-		const text = sanitizeCosTranscriptText(hub?.[2] ?? raw);
-		if (!text) return undefined;
-		return {
-			id: row.uuid,
-			at: new Date(row.timestamp).toISOString(),
-			kind: role === 'assistant' ? 'assistant' : systemPrompt.test(raw) ? 'system' : 'daniel',
-			text,
-			...(hub && { messageId: hub[1] })
-		};
+		if (!row.message || row.message.role !== row.type) return undefined;
+		const message = cosMessage(row.type, textBlocks(row.message.content));
+		if (!message) return undefined;
+		return { id: row.uuid, at: new Date(row.timestamp).toISOString(), ...message };
 	} catch {
 		return undefined;
 	}
+}
+
+function cosMessage(
+	role: unknown,
+	content: string
+): Pick<CosTranscriptEntry, 'kind' | 'text' | 'messageId'> | undefined {
+	if (role === 'user') return cosUserMessage(content);
+	if (role !== 'assistant') return undefined;
+	const text = sanitizeCosTranscriptText(content);
+	return text ? { kind: 'assistant', text } : undefined;
+}
+
+function cosUserMessage(
+	content: string
+): Pick<CosTranscriptEntry, 'kind' | 'text' | 'messageId'> | undefined {
+	const raw = pastedPrompt.exec(content)?.[1] ?? content;
+	if (localPrompt.test(raw)) return undefined;
+	const hub = hubPrompt.exec(raw);
+	const text = sanitizeCosTranscriptText(hub?.[2] ?? raw);
+	if (!text) return undefined;
+	const kind = systemPrompt.test(raw) ? 'system' : 'daniel';
+	return { kind, text, ...(hub && { messageId: hub[1] }) };
 }
 
 function textBlocks(content: unknown): string {

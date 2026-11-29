@@ -36,7 +36,7 @@ export function provideHomeCosChat(
 	};
 	const openAsk: OpenHomeCosAsk = (trigger, askId) => {
 		target = { trigger, askId };
-		refreshAsk?.();
+		void refreshAsk?.();
 	};
 	const answers = new SvelteMap<
 		string,
