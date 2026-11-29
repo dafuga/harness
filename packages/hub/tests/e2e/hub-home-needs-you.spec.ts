@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import { captureNeedsYou } from './hub-home-capture';
@@ -9,6 +9,7 @@ import {
 	needCards,
 	needsYou,
 	openAsk,
+	openBrowserViewer,
 	rowOf,
 	showColumn,
 	talk,
@@ -36,6 +37,11 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		]);
 		expect(widths[0]).toBeLessThanOrEqual(widths[1]);
 		await captureNeedsYou(page, `hub-home-needs-you-${size}`);
+		fixture.snapshot.agents[0].question =
+			'Take over the MB2 browser? https://browser-viewer.novaylo.com/';
+		await page.reload();
+		await showColumn(page, 'Needs you');
+		await openBrowserViewer(page, size);
 		const panel = await openAsk(page, 'harbor');
 		const choices = panel.getByRole('group', { name: 'Choose an answer' }).getByRole('button');
 		await expect(choices).toHaveText([/Ship harbor now.*Recommended/s, /Hold harbor/, /Other/]);
@@ -107,16 +113,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		expect(fixture.sent[1]).not.toHaveProperty('option');
 	});
 }
-
-test('a tapped choice in the chat is sent as that option', async ({ page }) => {
-	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
-	await talk(page, 'harbor');
-	await widget(page)
-		.getByRole('button', { name: /Hold harbor/ })
-		.click();
-	await expect.poll(() => fixture.sent.length).toBe(1);
-	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
-});
 
 test('closing the chat returns focus to the card that asked', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'two-asks');

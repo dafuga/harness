@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-home-snapshot-cache",
+	"uid": "u_4y4hyawg6f",
+	"kind": "function",
+	"title": "homeSnapshotCache",
+	"responsibility": "Keeps the last ready Home snapshot for the verified account and describes its freshness during a live refresh.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"packages/reports/src/utils/projects-sessions/homeSnapshotCache.types.ts"
+		],
+		"symbols": ["homeSnapshotCache", "homeSnapshotFreshness", "HomeSnapshotCache"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "homeSnapshotFreshness.at",
+				"type": "number | null",
+				"required": true,
+				"description": "Time the displayed snapshot was observed, in epoch milliseconds, or null when there is no saved timestamp."
+			},
+			{
+				"name": "homeSnapshotFreshness.updating",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether a refresh of the displayed Home view is in progress."
+			}
+		],
+		"outputs": [
+			{
+				"name": "homeSnapshotCache.read",
+				"type": "HomeSnapshotCache | null",
+				"description": "Takes the verified account identifier and returns its last ready snapshot and timestamp, or null when there is no usable stored reading."
+			},
+			{
+				"name": "homeSnapshotCache.save",
+				"type": "void",
+				"description": "Takes a ready snapshot, its account, observation time, and controlled agents. Stores sanitized display data and lets live Home continue if storage fails."
+			},
+			{
+				"name": "homeSnapshotCache.clear",
+				"type": "void",
+				"description": "Takes the verified account identifier and removes its snapshot when storage is available."
+			},
+			{
+				"name": "homeSnapshotFreshness",
+				"type": "string",
+				"description": "Updating… during a refresh, As of followed by the local time for a saved reading, or an empty string."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "homeSnapshotFreshness",
+				"inputs": [
+					{
+						"name": "homeSnapshotFreshness.at",
+						"type": "number | null",
+						"required": true,
+						"description": "Time the displayed snapshot was observed, in epoch milliseconds, or null when there is no saved timestamp."
+					},
+					{
+						"name": "homeSnapshotFreshness.updating",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether a refresh of the displayed Home view is in progress."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeSnapshotFreshness",
+						"type": "string",
+						"description": "Updating… during a refresh, As of followed by the local time for a saved reading, or an empty string."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-privacy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -106,6 +106,21 @@
 			"unit": "hub.page.tracker-overview",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-home-snapshot-cache",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

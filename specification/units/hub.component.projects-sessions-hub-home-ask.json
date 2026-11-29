@@ -12,6 +12,7 @@
 		"uses": [
 			"hub.component.projects-sessions-hub-home-choices",
 			"reports.component.explorer-ui-explorer-kit-view-spec-buttons",
+			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-strong",
@@ -62,6 +63,13 @@
 				"type": "string",
 				"required": false,
 				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubHomeAsk.viewerUrl",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Canonical protected viewer address. The item detail shows a named action that opens it in a new tab."
 			}
 		],
 		"outputs": [
@@ -137,6 +145,11 @@
 		},
 		{
 			"unit": "reports.component.explorer-ui-explorer-kit-view-spec-buttons",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",
 			"origin": "derived"
 		},

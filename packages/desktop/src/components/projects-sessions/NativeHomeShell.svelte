@@ -2,13 +2,17 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_vs2bxxn7ix -->
 <script lang="ts">
-	import { onMount, setContext, untrack, type Snippet } from 'svelte';
+	import { getContext, onMount, setContext, untrack, type Snippet } from 'svelte';
 	import HubDock from '$reports/components/projects-sessions/hub-home/HubDock.svelte';
 	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 	import '../../lib/styles/native-home.css';
-	import type { Environment } from '../../models/development-tooling/Environment.types';
+	import {
+		nativeAccountContext,
+		type Environment,
+		type NativeAccountContext
+	} from '../../models/development-tooling/Environment.types';
 	import {
 		createNativeHomeStore,
 		provideNativeHome
@@ -20,7 +24,9 @@
 	// The layout makes one shell per signed-in account, and its runtime never changes.
 	const runtime = untrack(() => environment);
 	const reader = nativeHomeReader(runtime);
-	const source = provideNativeHome(createNativeHomeStore(() => reader));
+	const account = getContext<NativeAccountContext>(nativeAccountContext);
+	const accountId = runtime.kind === 'web' ? undefined : () => account?.accountId;
+	const source = provideNativeHome(createNativeHomeStore(() => reader, accountId));
 	// An answer given on Home and in the dock is the same answer.
 	provideHomeCosChat(
 		() => void source.sync(),

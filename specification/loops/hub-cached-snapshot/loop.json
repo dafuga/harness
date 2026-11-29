@@ -1,0 +1,45 @@
+{
+	"name": "hub-cached-snapshot",
+	"goal": "Prove Hub Home restores the correct signed-in account snapshot on web and Mac while a refresh is pending, clears it on sign-out and rechecks Needs You before any write.",
+	"createdAt": "2026-11-29T11:35:34.442Z",
+	"updatedAt": "2026-11-29T12:08:55.979Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T11:44:45.107Z",
+			"evidence": "Home spec records account admission, storage exclusions, stale-write guard, and fixture and release verification."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T12:08:54.097Z",
+			"evidence": "Account-keyed Home snapshot implemented for web and Mac renderer. Cleared on sign-out; cached decisions revalidate the item and exact choice before sending."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T12:08:55.979Z",
+			"evidence": "Five focused Vitest tests passed on f670a01. Four fixture browser tests passed on a819b74 on the isolated app on harbor-mbp-2. Cases cover delayed fresh reads, restored content, stale decision refusal, another account and sign-out."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -58,6 +58,25 @@ Home follows the OS color scheme and uses the approved design in
   their Mac and sign in with the same Google account. The existing refresh shows fresh data
   when it arrives. An account without owner access receives no owner data or linking prompt.
 
+### Last good Home reading (web and macOS)
+
+After the app verifies the signed-in account, Home restores its display snapshot from
+local storage while it fetches a fresh reading in the background. On macOS that storage
+belongs to the app's Electron user-data profile. The header reserves space for a quiet
+“Updating…” or “As of HH:MM” status. The live reading replaces the cached view in place.
+A temporary failure keeps the last good reading with its timestamp.
+
+The cache is versioned and scoped to the verified Google account. Sign-out removes
+the record and invalidates outstanding reads. It stores a sanitized Home display
+projection and excludes credentials, chat history, document contents, planning artifacts
+and the detailed live overview. A cached answer is checked against the current open
+question and choice before delivery; Tracker still validates the final write.
+
+The Hub Home and Desktop hosted browser fixtures drive delayed reads with zero paid
+calls. Use the actual signed-in web and packaged Mac surfaces for a read-only release
+check of one reload each (zero paid calls, allow several minutes for deployment and
+installation). Update the existing fixtures alongside Home protocol changes.
+
 ### Live sessions from linked computers
 
 Signing in is enough. Home asks every online computer linked to the signed-in Google account

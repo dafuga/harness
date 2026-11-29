@@ -1,5 +1,11 @@
 // @harness-uid u_qhdifpyhqs
-import type { HomeAgent, HomeAgentTask, HomeOpenAsk, OwnerHomeSnapshot } from './hubHome.types';
+import type {
+	HomeAgent,
+	HomeAgentTask,
+	HomeChatInput,
+	HomeOpenAsk,
+	OwnerHomeSnapshot
+} from './hubHome.types';
 import { agentOpenAsks, askChatAgents, withListedAsk } from './homeOpenAsks';
 import type { HomeLists } from './homeDirectAgents.types';
 export type { HomeLists } from './homeDirectAgents.types';
@@ -92,4 +98,30 @@ export function listedHomeSnapshot(
 			agentName: directAgentNames[ask.agentId] ?? ask.agentName
 		}))
 	};
+}
+
+/** A refreshed Home must still show the item and the exact choice under review. */
+export function homeShowsDecision(
+	snapshot: OwnerHomeSnapshot | null,
+	input: HomeChatInput
+): boolean {
+	if (!snapshot) return false;
+	if (input.armed)
+		return (
+			snapshot.reminders?.some(
+				(entry) => entry.itemId === input.itemId && entry.at === input.armed
+			) ?? false
+		);
+	const ask = completeHomeSnapshot(snapshot).openAsks.find(
+		(entry) =>
+			entry.itemId === input.itemId &&
+			entry.agentId === input.agentId &&
+			entry.question === input.question
+	);
+	if (!ask) return false;
+	if (input.option === undefined) return true;
+	return (
+		ask.options[input.option - 1]?.label === input.text &&
+		(!ask.confirm || input.confirmed === true)
+	);
 }

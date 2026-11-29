@@ -29,23 +29,15 @@
 		{#if card.ask && card.priority === 'urgent'}<hx-span class="hb-urgent">Urgent</hx-span>{/if}
 	</hx-div>
 	<hx-button
+		id={card.ask ? `hh-ask-${card.row.itemId}` : undefined}
 		type="button"
-		class="hb-open"
+		class={card.ask ? 'hb-open hh-needs-talk' : 'hb-open'}
 		aria-haspopup="dialog"
+		aria-label={card.ask ? `Answer ${title}` : undefined}
 		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
 	>
 	{#if card.ask}
-		<hx-div class="hb-ask">
-			<hx-span class="hb-line"><LinkifiedText text={card.ask.question} /></hx-span>
-			<hx-button
-				id={`hh-ask-${card.row.itemId}`}
-				type="button"
-				class="po-action hb-answer hh-needs-talk"
-				aria-haspopup="dialog"
-				aria-label={`Answer ${title}`}
-				onclick={(event) => show(card.row.key, event.currentTarget)}>Answer</hx-button
-			>
-		</hx-div>
+		<hx-span class="hb-line hb-question"><LinkifiedText text={card.ask.question} /></hx-span>
 	{:else if card.column === 'waiting'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"

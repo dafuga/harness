@@ -131,15 +131,31 @@
 	overflow-wrap: anywhere;
 	white-space: normal;
 }
+.hh-home .hb-computer {
+	min-height: 44px;
+}
+.hh-home .hb-computer .hb-meter-head,
+.hh-home .hb-computer-reading {
+	flex-wrap: wrap;
+	row-gap: var(--hx-space-2);
+	column-gap: var(--hx-space-8);
+}
+.hh-home .hb-computer-resource {
+	display: grid;
+	gap: var(--hx-space-2);
+}
+.hh-home .hb-computer-reading {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+}
 .hh-home .hb-computer[data-state='ok'] .hb-mark {
 	background: var(--hx-color-success);
 }
 .hh-home .hb-computer[data-state='ok'] .hb-word {
 	color: var(--hx-color-success);
 }
-.hh-home
-	.hb-computer:is([data-state='busy'], [data-state='overloaded'])
-	:is(.hb-mark, .hb-bar > *) {
+.hh-home .hb-computer:is([data-state='busy'], [data-state='overloaded']) .hb-mark {
 	background: var(--hx-color-warning);
 }
 .hh-home .hb-computer:is([data-state='busy'], [data-state='overloaded']) .hb-word {

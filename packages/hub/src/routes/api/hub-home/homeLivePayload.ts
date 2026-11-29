@@ -1,7 +1,10 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
-import { trackerUtilizationSchema } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import {
+	trackerMemoryPressureSchema,
+	trackerUtilizationSchema
+} from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -93,11 +96,14 @@ const liveOverview = z.object({
 				status: z.enum(['ok', 'busy', 'overloaded', 'offline']),
 				remoteRuns: count.optional(),
 				agentCount: count.optional(),
+				modelProcessCount: count.optional().catch(undefined),
+				testRunnerCount: count.optional().catch(undefined),
 				reasons: z.array(short).max(12).optional(),
 				resources: z
 					.object({
 						ramAvailableMB: z.number().nonnegative().optional(),
 						ramTotalMB: z.number().positive().optional(),
+						memoryPressure: trackerMemoryPressureSchema.optional().catch(undefined),
 						cores: z.number().int().positive().optional(),
 						loadOne: z.number().nonnegative().optional(),
 						diskFreeGB: z.number().nonnegative().optional()
