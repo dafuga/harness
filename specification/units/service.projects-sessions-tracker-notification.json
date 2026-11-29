@@ -3056,9 +3056,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"tracker-notification-delivery"
-	],
+	"scenarios": ["tracker-notification-delivery"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",
