@@ -2,11 +2,9 @@
 	"name": "scoped-regression-config",
 	"goal": "Run an unchanged regression against the explicitly scoped build configuration at each committed checkpoint.",
 	"createdAt": "2026-11-29T00:41:28.904Z",
-	"updatedAt": "2026-11-29T00:42:13.188Z",
+	"updatedAt": "2026-11-29T00:48:16.821Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T00:46:46.035Z",
+			"evidence": "Formal red at 7f5f7bfc93 on harbor-mbp-2: existing CLI case fails with unknown option --fix-input."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T00:46:48.562Z",
+			"evidence": "The red record pins exact config paths, green inherits them, and history compares all remaining blobs."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T00:48:16.821Z",
+			"evidence": "The same CLI case passes in a committed snapshot, including configuration-only green, changed test/config rejection and history readback."
 		},
 		{
 			"id": "siblings",
