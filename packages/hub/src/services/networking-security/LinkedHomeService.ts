@@ -38,8 +38,10 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
  */
 export class LinkedHomeService {
 	private readonly open = new Map<string, BrowserComputerService>();
-	private readonly shown = new Map<string, OwnerHomeSnapshot>();
+	private shown = new Map<string, OwnerHomeSnapshot>();
 	private closed = false;
+	private transcriptHost: string | undefined;
+	private readonly inFlight = new Map<string, Promise<OwnerHomeSnapshot | null>>();
 
 	constructor(
 		private readonly api: BrowserApi,
@@ -48,29 +50,25 @@ export class LinkedHomeService {
 			new BrowserComputerService(this.api, () => browserDeviceKeys(this.actor, hostId))
 	) {}
 
-	async read(): Promise<LinkedHome> {
-		const listed = await this.computers();
-		const computers = listed ?? [];
-		const online = computers.filter((computer) => computer.online).slice(0, parallel);
-		const results = await Promise.all(
-			online.map(async (computer) => {
-				const snapshot = await this.ask(computer.hostId);
-				return snapshot?.overview.status === 'ready' ? snapshot : null;
-			})
+	async read(
+		publish?: (transcript: OwnerHomeSnapshot['cosTranscript']) => void
+	): Promise<LinkedHome> {
+		const { shown, reply } = await collectHome(
+			await this.computers(),
+			(host) => this.ask(host),
+			(host, transcript) => {
+				this.transcriptHost = host;
+				publish?.(transcript);
+			}
 		);
-		this.shown.clear();
-		for (const [index, snapshot] of results.entries())
-			if (snapshot) this.shown.set(online[index].hostId, completeHomeSnapshot(snapshot));
-		const snapshots = results.filter((entry): entry is OwnerHomeSnapshot => entry !== null);
-		return {
-			linked: computers.length,
-			answered: snapshots.length,
-			snapshot:
-				snapshots.length === online.length
-					? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot))
-					: null,
-			...(!listed && { unlisted: true as const })
-		};
+		if (!this.closed) this.shown = shown;
+		return reply;
+	}
+
+	/** Poll the primary Mac directly once a full Home read has identified it. */
+	async readTranscript() {
+		const host = this.transcriptHost;
+		return host ? (await this.ask(host))?.cosTranscript : undefined;
 	}
 
 	/**
@@ -114,6 +112,7 @@ export class LinkedHomeService {
 		this.closed = true;
 		for (const link of this.open.values()) link.close();
 		this.open.clear();
+		this.shown.clear();
 	}
 
 	private async computers(): Promise<RemoteAccountComputer[] | null> {
@@ -128,7 +127,15 @@ export class LinkedHomeService {
 		}
 	}
 
-	private async ask(hostId: string): Promise<OwnerHomeSnapshot | null> {
+	private ask(hostId: string) {
+		const running = this.inFlight.get(hostId);
+		if (running) return running;
+		const next = this.readFrom(hostId).finally(() => this.inFlight.delete(hostId));
+		this.inFlight.set(hostId, next);
+		return next;
+	}
+
+	private async readFrom(hostId: string): Promise<OwnerHomeSnapshot | null> {
 		if (this.closed) return null;
 		const link = this.open.get(hostId) ?? this.create(hostId);
 		this.open.set(hostId, link);
@@ -148,4 +155,36 @@ export class LinkedHomeService {
 		link.close();
 		if (this.open.get(hostId) === link) this.open.delete(hostId);
 	}
+}
+
+/** The main board needs all sources. A private conversation has exactly one source. */
+async function collectHome(
+	listed: RemoteAccountComputer[] | null,
+	ask: (host: string) => Promise<OwnerHomeSnapshot | null>,
+	publish: (host: string | undefined, transcript?: OwnerHomeSnapshot['cosTranscript']) => void
+) {
+	const computers = listed ?? [];
+	const online = computers.filter(({ online }) => online).slice(0, parallel);
+	const shown = new Map<string, OwnerHomeSnapshot>();
+	let reported = false;
+	const results = await Promise.all(
+		online.map(async ({ hostId }) => {
+			const snapshot = await ask(hostId);
+			if (!reported && snapshot?.cosTranscript) {
+				reported = true;
+				publish(hostId, snapshot.cosTranscript);
+			}
+			return snapshot?.overview.status === 'ready' ? completeHomeSnapshot(snapshot) : null;
+		})
+	);
+	if (!reported) publish(undefined);
+	for (const [index, snapshot] of results.entries())
+		if (snapshot) shown.set(online[index].hostId, snapshot);
+	const reply: LinkedHome = {
+		linked: computers.length,
+		answered: shown.size,
+		snapshot: shown.size === online.length ? mergeHomeSnapshots([...shown.values()]) : null,
+		...(!listed && { unlisted: true as const })
+	};
+	return { shown, reply };
 }

@@ -92,7 +92,9 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			linkedHome?.service.close();
 			linkedHome = { actor: reader, service: new LinkedHomeService(api, reader) };
 		}
-		const result = await linkedHome.service.read();
+		const result = await linkedHome.service.read((transcript) => {
+			if (!closed && reader === actor()) options.transcript?.(transcript);
+		});
 		if (!closed && reader === actor()) options.linked(result);
 	});
 	const follower = freshFollower(() => closed, options.refresh);
@@ -111,6 +113,14 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			() => linkedHome,
 			() => closed
 		),
+		async readTranscript() {
+			const current = linkedHome;
+			if (!current || closed || current.actor !== actor()) return false;
+			const transcript = await current.service.readTranscript();
+			if (!transcript || closed || current.actor !== actor()) return false;
+			options.transcript?.(transcript);
+			return true;
+		},
 		computers: linked,
 		close() {
 			closed = true;

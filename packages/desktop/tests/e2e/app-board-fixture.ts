@@ -27,9 +27,28 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 		if (!home) throw new Error('MOCK: this computer does not answer.');
 		return structuredClone(home);
 	};
-	computer.homeChat = async (input: { id: string }) => {
+	computer.homeChat = async (input: { id: string; text: string; agentId?: string }) => {
 		host.__sample.push({ method: 'homeChat', input });
-		return { id: input.id, status: 'sent' };
+		const transcript = home?.cosTranscript;
+		if (!transcript || input.agentId !== 'cos') return { id: input.id, status: 'sent' };
+		const at = new Date().toISOString();
+		const messageId = 'mockcos123-0123abcd';
+		transcript.entries.push(
+			{
+				id: '00000000-0000-4000-8000-000000000002',
+				kind: 'daniel',
+				at,
+				messageId,
+				text: input.text
+			},
+			{
+				id: '00000000-0000-4000-8000-000000000003',
+				kind: 'assistant',
+				at,
+				text: '**Yes**, I received your message.'
+			}
+		);
+		return { id: input.id, status: 'sent', messageId };
 	};
 	if (surface === 'mac')
 		computer.hostedStatus = async () => ({
@@ -54,16 +73,21 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 export async function appBoard(
 	page: Page,
 	surface: AppSurface,
-	options: { scheme?: 'light' | 'dark'; answers?: boolean; state?: string } = {}
+	options: {
+		scheme?: 'light' | 'dark';
+		answers?: boolean;
+		state?: string;
+		home?: OwnerHomeSnapshot;
+	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online' } = options;
+	const { scheme = 'light', answers = true, state = 'online', home = sampleHome() } = options;
 	await page.setViewportSize(sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null] as [
+	await page.addInitScript(installSample, [surface, answers ? home : null] as [
 		AppSurface,
 		OwnerHomeSnapshot | null
 	]);

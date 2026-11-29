@@ -7,6 +7,12 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import {
+	addCosMockBadge,
+	expectTranscript,
+	finishTranscript,
+	initialTranscript
+} from './hub-home-cos-transcript';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
@@ -35,16 +41,27 @@ async function shot(page: Page, name: string) {
 	});
 }
 
-async function linkedHome(page: Page, size: keyof typeof sizes) {
+async function linkedHome(page: Page, size: keyof typeof sizes, mirror = false) {
 	await page.setViewportSize(sizes[size]);
 	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
 	// Nothing is uploaded to the Hub: Home comes only from the linked Mac.
 	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { granted: false, snapshot: null, controlled: ['harbor'] } })
+		route.fulfill({
+			json: {
+				granted: true,
+				actorId: fixture.state.actor.id,
+				snapshot: null,
+				controlled: ['harbor']
+			}
+		})
 	);
 	const snapshot: OwnerHomeSnapshot = structuredClone(fixture.snapshot);
+	if (mirror) {
+		await addCosMockBadge(page);
+		snapshot.cosTranscript = initialTranscript();
+	}
 	const chief = snapshot.agents.find((agent) => agent.id === 'cos')!;
 	chief.messages = [];
 	const harbor: HomeAgent = {
@@ -90,7 +107,8 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home's chat box reaches Chief of Staff and shows delivery and the reply (${size})`, async ({
 		page
 	}) => {
-		const { fixture, chief, chats } = await linkedHome(page, size);
+		const { fixture, chief, chats, snapshot } = await linkedHome(page, size, true);
+		await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 		await shot(page, `hub-cos-home-${size}`);
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveCount(0);
 		const launch = page
@@ -130,33 +148,18 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		});
 		expect(chats[0]).not.toHaveProperty('runId');
 		const sent = box.getByRole('listitem').filter({ hasText: 'Ship the hub release' });
-		await expect(sent).toContainText('Stored in Tracker');
+		await expect(sent).toContainText('Sending…');
 
 		// Chief of Staff is reached through its Tracker channel; a busy channel says so.
 		const busy = 'Chief of Staff channel: Digest session is not idle';
 		chief.messages = [mine('Ship the hub release', 'stored', busy)];
-		await expect(sent).toContainText(`Not delivered yet: ${busy}`, { timeout: 15_000 });
+		await expect(sent).toContainText('Queued', { timeout: 15_000 });
 		await box.scrollIntoViewIfNeeded();
 		await shot(page, `hub-cos-chat-waiting-${size}`);
 		chief.messages = [mine('Ship the hub release', 'delivered')];
-		await expect(sent).toContainText('Delivered to Chief of Staff', { timeout: 15_000 });
-		chief.messages = [
-			mine('Ship the hub release', 'acknowledged'),
-			{
-				id: 'reply-1',
-				from: 'agent',
-				text: 'Shipping it now.',
-				at: new Date().toISOString(),
-				replyTo: 'chatcos234-1a2b3c4d'
-			}
-		];
-		await expect(box.getByRole('listitem').filter({ hasText: 'Shipping it now.' })).toBeVisible({
-			timeout: 15_000
-		});
-		await expect(sent).toContainText('Replied');
-		// The newest entries are never hidden inside a scrolled box.
-		const thread = box.getByRole('list', { name: 'Chief of Staff conversation' });
-		expect(await thread.evaluate((list) => list.scrollHeight - list.clientHeight)).toBeLessThan(2);
+		await expect(sent).toContainText('Delivered', { timeout: 15_000 });
+		finishTranscript(snapshot.cosTranscript!, 'chatcos234-1a2b3c4d');
+		await expectTranscript(page, box);
 		await expect(box.getByRole('listitem').filter({ hasText: 'Ship the hub release' })).toHaveCount(
 			1
 		);

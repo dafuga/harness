@@ -24,7 +24,10 @@
 	const outgoing = $derived(
 		outgoingEnabled && session.actor?.id ? homeOutgoing(browser.api) : undefined
 	);
-	provideHomeCosChat(source.refresh, () => outgoing);
+	provideHomeCosChat(source.refresh, () => outgoing, {
+		read: () => source.cosTranscript,
+		refresh: source.refreshChat
+	});
 	onMount(() => void session.refresh());
 </script>
 

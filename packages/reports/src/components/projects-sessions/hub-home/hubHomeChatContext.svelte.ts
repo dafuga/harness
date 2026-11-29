@@ -1,4 +1,5 @@
 // @harness-uid u_7j4igv6rwg
+import type { CosTranscriptSnapshot } from '../../../../../../src/utils/projects-sessions/cosTranscript.types';
 import { SvelteMap } from 'svelte/reactivity';
 import { readOutgoingDraft, readOutgoingQueue } from './hubHomeOutgoingDraft';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -22,8 +23,12 @@ export const askKey = (ask: HomeOpenAsk) => JSON.stringify([ask.itemId, ask.ques
 
 /** Provides the one Chief of Staff chat to every entry point on Home. */
 export function provideHomeCosChat(
-	refreshAsk?: () => void,
-	outgoingSource?: () => HomeOutgoingSource | undefined
+	refreshAsk?: () => void | Promise<void>,
+	outgoingSource?: () => HomeOutgoingSource | undefined,
+	live?: {
+		read: () => CosTranscriptSnapshot | undefined;
+		refresh?: () => void | Promise<void>;
+	}
 ) {
 	let target = $state.raw<HomeCosChatTarget | null>(null);
 	const open: OpenHomeCosChat = (trigger, item) => {
@@ -37,9 +42,17 @@ export function provideHomeCosChat(
 		string,
 		{ ask: HomeOpenAsk; status: string; selection?: number; dismissed: boolean }
 	>();
+	const refresh = live?.refresh ?? refreshAsk;
 	const outgoing = outgoingSource && followOutgoing(outgoingSource, () => target !== null);
+	$effect(() => {
+		if (target && refresh) return followCosChat(refresh);
+	});
 	const chat = {
 		answers,
+		refresh,
+		get transcript() {
+			return live?.read();
+		},
 		outgoing,
 		get target() {
 			return target;
@@ -141,4 +154,22 @@ function replaceDraft(drafts: readonly HomeOutgoingDraft[], changed: HomeOutgoin
 			? { ...changed, canSend: changed.canSend ?? draft.canSend }
 			: draft
 	);
+}
+
+/** A transcript read follows the previous read so a slow link cannot build up a polling queue. */
+export function followCosChat(refresh: () => void | Promise<void>) {
+	let closed = false;
+	let timer: ReturnType<typeof setTimeout>;
+	async function read() {
+		try {
+			if (!document.hidden) await refresh();
+		} finally {
+			if (!closed) timer = setTimeout(() => void read().catch(() => {}), 3000);
+		}
+	}
+	void read().catch(() => {});
+	return () => {
+		closed = true;
+		clearTimeout(timer);
+	};
 }

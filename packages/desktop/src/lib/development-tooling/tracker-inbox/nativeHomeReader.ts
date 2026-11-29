@@ -1,4 +1,5 @@
 // @harness-uid u_nh4rdr2k7m
+import { parseHomeCosTranscript } from '$reports/lib/projects-sessions/hub-home/homeCosTranscript';
 import type { Environment } from '../../../models/development-tooling/Environment.types';
 import type { NativeHomeReader } from '../../stores/projects-sessions/nativeHome.svelte.types';
 import { phoneTrackerInboxSource } from './phoneTrackerInboxSource';
@@ -13,7 +14,11 @@ export function nativeHomeReader(environment: Environment): NativeHomeReader {
 	return {
 		read: async () => {
 			if (phone && (await phone.status()).state !== 'online') return null;
-			return (await read?.()) ?? null;
+			const snapshot = await read?.();
+			if (!snapshot?.cosTranscript) return snapshot ?? null;
+			const { cosTranscript, ...home } = snapshot;
+			const verified = parseHomeCosTranscript(cosTranscript);
+			return verified ? { ...home, cosTranscript: verified } : home;
 		},
 		send: trackerHome?.send ?? bridge?.homeChat,
 		inbox: tracker ? phoneTrackerInboxSource(tracker) : bridge?.trackerInbox

@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { LinkedHomeService } from '../../../src/services/networking-security/LinkedHomeService';
 import type { BrowserComputerService } from '../../../src/services/networking-security/BrowserComputerService';
 import type { BrowserApi } from '../../../src/utils/browserApi';
+import { parseHomePayload } from '../../../src/routes/api/hub-home/homePayload';
 import { RemoteFailure } from '../../../../remote/src/index';
 
 const ready = {
@@ -40,6 +41,42 @@ test('every online linked computer is read without a click, and offline ones are
 	const result = await service.read();
 	expect(result).toMatchObject({ linked: 2, answered: 1 });
 	expect(result.snapshot?.overview).toMatchObject({ liveSessions: 0 });
+});
+
+test('the primary chat keeps refreshing while a second computer is slow', async () => {
+	const computers = ['Primary', 'MB2'].map((name) => ({ hostId: name, name, online: true }));
+	const transcript = {
+		connected: true,
+		entries: [
+			{
+				id: '00000000-0000-4000-8000-000000000001',
+				kind: 'assistant',
+				at: '2026-11-29T17:00:00.000Z',
+				text: 'First reply'
+			}
+		]
+	};
+	const slow = Promise.withResolvers<unknown>();
+	const primary = link(async () => ({ ...ready, cosTranscript: transcript }));
+	const secondary = link(() => slow.promise);
+	const service = new LinkedHomeService(api(computers), 'actor', (hostId) =>
+		hostId === 'Primary' ? primary : secondary
+	);
+	const first = Promise.withResolvers<unknown>();
+	const pending = service.read(first.resolve);
+	try {
+		expect(await first.promise).toEqual(transcript);
+		expect(parseHomePayload({ ...ready, cosTranscript: transcript })).not.toHaveProperty(
+			'cosTranscript'
+		);
+		transcript.entries[0].text = 'Second reply';
+		expect(await service.readTranscript()).toEqual(transcript);
+		expect(secondary.home).toHaveBeenCalledTimes(1);
+	} finally {
+		slow.resolve(ready);
+		await pending;
+		service.close();
+	}
 });
 
 test('the connection of a computer is kept for the next read and closed with the page', async () => {

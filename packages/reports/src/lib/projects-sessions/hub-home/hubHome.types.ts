@@ -2,6 +2,7 @@
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { OverviewSnapshot, ProjectState } from '../project-overview/projectOverview.types';
 import type * as Planning from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
+import type { CosTranscriptSnapshot } from '../../../../../../src/utils/projects-sessions/cosTranscript.types';
 import type { HomeLiveOverview } from './homeLive.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
@@ -188,6 +189,8 @@ export interface HomeProviderPreference {
 }
 
 export interface OwnerHomeSnapshot {
+	/** The signed-in owner's live conversation from the primary Mac. */
+	cosTranscript?: CosTranscriptSnapshot;
 	overview: OverviewSnapshot;
 	/** An overview-only fallback has no authoritative Home rows. */
 	incomplete?: true;

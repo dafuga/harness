@@ -67,8 +67,8 @@ export class TrackerTmuxAdapter {
 		return captured.map(({ pane }) => pane);
 	}
 
-	async inventory(signal: AbortSignal): Promise<WatchdogPane[]> {
-		return (await this.layouts(signal, trackerSessionName)).map(({ pane }) => pane);
+	async inventory(signal: AbortSignal, names = trackerSessionName): Promise<WatchdogPane[]> {
+		return (await this.layouts(signal, names)).map(({ pane }) => pane);
 	}
 
 	/** Read the screen of one inventoried pane; it stays null if the pane changed or is unreadable. */

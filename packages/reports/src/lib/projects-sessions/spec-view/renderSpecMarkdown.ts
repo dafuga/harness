@@ -3,22 +3,30 @@ import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
 import type { TrackerAttachmentDocument } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 
-const webLink = /^https:\/\//i;
+const secureLink = /^https:\/\//i;
+const webLink = /^https?:\/\//i;
 const markdown = new Marked({ gfm: true });
 
 /**
  * A spec is untrusted text. The result runs no script, submits nothing and loads nothing:
  * only the snapshot's own images are shown, and only https links leave the app.
  */
-export function renderSpecMarkdown(document: TrackerAttachmentDocument): DocumentFragment {
+export function renderSpecMarkdown(
+	document: TrackerAttachmentDocument,
+	{ textOnly = false } = {}
+): DocumentFragment {
 	const fragment = DOMPurify.sanitize(markdown.parse(document.markdown, { async: false }), {
 		RETURN_DOM_FRAGMENT: true,
 		USE_PROFILES: { html: true },
 		FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'video', 'audio'],
 		FORBID_ATTR: ['style', 'id', 'name', 'srcset', 'background', 'poster']
 	});
-	for (const image of fragment.querySelectorAll('img')) placeImage(image, document.images ?? {});
-	for (const link of fragment.querySelectorAll('a')) confineLink(link);
+	for (const image of fragment.querySelectorAll('img')) {
+		if (textOnly) image.remove();
+		else placeImage(image, document.images ?? {});
+	}
+	for (const link of fragment.querySelectorAll('a'))
+		confineLink(link, textOnly ? webLink : secureLink);
 	for (const table of fragment.querySelectorAll('table')) wrapTable(table);
 	return fragment;
 }
@@ -41,8 +49,8 @@ function decodedImage(images: Record<string, string>, source: string) {
 	return name ? images[name] : undefined;
 }
 
-function confineLink(link: HTMLAnchorElement) {
-	if (!webLink.test(link.getAttribute('href') ?? '')) {
+function confineLink(link: HTMLAnchorElement, allowed: RegExp) {
+	if (!allowed.test(link.getAttribute('href') ?? '')) {
 		link.removeAttribute('href');
 		return;
 	}

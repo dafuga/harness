@@ -46,6 +46,7 @@ class DesktopHomeReading {
 			const account = this.account;
 			if (account) homeSnapshotCache.save({ account, at: this.now, snapshot, controlled: [] });
 		} else if (this.savedAt === null) this.home = snapshot ?? null;
+		else if (this.home?.cosTranscript) this.home = { ...this.home, cosTranscript: undefined };
 	});
 
 	readonly read = async () => {

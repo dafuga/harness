@@ -148,6 +148,9 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 	const overview = snapshots
 		.map((entry) => entry.overview)
 		.reduce((a, b) => (betterOverview(b, a) ? b : a));
+	const cosTranscript =
+		snapshots.find((entry) => entry.cosTranscript?.connected)?.cosTranscript ??
+		snapshots.find((entry) => entry.cosTranscript)?.cosTranscript;
 	const providers = snapshots.map((entry) => entry.providers);
 	const liveOverview = mergeLiveOverview(snapshots);
 	const directory =
@@ -178,7 +181,8 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 			quota: mergeQuota(providers.map((entry) => entry.quota)),
 			...mergeRoutines(providers)
 		},
-		liveOverview
+		liveOverview,
+		...(cosTranscript && { cosTranscript })
 	};
 }
 
