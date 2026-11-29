@@ -68,6 +68,9 @@ export function boardSample(): TrackerSources {
 		],
 		items: [
 			...waiting,
+			item('sample-idea', 'Idea for a greenhouse', { kind: 'plan' }),
+			item('sample-reminder', 'Order garden labels', { kind: 'reminder', due: ago(-10) }),
+			item('sample-personal', 'Pick up the family order', { owner: 'Daniel', due: ago(-20) }),
 			item('todo-recipe', 'List the sample soup recipes', { agent: 'recipe-site' }),
 			item('calendar', 'Build the watering calendar', {
 				status: 'in_progress',
