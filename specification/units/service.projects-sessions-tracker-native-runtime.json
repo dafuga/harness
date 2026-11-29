@@ -223,6 +223,7 @@
 			"publishApprovedReviews",
 			"compactClaudeContext",
 			"clearContextCompaction",
+			"contextCloseKey",
 			"trackerContextHandoffs",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
@@ -907,6 +908,11 @@
 			{
 				"name": "clearContextCompaction.pane",
 				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "contextCloseKey.session",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1629,6 +1635,11 @@
 			{
 				"name": "recordedHostEvent.items",
 				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "recordedHostEvent.store",
+				"type": "TrackerPersistenceService",
 				"required": true
 			},
 			{
@@ -4109,6 +4120,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "contextCloseKey",
+				"inputs": [
+					{
+						"name": "contextCloseKey.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "contextCloseKey",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "trackerContextHandoffs",
 				"inputs": [
 					{
@@ -5507,6 +5536,11 @@
 					{
 						"name": "recordedHostEvent.items",
 						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "recordedHostEvent.store",
+						"type": "TrackerPersistenceService",
 						"required": true
 					},
 					{

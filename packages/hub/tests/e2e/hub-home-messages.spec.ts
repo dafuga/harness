@@ -72,7 +72,7 @@ async function linkedHome(page: Page, size: keyof typeof sizes) {
 		})
 	);
 	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return { fixture, chief, harbor, chats, snapshot };
 }
 
@@ -93,8 +93,11 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const { fixture, chief, chats } = await linkedHome(page, size);
 		await shot(page, `hub-cos-home-${size}`);
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveCount(0);
-		const launch = page.getByRole('region', { name: 'Chief of Staff', exact: true });
-		const opener = launch.getByRole('button', { name: 'Open chat', exact: true });
+		const launch = page
+			.getByRole('region', { name: 'Agents', exact: true })
+			.getByRole('listitem')
+			.filter({ hasText: 'Chief of Staff' });
+		const opener = launch.getByRole('button', { name: 'Open chat with Chief of Staff' });
 		await expect(launch.getByRole('button')).toHaveCount(1);
 		await opener.click();
 		const box = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });

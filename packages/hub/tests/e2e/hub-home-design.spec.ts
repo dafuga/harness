@@ -10,7 +10,7 @@ async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, mode);
 	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return fixture;
 }
 

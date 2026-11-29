@@ -13,7 +13,6 @@
 			"hub.component.projects-sessions-hub-home-reminder",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h3",
-			"reports.component.shared-primitives-atoms-html-h4",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
@@ -79,11 +78,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-h3",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-h4",
 			"via": "import",
 			"origin": "derived"
 		},

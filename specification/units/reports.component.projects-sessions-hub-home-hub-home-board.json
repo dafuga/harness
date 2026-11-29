@@ -10,8 +10,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.projects-sessions-hub-home-cos-chat",
 			"hub.component.projects-sessions-hub-home-reminders",
+			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
 			"reports.component.projects-sessions-hub-home-hub-home-board-cards",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
 			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
@@ -73,11 +73,6 @@
 	},
 	"dependencies": [
 		{
-			"unit": "hub.component.projects-sessions-hub-home-cos-chat",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.projects-sessions-hub-home-reminders",
 			"via": "import",
 			"origin": "derived"
@@ -89,6 +84,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
 			"via": "import",
 			"origin": "derived"
 		},

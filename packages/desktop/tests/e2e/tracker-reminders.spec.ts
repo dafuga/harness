@@ -74,7 +74,7 @@ for (const [size, width] of [
 				await expect(job).toContainText(/Send the sample invoice\s*Due /);
 				const rows = view.getByRole('list', { name: 'Personal' }).getByRole('listitem');
 				await expect(rows).toHaveCount(2);
-				await expect(rows.first()).toContainText(/Water the sample plant\s*Overdue · .*Weekly/s);
+				await expect(rows.first()).toContainText(/Water the sample plant\s*Due now.*Weekly/s);
 				const link = view.getByRole('link', { name: 'https://example.com/rooms' });
 				await expect(link).toHaveAttribute('href', 'https://example.com/rooms');
 				await expect(link).toHaveAttribute('rel', 'noopener noreferrer');

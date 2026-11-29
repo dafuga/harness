@@ -12,7 +12,7 @@
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCards from './HubHomeBoardCards.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
-	import HubHomeCosChat from './HubHomeCosChat.svelte';
+	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
@@ -184,16 +184,12 @@
 			</hx-section>
 		{/each}
 	</hx-div>
+	{#if view.agents && (view.owner || view.linkedComputers)}
+		<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} />
+	{/if}
 	{#if view.reminders}<HubHomeReminders
 			reminders={view.reminders}
 			now={view.now}
-			{send}
-			{receipt}
-		/>{/if}
-	{#if view.agents && (view.owner || view.linkedComputers)}<HubHomeCosChat
-			agent={view.agents.find((agent) => agent.id === 'cos')}
-			now={new Date(view.now).toISOString()}
-			asks={view.openAsks}
 			{send}
 			{receipt}
 		/>{/if}

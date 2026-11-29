@@ -25,7 +25,12 @@
 </script>
 
 <hx-section class="hh-reminders" aria-labelledby="hh-reminders-title">
-	<hx-h2 class="hh-reminders-title" id="hh-reminders-title">Upcoming reminders</hx-h2>
+	<hx-div class="hh-section-head">
+		<hx-h2 class="hh-section-title" id="hh-reminders-title">Upcoming reminders</hx-h2>
+		{#if reminders.length}<hx-span class="hh-section-count"
+				>{reminders.length} in the next 14 days</hx-span
+			>{/if}
+	</hx-div>
 	<hx-div class="hh-reminders-groups">
 		{#each groups as group (group.id)}
 			<HubHomeReminderGroup {group} {now} {send} {receipt} />
