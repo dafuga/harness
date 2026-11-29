@@ -2,7 +2,7 @@
 	"name": "hub-private-collaboration",
 	"goal": "Prove Hub API project and collaboration records persist in private D1 using local fixtures while source history remains read-only on GitHub",
 	"createdAt": "2026-11-29T12:40:52.019Z",
-	"updatedAt": "2026-11-29T12:51:39.715Z",
+	"updatedAt": "2026-11-29T12:54:58.130Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T12:54:58.130Z",
+			"evidence": "Frozen test and fixture inputs passed at 43819a4e53e2 following red 09d28e0f8fe6, with both recorded under one pinned runtime environment. Separate adapter and hosted-auth tests passed on the shipping branch."
 		},
 		{
 			"id": "siblings",
