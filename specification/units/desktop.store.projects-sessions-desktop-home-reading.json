@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.store.projects-sessions-desktop-home-reading",
+	"uid": "u_44723nijtl",
 	"kind": "store",
 	"title": "desktopHomeReading",
 	"responsibility": "Owns the desktopHomeReading store unit.",
