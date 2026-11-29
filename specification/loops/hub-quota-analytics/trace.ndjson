@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-29T22:52:22.585Z","name":"hub-quota-analytics","goal":"Prove per-host transcript collection, idempotent rollups for both windows, and truthful quota analytics in Hub clients","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T22:55:17.738Z","loop":"hub-quota-analytics","step":"spec","evidence":"specification/features/planned/hub-home-quota-analytics.md"}

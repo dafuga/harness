@@ -1,0 +1,15 @@
+import type {
+	FleetQuotaUsageEntry,
+	QuotaUsageWindow
+} from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
+
+export interface HomeQuotaUsage {
+	reports: FleetQuotaUsageEntry[];
+	coverage: {
+		node: string;
+		state: 'recent' | 'stale' | 'unavailable';
+		sources: FleetQuotaUsageEntry['usage']['sources'];
+	}[];
+	hour: QuotaUsageWindow;
+	day: QuotaUsageWindow;
+}
