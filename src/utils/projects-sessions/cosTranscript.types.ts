@@ -1,3 +1,4 @@
+// @harness-uid u_vkhux6usgv
 export interface CosTranscriptEntry {
 	id: string;
 	at: string;

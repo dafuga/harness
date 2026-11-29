@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-tmux-adapter-read-cos-claude-transcript",
+	"uid": "u_bsusbqmdwe",
+	"kind": "adapter",
+	"title": "readCosClaudeTranscript",
+	"responsibility": "Owns the readCosClaudeTranscript integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/readCosClaudeTranscript.ts"],
+		"symbols": ["readCosClaudeTranscript"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readCosClaudeTranscript.id",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "readCosClaudeTranscript.path",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readCosClaudeTranscript",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readCosClaudeTranscript",
+				"inputs": [
+					{
+						"name": "readCosClaudeTranscript.id",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "readCosClaudeTranscript.path",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCosClaudeTranscript",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-resolve-cos-claude-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-cos-transcript",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/readCosClaudeTranscript.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/readCosClaudeTranscript.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

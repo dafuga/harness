@@ -1,3 +1,4 @@
+// @harness-uid u_3kiwklf7uo
 import { cosTranscriptLimit } from '../../../utils/projects-sessions/cosTranscript';
 import type {
 	CosTranscriptEntry,

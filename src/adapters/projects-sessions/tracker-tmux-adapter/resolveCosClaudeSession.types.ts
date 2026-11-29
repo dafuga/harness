@@ -1,3 +1,4 @@
+// @harness-uid u_nlmjt2zjdj
 export interface CosClaudeSession {
 	id: string;
 	path: string;

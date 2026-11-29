@@ -2,7 +2,7 @@
 	"name": "jxq0y1",
 	"goal": "Mirror Daniel’s active Chief of Staff conversation on web, Mac and iPhone and prove an iPhone send and reply across the live delivery path",
 	"createdAt": "2026-11-29T17:45:35.795Z",
-	"updatedAt": "2026-11-29T18:25:38.699Z",
+	"updatedAt": "2026-11-29T18:28:15.402Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -26,7 +26,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T18:28:15.402Z",
+			"evidence": "25 focused unit tests passed across Tracker, Reports, Hub and Desktop. Encrypted Hub fixture passed desktop/tablet/phone delivery, reset, sanitization and cache checks. Signed-in Mac and iPhone renderer fixtures both sent once and received the echoed prompt and reply."
 		},
 		{
 			"id": "verify",

@@ -1,3 +1,4 @@
+// @harness-uid u_nlmjt2zjdj
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { homedir } from 'node:os';

@@ -1,3 +1,4 @@
+// @harness-uid u_dqadrv4cdn
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { homeSnapshotCache } from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
 import { homeSnapshot } from './hubHomeClient';

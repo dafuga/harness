@@ -1,3 +1,4 @@
+// @harness-uid u_bsusbqmdwe
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { cosTranscript, cosTranscriptLimit } from '../../../utils/projects-sessions/cosTranscript';

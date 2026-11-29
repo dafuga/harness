@@ -21,6 +21,7 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
  * TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60000);
+test.use({ video: process.env.HARNESS_COS_VIDEO === '1' ? 'on' : 'off' });
 
 const sizes = {
 	desktop: { width: 1440, height: 900 },

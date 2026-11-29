@@ -17,6 +17,7 @@
 			"LinkedHomeService",
 			"LinkedHomeService.constructor",
 			"LinkedHomeService.read",
+			"LinkedHomeService.readTranscript",
 			"LinkedHomeService.chat",
 			"LinkedHomeService.readDocument",
 			"LinkedHomeService.close",
@@ -46,6 +47,11 @@
 				"description": "Makes the connection to one computer. Defaults to a browser connection using the stored device keys."
 			},
 			{
+				"name": "LinkedHomeService.read.publish",
+				"type": "(transcript: OwnerHomeSnapshot['cosTranscript']) => void",
+				"required": false
+			},
+			{
 				"name": "LinkedHomeService.chat.message",
 				"type": "HomeChatInput",
 				"required": true
@@ -73,12 +79,30 @@
 		"operations": [
 			{
 				"name": "LinkedHomeService.read",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "LinkedHomeService.read.publish",
+						"type": "(transcript: OwnerHomeSnapshot['cosTranscript']) => void",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "LinkedHomeService.read",
 						"type": "Promise<LinkedHome>",
 						"description": "How many computers are linked, how many answered, and their merged Home view (null when none answered). Never throws: a failing computer is dropped and retried next read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "LinkedHomeService.readTranscript",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "LinkedHomeService.readTranscript",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

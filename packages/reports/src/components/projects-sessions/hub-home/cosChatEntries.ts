@@ -1,3 +1,4 @@
+// @harness-uid u_32lujrawop
 import { sanitizeCosTranscriptText } from '../../../../../../src/utils/projects-sessions/cosTranscript';
 import type { CosTranscriptSnapshot } from '../../../../../../src/utils/projects-sessions/cosTranscript.types';
 import type {

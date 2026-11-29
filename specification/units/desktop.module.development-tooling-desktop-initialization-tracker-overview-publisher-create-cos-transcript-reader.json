@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-create-cos-transcript-reader",
+	"uid": "u_myv4sn5utx",
+	"kind": "module",
+	"title": "createCosTranscriptReader",
+	"responsibility": "Owns the createCosTranscriptReader library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createCosTranscriptReader.ts"
+		],
+		"symbols": ["createCosTranscriptReader"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createCosTranscriptReader.owner",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "createCosTranscriptReader.principal",
+				"type": "() => Promise<string | undefined>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "createCosTranscriptReader",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createCosTranscriptReader",
+				"inputs": [
+					{
+						"name": "createCosTranscriptReader.owner",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "createCosTranscriptReader.principal",
+						"type": "() => Promise<string | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createCosTranscriptReader",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-read-cos-claude-transcript",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-resolve-cos-claude-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-cos-transcript",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createCosTranscriptReader.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createCosTranscriptReader.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
