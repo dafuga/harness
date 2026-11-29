@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { openPrivateTab } from './github_issues_browser.mjs';
 import { captureGitHubToken } from './github_issues_token_capture.mjs';
 
-const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chromePath = process.env.VAULT_CANARY_CHROME ||
+	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const pythonPath = process.env.VAULT_CANARY_PYTHON || '/opt/homebrew/bin/python3';
 const formPath = '/settings/personal-access-tokens/new';
 const resultPath = '/settings/personal-access-tokens';
 const dummy = 'github_pat_' + 'canary_'.repeat(10);
@@ -59,6 +61,7 @@ test(
 			chromePath,
 			[
 				'--headless=new',
+				...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
 				'--no-first-run',
 				'--no-default-browser-check',
 				'--disable-background-networking',
@@ -72,20 +75,30 @@ test(
 		);
 		const stopped = once(browser, 'exit');
 		const seen = [];
+		const resultRequests = [];
 		let html = form.replace(' value="buildflexity-slack-qa-github-issues"', '');
 		const server = createServer(async (request, response) => {
 			response.setHeader('Content-Type', 'text/html');
 			if (request.method === 'GET' && request.url === formPath) return response.end(html);
+			if (request.method === 'GET' && request.url === resultPath + '/12345') {
+				resultRequests.push('result');
+				return response.end(`<!doctype html><output>${dummy}</output>
+					<script>fetch('/result-rendered')</script>`);
+			}
+			if (request.method === 'GET' && request.url === '/result-rendered') {
+				resultRequests.push('rendered');
+				return response.end('');
+			}
 			if (request.method === 'POST' && request.url === resultPath) {
 				let body = '';
 				for await (const chunk of request) body += chunk;
 				const fields = new URLSearchParams(body);
 				seen.push(fields.get('privacy') ?? fields.get('user_programmatic_access[description]'));
-				const marker = fields.has('user_programmatic_access[name]')
-					? 'class="new-token-value"'
-					: 'id="new-oauth-token"';
+				if (fields.has('user_programmatic_access[name]')) {
+					return response.writeHead(303, { Location: resultPath + '/12345' }).end();
+				}
 				await sleep(1_000);
-				return response.end(`<!doctype html><code ${marker}>${dummy}</code>
+				return response.end(`<!doctype html><code id="new-oauth-token">${dummy}</code>
 				<script>
 					window.maskedAtResult = Boolean(${masked});
 					document.documentElement.removeAttribute('style');
@@ -112,7 +125,7 @@ test(
 								returnByValue: true
 							});
 							const receipt = await dummySink(credential);
-							return result.value === true && receipt === 'stored; GitHub API HTTP 200'
+							return (requireCurrentForm || result.value === true) && receipt === 'stored; GitHub API HTTP 200'
 								? 'dummy stored'
 								: 'dummy failed';
 						},
@@ -156,7 +169,8 @@ test(
 				'scope verified; no submission',
 				'current GitHub POST form scope'
 			);
-			assert.equal(await maskedTransfer(true), 'dummy stored');
+			assert.equal(await maskedTransfer(true), 'dummy stored', 'redirected private result');
+			assert.deepEqual(resultRequests, ['result'], 'provider result never executes in Chrome');
 			html = form;
 			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
@@ -223,7 +237,7 @@ def verify(received):
 sink.github_status = verify
 sink.store_token = lambda received: None
 sys.exit(sink.deliver(sys.stdin.buffer, print))`;
-	const child = spawn('/opt/homebrew/bin/python3', ['-B', '-c', script], {
+	const child = spawn(pythonPath, ['-B', '-c', script], {
 		cwd: fileURLToPath(new URL('.', import.meta.url)),
 		stdio: ['pipe', 'pipe', 'ignore']
 	});
