@@ -4,46 +4,60 @@
 	"uid": "u_tba2m5pvzc",
 	"kind": "service",
 	"title": "startBundledTracker",
-	"responsibility": "Owns the startBundledTracker service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Reads the packaged revision and ancestry, then starts the guarded bundle install with the local macOS host.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/startBundledTracker.ts"
 		],
-		"symbols": ["systemTrackerHost", "startBundledTracker"]
+		"symbols": [
+			"systemTrackerHost",
+			"startBundledTracker"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "startBundledTracker.appPath",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Electron application directory containing the package manifest."
 			},
 			{
 				"name": "startBundledTracker.home",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Home directory where the local Tracker state and device locks live."
 			},
 			{
 				"name": "startBundledTracker.host",
 				"type": "TrackerBundleHost",
-				"required": false
+				"required": false,
+				"description": "Injected macOS process adapter for launchd and Tracker readiness."
 			}
 		],
 		"outputs": [
 			{
 				"name": "systemTrackerHost",
-				"type": "TrackerBundleHost"
+				"type": "TrackerBundleHost",
+				"description": "Local adapter for launchd, filesystem tooling and readiness commands."
 			},
 			{
 				"name": "startBundledTracker",
-				"type": "Promise<TrackerBundleOutcome>"
+				"type": "Promise<TrackerBundleOutcome>",
+				"description": "Packaged startup outcome, including a no-op when no bundled revision is present."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "TrackerBundleError",
+				"type": "thrown",
+				"description": "The operation refuses conflicting, unreadable or invalid activation state, or propagates a failed system operation."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "systemTrackerHost",
@@ -51,7 +65,8 @@
 				"outputs": [
 					{
 						"name": "systemTrackerHost",
-						"type": "TrackerBundleHost"
+						"type": "TrackerBundleHost",
+						"description": "Local adapter for launchd, filesystem tooling and readiness commands."
 					}
 				],
 				"errors": [],
@@ -63,23 +78,27 @@
 					{
 						"name": "startBundledTracker.appPath",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Electron application directory containing the package manifest."
 					},
 					{
 						"name": "startBundledTracker.home",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Home directory where the local Tracker state and device locks live."
 					},
 					{
 						"name": "startBundledTracker.host",
 						"type": "TrackerBundleHost",
-						"required": false
+						"required": false,
+						"description": "Injected macOS process adapter for launchd and Tracker readiness."
 					}
 				],
 				"outputs": [
 					{
 						"name": "startBundledTracker",
-						"type": "Promise<TrackerBundleOutcome>"
+						"type": "Promise<TrackerBundleOutcome>",
+						"description": "Packaged startup outcome, including a no-op when no bundled revision is present."
 					}
 				],
 				"errors": [],
@@ -95,7 +114,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-layout",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-service-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
 			"via": "import",
 			"origin": "derived"
 		}

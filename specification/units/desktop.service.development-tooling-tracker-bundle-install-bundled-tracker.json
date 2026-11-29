@@ -4,8 +4,8 @@
 	"uid": "u_wsau7njqqr",
 	"kind": "service",
 	"title": "installBundledTracker",
-	"responsibility": "Owns the installBundledTracker service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Stages and activates the app’s Tracker under the Mac release lock after checking the installed revision floor.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -13,35 +13,44 @@
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.ts",
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.types.ts"
 		],
-		"symbols": ["installBundledTracker", "trackerSessionLinks", "ReleaseLink"]
+		"symbols": [
+			"installBundledTracker",
+			"trackerSessionLinks",
+			"ReleaseLink"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "installBundledTracker.input",
 				"type": "TrackerBundleInput",
-				"required": true
+				"required": true,
+				"description": "Bundle installer paths, host adapter and candidate revision, or a record update request."
 			},
 			{
 				"name": "trackerSessionLinks.config",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Active Tracker configuration path containing the managed session tool location."
 			},
 			{
 				"name": "trackerSessionLinks.layout",
 				"type": "TrackerBundleLayout",
-				"required": true
+				"required": true,
+				"description": "Resolved paths the Mac bundle may manage under the current home."
 			}
 		],
 		"outputs": [
 			{
 				"name": "installBundledTracker",
-				"type": "Promise<TrackerBundleOutcome>"
+				"type": "Promise<TrackerBundleOutcome>",
+				"description": "Installed, current, CLI-only, refused or rolled-back bundle outcome."
 			},
 			{
 				"name": "trackerSessionLinks",
-				"type": "Promise<ReleaseLink[]>"
+				"type": "Promise<ReleaseLink[]>",
+				"description": "Existing, managed Tracker tool links eligible to move to the release."
 			}
 		],
 		"errors": [],
@@ -53,13 +62,15 @@
 					{
 						"name": "installBundledTracker.input",
 						"type": "TrackerBundleInput",
-						"required": true
+						"required": true,
+						"description": "Bundle installer paths, host adapter and candidate revision, or a record update request."
 					}
 				],
 				"outputs": [
 					{
 						"name": "installBundledTracker",
-						"type": "Promise<TrackerBundleOutcome>"
+						"type": "Promise<TrackerBundleOutcome>",
+						"description": "Installed, current, CLI-only, refused or rolled-back bundle outcome."
 					}
 				],
 				"errors": [],
@@ -71,18 +82,21 @@
 					{
 						"name": "trackerSessionLinks.config",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Active Tracker configuration path containing the managed session tool location."
 					},
 					{
 						"name": "trackerSessionLinks.layout",
 						"type": "TrackerBundleLayout",
-						"required": true
+						"required": true,
+						"description": "Resolved paths the Mac bundle may manage under the current home."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerSessionLinks",
-						"type": "Promise<ReleaseLink[]>"
+						"type": "Promise<ReleaseLink[]>",
+						"description": "Existing, managed Tracker tool links eligible to move to the release."
 					}
 				],
 				"errors": [],
@@ -94,6 +108,11 @@
 	"dependencies": [
 		{
 			"unit": "desktop.service.development-tooling-tracker-bundle-activate-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-native-activation-lock",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -124,6 +143,11 @@
 		},
 		{
 			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-launch-agent",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
 			"via": "import",
 			"origin": "derived"
 		}
