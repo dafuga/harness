@@ -35,7 +35,6 @@ export async function verifyLaunchWatchdogBoundary(
 	]);
 	runtime.store.appendLocal({ itemId: requestId, fields: { auto: null, status: 'ignored' } });
 }
-
 export async function verifyIdleWatchdogAlert(
 	runtime: TrackerNativeRuntimeService,
 	itemId: string,
@@ -60,7 +59,6 @@ export async function verifyIdleWatchdogAlert(
 		]
 	});
 }
-
 export async function verifyHostLaunchOutcomes(
 	runtime: TrackerNativeRuntimeService,
 	database: DatabaseSync,
@@ -69,16 +67,12 @@ export async function verifyHostLaunchOutcomes(
 	seedUnlaunchableItems(runtime, database);
 	try {
 		const plan = database.prepare("SELECT auto FROM items WHERE id = 'plan123456'");
-		const legacy = await runtime.items.handle(
-			new Request('http://tracker-fixture.invalid/items/plan123456')
-		);
+		const legacy = await runtime.items.handle(new Request('http://t.test/items/plan123456'));
 		expect.soft(trackerLaunchWait(runtime, await legacy.json()).reason).toContain('item is a plan');
 		runtime.store.appendLocal({ itemId: 'plan123456', fields: { auto: null } });
 		const launch = await launchReply(runtime, 'plan123456', '');
 		expect.soft(launch.status).toBe(409);
-		expect
-			.soft(await launch.json())
-			.toMatchObject({ error: expect.stringContaining('Change it to a task') });
+		expect.soft((await launch.json()).error).toContain('Change it to a task');
 		expect.soft(plan.get()).toEqual({ auto: null });
 		await runtime.scheduler!.tick(signal);
 		const started = await launchReply(runtime, 'next100001');
@@ -108,7 +102,6 @@ export async function verifyHostLaunchOutcomes(
 		}
 	}
 }
-
 function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: DatabaseSync) {
 	const computer = runtime.store.node;
 	for (const [id, overrides] of [
