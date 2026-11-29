@@ -9,7 +9,8 @@ import {
 } from '../../repositories/agents-providers/ModuleTaskRepository';
 import type {
 	ModuleTask,
-	TaskFeature
+	TaskFeature,
+	TaskSelection
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import { stableJson } from '../../utils/development-tooling/stableJson';
 import { moduleTaskPrompt, taskSelection } from './module-task-service/taskPrompt';
@@ -83,8 +84,8 @@ export class ModuleTaskService {
 		const { task, commit } = await this.show(id);
 		return this.prepare(task, commit!).prompt;
 	}
-	prepare(task: ModuleTask, commit: string, claudeOnly?: boolean) {
-		const selection = taskSelection(task, claudeOnly);
+	prepare(task: ModuleTask, commit: string, preferredProvider?: TaskSelection['provider']) {
+		const selection = taskSelection(task, preferredProvider);
 		return { prompt: moduleTaskPrompt(task, commit), selection };
 	}
 	async retry(id: string) {

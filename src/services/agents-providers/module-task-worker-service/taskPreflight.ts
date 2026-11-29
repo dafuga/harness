@@ -3,7 +3,10 @@ import { constants } from 'node:fs';
 import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
+import type {
+	ModuleTask,
+	TaskSelection
+} from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { taskSelection } from '../module-task-service/taskPrompt';
 import type { ProviderCooldowns } from './providerCooldown.types';
 
@@ -30,9 +33,12 @@ export async function workspacePreflight(root: string): Promise<string[]> {
 export async function taskBlockers(
 	task: ModuleTask,
 	cooldowns: ProviderCooldowns,
-	{ path = process.env.PATH ?? '', claudeOnly = false } = {}
+	{
+		path = process.env.PATH ?? '',
+		preferredProvider
+	}: { path?: string; preferredProvider?: TaskSelection['provider'] } = {}
 ): Promise<string[]> {
-	const { provider } = taskSelection(task, claudeOnly);
+	const { provider } = taskSelection(task, preferredProvider);
 	const blockers: string[] = [];
 	const cooldown = cooldowns[provider];
 	if (cooldown) blockers.push(`The ${provider} quota is exhausted until ${cooldown.until}.`);

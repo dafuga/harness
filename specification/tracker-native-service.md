@@ -940,6 +940,16 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   price for the built-in `haiku`, `terra` or `sol` model IDs),
   `learning.minSamples` (3), `learning.upBelow` (0.5) and `claudeOnlyUntil`.
   Launch, retry and `tracker pick` share it; run reports list the same ladder.
+- **Codex only.** Run `tracker autolaunch prefer codex` on the hub to apply the
+  policy across connected computers. Add `--until <ISO>` for a timed preference
+  or use `tracker autolaunch prefer default` to clear it. Coordinator, design,
+  deploy and hard work use Sol high. Module jobs use Luna medium, computer-use
+  work uses Terra medium, and simple and default work use Sol low and medium,
+  respectively. New launches, retries and watchdog recovery replace saved
+  Claude choices. Module workers apply the same preference at claim time and
+  hold a Codex quota rejection instead of retrying on Claude. Upgrade the
+  participating Trackers before enabling the preference. Clear it and confirm
+  sync before rolling back a computer to a Tracker that predates the preference.
 - **Learning.** A first launch reads finished runs on similar tasks, local and
   replicated, as `tracker pick` does. History only moves a task to a stronger
   rung. Pinned items ignore it, and retries step up the route without it.

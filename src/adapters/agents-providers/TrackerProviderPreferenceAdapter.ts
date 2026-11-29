@@ -5,26 +5,37 @@ import { z } from 'zod';
 import { loadTrackerNodeConfig } from '../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import { activePreferenceEnd } from '../../utils/agents-providers/preferredClaudeRoute';
 import type {
+	ActiveProviderPreference,
 	ProviderPreferenceReader,
 	TrackerProviderPreferenceAdapterConfig
 } from './TrackerProviderPreferenceAdapter.types';
 
 const reply = z.object({
 	provider_preference: z
-		.object({ provider: z.literal('claude'), until: z.iso.datetime({ offset: true }) })
+		.object({
+			provider: z.enum(['claude', 'codex']),
+			until: z.iso.datetime({ offset: true }).nullable()
+		})
 		.nullable()
 });
 
-/** The local Tracker's Claude-only preference. Without a readable Tracker it counts as off. */
+/** The local Tracker's provider preference. Without a readable Tracker it counts as off. */
 export class TrackerProviderPreferenceAdapter implements ProviderPreferenceReader {
 	constructor(private readonly config: TrackerProviderPreferenceAdapterConfig = {}) {}
 
 	async claudeOnlyUntil(): Promise<string | undefined> {
+		const preference = await this.active();
+		return preference?.provider === 'claude' ? (preference.until ?? undefined) : undefined;
+	}
+
+	async active(): Promise<ActiveProviderPreference | undefined> {
 		try {
 			const response = await this.read();
 			if (!response.ok) return undefined;
 			const preference = reply.parse(await response.json()).provider_preference;
-			return activePreferenceEnd(preference?.until);
+			if (!preference) return undefined;
+			const indefinite = preference.provider === 'codex' && preference.until === null;
+			return indefinite || activePreferenceEnd(preference.until) ? preference : undefined;
 		} catch {
 			return undefined;
 		}

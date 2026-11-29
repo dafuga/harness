@@ -13,6 +13,7 @@ import {
 	trackerClaudePreferredSince,
 	writeTrackerProviderPreference
 } from './trackerProviderPreference';
+import type { TrackerProviderPreference } from './trackerProviderPreference.types';
 import { trackerTaskTablePolicy } from './trackerTaskTable';
 
 export const duePauseKey = 'due_scheduler_paused';
@@ -54,7 +55,7 @@ export function trackerAutolaunchAdmin(
 	};
 }
 
-function preferenceFrom(request: unknown, now: number) {
+function preferenceFrom(request: unknown, now: number): TrackerProviderPreference {
 	const { provider, until } = (request ?? {}) as { provider?: unknown; until?: unknown };
 	if (provider === null) return { provider, until: null, set_at: now };
 	if (provider !== 'claude' && provider !== 'codex')
