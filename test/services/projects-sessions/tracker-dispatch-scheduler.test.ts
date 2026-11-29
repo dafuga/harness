@@ -51,12 +51,14 @@ async function proveTickRecovery() {
 	let unblock!: () => void;
 	const refresh = vi
 		.fn<NonNullable<TrackerDispatchRunner['refresh']>>()
-		.mockImplementationOnce(
-			() =>
-				new Promise<void>((resolve) => {
-					unblock = resolve;
-				})
-		)
+		.mockImplementationOnce(() => {
+			// Model the open transaction observed in production without real host or provider I/O.
+			database.exec('BEGIN IMMEDIATE');
+			database.prepare('UPDATE items SET title = ? WHERE id = ?').run('Uncommitted', sampleId);
+			return new Promise<void>((resolve) => {
+				unblock = resolve;
+			});
+		})
 		.mockResolvedValue(undefined);
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ key }) => ({
 		type: 'session',
@@ -78,6 +80,8 @@ async function proveTickRecovery() {
 		});
 		expect(refresh.mock.calls[0][0].aborted).toBe(true);
 		expect(scheduler.runnerStatus().last_error).toBe('dispatch tick timed out');
+		store.appendLocal({ itemId: sampleId, fields: { 'note+': 'Journal stays writable' } });
+		expect(repo.readSnapshot(sampleId).item?.title).not.toBe('Uncommitted');
 		await scheduler.tick(signal);
 		unblock();
 		await vi.advanceTimersByTimeAsync(0);

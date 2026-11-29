@@ -22,12 +22,23 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
-	if (event.session === 'lost') return abandonLost(run, clock.now);
+	const ended = monitorEndedSession(run, event, clock.now);
+	if (ended) return ended;
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');
 		return recordRun(reviseRun(run, { state: 'running' }));
 	}
 	return monitorRunning(snapshot, run, event, clock);
+}
+
+function monitorEndedSession(
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	now: number
+) {
+	if (event.contextHandoff)
+		return abandon(run, 'Managed tmux session ended for context handoff', now);
+	return event.session === 'lost' ? abandonLost(run, now) : undefined;
 }
 
 function monitorQueued(

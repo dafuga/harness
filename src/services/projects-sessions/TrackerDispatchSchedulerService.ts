@@ -88,7 +88,12 @@ export class TrackerDispatchSchedulerService {
 			if (!signal.aborted) this.lastError = `dispatch tick failed: ${trackerFailureCause(failure)}`;
 			throw failure;
 		} finally {
-			this.currentTick = undefined;
+			try {
+				if (this.repository.rollbackInterruptedWrite())
+					console.error('tracker: rolled back an open SQLite transaction after dispatch');
+			} finally {
+				this.currentTick = undefined;
+			}
 		}
 	}
 
