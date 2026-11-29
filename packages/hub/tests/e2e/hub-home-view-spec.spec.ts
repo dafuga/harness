@@ -166,8 +166,8 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`View design reads the pinned canvas beside the answer choices (${size})`, async ({
 		page
 	}) => {
-		const requests = await mockAskDesign(page);
 		await chatWithSpec(page, size);
+		const requests = await mockAskDesign(page);
 		await openAskDesign(page);
 		expect(requests).toEqual([design.id]);
 		await shot(page, `hub-view-design-${size}`);
