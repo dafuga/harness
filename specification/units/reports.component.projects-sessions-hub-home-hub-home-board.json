@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bbrd23",
 	"kind": "component",
 	"title": "HubHomeBoard",
-	"responsibility": "Owns the HubHomeBoard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays Tracker work and open questions by status and lets the user filter items, open details and act on questions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -29,37 +29,46 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"],
-		"symbols": ["HubHomeBoard"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"
+		],
+		"symbols": [
+			"HubHomeBoard"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoard.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home view supplying the available computer readings, open questions, reminders and current time."
 			},
 			{
 				"name": "HubHomeBoard.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Opens the selected Home section or quota details."
 			},
 			{
 				"name": "HubHomeBoard.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Submits a Home chat or item action and returns its delivery receipt."
 			},
 			{
 				"name": "HubHomeBoard.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Looks up the latest delivery receipt by message ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Home board with activity summary, project and text filters, item columns and detail views."
 			}
 		],
 		"errors": [],
