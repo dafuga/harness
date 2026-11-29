@@ -75,8 +75,8 @@ test('Refuses a channel that is not a direct message', () => {
 });
 
 test('Refuses a source directory that climbs with dot dot', () => {
-	const input = config();
-	input.source.directory = 'a/../b';
+	const defaults = config();
+	const input = { ...defaults, source: { ...defaults.source, directory: 'a/../b' } };
 	let error: unknown;
 	try {
 		validator.parse(input);
