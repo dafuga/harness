@@ -31,6 +31,22 @@
 			"title": "Checkpoint editor: what happens, met when, then, and how the AI proves it"
 		},
 		{
+			"file": "PictureDirectEmpty.html",
+			"title": "Reference picture box, just opened: nothing is made until you press Generate"
+		},
+		{
+			"file": "PictureDirectTyping.html",
+			"title": "Reference picture box: you say what to show or change, then Generate"
+		},
+		{
+			"file": "PictureDirectGenerating.html",
+			"title": "Reference picture box while the picture is being made"
+		},
+		{
+			"file": "PictureDirectResult.html",
+			"title": "Reference picture box with the result: use it, or change the words and try again"
+		},
+		{
 			"file": "BuildReady.html",
 			"title": "Build, before starting: what is ready, the estimate and how it works"
 		},
@@ -57,6 +73,22 @@
 		{
 			"file": "CheckpointEditPhone.html",
 			"title": "Checkpoint editor as a full sheet; rules open one at a time (iPhone)"
+		},
+		{
+			"file": "PictureDirectEmptyPhone.html",
+			"title": "Reference picture box, just opened: nothing is made until you press Generate (iPhone)"
+		},
+		{
+			"file": "PictureDirectTypingPhone.html",
+			"title": "Reference picture box: you say what to show or change, then Generate (iPhone)"
+		},
+		{
+			"file": "PictureDirectGeneratingPhone.html",
+			"title": "Reference picture box while the picture is being made (iPhone)"
+		},
+		{
+			"file": "PictureDirectResultPhone.html",
+			"title": "Reference picture box with the result: use it, or change the words and try again (iPhone)"
 		},
 		{
 			"file": "BuildRunningPhone.html",

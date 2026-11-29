@@ -8,7 +8,7 @@ reviewedAt: null
 
 # Feature: Game studio (theme, characters, checkpoints, build)
 
-Design only. Screens are in `designs/game-studio/` (15 artboards, light and dark). Nothing here is built yet.
+Design only. Screens are in `designs/game-studio/` (23 artboards, light and dark). Nothing here is built yet.
 
 ## Overview
 
@@ -18,18 +18,19 @@ The studio replaces the current Game Views screen (Preview, Checkpoints, Mechani
 
 ## Screens
 
-| Artboard                                | What it shows                                                                                        |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `NewGame`                               | Dialog: name, pitch, 2D or 3D, camera.                                                               |
-| `Theme2d`, `Theme3d`                    | World, art style, colours, mood, sound, and a sample scene. 3D swaps the styles and adds lighting.   |
-| `Characters`, `CharactersPhone`         | One compact card per character. No forms in the list.                                                |
-| `CharacterDetail`                       | Side panel for one character: picture, name, role, look, behaviour, abilities.                       |
-| `Checkpoints`, `CheckpointsPhone`       | The path: numbered checkpoints in order, with "In any order" and "One of these endings" groups.      |
-| `CheckpointEdit`, `CheckpointEditPhone` | One checkpoint: what happens, who is in it, comes after, met when, then, and how the AI proves it.   |
-| `BuildReady`                            | Before a build: what is ready, the time and cost estimate, how the build works.                      |
-| `BuildRunning`, `BuildRunningPhone`     | Live build: pass or fail per checkpoint, the bot playing, the rules being checked. Phone shows MOCK. |
-| `BuildNeedsYou`                         | The AI could not pass a checkpoint and asks, with options in a grid.                                 |
-| `BuildPassed`                           | Every checkpoint passed, each with a saved proof. Play game.                                         |
+| Artboard                                                                       | What it shows                                                                                        |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `NewGame`                                                                      | Dialog: name, pitch, 2D or 3D, camera.                                                               |
+| `Theme2d`, `Theme3d`                                                           | World, art style, colours, mood, sound, and a sample scene. 3D swaps the styles and adds lighting.   |
+| `Characters`, `CharactersPhone`                                                | One compact card per character. No forms in the list.                                                |
+| `CharacterDetail`                                                              | Side panel for one character: picture, name, role, look, behaviour, abilities.                       |
+| `Checkpoints`, `CheckpointsPhone`                                              | The path: numbered checkpoints in order, with "In any order" and "One of these endings" groups.      |
+| `CheckpointEdit`, `CheckpointEditPhone`                                        | One checkpoint: what happens, who is in it, comes after, met when, then, and how the AI proves it.   |
+| `PictureDirectEmpty`, `Typing`, `Generating`, `Result` (each also as `…Phone`) | The box for directing a checkpoint's reference picture. A dialog on desktop, a full sheet on phone.  |
+| `BuildReady`                                                                   | Before a build: what is ready, the time and cost estimate, how the build works.                      |
+| `BuildRunning`, `BuildRunningPhone`                                            | Live build: pass or fail per checkpoint, the bot playing, the rules being checked. Phone shows MOCK. |
+| `BuildNeedsYou`                                                                | The AI could not pass a checkpoint and asks, with options in a grid.                                 |
+| `BuildPassed`                                                                  | Every checkpoint passed, each with a saved proof. Play game.                                         |
 
 ## Checkpoints
 
@@ -42,6 +43,18 @@ A checkpoint is written in plain words and has five parts.
 - **How the AI proves it.** One of: bot playthrough (recommended), rule check, picture match, or "I check it myself". "Can't be skipped" adds a second test where the bot tries to get further without this checkpoint and must fail.
 
 The path view is the default. It is one ordered list, so it reads the same on a phone. The existing node graph stays as a second view (Path / Graph) for large games. "Suggest from pitch" drafts checkpoints from the pitch for you to edit.
+
+## Reference picture
+
+"New picture" on a checkpoint never makes a picture by itself. It opens a box (a dialog on desktop, a full sheet on phone) where you direct the picture first.
+
+- **Direct the picture.** Plain words: what to show, or what to change in the picture shown.
+- **The AI also uses.** The theme, the characters in the checkpoint, "What happens" and the picture shown. All are on at the start; tap one to leave it out. With the picture left out, the AI starts a new one.
+- **Generate** makes one paid picture and is off until you have typed something. The foot of the box always says how many paid pictures this visit has made.
+- **While it is made** the words are locked and Stop is offered.
+- **Result.** The new picture sits beside the current one as "Try 1", "Try 2" and so on. "Use this picture" saves the selected try as the checkpoint's reference picture and closes the box. "Try again" makes one more paid picture from the words as they are now. Closing the box keeps the current picture.
+- **If the picture fails** the box says so in place of the picture, keeps your words and offers "Try again".
+- In mock mode the box shows the MOCK badge beside its title and the foot reads "no picture cost in mock mode".
 
 ## Build rules
 
@@ -60,7 +73,7 @@ The path view is the default. It is one ordered list, so it reads the same on a 
 
 ## Mock mode first
 
-One real end-to-end test is one AI build: about 30 minutes and about $4 to $6 of model use (estimate, not measured), plus one paid picture per "New picture" or "New sample" click. That is too slow and costly for routine tests, so mock mode is the first build task. Use the `mock-mode` skill.
+One real end-to-end test is one AI build: about 30 minutes and about $4 to $6 of model use (estimate, not measured), plus one paid picture per Generate in the reference picture box or "New sample" click. That is too slow and costly for routine tests, so mock mode is the first build task. Use the `mock-mode` skill.
 
 - One switch for local and test runs, refused in production, with a test for that guard.
 - Mock adapters behind the existing provider interfaces: the builder (CLI model), the picture provider and the bot playthrough runner.
@@ -72,5 +85,6 @@ One real end-to-end test is one AI build: about 30 minutes and about $4 to $6 of
 ## Open questions
 
 - Should a checkpoint be allowed more than one proof at once (for example bot playthrough and picture match)?
+- Should character pictures and the theme's sample scene be directed in the same box as a checkpoint's reference picture?
 - Does a 3D character need a model sheet (front, side, back) instead of one picture?
 - Which models may build a game, and what is the spend cap per build?
