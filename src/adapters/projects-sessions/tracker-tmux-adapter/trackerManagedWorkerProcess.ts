@@ -54,7 +54,7 @@ else
 fi
 remove_guest_auth
 # A launch that dies within a minute leaves its cause only on the pane, which is about to close.
-if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ] && [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
+if [ "$result" -ne 0 ] && [ ! -s "$run_dir/startup-error" ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ] && [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
 	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null |
 		/usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
 		/usr/bin/head -c 500 > "$run_dir/startup-error"

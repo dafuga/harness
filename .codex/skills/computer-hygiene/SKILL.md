@@ -42,6 +42,8 @@ Use the launcher’s resource commands on the host. They create and record owner
 - Never quit an app that Daniel also uses (Chrome, Slack, Mail...) just to close your own window in it: close only your window or tab.
 - When unsure whether something is yours: leave it open and mention it in your note. A stray window is cheap; closing Daniel's unsaved work is not.
 - Never close another session's things either (other agents' tmux sessions, simulators, containers, browsers): if they look abandoned, tell Chief of Staff instead.
+- If native computer use is authorized, record each tab or window you open at the time you open it. Close it before `tracker done`, `tracker block`, a handoff, or a Chief of Staff hold. Record the result as `hygiene: closed <n> tabs/windows I opened; left open: <none | what and why>`.
+- Use an application's documented CLI to inspect command options. Invoking a GUI app bundle's executable directly can open another copy of the app.
 
 ## 4. Heavy things belong on the right computer
 

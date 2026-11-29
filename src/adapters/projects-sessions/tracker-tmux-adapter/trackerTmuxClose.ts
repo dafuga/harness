@@ -118,11 +118,7 @@ function matchesManagedStop(
 	record: TrackerManagedReceipt | undefined,
 	{ itemId, runId, name }: { itemId: string; runId: number; name: string }
 ) {
-	return (
-		record?.itemId === itemId &&
-		record.runId === runId &&
-		record.tmux === name
-	);
+	return record?.itemId === itemId && record.runId === runId && record.tmux === name;
 }
 export function managedTmuxEnvironment(
 	tmux: string,
