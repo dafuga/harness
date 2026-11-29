@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"revision": "397ac0904ba2cc6b96b938c7e75ec35715518eb4",
+	"bugClass": {
+		"id": "tracker-read-deadline-too-short",
+		"title": "Tracker reads time out under the ordinary deadline",
+		"cause": "Full local Tracker reads for items, runs, or machines use the ordinary 1500 ms request cutoff in runtime snapshot, publishing, or chat/ask flows, so valid reads can time out. The failure can occur in any one of those flows independently.",
+		"criteria": "A site exhibits this cause if a runtime path reads full local Tracker items, runs, or machines data through a shared JSON/source-reading helper and applies the ordinary 1500 ms timeout, including snapshot, publishing, or chat/ask paths. Match any one such path. Exclude reads to other hosts, non-Tracker reads, and general project overview paths unless they also meet the Tracker-read criteria.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "TRACKER_TIMEOUT_MS",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "getTrackerJson",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "readTrackerSources",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "1500",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getTrackerJson",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "readTrackerSources",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "AbortSignal.timeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "fetch",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"tracker",
+			"items",
+			"runs",
+			"machines",
+			"snapshot",
+			"publishing",
+			"chat",
+			"ask",
+			"timeout"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "workers/",
+				"weight": -2
+			},
+			{
+				"contains": "server/",
+				"weight": -1
+			}
+		]
+	}
+}

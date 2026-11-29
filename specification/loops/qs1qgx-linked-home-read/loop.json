@@ -1,0 +1,67 @@
+{
+	"name": "qs1qgx-linked-home-read",
+	"goal": "A linked Mac delivers a valid Home snapshot when the local Tracker takes longer than 1500 ms to return a large board, and a stalled read still fails within a bounded deadline.",
+	"createdAt": "2026-11-29T16:23:52.518Z",
+	"updatedAt": "2026-11-29T16:50:15.926Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:25:05.943Z",
+			"evidence": "Primary Mac: current Tracker returns items at 3082 ms and runs at 2604 ms. The Home snapshot reader throws tracker read timed out at 1502 ms. The native Mac and signed-in Devices project list complete independently."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:25:07.876Z",
+			"evidence": "The existing Hub Home data fixture returned local Tracker JSON immediately. It now delays the item response by the observed 3100 ms using a synthetic clock."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:46:22.875Z",
+			"evidence": "The existing Hub Home regression failed at 9702068dd2 with TrackerReadError: tracker read timed out after the old 1500 ms deadline."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:46:27.270Z",
+			"evidence": "Give full Home items, runs and machine reads a bounded eight seconds and preserve the ordinary 1500 ms deadline."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:46:30.747Z",
+			"evidence": "The same six Hub fixture tests passed on 397ac0904b in the same sealed runtime."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:50:15.926Z",
+			"evidence": "siblings-3e59bab7-515b-498b-abce-e9728d589a76.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
