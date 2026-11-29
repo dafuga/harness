@@ -968,6 +968,10 @@ For an exact published `main` tree, MB2 can give half of that step to the primar
 Tracker reports capacity and the primary check worker is idle. If it becomes unavailable,
 MB2 runs that partition in its own worker.
 
+Each check's deadline grows with host load up to twice its configured value. A command deadline
+or a Vitest run with only test and hook timeouts gets one retry with a single worker. The receipt
+keeps both logs when it retries. A timed-out batch skips failure isolation if the retry also times out.
+
 The submission prints a request ID. From a Harness worktree on the same host, use
 `bun run check --cancel <request-id>` to cancel it, or add `--supersede <request-id>` to a new
 submission on the same Tracker item. The worker stops the running batch and rebuilds it from
