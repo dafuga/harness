@@ -106,9 +106,7 @@
 		</Select>
 	{/if}
 	<hx-p class="ex-hidden" role="status">
-		{listed.length} of {rows.length}
-		{noun}
-		{batchedHelpers ? 'found' : 'shown'}
+		{`${listed.length} of ${rows.length} ${noun} ${batchedHelpers ? 'found' : 'shown'}`}
 	</hx-p>
 	{#if rows.length === 0}
 		<EmptyState>No {noun} are in the registry of this revision.</EmptyState>
