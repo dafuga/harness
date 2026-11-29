@@ -16,8 +16,8 @@ and approval mode. The default is **Review replies**.
 
 - **Slack** uses the existing Harness Slack adapter in Socket Mode, with one
   dedicated installation per workspace and explicit channel membership. Subscribe
-  to `app_mention`; a new reply targets the mentioned message, and replies within
-  a thread use its root. BuildFlexity QA already uses the same adapter for sends.
+  to `app_mention`. A new reply targets the mentioned message. Replies within a
+  thread use its root. BuildFlexity QA already uses the same adapter for sends.
   Reuse the transport while keeping BuildFlexity's credentials and QA policy
   scoped to that project.
 - **Telegram** uses a dedicated bot with privacy mode on. Add the bot to the group
