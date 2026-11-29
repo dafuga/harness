@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.function.shared-primitives-dictation-button-dictation-types",
+	"uid": "u_lassdgthwf",
 	"kind": "function",
 	"title": "dictation",
 	"responsibility": "Defines the field, callback and recognizer shapes used by the native and browser dictation adapters.",

@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 
 /** Replace the platform API before hydration. The app has no production switch for this fixture. */
-export async function mockDictation(page: Page) {
-	await page.addInitScript(() => {
+export async function mockDictation(page: Page, starting = false) {
+	await page.addInitScript((starting) => {
 		let active: EventTarget | null = null;
 		class Recognition extends EventTarget {
 			processLocally = false;
@@ -13,7 +13,7 @@ export async function mockDictation(page: Page) {
 				if (!this.processLocally) throw new Error('Mock expected on-device recognition');
 				active = this;
 				console.info('MOCK dictation started');
-				this.dispatchEvent(new Event('start'));
+				if (!starting) this.dispatchEvent(new Event('start'));
 				const badge = document.createElement('span');
 				badge.id = 'dictation-mock-badge';
 				badge.textContent = ' · MOCK';
@@ -34,7 +34,7 @@ export async function mockDictation(page: Page) {
 			const transcript = (event as CustomEvent<string>).detail;
 			active?.dispatchEvent(Object.assign(new Event('result'), { results: [[{ transcript }]] }));
 		});
-	});
+	}, starting);
 }
 
 export async function dictate(page: Page, transcript: string) {

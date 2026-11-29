@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.function.shared-primitives-dictation-button-browser-dictation",
+	"uid": "u_h267pdguqx",
 	"kind": "function",
 	"title": "browserDictation",
 	"responsibility": "Starts browser speech recognition only when local processing is supported, reporting transcript and capture state to the field.",
@@ -25,7 +26,7 @@
 		"outputs": [
 			{
 				"name": "browserDictation",
-				"type": "() => void",
+				"type": "DictationStop",
 				"description": "An idempotent stop action that ignores later updates and aborts the browser recognizer if it began."
 			}
 		],
@@ -45,7 +46,7 @@
 				"outputs": [
 					{
 						"name": "browserDictation",
-						"type": "() => void",
+						"type": "DictationStop",
 						"description": "An idempotent stop action that ignores later updates and aborts the browser recognizer if it began."
 					}
 				],

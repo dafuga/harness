@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-speech-dictation-register-mac-dictation",
+	"uid": "u_wvjpwyhdcj",
 	"kind": "module",
 	"title": "registerMacDictation",
 	"responsibility": "Accepts dictation from the trusted Mac window and forwards transcript and status from the local helper over private IPC.",

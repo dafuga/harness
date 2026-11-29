@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-speech-dictation-dictation-channels",
+	"uid": "u_iqbbcbfrza",
 	"kind": "module",
 	"title": "dictationChannels",
 	"responsibility": "Names the three private Electron speech channels and the packaged helper path.",

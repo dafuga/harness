@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.module.development-tooling-speech-dictation-expose-mac-dictation",
+	"uid": "u_qjgcgxs7ud",
 	"kind": "module",
 	"title": "exposeMacDictation",
 	"responsibility": "Exposes the Mac renderer a scoped start-and-stop port for transcripts and status from Electron main.",

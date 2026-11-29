@@ -30,7 +30,12 @@ const variants: Record<string, string[]> = {
 	...shellCatalogVariants,
 	...explorerKitVariants,
 	...presentationVariants,
-	'reports.component.shared-primitives-dictation-field': ['listening', 'permission-denied'],
+	'reports.component.shared-primitives-dictation-field': [
+		'starting',
+		'listening',
+		'permission-denied',
+		'disabled'
+	],
 	...pluginVariants,
 	...audioCatalogVariants,
 	...evidenceCatalogVariants,

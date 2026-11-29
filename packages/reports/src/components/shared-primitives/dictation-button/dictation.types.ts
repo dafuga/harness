@@ -1,4 +1,6 @@
+// @harness-uid u_lassdgthwf
 export type WritingField = HTMLInputElement | HTMLTextAreaElement;
+export type DictationStop = () => void;
 
 export interface DictationEvents {
 	started(): void;
