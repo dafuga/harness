@@ -39,6 +39,7 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		role: 'hub',
 		syncResponder: {
 			auth: new TrackerSyncAuthService(fixtureSecret),
+			now: () => Date.now(), // Match the signed requests while the resource sample clock advances.
 			machines: trackerFleetMachineStore()
 		},
 		...extra
@@ -58,6 +59,12 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		peerDatabase.close();
 	};
 	return { clock, readings, hub, peer, tick, close };
+}
+export async function nextFleetHubReading(nodes: ReturnType<typeof fleet>, reading: Reading) {
+	nodes.readings[hubNode] = reading;
+	nodes.clock.at += minute;
+	await nodes.tick();
+	return (await call(nodes.peer, ['machines', 'mac'])).data;
 }
 
 export async function call(runtime: TrackerNativeRuntimeService, args: string[]) {
