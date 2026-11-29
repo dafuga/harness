@@ -14,10 +14,17 @@ import {
 } from './package-mac-app';
 import { MacPackageError } from './package-mac.types';
 import { isRevision, releaseRevision } from './release-revision';
+import { dictationBinary } from '../src/lib/development-tooling/speech-dictation/dictationChannels';
+import {
+	macDictationBundleId,
+	macDictationEntitlements
+} from './speech-dictation/stageMacDictation';
 import { trackerSigning, verifyTrackerBundle } from './package-mac-tracker';
 const teamId = 'PAC8VHDW3G';
 const codesign = '/usr/bin/codesign';
-const requirement = `identifier "${bundleId}" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = ${teamId}`;
+const requirementFor = (identifier: string) =>
+	`identifier "${identifier}" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = ${teamId}`;
+const requirement = requirementFor(bundleId);
 
 function releaseSigner() {
 	const identity = process.env.HARNESS_MAC_SIGN_IDENTITY;
@@ -50,14 +57,14 @@ function releaseSigner() {
 	return { identity, keychain };
 }
 
-function verifyIdentity(binary: string): void {
+function verifyIdentity(binary: string, identifier = bundleId): void {
 	const designated = execFileSync(codesign, ['-d', '-r-', binary], {
 		encoding: 'utf8',
 		stdio: ['ignore', 'pipe', 'ignore']
 	})
 		.trim()
 		.replaceAll(' /* exists */', '');
-	if (designated !== `designated => ${requirement}`)
+	if (designated !== `designated => ${requirementFor(identifier)}`)
 		throw new MacPackageError(
 			`Artifact does not have the Harness Developer ID release requirement (${teamId}).`
 		);
@@ -74,6 +81,7 @@ function verifyIdentity(binary: string): void {
 function verifyRelease(app: string): void {
 	verifyIdentity(app);
 	verifyIdentity(join(app, migrationBinary));
+	verifyIdentity(join(app, dictationBinary), macDictationBundleId());
 	verifyTrackerBundle(app, verifyIdentity);
 	verifyMacAppLayout(app);
 	execFileSync(codesign, ['--verify', '--deep', '--strict', '-R', `=${requirement}`, app], {
@@ -109,10 +117,16 @@ async function packageRelease(): Promise<void> {
 			platform: 'darwin',
 			preAutoEntitlements: false,
 			preEmbedProvisioningProfile: false,
-			optionsForFile: (file) =>
-				file === join(candidate, migrationBinary)
-					? { additionalArguments: ['--identifier', bundleId] }
-					: (trackerSigning(candidate, file, bundleId) ?? {})
+			optionsForFile: (file) => {
+				if (file === join(candidate, migrationBinary))
+					return { additionalArguments: ['--identifier', bundleId] };
+				if (file === join(candidate, dictationBinary))
+					return {
+						entitlements: macDictationEntitlements,
+						additionalArguments: ['--identifier', macDictationBundleId()]
+					};
+				return trackerSigning(candidate, file, bundleId) ?? {};
+			}
 		});
 		// Signing adds files under the caller's umask; modes are not part of the signature.
 		restrictBundleModes(candidate);
