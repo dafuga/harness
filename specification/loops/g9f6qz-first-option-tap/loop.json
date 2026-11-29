@@ -2,11 +2,9 @@
 	"name": "g9f6qz-first-option-tap",
 	"goal": "A single tap on the current Needs you option shows immediate sending feedback and records one answer on Hub web, Mac, and iPhone.",
 	"createdAt": "2026-11-29T16:27:56.927Z",
-	"updatedAt": "2026-11-29T17:03:15.318Z",
+	"updatedAt": "2026-11-29T17:24:34.504Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -41,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T17:24:34.504Z",
+			"evidence": "e72bb73e56 passed the unchanged regression command paired with a3468d1d58. Harness record 4dfb8baeb2ef2e51bfa8a90827e8a7812a782d1de37c0bebafc3f4eacfd8a7f8. Five Hub browser cases and seven Tracker delivery cases passed. Immediate feedback measured 18 ms desktop, 4 ms tablet and 5 ms phone viewport."
 		},
 		{
 			"id": "siblings",
