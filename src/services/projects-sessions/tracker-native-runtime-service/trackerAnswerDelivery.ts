@@ -2,6 +2,7 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { contextCloseKey } from './trackerContextHandoff';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
@@ -76,16 +77,19 @@ function clearResolvedAnswerAlerts(
 		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
 }
 
-function recordedPaneKey(store: TrackerPersistenceService, runId: number): string | undefined {
+function recordedAnswerPane(store: TrackerPersistenceService, runId: number) {
 	const row = store.database
 		.prepare(
 			`SELECT coalesce(r.watch_pane,
-		json_extract(m.v, '$.hostSessionId')) AS key
+		json_extract(m.v, '$.hostSessionId')) AS key, coalesce(r.session_id, json_extract(m.v, '$.hostSessionId')) AS attempt
 		FROM runs r LEFT JOIN meta m ON m.k = 'harness_dispatch_run:' || r.id
 		WHERE r.id = ?`
 		)
-		.get(runId) as { key: string | null } | undefined;
-	return row?.key?.includes(':%') ? row.key : undefined;
+		.get(runId) as { key: string | null; attempt: string | null } | undefined;
+	return {
+		key: row?.key?.includes(':%') ? row.key : undefined,
+		retiring: row?.attempt && store.getMeta(contextCloseKey(row.attempt)) === String(runId)
+	};
 }
 
 async function deliverAnswer(
@@ -131,12 +135,14 @@ async function submitAnswer(
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
 	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return false;
+	const pane = recordedAnswerPane(store, run.id);
+	if (pane.retiring) return false;
 	const result = await driver
 		.deliver?.(
 			{
 				session: tmux,
 				message: answerPrompt(answer),
-				expected: { startedAt, cli, key: recordedPaneKey(store, run.id) }
+				expected: { startedAt, cli, key: pane.key }
 			},
 			signal
 		)

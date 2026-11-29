@@ -19,8 +19,6 @@ const staleReport = 'The exact candidate is behind main. Rebase the candidate an
 const leaseReport = 'The shared Git remote did not accept the check lease.';
 const overdue = 5 * 60_000;
 const leaseOwner = 'av30fy1m3d';
-
-/** The hub reconciles release waits from the same replicated notes the owner reads. */
 export function reconcileNativeRollouts(
 	store: TrackerPersistenceService,
 	now: number,
@@ -32,7 +30,7 @@ export function reconcileNativeRollouts(
 		.prepare(
 			`
 		SELECT DISTINCT i.id FROM items i JOIN item_notes n ON n.item_id = i.id
-		WHERE i.deleted = 0 AND i.kind = 'task' AND i.status IN ('open','in_progress','blocked')
+		WHERE i.deleted = 0 AND coalesce(i.kind, 'task') = 'task' AND i.status IN ('open','in_progress','blocked')
 		AND n.text GLOB 'Approved native rollout *'
 	`
 		)
@@ -49,7 +47,7 @@ export function reconcileNativeRollouts(
 				commit,
 				now,
 				enabled,
-				queued: history.some(({ state }) => state === 'queued')
+				queuedAt: history.filter(({ state }) => state === 'queued').at(-1)?.queued_at
 			});
 	}
 }
@@ -61,45 +59,80 @@ function inspectRollout(
 		commit,
 		now,
 		enabled,
-		queued
-	}: { commit: string; now: number; enabled: boolean; queued: boolean }
+		queuedAt
+	}: { commit: string; now: number; enabled: boolean; queuedAt?: number | null }
 ) {
-	const wait = item.status === 'blocked' && waitPattern.exec(item.blocked_reason ?? '');
-	const wake = wait ? Date.parse(wait[3]) : lastWake(item, commit);
-	const alert = (reason: string, identity = wait ? wait[2] : commit) =>
-		recordWatchdogAlert(
+	const wait = readReleaseWait(item);
+	if (!item.owner?.trim()) {
+		rolloutAlert(
 			store,
-			{ itemId: item.id, kind: 'release-continuity', identity, reason },
+			item.id,
+			{
+				identity: wait?.receipt ?? commit,
+				reason: 'The approved native rollout has no named owner.'
+			},
 			now
 		);
-	if (!item.owner?.trim()) {
-		alert('The approved native rollout has no named owner.');
 		return;
 	}
-	const terminal = wait && wait[1] === 'check' && terminalReceipt(item, commit, wait[2]);
+	const terminal = checkWaitReceipt(item, commit, wait);
 	if (terminal && reconcileCheck(store, item, terminal, { now, enabled })) return;
-	if (!Number.isFinite(wake)) {
-		alert('The approved native rollout has no live run or timed dependency receipt.');
-	} else if (now > wake + overdue) {
-		alert(
-			queued
-				? 'The native rollout launch missed its wake-up by five minutes.'
-				: 'The native rollout dependency missed its wake-up by five minutes.'
-		);
-	}
+	const reason = releaseWakeStatus(item, wait, { commit, now, queuedAt });
+	if (reason) rolloutAlert(store, item.id, { identity: wait?.receipt ?? commit, reason }, now);
+}
+
+function readReleaseWait(item: TrackerItem) {
+	if (item.status !== 'blocked') return undefined;
+	const match = waitPattern.exec(item.blocked_reason ?? '');
+	return match && { kind: match[1], receipt: match[2], wake: Date.parse(match[3]) };
+}
+
+function checkWaitReceipt(
+	item: TrackerItem,
+	commit: string,
+	wait: ReturnType<typeof readReleaseWait>
+) {
+	return wait?.kind === 'check' ? terminalReceipt(item, commit, wait.receipt) : undefined;
+}
+
+function releaseWakeStatus(
+	item: TrackerItem,
+	wait: ReturnType<typeof readReleaseWait>,
+	{ commit, now, queuedAt }: { commit: string; now: number; queuedAt?: number | null }
+) {
+	const wake = wait?.wake ?? queuedAt ?? lastWake(item, commit);
+	if (!Number.isFinite(wake))
+		return 'The approved native rollout has no live run or timed dependency receipt.';
+	if (now <= wake + overdue) return undefined;
+	return queuedAt != null
+		? 'The native rollout launch missed its wake-up by five minutes.'
+		: 'The native rollout dependency missed its wake-up by five minutes.';
+}
+
+function rolloutAlert(
+	store: TrackerPersistenceService,
+	itemId: string,
+	{ identity, reason }: { identity: string; reason: string },
+	now: number
+) {
+	recordWatchdogAlert(store, { itemId, kind: 'release-continuity', identity, reason }, now);
 }
 
 function lastWake(item: TrackerItem, commit: string) {
-	const wake = item.notes_log.filter(({ text }) => text.startsWith(resumePrefix + commit)).at(-1);
+	const wake = item.notes_log
+		.filter(({ text }) => text.startsWith(resumePrefix + commit) || /^unblocked(?:$|:)/.test(text))
+		.at(-1);
 	return wake ? Date.parse(wake.at) : Number.NaN;
 }
 
 function terminalReceipt(item: TrackerItem, commit: string, request: string) {
-	for (const { text } of item.notes_log.toReversed()) {
+	for (let index = item.notes_log.length - 1; index >= 0; index--) {
+		const { text } = item.notes_log[index];
 		const match = resultPattern.exec(text);
 		if (match?.[2] === commit && match[3] === request)
 			return { status: match[1], commit, request, text };
 	}
+	return undefined;
 }
 
 function reconcileCheck(
@@ -117,29 +150,16 @@ function reconcileCheck(
 		pageLeaseOwner(store, item.id, request, now);
 		return true;
 	}
-	const base = status === 'blocked' && text.endsWith(staleReport) && basePattern.exec(text)?.[1];
-	if (
-		base &&
-		item.notes_log.some(
-			({ text }) => text.startsWith(resumePrefix) && text.includes(`one retry for main ${base}.`)
-		)
-	) {
-		recordWatchdogAlert(
-			store,
-			{
-				itemId: item.id,
-				kind: 'release-continuity',
-				identity: request,
-				reason: `The native rollout already retried against main ${base}. The release owner must reconcile the new failure.`
-			},
-			now
-		);
+	const base = staleBase(status, text);
+	const failure = releaseCheckHold(item, { status, text, request, base });
+	if (failure) {
+		rolloutAlert(store, item.id, { identity: request, reason: failure }, now);
 		return true;
 	}
-	if (status !== 'passed' && !base) return false;
-	if (!enabled || trackerStoredSchedulingHold({ ...item, status: 'in_progress' }, now)) return true;
+	if (!enabled || trackerStoredSchedulingHold({ ...item, status: 'in_progress' }, now))
+		return false;
 	const next = base
-		? `Use the saved checkout for one retry for main ${base}. Rebase and submit the exact replacement check. Preserve approval for every install.`
+		? `Use the saved checkout for one retry for main ${base}. Run bun scripts/retry-native-release-check.ts ${item.id} ${commit} ${base}. Verify the replacement SHA and preserve the approval gates before installing.`
 		: 'Read the terminal check receipt and continue within the current rollout approval.';
 	store.appendLocal({
 		itemId: item.id,
@@ -152,6 +172,29 @@ function reconcileCheck(
 	return true;
 }
 
+function staleBase(status: string, text: string) {
+	return status === 'blocked' && text.endsWith(staleReport)
+		? basePattern.exec(text)?.[1]
+		: undefined;
+}
+
+function releaseCheckHold(
+	item: TrackerItem,
+	{ status, text, request, base }: { status: string; text: string; request: string; base?: string }
+) {
+	if (base) {
+		const previous = item.notes_log.some(
+			({ text }) => text.startsWith(resumePrefix) && text.includes(`one retry for main ${base}.`)
+		);
+		return (
+			previous &&
+			`The native rollout already retried against main ${base}. The release owner must reconcile the new failure.`
+		);
+	}
+	if (status === 'passed' && text.includes(' Mode release.')) return undefined;
+	return `Native release check ${request} ended ${status} without qualifying release verification. The release owner must reconcile its receipt.`;
+}
+
 function pageLeaseOwner(
 	store: TrackerPersistenceService,
 	rollout: string,
@@ -159,7 +202,9 @@ function pageLeaseOwner(
 	now: number
 ) {
 	const item = store.database
-		.prepare('SELECT 1 FROM items WHERE id = ? AND deleted = 0')
+		.prepare(
+			"SELECT 1 FROM items WHERE id = ? AND deleted = 0 AND status IN ('open', 'in_progress', 'blocked')"
+		)
 		.get(leaseOwner);
 	recordWatchdogAlert(
 		store,

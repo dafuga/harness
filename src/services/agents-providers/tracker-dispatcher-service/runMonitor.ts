@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import { finishContextHandoff } from './contextHandoffSuccessor';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchEvent,
@@ -22,7 +23,7 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
-	const ended = monitorEndedSession(run, event, clock.now);
+	const ended = monitorEndedSession(snapshot, run, event, clock);
 	if (ended) return ended;
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');
@@ -32,13 +33,14 @@ export function monitorRun(
 }
 
 function monitorEndedSession(
+	snapshot: TrackerDispatchSnapshot,
 	run: TrackerRunReceipt,
 	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
-	now: number
+	clock: { policy: TrackerDispatchPolicy; now: number }
 ) {
-	if (event.contextHandoff)
-		return abandon(run, 'Managed tmux session ended for context handoff', now);
-	return event.session === 'lost' ? abandonLost(run, now) : undefined;
+	if (event.contextHandoff && event.session !== 'live')
+		return finishContextHandoff(snapshot, run, clock);
+	return event.session === 'lost' ? abandonLost(run, clock.now) : undefined;
 }
 
 function monitorQueued(

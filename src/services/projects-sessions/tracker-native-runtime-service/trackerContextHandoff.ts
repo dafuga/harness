@@ -190,6 +190,6 @@ async function requestHandoff(
 ): Promise<boolean> {
 	const key = handoffKey(pane);
 	store.writeMeta({ [key]: String(now) });
-	const message = `Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item with the same model in a fresh session. Preserve the worktree.`;
+	const message = `Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree, branch and commit SHA, pending check IDs and next step. For an approved rollout, include its remaining targets, current provider authorization and the reference to the latest answer. Keep credentials and private answer text out of the checkpoint. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item with the same model in a fresh session. Preserve the worktree.`;
 	return driver.nudge({ pane, cli, message, id: key, itemId: id }, signal);
 }

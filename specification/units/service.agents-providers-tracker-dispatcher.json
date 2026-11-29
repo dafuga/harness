@@ -11,6 +11,7 @@
 		"source": [
 			"src/services/agents-providers/TrackerDispatcherService.ts",
 			"src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/contextHandoffSuccessor.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
@@ -79,6 +80,7 @@
 			"TrackerDispatchStore",
 			"TrackerLaunchRequest",
 			"TrackerAttemptVersion",
+			"finishContextHandoff",
 			"dueGrantHold",
 			"trackerFleetNodes",
 			"trackerNodeNames",
@@ -250,6 +252,21 @@
 			{
 				"name": "TrackerDispatcherService.creditHumanRedo.runIds",
 				"type": "readonly number[]",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.clock",
+				"type": "{ policy: TrackerDispatchPolicy; now: number }",
 				"required": true
 			},
 			{
@@ -1284,6 +1301,34 @@
 					{
 						"name": "TrackerDispatcherService.creditHumanRedo",
 						"type": "Promise<TrackerDispatchResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "finishContextHandoff",
+				"inputs": [
+					{
+						"name": "finishContextHandoff.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "finishContextHandoff.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "finishContextHandoff.clock",
+						"type": "{ policy: TrackerDispatchPolicy; now: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishContextHandoff",
+						"type": "TrackerDispatchDecision"
 					}
 				],
 				"errors": [],
