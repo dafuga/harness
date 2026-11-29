@@ -212,19 +212,34 @@ operator verifies the stopped database and chooses a rollback.
   The digest lists open holds with their reason and any expiry.
   Explicit manual intake keeps its source's launch policy.
   For active context above
-  150,000 tokens, Tracker requests a short handoff once an owned pane is
-  idle. Workers can also file their own checkpoint using a Tracker note
+  150,000 tokens, Tracker types `/compact` into an idle Claude pane: empty
+  composer, no running turn or tool, nobody attached and a minute of quiet.
+  It never types into a busy pane. A pane still over the limit gets a second
+  try ten minutes later, and Chief of Staff is alerted only if both tries leave
+  it over. Claude's recorded compaction size is read as the new context size.
+  For a Codex pane Tracker requests a short handoff once an owned pane is
+  idle. Any worker can also file its own checkpoint using a Tracker note
   that starts with `stopped: watchdog context handoff; resume from:`, then
   leave the item in progress and pause at the idle prompt. After verifying
   the note and original attempt, Tracker closes the pane and recovers
   the same item with the recorded model and effort in a fresh session.
   An overdue checkpoint alerts Chief of Staff while the item remains active.
-  Busy, attached, and unowned panes
+  Busy, attached, and unowned Codex panes
   require Chief of Staff attention. Transcript roots allow local context
   measurement without including transcript contents in alerts.
 
 - **Chief of Staff.** `tracker needs-attention` and `tracker watchdog alerts`
-  show active watchdog alerts with the item, computer, and session.
+  show active watchdog alerts with the item, computer, and session. Watchdog
+  alerts include the receipt accepted by `tracker watchdog ack <receipt>`.
+  Acknowledging a receipt removes that alert from the local watchdog inbox
+  and suppresses delivery on that computer. On the primary Mac it also
+  suppresses delivery of the matching receipt from MB2.
+  Chief of Staff batches decisions ahead of routine updates, following urgent
+  safety alerts. Each preview starts with up to 200 characters of the original
+  alert, within the pane's composer limit.
+  Use `tracker alert <id> "<message>" --peer` for session coordination. Tracker
+  requires one running session on the target item and pins delivery to that
+  run. Monitor alerts and requests for Chief of Staff use `tracker alert`.
   `tracker watchdog dry-run` previews idle, startup, and recovery
   decisions without taking action. Set `watchdog.chiefOfStaff` on the
   primary Mac to deliver alerts to its idle CoS tmux pane and include MB2
@@ -236,13 +251,19 @@ operator verifies the stopped database and chooses a rollback.
   per missed heartbeat and clears it from the active list when polling resumes.
   The separate tick can still read `tracker list --flagged --json` for decisions.
 
+  An alert is retired, and never sent or sent again, once its item is
+  resolved, answered, finished or ignored after the alert was raised. This
+  applies to alerts still queued behind an earlier batch, on every computer.
+  An alert raised after that is new and still goes out once. Held asks,
+  leaked panes, idle runs and credential exposure alerts follow their own state.
+
   CoS dependency messages are delivered once per item and message text.
   When tmux misses an acceptance, Tracker checks Claude's recorded prompt
   or queue receipt before retrying. Changes to the dependency text can
   trigger a new alert. Open blockers continue to appear in the daily digest.
-  CoS batches carry up to four alerts within a 450-byte composer budget. A long alert uses its item ID
-  and a short sentence, with full details available in Tracker. The batch
-  includes the slot summary when it fits.
+  CoS batches carry up to four alerts within a 450-byte composer budget.
+  Tracker reduces the batch size to fit previews and includes the slot summary
+  when space permits. The full alert is available in Tracker.
 
   Tracker sends the first ask, follows up two and six hours after the first
   delivery, then repeats at 08:00 Lisbon each morning. These reach Chief of
@@ -285,6 +306,10 @@ operator verifies the stopped database and chooses a rollback.
   happened before the reply was lost. Host commands have a separate
   deadline and settle on child close, with an exit-event fallback when
   close does not arrive. A partial response is discarded.
+  A launch or run that throws is reported as that item's wait reason and the
+  rest of the tick continues. A launch in flight at a timeout is tried after
+  all others on the next tick. `tracker.stderr.log` names the item and its
+  redacted cause once, and every failed worker tick logs its time and cause.
 - **Fleet telemetry.** Each node samples itself; see
   [Computers and placement](#computers-and-placement).
 - **Box jobs.** A recurring item on the hub can run a shell command at each

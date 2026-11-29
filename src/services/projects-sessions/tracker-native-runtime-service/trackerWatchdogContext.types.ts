@@ -16,7 +16,10 @@ export type TrackerHandoffTarget = {
 	id: string;
 	requested: number;
 	runId?: number;
+	cli?: WatchdogCli;
 };
+
+export type TrackerCompactionAttempts = { at: number; tries: number };
 
 export type TrackerHandoffAttempt = {
 	cli: WatchdogCli;

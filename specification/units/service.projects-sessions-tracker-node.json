@@ -36,7 +36,8 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
-			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts"
+			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts"
 		],
 		"symbols": [
 			"TrackerNodeService",
@@ -77,7 +78,8 @@
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
 			"trackerUpstreamLink",
-			"allowedTrackerTransport"
+			"allowedTrackerTransport",
+			"trackerWatchdogResponse"
 		]
 	},
 	"contract": {
@@ -357,6 +359,21 @@
 				"name": "allowedTrackerTransport.url",
 				"type": "URL",
 				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -475,6 +492,10 @@
 			{
 				"name": "allowedTrackerTransport",
 				"type": "boolean"
+			},
+			{
+				"name": "trackerWatchdogResponse",
+				"type": "unknown"
 			}
 		],
 		"errors": [
@@ -1159,6 +1180,34 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerWatchdogResponse",
+				"inputs": [
+					{
+						"name": "trackerWatchdogResponse.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerWatchdogResponse.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerWatchdogResponse.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWatchdogResponse",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -1320,6 +1369,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-change-feed-serve-tracker-changes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-dispatch-scheduler",
 			"via": "import",
 			"origin": "derived"
 		},

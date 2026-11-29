@@ -94,6 +94,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 }
 
 export interface NativeTrackerAlertReceipt {
+	kind?: string;
 	/** Null when the target is not a known item; the message is in the inbox all the same. */
 	item_id: string | null;
 	target: string;
