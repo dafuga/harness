@@ -38,9 +38,10 @@ export function trackerWorktreeHold(
 ): string | null {
 	const { run, token } = attempt;
 	if (run.state !== 'finished' || run.ended_at == null) return 'run not finished';
-	if (now - run.ended_at < graceHours * hour) return 'within the grace period';
 	const own = items.find(({ id }) => id === run.item_id);
 	if (!own) return 'item unknown';
+	if (own.status !== 'done' && now - run.ended_at < graceHours * hour)
+		return 'within the grace period';
 	if (leftResumeNote(own, run)) return 'its open item has a resume note from this run';
 	// Notes shorten paths, so eight characters of the attempt directory name count.
 	const named = new RegExp(`(?<![a-f0-9])${token.slice(0, 8)}`, 'i');

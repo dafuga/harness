@@ -585,12 +585,12 @@ launches report `waiting on Daniel (flagged)` in autolaunch status.
 ### Finished worktree reclaim
 
 A node with a managed launcher checks its own attempt directories every ten
-minutes, inspecting at most 20 checkouts per pass. It removes only
-`<attempt>/worktree`; the brief and receipts stay. A checkout is removed when
-all of these hold:
+minutes, inspecting at most 20 checkouts per pass. It removes the checkout
+and its attempt directory when all of these hold:
 
-- Its run on this node finished at least `launch.worktreeGraceHours` ago
-  (default 24) and its tmux session is absent.
+- Its run on this node finished and its tmux session is absent. Its item is
+  done or the run finished at least `launch.worktreeGraceHours` ago (default 24).
+- The attempt directory contains only the checkout and known launcher files.
 - No item that is not done names the first eight characters of the attempt
   directory, and its own open item has no "resume from" note written during the
   run or within an hour after it.
