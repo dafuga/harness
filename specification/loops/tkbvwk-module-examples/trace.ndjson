@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-29T00:34:22.422Z","name":"tkbvwk-module-examples","goal":"Registered Harness modules have reviewed contract examples and exact-revision evidence in the project catalog","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T00:35:11.814Z","loop":"tkbvwk-module-examples","step":"spec","evidence":"Three headless contracts define ten synthetic states. A worker may change its one examples test. Exact-commit scenario proof and review precede integration."}
