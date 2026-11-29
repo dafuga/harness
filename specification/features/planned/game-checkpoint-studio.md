@@ -8,7 +8,7 @@ reviewedAt: null
 
 # Feature: Game studio (theme, characters, checkpoints, build)
 
-Design only. Screens are in `designs/game-studio/` (23 artboards, light and dark). Nothing here is built yet.
+Design and build plan. Screens are in `designs/game-studio/` (23 artboards, light and dark). Nothing here is built yet.
 
 ## Overview
 
@@ -65,7 +65,8 @@ The path view is the default. It is one ordered list, so it reads the same on a 
 
 ## How it maps to the existing engine
 
-- `game.json` keeps checkpoints as they are: `title`, `description` (What happens), `requires` (Comes after), `conditions` (Met when), `actions` (Then), `image` (Reference picture).
+- `game.json` keeps checkpoints as they are: `title`, `description` (What happens), `requires` (Comes after), `conditions` (Met when), `actions` (Then), `image` (Reference picture), `imagePrompt` (the words in "Direct the picture").
+- Checkpoints belong to a view today (`GameView.checkpoints`), and a game can hold several views. The studio shows one view's path. Theme and characters are new and belong to the whole game.
 - New on a checkpoint: `characters` and `proof` (kind and whether it can't be skipped). "One of" groups need an any/all flag on `requires`.
 - New on the game: `theme` (world, art style, colours, mood, sound, lighting, reference pictures) and `characters` (name, role, look, behaviour, abilities, picture).
 - New: a build run record per checkpoint (status, tries, proof files, any question asked).
@@ -82,7 +83,41 @@ One real end-to-end test is one AI build: about 30 minutes and about $4 to $6 of
 - A test that fails if a paid provider is constructed in mock mode.
 - Unit, browser and screenshot tests use mock mode. One real build stays as a release check behind an explicit flag and a spend cap. Whoever changes a provider adapter refreshes its fixtures.
 
+## Build plan
+
+Nothing starts until Daniel says so. Tracker items are created then, one per child, and each child owns only the paths listed.
+
+What exists today: the engine and `game.json` types in `packages/game`, the Game Views screen in `packages/desktop/src/components/game-authoring/`, and one paid step, the checkpoint picture (`GameImageService` calling `GptImageAdapter`). There is no AI builder, no bot playthrough, no build record and no mock switch yet.
+
+Wave 1 has no paid calls and no visible change.
+
+| Child                  | Owns                                                                                                                                                                                                                                                                              | Needs |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 1. Mock mode for games | The mock switch and its production guard; mock picture adapter and mock AI runner in `packages/game/src/adapters/agents-providers/`; their wiring in `packages/desktop/src/lib/development-tooling/desktop-bridge/desktopBridge.ts`; fixtures; the MOCK badge                     | none  |
+| 2. Game file fields    | `packages/game/src/models/game-authoring/Game.types.ts`, `packages/game/src/validators/game-authoring/gameDocument.ts`, `src/templates/game-authoring/`: theme, characters, a checkpoint's characters and proof, any/all on `requires`. All optional, so today's games still open | none  |
+
+Wave 2, after 1 and 2 merge. Every screen child ships its iPhone layout and its screenshots in mock mode.
+
+| Child                           | Owns                                                                                                                                                                 | Needs |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 3. Four tabs, Theme, Characters | `GameWorkspace.svelte`, `game-workspace/gameWorkspaceSection.ts`, `GameCreate.svelte`, new theme and character components                                            | 2     |
+| 4. Checkpoint path and editor   | `GameCheckpointPane.svelte`, `GameCheckpointEditor.svelte`, `game-workspace/checkpointEdits.ts`, a new path list. `GameGraph.svelte` stays as the second view        | 2     |
+| 5. Reference picture box        | `GameCheckpointImage.svelte`, `GameImageService.ts`, `CheckpointImageRepository.ts`, the `gameImageGenerate` bridge call. Pictures no longer wait for a built level  | 1, 2  |
+| 6. Proofs in the engine         | New in `packages/game/src/utils/game-authoring/`: bot playthrough on top of `stepGame`, rule check, the "can't be skipped" test, and the build record per checkpoint | 2     |
+
+Wave 3, after wave 2 merges.
+
+| Child           | Owns                                                                                                                                                            | Needs   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 7. AI build run | A new build service beside `GameLevelService.ts`: builds one checkpoint at a time, locks checkpoints, pauses and asks after 3 failed tries, keeps time and cost | 1, 2, 6 |
+| 8. Build tab    | New build components for ready, running, paused and finished                                                                                                    | 3, 7    |
+| 9. Other proofs | Picture match and "I check it myself" in the build service and the engine                                                                                       | 5, 7    |
+
+Last: one real build of a small game as the release check, behind an explicit flag and a spend cap Daniel sets. Until then every test, screenshot and walkthrough runs in mock mode and says so.
+
 ## Open questions
+
+- A game can hold several views today, each with its own checkpoints. The designs show one path. One path per view, or one path for the whole game?
 
 - Should a checkpoint be allowed more than one proof at once (for example bot playthrough and picture match)?
 - Should character pictures and the theme's sample scene be directed in the same box as a checkpoint's reference picture?
