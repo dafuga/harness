@@ -36,6 +36,7 @@ export const presentationVariants: Record<string, string[]> = {
 	]
 };
 export const presentationCases: PreviewCases = {
+	'reports.component.shared-primitives-dictation-field': {},
 	...designCanvasCases,
 	[`${prefix}compare-panes`]: comparePanesPreview(),
 	[`${prefix}data-table`]: {},
