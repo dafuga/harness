@@ -1,0 +1,70 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Y68cen/source
+
+ ❯ test/services/projects-sessions/tracker-cos-channel.test.ts (7 tests | 1 failed | 6 skipped) 2029ms
+   × CoS gets decision previews ahead of FYIs within the 80x24 composer 2023ms
+     → expected [ Array(1) ] to have a length of 3 but got 1
+   ↓ Claude transcript receipts prevent another send when tmux misses acceptance
+   ↓ a watchdog idle ping goes to the Chief of Staff channel only
+   ↓ a watchdog alert never replaces an open Daniel decision
+   ↓ a flag addressed to Chief of Staff never asks Daniel: daniel-primary-mbp: Sess
+   ↓ a flag addressed to Chief of Staff never asks Daniel: CoS: please publish the 
+   ↓ a flag addressed to Chief of Staff never asks Daniel: Chief of Staff: which co
+ ❯ test/tracker-node.e2e.test.ts (7 tests | 1 failed | 6 skipped) 500ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   × watchdog CLI acknowledges a receipt and routes a peer alert to its running item only 496ms
+     → Tracker CLI exited 1: tracker: Unknown option '--peer'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--peer"
+
+   ↓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+   ↓ a coordination-only hub lands a rebased PR using an exact receipt and pinned GitHub request
+   ↓ the hub CLI manages box jobs and a spoke is refused
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   ↓ relaunches a killed managed tmux session and flags after three failed recoveries
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > watchdog CLI acknowledges a receipt and routes a peer alert to its running item only
+Error: Tracker CLI exited 1: tracker: Unknown option '--peer'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--peer"
+
+ ❯ fixtureTrackerJson test/support/trackerNodeProcess.ts:167:31
+    165| export async function fixtureTrackerJson(fixture: TrackerNodeFixture, …
+    166|  const result = await finishedTrackerProcess(fixture, [...args, '--jso…
+    167|  if (result.code !== 0) throw new Error(`Tracker CLI exited ${result.c…
+       |                               ^
+    168|  return JSON.parse(result.stdout);
+    169| }
+ ❯ qualifyWatchdogInbox test/support/verifyCosDryRun.ts:46:2
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+ ❯ test/tracker-node.e2e.test.ts:91:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/tracker-node.e2e.test.ts:74:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/services/projects-sessions/tracker-cos-channel.test.ts > CoS gets decision previews ahead of FYIs within the 80x24 composer
+AssertionError: expected [ Array(1) ] to have a length of 3 but got 1
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 1[39m
+
+ ❯ test/services/projects-sessions/tracker-cos-channel.test.ts:73:22
+     71|      }
+     72|      const prompts = readCosPrompts(root);
+     73|      expect(prompts).toHaveLength(3);
+       |                      ^
+     74|      expect(
+     75|       Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)))
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ cosDeliveryFixture test/support/trackerCosDeliveryFixture.ts:55:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 12 skipped (14)
+   Start at  00:22:14
+   Duration  8.67s (transform 1.39s, setup 214ms, collect 2.02s, tests 2.53s, environment 0ms, prepare 67ms)
+
