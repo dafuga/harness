@@ -150,12 +150,12 @@ export function trackerLaunchContext(
 		lines.push(
 			'## Earlier attempts',
 			...earlier
-				.slice(-10)
+				.slice(-5)
 				.map(
 					(entry) =>
 						`- run ${entry.id} on ${entry.node} (${entry.rung}): ${entry.outcome ?? 'finished'}${entry.failure_reason ? ' (' + sanitizeTrackerText(entry.failure_reason).slice(0, 240) + ')' : ''}`
 				),
-			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. List the full run history with \`tracker runs --item ${item.id}\`.`
+			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. Read recent run details with \`tracker runs --item ${item.id} --limit 5\`.`
 		);
 	}
 	if (parent) lines.push(parent);
