@@ -81,6 +81,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 				state.cached = null;
 				state.fallback = null;
 			}
+			if (!state.cached && !state.fallback) state.fallback = homeSnapshot(result);
 		},
 		linked: (result) => {
 			state.live = result;
