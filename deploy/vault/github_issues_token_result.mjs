@@ -12,13 +12,9 @@ const maskedReceipt = Buffer.from('<!doctype html><title>Private Vault response<
 export async function armGitHubResult(tab, origin, consume) {
 	const { frameTree } = await tab.send('Page.getFrameTree', {});
 	const frameId = frameTree.frame.id;
-	const { executionContextId } = await tab.send('Page.createIsolatedWorld', {
-		frameId,
-		worldName: 'HarnessVaultResult'
-	});
 	const receipt = Promise.withResolvers();
 	const state = { requests: new Set(), redirects: new Map() };
-	const scope = { origin, frameId, state, executionContextId };
+	const scope = { origin, frameId, state };
 	tab.listen('Fetch.requestPaused', (event) => {
 		handlePause(tab, event, scope).then(
 			(result) => {
@@ -89,7 +85,7 @@ function submissionMatches(request) {
 }
 
 async function handleResponse(tab, event, scope) {
-	const { state, origin, executionContextId } = scope;
+	const { state, origin } = scope;
 	const { requestId, request, responseStatusCode, responseHeaders = [] } = event;
 	const header = (name) =>
 		responseHeaders.find((entry) => entry.name.toLowerCase() === name)?.value;
@@ -101,15 +97,14 @@ async function handleResponse(tab, event, scope) {
 			return;
 		}
 	}
-	let credential = null;
+	let body;
 	try {
 		if (
 			state.requests.has(requestId) &&
 			responseStatusCode === 200 &&
 			header('content-type')?.split(';')[0].trim().toLowerCase() === 'text/html'
 		) {
-			const body = await tab.send('Fetch.getResponseBody', { requestId });
-			credential = await findCredential(tab, executionContextId, body);
+			body = await tab.send('Fetch.getResponseBody', { requestId });
 		}
 	} finally {
 		await tab.send('Fetch.fulfillRequest', {
@@ -123,7 +118,7 @@ async function handleResponse(tab, event, scope) {
 			body: maskedReceipt
 		});
 	}
-	return credential;
+	return body ? await findCredential(tab, body) : null;
 }
 
 function approvedRedirect(location, base, origin) {
@@ -146,19 +141,26 @@ function approvedRedirect(location, base, origin) {
 	return null;
 }
 
-async function findCredential(tab, contextId, { body, base64Encoded }) {
+async function findCredential(tab, { body, base64Encoded }) {
 	if (body.length > bodyLimit) return null;
 	const content = base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body;
-	const { result } = await tab.send('Runtime.evaluate', {
-		contextId,
-		expression: `(${readIssuanceField})(${JSON.stringify(content)})`,
-		returnByValue: true
-	});
-	return result?.value ?? null;
+	const parser = await tab.openBlankTab();
+	let credential;
+	try {
+		const { result } = await parser.send('Runtime.evaluate', {
+			expression: `(${readIssuanceField})(${JSON.stringify(content)})`,
+			returnByValue: true
+		});
+		credential = result?.value;
+	} finally {
+		if (!(await parser.close())) throw new Error();
+	}
+	return credential ?? null;
 }
 
 // An unattached template keeps provider scripts, markup and resources inert.
 function readIssuanceField(html) {
+	if (document.URL !== 'about:blank') return null;
 	const template = document.createElement('template');
 	template.innerHTML = html;
 	const matches = new Set();

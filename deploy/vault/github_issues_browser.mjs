@@ -44,6 +44,7 @@ export async function openPrivateTab(port = 9333) {
 		return {
 			send: (method, params) => send(method, params, sessionId),
 			listen: (method, handler) => listen(sessionId, method, handler),
+			openBlankTab: () => openPrivateTab(port),
 			async close() {
 				try {
 					const { success } = await send('Target.closeTarget', { targetId });
