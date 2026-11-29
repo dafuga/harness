@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.function.cached-snapshot",
+	"title": "desktop.function.cached-snapshot examples",
+	"kind": "headless",
+	"units": ["desktop.function.cached-snapshot"],
+	"builds": [],
+	"states": [
+		{
+			"id": "marks-a-saved-copy-offline-and-read-only",
+			"title": "Marks a saved copy offline and read-only",
+			"coverage": "required"
+		},
+		{
+			"id": "uses-the-snapshot-revision-and-saved-owner-identity",
+			"title": "Uses the snapshot revision and saved owner identity",
+			"coverage": "required"
+		},
+		{
+			"id": "replaces-stale-cache-metadata-while-keeping-project-contents",
+			"title": "Replaces stale cache metadata while keeping project contents",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.function.cached-snapshot.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"marks-a-saved-copy-offline-and-read-only",
+				"uses-the-snapshot-revision-and-saved-owner-identity",
+				"replaces-stale-cache-metadata-while-keeping-project-contents"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"marks-a-saved-copy-offline-and-read-only",
+				"uses-the-snapshot-revision-and-saved-owner-identity",
+				"replaces-stale-cache-metadata-while-keeping-project-contents"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"marks-a-saved-copy-offline-and-read-only",
+				"uses-the-snapshot-revision-and-saved-owner-identity",
+				"replaces-stale-cache-metadata-while-keeping-project-contents"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
