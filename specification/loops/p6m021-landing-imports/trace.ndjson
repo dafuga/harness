@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-29T20:56:32.332Z","name":"p6m021-landing-imports","goal":"Make landing checks select tests for valid import.meta and directory URL expressions, and reject new unresolved module imports before approving an exact candidate","template":"regression-prevention","templateLineage":["regression-prevention"]}

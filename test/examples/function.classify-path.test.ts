@@ -27,7 +27,10 @@ test('Classifies paths by workspace and repository rules', () => {
 		'test/unit/classify-path.test.ts',
 		'packages/shared/tokens.css',
 		'README.md',
-		'specification/units/example.json'
+		'specification/units/example.json',
+		'specification/bug-classes/missing-import.json',
+		'packages/web/src/routes/api/cart/payload.ts',
+		'packages/web/src/routes/api/cart/arbitrary.txt'
 	];
 	const outputs = inputs.map((path) => summarize(classifyPath(path, config)));
 	expect(outputs.map((result) => result.classification)).toEqual([
@@ -36,7 +39,10 @@ test('Classifies paths by workspace and repository rules', () => {
 		'test',
 		'global',
 		'ignored',
-		'registry'
+		'registry',
+		'registry',
+		'source',
+		'other'
 	]);
 	const cases = inputs.map((path, index) => ({
 		name: path,

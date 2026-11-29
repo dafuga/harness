@@ -82,6 +82,17 @@ test('a failed combined test is split and each Tracker item receives the verdict
 		expect(exact.result.testedCommit).toBe(inputs.first);
 		expect(exact.result.tree).toBe(good.result.tree);
 		expect(executed(exact.result)).toEqual([]);
+		git(inputs.repo, 'switch', '--detach', inputs.first);
+		git(inputs.repo, 'rm', 'src/utils/values.js');
+		git(inputs.repo, 'commit', '-qm', 'Remove a module still imported by a test');
+		const broken = await submit(inputs, git(inputs.repo, 'rev-parse', 'HEAD'), undefined, {
+			exact: true
+		});
+		expect(broken.code).toBe(1);
+		expect(broken.result.detail).toContain(
+			'Unresolved imports: test/affected.test.ts → ../src/utils/values.js'
+		);
+		expect(broken.result.checks).toEqual([]);
 	} finally {
 		rmSync(inputs.folder, { recursive: true, force: true });
 	}
