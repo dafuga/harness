@@ -7,6 +7,7 @@ import type { PreviewCases } from './shared';
 const prefix = 'reports.component.shared-primitives-';
 /** Presentation changes use the normal catalog inputs, never a second implementation unit. */
 export function presentationVariant(id: string, props: PreviewCases[string], variant: string) {
+	if (id === prefix + 'dictation-field') return { ...props, disabled: variant === 'disabled' };
 	if (id === 'reports.component.shared-primitives-compare-panes')
 		return comparePanesPreview(variant);
 	const compatibility = compatibilityVariant(id, props, variant);
