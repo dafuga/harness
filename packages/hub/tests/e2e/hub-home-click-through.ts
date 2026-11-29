@@ -198,14 +198,11 @@ export async function openAsk(page: Page, project: string) {
 
 export async function openBrowserViewer(page: Page, viewport: string) {
 	const url = 'https://browser-viewer.novaylo.com/';
-	const action = needsYou(page).getByRole('button', { name: /Open browser viewer/ });
-	await captureNeedsYou(page, `hub-browser-viewer-card-${viewport}`);
-	await expect(action).toHaveCount(1);
-	await action.click();
-	const detail = cardPanel(page);
+	const detail = await openAsk(page, 'Take over the MB2 browser?');
 	await expect(detail).toContainText('Take over the MB2 browser?');
 	await captureNeedsYou(page, `hub-browser-viewer-${viewport}`);
 	const link = detail.getByRole('link', { name: 'Continue to browser viewer' });
+	await expect(link).toHaveAttribute('href', url);
 	await page.context().route(url, (route) => route.fulfill({ body: 'Synthetic viewer origin' }));
 	const opened = page.context().waitForEvent('page');
 	await link.click();
@@ -214,7 +211,7 @@ export async function openBrowserViewer(page: Page, viewport: string) {
 	await expect(viewer.locator('body')).toHaveText('Synthetic viewer origin');
 	await viewer.close();
 	await page.keyboard.press('Escape');
-	await expect(action).toBeFocused();
+	await expect(detail).toBeHidden();
 }
 
 /** A card's question reaches Chief of Staff through its panel. */
