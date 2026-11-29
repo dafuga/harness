@@ -8,8 +8,13 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/utils/projects-sessions/trackerReminderName.ts"],
-		"symbols": ["trackerReminderName", "trackerPersonalName"]
+		"source": [
+			"src/utils/projects-sessions/trackerReminderName.ts"
+		],
+		"symbols": [
+			"trackerReminderName",
+			"trackerPersonalName"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -23,7 +28,8 @@
 			{
 				"name": "trackerPersonalName.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Raw Tracker title, which may include a reminder label, parenthetical asides or a note to Chief of Staff."
 			}
 		],
 		"outputs": [
@@ -67,7 +73,8 @@
 					{
 						"name": "trackerPersonalName.title",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Raw Tracker title, which may include a reminder label, parenthetical asides or a note to Chief of Staff."
 					}
 				],
 				"outputs": [
