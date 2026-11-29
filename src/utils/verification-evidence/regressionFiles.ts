@@ -3,7 +3,6 @@ import { EvidenceTreeAdapter } from '../../adapters/verification-evidence/Eviden
 import { CommitTreeAdapter } from '../../adapters/git-source-history/CommitTreeAdapter';
 import { UnitRegistryRepository } from '../../repositories/verification-evidence/UnitRegistryRepository';
 import { pathMatches } from '../../core/development-tooling/unitsConfig';
-import { sameRegressionInputs } from '../git-source-history/regressionHistory';
 import { fail } from '../../core/development-tooling/errors';
 import type { RegressionRecord } from '../../core/verification-evidence/regressionTypes';
 
@@ -61,6 +60,21 @@ function validateFixInputs(files: Map<string, string>, tests: string[], fixInput
 				`Fix input ${path} must be tracked build or runner configuration outside the regression tests and Harness verification manifest.`
 			);
 	}
+}
+
+/** Compare every path and every blob outside the scope pinned by the red record. */
+export function sameRegressionInputs(
+	red: RegressionRecord['inputs'],
+	green: RegressionRecord['inputs'],
+	fixInputs: string[] = []
+): boolean {
+	return (
+		red.length === green.length &&
+		red.every(
+			({ path, hash }, index) =>
+				path === green[index].path && (hash === green[index].hash || fixInputs.includes(path))
+		)
+	);
 }
 
 /** A descendant fix must change product code or declared configuration and preserve frozen inputs. */
