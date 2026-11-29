@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.function.app-theme",
+	"title": "reports.function.app-theme examples",
+	"kind": "headless",
+	"units": ["reports.function.app-theme"],
+	"builds": [],
+	"states": [
+		{
+			"id": "reads-light-when-the-device-chose-light",
+			"title": "Reads light when the device chose light",
+			"coverage": "required"
+		},
+		{
+			"id": "defaults-to-dark-without-a-saved-choice",
+			"title": "Defaults to dark without a saved choice",
+			"coverage": "required"
+		},
+		{
+			"id": "treats-unreadable-storage-as-dark",
+			"title": "Treats unreadable storage as dark",
+			"coverage": "required"
+		},
+		{
+			"id": "saves-a-choice-and-reports-a-failed-save",
+			"title": "Saves a choice and reports a failed save",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.function.app-theme.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reads-light-when-the-device-chose-light",
+				"defaults-to-dark-without-a-saved-choice",
+				"treats-unreadable-storage-as-dark",
+				"saves-a-choice-and-reports-a-failed-save"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reads-light-when-the-device-chose-light",
+				"defaults-to-dark-without-a-saved-choice",
+				"treats-unreadable-storage-as-dark",
+				"saves-a-choice-and-reports-a-failed-save"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reads-light-when-the-device-chose-light",
+				"defaults-to-dark-without-a-saved-choice",
+				"treats-unreadable-storage-as-dark",
+				"saves-a-choice-and-reports-a-failed-save"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
