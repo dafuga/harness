@@ -120,6 +120,10 @@ test('a change on the Mac shows within one turn, also while change notices are c
 	page
 }) => {
 	const tracker = recordedTracker();
+	seedComputerWork(tracker);
+	const computer = page
+		.getByRole('list', { name: 'Computers' })
+		.getByRole('button', { name: /^MacBook 2/ });
 	const answer = await macAnswer(tracker);
 	await page.routeWebSocket('**/api/sync/v1/live', () => {});
 	const requests = await productionHome(page, answer, true);
@@ -133,6 +137,7 @@ test('a change on the Mac shows within one turn, also while change notices are c
 	);
 	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length));
 	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
+	await expect(computer).toHaveAttribute('data-state', 'overloaded');
 	const stored = () => requests.filter((entry) => entry.path === '/api/hub-home').length;
 	const projects = () => requests.filter((entry) => entry.path === '/api/projects').length;
 	const storedBefore = stored();
@@ -145,10 +150,15 @@ test('a change on the Mac shows within one turn, also while change notices are c
 	}
 	item.status = 'done';
 	item.updated_at = tracker.recordedAt;
+	const reading = tracker.machines.find(({ node }) => node === 'harbor-mbp-2')!;
+	reading.status = 'ok';
+	reading.reasons = [];
 	Object.assign(answer, await macAnswer(tracker));
 	await page.clock.runFor(20_000);
 
 	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length - 1));
+	await expect(computer).toHaveAttribute('data-state', 'ok');
+	await expect(computer).not.toContainText('memory pressure is critical');
 	await page.getByRole('searchbox', { name: 'Search tasks' }).fill(item.title);
 	const card = taskCard(page, 'Done', item.title);
 	await card.getByRole('button', { name: item.title, exact: true }).click();
