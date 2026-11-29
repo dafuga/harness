@@ -65,6 +65,28 @@ test('each launch records its task type and chosen rung', () =>
 		expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
 	}));
 
+test('Codex-only dry-run and launch agree for previously Claude-routed work', () =>
+	withHost(async (host) => {
+		const operator = await host.api('POST', '/autolaunch/prefer', { provider: 'codex' });
+		expect(operator.body).toMatchObject({
+			provider_preference: { provider: 'codex', until: null }
+		});
+		for (const type of ['coordinator', 'design', 'deploy']) {
+			const id = await create(host, `Synthetic ${type} work`, {
+				kind: type,
+				due: new Date(start - 60_000).toISOString()
+			});
+			const model = { model: 'gpt-6.2-sol', effort: 'high' };
+			const preview = await host.api('GET', '/autolaunch/dry-run');
+			expect(preview.body.launches, JSON.stringify(preview.body)).toContainEqual(
+				expect.objectContaining({ id, ...model })
+			);
+			expect((await host.api('GET', `/items/${id}/pick`)).body).toMatchObject(model);
+			await launch(host, id);
+			expect(latestRun(host, id)).toMatchObject({ cli: 'codex', task_type: type, ...model });
+		}
+	}));
+
 test('after Opus fails twice the next launch goes to Fable', () =>
 	withHost(async (host) => {
 		await host.api('POST', '/autolaunch/prefer', prefer);

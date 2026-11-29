@@ -5,7 +5,7 @@ import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/track
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { trackerHandoffHold } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffHold';
-import { trackerClaudePreferredUntil } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference';
+import { activeTrackerProviderPreference } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference';
 import { quotaHost } from '../../support/trackerQuotaPauseFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 import { withTempDir } from '../../support/temporary';
@@ -14,7 +14,10 @@ import { withTempDir } from '../../support/temporary';
 const start = Date.parse('2026-11-28T12:00:00Z');
 const until = '2026-11-28T13:00:00.000Z';
 const prefer = { provider: 'claude', until };
+const preferCodex = { provider: 'codex' };
 const title = { title: 'Add the synthetic export view' };
+const claudeRung = { id: 'opus', cli: 'claude', model: 'claude-opus-5-5', effort: 'high' } as const;
+
 const sol = { id: 'sol', cli: 'codex', model: 'gpt-6.2-sol', effort: 'medium' } as const;
 
 function picks(database: DatabaseSync) {
@@ -56,12 +59,15 @@ test('a launch picks Claude while the preference is on and Codex after it expire
 		}
 	}));
 
-test('a watchdog handoff of a Codex session relaunches on Claude', () =>
+test.each([
+	[sol, prefer, 'claude'],
+	[claudeRung, preferCodex, 'codex']
+] as const)('a watchdog handoff of %o obeys %o', (prior, preference, expected) =>
 	withTempDir('hnt-prefer-handoff-', async (root) => {
 		const host = quotaHost(root);
 		host.clock.now = start;
 		try {
-			await host.api('POST', '/autolaunch/prefer', prefer);
+			await host.api('POST', '/autolaunch/prefer', preference);
 			host.queue('handoff001', title);
 			host.runtime.store.appendLocal({
 				itemId: 'handoff001',
@@ -71,18 +77,19 @@ test('a watchdog handoff of a Codex session relaunches on Claude', () =>
 				source: 'recovery',
 				token: 'handoff-token',
 				expectedAuto: null,
-				rung: { ...sol, pinned: true }
+				rung: { ...prior, pinned: true }
 			});
 			expect(picks(host.database)).toEqual([
 				expect.objectContaining({
-					cli: 'claude',
-					reason: expect.stringContaining('gpt-6.2-sol replaced')
+					cli: expected,
+					reason: expect.stringContaining(prior.model + ' replaced')
 				})
 			]);
 		} finally {
 			host.database.close();
 		}
-	}));
+	})
+);
 
 test('an attempt queued on Codex before the switch starts on Claude', () =>
 	withTempDir('hnt-prefer-queued-', async (root) => {
@@ -135,7 +142,7 @@ test('the preference rejects a past or missing end and can be cleared', () =>
 			for (const body of [
 				{ provider: 'claude' },
 				{ provider: 'claude', until: '2026-11-28T11:00:00Z' },
-				{ provider: 'codex', until }
+				{ provider: 'codex', until: '2026-11-28T11:00:00Z' }
 			])
 				expect((await host.api('POST', '/autolaunch/prefer', body)).status).toBe(400);
 			await host.api('POST', '/autolaunch/prefer', prefer);
@@ -157,11 +164,16 @@ test('prefer and the Codex pause are native commands', () => {
 	expect(request('resume', 'codex')).toEqual(off);
 	expect(() => request('prefer', 'claude')).toThrow('usage');
 	expect(() => request('pause', 'codex')).toThrow('usage');
-	expect(() => request('prefer', 'codex', '--until', until)).toThrow('usage');
+	expect(request('prefer', 'codex', '--until', until)).toEqual({
+		...on,
+		body: { provider: 'codex', until }
+	});
+	expect(request('prefer', 'codex')).toEqual({ ...on, body: { provider: 'codex' } });
 });
 
 test('a preference set and cleared on the hub reaches a spoke over its hub link', async () => {
-	let clock = start;
+	let clock = Date.now();
+	const timed = { ...prefer, until: new Date(clock + 3_600_000).toISOString() };
 	const databases = [new DatabaseSync(':memory:'), new DatabaseSync(':memory:')];
 	const hub = new TrackerNativeRuntimeService(databases[0], {
 		node: 'hub',
@@ -190,11 +202,11 @@ test('a preference set and cleared on the hub reaches a spoke over its hub link'
 	const lifetime = new AbortController();
 	const links = spoke.runLinks(lifetime.signal);
 	try {
-		for (const request of [prefer, { provider: null }]) {
+		for (const request of [timed, preferCodex, { provider: null }]) {
 			clock += 1000;
-			const expected = hub.admin.prefer(request).provider_preference?.until;
+			const expected = hub.admin.prefer(request).provider_preference;
 			await vi.waitFor(
-				() => expect(trackerClaudePreferredUntil(spoke.store, clock)).toBe(expected),
+				() => expect(activeTrackerProviderPreference(spoke.store, clock)).toEqual(expected),
 				{ timeout: 4000, interval: 20 }
 			);
 		}
