@@ -25,6 +25,10 @@ function type(command) {
 	const text = /send-keys -t %9 -l '([^]*?)'(?: ;|$)/.exec(command)?.[1];
 	const enter = command.includes('send-keys -t %9 Enter');
 	appendFileSync(join(dir, 'commands'), JSON.stringify({ text: text ?? null, enter }) + '\\n');
+	if (command.includes('send-keys -t %9 C-u')) {
+		state.draft = '';
+		return;
+	}
 	if (text !== undefined) {
 		let shown = text.length >= 800 ? '[Pasted text #1' + (enter ? ' +1 lines]' : ']') : text;
 		// A very long message arrives as several pastes, sometimes with a short typed remainder.
