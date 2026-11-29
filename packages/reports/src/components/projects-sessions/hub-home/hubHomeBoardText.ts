@@ -68,7 +68,8 @@ function openTime({ column, due, row }: View.BoardViewCard, now: number): string
 export function boardCardTime(card: View.BoardViewCard, now: number): string {
 	const { column, row } = card;
 	if (column === 'done') return boardTime(row.updatedAt, now);
-	if (column === 'blocked') return card.ask ? '' : `since ${boardTime(row.updatedAt, now)}`;
+	if (column === 'needs') return '';
+	if (column === 'waiting') return `since ${boardTime(row.updatedAt, now)}`;
 	return openTime(card, now);
 }
 
@@ -77,6 +78,12 @@ export function boardTitle(title: string): string {
 	return linkSegments(title)
 		.map(({ href, text }) => (href ? new URL(href).hostname : text))
 		.join('');
+}
+
+/** @pure What an empty column says. */
+export function emptyColumn(column: View.BoardColumnId, search: string): string {
+	if (search) return 'No matching tasks';
+	return column === 'needs' ? 'Nothing needs you' : 'Nothing here';
 }
 
 /** @pure Why the board shows only questions, and where to get the Mac app when none is linked. */

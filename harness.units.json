@@ -3932,12 +3932,6 @@
 			"reason": "Resolve the Reports board notice the native Home test reads through the workspace build alias."
 		},
 		{
-			"from": "packages/reports/src/components/projects-sessions/hub-home/hubBoardColumnSwipe.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoard.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoard.types.ts",
-			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
-		},
-		{
 			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
 			"specifier": "$reports/components/projects-sessions/hub-home/HubDock.svelte",
 			"to": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",

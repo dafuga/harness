@@ -16,13 +16,13 @@
 		"inputs": [
 			{
 				"name": "boardColumnSwipe.current",
-				"type": "() => HomeBoardColumn",
+				"type": "() => BoardColumnId",
 				"required": true,
 				"description": "Returns the column now shown."
 			},
 			{
 				"name": "boardColumnSwipe.select",
-				"type": "(column: HomeBoardColumn) => void",
+				"type": "(column: BoardColumnId) => void",
 				"required": true,
 				"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
 			}
@@ -42,13 +42,13 @@
 				"inputs": [
 					{
 						"name": "boardColumnSwipe.current",
-						"type": "() => HomeBoardColumn",
+						"type": "() => BoardColumnId",
 						"required": true,
 						"description": "Returns the column now shown."
 					},
 					{
 						"name": "boardColumnSwipe.select",
-						"type": "(column: HomeBoardColumn) => void",
+						"type": "(column: BoardColumnId) => void",
 						"required": true,
 						"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
 					}
@@ -79,11 +79,6 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-swipe-columns",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-home-board-types",
 			"via": "import",
 			"origin": "derived"
 		}
