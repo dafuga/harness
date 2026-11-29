@@ -11,6 +11,7 @@ import {
 } from './hosted-fixture';
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 function projectId(index: number) {
 	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -190,10 +191,8 @@ export async function needsYouHome(
 	live = false
 ) {
 	await page.setViewportSize(needsYouSizes[size]);
-	await page.emulateMedia({
-		colorScheme: size === 'tablet' ? 'light' : 'dark',
-		reducedMotion: 'reduce'
-	});
+	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default', { live });
 	const [chief] = fixture.snapshot.agents;
 	if (change === 'two-asks')

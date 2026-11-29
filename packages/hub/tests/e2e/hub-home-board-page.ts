@@ -7,6 +7,7 @@ import {
 import { boardClock, boardSample, extraQuestions } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 export const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 export async function boardHome(
@@ -16,7 +17,8 @@ export async function boardHome(
 	{ older = false, questions = 0 } = {}
 ) {
 	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+	await chooseTheme(page, scheme);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await hubHomeFixture(page, 'default');
 	await page.clock.setFixedTime(boardClock);
 	// Nothing is stored on the Hub: the board comes only from the linked Mac.

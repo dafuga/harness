@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from '../../../../test/support/browserTest';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { TrackerItemReadRepository } from '../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
@@ -63,7 +64,8 @@ for (const [size, width] of [
 			const restore = await macSpecPage(page, tracker);
 			try {
 				await page.setViewportSize({ width, height: 844 });
-				await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+				await chooseTheme(page, scheme);
+				await page.emulateMedia({ reducedMotion: 'reduce' });
 				await page.goto('/tracker');
 				await page.getByRole('button', { name: /^Reminders 3$/ }).click();
 				const view = page.getByRole('region', { name: 'Reminders', exact: true });

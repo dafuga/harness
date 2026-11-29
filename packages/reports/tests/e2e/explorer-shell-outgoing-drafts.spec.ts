@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { buildShellFixture, openShellPage, removeShellFixture } from './support/shellFixture';
 
 let home = '';
@@ -44,7 +45,7 @@ for (const [size, width, height] of [
 		page
 	}) => {
 		await page.setViewportSize({ width, height });
-		await page.emulateMedia({ colorScheme: size === 'desktop' ? 'dark' : 'light' });
+		await chooseTheme(page, size === 'desktop' ? 'dark' : 'light');
 		const chat = await open(page);
 		await screenshot(page, `draft-${size}`);
 		const card = chat.getByRole('article', { name: 'Friday production notes' });

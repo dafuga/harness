@@ -14,6 +14,7 @@ import {
 	seedLiveDisposition,
 	taskCard
 } from './hub-home-live-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 const expect = baseExpect.configure({ timeout: 20000 });
 test.setTimeout(90000);
 for (const [device, width, height] of [
@@ -27,9 +28,7 @@ for (const [device, width, height] of [
 		const tracker = recordedTracker();
 		await page.setViewportSize({ width, height });
 		const remoteTitles = seedComputerWork(tracker);
-		await page.emulateMedia({
-			colorScheme: ['phone', 'desktop-dark'].includes(device) ? 'dark' : 'light'
-		});
+		await chooseTheme(page, ['phone', 'desktop-dark'].includes(device) ? 'dark' : 'light');
 		Object.assign(tracker.machines.find(({ node }) => node === 'harbor-mbp-2')!, {
 			utilization: { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } }
 		});

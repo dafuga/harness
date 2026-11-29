@@ -26,6 +26,15 @@ describe('where a piece of work really is', () => {
 		expect(homeWorkNow(item({ notes_log: notes }))).toBe(milestone);
 	});
 
+	test('an area claim joined to a long note stays within the 300 characters the Hub accepts', () => {
+		const area = `Area claim on dafuga/harness by task (mac): ${'packages/reports/src '.repeat(11)}`;
+		const text = 'Browser checks passed on both widths. '.repeat(12).trim();
+		const now = homeWorkNow(item({ notes_log: [{ at, text }], area_claim: area }))!;
+		expect(now.length).toBeLessThanOrEqual(300);
+		expect(now.startsWith('Area claim on dafuga/harness')).toBe(true);
+		expect(now.endsWith('…')).toBe(true);
+	});
+
 	test('a blocked task says why, before any note', () => {
 		const blocked = item({
 			status: 'blocked',

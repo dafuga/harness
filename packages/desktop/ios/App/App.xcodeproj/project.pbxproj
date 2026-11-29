@@ -26,6 +26,7 @@
 		E639C426BF66311903B58174 /* RemoteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27617805AC0847FACEC8EEEB /* RemoteLink.swift */; };
 		314A746D4564898F03A0697D /* RemoteSessionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */; };
 		0CE34E901FFB2435752FF2AE /* HarnessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BEB4F63930D50425734A43 /* HarnessViewController.swift */; };
+		0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BEB4F63930D50425734A44 /* HarnessAppearance.swift */; };
 		47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */; };
 		9D8B139CFC5490F81876029C /* RemoteChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */; };
 		EAB63F810D290BBE9065EA4C /* RemoteCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */; };
@@ -173,6 +174,7 @@
 		27617805AC0847FACEC8EEEB /* RemoteLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteLink.swift; sourceTree = "<group>"; };
 		43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteSessionLink.swift; sourceTree = "<group>"; };
 		42BEB4F63930D50425734A43 /* HarnessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessViewController.swift; sourceTree = "<group>"; };
+		42BEB4F63930D50425734A44 /* HarnessAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAppearance.swift; sourceTree = "<group>"; };
 		5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/HarnessRemotePlugin.swift; sourceTree = "<group>"; };
 		DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteChannel.swift; sourceTree = "<group>"; };
 		DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteCoding.swift; sourceTree = "<group>"; };
@@ -351,6 +353,7 @@
 				27617805AC0847FACEC8EEEB /* RemoteLink.swift */,
 				43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */,
 				42BEB4F63930D50425734A43 /* HarnessViewController.swift */,
+				42BEB4F63930D50425734A44 /* HarnessAppearance.swift */,
 				5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */,
 				DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */,
 				DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */,
@@ -609,6 +612,7 @@
 				E639C426BF66311903B58174 /* RemoteLink.swift in Sources */,
 				314A746D4564898F03A0697D /* RemoteSessionLink.swift in Sources */,
 				0CE34E901FFB2435752FF2AE /* HarnessViewController.swift in Sources */,
+				0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */,
 				47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */,
 				9D8B139CFC5490F81876029C /* RemoteChannel.swift in Sources */,
 				EAB63F810D290BBE9065EA4C /* RemoteCoding.swift in Sources */,

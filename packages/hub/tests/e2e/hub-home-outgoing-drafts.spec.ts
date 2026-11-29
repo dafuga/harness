@@ -5,6 +5,7 @@ import type {
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import { captureNeedsYou } from './hub-home-capture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 const id = '77ecc6dd-7d69-4c9c-9981-2804ecc6f93c';
 const receipt = 'https://mail.example.test/receipt';
@@ -69,10 +70,8 @@ for (const [name, width, height] of [
 		page
 	}) => {
 		await page.setViewportSize({ width, height });
-		await page.emulateMedia({
-			colorScheme: name === 'desktop' ? 'dark' : 'light',
-			reducedMotion: 'reduce'
-		});
+		await chooseTheme(page, name === 'desktop' ? 'dark' : 'light');
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		const calls = await outgoingFixture(page);
 		const chat = await openChat(page);
 		await expect(chat).toBeVisible();
