@@ -5,6 +5,14 @@ import { expect } from '../../verificationExpect';
 
 const patient = { timeout: 8_000, interval: 50 };
 const slowCase = { timeout: 30_000 };
+const redactedTestOutput = [
+	'secret=[redacted]',
+	'Authorization: [redacted]',
+	'authorization=[redacted]',
+	'request used bEaReR [redacted] before retry',
+	'62 GB free',
+	''
+].join('\n');
 
 test(
 	'runs a migrated box job on the hub and wakes the owner with its redacted finding',
@@ -146,14 +154,7 @@ test('sets, lists, tests and removes a job over the hub API', slowCase, async ()
 		exit_code: 0,
 		timed_out: false,
 		finding: false,
-		output: [
-			'secret=[redacted]',
-			'Authorization: [redacted]',
-			'authorization=[redacted]',
-			'request used bEaReR [redacted] before retry',
-			'62 GB free',
-			''
-		].join('\n')
+		output: redactedTestOutput
 	});
 	expect(await node.history(id)).toEqual([]);
 	expect(node.wakes).not.toHaveBeenCalled();
