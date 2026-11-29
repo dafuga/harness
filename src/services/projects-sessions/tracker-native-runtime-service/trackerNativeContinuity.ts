@@ -6,7 +6,6 @@ import { trackerStoredSchedulingHold } from '../../../repositories/projects-sess
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 
-const approvalPrefix = 'Approved native rollout ';
 const resumePrefix = 'Tracker native rollout wake-up for ';
 const approvalPattern =
 	/^Approved native rollout ([a-f0-9]{40}); pending: (?:mac|mb2|iphone)(?:, (?:mac|mb2|iphone))*$/;
@@ -37,7 +36,9 @@ export function reconcileNativeRollouts(
 		.all() as { id: string }[];
 	for (const { id } of rows) {
 		const item = items.getStored(id);
-		const approval = item.notes_log.filter(({ text }) => text.startsWith(approvalPrefix)).at(-1);
+		const approval = item.notes_log
+			.filter(({ text }) => text.startsWith('Approved native rollout '))
+			.at(-1);
 		const commit = approval && approvalPattern.exec(approval.text)?.[1];
 		if (!commit) continue;
 		const history = runs.list({ itemId: id });
