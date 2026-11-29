@@ -1,94 +1,122 @@
 {
 	"schemaVersion": 1,
-	"title": "Personal: reminders calendar, important people, messages with a Send tap, and images",
+	"title": "Work and Personal: one switch, people as agents, Send cards for every message",
 	"artboards": [
 		{
-			"file": "PersonalDesktop.html",
-			"title": "Personal: calendar, today, drafts and people on one page (web)"
+			"file": "HomeDesktop.html",
+			"title": "Home: Work and Personal together (web)"
 		},
 		{
-			"file": "PersonalMac.html",
-			"title": "Personal: the same page in the Mac app"
+			"file": "BoardDesktop.html",
+			"title": "Tasks board: Both, with a reply waiting for Send (web)"
 		},
 		{
-			"file": "PersonalTablet.html",
-			"title": "Personal: calendar on top, today and people below (tablet)"
+			"file": "BoardPersonalDesktop.html",
+			"title": "Tasks board: Personal only (web)"
 		},
 		{
-			"file": "ReminderDesktop.html",
-			"title": "Reminder: details open over the calendar (web and Mac)"
+			"file": "ReplyItemDesktop.html",
+			"title": "Reply task: edit the text in the Send card (web and Mac)"
 		},
 		{
-			"file": "PersonDesktop.html",
-			"title": "Person: summary on the left, every channel in one thread (web)"
+			"file": "ReplyItemSentDesktop.html",
+			"title": "Reply task: edited, sent and done (web and Mac)"
 		},
 		{
-			"file": "PersonMac.html",
-			"title": "Person: the same view in the Mac app"
+			"file": "CalendarDesktop.html",
+			"title": "Calendar: Work and Personal in one month (web)"
 		},
 		{
-			"file": "DraftDesktop.html",
-			"title": "Message: the draft waits in the thread for your Send (web and Mac)"
+			"file": "AgentsDesktop.html",
+			"title": "Agents: people and chores are agents, shown with work (web)"
 		},
 		{
-			"file": "ImageDesktop.html",
-			"title": "Image: the board stays in view while you write your move (web and Mac)"
+			"file": "AgentsPersonalDesktop.html",
+			"title": "Agents: Personal only (web)"
 		},
 		{
-			"file": "EditPersonDesktop.html",
-			"title": "People: add or edit a person and the channels linked to them (web and Mac)"
+			"file": "NewAgentDesktop.html",
+			"title": "New agent: who to follow and which tools it gets (web and Mac)"
 		},
 		{
-			"file": "DraftStates.html",
-			"title": "Draft card: every state from Draft to Sent (web, Mac and iPhone)"
+			"file": "AgentToolsDesktop.html",
+			"title": "Agent: its people, channels, tools and open tasks (web)"
 		},
 		{
-			"file": "LockedDesktop.html",
-			"title": "Locked: a new browser shows no names, counts or reminders (web)"
+			"file": "AddChannelDesktop.html",
+			"title": "Add an agent to a Slack channel, Telegram group or Messenger group chat (web and Mac)"
 		},
 		{
-			"file": "PersonalPhone.html",
-			"title": "Personal: this week, today, drafts and people (iPhone)"
+			"file": "AddToolDesktop.html",
+			"title": "Give an agent a tool: what it may read (web and Mac)"
+		},
+		{
+			"file": "ChatDesktop.html",
+			"title": "Chess with Dad in the agent chat, move waiting for Send (web)"
+		},
+		{
+			"file": "ChatEditedDesktop.html",
+			"title": "Agent chat: one message sent, the next one edited (web)"
+		},
+		{
+			"file": "AgentsMac.html",
+			"title": "Agents: the same page in the Mac app"
+		},
+		{
+			"file": "ChatMac.html",
+			"title": "Chess with Dad in the Mac app"
+		},
+		{
+			"file": "AgentCardStates.html",
+			"title": "Agent card: the whole card opens the chat"
+		},
+		{
+			"file": "SendCardStates.html",
+			"title": "Send card: every state"
+		},
+		{
+			"file": "ScopeSwitch.html",
+			"title": "Work, Personal or Both: the switch and the tag"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home: Both (iPhone)"
+		},
+		{
+			"file": "BoardPhone.html",
+			"title": "Tasks: Both, reply waiting for Send (iPhone)"
+		},
+		{
+			"file": "ReplyItemPhone.html",
+			"title": "Reply task: edit the text in the Send card (iPhone)"
+		},
+		{
+			"file": "ReplyItemSentPhone.html",
+			"title": "Reply task: edited, sent and done (iPhone)"
 		},
 		{
 			"file": "CalendarPhone.html",
-			"title": "Calendar: the whole month, then the day you tap (iPhone)"
+			"title": "Calendar: Both, one week and the day (iPhone)"
 		},
 		{
-			"file": "ReminderPhone.html",
-			"title": "Reminder: details in a sheet (iPhone)"
+			"file": "AgentsPhone.html",
+			"title": "Agents: Both (iPhone)"
 		},
 		{
-			"file": "PersonPhone.html",
-			"title": "Person: the summary and what is waiting on you (iPhone)"
+			"file": "NewAgentPhone.html",
+			"title": "New agent (iPhone)"
 		},
 		{
-			"file": "ThreadPhone.html",
-			"title": "Person: Email and iMessage in one thread, images inline (iPhone)"
+			"file": "AgentToolsPhone.html",
+			"title": "Agent: its channels and tools (iPhone)"
 		},
 		{
-			"file": "ComposePhone.html",
-			"title": "Message: write with the board pinned above the text (iPhone)"
+			"file": "ChatPhone.html",
+			"title": "Chess with Dad, move waiting for Send (iPhone)"
 		},
 		{
-			"file": "DraftPhone.html",
-			"title": "Message: the draft waits for Send or Discard (iPhone)"
-		},
-		{
-			"file": "ImagePhone.html",
-			"title": "Image: full screen, earlier boards one swipe away (iPhone)"
-		},
-		{
-			"file": "EditPersonPhone.html",
-			"title": "People: edit a person and their channels in a sheet (iPhone)"
-		},
-		{
-			"file": "LockedPhone.html",
-			"title": "Locked: a new phone shows nothing until you approve it (iPhone)"
-		},
-		{
-			"file": "MorePhone.html",
-			"title": "More: Personal sits first in the list (iPhone)"
+			"file": "ChatEditPhone.html",
+			"title": "Agent chat: editing a message before sending (iPhone)"
 		}
 	]
 }
