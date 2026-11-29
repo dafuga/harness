@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
+import { urgentWorkstreamAlerts } from './trackerUrgentWorkstreamAlerts';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
 import { watchCosDelivery } from './trackerCosDelivery';
 import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
@@ -19,7 +20,13 @@ export function trackerCosRound(
 	const { now, local } = ports;
 	let lastRun = -Infinity;
 	let peerAlerts: readonly TrackerWatchdogAlert[] = [];
-	const raised = () => [...local(), ...peerAlerts, ...trackerChiefReviewAlerts(store)];
+	let workstreams: readonly TrackerWatchdogAlert[] = [];
+	const raised = () => [
+		...local(),
+		...peerAlerts,
+		...trackerChiefReviewAlerts(store),
+		...workstreams
+	];
 	const acknowledged = () => trackerAlertAcknowledged(store);
 	const alerts = () => {
 		const dealtWith = acknowledged();
@@ -31,6 +38,7 @@ export function trackerCosRound(
 		async run(signal: AbortSignal, urgent: boolean) {
 			if (!urgent && now() - lastRun < interval) return;
 			lastRun = now();
+			workstreams = urgentWorkstreamAlerts(store, lastRun);
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
 			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
 			const deliverable = alerts().filter(({ kind }) => kind !== 'missing');

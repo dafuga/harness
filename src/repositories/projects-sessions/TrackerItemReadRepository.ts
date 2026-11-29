@@ -2,6 +2,7 @@
 import type { SqliteDatabase, SqliteStatement } from '../../core/development-tooling/sqliteTypes';
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
+import { readUrgentTrackerWorkstreams } from './tracker-item-read-repository/readUrgentTrackerWorkstreams';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import { formatTrackerDigest } from './tracker-item-read-repository/formatTrackerDigest';
 import { readTrackerProjectStatuses } from './tracker-item-read-repository/summarizeTrackerProjects';
@@ -107,7 +108,7 @@ export class TrackerItemReadRepository {
 				)`
 			)
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
-		return buildTrackerDigest(rows, nowMs, timeZone, {
+		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
 			projects: readTrackerProjectStatuses(
 				this.database,
@@ -115,6 +116,8 @@ export class TrackerItemReadRepository {
 				nowMs
 			)
 		});
+		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
+		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
 	}
 
 	/** Format a digest using the legacy CLI section order and summaries. */

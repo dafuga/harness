@@ -9,6 +9,8 @@ export interface TrackerRunFilters {
 
 export interface TrackerListedRun extends TrackerRunRow {
 	queued_at: number | null;
+	activity_at?: number | null;
+	observed_at?: number | null;
 	failure_reason?: string | null;
 	tmux?: string | null;
 	source_repo?: string | null;

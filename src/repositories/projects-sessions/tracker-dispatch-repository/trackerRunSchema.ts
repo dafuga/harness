@@ -54,7 +54,13 @@ export function ensureTrackerRunSchema(database: SqliteDatabase): void {
 	database.exec(trackerRunSchema);
 	for (const table of ['runs', 'remote_runs']) {
 		const columns = database.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
-		if (!columns.some(({ name }) => name === 'task_type'))
-			database.exec(`ALTER TABLE ${table} ADD COLUMN task_type TEXT`);
+		const present = new Set(columns.map(({ name }) => name));
+		for (const [name, type] of [
+			['task_type', 'TEXT'],
+			['activity_at', 'INTEGER'],
+			['observed_at', 'INTEGER']
+		]) {
+			if (!present.has(name)) database.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+		}
 	}
 }

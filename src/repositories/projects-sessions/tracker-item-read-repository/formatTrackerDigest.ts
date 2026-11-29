@@ -1,4 +1,5 @@
 // @harness-uid u_xba7ieg4je
+import { describeUrgentWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { isTrackerPhase4Worker } from '../../../utils/projects-sessions/isTrackerPhase4Worker';
 import { trackerStaleDecisionMinutes } from './splitTrackerAsks';
@@ -18,6 +19,14 @@ export function formatTrackerDigest(digest: TrackerDigest): string {
 		`Tracker digest - ${digest.local_time}`,
 		`PROJECTS (${digest.projects.length})`,
 		...(digest.projects.length ? digest.projects.map(formatTrackerProject) : ['  (none)']),
+		...(digest.urgent_workstreams?.length
+			? [
+					`URGENT WORKSTREAMS (${digest.urgent_workstreams.length}; for Chief of Staff)`,
+					...digest.urgent_workstreams.map(
+						(report) => `  - [${report.id}] ${report.title}. ${describeUrgentWorkstream(report)}`
+					)
+				]
+			: []),
 		...section('BLOCKED', digest.blocked, blockedDetail),
 		...section(
 			'NEEDS OPTIONS',

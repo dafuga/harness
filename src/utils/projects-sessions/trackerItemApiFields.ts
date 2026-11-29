@@ -9,6 +9,8 @@ export const trackerItemApiFields = [
 	'agent',
 	'notes',
 	'parent',
+	'workstream',
+	'workstream_evidence',
 	'question',
 	'options',
 	'confirm',
