@@ -66,6 +66,11 @@
 .hh-home .hb-card[data-needs]:has(.hb-open:active) {
 	background: color-mix(in srgb, var(--hx-color-primary) 24%, var(--hx-color-surface));
 }
+/* Keep the card as the containing block during a press. */
+.hh-home .hb-card[data-needs] .hb-open:active {
+	filter: none;
+	translate: none;
+}
 .hh-home .hb-card[data-needs] .hb-open:focus-visible {
 	outline: none;
 }
