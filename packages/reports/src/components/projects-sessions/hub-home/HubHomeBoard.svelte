@@ -71,7 +71,7 @@
 		opener = trigger;
 		opened = key;
 	}
-	/** An answered card has no Answer button left, so focus goes to the Needs you number. */
+	/** When an answered card leaves, restore focus to the Needs you number. */
 	function leave() {
 		const target = opener;
 		opened = undefined;
