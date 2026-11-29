@@ -60,6 +60,7 @@ export function functionName(unit: CatalogRow['entity']['unit']): string {
 }
 
 const sortName = (row: CatalogRow) => row.helper?.name ?? row.name;
+const catalogNameOrder = new Intl.Collator('en', { sensitivity: 'base' });
 
 function configRows(row: CatalogRow): CatalogRow[] {
 	const values =
@@ -92,7 +93,7 @@ function hasRequiredServiceOwners(count: number, options: { related?: boolean })
 }
 
 export function byName(left: CatalogRow, right: CatalogRow): number {
-	return sortName(left).localeCompare(sortName(right), 'en', { sensitivity: 'base' });
+	return catalogNameOrder.compare(sortName(left), sortName(right));
 }
 
 /** Related cards retain private pure callees; public collections require shared ownership. */
