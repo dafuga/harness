@@ -3,19 +3,6 @@ import Foundation
 // The rules of the Hub account on the real `HubAccountSession`, `HubAccountPolicy` and `HubAccountHttp`.
 // The vault is memory and the Hub is played here: no network but loopback fixtures, no real keychain.
 
-/// Where a check keeps an account session: memory only.
-final class MemoryAccountVault: HubAccountVault {
-    var credential: HubAccountCredential?
-    var wipes = 0
-    init(_ credential: HubAccountCredential? = nil) { self.credential = credential }
-    func load() -> HubAccountCredential? { credential }
-    func save(_ credential: HubAccountCredential) throws { self.credential = credential }
-    func wipe() {
-        credential = nil
-        wipes += 1
-    }
-}
-
 final class FakeHub: HubAccountTransport {
     var routes: [String: (URLRequest) -> HubAccountReply] = [:]
     var seen: [URLRequest] = []
@@ -34,14 +21,6 @@ final class FakeHub: HubAccountTransport {
 
 extension Result {
     var refusal: Failure? { if case .failure(let failure) = self { return failure } else { return nil } }
-}
-
-/// Waits until what was asked answers, a few seconds at most.
-func awaited<T>(_ ask: (@escaping (T) -> Void) -> Void) -> T? {
-    var result: T?
-    ask { result = $0 }
-    wait { result != nil }
-    return result
 }
 
 private let hubOrigin = URL(string: "https://hub.example.invalid")!
