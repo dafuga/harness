@@ -17,6 +17,7 @@
 			"readHomeAskOptions",
 			"readHomeAskConfirm",
 			"homeAskFields",
+			"browserViewerUrl",
 			"buildHomeOpenAsks",
 			"askChatAgents",
 			"agentOpenAsks",
@@ -46,6 +47,11 @@
 				"name": "homeAskFields.question",
 				"type": "string | null",
 				"required": true
+			},
+			{
+				"name": "browserViewerUrl.question",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "buildHomeOpenAsks.items",
@@ -100,6 +106,10 @@
 			{
 				"name": "homeAskFields",
 				"type": "Pick<HomeAgent, 'options' | 'confirm'>"
+			},
+			{
+				"name": "browserViewerUrl",
+				"type": "string | undefined"
 			},
 			{
 				"name": "buildHomeOpenAsks",
@@ -183,6 +193,24 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "browserViewerUrl",
+				"inputs": [
+					{
+						"name": "browserViewerUrl.question",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "browserViewerUrl",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "buildHomeOpenAsks",
