@@ -6,11 +6,11 @@ export interface TrackerModelItem {
 	agent?: string | null;
 	sensitive?: boolean | number | null;
 	model?: string | null;
-	/** The model last named with --model. While it equals `model`, no preference or floor changes it. */
+	/** The model last named with --model. While it equals `model`, it takes priority in routing. */
 	explicit_model?: string | null;
 	/** The task type set with --kind; empty means it is inferred. */
 	task_type?: string | null;
-	/** The item's BRIEF note, read only for a stated coordinator role. */
+	/** The item's BRIEF note, read for coordinator roles and requested media deliverables. */
 	brief?: string | null;
 	/** Epoch milliseconds the item's model was last written. */
 	modelNamedAt?: number;

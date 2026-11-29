@@ -103,6 +103,13 @@ async function qualifyItemCommands(spoke: TrackerNodeFixture, id: string) {
 	});
 
 	await verifyLaunchCliOptions(spoke, id);
+	const media = await fixtureTrackerJson(spoke, ['add', 'Record the checkout QA walkthrough']);
+	expect(await fixtureTrackerJson(spoke, ['pick', media.id])).toMatchObject({
+		rung: 'sonnet',
+		model: 'claude-sonnet-5-5',
+		cli: 'claude',
+		reason: 'media deliverable requires Claude Sonnet 5.5'
+	});
 }
 async function verifyTrackerNotificationFlow(
 	hub: TrackerNodeFixture,

@@ -15,7 +15,7 @@ test('routes work by task type to the cheapest Claude rung until the Codex reset
 		['Refactor the scheduler', 'claude-sonnet-5-5', 'medium'],
 		['Fix a race condition in the queue', 'claude-sonnet-5-5', 'high'],
 		['Open the dashboard in Chrome and review its layout', 'claude-sonnet-5-5', 'high'],
-		['Record a QA video of the checkout flow', 'claude-sonnet-5-5', 'high'],
+		['Record a QA video of the checkout flow', 'claude-sonnet-5-5', 'medium'],
 		['Design a dashboard mockup', 'claude-fable-5-2', 'high'],
 		['Review screenshots', 'claude-sonnet-5-5', 'medium'],
 		['Update the README', 'claude-haiku-5-5', 'high'],
@@ -121,7 +121,8 @@ test('escalates a failed attempt up its own Claude route', () => {
 	expect(next(docs, opus)).toBe('opus high');
 	expect(next({ title: 'Add CSV export' }, sonnet)).toBe('sonnet high');
 	expect(next({ title: 'Add CSV export' }, sonnetHigh)).toBe('opus high');
-	expect(next({ title: 'Record a QA video' }, sonnetHigh)).toBe('opus high');
+	expect(next({ title: 'Open the dashboard in Chrome' }, sonnetHigh)).toBe('opus high');
+	expect(next({ title: 'Record a QA video' }, sonnetHigh)).toBe('sonnet medium');
 	expect(next({ title: 'Deploy to preprod' }, opus)).toBe('opus high');
 	expect(next(docs, run('sol', 'gpt-6.2-sol', 'medium'))).toBe('haiku high');
 	expect(next({ title: 'Add CSV export' }, run('sol', 'gpt-6.2-sol', 'high'))).toBe(

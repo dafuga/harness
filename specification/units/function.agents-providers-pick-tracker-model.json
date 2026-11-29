@@ -4,7 +4,7 @@
 	"uid": "u_gs5pnxnxt4",
 	"kind": "function",
 	"title": "pickTrackerModel",
-	"responsibility": "Select a Tracker model by task type, let an explicit --model win, honor the provider preference, climb after failed attempts and escalate hard work.",
+	"responsibility": "Select a Tracker model by task type, route media deliverables to Sonnet by default and replace unattended high-effort Sol choices, respect other explicit choices and provider preferences, and climb or escalate after failed attempts.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -29,6 +29,7 @@
 			"parseUnpinned",
 			"parseTrackerModelStatus",
 			"TrackerTaskTable",
+			"trackerMediaModel",
 			"trackerSelectionContext",
 			"pickTrackerModel",
 			"TrackerModelHistory",
@@ -150,6 +151,25 @@
 				"type": "string",
 				"required": true,
 				"description": "Contents of model-status.md."
+			},
+			{
+				"name": "trackerMediaModel.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Item title, notes and brief used to recognize a requested recording or video."
+			},
+			{
+				"name": "trackerMediaModel.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder that supplies the Sonnet rung."
+			},
+			{
+				"name": "trackerMediaModel.explicit",
+				"type": "TrackerModelRung",
+				"required": false,
+				"default": null,
+				"description": "Explicit model selection to preserve unless it selects Sol high or xhigh. When omitted, the item has no explicit selection."
 			},
 			{
 				"name": "trackerSelectionContext.item",
@@ -468,6 +488,11 @@
 		],
 		"outputs": [
 			{
+				"name": "trackerMediaModel",
+				"type": "TrackerModelSelection | null",
+				"description": "Sonnet selection for a media deliverable, or null when the ordinary model routing applies."
+			},
+			{
 				"name": "pickTrackerModel",
 				"type": "TrackerModelSelection",
 				"description": "Selected model and effort with the work type and reason for the choice."
@@ -630,6 +655,39 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMediaModel",
+				"inputs": [
+					{
+						"name": "trackerMediaModel.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Item title, notes and brief used to recognize a requested recording or video."
+					},
+					{
+						"name": "trackerMediaModel.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder that supplies the Sonnet rung."
+					},
+					{
+						"name": "trackerMediaModel.explicit",
+						"type": "TrackerModelRung",
+						"required": false,
+						"default": null,
+						"description": "Explicit model selection to preserve unless it selects Sol high or xhigh. When omitted, the item has no explicit selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMediaModel",
+						"type": "TrackerModelSelection | null",
+						"description": "Sonnet selection for a media deliverable, or null when the ordinary model routing applies."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerSelectionContext",
