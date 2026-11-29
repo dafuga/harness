@@ -27,11 +27,13 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const previous = release ? undefined : queue.plan(candidate);
+	const saved = release ? undefined : queue.plan(candidate);
+	const previous = saved?.importsChecked ? saved : undefined;
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	const finish = candidateOutcome(candidate, plan, started);
+	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
 	const satisfied = existingProof(cache, candidate, plan);
 

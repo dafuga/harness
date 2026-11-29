@@ -8,8 +8,9 @@ import { CommitTreeAdapter } from '../../src/adapters/git-source-history/CommitT
 import { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
+import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
 import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
-import { loadSide } from '../../src/workflows/development-tooling/loadRevisions';
+import { loadSide, type RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import {
 	neededBuilds,
 	scopedSetup
@@ -56,6 +57,7 @@ async function smokePlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const smoke = (await source.list()).some(({ path }) => path === unitSmoke);
 	return {
 		mode: 'focused',
+		importsChecked: true,
 		checks: [
 			smoke
 				? {
@@ -89,14 +91,50 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const indexer = new SourceIndexService();
 	const base = await loadSide(repo, await CommitTreeAdapter.open(repo, baseId), indexer);
 	const head = await loadSide(repo, await CommitTreeAdapter.open(repo, commit), indexer);
+	// Compare the whole snapshots so removing a module also checks its unchanged importers.
+	const baseline = new Set(unresolvedImports(base));
+	const missing = unresolvedImports(head).filter((reference) => !baseline.has(reference));
+	if (missing.length) {
+		return { mode: 'invalid', checks: [], reason: `Unresolved imports: ${missing.join(', ')}` };
+	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const impact = await new ImpactService(runtime)
 		.compute(base, head)
 		.finally(() => runtime.close());
 	if (impact.expanded) {
-		const reason = impact.uncertain.slice(0, 3).map(({ reason, node }) => `${reason}: ${node}`);
-		return broadPlan('unknown', reason.join(', ') || 'Dependency graph widened test selection.');
+		return broadPlan('unknown', expansionReason(impact));
 	}
+	return selectedPlan(candidate, head, impact);
+}
+
+function unresolvedImports(side: RevisionSide): string[] {
+	// Endpoint and resource URLs can be satisfied outside the source tree.
+	return [...side.index.files.values()].flatMap(({ path, references }) =>
+		references.flatMap(({ via, uncertain }) =>
+			via !== 'http' && via !== 'url' && uncertain?.reason === 'unresolved-import'
+				? [`${path} → ${uncertain.detail}`]
+				: []
+		)
+	);
+}
+
+function expansionReason(impact: ImpactReport): string {
+	const causes = impact.uncertain.filter(
+		({ reason }) => reason !== 'unresolved-import' && reason !== 'non-literal-import'
+	);
+	return (
+		causes
+			.slice(0, 3)
+			.map(({ reason, node }) => `${reason}: ${node}`)
+			.join(', ') || 'Dependency graph widened test selection.'
+	);
+}
+
+async function selectedPlan(
+	candidate: CandidateTree,
+	head: RevisionSide,
+	impact: ImpactReport
+): Promise<CheckPlan> {
 	const config = head.entries.some(({ path }) => path === verifyConfigFile)
 		? verifyConfigSchema.parse(JSON.parse(await head.tree!.read(verifyConfigFile)))
 		: defaultVerifyConfig;
@@ -113,6 +151,7 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	});
 	return {
 		mode: 'focused',
+		importsChecked: true,
 		setup: checkSetup(scopedSetup(config.setup, neededBuilds(scenarios))),
 		checks: [
 			...(smoke

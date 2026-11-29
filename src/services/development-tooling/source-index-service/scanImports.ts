@@ -11,7 +11,10 @@ import { maskSource } from '../../../utils/development-tooling/maskSource';
 import { atomicSyntax } from '../../../templates/development-tooling/atomicSyntax.js';
 
 const literalPatterns: LiteralPattern[] = [
-	{ via: 'import', pattern: /\bimport\b(\s+type\b)?[^'"\x60;():=]*?(['"])([^'"\n]*)\2/g },
+	{
+		via: 'import',
+		pattern: /\bimport\b(?!\s*\.)(\s+type\b)?[^'"\x60;():=]*?(['"])([^'"\n]*)\2/g
+	},
 	{
 		via: 'reexport',
 		pattern: /\bexport\s+(type\s+)?(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*(['"])([^'"\n]*)\2/g
@@ -66,9 +69,13 @@ function literalReferences(code: string, masked: string, entry: LiteralPattern):
 	return [...masked.matchAll(entry.pattern)].flatMap((match) => {
 		const end = match.index + match[0].length - (entry.via === 'url' ? urlTail(match[0]) : 1);
 		const specifier = code.slice(end - match[3].length, end);
-		if (entry.via === 'url' && !specifier.startsWith('.')) return [];
+		if (entry.via === 'url' && !relativeFileUrl(specifier)) return [];
 		return [{ index: match.index, specifier, via: entry.via, typeOnly: Boolean(match[1]) }];
 	});
+}
+
+function relativeFileUrl(specifier: string): boolean {
+	return specifier.startsWith('.') && !/(?:^|\/)\.{1,2}$|\/$/.test(specifier);
 }
 
 function urlTail(text: string): number {
