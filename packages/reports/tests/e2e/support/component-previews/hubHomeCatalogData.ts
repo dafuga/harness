@@ -9,10 +9,13 @@ import type {
 	TrackerHomeSource
 } from '../../../../src/lib/projects-sessions/hub-home/hubHome.types';
 import { previewAnswerOptions } from './shared';
-
 const prefix = 'hub.component.projects-sessions-hub-';
 export function isHubHomePreview(id: string) {
-	return id.startsWith(prefix + 'home') || id === prefix + 'quota-subscription';
+	return (
+		id.startsWith(prefix + 'home') ||
+		id === prefix + 'quota-subscription' ||
+		id.startsWith('reports.component.projects-sessions-hub-home-')
+	);
 }
 
 const catalogAsk = {

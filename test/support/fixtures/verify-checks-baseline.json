@@ -203,5 +203,200 @@
 		"id": "packages/reports/test/entity-preview-unrecorded-measures.spec.ts",
 		"command": "ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts {target}",
 		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 9000000
+	},
+	{
+		"id": "packages/reports/tests/e2e/explorer-shell-outgoing-drafts.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/explorer-shell-verification-chip.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-0.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-1.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-2.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-evidence.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-projects.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-remote.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-responsive.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace-0.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace-1.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-hub-style-hub.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-component-shared-primitives-contract-table-info.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-component-shared-primitives-contract-table-mobile.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-analytics.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-app-tokens.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-audio-comparison.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-audio.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base-2.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base-3.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-evidence.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-history.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-index.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-states.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-summary.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-controls.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-navbar.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-styles.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-gallery-2.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-gallery.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-harness.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-platforms.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
+		"id": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-provider-picker.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
 	}
 ]

@@ -30,10 +30,21 @@ export function verifyPlan(input: PlanInput): PlannedCheck[] {
 	const fileChecks = input.selectedTests
 		.filter((path) => !covered.has(path))
 		.sort()
-		.map((path) => fileCheck(path, input, { command, timeoutMs }));
+		.map((path) => fileCheck(path, input, { command, timeoutMs }))
+		.filter((file) => !scenarioChecks.some((scenario) => coversInvocation(scenario, file)));
 	const byTarget = (left: PlannedCheck, right: PlannedCheck) =>
 		left.target < right.target ? -1 : 1;
 	return [...fileChecks, ...scenarioChecks.sort(byTarget)];
+}
+
+function coversInvocation(scenario: PlannedCheck, file: PlannedCheck): boolean {
+	return (
+		scenario.runner === 'command' &&
+		scenario.cwd === file.cwd &&
+		scenario.command === file.command &&
+		scenario.timeoutMs >= file.timeoutMs &&
+		(!deferredLiteCheck(scenario) || deferredLiteCheck(file))
+	);
 }
 
 function runnerCommand(

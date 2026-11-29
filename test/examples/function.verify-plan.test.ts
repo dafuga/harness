@@ -193,3 +193,30 @@ test('Plans selected files and scenario checks in run order', () => {
 		cases
 	);
 });
+
+test('An exact scenario command covers the selected file invocation', () => {
+	const input = scenarioInput();
+	const scenario = input.scenarios[0];
+	const path = 'apps/web/tests/e2e/evidence-grid.spec.ts';
+	const command = 'bun x playwright test --config shell.ts tests/e2e/evidence-grid.spec.ts';
+	const check = { path, command, timeoutMs: 240000 };
+	input.selectedTests = [path];
+	input.scenarios = [
+		{ ...scenario, tests: [{ ...scenario.tests[0], runner: 'command', target: command }] }
+	];
+	input.config.checks = [check];
+	expect(verifyPlan(input).map(({ id }) => id)).toEqual(['evidence-grid.populated:renders']);
+
+	input.config.checks = [{ ...check, command: `${command} --grep details` }];
+	expect(verifyPlan(input).map(({ id }) => id)).toEqual([path, 'evidence-grid.populated:renders']);
+
+	const unitPath = 'apps/web/tests/format.test.ts';
+	const unitCommand = 'bun x vitest run tests/format.test.ts';
+	input.selectedTests = [unitPath];
+	input.scenarios[0].tests[0].target = unitCommand;
+	input.config.checks = [{ path: unitPath, command: unitCommand, timeoutMs: 240000 }];
+	expect(verifyPlan(input).map(({ id }) => id)).toEqual([
+		unitPath,
+		'evidence-grid.populated:renders'
+	]);
+});
