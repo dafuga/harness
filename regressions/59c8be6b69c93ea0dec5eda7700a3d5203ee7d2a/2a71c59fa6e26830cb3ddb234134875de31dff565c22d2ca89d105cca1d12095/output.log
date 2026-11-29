@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-T9EwcB/source
+
+ ✓ test/services/projects-sessions/tracker-watchdog-context.test.ts (2 tests) 84ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:22:20
+   Duration  5.90s (transform 996ms, setup 267ms, collect 1.26s, tests 84ms, environment 0ms, prepare 40ms)
+
