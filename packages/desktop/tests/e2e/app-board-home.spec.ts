@@ -99,20 +99,33 @@ for (const surface of ['mac', 'phone'] as const)
 	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({
 		page
 	}, info) => {
-		await appBoard(page, surface);
+		await appBoard(page, surface, { delayedCard: 'canvas' });
 		await ready(page, surface);
 		if (surface === 'phone') await emulatePhoneSafeArea(page);
-		await column(page, 'Needs you').getByRole('button', { name: 'Answer' }).first().click();
-		const panel = page.getByRole('dialog').filter({ hasText: 'Design canvas viewer' });
+		const needs = column(page, 'Needs you');
+		await needs.getByRole('button', { name: 'Answer Design canvas viewer', exact: true }).click();
+		const panel = page.getByRole('dialog', { name: /Design canvas viewer/ });
 		await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
 		await captureBoardState(page, info, `item-detail-${surface}`);
 		if (surface === 'phone') {
 			await expectClearOfPhoneStatusBar(panel.getByRole('heading', { level: 2 }));
 			await expectClearOfPhoneStatusBar(panel.getByRole('button', { name: 'Close viewer' }));
 		}
-		await panel.getByRole('button', { name: /Grid of screens/ }).click();
+		const choice = panel.getByRole('button', { name: /Grid of screens/ });
+		await choice.scrollIntoViewIfNeeded();
+		const bounds = (await choice.boundingBox())!;
+		await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+		await page.mouse.down();
+		await page.evaluate(() => dispatchEvent(new Event('mock-board-refresh')));
+		await expect(needs.locator('#hh-ask-canvas')).toContainText('Design canvas viewer (live row)');
+		await page.mouse.up();
+		await expect(panel.getByRole('status')).toContainText(/Sending answer.*Grid of screens/);
 		await expect.poll(async () => (await sent(page)).length).toBe(1);
-		expect(JSON.stringify(await sent(page))).toContain('canvas');
+		expect(await sent(page)).toEqual([
+			{ method: 'homeChat', input: expect.objectContaining({ itemId: 'canvas', option: 1 }) }
+		]);
+		await page.evaluate(() => dispatchEvent(new Event('mock-board-receipt')));
+		await expect(panel.getByRole('status')).toContainText('Answer sent');
 	});
 
 for (const surface of ['mac', 'phone'] as const)

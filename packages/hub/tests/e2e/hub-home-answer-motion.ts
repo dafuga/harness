@@ -3,6 +3,9 @@ import { expect, test, type Locator, type Page } from '../../../../test/support/
 import { captureNeedsYou } from './hub-home-capture';
 import { needsYou, rowOf } from './hub-home-click-through';
 import { needsYouHome, needsYouSizes } from './hub-home-fixture';
+import { boardClock, boardSample } from './hub-home-board-fixture';
+import { linkedComputersFixture } from './linked-computers-fixture';
+import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
 
 type Size = keyof typeof needsYouSizes;
 
@@ -22,8 +25,18 @@ export async function liveNeedsYouHome(page: Page, size: Size) {
 			if (!chief?.question || !socket)
 				throw new Error('Expected a live Home with a Chief of Staff ask');
 			chief.question += ' Please review.';
+			const sources = boardSample();
+			const item = sources.items.find(({ id }) => id === 'catalogue')!;
+			item.id = 'item-harbor';
+			item.agent = 'harbor';
+			item.title = 'Review the harbor release';
+			await linkedComputersFixture(page, () => ({
+				...fixture.snapshot,
+				liveOverview: buildHomeLiveOverview(sources, boardClock)
+			}));
 			socket.send(JSON.stringify({ t: 'changed', topic: 'home' }));
 			await expect(needsYou(page).getByText(/Please review/)).toBeVisible();
+			await expect(rowOf(page, 'harbor')).toContainText('Review the harbor release');
 		}
 	};
 }
@@ -77,10 +90,9 @@ export async function clickDuringRefresh(
 	await choice.scrollIntoViewIfNeeded();
 	const box = (await choice.boundingBox())!;
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await watchAnswerFrame(choice);
 	await page.mouse.down();
 	await refresh();
-	await expect(choice).toBeFocused();
-	await watchAnswerFrame(choice);
 	await page.mouse.up();
 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));

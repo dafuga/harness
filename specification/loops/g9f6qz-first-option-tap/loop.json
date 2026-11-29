@@ -1,0 +1,61 @@
+{
+	"name": "g9f6qz-first-option-tap",
+	"goal": "A single tap on the current Needs you option shows immediate sending feedback and records one answer on Hub web, Mac, and iPhone.",
+	"createdAt": "2026-11-29T16:27:56.927Z",
+	"updatedAt": "2026-11-29T16:29:28.768Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:28:14.042Z",
+			"evidence": "Daniel reports the first Mac Canary C click produced no response. A single ordinary activation must show immediate sending and record the correct answer once across all three renderers."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:29:28.768Z",
+			"evidence": "Hub live-gesture test replaces only another ask, leaving the selected synthetic card key unchanged. Native board renderer test holds its fixture static. Extend existing tests with a selected synthetic-to-real card change during the gesture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
