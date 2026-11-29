@@ -59,13 +59,14 @@ test.each([
 	expect(await adapter.claudeOnlyUntil()).toBeUndefined();
 });
 
-test('counts a Tracker that is down as off', async () => {
+test('keeps a configured worker on Codex when its Tracker is down', async () => {
 	const adapter = new TrackerProviderPreferenceAdapter({
 		path: await nodeConfig(),
 		fetch: async () => {
 			throw new Error('connection refused');
 		}
 	});
+	expect(await adapter.active()).toEqual({ provider: 'codex', until: null });
 	expect(await adapter.claudeOnlyUntil()).toBeUndefined();
 });
 

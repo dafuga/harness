@@ -23,7 +23,6 @@ test('due intent uses a local-zone date, holds future or ineligible work and kee
 	await verifyRecoveryGates(fixture);
 	await verifyStartedRecoveryBeforeDue();
 	await verifyRetryHeldUntilDue();
-
 	changeItem({ due: '2026-11-21' });
 	await verifyQueuedLaunchGates(fixture);
 	expect(await service.request(sampleId, due)).toEqual({
