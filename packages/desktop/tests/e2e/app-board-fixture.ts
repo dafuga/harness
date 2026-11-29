@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import type { AppSurface, SampleCall } from './app-board-fixture.types';
 import { sampleClock, sampleHome } from './app-board-sample';
@@ -14,6 +14,34 @@ import type { OwnerHomeSnapshot } from '../../../reports/src/lib/projects-sessio
 export const sizes = { mac: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 
 export type { AppSurface, SampleCall };
+
+const phoneSafeAreaTop = 62;
+
+export async function emulatePhoneSafeArea(page: Page) {
+	const session = await page.context().newCDPSession(page);
+	await session.send('Emulation.setSafeAreaInsetsOverride', {
+		insets: { top: phoneSafeAreaTop, bottom: 34 }
+	});
+	await expect(page.locator('body')).toHaveCSS('padding-top', `${phoneSafeAreaTop}px`);
+}
+
+export async function expectClearOfPhoneStatusBar(control: Locator) {
+	await expect(control).toBeVisible();
+	const bounds = (await control.boundingBox())!;
+	expect
+		.soft(bounds.y, 'Control clears the iPhone top safe area')
+		.toBeGreaterThanOrEqual(phoneSafeAreaTop);
+}
+
+export async function captureBoardState(page: Page, info: TestInfo, state: string) {
+	if (process.env.TAKE_SCREENSHOT !== 'true') return;
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all([...document.images].map((image) => image.decode()));
+	});
+	const label = process.env.SCREENSHOT_LABEL ?? 'run';
+	await page.screenshot({ path: info.outputPath(`${label}-${state}.png`) });
+}
 
 function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
 	const host = window as unknown as Record<string, never> & {

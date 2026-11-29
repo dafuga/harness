@@ -2,7 +2,14 @@ import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHome
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
-import { appBoard, sent, type AppSurface } from './app-board-fixture';
+import {
+	appBoard,
+	captureBoardState,
+	emulatePhoneSafeArea,
+	expectClearOfPhoneStatusBar,
+	sent,
+	type AppSurface
+} from './app-board-fixture';
 
 /** The Mac and iPhone Home as the board with the agents dock, over MOCK data. */
 test.setTimeout(60000);
@@ -73,9 +80,12 @@ for (const scheme of ['light', 'dark'] as const) {
 
 	test(`the iPhone Home shows one column at a time above a dock bar (${scheme})`, async ({
 		page
-	}) => {
+	}, info) => {
 		await appBoard(page, 'phone', { scheme });
 		await ready(page, 'phone');
+		await emulatePhoneSafeArea(page);
+		await captureBoardState(page, info, 'board');
+		await expectClearOfPhoneStatusBar(page.getByRole('navigation', { name: 'Pages' }));
 		/** An open question is what the phone opens on. */
 		await expect(column(page, 'Needs you')).toBeVisible();
 		await expect(column(page, 'In progress')).toBeHidden();
@@ -85,6 +95,12 @@ for (const scheme of ['light', 'dark'] as const) {
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
 		await noSidewaysScroll(page);
+		await page.goto('/settings');
+		const settings = page.getByRole('heading', { name: 'Settings', exact: true });
+		await expect(settings).toBeVisible();
+		await captureBoardState(page, info, 'settings');
+		await expectClearOfPhoneStatusBar(page.getByRole('link', { name: 'Back to home' }));
+		await expectClearOfPhoneStatusBar(settings);
 	});
 }
 
@@ -102,11 +118,20 @@ test('a swipe moves the iPhone to the next column and back, and stops at the end
 });
 
 for (const surface of ['mac', 'phone'] as const)
-	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({ page }) => {
+	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({
+		page
+	}, info) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
+		if (surface === 'phone') await emulatePhoneSafeArea(page);
 		await column(page, 'Needs you').getByRole('button', { name: 'Answer' }).first().click();
 		const panel = page.getByRole('dialog').filter({ hasText: 'Design canvas viewer' });
+		await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
+		await captureBoardState(page, info, `item-detail-${surface}`);
+		if (surface === 'phone') {
+			await expectClearOfPhoneStatusBar(panel.getByRole('heading', { level: 2 }));
+			await expectClearOfPhoneStatusBar(panel.getByRole('button', { name: 'Close viewer' }));
+		}
 		await panel.getByRole('button', { name: /Grid of screens/ }).click();
 		await expect.poll(async () => (await sent(page)).length).toBe(1);
 		expect(JSON.stringify(await sent(page))).toContain('canvas');
@@ -115,18 +140,25 @@ for (const surface of ['mac', 'phone'] as const)
 for (const surface of ['mac', 'phone'] as const)
 	test(`the dock lists agents with a question first and opens their chat (${surface})`, async ({
 		page
-	}) => {
+	}, info) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
+		if (surface === 'phone') await emulatePhoneSafeArea(page);
 		await page.getByRole('button', { name: /^Agents,/ }).click();
 		const dock = page.getByRole('dialog', { name: 'Agents' });
 		await expect(dock.getByRole('heading', { name: 'Have a question for you' })).toBeVisible();
+		await captureBoardState(page, info, `agents-${surface}`);
+		if (surface === 'phone')
+			await expectClearOfPhoneStatusBar(dock.getByRole('heading', { level: 2 }));
 		await dock
 			.getByRole('button', { name: /Harness/ })
 			.first()
 			.click();
 		const chat = page.getByRole('dialog', { name: /Chat with Harness/ });
 		await expect(chat).toContainText('Which layout should it open with?');
+		await captureBoardState(page, info, `chat-${surface}`);
+		if (surface === 'phone')
+			await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
 		await chat.getByRole('textbox').fill('Show the grid first.');
 		await chat.getByRole('button', { name: /Send/ }).click();
 		await expect.poll(async () => JSON.stringify(await sent(page))).toContain('grid first');
