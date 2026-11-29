@@ -1,6 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
+import { trackerCosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindowStart';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerCosSafetyNotice } from './trackerCosDelivery.types';
 
@@ -44,7 +44,7 @@ export function watchCosDelivery(
 		({ kind, reason, at }) => chiefReviewEmergency(kind, reason) && now - at >= 10 * minute
 	);
 	const routine =
-		cosSendWindowStart(now) !== null && waiting.some(({ at }) => now - at >= 30 * minute);
+		trackerCosSendWindowStart(now) !== null && waiting.some(({ at }) => now - at >= 30 * minute);
 	if (emergency || routine)
 		writeNotice(store, { generation: String(now), count: waiting.length, emergency });
 }

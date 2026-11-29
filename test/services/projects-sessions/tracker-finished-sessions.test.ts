@@ -1,31 +1,15 @@
 import { expect, test, vi } from 'vitest';
-import { withTempDir } from '../../support/temporary';
-import { measureWorkload } from '../../support/measureWorkload';
 import {
 	codexComposer,
 	composer,
-	protectedPanes,
-	trackerSlotFixture,
+	slotCase,
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
-const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
 const running = { state: 'running', outcome: null };
 const finished = (outcome: string) => ({ state: 'finished', outcome });
-const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<void>) =>
-	measureWorkload('service.projects-sessions-tracker-native-runtime', name, () =>
-		withTempDir('hnt-slot-', async (root) => {
-			const fixture = trackerSlotFixture(root, noon);
-			try {
-				await prove(fixture);
-				expect(fixture.allPanes()).toEqual(expect.arrayContaining(protectedPanes));
-			} finally {
-				fixture.database.close();
-			}
-		})
-	);
 
 test('a finished run frees its slot, the queued run starts and the pane closes within a minute', () =>
 	slotCase('finished-run-frees-slot', async (hub) => {
