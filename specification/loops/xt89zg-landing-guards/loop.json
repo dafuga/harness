@@ -2,7 +2,7 @@
 	"name": "xt89zg-landing-guards",
 	"goal": "Keep the selected registry and Explorer checks passing on the combined main repair, with real alias bindings and existing page-card behavior preserved",
 	"createdAt": "2026-11-29T04:58:13.802Z",
-	"updatedAt": "2026-11-29T04:59:34.554Z",
+	"updatedAt": "2026-11-29T05:09:39.244Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,12 +25,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T05:09:28.198Z",
+			"evidence": "The committed impact-seeds Example failed before implementation at the new reference-only assertion. The MB2 Explorer checkpoint a921c31b77 independently rendered 1,003 cards on all three viewports against the same expected 24, and the original registry suites failed 4 of 13 checks."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T05:09:39.244Z",
+			"evidence": "Added 55 concrete bindings, reconciled the affected manifests, bounded Helpers rendering without changing the 500 ms assertion, and kept registry configuration changes selective only for import-binding edits."
 		},
 		{
 			"id": "green",

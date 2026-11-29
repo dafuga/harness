@@ -1,9 +1,14 @@
 // @harness-uid u_5xyk6edmo2
 import type { Sides } from './impactSeeds.types';
+import { isDeepStrictEqual } from 'node:util';
 import type { ImpactSeeds } from '../../../utils/reports-media/impactSeeds';
 import type { ImpactSide } from '../../../core/development-tooling/impactTypes';
 import type { UncertainNode } from '../../../core/development-tooling/sourceTypes';
-import { scenariosDirectory, unitsDirectory } from '../../../core/development-tooling/unitsConfig';
+import {
+	scenariosDirectory,
+	unitsConfigFile,
+	unitsDirectory
+} from '../../../core/development-tooling/unitsConfig';
 import { classifyPath } from '../../../utils/accounts-access/classify-path/classifyPath';
 import type { TreeChange } from '../../../utils/reports-media/treeChanges';
 
@@ -19,12 +24,45 @@ export function impactSeeds(changes: TreeChange[], sides: Sides): ImpactSeeds {
 		if (unit) result.direct.add(unit);
 		if (classification === 'ignored') continue;
 		result.seeds.push(...seedsFor(change.path, sides));
+		if (change.path === unitsConfigFile && change.status === 'modified') {
+			const importers = referenceOnlySources(sides);
+			if (importers) {
+				for (const importer of importers) {
+					result.seeds.push(`file:${importer}`);
+					const consumer = owner(importer, sides.head) ?? owner(importer, sides.base);
+					if (consumer) result.direct.add(consumer);
+				}
+				continue;
+			}
+		}
 		const reason = expansionReason(classification);
 		if (reason) {
 			result.expansions.push({ node: `file:${change.path}`, reason, detail: change.path });
 		}
 	}
 	return result;
+}
+
+/** Only bindings have a bounded impact: their importers are seeds in both dependency graphs. */
+function referenceOnlySources({ base, head }: Sides): string[] | undefined {
+	const { references: oldReferences, ...baseConfig } = base.config;
+	const { references: newReferences, ...headConfig } = head.config;
+	if (!isDeepStrictEqual(baseConfig, headConfig)) return undefined;
+	const before = referencesBySource(oldReferences);
+	const after = referencesBySource(newReferences);
+	return [...new Set([...before.keys(), ...after.keys()])].filter(
+		(path) => !isDeepStrictEqual(before.get(path), after.get(path))
+	);
+}
+
+function referencesBySource(references: ImpactSide['config']['references']) {
+	const sources = new Map<string, typeof references>();
+	for (const reference of references) {
+		let entries = sources.get(reference.from);
+		if (!entries) sources.set(reference.from, (entries = []));
+		entries.push(reference);
+	}
+	return sources;
 }
 
 function expansionReason(classification: string): UncertainNode['reason'] | undefined {
