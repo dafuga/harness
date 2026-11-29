@@ -1628,6 +1628,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-path-hub-projection-service-hub-design-canvases",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.hub-catalog",
 			"via": "import",
 			"origin": "derived"

@@ -1,0 +1,429 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-store",
+	"uid": "u_k6ofa2ecas",
+	"kind": "function",
+	"title": "homeStore",
+	"responsibility": "Stores and reads the owner's published Hub Home snapshot and his list of controlled session ids in the cache bucket, falling back to the stored tracker overview when no fresh Home is published.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeStore.ts"],
+		"symbols": [
+			"homeKey",
+			"storeHome",
+			"readPublishedHome",
+			"readHomeSnapshot",
+			"readControlled",
+			"changeControlled"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "homeKey.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose storage key is derived."
+			},
+			{
+				"name": "storeHome.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket the snapshot is written to."
+			},
+			{
+				"name": "storeHome.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the snapshot belongs to."
+			},
+			{
+				"name": "storeHome.snapshot",
+				"type": "OwnerHomeSnapshot",
+				"required": true,
+				"description": "The parsed Home snapshot to store."
+			},
+			{
+				"name": "storeHome.now",
+				"type": "number",
+				"required": true,
+				"description": "Receive time in epoch milliseconds, stored with the snapshot for freshness checks."
+			},
+			{
+				"name": "readPublishedHome.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket the snapshot is read from."
+			},
+			{
+				"name": "readPublishedHome.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose snapshot is read."
+			},
+			{
+				"name": "readPublishedHome.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, used to reject snapshots older than the overview TTL."
+			},
+			{
+				"name": "readHomeSnapshot.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket the snapshot or overview is read from."
+			},
+			{
+				"name": "readHomeSnapshot.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose Home is read."
+			},
+			{
+				"name": "readHomeSnapshot.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, used for freshness checks."
+			},
+			{
+				"name": "readControlled.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket the controlled list is read from."
+			},
+			{
+				"name": "readControlled.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose list is read."
+			},
+			{
+				"name": "changeControlled.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket the controlled list is stored in."
+			},
+			{
+				"name": "changeControlled.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose list changes."
+			},
+			{
+				"name": "changeControlled.change",
+				"type": "{ id: string; add: boolean }",
+				"required": true,
+				"description": "The session id to add (add true) or remove (add false)."
+			}
+		],
+		"outputs": [
+			{
+				"name": "homeKey",
+				"type": "Promise<string>",
+				"description": "The bucket key 'hub-home/v1/<segment>', where the segment is the last part of the owner's overview key."
+			},
+			{
+				"name": "storeHome",
+				"type": "Promise<void>",
+				"description": "Resolves once the snapshot and its receive time are written as JSON."
+			},
+			{
+				"name": "readPublishedHome",
+				"type": "Promise<OwnerHomeSnapshot | null>",
+				"description": "The stored snapshot when it is within the overview TTL and still parses, otherwise null."
+			},
+			{
+				"name": "readHomeSnapshot",
+				"type": "Promise<OwnerHomeSnapshot | null>",
+				"description": "The fresh published snapshot, else a minimal snapshot built from the stored tracker overview with no agents, plans or runs, else null."
+			},
+			{
+				"name": "readControlled",
+				"type": "Promise<string[]>",
+				"description": "The stored controlled session ids, or an empty list when none are stored or they no longer parse."
+			},
+			{
+				"name": "changeControlled",
+				"type": "Promise<string[] | null>",
+				"description": "The new list after the change (an id appears once, moved to the end when re-added), or null when it would exceed 20 ids and nothing is written."
+			}
+		],
+		"errors": [
+			{
+				"name": "Owner key hashing failure",
+				"type": "propagated",
+				"description": "A failure from overviewKey hashing the owner id is passed through."
+			},
+			{
+				"name": "BucketError",
+				"type": "propagated",
+				"description": "A storage bucket read or write failure is passed through to the caller."
+			},
+			{
+				"name": "BucketError",
+				"type": "propagated",
+				"description": "A bucket read failure is passed through; unreadable or invalid stored JSON yields null instead."
+			},
+			{
+				"name": "BucketError",
+				"type": "propagated",
+				"description": "A bucket read failure is passed through; an invalid stored list yields an empty list."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "homeKey",
+				"inputs": [
+					{
+						"name": "homeKey.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose storage key is derived."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeKey",
+						"type": "Promise<string>",
+						"description": "The bucket key 'hub-home/v1/<segment>', where the segment is the last part of the owner's overview key."
+					}
+				],
+				"errors": [
+					{
+						"name": "Owner key hashing failure",
+						"type": "propagated",
+						"description": "A failure from overviewKey hashing the owner id is passed through."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "storeHome",
+				"inputs": [
+					{
+						"name": "storeHome.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket the snapshot is written to."
+					},
+					{
+						"name": "storeHome.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the snapshot belongs to."
+					},
+					{
+						"name": "storeHome.snapshot",
+						"type": "OwnerHomeSnapshot",
+						"required": true,
+						"description": "The parsed Home snapshot to store."
+					},
+					{
+						"name": "storeHome.now",
+						"type": "number",
+						"required": true,
+						"description": "Receive time in epoch milliseconds, stored with the snapshot for freshness checks."
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeHome",
+						"type": "Promise<void>",
+						"description": "Resolves once the snapshot and its receive time are written as JSON."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPublishedHome",
+				"inputs": [
+					{
+						"name": "readPublishedHome.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket the snapshot is read from."
+					},
+					{
+						"name": "readPublishedHome.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose snapshot is read."
+					},
+					{
+						"name": "readPublishedHome.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, used to reject snapshots older than the overview TTL."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPublishedHome",
+						"type": "Promise<OwnerHomeSnapshot | null>",
+						"description": "The stored snapshot when it is within the overview TTL and still parses, otherwise null."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A bucket read failure is passed through; unreadable or invalid stored JSON yields null instead."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readHomeSnapshot",
+				"inputs": [
+					{
+						"name": "readHomeSnapshot.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket the snapshot or overview is read from."
+					},
+					{
+						"name": "readHomeSnapshot.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose Home is read."
+					},
+					{
+						"name": "readHomeSnapshot.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, used for freshness checks."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeSnapshot",
+						"type": "Promise<OwnerHomeSnapshot | null>",
+						"description": "The fresh published snapshot, else a minimal snapshot built from the stored tracker overview with no agents, plans or runs, else null."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readControlled",
+				"inputs": [
+					{
+						"name": "readControlled.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket the controlled list is read from."
+					},
+					{
+						"name": "readControlled.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose list is read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readControlled",
+						"type": "Promise<string[]>",
+						"description": "The stored controlled session ids, or an empty list when none are stored or they no longer parse."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A bucket read failure is passed through; an invalid stored list yields an empty list."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeControlled",
+				"inputs": [
+					{
+						"name": "changeControlled.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket the controlled list is stored in."
+					},
+					{
+						"name": "changeControlled.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose list changes."
+					},
+					{
+						"name": "changeControlled.change",
+						"type": "{ id: string; add: boolean }",
+						"required": true,
+						"description": "The session id to add (add true) or remove (add false)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeControlled",
+						"type": "Promise<string[] | null>",
+						"description": "The new list after the change (an id appears once, moved to the end when re-added), or null when it would exceed 20 ids and nothing is written."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-hub-home-home-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

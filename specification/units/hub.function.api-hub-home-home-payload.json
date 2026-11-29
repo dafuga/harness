@@ -1,0 +1,151 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-payload",
+	"uid": "u_ooyz5jlojf",
+	"kind": "function",
+	"title": "homePayload",
+	"responsibility": "Defines the zod schemas for what the Mac publishes to Hub Home (agents, open asks, reminders, plans, runs, providers) and for Home chat outcomes and controlled-session changes, and parses a published Home snapshot.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homePayload.ts"],
+		"symbols": [
+			"parseHomePayload",
+			"chatId",
+			"chatInput",
+			"chatOutcome",
+			"controlledChange",
+			"controlledIds"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "parseHomePayload.value",
+				"type": "unknown",
+				"required": true,
+				"description": "The published Home snapshot JSON.",
+				"unknownReason": "Untrusted JSON from the Mac; the function validates it against the snapshot schema."
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseHomePayload",
+				"type": "unknown",
+				"description": "The validated snapshot with text fields sanitized and its overview re-parsed by parseOverviewPayload."
+			},
+			{
+				"name": "chatOutcome",
+				"type": "unknown",
+				"description": "Schema for the Mac's outcome of one chat message: a chat id and a status of sent, refused or unconfirmed, with no other fields."
+			},
+			{
+				"name": "controlledChange",
+				"type": "unknown",
+				"description": "Schema for one Tracker agent value the owner adds or removes as a session he controls himself."
+			},
+			{
+				"name": "controlledIds",
+				"type": "unknown",
+				"description": "Schema for the stored list of at most 20 controlled session ids."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The value fails the Home snapshot schema (missing fields, too-long text, bad dates, more than the allowed number of entries, or ask options without exactly one recommended)."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "parseHomePayload",
+				"inputs": [
+					{
+						"name": "parseHomePayload.value",
+						"type": "unknown",
+						"required": true,
+						"description": "The published Home snapshot JSON.",
+						"unknownReason": "Untrusted JSON from the Mac; the function validates it against the snapshot schema."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseHomePayload",
+						"type": "unknown",
+						"description": "The validated snapshot with text fields sanitized and its overview re-parsed by parseOverviewPayload."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The value fails the Home snapshot schema (missing fields, too-long text, bad dates, more than the allowed number of entries, or ask options without exactly one recommended)."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-chat-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-provider-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-privacy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homePayload.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

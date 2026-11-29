@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.api-health-site-report-not-found-error",
+	"uid": "u_tnfko7k2df",
+	"kind": "function",
+	"title": "SiteReportNotFoundError",
+	"responsibility": "Error class, named 'SiteReportNotFoundError', that the site report repository throws when a report does not belong to this site.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/routes/api/health/SiteReportNotFoundError.ts"],
+		"symbols": ["SiteReportNotFoundError"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/routes/api/health/SiteReportNotFoundError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/routes/api/health/SiteReportNotFoundError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
