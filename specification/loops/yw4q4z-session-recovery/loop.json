@@ -2,7 +2,7 @@
 	"name": "yw4q4z-session-recovery",
 	"goal": "Distinguish a watchdog context handoff from a lost session and verify recovery across a hub restart",
 	"createdAt": "2026-11-29T14:51:29.794Z",
-	"updatedAt": "2026-11-29T14:54:33.134Z",
+	"updatedAt": "2026-11-29T15:22:37.438Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:22:37.438Z",
+			"evidence": "The unchanged watchdog context regression failed at 7c361ba960 and passed on 59c8be6b69, classifying the deliberately closed pane and allowing a same-model continuation."
 		},
 		{
 			"id": "siblings",

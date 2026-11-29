@@ -2,7 +2,7 @@
 	"name": "yw4q4z-dispatch-timeout",
 	"goal": "Keep Tracker SQLite writable and roll back partial changes when a dispatch tick times out or a host command fails",
 	"createdAt": "2026-11-29T15:18:14.930Z",
-	"updatedAt": "2026-11-29T15:19:21.108Z",
+	"updatedAt": "2026-11-29T15:20:52.594Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:20:49.347Z",
+			"evidence": "The failed dispatch boundary checks the shared SQLite driver transaction state and rolls back an open transaction before clearing the tick. The original error is preserved."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:20:52.594Z",
+			"evidence": "Green 1c4e00135d passed the unchanged test: it rolled back the partial write, accepted a new journal note, and dispatched on the next tick."
 		},
 		{
 			"id": "siblings",
