@@ -65,15 +65,18 @@ test('a flag with options reaches the Hub, and a tap answers it on the Tracker b
 		expect(listed.agents).toEqual([]);
 		const agent = listed.asks[0];
 		expect(agent).toMatchObject({ question: 'Ship the synthetic release?', options });
-		const tap = chatInput.parse({
-			id: crypto.randomUUID(),
-			agentId: agent.id,
-			itemId: agent.itemId,
-			kind: 'answer',
-			question: agent.question,
-			text: 'Ship it',
-			option: 1
-		});
+		const tap = {
+			...chatInput.parse({
+				id: crypto.randomUUID(),
+				agentId: agent.id,
+				itemId: agent.itemId,
+				kind: 'answer',
+				question: agent.question,
+				text: 'Ship it',
+				option: 1
+			}),
+			choice: { effect: options[0].effect }
+		};
 		const receipt = await deliverHomeChat(tap, home, tracker.fetcher);
 		expect(receipt.status).toBe('sent');
 		const answered = tracker.items.get('asked1');
@@ -84,6 +87,15 @@ test('a flag with options reaches the Hub, and a tap answers it on the Tracker b
 			answered_by: 'Daniel via Hub'
 		});
 		expect(answered?.answered_at).toBeTruthy();
+
+		// The sender can still hold the Home reading from before another device answered.
+		const repeated = await deliverHomeChat(
+			{ ...tap, id: crypto.randomUUID() },
+			home,
+			tracker.fetcher
+		);
+		expect(repeated.status).toBe('refused');
+		expect(tracker.items.get('asked1')).toEqual(answered);
 	} finally {
 		tracker.close();
 	}
