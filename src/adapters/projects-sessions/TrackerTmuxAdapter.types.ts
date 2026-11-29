@@ -22,6 +22,8 @@ export interface TrackerTmuxNudge {
 	message: string;
 	/** Which sessions may match; defaults to Chief of Staff or Tracker worker names. */
 	names?: RegExp;
+	/** Check application state just before typing and submitting the message. */
+	stillCurrent?: () => boolean;
 }
 
 export interface TrackerTmuxClose {

@@ -2,11 +2,9 @@
 	"name": "zhr8pr-fresh-alerts",
 	"goal": "A CoS watchdog send uses current item and condition state, drops and records stale alerts, labels age, and delivers each condition once after backlog or restart.",
 	"createdAt": "2026-11-29T21:12:39.618Z",
-	"updatedAt": "2026-11-29T21:13:17.540Z",
+	"updatedAt": "2026-11-29T21:19:46.832Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,7 +25,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T21:19:46.832Z",
+			"evidence": "Clean-snapshot red checkpoint 7da418c42d. The n7d3cb send after its 12:05 window, the unflagged eha6tr drill, ordinary expiry, requeue dedupe and age assertions failed before the implementation."
 		},
 		{
 			"id": "implement",

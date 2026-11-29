@@ -42,7 +42,7 @@ export function trackerAnswerDelivery(
 }
 
 /** Read the current answer generation. A replaced ask or a closed item has nothing to deliver. */
-function pendingAnswers(store: TrackerPersistenceService) {
+export function pendingAnswers(store: TrackerPersistenceService, itemId?: string) {
 	return store.database
 		.prepare(
 			`SELECT i.id, i.chief_answer IS NOT NULL AS privateReview, i.answered_at AS answeredAt, json_extract(i.clocks, '$.answer') AS generation,
@@ -52,6 +52,7 @@ function pendingAnswers(store: TrackerPersistenceService) {
 					AS keepBlocked
 			FROM items i
 			WHERE i.deleted = 0 AND coalesce(i.kind,'task') = 'task'
+				AND (? IS NULL OR i.id = ?)
 				AND (i.status IN ('open','in_progress','blocked') OR (i.status = 'done' AND i.chief_answer IS NOT NULL))
 				AND ((i.resolved = 1 AND i.needs_daniel = 0) OR i.chief_answer IS NOT NULL)
 				AND i.answered_at IS NOT NULL
@@ -60,7 +61,7 @@ function pendingAnswers(store: TrackerPersistenceService) {
 				AND NOT EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = i.id
 					AND instr(n.text, ? || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
 		)
-		.all(receiptPrefix) as PendingTrackerAnswer[];
+		.all(itemId ?? null, itemId ?? null, receiptPrefix) as PendingTrackerAnswer[];
 }
 
 function clearResolvedAnswerAlerts(
@@ -96,7 +97,9 @@ async function deliverAnswer(
 ) {
 	const { id, generation } = answer;
 	const local = run.node === store.node;
-	if (local && (await submitAnswer(store, driver, { answer, run }, signal))) {
+	const stillCurrent = () => answerAttemptCurrent(store, answer, run);
+	if (!stillCurrent()) return;
+	if (local && (await submitAnswer(store, driver, { answer, run, stillCurrent }, signal))) {
 		store.appendLocal({
 			itemId: id,
 			actor: 'Tracker',
@@ -106,6 +109,7 @@ async function deliverAnswer(
 		});
 		return;
 	}
+	if (!stillCurrent()) return;
 	if (answer.keepBlocked && run.state === 'finished') return;
 	if (at - answeredAt < (local ? alertGrace : remoteAlertGrace)) return;
 	recordWatchdogAlert(
@@ -122,10 +126,30 @@ async function deliverAnswer(
 	);
 }
 
+function answerAttemptCurrent(
+	store: TrackerPersistenceService,
+	answer: PendingTrackerAnswer,
+	run: TrackerAnswerAttempt['run']
+) {
+	if (!pendingAnswers(store, answer.id).some(({ generation }) => generation === answer.generation))
+		return false;
+	const latest = new TrackerRunReadRepository(store.database, store.node)
+		.list({ itemId: answer.id })
+		.filter(({ started_at }) => started_at != null)
+		.at(-1);
+	return latest?.id === run.id && latest.node === run.node && latest.state === run.state;
+}
+
 async function submitAnswer(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	{ answer, run }: Pick<TrackerAnswerAttempt, 'answer' | 'run'>,
+	{
+		answer,
+		run,
+		stillCurrent
+	}: Pick<TrackerAnswerAttempt, 'answer' | 'run'> & {
+		stillCurrent: () => boolean;
+	},
 	signal: AbortSignal
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
@@ -136,7 +160,8 @@ async function submitAnswer(
 			{
 				session: tmux,
 				message: answerPrompt(answer),
-				expected: { startedAt, cli, key: recordedPaneKey(store, run.id) }
+				expected: { startedAt, cli, key: recordedPaneKey(store, run.id) },
+				stillCurrent
 			},
 			signal
 		)

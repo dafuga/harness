@@ -1,14 +1,20 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
+import { acknowledgeCosReceipt, trackerAlertDisposition } from './trackerCosAcknowledged';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
 import { watchCosDelivery } from './trackerCosDelivery';
-import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
+import {
+	cosReceiptReference,
+	recordCosReceipts,
+	sendWatchdogAlerts,
+	unsentCosAlerts
+} from './trackerHostCos';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerCosRoundPorts } from './trackerCosDelivery.types';
 
 const interval = 60_000;
+const discardKey = 'watchdog_cos_discards';
 
 /** Once a minute: refresh the other computer's alerts, check for stuck delivery, then send. */
 export function trackerCosRound(
@@ -20,25 +26,15 @@ export function trackerCosRound(
 	let lastRun = -Infinity;
 	let peerAlerts: readonly TrackerWatchdogAlert[] = [];
 	const raised = () => [...local(), ...peerAlerts, ...trackerChiefReviewAlerts(store)];
-	const acknowledged = () => trackerAlertAcknowledged(store);
-	const alerts = () => {
-		const dealtWith = acknowledged();
-		return raised().filter((alert) => !dealtWith(alert));
-	};
+	const alerts = (record = false) => eligibleCosAlerts(store, raised(), now(), record);
 	return {
-		alerts,
+		alerts: () => alerts(),
 		acknowledge: (reference: string) => acknowledgeCosReceipt(store, reference, raised()),
 		async run(signal: AbortSignal, urgent: boolean) {
 			if (!urgent && now() - lastRun < interval) return;
 			lastRun = now();
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
-			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
-			const deliverable = alerts().filter(({ kind }) => kind !== 'missing');
-			recordCosReceipts(
-				store,
-				unsentCosAlerts(store, raised().filter(acknowledged())),
-				deliverable
-			);
+			const deliverable = alerts(true).filter(({ kind }) => kind !== 'missing');
 			const pending = unsentCosAlerts(store, deliverable);
 			const confirmed =
 				pending.length && (await driver.receipts?.(pending, signal).catch(() => undefined));
@@ -50,10 +46,35 @@ export function trackerCosRound(
 					deliverable
 				);
 			// Checked before sending, so a send that throws cannot hide the backlog.
-			const acknowledgedNow = acknowledged();
-			const open = deliverable.filter((alert) => !acknowledgedNow(alert));
-			watchCosDelivery(store, unsentCosAlerts(store, open), now());
+			const open = () => alerts(true).filter(({ kind }) => kind !== 'missing');
+			watchCosDelivery(store, unsentCosAlerts(store, open()), now());
 			await sendWatchdogAlerts(store, driver, open, signal);
 		}
 	};
+}
+
+function eligibleCosAlerts(
+	store: TrackerPersistenceService,
+	alerts: readonly TrackerWatchdogAlert[],
+	at: number,
+	record: boolean
+) {
+	const disposition = trackerAlertDisposition(store, at);
+	const discarded = new Map<string, string>(JSON.parse(store.getMeta(discardKey) ?? '[]'));
+	const originalSize = discarded.size;
+	const open = alerts.filter((alert) => {
+		const receipt = `${cosReceiptReference(alert)}:${alert.at}`;
+		if (discarded.has(receipt)) return false;
+		const reason = disposition(alert);
+		if (record && reason) discarded.set(receipt, reason);
+		return !reason;
+	});
+	if (discarded.size === originalSize) return open;
+	const entries = [...discarded];
+	store.writeMeta({ [discardKey]: JSON.stringify(entries.slice(-5000)) });
+	for (const [receipt, reason] of entries.slice(originalSize))
+		process.stderr.write(
+			`${JSON.stringify({ event: 'tracker-cos-alert-dropped', receipt, reason, at })}\n`
+		);
+	return open;
 }
