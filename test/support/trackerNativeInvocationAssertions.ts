@@ -65,6 +65,8 @@ export async function verifyIsolatedInspection(
 ) {
 	const db = new DatabaseSync(':memory:');
 	const store = new TrackerPersistenceService(db, failed.node);
+	for (const { itemId } of [failed, healthy])
+		store.appendLocal({ itemId, fields: { title: 'Fixture', status: 'open' } });
 	const { runner } = trackerHostRunner(store, launcher, () => undefined);
 	const lifetime = new AbortController().signal;
 	const backup = tmux + '-fixture-original';
