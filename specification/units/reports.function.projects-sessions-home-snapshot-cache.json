@@ -4,8 +4,8 @@
 	"uid": "u_4y4hyawg6f",
 	"kind": "function",
 	"title": "homeSnapshotCache",
-	"responsibility": "Owns the homeSnapshotCache shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Keeps the last ready Home snapshot for the verified account and describes its freshness during a live refresh.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -21,54 +21,63 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "readHomeSnapshotCache.account",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Verified account identifier used to select and validate the stored snapshot."
 			},
 			{
 				"name": "saveHomeSnapshotCache.record",
 				"type": "HomeSnapshotCache",
-				"required": true
+				"required": true,
+				"description": "Account, observation time, ready Home snapshot, and controlled agents for the current reading."
 			},
 			{
 				"name": "clearHomeSnapshotCache.account",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Verified account identifier whose stored Home snapshot is removed."
 			},
 			{
 				"name": "homeSnapshotFreshness.at",
 				"type": "number | null",
-				"required": true
+				"required": true,
+				"description": "Time the displayed snapshot was observed, in epoch milliseconds, or null when there is no saved timestamp."
 			},
 			{
 				"name": "homeSnapshotFreshness.updating",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether a refresh of the displayed Home view is in progress."
 			}
 		],
 		"outputs": [
 			{
 				"name": "readHomeSnapshotCache",
-				"type": "HomeSnapshotCache | null"
+				"type": "HomeSnapshotCache | null",
+				"description": "The matching ready snapshot and its timestamp, or null when there is no usable stored reading."
 			},
 			{
 				"name": "saveHomeSnapshotCache",
-				"type": "void"
+				"type": "void",
+				"description": "Stores only sanitized display data for a ready snapshot. If storage fails, live Home continues."
 			},
 			{
 				"name": "clearHomeSnapshotCache",
-				"type": "void"
+				"type": "void",
+				"description": "Removes the account’s snapshot when storage is available."
 			},
 			{
 				"name": "homeSnapshotFreshness",
-				"type": "string"
+				"type": "string",
+				"description": "Updating… during a refresh, As of followed by the local time for a saved reading, or an empty string."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "readHomeSnapshotCache",
@@ -76,17 +85,19 @@
 					{
 						"name": "readHomeSnapshotCache.account",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Verified account identifier used to select and validate the stored snapshot."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readHomeSnapshotCache",
-						"type": "HomeSnapshotCache | null"
+						"type": "HomeSnapshotCache | null",
+						"description": "The matching ready snapshot and its timestamp, or null when there is no usable stored reading."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "saveHomeSnapshotCache",
@@ -94,17 +105,19 @@
 					{
 						"name": "saveHomeSnapshotCache.record",
 						"type": "HomeSnapshotCache",
-						"required": true
+						"required": true,
+						"description": "Account, observation time, ready Home snapshot, and controlled agents for the current reading."
 					}
 				],
 				"outputs": [
 					{
 						"name": "saveHomeSnapshotCache",
-						"type": "void"
+						"type": "void",
+						"description": "Stores only sanitized display data for a ready snapshot. If storage fails, live Home continues."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "clearHomeSnapshotCache",
@@ -112,17 +125,19 @@
 					{
 						"name": "clearHomeSnapshotCache.account",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Verified account identifier whose stored Home snapshot is removed."
 					}
 				],
 				"outputs": [
 					{
 						"name": "clearHomeSnapshotCache",
-						"type": "void"
+						"type": "void",
+						"description": "Removes the account’s snapshot when storage is available."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "homeSnapshotFreshness",
@@ -130,22 +145,25 @@
 					{
 						"name": "homeSnapshotFreshness.at",
 						"type": "number | null",
-						"required": true
+						"required": true,
+						"description": "Time the displayed snapshot was observed, in epoch milliseconds, or null when there is no saved timestamp."
 					},
 					{
 						"name": "homeSnapshotFreshness.updating",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Whether a refresh of the displayed Home view is in progress."
 					}
 				],
 				"outputs": [
 					{
 						"name": "homeSnapshotFreshness",
-						"type": "string"
+						"type": "string",
+						"description": "Updating… during a refresh, As of followed by the local time for a saved reading, or an empty string."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
