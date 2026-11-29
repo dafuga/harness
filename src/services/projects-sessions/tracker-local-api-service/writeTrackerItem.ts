@@ -68,18 +68,8 @@ function writeReviewedAnswer(
 }
 
 function reviewedOption(item: TrackerItemRow, reviewed: TrackerItemValue) {
-	const stale = () => trackerItemError('the published ask changed or closed', 409);
-	if (!reviewed || typeof reviewed !== 'object' || Array.isArray(reviewed)) throw stale();
-	const { question, label, effect, confirm, since } = reviewed as Readonly<
-		Record<string, TrackerItemValue>
-	>;
+	const { question, label, effect, since } = reviewedAsk(item, reviewed);
 	const rawQuestion = item.question ?? '';
-	if (
-		!trackerStructuredAsk(item) ||
-		sanitizeTrackerText(rawQuestion).slice(0, 2000) !== question ||
-		(item.confirm ?? null) !== confirm
-	)
-		throw stale();
 	const options = trackerAskOptions(item.options);
 	const matches = options.flatMap((option, index) =>
 		sanitizeTrackerText(option.label).slice(0, 80) === label &&
@@ -87,13 +77,31 @@ function reviewedOption(item: TrackerItemRow, reviewed: TrackerItemValue) {
 			? [index]
 			: []
 	);
-	if (matches.length !== 1) throw stale();
+	if (matches.length !== 1) throw staleReviewedAsk();
 	const index = matches[0];
 	const original = options[index];
 	// A projected string can hide differences. In that case require the same publication.
 	const exact = rawQuestion === question && original.label === label && original.effect === effect;
-	if ((item.confirm || !exact) && trackerAskAge(item, 0).asked_at !== since) throw stale();
+	if ((item.confirm || !exact) && trackerAskAge(item, 0).asked_at !== since)
+		throw staleReviewedAsk();
 	return index + 1;
+}
+
+function reviewedAsk(item: TrackerItemRow, reviewed: TrackerItemValue) {
+	if (!reviewed || typeof reviewed !== 'object' || Array.isArray(reviewed))
+		throw staleReviewedAsk();
+	const ask = reviewed as Readonly<Record<string, TrackerItemValue>>;
+	if (
+		!trackerStructuredAsk(item) ||
+		sanitizeTrackerText(item.question ?? '').slice(0, 2000) !== ask.question ||
+		(item.confirm ?? null) !== ask.confirm
+	)
+		throw staleReviewedAsk();
+	return ask;
+}
+
+function staleReviewedAsk() {
+	return trackerItemError('the published ask changed or closed', 409);
 }
 
 function itemRoute(

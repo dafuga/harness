@@ -118,16 +118,25 @@ export function resolveHomeDecision(
 	return resolveHomeAnswer(input, ask);
 }
 
+type AnswerableAsk = Pick<HomeOpenAsk, 'question' | 'options' | 'confirm' | 'since'>;
+
 /** An option may move, but its question, effect and required confirmation still have to match. */
 export function resolveHomeAnswer(
 	input: HomeChatInput,
-	ask: Pick<HomeOpenAsk, 'question' | 'options' | 'confirm' | 'since'> | undefined
+	ask: AnswerableAsk | undefined
 ): HomeChatInput | null {
 	if (!ask || ask.question !== input.question) return null;
 	if (input.option === undefined) return input;
 	if (ask.confirm && input.confirmed !== true) return null;
-	const choice = input.choice;
-	if (!choice) return ask.options[input.option - 1]?.label === input.text ? input : null;
+	if (!input.choice) return ask.options[input.option - 1]?.label === input.text ? input : null;
+	return remapReviewedChoice(input, ask, input.choice);
+}
+
+function remapReviewedChoice(
+	input: HomeChatInput,
+	ask: AnswerableAsk,
+	choice: NonNullable<HomeChatInput['choice']>
+) {
 	if (choice.confirm !== ask.confirm || (ask.confirm && choice.since !== ask.since)) return null;
 	const matches = ask.options
 		.map(({ label, effect }, index) =>
