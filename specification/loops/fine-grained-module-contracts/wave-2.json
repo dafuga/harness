@@ -74,6 +74,11 @@
 					"id": "unexpected-service-error-is-generic-500",
 					"title": "A non-VaultBrokerError thrown by a service becomes a generic 500",
 					"assert": "Fixture: import VaultBrokerServerAdapter (src/adapters/accounts-access/VaultBrokerServerAdapter), VaultBrokerClientAdapter and VaultBrokerError (src/validators/accounts-access/VaultBrokerError). Use withTempDir('vault-server-', ...) and socketPath = join(directory, 'sock', 'broker.sock'). Fake ports cast with `as never`: broker = { create: vi.fn(() => ({ requestId: 'r1' })), status: vi.fn(() => 'pending'), claim: vi.fn(() => ({ claimed: true })), cancel: vi.fn(() => 'cancelled'), queue: vi.fn(() => []), decide: vi.fn(() => 'approved') }, keeper = { issue: vi.fn(), attach: vi.fn(), finish: vi.fn() }, devices = { issue: vi.fn(() => ({ nonce: 'n' })) }. server = new VaultBrokerServerAdapter({ broker, keeper, devices, socketPath, peerUid: () => 1234 } as never); await server.listen(); always await server.close() in finally. Valid ticket body: const ticket = { requestId: 'a'.repeat(32), receipt: 'A'.repeat(43) } (43 base64url chars = 32 bytes). Make broker.status vi.fn(() => { throw new Error('db password leaked'); }). Call client.call('/v1/session/status', ticket). Assert rejection toMatchObject({ status: 500, message: 'Broker error.' }). Then make broker.claim throw new VaultBrokerError(409, 'Already claimed.') and assert client.call('/v1/session/claim', ticket) rejects toMatchObject({ status: 409, message: 'Already claimed.' })."
+				},
+				{
+					"id": "viewer-grant-status",
+					"title": "The viewer grant route exposes only its grant status",
+					"assert": "Use the disposable broker socket fixture and mocked privateBrowser delivery. Send an existing schema-valid synthetic proof from the vault broker test fixture to privateBrowserPhonePaths.viewerGrant. Stub delivery.grantViewer to return true then false. Assert responses {status:\"approved\"} and {status:\"unavailable\"}, and each fake receives the proof. Use no live approval or secret."
 				}
 			]
 		},
@@ -1367,7 +1372,7 @@
 				{
 					"id": "private-entry-offers-and-returns-receipt",
 					"title": "POST /private-entry returns 202 with the receipt when the phone offer is made",
-					"assert": "gate.request = vi.fn(async () => ({ requestId: 'r1' })); nativeEntry.reviewedField = vi.fn(() => ({ field: 'scope' })); nativeEntry.delivery.offer = vi.fn(() => true); deviceId 'dev1'. POST /private-entry -> 202 body { requestId: 'r1' }; gate.request called with 'dev1'; offer called with ('r1', 'dev1', { field: 'scope' }); gate.cancel not called."
+					"assert": "gate.request = vi.fn(async () => ({ requestId: 'r1' })); nativeEntry.reviewedField = vi.fn(() => ({ field: 'scope' })); nativeEntry.delivery.offer = vi.fn(() => true); deviceId 'dev1'. POST /private-entry -> 202 body { requestId: 'r1' }; gate.request called with 'dev1' and undefined; offer called with ('r1', 'dev1', { field: 'scope' }); gate.cancel not called."
 				},
 				{
 					"id": "private-entry-unavailable-cancels-window",
@@ -1378,6 +1383,11 @@
 					"id": "read-route-returns-result-only-while-ready",
 					"title": "POST /read returns the reviewed result only when the gate is still ready",
 					"assert": "gate.read = vi.fn(async (op) => ({ value: 1 })); gate.status = vi.fn(() => 'ready'); reviewedRead is the config function. POST /read -> 200 body { result: { value: 1 } } and gate.read called with config.reviewedRead. If gate.read resolves undefined -> 409 { error: 'Read unavailable' }. If read resolves a value but gate.status returns 'private' -> 409 { error: 'Read unavailable' }."
+				},
+				{
+					"id": "configured-viewer-requires-grant",
+					"title": "A configured mock viewer requires both presentation and input admission",
+					"assert": "Use the existing disposable adapter socket and fake gate whose request resolves {requestId:\"r1\"}, with viewerEntry.prepare a stub, viewerEntry.show resolving true and gate.permitsInput initially true. Call the ordinary private entry route; assert receipt {requestId:\"r1\"}, request called with \"dev1\" and the prepare stub, and native delivery unused. Repeat with permitsInput false; assert 409 and cancellation of r1. Use no browser, actual phone or secret."
 				}
 			]
 		},

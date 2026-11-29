@@ -1,0 +1,1938 @@
+{
+	"contracts": [
+		{
+			"unit": "config.agents-providers-completion-hooks",
+			"symbol": "completionHooksConfig",
+			"states": [
+				{
+					"id": "config-shape",
+					"title": "Declare the completion hooks and their scopes.",
+					"assert": "Assert file is harness.completion.json, simplify is simplify-contract and reduce is reduce-module-bytes. Checks order is simplify-contract/orchestrator, reduce-module-bytes/module, then security-review for orchestrator and module. First two required and enabled; both security entries optional and disabled."
+				}
+			]
+		},
+		{
+			"unit": "guide.development-tooling-design-canvas",
+			"symbol": "designCanvasGuide",
+			"states": [
+				{
+					"id": "guide-contract",
+					"title": "Document canvas creation, review and attachment workflow.",
+					"assert": "Assert guide topic design and steps include harness design list/new/add/update/render/attach, render PNG review, pull request landing, Hub branch URL and Tracker item attachment. Rules require self-contained artboard-size metadata and prohibit scripts, links, frames, forms, external assets."
+				}
+			]
+		},
+		{
+			"unit": "guide.development-tooling-ui-design",
+			"symbol": "uiDesignGuide",
+			"states": [
+				{
+					"id": "registered-guide",
+					"title": "The design guide publishes its instructions and examples",
+					"assert": "Import uiDesignGuide. Assert topic \"ui-design\", six steps, rule and anti-pattern arrays identical to uiDesignPatternRules and uiDesignAntiPatterns, and exampleCommands exactly [\"harness info ui-design\",\"harness audit .\"]."
+				}
+			]
+		},
+		{
+			"unit": "hub.config.public-site-home-download",
+			"symbol": "homeDownloadConfig",
+			"states": [
+				{
+					"id": "mac-download-is-requested-dynamically-and-ios-remains-pending",
+					"title": "The public home page config requests the Mac archive by path and leaves iOS pending.",
+					"assert": "Import homeDownloadConfig; assert deep equality {mac:{path:'/downloads/Harness-mac-arm64.zip',mediaType:'application/zip'},ios:null}. This is a value contract, so no service or network fixture is needed."
+				}
+			]
+		},
+		{
+			"unit": "hub.controller.hub-agent",
+			"symbol": "HubAgentController.handle",
+			"states": [
+				{
+					"id": "executor-and-method-gates",
+					"title": "Require available executor and POST method.",
+					"assert": "Use packages/hub/test/controllers/hub-agent.test.ts fake Context. With executor unavailable return status 503 {error:'executor-offline'}; with available executor and GET return 405 {error:'method-denied'}."
+				},
+				{
+					"id": "membership-origin-payload",
+					"title": "Authorize each request and validate agent operation inputs.",
+					"assert": "With owner project, available executor and same-origin POST startRun containing exact projectId, valid revision branch/commit and UUID requestId, assert execute receives parsed input/revision and authorize callback. Reader role yields forbidden and executor.revoke(actor.id,projectId); foreign origin without Bearer returns 403 origin-denied; unsupported method, cross-project input or invalid events cursor returns invalid-input."
+				},
+				{
+					"id": "revoked-during-run",
+					"title": "Recheck membership before and after execution.",
+					"assert": "Fake api.getProject owner on first checks then rejection after executor.execute. Assert controller rejects with that rejection and calls executor.revoke on API failure; also assert authorize callback checks membership while executor runs."
+				}
+			]
+		},
+		{
+			"unit": "hub.controller.hub-api",
+			"symbol": "HubApiController.handle",
+			"states": [
+				{
+					"id": "auth-short-circuit",
+					"title": "Return an authentication response before routing.",
+					"assert": "Use HubApiController test fixture dependencies from packages/hub/test/controllers/hub-api-controller.test.ts. Make runtime.auth.handle return Response('denied',{status:401}); handle GET https://hub.example.test/api/projects returns that same response and does not call actor or project APIs."
+				},
+				{
+					"id": "route-and-decode",
+					"title": "Route project reads and reject invalid project paths.",
+					"assert": "Use controller fixture with authenticated actor and API spies. GET /api/projects returns listProjects result; GET /api/projects/<valid UUID>/snapshot dispatches project snapshot read. Invalid UUID project path returns invalid-input. Malformed percent escape is mapped through hubHttpFailure."
+				},
+				{
+					"id": "method-and-not-found",
+					"title": "Reject unsupported project methods and routes.",
+					"assert": "POST /api/projects collection dispatches collection handler; GET unsupported /api/nope returns JSON {error:'not-found'} status 404. Unsupported method to collection returns {error:'method-denied'} status 405. A hosted execution mutation returns hosted-execution-denied status 403."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-hub-home",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "get-routes-to-home-handler",
+					"title": "GET delegates directly to the shared Home handler.",
+					"assert": "Import GET from packages/hub/src/routes/api/hub-home/+server.ts and handleHome from ./handleHome; assert GET is the same function reference as handleHome."
+				},
+				{
+					"id": "put-routes-to-home-handler",
+					"title": "PUT delegates directly to the shared Home handler.",
+					"assert": "Import PUT from packages/hub/src/routes/api/hub-home/+server.ts and handleHome from ./handleHome; assert PUT is the same function reference as handleHome."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-hub-home-agents",
+			"symbol": "POST",
+			"states": [
+				{
+					"id": "home-agent-methods",
+					"title": "Route both supported methods to the same handler.",
+					"assert": "Mock ../handleHome; assert POST and DELETE are the same imported handler function and each receives SvelteKit event unchanged."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-hub-home-chat",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "chat-methods",
+					"title": "All three chat methods share the Home handler",
+					"assert": "Import the route and handleHome with $env/dynamic/private mocked. Assert GET, POST, and PUT each equal handleHome. HTTP response state coverage belongs to the shared handler policy."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-hub-home-doc",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "all-supported-methods-delegate-to-hub-home-handler",
+					"title": "GET, POST and PUT use the same Hub home policy handler.",
+					"assert": "Import GET, POST and PUT from routes/api/hub-home/doc/+server.ts and handleHome from ../handleHome; assert each exported handler is the same function reference as handleHome. Endpoint policy behavior remains covered by hub-home/homePolicy tests."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-push",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "push-route-alias",
+					"title": "Route GET and POST through the shared push handler.",
+					"assert": "Mock ./handlePush; assert GET and POST exports are the same function and each returns the delegated handler response unchanged."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-push-sender",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "push-handler-forwarding",
+					"title": "Route GET and POST through the push handler.",
+					"assert": "Import endpoint with mocked handlePush dependency and call GET then POST using same Request fixture; assert both delegate to handlePush with exact request and return its Response unchanged."
+				},
+				{
+					"id": "push-auth-error",
+					"title": "Preserve push handler response on rejected access.",
+					"assert": "With endpoint dependency fixture returning JSON {error:'session-required'} status 401, assert GET and POST each preserve status, body and headers."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-push-subscription",
+			"symbol": "POST",
+			"states": [
+				{
+					"id": "post-routes-to-push-handler",
+					"title": "POST delegates directly to the push subscription handler.",
+					"assert": "Import POST from packages/hub/src/routes/api/push/subscription/+server.ts and handlePush from ../handlePush; assert POST is the same function reference as handlePush."
+				},
+				{
+					"id": "delete-routes-to-push-handler",
+					"title": "DELETE delegates directly to the push subscription handler.",
+					"assert": "Import DELETE from packages/hub/src/routes/api/push/subscription/+server.ts and handlePush from ../handlePush; assert DELETE is the same function reference as handlePush."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-sync-v1-path",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "sync-context",
+					"title": "Pass environment-derived sync dependencies to shared route handler.",
+					"assert": "Use endpoint test harness with mocked $env/dynamic/private and platform env; invoke GET/POST/PUT and assert serveSync receives original request, resolved sessions, DB, CACHE bucket, ACCOUNT_SYNC or null, and one captured now timestamp."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-tracker-overview",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "read-policy",
+					"title": "GET forwards the request with host configuration and current time",
+					"assert": "Mock $env/dynamic/private with fixture owner, mock overviewSessions to return fixture sessions and serveTrackerOverview to return a fixed Response. Freeze Date.now at 1000. Call GET with a fixture request and platform containing CACHE stub; assert same Response and an exact dependency object with fixture ownerId, sessions, platform bucket, now 1000."
+				},
+				{
+					"id": "write-policy",
+					"title": "PUT uses the same policy and allows platform environment precedence",
+					"assert": "Mock $env with owner \"env-owner\" and pass platform env with owner \"platform-owner\" and CACHE fixture. Freeze Date.now at 2000. Call PUT with a fake JSON Request using method PUT, assert same policy Response, request identity unchanged, ownerId \"platform-owner\" and now 2000."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.api-tracker-overview-deliveries",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "get-and-head-share-credential-and-feed-policy",
+					"title": "GET and HEAD invoke the same delivery policy with configured owner sessions and evidence bucket.",
+					"assert": "Mock private env and provide fake platform.env with HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID:'owner-1' and an in-memory fake R2 bucket. Invoke GET with a RequestEvent for the feature-delivery API path and fake sessions resolving actor owner-1; assert response comes from serveFeatureDeliveries and has private, no-store plus nosniff headers. Assert HEAD is the same function as GET."
+				},
+				{
+					"id": "missing-owner-is-refused",
+					"title": "An unset owner configuration makes the delivery endpoint return not found.",
+					"assert": "Use platform.env without HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID and fake request for the delivery endpoint; assert GET returns 404 and does not read or write the bucket."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.download-mac",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "vetted-download",
+					"title": "Serve only the provisioned immutable Mac archive.",
+					"assert": "Use fake platform DOWNLOADS bucket and HARNESS_MAC_DOWNLOAD_KEY='releases/mac-arm64/'+('a'.repeat(40))+'/Harness.zip'. GET exact /downloads/Harness-mac-arm64.zip with no query calls bucket.get(key), streams body, and sets application/zip, attachment filename, exact content-length, nosniff and no-store."
+				},
+				{
+					"id": "opaque-refusal-head",
+					"title": "Refuse aliases and invalid bindings without revealing storage keys.",
+					"assert": "For missing bucket/key/object, invalid key shape, other asset, trailing slash, or any query, GET and HEAD return identical opaque 404 text 'Not found', content-type text/plain; charset=utf-8, no-store and nosniff, with no object lookup when request/key invalid. Valid HEAD calls bucket.head only and has null body."
+				}
+			]
+		},
+		{
+			"unit": "hub.endpoint.projects-sessions-api-outgoing-drafts",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "draft-methods-delegate",
+					"title": "Serve outgoing draft GET and POST through the shared handler.",
+					"assert": "Use packages/hub/test/routes/projects-sessions/outgoing-drafts-api.test.ts fixture and mock serveOutgoingDrafts. Assert GET and POST invoke it with original Request and return identical Response."
+				},
+				{
+					"id": "draft-no-store",
+					"title": "Keep private outgoing-draft responses uncached.",
+					"assert": "Use endpoint fixture for an authenticated GET and a POST write. Assert each response has Cache-Control no-store and expected draft JSON/body from shared handler."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-approval",
+			"symbol": "hubApproval",
+			"states": [
+				{
+					"id": "returns-latest-exactly-bound-approval",
+					"title": "The latest approval matching the design, option, contract and images is returned.",
+					"assert": "Build HubSourceContext entries with two valid approval JSON documents under `${plan.path}/designs/approvals/`, same unitId/version/contractHash/notesSha256 and sorted image file/hash bindings, approvedAt 2026-01-01 and 2026-01-02. Stub hubRead to return each JSON. hubApproval(context,plan,value) returns the latter approval."
+				},
+				{
+					"id": "ignores-approval-with-different-image-binding",
+					"title": "An approval whose image binding differs from the design is ignored.",
+					"assert": "Use one schema-valid approval matching plan unitId, version, notes hash and contractHash but with an image sha256 different from the design image. hubApproval resolves undefined."
+				},
+				{
+					"id": "option-approval-binds-only-selected-option",
+					"title": "An approval for one option cannot approve another design option.",
+					"assert": "Provide value.options with ids option-a and option-b and distinct image bindings. Store an approval whose option is option-a and call with design option-b binding. hubApproval resolves undefined."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-attached-record",
+			"symbol": "hubAttachedRecord",
+			"states": [
+				{
+					"id": "valid-attached-record",
+					"title": "Validate attached record and declared files against sealed evidence.",
+					"assert": "Use evidence fixture; provide valid record.json, manifest with matching identity/status and declared file facts matching held byte hashes and media types. Assert returned object is shallow copy with parsed record and no added problems."
+				},
+				{
+					"id": "invalid-record-and-seal",
+					"title": "Report invalid record JSON, seal and manifest mismatches.",
+					"assert": "hubRecordJson on invalid UTF-8 or malformed JSON returns undefined. hubAttachedRecord with no parsed record appends 'record.json is not a record'; mismatched seal or manifest identity appends documented problem, and mismatched file declaration adds its path-specific problem. Referenced scenario captures are excluded from declared capture comparison."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-catalog",
+			"symbol": "hubCatalog",
+			"states": [
+				{
+					"id": "empty-catalog",
+					"title": "An empty revision retains no listing, units or plan records",
+					"assert": "Mock hubRecords and hubPlans to resolve [], source.changed to resolve []. Supply synthetic repo \"fixture/project\" and commit \"rev\". Assert hubCatalog(context) equals {items:[],listed:[],units:[],plans:[],records:[]} and changed(\"fixture/project\",\"rev\") called once."
+				},
+				{
+					"id": "owned-blob-paths",
+					"title": "Owned source paths return only matching blob entries",
+					"assert": "Call hubOwnedPaths with entries [\"src/feature.ts\",\"src/dir/a.ts\",\"src/dir-extra/b.ts\",\"src/dir\"] as blob, blob, blob, tree respectively, and unit.owns.source [\"src/feature.ts\",\"src/dir/\"]. Assert [\"src/feature.ts\",\"src/dir/a.ts\"]."
+				},
+				{
+					"id": "manifest-category",
+					"title": "A committed plan must agree with a supplied canonical manifest",
+					"assert": "Call hubAttestPlan on plan {unitId:\"component.fixture\",category:\"component\",slug:\"fixture\"}, matching unit.kind \"component\", then unit.kind \"service\". Assert first returns undefined and second throws HarnessArtifactUnavailableError with code \"artifact-corrupt\" and message \"Harness artifact unavailable\"."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-designs",
+			"symbol": "hubDesigns",
+			"states": [
+				{
+					"id": "design-files-are-sorted-and-enriched-in-version-order",
+					"title": "Valid design records are returned in ascending version order with image and approval details.",
+					"assert": "Use HubSourceContext with fixture tree containing design.json for v001 and v002, fake hubRead returning each valid fixture JSON and referenced prompt/notes bytes, and fake hubApproval/image helpers. Call hubDesigns(context,plan); assert versions ['v001','v002'] and each version carries decoded prompt, images and approval result."
+				},
+				{
+					"id": "version-gap-is-rejected",
+					"title": "A missing sequence number between design versions is rejected.",
+					"assert": "Fixture tree contains valid v001 and v003 design files with contract hashes matching their content. Call hubDesigns(context,plan); assert hubFail is raised because sorted version numbers do not equal their one-based positions."
+				},
+				{
+					"id": "design-record-must-match-plan-and-contract-hash",
+					"title": "Design files with another unit identity or a mismatched contract hash are rejected.",
+					"assert": "Call design(context,plan,path) with valid-schema JSON but unitId different from plan.unitId, or contractHash that differs from hubContractHash(contract); assert the hub failure response, without returning the design."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-entity",
+			"symbol": "hubEntity",
+			"states": [
+				{
+					"id": "entity-projection",
+					"title": "Project a matching catalog entity with its source and relations.",
+					"assert": "Use packages/hub/test/support/projectionFixture.ts, with unit id from fixture and source history tree. Assert result includes item, its contract, owned files, size, relationships and thread count/output derived from supplied shared threads; history receives query.branch."
+				},
+				{
+					"id": "entity-not-found",
+					"title": "Reject an entity that is absent from the selected catalog.",
+					"assert": "Use same fixture with entityId 'page.missing'; assert hubEntity rejects/returns hubFail('not-found') according to service result and does not fetch documentation or plan version images."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-file",
+			"symbol": "hubEvidenceFile",
+			"states": [
+				{
+					"id": "evidence-file-read",
+					"title": "Read a manifest-listed evidence file and bind its digest.",
+					"assert": "Use packages/hub/test/support/evidenceFixture.ts. Supply pinned source commit/tree, manifest SHA-256 and file declaration with exact path, sha256 and byte length; fake adapter returns bytes and matching Git blob. Assert bytes returned, problems empty and frozen fact has Git blob SHA."
+				},
+				{
+					"id": "evidence-file-integrity",
+					"title": "Reject oversized or mismatched evidence files.",
+					"assert": "With evidenceFileLimit+1 declared bytes assert evidence-file-too-large without reading. For absent path assert problem names '<path> is missing from the evidence branch'; mismatched manifest declaration reports '<path> does not match its manifest'; mismatched cache hash returns cache-hash-mismatch."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-query",
+			"symbol": "hubEvidenceQuery",
+			"states": [
+				{
+					"id": "read-query-rebuilds-public-fields",
+					"title": "Evidence query reconstructs validated scope fields and takes the project ID from the route.",
+					"assert": "Call hubEvidenceQuery(new Request('https://hub.example/api?entityId=desktop.page.root&commit='+ 'a'.repeat(40)+'&branch=main&mode=current&projectId=attacker&path=%2Ftmp%2Ffake'), 'project-good'); assert result equals {entityId:'desktop.page.root',commit:'a'.repeat(40),branch:'main',mode:'current',projectId:'project-good'} and has no path field."
+				},
+				{
+					"id": "artifact-query-adds-nullable-capture-fields",
+					"title": "Artifact query fills omitted optional revision and viewport fields with null.",
+					"assert": "Call hubArtifactQuery with valid required artifact query parameters including side, recordId, scenarioId, state, evidenceId and sha256 but omit viewport, notesRevision and evidenceRevision. Assert those three returned fields are null and projectId comes from the route."
+				},
+				{
+					"id": "invalid-query-returns-standard-failure",
+					"title": "Invalid public evidence fields return the invalid-input failure response.",
+					"assert": "Call hubEvidenceQuery with mode=both and a route project ID. Assert result is the hubFail('invalid-input') response."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-read",
+			"symbol": "hubEvidenceRead",
+			"states": [
+				{
+					"id": "evidence-get-json",
+					"title": "Read GET evidence as JSON for the route project.",
+					"assert": "Build EvidenceRead context with actor fixture, route projectId and GET Request query for evidence; projection.evidence receives actor, route project ID and parsed query and its result is returned as JSON Response."
+				},
+				{
+					"id": "artifact-headers-and-method",
+					"title": "Return artifact bytes with safe headers and reject non-GET.",
+					"assert": "With GET operation artifact and projection.artifact returning bytes [1,2], mediaType image/png, response body bytes match, Content-Type image/png, Cache-Control no-store and X-Content-Type-Options nosniff. POST returns status 405 and {error:'method-denied'} without projection calls."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-registry",
+			"symbol": "hubEvidenceRegistry",
+			"states": [
+				{
+					"id": "missing-scenarios",
+					"title": "No scenario entries leaves the revision scenario registry empty",
+					"assert": "Use a stub context with entries [], hubRecords resolving [], and a namespace spy on revisionRegistry that returns a fixture object. Await hubEvidenceRegistry; assert revisionRegistry called with [], [], new Map(), and baselines from an empty ledger, and return fixture identity."
+				},
+				{
+					"id": "scenario-name-mismatch",
+					"title": "Scenario IDs must match the committed path",
+					"assert": "Use the existing valid scenario fixture from the Hub evidence tests with id \"fixture\" yet expose blob path specification/scenarios/other.json through fake hubRead, with no budget ledger. Assert rejection HarnessArtifactUnavailableError, message \"Harness artifact unavailable\", code \"artifact-corrupt\"."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-revision",
+			"symbol": "hubEvidenceRevision",
+			"states": [
+				{
+					"id": "revision-reads-exact-commit-and-assembles-evidence",
+					"title": "A valid commit assembles source facts, evidence views, revision reasons and legacy identifiers.",
+					"assert": "Use evidenceFixture() and sourceAt() from hub/test/support/evidenceFixture plus the Hub pinned-history test setup. Call hubEvidenceRevision(base,history,changedCommit); assert facts.commit is changedCommit, detail.commit matches it, detail.registry was built at that pinned commit, judged.records matches status views, and returned legacy contains only note entries of kind legacy-report."
+				},
+				{
+					"id": "missing-or-mismatched-source-facts-are-refused",
+					"title": "Unavailable or mismatched source commit facts return the unreadable evidence failure.",
+					"assert": "Provide base.source.facts resolving undefined, then facts with commit not equal to the requested commit. In both cases assert hubEvidenceRevision rejects with the hub failure status/code 'evidence-unreadable' and does not load attached evidence."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-scope",
+			"symbol": "hubEvidenceContext",
+			"states": [
+				{
+					"id": "evidence-context-pin",
+					"title": "Resolve authorized project source and branch tip.",
+					"assert": "Use packages/hub/test/support/evidenceFixture.ts. For existing project and branch main, hubEvidenceContext returns base, tip and repository, and base identity records actor and requested branch. Empty projectId yields hubFail('forbidden'); unknown branch yields 'evidence-unreadable'; current mode with commit not equal tip yields 'evidence-stale'."
+				},
+				{
+					"id": "evidence-pin-ancestry",
+					"title": "Advance evidence pins only along reachable revisions.",
+					"assert": "Build base identity with existing notes/evidence revisions; same requested pins pass without reaches calls. Changed values require both existing and requested refs and source.reaches(repository,{tip:existing,commit:wanted}) true; missing/unreachable ref returns hubFail('evidence-stale'), success updates identity pins."
+				},
+				{
+					"id": "historical-scope-parent",
+					"title": "Build evidence scope only for reachable registered entities.",
+					"assert": "For query commit equal tip current mode, reachability succeeds and result includes head detail and null parent. Commit mode reads exact first parent; unknown entity or unreachable commit yields hubFail('evidence-unreadable'), absent first-parent facts produce null parent."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-evidence-views",
+			"symbol": "hubEvidenceViews",
+			"states": [
+				{
+					"id": "view-valid-statuses",
+					"title": "Project attached records and retain validity problems.",
+					"assert": "Use evidenceFixture history fake with two statuses, one attachment parsing record id r and one no record. Assert result includes only r with status validity/problems and capture media rewritten to media/<sha256>.<extension>."
+				},
+				{
+					"id": "origin-exact-id",
+					"title": "Load an origin only when attached record id matches.",
+					"assert": "Set history.verifications to include record r then fake attached.load(r) with parsed record id r; assert attachment returned. Unknown id or loaded record with another id returns undefined; verifications/load rejection propagates unchanged."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"symbol": "hubHttp",
+			"states": [
+				{
+					"id": "json-response-has-no-store-security-headers",
+					"title": "Hub JSON responses disable caching and set the expected security headers.",
+					"assert": "Call hubHttp({ok:true},201); assert status 201, JSON body {ok:true}, Cache-Control 'no-store', Referrer-Policy 'no-referrer', and X-Content-Type-Options 'nosniff'."
+				},
+				{
+					"id": "body-requires-json-content-type",
+					"title": "A request without JSON content type becomes invalid input.",
+					"assert": "Call hubBody(new Request('https://hub.example/api',{method:'POST',headers:{'Content-Type':'text/plain'},body:'{}'})); assert it returns hubFail('invalid-input')."
+				},
+				{
+					"id": "body-rejects-malformed-or-nonobject-json",
+					"title": "Malformed JSON and valid non-object JSON are rejected.",
+					"assert": "Call hubBody with application/json request body '{' and with body '[]'. Both return hubFail('invalid-input')."
+				},
+				{
+					"id": "body-accepts-object-json",
+					"title": "A JSON object body is returned as its record fields.",
+					"assert": "Call hubBody with application/json request body '{\"projectId\":\"p1\"}'. Assert result equals {projectId:'p1'}."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-notes",
+			"symbol": "hubNotes",
+			"states": [
+				{
+					"id": "pinned-notes",
+					"title": "Read valid pinned note blobs and memoize by context.",
+					"assert": "Use packages/hub/test/utils/hub-notes.test.ts fixtures; pinned commit with paths for 40-character lowercase commit IDs and mode 100644 yields a Map from IDs to parsed ReadNote values. Repeated call with same base object/revision shares the promise; separate base object reads independently."
+				},
+				{
+					"id": "empty-and-invalid-notes",
+					"title": "Return empty notes for null pin and reject malformed note trees.",
+					"assert": "hubNotes(base,null) resolves a fresh empty Map without source reads. Pinned invalid notes return hubFail('invalid-notes'); exclude tree entries with non-blob modes or non-40-hex normalized paths."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-options",
+			"symbol": "hubOptions",
+			"states": [
+				{
+					"id": "single-design",
+					"title": "A former single design without options remains valid",
+					"assert": "Use existing Hub design fixture with images=[] and options absent. Assert hubOptions(design) returns the same object."
+				},
+				{
+					"id": "owned-images",
+					"title": "Ordered options accept exactly their distinct image hashes",
+					"assert": "Use existing complete design fixture with top-level images a.png hash \"a\".repeat(64) and b.png hash \"b\".repeat(64); options o1 direction \"Open\" claiming a.png, o2 direction \"Compact\" claiming b.png, with other fields from fixtures. Assert same object."
+				},
+				{
+					"id": "duplicate-direction",
+					"title": "Case and whitespace do not make two design directions distinct",
+					"assert": "Use valid two-option fixture with distinct image hashes and directions \"Open\" and \" open \". Assert HarnessArtifactUnavailableError, code \"artifact-corrupt\", message \"Harness artifact unavailable\"."
+				},
+				{
+					"id": "wrong-image-hash",
+					"title": "An option cannot claim a different digest for the same file",
+					"assert": "Use complete fixture with top-level a.png hash \"a\".repeat(64) and one o1 option claiming a.png with hash \"b\".repeat(64). Assert HarnessArtifactUnavailableError, code \"artifact-corrupt\"."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-pinned-source",
+			"symbol": "hubPinnedSource",
+			"states": [
+				{
+					"id": "immutable-commit-resolves-exact-tree-and-cache-scope",
+					"title": "A pinned commit returns its exact tree and retains the requesting cache identity.",
+					"assert": "Use sourceAt fixture from hub/test/utils/hub-tree-at.test.ts. Call hubPinnedSource(base,commit) with a lowercase 40-hex commit; assert commit matches, entries are source.tree(repository,commit), and identity equals base.identity with requestedRef replaced by commit."
+				},
+				{
+					"id": "invalid-or-moved-revision-is-rejected",
+					"title": "Only a lowercase full commit hash that resolves to itself is accepted.",
+					"assert": "Call with 'not-a-commit' and assert hub failure 'invalid-evidence-revision' without invoking source.resolve. Then use 40 lowercase hex but fake resolve returning another commit and assert the same failure."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-schemas",
+			"symbol": "hubSchemas",
+			"states": [
+				{
+					"id": "schemas-accept-records",
+					"title": "Parse valid hosted plan, design and approval records.",
+					"assert": "Use packages/hub/test/utils/hub-options.test.ts and hub-shell-plans.test.ts fixtures. hubSchemas with hubPlanSchema, hubDesignSchema valid v001, and hubApprovalSchema valid UUID record returns parsed data; legacy optional revisions/options work and regular schemas strip unknown keys."
+				},
+				{
+					"id": "schemas-reject-corrupt-record",
+					"title": "Convert rejected schema values to artifact-corrupt.",
+					"assert": "Call hubSchemas with hubDesignSchema and {version:'bad'}; assert Error message 'Invalid Harness artifact' and code artifact-corrupt; no partial value is returned."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.hub-snapshot",
+			"symbol": "hubSnapshot",
+			"states": [
+				{
+					"id": "branch-and-commit-selection",
+					"title": "Select branch tip and enforce requested commit.",
+					"assert": "Use projectionFixture source history branches [{name:'main',tip:'a'.repeat(40)}], query branch null/commit null; assert selected main tip and read-only snapshot. Missing requested branch returns hubFail('not-found'); resolved commit mismatch returns hubFail('revision-mismatch')."
+				},
+				{
+					"id": "cache-identity",
+					"title": "Key cached snapshots by actor and source identity.",
+					"assert": "Call twice with identical project, actor and query using fake hubProjectionCache; assert source snapshot computed once and returned cache identity includes actor id, project id, collaboration commit and source commit."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.networking-security-hub-dock-page",
+			"symbol": "hubDockPage",
+			"states": [
+				{
+					"id": "signed-in-route-shows-dock",
+					"title": "A non-null route outside the excluded prefixes shows the dock.",
+					"assert": "hubDockPage(\"/(app)/home\") returns true."
+				},
+				{
+					"id": "excluded-routes-hide-dock",
+					"title": "Public site, native and invite routes hide the dock.",
+					"assert": "hubDockPage(\"/(public-site)/home\"), hubDockPage(\"/native/pair\") and hubDockPage(\"/invite/abc\") each return false."
+				},
+				{
+					"id": "null-route-hides-dock",
+					"title": "An unresolved route does not show the dock.",
+					"assert": "hubDockPage(null) returns false."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-merge",
+			"symbol": "mergeHomeSnapshots",
+			"states": [
+				{
+					"id": "empty-single",
+					"title": "An empty input has no snapshot and a single snapshot keeps its identity",
+					"assert": "Call mergeHomeSnapshots([]), assert null. Call with one complete OwnerHomeSnapshot fixture, assert the returned object equals that same reference."
+				},
+				{
+					"id": "sync-states-merge",
+					"title": "Agent severity sets display state while live sessions use the per-node maximum",
+					"assert": "Use two existing owner-home snapshots with the same agent id in states idle and working respectively and sessions 2 and 3, with valid since dates and tasks for fixture item A and B. Assert one merged entry with state working, sessions 3, both tasks and no duplicate ids."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"symbol": "homeHeadline",
+			"states": [
+				{
+					"id": "headline-counts-live-sessions-and-asks",
+					"title": "The headline reports the highest live session count and structured asks.",
+					"assert": "Use HomeAgent fixtures with sessions 1 and subAgents.sessions 2, liveSessions 1, needs 1 and runningAgentCount 1. Assert homeHeadline returns '3 sessions running for 1 agent, 1 needs you'. With no sessions and needs 0 assert 'Nothing is running yet'; with needs 2 assert 'Nothing is running, 2 need you'."
+				},
+				{
+					"id": "quota-and-credit-labels-use-stable-formatting",
+					"title": "Numeric credit balances and low quota levels use their display labels.",
+					"assert": "Assert creditsLabel('23725') is '23,725', creditsLabel('22.5') is '22.5', and creditsLabel('Unlimited') is unchanged. Assert warningFor(9) is 'critical', warningFor(10) is 'low', warningFor(25) is null."
+				},
+				{
+					"id": "lisbon-reset-time-is-deterministic",
+					"title": "Quota reset labels use the Lisbon clock and fixed supplied time.",
+					"assert": "With now Date.parse('2026-11-29T10:00:00Z'), assert quotaReset('2026-11-29T12:00:00Z',now) includes 'in 2h 0m'; a null reset returns 'Reset time unknown', and a past time returns 'Reset due'. Assert resetClock(null,now) is 'reset time unknown'."
+				}
+			]
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"symbol": "HomeView",
+			"states": [
+				{
+					"id": "home-view-shape",
+					"title": "Describe ready and partial Home projection fields.",
+					"assert": "Typecheck a HomeView fixture with overview null, agents null, empty openAsks/pastDue/controlled, owner false, linkedComputers 0, computers null, trackerConnected/quotaConnected false, now 0. ReadHomeResult permits transient true, optional actorId, nullable snapshot and optional live/outgoingDrafts."
+				},
+				{
+					"id": "home-view-native",
+					"title": "Keep native project actions optional.",
+					"assert": "Typecheck HomeView.native with projects null, openProject callback, projectBusy false and notices []; HomeCardsProps requires view/open/send/receipt and allows optional needsOnly."
+				}
+			]
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"symbol": "serveTrackerOverview",
+			"states": [
+				{
+					"id": "overview-auth-path",
+					"title": "Require configured owner session on canonical route.",
+					"assert": "Use packages/hub/test/controllers/tracker-overview-api.test.ts fixture. Wrong path or owner unset returns 404 not-found; no session returns 401 session-required; actor other than configured owner returns 403 forbidden. Responses include private no-store and nosniff headers."
+				},
+				{
+					"id": "read-cache-expiry",
+					"title": "Read only valid fresh overview snapshots.",
+					"assert": "Set bucket fixture and owner key; a stored valid snapshot younger than 90000ms returns 200 ready snapshot; absent, expired, future timestamp or invalid payload returns 503 {status:'unavailable'}. GET with invalid query returns 400 invalid-input."
+				},
+				{
+					"id": "publish-body-and-clear",
+					"title": "Validate bounded native publication and clear unavailable snapshots.",
+					"assert": "Native PUT session resource projects with no query and valid ready JSON stores snapshot, returns 204. unavailable payload clears key and returns 204. Oversized body (>256*1024 bytes), wrong method/session, or malformed payload returns documented forbidden/invalid-input response; cache key is SHA-256 owner-scoped JSON name."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.hub-attached",
+			"symbol": "HubAttachedService",
+			"states": [
+				{
+					"id": "same-pointer-load-is-memoized",
+					"title": "Concurrent loads of one immutable evidence pointer share one read promise.",
+					"assert": "Use the in-memory source and signed manifest fixtures from packages/hub/test/support/evidenceReaders.ts, create HubAttachedService(context), and call load(pointer) twice before awaiting. Assert both references resolve to the same HubAttachedRecord object and the pinned source manifest is read once."
+				},
+				{
+					"id": "invalid-path-and-unreachable-commit-return-problems",
+					"title": "Unsafe pointers and commits outside the pinned history are reported without reading file contents.",
+					"assert": "Use the evidenceReaders fixture; call load with path 'records/../outside' and assert problems ['evidence pointer is not valid']. Then supply reaches returning false for a structurally valid pointer and assert a problem saying the short commit is not part of the pinned evidence. Assert hubRaw was not called in either case."
+				},
+				{
+					"id": "read-file-rechecks-attested-bytes-and-size",
+					"title": "A file read is returned only when its pinned blob still matches the attested record and size limit.",
+					"assert": "Build a valid manifest and file hashes in an in-memory Git fixture. Call readFile(pointer,'record.json'); assert returned bytes equal the fixture and not larger than artifactLimit. Change the blob after load, call again, and assert hub failure 'artifact-refused'. A fact larger than artifactLimit fails with 'artifact-too-large' without fetching bytes."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.hub-evidence",
+			"symbol": "HubEvidenceService",
+			"states": [
+				{
+					"id": "evidence-cache-principal",
+					"title": "Cache evidence per actor and query while reauthorizing reads.",
+					"assert": "Use packages/hub/test/support/evidenceFixture.ts and actor fixture. First evidence call builds answer; identical call uses cache but calls api.getProject again and returns structured clone. Change actor or query to create distinct key; insert 9 distinct answers and assert cache retains at most 8."
+				},
+				{
+					"id": "artifact-listed-and-pinned",
+					"title": "Return only listed pinned artifacts within the size limit.",
+					"assert": "Use evidenceFixture with capture named in pinned record. Matching artifact query returns verified bytes/media type after authorization; unlisted/corrupt capture returns artifact-refused; oversized file returns artifact-too-large; changed repository identity at final authorization returns forbidden."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.hub-projection",
+			"symbol": "HubProjectionService",
+			"states": [
+				{
+					"id": "snapshot-project-access",
+					"title": "Load a project snapshot through its source context.",
+					"assert": "Use packages/hub/test/support/projectionFixture.ts to construct context and fake API project lookup. snapshot(actor,projectId,{branch:null,commit:null}) delegates selected project to hubSnapshot; assert returned snapshot includes selected commit and read-only capabilities."
+				},
+				{
+					"id": "source-owned-file",
+					"title": "Serve only regular files owned by the requested unit.",
+					"assert": "Projection fixture has registry unit owns.source ['src/a.ts'] and tree entry regular 100644 blob. source query for src/a.ts returns exact UTF-8 text; unowned path returns hubFail('forbidden'); absent entity returns same forbidden result."
+				},
+				{
+					"id": "entity-history-pagination",
+					"title": "Resolve catalog entities and request history in fixed pages.",
+					"assert": "With fixture entity in catalog, history asks history adapter for 20 entries at requested page and returns results. Entity missing from unit and plan catalogs returns hubFail('not-found')."
+				},
+				{
+					"id": "image-thread-evidence-binding",
+					"title": "Reject missing design images and threads.",
+					"assert": "Use projectionFixture plans/threads; image query with unknown plan returns hubFail('not-found'); messages for thread absent from collaboration response returns hubFail('not-found'); matching thread forwards actor/project/entity/commit."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.hub-record-status",
+			"symbol": "HubRecordStatusService",
+			"states": [
+				{
+					"id": "all-returns-request-scoped-notes",
+					"title": "all returns the notes map captured in the request context.",
+					"assert": "Construct with context.notes as Map([ [\"c1\", {entries:[],problems:[]}] ]); service.all() resolves that same Map."
+				},
+				{
+					"id": "verifications-flattens-verification-entries",
+					"title": "Verification lines from all notes are returned in source order.",
+					"assert": "Set notes to two entries, each with one verification and one non-verification entry. verifications() returns exactly the two verification entries in map and entry order."
+				},
+				{
+					"id": "status-uses-sealed-record-outcome",
+					"title": "A valid attached sealed record determines the commit verification status.",
+					"assert": "Provide one verification line for record r and evidence e, attached.load(e) returning sealed record {id:\"r\",status:\"passed\"} with no problems, and tree/identity fakes returning no issue. status(\"c1\") returns {commit:\"c1\",verified:true,records:[{record:\"r\",status:\"passed\",valid:true,problems:[],evidence:\"e\"}],problems:[]}."
+				},
+				{
+					"id": "status-deduplicates-record-lines",
+					"title": "Repeated verification notes for one record are loaded once.",
+					"assert": "Use the Hub record-status fixture and duplicate the same valid record line. Assert one status row is returned, and the fake loader for its evidence is called twice total: once for validating the line and once for reading sealed status. Verify duplicates do not add more loads."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.networking-security-browser-computer",
+			"symbol": "BrowserComputerService",
+			"states": [
+				{
+					"id": "connect-approved-fake",
+					"title": "Connect only after an approved pairing exchange.",
+					"assert": "Use packages/hub/test/services/networking-security/browser-computer.test.ts mock pairing/runtime fixture, no live host. Approved state exchanges pending pairing and returns granted projects as {id,name}; refused or expired state rejects RemoteFailure('failed','The computer did not accept the connection.')."
+				},
+				{
+					"id": "home-chat-doc",
+					"title": "Route home requests through the connected wire client.",
+					"assert": "With fake connected wire, home(hostId,lost) requests homeSnapshot; chat(message) sends homeChat with a copied object; readDocument(itemId,id) sends homeDocument. Before a connection, chat rejects RemoteFailure('offline')."
+				},
+				{
+					"id": "host-binding-close",
+					"title": "Reject mismatched host and close the local connection.",
+					"assert": "Fake computer endpoint answers a different hostId; assert RemoteFailure('failed','The Hub answered for a different computer.'). Invalid address rejects 'Computer address is invalid.'; close terminates fake connection and invokes lost callback."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.networking-security-linked-home",
+			"symbol": "LinkedHomeService",
+			"states": [
+				{
+					"id": "empty-linked-list",
+					"title": "An empty linked-computer list returns an empty Home readout",
+					"assert": "Construct LinkedHomeService with fake BrowserApi returning {computers:[]} for the list call, synthetic actor and create spy. Await read(); assert exactly {linked:0,answered:0,snapshot:null} and no create call."
+				},
+				{
+					"id": "unavailable-list",
+					"title": "A failed computer list adds the unlisted marker",
+					"assert": "Construct with aggregate list fake rejecting Error(\"fixture unavailable\"). Await read(); assert {linked:0,answered:0,snapshot:null,unlisted:true} and no attempt to connect."
+				},
+				{
+					"id": "unseen-chat-target",
+					"title": "Chat is not sent before a computer shows the requested target",
+					"assert": "Construct with fake API and create spy. Before reading Home, call chat with an existing synthetically valid input from the Linked Home tests. Assert null and no calls to create."
+				}
+			]
+		},
+		{
+			"unit": "hub.service.networking-security-linked-home-chat",
+			"symbol": "homeChatReceipt",
+			"states": [
+				{
+					"id": "only-confirmed-receipt-status-is-preserved",
+					"title": "Sent and refused receipts preserve only a valid message identity.",
+					"assert": "Assert homeChatReceipt('ask-1',{status:'sent',messageId:'0123456789-abcdef01'}) equals {id:'ask-1',status:'sent',messageId:'0123456789-abcdef01'}. A refused receipt without messageId equals {id:'ask-1',status:'refused'}. Invalid message IDs are omitted."
+				},
+				{
+					"id": "untrusted-response-is-unconfirmed",
+					"title": "Missing, malformed or unexpected receipt status is treated as unconfirmed.",
+					"assert": "Assert homeChatReceipt('ask-1',null), homeChatReceipt('ask-1',{}), and homeChatReceipt('ask-1',{status:'queued',messageId:'0123456789-abcdef01'}) each equal {id:'ask-1',status:'unconfirmed'}."
+				},
+				{
+					"id": "write-target-must-be-visible-in-snapshot",
+					"title": "A Home chat write is reported only when its target appears in the owner snapshot.",
+					"assert": "Use a fake OwnerHomeSnapshot. For armed reminder match both itemId and exact timestamp. For a message require matching agent/item/run unless agentId is 'cos'. For a note require agent/item. For an ask require itemId/question. Assert each matching case true and a one-field mismatch false."
+				}
+			]
+		},
+		{
+			"unit": "module.contracts",
+			"symbol": "componentManifestSchema",
+			"states": [
+				{
+					"id": "manifest-schema-valid",
+					"title": "Parse valid component and scenario manifests.",
+					"assert": "Use fixture manifests from test/readable-unit-contracts.test.ts. componentManifestSchema.parse accepts valid component manifest with id/kind/status/owns/contract; scenarioManifestSchema accepts declared scenario id/states."
+				},
+				{
+					"id": "manifest-schema-invalid",
+					"title": "Reject malformed identities and schema fields.",
+					"assert": "Assert unitIdPattern accepts 'page.home' and rejects uppercase or single-segment identity. componentManifestSchema.safeParse rejects malformed manifest; scenarioManifestSchema.safeParse rejects malformed states; unitsConfigSchema rejects duplicate or invalid unit entries."
+				},
+				{
+					"id": "measurement-record-schemas",
+					"title": "Validate typed measurements and verification records.",
+					"assert": "Parse fixture capture, measurement, profile, scenario result, verification record and budget finding via their exported schemas; invalid digest/required numeric fields fail safeParse."
+				}
+			]
+		},
+		{
+			"unit": "planning.entry.index",
+			"symbol": "handlePlanningRequest",
+			"states": [
+				{
+					"id": "call-operation",
+					"title": "The dispatcher returns the own operation response",
+					"assert": "Supply a fake PlanningApi object with an own async operation such as list returning {count:1}, narrowed at the fixture boundary. Call handlePlanningRequest with that own key and fixture input; assert {ok:true,value:{count:1}} and operation gets the same input."
+				},
+				{
+					"id": "unknown-operation",
+					"title": "A non-own operation receives the stable error envelope",
+					"assert": "Call handlePlanningRequest with ordinary fake api object and an unknown operation key. Assert exactly {ok:false,error:{code:\"invalid-input\",message:\"Unknown planning operation\",path:null}}."
+				},
+				{
+					"id": "operation-error",
+					"title": "An operation failure retains the public error message and code",
+					"assert": "Use an own fake operation that rejects Object.assign(new Error(\"Fixture not found\"),{code:\"not-found\"}). Assert full return {ok:false,error:{code:\"not-found\",message:\"Fixture not found\",path:null}}."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-commit",
+			"symbol": "planCommit",
+			"states": [
+				{
+					"id": "files-commit-updates-staged-index-and-working-tree",
+					"title": "Plan files are written into the planned commit on the selected branch.",
+					"assert": "Use an isolated temporary Git repository fixture with initial commit parent, temporary index directory, fake LFS-free file map {'src/plan.txt':'planned'}, and CommitContext {parent,branch:'main',commit:<prepared child commit>,temp}. Call planCommit(git,files,context); assert main advances to context.commit, file contents equal 'planned', and lock path is removed."
+				},
+				{
+					"id": "locked-index-refuses-without-overwriting-existing-files",
+					"title": "An existing Git index lock refuses the planned commit and preserves project files.",
+					"assert": "In a temp Git repository, create .git/index.lock and existing src/plan.txt='before'. Call planCommit with a new file value and assert plan failure code 'repository-busy', message 'Git index is locked', branch and file contents remain unchanged, and the pre-existing lock remains intact."
+				},
+				{
+					"id": "failed-ref-update-restores-files-and-index",
+					"title": "A failure after materializing plan files restores the previous branch and file contents.",
+					"assert": "Use temp Git fixture with existing src/plan.txt='before'; make fake Git throw during update-ref after stageFiles and materialize. Assert planCommit rejects with that same failure, branch remains at context.parent, file content is restored to 'before', and temporary index lock is removed."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-data",
+			"symbol": "planData",
+			"states": [
+				{
+					"id": "canonical-object-array",
+					"title": "Sort object keys while preserving array order.",
+					"assert": "Assert planData of object keys b then a and undefined field yields sorted JSON with a before b and omitted undefined. Array [2,1] preserves order and differs from [1,2]. hash of fixture text equals SHA-256 lowercase hex."
+				},
+				{
+					"id": "parse-and-fail",
+					"title": "Normalize malformed artifact JSON to PlanningError.",
+					"assert": "json of object emits canonical serialization plus one trailing newline. parse(Buffer.from('{bad')) throws PlanningError code artifact-corrupt, message 'Invalid artifact JSON', path null. fail with invalid-input and fixture message throws PlanningError with those fields."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-design",
+			"symbol": "planDesign",
+			"states": [
+				{
+					"id": "design-commit",
+					"title": "Write a design version with hashed prompt and image metadata.",
+					"assert": "Use planning test Git fixture from packages/planning/test/planning-images.test.ts, valid component unit and PNG bytes. planDesign appends version and commits prompt/image files; assert returned commit metadata, prompt hash, image hash, dimensions and base revision."
+				},
+				{
+					"id": "approval-current-version",
+					"title": "Approve only the latest design with matching content bindings.",
+					"assert": "Use plan fixture with latest v001, stored image bytes and contract. approve matching version/reviewer/contractHash/image hashes returns committed current approval; older version or altered image binding rejects with declared planning error."
+				},
+				{
+					"id": "read-image-verifies-bytes",
+					"title": "Read images only after hash and dimensions verify.",
+					"assert": "readImage fixture identifies unit/version/file and returns PNG bytes plus stored metadata when digest, length and dimensions match; altered bytes reject artifact-tampered. readImages preserves requested hash order at one pinned revision."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-git",
+			"symbol": "revision",
+			"states": [
+				{
+					"id": "revision-validates-and-resolves-commit",
+					"title": "A safe revision is resolved as a full commit object ID.",
+					"assert": "With fake Git run resolving Buffer.from(\"a\".repeat(40)+\"\\n\"), revision(git,\"main\") resolves the trimmed 40-character hash and calls run with [\"rev-parse\",\"--verify\",\"main^{commit}\"]."
+				},
+				{
+					"id": "unsafe-revision-is-rejected-before-git",
+					"title": "Empty, option-like and control-character revisions are rejected before invoking Git.",
+					"assert": "For values \"\", \"--help\" and \"bad\\nname\", revision(git,value) rejects with error code unknown-revision and message \"Invalid revision\"; fake git.run has no calls."
+				},
+				{
+					"id": "blob-requires-regular-file",
+					"title": "Blob reads reject missing and non-regular Git tree entries.",
+					"assert": "With fake Git returning empty string for ls-tree, blob(git,\"a\".repeat(40),\"spec/a.md\") rejects code artifact-missing message \"Missing artifact spec/a.md\". Return tree entry beginning \"120000 blob\" and it rejects code unsafe-path message \"Non-regular artifact\"."
+				},
+				{
+					"id": "safe-path-rejects-traversal-and-symlinks",
+					"title": "Artifact paths reject traversal segments and symlink components.",
+					"assert": "safePath(git,\"spec/../secret\") rejects with code unsafe-path message \"Unsafe path\". With fake lstat reporting a component is a symlink, safePath(git,\"spec/link/file\") rejects with \"Symlink artifact path\"."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-history",
+			"symbol": "planHistory",
+			"states": [
+				{
+					"id": "plan-history-events",
+					"title": "Map plan file changes into ordered history events.",
+					"assert": "Use fake Git run responses for revisionInfo, planIdentity, commits and diff-tree. For files plan.json, designs/v001/design.json, designs/approvals/a.json, threads/t/thread.json and threads/t/messages.ndjson assert events plan-created, design-added v001, design-approved a, thread-opened t and message-appended t respectively."
+				},
+				{
+					"id": "limit-and-path",
+					"title": "Limit history to commits touching the selected plan path.",
+					"assert": "Call planHistory(git,{unitId:'page.home',revision:'fixture-rev',limit:2}); assert commits receives resolved revision, limit 2 and plan path; result keeps unitId, resolved revision and only returned entries. Invalid limit outside integer 1..500 rejects invalid-input."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-identity",
+			"symbol": "planIdentity",
+			"states": [
+				{
+					"id": "missing-identity",
+					"title": "A well-formed unknown unit has no plan",
+					"assert": "Use an empty disposable Git tree or mock the planGit paths port to resolve []. Assert findIdentity(git,\"HEAD\",\"component.fixture\") null and planIdentity rejects code \"not-found\", message \"Plan not found\"."
+				},
+				{
+					"id": "invalid-id",
+					"title": "An identifier must contain dotted lower-case segments",
+					"assert": "Call identity(\"component.fixture\") and assert undefined; call identity(\"fixture\"), assert code \"invalid-input\" and message \"Invalid unit identity\"."
+				},
+				{
+					"id": "wrong-plan-folder",
+					"title": "Stored plan folder must match its category and slug",
+					"assert": "Pass fake Git, revision \"HEAD\" and synthetic plan {unitId:\"components.fixture\",category:\"components\",slug:\"fixture\",path:\"src/components/different\"}. Assert validateIdentity rejects code \"artifact-tampered\", message \"Plan folder mismatch\", without reading Git objects."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-image-codec",
+			"symbol": "planImageCodec",
+			"states": [
+				{
+					"id": "complete-valid-png-returns-dimensions",
+					"title": "A complete PNG returns its decoded dimensions.",
+					"assert": "Use packages/planning/test/utils/plan-image-codec.test.ts fixture PNG.sync.write(new PNG({width:2,height:2})); assert planImageCodec(bytes) equals {width:2,height:2}."
+				},
+				{
+					"id": "truncated-or-corrupt-png-is-rejected",
+					"title": "Incomplete and CRC-damaged PNG data are rejected with the invalid-image code.",
+					"assert": "Using the existing 2x2 PNG fixture, assert a 33-byte prefix and a copy with a compressed-data byte flipped both throw the plan failure code 'invalid-image'. A fixture with dimensions whose area exceeds 32,000,000 rejects with message 'Image dimensions exceed limit'."
+				},
+				{
+					"id": "length-bound-is-enforced",
+					"title": "Images smaller than the PNG header or larger than 32 MiB are refused.",
+					"assert": "Call planImageCodec(new Uint8Array(32)) and a fixture Uint8Array of 32*1024*1024+1 bytes; both fail with code 'invalid-image' and message 'Expected a complete PNG under 32 MiB'."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-options",
+			"symbol": "planOptions",
+			"states": [
+				{
+					"id": "single-design",
+					"title": "Write a non-optioned design through the image writer.",
+					"assert": "Use packages/planning/test/utils/plan-options.test.ts image writer fake. With options absent and images [], assert write receives exactly images and empty prefix, result contains written images."
+				},
+				{
+					"id": "option-validation",
+					"title": "Write distinct options with separate image ownership.",
+					"assert": "With two options directions North/South, one distinct image each and prompt on first, assert writer prefixes o1-/o2-, IDs o1/o2, prompt file under base/o1-prompt.md and sha256, and no shared image. Duplicate normalized directions throws PlanningError code invalid-input message 'Design options need distinct directions'; repeated hashes throws 'Design options repeat an image'; invalid flat image union throws 'Images must be the union of the design options'."
+				},
+				{
+					"id": "option-boundaries",
+					"title": "Reject invalid option counts, direction and empty image lists.",
+					"assert": "Assert zero or 11 options throws 'Design options must number 1 to 10'; direction over 2000 chars throws 'A design option direction is long'; empty option images throws 'Each design option needs images'; non-array single design images throws 'Images must be an array'."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-read",
+			"symbol": "planRead",
+			"states": [
+				{
+					"id": "read-valid-plan",
+					"title": "Read a plan and derive latest lifecycle from its records.",
+					"assert": "Use packages/planning/test/plan-reads-format.test.ts Git fixture with plan.json, one v001 design and matching approval. planRead(git,rev,'page.home') returns validated plan with latestVersion v001 and lifecycle approved; approval.current true."
+				},
+				{
+					"id": "reject-mutated-artifact",
+					"title": "Reject altered immutable plan and design files.",
+					"assert": "Use same fixture; alter plan contractHash and expect artifact-tampered with 'Plan identity mismatch'. Alter design contractHash and expect 'Contract hash mismatch'; break message sequence/hash chain and expect 'Message chain mismatch'."
+				},
+				{
+					"id": "approval-image-match",
+					"title": "Match approvals against selected option images.",
+					"assert": "Construct latest design with two options and record bound to o1 images; approvalMatches true only when version, contractHash, notesSha256 and sorted file/hash image set exactly match. Missing latest or invalid option returns false."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-reads",
+			"symbol": "planReads",
+			"states": [
+				{
+					"id": "full-commit-read-is-cached-within-operation",
+					"title": "A read pinned to a full commit ID of the repository format runs once and returns copied bytes.",
+					"assert": "Use Git {objectFormat:\"sha1\",run:vi.fn().mockResolvedValue(Buffer.from(\"ok\"))}. Wrap with planReads; call reads.run([\"show\",\"a\".repeat(40)+\":file\"]) twice. Underlying git.run called once; both results equal Buffer.from(\"ok\") and are distinct Buffer objects."
+				},
+				{
+					"id": "branch-and-write-reads-are-not-cached",
+					"title": "Mutable names and reads with input or environment run every time.",
+					"assert": "Use fake Git objectFormat sha1. Call wrapped run twice with [\"rev-parse\",\"--verify\",\"main^{commit}\"], then twice with pinned show args and input Buffer, then twice with pinned args and env {TEST:\"1\"}. Underlying run called six times."
+				},
+				{
+					"id": "failed-read-is-retried",
+					"title": "A rejected pinned read is removed from cache and retried.",
+					"assert": "Use underlying run that rejects on first call with Error(\"temporary\"), then resolves Buffer.from(\"ok\"). First wrapped call rejects; second call resolves bytes; underlying run called twice."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-registry",
+			"symbol": "planRegistry",
+			"states": [
+				{
+					"id": "add-missing-ignore-patterns",
+					"title": "Return proposed ignore-file bytes without writing files.",
+					"assert": "Fake Git path/blob and clean checks; existing .prettierignore lacking patterns plus valid harness.units.json lacking planningIgnores returns replacement Buffer for each existing file; assert resulting bytes include required patterns and unioned ignored entries, no write operation occurs."
+				},
+				{
+					"id": "invalid-dirty-config",
+					"title": "Reject dirty or invalid registry artifacts.",
+					"assert": "If safePath or assertClean rejects .prettierignore/harness.units.json, propagate rejection. Invalid JSON returns failure code invalid-input message 'Existing harness.units.json is not valid JSON'; schema-invalid JSON returns 'Existing harness.units.json is invalid'. Missing registry yields only formatter change or empty map."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-thread",
+			"symbol": "validateThreadReference",
+			"states": [
+				{
+					"id": "approval-reference",
+					"title": "A current entity approval can be referenced",
+					"assert": "Use valid PlanDetail fixture with approvals [{...approval,id:\"a1\"}], versions []; call validateThreadReference({kind:\"approval\",approvalId:\"a1\"},plan) and assert no return value."
+				},
+				{
+					"id": "missing-reference",
+					"title": "An unknown linked artifact gives a stable planning error",
+					"assert": "Use PlanDetail fixture with approvals [], versions []; call validateThreadReference({kind:\"approval\",approvalId:\"a9\"},plan). Assert error code \"invalid-input\" and message \"Reference is not an artifact of this entity\"."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-validate",
+			"symbol": "planValidate",
+			"states": [
+				{
+					"id": "unit-category-and-slug-map-to-source-path",
+					"title": "A valid unit ID maps its category and slug to the planning source folder.",
+					"assert": "Assert planValidate('function.filter') returns 'src/functions/filter'; planValidate('service.project-reader') returns 'src/services/project-reader'; categories contains function:'functions' and service:'services'."
+				},
+				{
+					"id": "malformed-identity-is-rejected",
+					"title": "Invalid categories, slugs, extra segments and traversal are refused.",
+					"assert": "Assert planValidate('function.../escape'), planValidate('unknown.filter'), planValidate('function.BadName'), and planValidate('function.filter.extra') each throw with invalid-input code. Assert text(' ') throws 'Expected non-empty text'."
+				},
+				{
+					"id": "regions-are-bounded-and-rounded",
+					"title": "Normalized regions are retained only inside the image and rounded to six decimals.",
+					"assert": "Assert region({x:0.123456789,y:0,width:0.2,height:1}) equals {x:0.123457,y:0,width:0.2,height:1}. Assert null remains null, and an out-of-bounds rectangle throws code 'invalid-region' with message 'Rectangle is outside image'."
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-write",
+			"symbol": "planWrite",
+			"states": [
+				{
+					"id": "lock-transaction",
+					"title": "Serialize writes by repository and release the lock after completion.",
+					"assert": "Use temp git.dir and fake Git run revision resolving fixture commit; start two planWrite calls concurrently and hold first work on a deferred promise. Assert second work starts only after first settles, each sees transactionHead, and harness-planning.lock is removed after each completion."
+				},
+				{
+					"id": "busy-and-cleanup",
+					"title": "Refuse an existing lock and clean up after failures.",
+					"assert": "Precreate git.dir/harness-planning.lock; planWrite rejects PlanningError code repository-busy message 'Another planning operation holds this repository' and never calls work. If revision or work rejects after lock acquisition, preserve rejection and remove lock."
+				}
+			]
+		},
+		{
+			"unit": "planning.service.planning",
+			"symbol": "planningService",
+			"states": [
+				{
+					"id": "write-input-is-cloned-before-queued-action",
+					"title": "A write uses a structured clone of the caller input.",
+					"assert": "Create fake Git and spy planWrite action. Call planningService(git).createPlan(input) where input is a valid plan payload; mutate input.title immediately after call while planWrite is pending. Assert the operation receives original title, not mutated value."
+				},
+				{
+					"id": "read-methods-use-operation-scoped-pinned-reads",
+					"title": "Read operations route through a fresh operation-scoped Git wrapper.",
+					"assert": "Use the fixture Git and Planning API test harness. Call readPlan({unitId:\"page.home\"}) twice after creating the plan; both results match planRead at each current revision and the calls within each operation deduplicate identical pinned reads, while subsequent operation reads again."
+				},
+				{
+					"id": "snapshot-collects-rejected-plans",
+					"title": "Snapshot reports invalid plan files as rejected records while retaining valid plans.",
+					"assert": "Use a fake Git with a revision containing one valid plan.json and one malformed plan.json. planningService(git).snapshot() returns valid plan in plans and malformed path in rejected with its planning error code and message."
+				}
+			]
+		},
+		{
+			"unit": "reports.adapter.console-bridge",
+			"symbol": "ConsoleBridgeAdapter",
+			"states": [
+				{
+					"id": "connect-and-retry-start",
+					"title": "Memoize connection and retry an unacknowledged start unchanged.",
+					"assert": "Use packages/reports/test/console-bridge.test.ts fetch fixture. Connect returns token fixture and snapshot; repeated connect returns same snapshot. First startRun fetch throws TypeError('Lost response'); changed input rejects 'Retry the previous request before sending another.'; retry equivalent agentRequestKey sends original input and requestId."
+				},
+				{
+					"id": "bridge-surface",
+					"title": "Expose supported bridge methods and refuse project switching.",
+					"assert": "bridge().listProjects() resolves []; selectProject rejects ConsoleBridgeError('This web preview has one project.'); unsupported methods onCacheStatus/hostedStatus/history/artifact/evidence are undefined; openProject connects."
+				},
+				{
+					"id": "close-inflight",
+					"title": "Disconnect a session that connects after close.",
+					"assert": "Use deferred fetch as in console-bridge.test.ts. Start connect, call close, resolve connect with fixture token; connect rejects ConsoleBridgeError('Chat closed while connecting.') and adapter sends disconnect with returned token."
+				}
+			]
+		},
+		{
+			"unit": "reports.controller.console-agent",
+			"symbol": "ConsoleAgentController",
+			"states": [
+				{
+					"id": "owner-json-response",
+					"title": "The controller returns complete JSON from the fake agent",
+					"assert": "Mock consoleAgent to resolve {status:\"ready\",count:2}. Use new Request(\"http://127.0.0.1:3000/agent\",{method:\"POST\",headers:{origin:\"http://127.0.0.1:3000\",\"content-type\":\"application/json\"},body:JSON.stringify({action:\"status\"})}). Assert status 200, JSON {status:\"ready\",count:2}, and fake called once with {action:\"status\"}."
+				},
+				{
+					"id": "requires-local-host",
+					"title": "A nonlocal target is denied before reading agent state",
+					"assert": "Call handle on synthetic Request(\"https://fixture.example.test/agent\",{method:\"POST\"}); assert 403 and JSON {error:\"host-denied\"}; mock consoleAgent and assert never called. No network."
+				},
+				{
+					"id": "invalid-json-shape",
+					"title": "A JSON array is rejected as an invalid request",
+					"assert": "Use same-origin POST request http://localhost:3000/agent with JSON content-type and body \"[]\". Assert 400 and {error:\"Invalid request.\"}; assert no service call."
+				}
+			]
+		},
+		{
+			"unit": "reports.endpoint.api-project-overview",
+			"symbol": "GET",
+			"states": [
+				{
+					"id": "non-local-origin-is-unavailable-without-reading-tracker",
+					"title": "Requests outside the exact loopback origin are refused without calling the tracker reader.",
+					"assert": "Mock readProjectOverview and make RequestEvent for https://example.invalid/api/project-overview with matching Host. Invoke GET; assert status 403, body {status:'unavailable'}, Cache-Control 'no-store', X-Content-Type-Options 'nosniff', and reader not called."
+				},
+				{
+					"id": "forwarded-or-cross-site-request-is-refused",
+					"title": "Proxy headers or a cross-site fetch prevent a local overview read.",
+					"assert": "Use http://127.0.0.1:5173/api/project-overview with matching Host. Add x-forwarded-for or sec-fetch-site:'cross-site'; assert 403 and reader not called. With exact loopback Host/origin, no forwarded headers, and consoleServer guard false, assert a ready snapshot returns 200."
+				},
+				{
+					"id": "reader-failure-is-contained",
+					"title": "An unavailable reader produces the generic unavailable response.",
+					"assert": "Use a valid local RequestEvent and consoleServer guard false, mock readProjectOverview to throw; assert status 503 with {status:'unavailable'} and no internal error detail."
+				}
+			]
+		},
+		{
+			"unit": "reports.endpoint.api-report-audio-comparison",
+			"symbol": "POST",
+			"states": [
+				{
+					"id": "comparison-upload",
+					"title": "Accept two admitted audio files and return no-store report.",
+					"assert": "Use packages/reports/test/routes/report-audio-comparison-api.test.ts fixture. Same-origin multipart with reportId, title, before File WAV and after File WAV, note/source returns 201 JSON and Cache-Control no-store; service uploadComparison receives both files and fields."
+				},
+				{
+					"id": "comparison-admission-errors",
+					"title": "Reject admission and map comparison upload errors.",
+					"assert": "Cross-origin or oversized request returns admitUploadRequest response before formData. Missing before/after returns 400 {error:'Choose Before and After audio files'}; ENOENT maps 404 Report not found; finaliz message maps 409 original; audio/format/WAV/title/size maps 400; unexpected error maps 500 'Audio comparison upload failed; no evidence was added'."
+				}
+			]
+		},
+		{
+			"unit": "reports.endpoint.api-report-audio-upload",
+			"symbol": "POST",
+			"states": [
+				{
+					"id": "admission-before-body",
+					"title": "Reject inadmissible uploads before reading the form body.",
+					"assert": "Use packages/reports/test/routes/report-audio-upload-api.test.ts fixture; cross-origin URL or failed admission returns its problem response and request.formData is not called."
+				},
+				{
+					"id": "upload-success",
+					"title": "Store audio report and return uncached creation response.",
+					"assert": "Provide admitted same-origin multipart form with reportId fixture, title, File WAV bytes, note and source; mock AudioUploadService.upload result. Assert 201 JSON equals result and Cache-Control no-store."
+				},
+				{
+					"id": "upload-error-mapping",
+					"title": "Map audio, missing-report and finalization failures to HTTP status.",
+					"assert": "With admitted request, File absence returns 400 {error:'Choose an audio file'}; upload ENOENT maps 404 {error:'Report not found'}, finalization message maps 409 with original message, audio/format/title/size message maps 400, unknown message maps 500 {error:'Audio upload failed; no evidence was added'}."
+				}
+			]
+		},
+		{
+			"unit": "reports.endpoint.api-report-screenshot-upload",
+			"symbol": "POST",
+			"states": [
+				{
+					"id": "cross-origin-upload-is-rejected-before-form-read",
+					"title": "Upload admission rejects a cross-origin request before reading its body.",
+					"assert": "Use assertUploadAdmission from packages/reports/test/routes/uploadAdmissionCases.ts with POST handler, limit 101000000, fallback \"Cloudflare upload failed; no evidence was added\", and \"screenshot-upload\" fixture. Assert cross-origin rejection and request.formData not called."
+				},
+				{
+					"id": "missing-r2-configuration-returns-503",
+					"title": "Unconfigured screenshot storage returns a service unavailable response.",
+					"assert": "Use same-origin multipart request with before and after File values; stub PROJECT_REPORTS_R2_ACCOUNT_ID, PROJECT_REPORTS_R2_BUCKET, PROJECT_REPORTS_R2_ACCESS_KEY_ID and PROJECT_REPORTS_R2_SECRET_ACCESS_KEY to empty. POST returns status 503 and JSON error matching /not configured/."
+				},
+				{
+					"id": "successful-upload-returns-created-no-store",
+					"title": "A completed upload returns the report and disables caching.",
+					"assert": "Mock the route module repository and R2ScreenshotStoreAdapter.fromEnvironment before importing and return the in-memory test fakes from those mocks. Submit the valid multipart screenshot fixture from the upload tests. Assert status 201, Cache-Control no-store, exact created fixture response and one persisted entry through the mocks."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"symbol": "canvasManifest",
+			"states": [
+				{
+					"id": "manifest-order-and-position",
+					"title": "Preserve canvas artboard order and optional positions.",
+					"assert": "Use canvas manifest test fixture: parse schemaVersion 1 title Cards and artboards B.html then A.html with A x=10,y=-20; assert order preserved and coordinates included. designsRoot is designs, canvasFile canvas.json, maxArtboards 60, maxArtboardBytes 524288."
+				},
+				{
+					"id": "manifest-validation-errors",
+					"title": "Reject invalid canvas JSON, artboards and titles.",
+					"assert": "Assert exact DesignCanvasError messages: malformed JSON => 'canvas.json is not JSON'; non-object => 'canvas.json must hold an object'; schema 2 => 'schemaVersion must be 1'; >60 boards => 'artboards must be a list of at most 60'; duplicate case-insensitive files => 'artboard files must be unique'; unsafe filename => 'every artboard needs a <Name>.html file'; empty title => 'every title needs 1-120 characters'; only x or y => '<file>: x and y must both be numbers'."
+				},
+				{
+					"id": "name-rules",
+					"title": "Accept only bounded canvas, artboard and HTML file names.",
+					"assert": "isCanvasName accepts lower-case letters/numbers and hyphen up to 64 chars; rejects uppercase, slash, empty. isArtboardName accepts alphanumeric followed by letters/numbers/underscore/hyphen; isArtboardFile accepts safe Name.html only."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.preview-health",
+			"symbol": "readPreviewHealth",
+			"states": [
+				{
+					"id": "worker-protocol",
+					"title": "The worker health adapter returns the parsed protocol object",
+					"assert": "Stub global fetch with a Response.json({protocol:\"harness-worker-v1\",ready:true}). Await readPreviewHealth(\"http://preview.example.test\",\"fixture-token\"); assert that object, URL \"http://preview.example.test/__harness_worker__\" and options redirect \"error\", headers {\"x-harness-worker\":\"fixture-token\"}, signal instance AbortSignal. Restore fetch."
+				},
+				{
+					"id": "worker-wrong-protocol",
+					"title": "Another protocol is rejected even with a successful status",
+					"assert": "Mock fetch to return 200 JSON {protocol:\"unexpected\"}. Await readPreviewHealth with synthetic URL and token; assert WorkerNotReadyError with \"Worker not ready.\"."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-board-card-window",
+			"symbol": "boardCardOffsets",
+			"states": [
+				{
+					"id": "measured-and-estimated-offsets",
+					"title": "Calculate row starts using measured or default card heights.",
+					"assert": "Use board card fixture with rows a,b,c, heights Map([['a',100],['c',150]]) and gap 10; offsets equal [0,110,242,402] because missing b uses 116px."
+				},
+				{
+					"id": "visible-window-buffer",
+					"title": "Select buffered rows for the viewport.",
+					"assert": "Given offsets [0,126,252,378,504,630], top 250 and height 100, boardCardWindow returns inclusive start and exclusive end for rows overlapping top minus 320 through bottom plus 320. Empty offsets return {start:0,end:0}; viewport beyond end clamps to final row."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-agent-cards",
+			"symbol": "orderedAgents",
+			"states": [
+				{
+					"id": "agent-order",
+					"title": "Order chief, attention, working, idle and offline agents stably.",
+					"assert": "Input offline id x, working id w, chief id cos, needs-you id n1/n2; assert ordered ids cos,n1,n2,w,x and equal-state input order retained."
+				},
+				{
+					"id": "agent-summary",
+					"title": "Summarize only nonzero attention and working counts.",
+					"assert": "agentsSummary([]) is '0'; two total with one needs-you and one working is '2 · 1 needs you · 1 working'; two needs-you renders '2 need you'."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"symbol": "boardView",
+			"states": [
+				{
+					"id": "needs-you-waiting-and-totals-are-consistent",
+					"title": "Open questions appear first and are excluded from Waiting totals.",
+					"assert": "Use live() and ask fixtures from packages/hub/test/utils/hub-home-board-view.test.ts. boardView(live(),[ask(\"later\",\"2026-11-28T18:00:00Z\"),ask(\"asking\",\"2026-11-28T09:00:00Z\")],{project:\"\",search:\"\"}) has labels Needs you, To do, In progress, Waiting, Done; Needs you IDs [\"asking\",\"later\"], Waiting [\"stuck\"], totals [2,1,1,1,1]."
+				},
+				{
+					"id": "filter-and-search-narrow-cards",
+					"title": "Project and text filters narrow each board column.",
+					"assert": "Using the test live fixture, boardView(live(),[],{project:\"docs\",search:\"\"}) totals [0,1,0,0,0]; search \"GUIDE\" with no project yields todo ID [\"waiting\"] and totals [0,1,0,0,0]."
+				},
+				{
+					"id": "running-model-families-are-counted",
+					"title": "Running session counts distinguish Claude, Codex and private runs.",
+					"assert": "Use overview fixture from test: one Claude run, one gpt-6.2-sol run and one sensitive run. boardSessions returns {total:3,detail:\"1 Claude · 1 Codex · 1 private\"}; undefined input returns {total:0,detail:\"Nothing running\"}."
+				},
+				{
+					"id": "offline-computer-hides-resource-readings",
+					"title": "Offline computers do not display stale CPU or memory measurements.",
+					"assert": "Call boardComputer with {name:\"studio\",status:\"offline\",resources:{loadOne:2,cores:4,ramAvailableMB:1024,ramTotalMB:4096},agentCount:2}; assert cpu and ram are null and activity undefined."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
+			"symbol": "quotaWindows",
+			"states": [
+				{
+					"id": "weekly-and-short-windows",
+					"title": "Show account weekly and 5-hour limits separately.",
+					"assert": "Given weekly id weekly and label 5-hour limit, Claude main label is 'Current week (all models)' and short points to the 5-hour entry; short never substitutes for missing weekly window. Other non-short/non-model limit can become main; preserve remaining limits in others."
+				},
+				{
+					"id": "short-line-reset",
+					"title": "Format 5-hour remaining room and reset state.",
+					"assert": "shortLine({label:'5-hour',left:50,resetsAt:null},now) is '5-hour: 50% left, reset time unknown'. A reset timestamp <= now gives reset due; future timestamp gives 'resets ' plus runTime. Low quota appends warning label from warningFor/warningLabel."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.reports-media-admit-upload-request",
+			"symbol": "admitUploadRequest",
+			"states": [
+				{
+					"id": "multipart-admitted",
+					"title": "An in-limit same-origin multipart request is admitted",
+					"assert": "Use Request(\"https://fixture.example.test/upload\",{method:\"POST\",headers:{origin:\"https://fixture.example.test\",\"content-type\":\"multipart/form-data; boundary=test\",\"content-length\":\"16\"}}) and invoke admitUploadRequest with the matching target origin and limit 16. Assert null."
+				},
+				{
+					"id": "wrong-origin",
+					"title": "Uploads with a different origin receive a stable refusal",
+					"assert": "Use fixture request origin https://other.example.test and target https://fixture.example.test with limit 16. Assert 403 and JSON {error:\"Same-origin upload required\"}."
+				},
+				{
+					"id": "wrong-media-type",
+					"title": "Uploads require multipart form data",
+					"assert": "Use matching origin, content-type application/json, and limit 16. Assert 415 and JSON {error:\"Multipart form required\"}."
+				},
+				{
+					"id": "oversized-length",
+					"title": "Declared size above the limit is refused",
+					"assert": "Use matching origin with multipart/form-data; boundary=test and content-length 17, limit 16. Assert 413 and JSON {error:\"Upload exceeds size limit\"}."
+				}
+			]
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-build-home-machines",
+			"symbol": "buildHomeMachines",
+			"states": [
+				{
+					"id": "active-runs-and-sessions",
+					"title": "Attribute active runs and destination leases to computers.",
+					"assert": "Use fixture TrackerSources with machine node mac1, active run node mac1 id 1 item_id listed item, second active remoteRunRef to mac2, and titles listed only for allowed item IDs. Assert active count/session key mac1:1 title and origin; hidden unlisted title is omitted."
+				},
+				{
+					"id": "offline-and-run-states",
+					"title": "Exclude ended runs and simplify offline machine rows.",
+					"assert": "isActiveHomeRun true only for running/verifying/observed with ended_at null. buildHomeMachines offline machine returns name/status/reasons only; active machine without remoteRunRefs uses remoteRuns count fallback, sorts via compareOverviewMachines and caps sessions at 100."
+				}
+			]
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-reminder-short-title",
+			"symbol": "reminderShortTitle",
+			"states": [
+				{
+					"id": "reminder-prefix",
+					"title": "A reminder prefix is removed and the action capitalized",
+					"assert": "Call reminderShortTitle(\"  Remind me to check inbox  \"); assert \"Check inbox\"."
+				},
+				{
+					"id": "script-title",
+					"title": "A script command is named for the script",
+					"assert": "Call reminderShortTitle(\"bun scripts/daily-check.ts --dry-run\"); assert \"Run daily check\"."
+				},
+				{
+					"id": "url-title",
+					"title": "A URL in the reminder becomes just its hostname",
+					"assert": "Call reminderShortTitle(\"remember to review https://example.test/path\"); assert \"Review example.test\"."
+				}
+			]
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-snapshot",
+			"symbol": "projectOverviewSnapshot",
+			"states": [
+				{
+					"id": "live-runs-count-once-and-ignore-offline-or-ended-runs",
+					"title": "Each current run is counted once and offline or ended runs are ignored.",
+					"assert": "Use TrackerSources fixture with one visible item 'i1', one online running record run 'r1' duplicated on same node, one ended run and one running run on an offline node. Call projectOverviewSnapshot(sources, fixedNow); assert the item and global liveSessions count the duplicate only once and ignore ended/offline runs."
+				},
+				{
+					"id": "needs-you-precedes-blocked-and-active-state",
+					"title": "A structured ask takes precedence over blocked and active project states.",
+					"assert": "Create rows in one project with a structured open ask and a live run plus a blocked item. Assert the project card state is 'needs-you' and the attention callout names the newest structured ask. A dependency block without choices alone does not produce needs-you."
+				},
+				{
+					"id": "sensitive-and-old-done-items-are-omitted",
+					"title": "Sensitive rows and completions older than seven days do not appear in the snapshot.",
+					"assert": "Supply one sensitive open row and one project with only done rows updated more than WEEK_MS before fixedNow. Assert sensitive row is excluded and stale completed project card is omitted."
+				}
+			]
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"symbol": "readTrackerSources",
+			"states": [
+				{
+					"id": "tracker-fixed-reads",
+					"title": "Read and validate fixed tracker endpoints.",
+					"assert": "Use injected fetcher mapping TRACKER_GET_URLS.items, runs, machines to JSON fixture responses. readTrackerSources(fetcher) requests exactly those three fixed loopback GET URLs, returns parsed items/runs/machines and does not contact other origins."
+				},
+				{
+					"id": "home-fields-and-invalid-data",
+					"title": "Include Home fields only when requested and reject malformed records.",
+					"assert": "With includeHomeFields true, assert fetches homeRuns path and preference and parses project, owner, schedule fields, run details, machine resources and agent counts. Malformed run id throws 'malformed run id'; ended_at invalid throws 'malformed run ended_at'; invalid item status throws 'unknown item status'; mocked request failure propagates its timeout/network failure."
+				}
+			]
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-error",
+			"symbol": "TrackerReadError",
+			"states": [
+				{
+					"id": "tracker-read-error-retains-message-and-name",
+					"title": "TrackerReadError is an Error with its declared name and message.",
+					"assert": "const error = new TrackerReadError(\"Tracker status unavailable\"); assert error is instanceof Error, error.name equals \"TrackerReadError\", error.message equals \"Tracker status unavailable\"."
+				}
+			]
+		},
+		{
+			"unit": "reports.service.console-agent",
+			"symbol": "ConsoleAgentService",
+			"states": [
+				{
+					"id": "registry-reads-local-commit-and-units",
+					"title": "The local console registry returns unit contracts at the selected repository revision.",
+					"assert": "Use the isolated recordedRepo fixture pattern in reports/test/console-api.test.ts and mock reportSite().root to that temporary Git repository. Call service.open() then call('registry',{branch:'main',commit:fixtureCommit}); assert commit is fixtureCommit and returned units include the fixture entry's contract. Do not call startRun or instantiate a live provider turn."
+				},
+				{
+					"id": "unknown-operation-and-invalid-cursor-are-refused",
+					"title": "Unsupported methods and malformed event cursors fail with stable chat errors.",
+					"assert": "On an opened temp fixture service, call('unknown',{}) and assert ChatSessionError('Operation unavailable in this web session.'). Call('events',{after:-1}) and assert ChatSessionError('Invalid event cursor.')."
+				},
+				{
+					"id": "same-start-request-is-idempotent-and-conflicts-are-refused",
+					"title": "An identical request identity shares its work while changed input is rejected.",
+					"assert": "Provide a fake local bridge startRun promise and a valid requestId '00000000-0000-4000-8000-000000000001'. Call call('startRun',sameInput,requestId) twice; assert same work result and one bridge invocation. Reuse the ID with changed input and assert ChatSessionError('Request identity conflict.'). Use a fake runner and never start Codex or Claude."
+				}
+			]
+		},
+		{
+			"unit": "reports.service.preview-server",
+			"symbol": "PreviewServerService",
+			"states": [
+				{
+					"id": "claim-preview-and-reuse-promise",
+					"title": "Start one owned preview and memoize its run result.",
+					"assert": "Choose an unused fake loopback port, create service(port), start callback resolves handle URL exactly http://127.0.0.1:<port>. Concurrent run calls return identical promise and start runs once; result reused false and owner endpoint reports protocol harness-preview-v1, identity and URL."
+				},
+				{
+					"id": "reuse-owner-and-close",
+					"title": "Reuse a matching owner and close only the local owner.",
+					"assert": "With a fake existing server returning valid owner identity/url, run returns reused true and does not invoke start; close does not close reused owner's server. Owner close calls handle.close then removes its owner listener even when handle.close rejects, propagating that same rejection."
+				},
+				{
+					"id": "start-failure-release",
+					"title": "Release owner listener when startup callback fails.",
+					"assert": "Start callback rejects Error('fixture start failed'); run rejects same error, closes local owner HTTP server and leaves no listener on fake port. EADDRINUSE with owner identity mismatch rejects rather than taking over."
+				}
+			]
+		},
+		{
+			"unit": "reports.service.preview-worker",
+			"symbol": "PreviewWorkerService",
+			"states": [
+				{
+					"id": "worker-ready-handle",
+					"title": "Return a stable preview handle after its child is healthy.",
+					"assert": "Use test/services/preview-worker.test.ts fixture with spawned fake child pid 123 and health probe reporting same pid/token; start resolves {url:configuredUrl,close:function} and schedules health check at 1500ms."
+				},
+				{
+					"id": "worker-start-errors",
+					"title": "Reject startup on close, child failure or readiness timeout.",
+					"assert": "Close before start and assert ExpectedCliError('Preview stopped.'); child error rejects its message; child exit before ready rejects 'Preview worker exited before readiness.'; probe never matching pid until deadline rejects 'Preview worker did not become ready.'."
+				},
+				{
+					"id": "identity-change-recovery-close",
+					"title": "Recover from worker identity changes and stop the owned child.",
+					"assert": "Health probe reports another pid for three misses; assert recovery logs and stops old child with SIGTERM before relaunch. close clears scheduled timer, sends SIGTERM then SIGKILL after 2000ms if needed, and no recovery occurs afterward."
+				}
+			]
+		},
+		{
+			"unit": "script.deliver-feature-deliver-feature",
+			"symbol": "deliverFeature",
+			"states": [
+				{
+					"id": "eligible-capture-is-stored-attached-recorded-and-published",
+					"title": "An eligible item is captured and its video is stored before the Tracker note and publication.",
+					"assert": "Use DeliveryServices fakes: readItem returns a non-sensitive, non-deleted, non-recurring open task with id 'item-1' and agent 'harness'; capture returns Buffer.from('fake-video') and durationSeconds 2; storeVideo, attach, record and publish append to a call log; now is fixed. Call deliverFeature({id:'item-1',stage:'dev',origin:'https://example.invalid',note:'Walkthrough'},services); assert SHA-256 matches fake-video, stored before attach/record/publish, record completes item, returned URL uses featureDeliverySource, and all calls receive only fixture bytes/data."
+				},
+				{
+					"id": "ineligible-item-and-empty-capture-are-refused",
+					"title": "Sensitive, deleted, recurring, ignored or empty-video items cannot be published.",
+					"assert": "For item fixtures sensitive true, deleted true, recurring true or status ignored, assert ExpectedCliError('Tracker item cannot publish feature evidence') and capture not called. For eligible item whose capture bytes are empty, assert ExpectedCliError('The feature video is empty') and storeVideo not called."
+				},
+				{
+					"id": "completed-item-requires-explicit-attachment-mode",
+					"title": "Completed items require attach or backfill input and invalid status combinations fail.",
+					"assert": "For a done item with no attach/backfillAt, assert ExpectedCliError('Use --attach or --backfill-at for an already completed item'). For an open item with attach true or backfillAt set, assert the same error. For done with attach true, assert record complete flag false."
+				}
+			]
+		},
+		{
+			"unit": "script.deliver-feature-delivery-process",
+			"symbol": "deliveryProcess",
+			"states": [
+				{
+					"id": "exec-command-result",
+					"title": "Run a child process with the supplied environment.",
+					"assert": "Mock node:child_process execFile; deliveryProcess(['fixture-bin','arg one'],{PATH:'/fixture'}) invokes execFile with program fixture-bin, arg array ['arg one'], env passed unchanged and maxBuffer 4*1024*1024. Callback success returns {stdout,stderr,code:0}."
+				},
+				{
+					"id": "exec-error-code",
+					"title": "Convert child-process failures to numeric exit status.",
+					"assert": "Mock execFile callback with error.code=7 and outputs; assert result code 7 and stdout/stderr preserved. Error with string code or no numeric code returns code 1. Output stays in returned value only, no console logging."
+				}
+			]
+		},
+		{
+			"unit": "script.deliver-feature-record-delivery",
+			"symbol": "recordDelivery",
+			"states": [
+				{
+					"id": "record-headless-video",
+					"title": "Run headless capture and probe its WebM artifact.",
+					"assert": "Stub deliveryProcess success stderr with artifact path /tmp/fixture; create nonempty feature-delivery.webm and fake ffprobe JSON with video stream, format webm, duration 1.25. Assert command starts headless-run --, env contains only allowlisted names, bytes match and durationSeconds is 1.25."
+				},
+				{
+					"id": "reject-invalid-video",
+					"title": "Reject failed, missing, oversized and non-WebM recordings.",
+					"assert": "recordDelivery nonzero with artifact path throws ExpectedCliError('Headless recording failed. Artifacts at /tmp/fixture'); without path throws 'Headless recording failed'. probeDelivery rejects empty or >64 MiB with 'Expected a nonempty feature video under 64 MiB'; ffprobe errors yield exact video-open, no-video-track, or WebM-only messages."
+				}
+			]
+		},
+		{
+			"unit": "script.deliver-feature-tracker-delivery-client",
+			"symbol": "trackerDeliveryClient",
+			"states": [
+				{
+					"id": "read-item-parses-tracker-json",
+					"title": "readItem returns the parsed Tracker item from the CLI output.",
+					"assert": "Stub deliveryProcess to resolve {code:0,stdout:\"{\\\"id\\\":\\\"item-1\\\"}\",stderr:\"\"}; trackerDeliveryClient.readItem(\"item-1\") resolves {id:\"item-1\"}; assert call args [\"tracker\",\"show\",\"item-1\",\"--json\"]."
+				},
+				{
+					"id": "attach-cleans-temporary-artifact-file",
+					"title": "attach writes a private artifact file, invokes Tracker and cleans its temporary directory.",
+					"assert": "Stub deliveryProcess to resolve code 0. Call attach(\"item-1\",{kind:\"video\",file:\"feature-delivery.webm\"}); assert Tracker args are [\"tracker\",\"artifact\",\"item-1\",\"build\",filename,\"--merge-links\"], artifact file mode is 0600 and temp folder is removed after completion."
+				},
+				{
+					"id": "failed-cli-call-uses-expected-error",
+					"title": "A failed Tracker command throws a bounded expected CLI error.",
+					"assert": "Stub deliveryProcess resolving {code:1,stdout:\"\",stderr:\"private output\"}; trackerDeliveryClient.record(\"item-1\",\"note\",false) rejects ExpectedCliError message \"Tracker note failed\"; the stderr text is not included."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-await-answer",
+			"symbol": "awaitTap",
+			"states": [
+				{
+					"id": "manual-answer-is-judged-against-the-expected-option",
+					"title": "A recorded manual answer passes only when actor, option number and label all match.",
+					"assert": "Use a fake Tracker detail read and web surface with answered_by:\"Daniel via Hub\". Give the correct answer text and agent/surface fixture metadata. Assert the judgment is passed for the expected answer and failed when the fake returned answer disagrees."
+				},
+				{
+					"id": "missing-answer-times-out-as-not-seen",
+					"title": "A missing answer returns not-seen after the configured timeout.",
+					"assert": "Use fake clock advancing 3000ms per wait, tracker returning {id:'ask-1'} without answered_at, tapTimeoutMs 6000. Assert awaitTap returns {state:'not-seen',detail:'no tap within 0 minutes'} and logs 'WAITING FOR DANIEL: Choose'."
+				},
+				{
+					"id": "web-answer-press-is-verified-from-tracker-record",
+					"title": "The scripted web path checks the row and verifies the recorded answer after pressing.",
+					"assert": "Provide fake CanaryWeb whose row(marker) includes the expected label, press returns true, and fake tracker returns unanswered before press then matching answered item. Assert answerOnWeb returns passed. If label missing, assert failed detail 'the needs-you row has no option buttons for the ask' and press is not called."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-canary-arguments",
+			"symbol": "canaryArguments",
+			"states": [
+				{
+					"id": "parse-options-defaults",
+					"title": "Parse release, tap surfaces and defaults.",
+					"assert": "Call canaryArguments(['--release','item-1','--tap','web, iphone','--tap-minutes','2','--tracker','/fixture/tracker']); assert release item-1, taps Set web/iphone, tapTimeoutMs 120000, tracker /fixture/tracker. Omitting tap yields empty Set, minutes defaults 10, tracker defaults join(homedir(),'.local/bin/tracker')."
+				},
+				{
+					"id": "reject-invalid-options",
+					"title": "Reject missing release, invalid timeout and unknown surfaces.",
+					"assert": "Missing release throws TypeError with exact canaryUsage. --tap-minutes 0 throws TypeError('--tap-minutes must be a number above 0'). --tap desktop throws TypeError('--tap takes web, mac, iphone; got desktop')."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-canary-ask",
+			"symbol": "canaryAsk",
+			"states": [
+				{
+					"id": "ask-content",
+					"title": "Build a test-only ask for each surface.",
+					"assert": "canaryAsk({surface:'web',release:'abcdef123456',nonce:'n1x',expected:2,byHand:true}) has marker [canary-n1x-web], title 'RELEASE CANARY (TEST ONLY) web for abcdef n1x', asks answer Canary B on Hub web, labels Canary A/B/C and expected 2. byHand false says no action needed."
+				},
+				{
+					"id": "safe-tracker-args",
+					"title": "Build deferred item and nonmatching recommendation arguments.",
+					"assert": "addArgs returns ['add',ask.title,'--agent','harness','--later','--force']; flagArgs('item-1',ask) includes labels with exact effect 'Test answer only. Nothing deploys or changes.' and recommends option 3 when expected is 2."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-canary-browser-error",
+			"symbol": "CanaryBrowserError",
+			"states": [
+				{
+					"id": "canary-browser-error-keeps-name-and-message",
+					"title": "CanaryBrowserError is an Error with its declared name and message.",
+					"assert": "const error = new CanaryBrowserError(\"browser unavailable\"); assert it is instanceof Error, name is \"CanaryBrowserError\", message is \"browser unavailable\"."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-check-surface",
+			"symbol": "checkSurface",
+			"states": [
+				{
+					"id": "non-web-surface-without-manual-tap-is-not-seen",
+					"title": "A Mac or iPhone canary requires the explicitly selected manual tap path.",
+					"assert": "Call checkSurface(options with taps empty, surface:'mac'); assert {surface:'mac',state:'not-seen',detail:'only a tap can check it; run with --tap'} and no Tracker calls."
+				},
+				{
+					"id": "web-surface-without-signed-in-tab-is-not-seen",
+					"title": "A web canary is not raised when the supplied browser is signed out.",
+					"assert": "Set web() to return fake CanaryWeb signedIn false and close spy. Call checkSurface(options,tap:'web'); assert state not-seen, detail equals signedOut, web.close called once and tracker not called."
+				},
+				{
+					"id": "raised-test-item-is-always-closed",
+					"title": "After a canary run, its test item is unflagged when needed and marked done.",
+					"assert": "Use fake tracker sequence: add returns id 'canary-1', flag succeeds, show returns needs_daniel true and no answer, unflag succeeds, done succeeds. Choose manual web tap with fake web reporting a wrong option. Assert result failed and cleanup invokes ['unflag','canary-1'] followed by ['done','canary-1','--note','release canary finished: web failed']; do not use a real tracker or browser."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-hub-row-scripts",
+			"symbol": "rowLabelsScript",
+			"states": [
+				{
+					"id": "query-row-by-escaped-marker",
+					"title": "Generate DOM expression for marker-scoped answer labels.",
+					"assert": "rowLabelsScript('[canary-x]') returns an expression querying .hh-needs-list > *, matching .hh-needs-question text with JSON-stringified marker, then mapping .hh-choices .hh-choice strong text trimmed; result is null when row missing."
+				},
+				{
+					"id": "press-enabled-option",
+					"title": "Generate safe option-click expression for matching enabled choice.",
+					"assert": "pressOptionScript('[canary-x]','Canary B') includes JSON-escaped marker and label, returns false when row/button absent or button.disabled, clicks matching option and returns true otherwise. signedInScript fetches /api/auth/status with cache no-store and resolves Boolean(status.actor). Browser DOM evaluation remains in the browser canary lane."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-patient-tracker",
+			"symbol": "patientTracker",
+			"states": [
+				{
+					"id": "retry-unanswered",
+					"title": "Retry only the native service unavailable response.",
+					"assert": "Fake clock now=0 with wait advancing milliseconds. Tracker rejects once Error('tracker: native service unavailable'), then resolves fixture. Wrapped command returns fixture, retries after wait(3000), and logs retry message once."
+				},
+				{
+					"id": "refusal-deadline",
+					"title": "Propagate refusals and stop after five minutes.",
+					"assert": "Tracker rejecting Error('permission denied') is called once and same error propagates. For unanswered error when fake clock reaches 300000, same error propagates and no further wait or retry occurs."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-record-release",
+			"symbol": "recordRelease",
+			"states": [
+				{
+					"id": "passed-report-notes-result-and-clears-canary-hold",
+					"title": "A passing report is recorded and only a canary-owned hold is cleared.",
+					"assert": "Use options release=\"rel-1\", tracker fake recording command arrays, clock.now fixed to 2026-01-02T03:04:05Z, and item fetched with needs_daniel true/question starting \"Release canary:\"/status blocked/blocked_reason starting \"needs-you canary:\". For passed report with one passed web result, assert calls note summary with timestamp and PASSED, show rel-1, unflag rel-1, unblock rel-1 --note \"needs-you canary passed\"."
+				},
+				{
+					"id": "failed-report-adds-ask-and-blocks-failing-surfaces",
+					"title": "A failed report asks how to verify and blocks the release with unpassed surfaces.",
+					"assert": "Use a failed report with web state failed detail \"assertion failed\" and Mac state pending detail \"not run\". Tracker show reports unblocked item without another open ask. recordRelease writes NOT PASSED note, sends flag with options, then block rel-1 \"needs-you canary: web failed, Mac pending\" --force."
+				},
+				{
+					"id": "existing-unrelated-ask-is-preserved",
+					"title": "A failed canary does not overwrite another open Daniel question.",
+					"assert": "Use failed report and item needs_daniel true, unanswered question \"Budget approval?\". recordRelease logs that it did not replace the open ask, sends no flag, and blocks release with canary reason unless an unrelated block must be preserved."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-release-ask",
+			"symbol": "releaseAskArgs",
+			"states": [
+				{
+					"id": "surface-summary",
+					"title": "Summarize canary results by named surface.",
+					"assert": "surfaceSummary([{surface:'web',state:'passed',detail:'answered'},{surface:'mac',state:'failed',detail:'wrong answer'}]) equals 'Hub web: passed (answered); the Mac app: failed (wrong answer)'."
+				},
+				{
+					"id": "failed-release-options",
+					"title": "Recommend keeping release blocked when any surface fails.",
+					"assert": "releaseAskArgs('release-1',[{surface:'web',state:'failed',detail:'wrong answer'}]) returns flag args with question prefix 'Release canary:', surface summary and options tapAll then keepBlocked; --recommend points to keepBlocked. When failed result detail is signedOut, insert sign-in option before keepBlocked. All-passed results have no open surface in summary."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-run-canary",
+			"symbol": "runCanary",
+			"states": [
+				{
+					"id": "all-surfaces-ordered",
+					"title": "The canary checks Web, Mac and iPhone before recording its report",
+					"assert": "Mock checkSurface to return {surface,state:\"passed\",detail:\"fixture\"} for each surface and recordRelease with a spy. Supply fake tracker that resolves show, no-op clock and fake logs. Await runCanary; assert one initial show of given.release, surfaces in order web, mac, iphone, result passed true and recordRelease called with the returned report."
+				},
+				{
+					"id": "missing-release",
+					"title": "A missing release stops before checking any surface",
+					"assert": "Mock checkSurface and recordRelease. Fake tracker show to reject the permanent unknown-item response used in the patientTracker fixture. Assert runCanary rejects, no surface check and no release record."
+				}
+			]
+		},
+		{
+			"unit": "script.needs-you-canary-tracker-cli",
+			"symbol": "trackerCli",
+			"states": [
+				{
+					"id": "arguments-are-passed-with-json-without-a-shell",
+					"title": "Tracker CLI arguments are passed as an argument list with the JSON flag.",
+					"assert": "Create a temporary executable test program that records argv and prints JSON {id:'item-1'}. Call trackerCli(program)(['show','item-1']); assert parsed result is {id:'item-1'}, argv is ['show','item-1','--json'], and options include timeout 60000 and maxBuffer 16777216. No real Tracker executable or account is invoked."
+				},
+				{
+					"id": "invalid-json-and-process-failure-propagate",
+					"title": "Malformed CLI JSON and child-process errors reject the returned operation.",
+					"assert": "For a temporary fake executable printing 'not json', assert trackerCli rejects with SyntaxError. For a fake executable exiting 2, assert the execFile rejection propagates and no shell is involved."
+				}
+			]
+		}
+	],
+	"skipped": [
+		{
+			"unit": "entry.index",
+			"reason": "The unit owns the executable CLI entry, which invokes runCli during module evaluation; validation belongs to the existing CLI integration lane, while src/index preserves side-effect-free exports."
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context-types",
+			"reason": "Type-only context and callback declarations have no runtime behavior; validate through TypeScript."
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-source-types",
+			"reason": "Type-only source reading declarations have no runtime behavior; validate through TypeScript."
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"reason": "Svelte context requires a mounted fixture. Use the Hub Needs you attachment flow to open the document of the selected ask and verify the registered viewports."
+		},
+		{
+			"unit": "hub.script.verify-home-release",
+			"reason": "This run-once release verifier reads installed surfaces. Keep its live checks in the approved release lane with a seeded fixture for any worker rehearsal."
+		},
+		{
+			"unit": "module.agents-providers-project-assistant",
+			"reason": "Public module is a barrel of adapters, services, validators and repositories; their behavior belongs to their implementation suites, and this barrel is verified through imports and typecheck."
+		},
+		{
+			"unit": "module.index",
+			"reason": "This is a public barrel containing only re-exports and has no independent behavior beyond its exported modules."
+		},
+		{
+			"unit": "module.runtime",
+			"reason": "This public runtime barrel only re-exports implementations and types; exercise owned implementations through their own module suites and verify barrel imports with typecheck."
+		},
+		{
+			"unit": "planning.script.harness-audit",
+			"reason": "Run-on-import CLI with no exported function. Verify the planning workspace audit wrapper in an isolated subprocess with a fake Harness entry point."
+		},
+		{
+			"unit": "reports.function.preview-node",
+			"reason": "previewNode builds and starts a managed Vite worker on the shared preview owner port and waits until shutdown; verify it only through the managed preview integration lane with task-owned teardown."
+		},
+		{
+			"unit": "reports.initializer.initialize-preview",
+			"reason": "initializePreview binds or reuses the shared persistent preview service and installs process signal handlers; exercise only through the managed preview integration lane, not an isolated headless unit."
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-types",
+			"reason": "Type-only interface and union declarations have no runtime behavior; validate through TypeScript and the repository typecheck."
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-chat-types",
+			"reason": "This unit declares TypeScript interfaces and a union only, so it has no runtime behavior to exercise; compiler and typecheck cover its contract."
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"reason": "Type-only model, state and callback declarations have no runtime behavior; validate through TypeScript."
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"reason": "Type-only interface and union declarations have no runtime behavior; validate through TypeScript and the repository typecheck."
+		},
+		{
+			"unit": "reports.module.projects-sessions-realtime-realtime-types",
+			"reason": "Type-only event, socket and session declarations have no runtime behavior; validate through TypeScript."
+		},
+		{
+			"unit": "reports.script.harness-seed-attacher",
+			"reason": "Run-on-import seed attachment uses a browser server fixture and repo evidence. Verify from the reports evidence lane with disposable build inputs."
+		},
+		{
+			"unit": "script.build-api",
+			"reason": "Run-on-import build CLI. Verify through the existing API bundle and declarations job in a disposable committed workspace."
+		},
+		{
+			"unit": "script.build-kernel",
+			"reason": "This run-once script invokes pinned Rust toolchains and writes build artifacts; verify it through the isolated kernel build lane rather than a headless unit case."
+		},
+		{
+			"unit": "script.deliver-feature",
+			"reason": "Use the existing feature-delivery fixture with mocked tracker, capture, upload and finish effects. The CLI entry otherwise performs real delivery writes."
+		},
+		{
+			"unit": "script.needs-you-canary",
+			"reason": "The entry point invokes a production Hub browser and Tracker canary; its live end-to-end behavior belongs in the approved post-release canary lane, which is not run here."
+		},
+		{
+			"unit": "script.needs-you-canary-automation-chrome-tab",
+			"reason": "Automation Chrome integration requires the isolated browser canary lane. Assert tab cleanup on setup failure and close against a task-owned browser without a signed-in profile."
+		},
+		{
+			"unit": "script.needs-you-canary-canary-types",
+			"reason": "Type-only canary inputs, results and interfaces have no runtime behavior; validate through TypeScript."
+		},
+		{
+			"unit": "script.needs-you-canary-cdp-connection",
+			"reason": "CDP transport belongs to the isolated browser canary lane. Test matching response IDs and cleanup with an inert local test WebSocket or controlled fixture rather than live browser state."
+		}
+	]
+}

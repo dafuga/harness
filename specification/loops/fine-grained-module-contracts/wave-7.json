@@ -1,0 +1,631 @@
+{
+	"contracts": [
+		{
+			"unit": "desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminder",
+			"symbol": "TrackerInboxReminder",
+			"states": [
+				{
+					"id": "closed-reminder-shows-next-time-and-selects-item",
+					"title": "A collapsed reminder displays its next time and selects its Tracker item when opened.",
+					"assert": "Render TrackerInboxReminder with header for a personal reminder title 'Water the sample plant', due tomorrow, busy=false, open=false and tap/onselect spies. Assert `.reminder` has data-due equal to reminderNextTime(header.reminder, Date.now()).due, `.reminder-title` contains 'Water the sample plant', and Done/Snooze are absent. Click `.reminder-open`; onselect called with header.id. Capture component catalog desktop, tablet and mobile viewport screenshots in Harness evidence for `desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminder#closed-reminder-shows-next-time-and-selects-item` after fonts and transitions settle."
+				},
+				{
+					"id": "open-reminder-done-calls-tap",
+					"title": "An expanded reminder offers Done and sends the reminder without a snooze time.",
+					"assert": "Render open=true and busy=false with a valid reminder header. Assert buttons named `Done: Water the sample plant` and `Snooze: Water the sample plant` are visible. Click Done; expect tap(header) called once with no until argument. Capture the expanded action state at the registered desktop, tablet and mobile catalog viewports."
+				},
+				{
+					"id": "snooze-displays-choice-group-and-sends-selected-time",
+					"title": "Snooze choices appear in a labelled group and selecting one sends its exact time.",
+					"assert": "Render open=true and busy=false with fixed clock, click Snooze, assert aria-expanded=true and role=group name `Snooze until` contains buttons matching snoozeChoices(fixedNow). Click a choice and assert tap(header, choice.until) called once. Capture the choice group at registered desktop, tablet and mobile catalog viewports."
+				},
+				{
+					"id": "busy-disables-reminder-actions",
+					"title": "An in-flight reminder action disables Done and Snooze.",
+					"assert": "Render open=true and busy=true with valid header; assert buttons named `Done: Water the sample plant` and `Snooze: Water the sample plant` are disabled and clicking them does not call tap or toggle snoozing. Capture disabled state across registered desktop, tablet and mobile viewports."
+				}
+			]
+		},
+		{
+			"unit": "desktop.component.projects-sessions-native-account-menu",
+			"symbol": "NativeAccountMenu",
+			"states": [
+				{
+					"id": "mac-menu-shows-devices-settings-and-sign-out",
+					"title": "The Mac menu shows its device action, settings link and sign-out action.",
+					"assert": "Render NativeAccountMenu with surface='mac', devices spy and signOut spy. Assert text `Signed in with Google`, button `Linked devices`, link `Settings` resolving to /settings, and button `Sign out`; assert no link `Needs you inbox` or `Plans and schedule`. Capture open account-menu screenshot at desktop 1440x900 from registered settings visual browser fixture."
+				},
+				{
+					"id": "phone-menu-shows-connection-and-tracker-links",
+					"title": "The phone menu includes its connection and Tracker links.",
+					"assert": "Render with surface='phone', devices spy. Assert button `Connection`, link `Needs you inbox` href /tracker, link `Plans and schedule` href /tracker?view=work with data-sveltekit-reload, Settings and Sign out. Click Connection calls devices once; click Sign out calls signOut once. Capture component at registered phone 390x844 and desktop 1440x900."
+				},
+				{
+					"id": "device-action-is-omitted-when-unavailable",
+					"title": "The device action is omitted when no devices callback is provided.",
+					"assert": "Render with surface='mac' and no devices prop; assert no button named Linked devices and Settings and Sign out remain visible. Capture at desktop and phone registered viewports."
+				}
+			]
+		},
+		{
+			"unit": "desktop.component.projects-sessions-native-home-shell",
+			"symbol": "NativeHomeShell",
+			"states": [
+				{
+					"id": "renders-page-children",
+					"title": "The shell renders its signed-in page content before any dock content.",
+					"assert": "Render NativeHomeShell with a web Environment and child snippet containing heading `Home fixture`. Assert heading is visible and there is no `dialog.hd-panel` or `.hd-launch` because web runtime does not start native Home reading. Capture desktop and mobile registered Home viewports."
+				},
+				{
+					"id": "native-home-with-agents-shows-shared-dock",
+					"title": "A native Home reading with listed agents shows the Agents dock.",
+					"assert": "Render with a Mac Environment whose mocked nativeHomeReader provides source.home with one listed agent and provides sync/start/stop spies. After mount assert child heading and button `Agents` visible. Click it and assert dialog `Agents` and agent row visible. Capture dock closed/open screenshots at the Home scenario laptop 1440x900 and phone 390x844 viewports."
+				},
+				{
+					"id": "native-home-without-agent-snapshot-hides-dock",
+					"title": "No listed Home agents leaves the native page without a dock.",
+					"assert": "Render with native Environment whose source.home is null or yields no listed snapshot. Assert child content remains and `.hd-launch` is absent. Capture desktop and phone registered Home viewports."
+				},
+				{
+					"id": "phone-status-syncs-and-unmount-stops-listeners",
+					"title": "Phone connection status triggers a fresh Home read and teardown removes listeners.",
+					"assert": "Use phone Environment fixture with phone.onStatus registration, source.sync and source.start spies. Mount, invoke captured status listener and assert sync called; unmount and assert returned stop callback and phone unsubscribe callback called. Record the Phone dock state at 390x844 and desktop counterpart at 1440x900."
+				}
+			]
+		},
+		{
+			"unit": "desktop.store.projects-sessions-desktop-home-reading",
+			"symbol": "createDesktopHomeReadingStore",
+			"states": [
+				{
+					"id": "late-account-read",
+					"title": "An old account response is dropped after the requested account changes",
+					"assert": "Reuse desktop-home-reading.test.ts. Start with synthetic actor google:ada and async read returning ready empty fixture, call store.read(), switch actor to google:other before awaiting, then assert one read, home null and settled false. Stop after the test."
+				},
+				{
+					"id": "cached-decision-rechecked",
+					"title": "A cached decision with changed question is refused after refresh",
+					"assert": "Use the cached ask and deferred live read from desktop-home-reading.test.ts. Start with account google:ada and old question \"Ship this change?\"; refresh resolves the same item with \"Defer this change?\". Await send of original answer; assert {id:\"reply\",status:\"refused\"}, no call to port send, and home has refreshed ask. Stop and restore fake localStorage."
+				}
+			]
+		},
+		{
+			"unit": "desktop.store.projects-sessions-native-home",
+			"symbol": "createNativeHomeStore",
+			"states": [
+				{
+					"id": "shared-read-and-receipt",
+					"title": "Home and dock share one reader and confirmed receipts",
+					"assert": "Use fixture in packages/desktop/test/stores/projects-sessions/native-home.test.ts. Construct with first read {openAsks:[]}, next null and fake send returning {id,status:\"accepted\"}. Start, wait for settled=true, assert home equals first snapshot. Send id message-1; assert receipt accepted and unknown id message-2 yields {id:\"message-2\",status:\"unconfirmed\"}. Assert home goes null after next refresh and invoke returned stop."
+				},
+				{
+					"id": "scheme-page-reference",
+					"title": "The dock follows the shared scheme while any marked page remains mounted",
+					"assert": "Construct with fake reader. Assert onSchemePage false, call showSchemePage twice, assert true; invoke one returned callback, assert true; invoke the second, assert false. No polling or browser required."
+				}
+			]
+		},
+		{
+			"unit": "hub.component.projects-sessions-delivered-features",
+			"symbol": "DeliveredFeatures",
+			"states": [
+				{
+					"id": "loading-and-empty-delivery-list",
+					"title": "The component announces loading and then the empty state for a project with no deliveries.",
+					"assert": "Mount DeliveredFeatures with project='harness' using browserTest and route GET /api/feature-delivery?project=harness to a deferred response. Assert heading `Delivered features`, role=status `Loading delivery videos…`, then after JSON {deliveries:[],cursor:null} assert `No delivery videos yet.` and no Show more button. Capture desktop and phone page screenshots from the delivered-feature preview route after fonts load."
+				},
+				{
+					"id": "delivery-cards-show-date-stage-and-more",
+					"title": "Delivery records render playback cards with Lisbon date, stage, and pagination.",
+					"assert": "Route first page to one valid delivery with stage staging and cursor c2; assert video-evidence title, date formatted with Europe/Lisbon formatter, and text `Staging`, plus button `Show more`. Click Show more, assert request includes cursor=c2 and next page appends its card. Capture initial and paginated states at registered desktop and phone viewports."
+				},
+				{
+					"id": "failed-fetch-can-retry",
+					"title": "A failed delivery fetch exposes a retry action and can load results on retry.",
+					"assert": "Route initial API call to 503. Assert role=status `Delivery videos are unavailable.` and button `Try again`. On click fulfill with valid empty page, assert empty message and retry button disappear. Capture unavailable and recovered states at desktop and phone viewports."
+				}
+			]
+		},
+		{
+			"unit": "hub.component.projects-sessions-hub-agent-dock",
+			"symbol": "HubAgentDock",
+			"states": [
+				{
+					"id": "snapshot-controls-dock-presence",
+					"title": "The shared Agents dock appears only when a Home snapshot is available.",
+					"assert": "Mount HubAgentDock with hubHomeSource fixture returning snapshot=null; assert `.hd-launch` is absent. Update fixture to return one agent and await reactive update; assert launcher button `Agents` is visible. Capture closed dock at hub-home scenario laptop 1440x900, phone 390x844, and tablet 834x1194 after fonts render."
+				},
+				{
+					"id": "snapshot-agent-opens-dock-chat",
+					"title": "Selecting an agent in the dock opens its chat view.",
+					"assert": "Use hub-home-fixture with one agent and no asks. Click launcher `Agents`, then agent `.hd-row`; assert `dialog.hd-panel` has heading for agent name and `.hd-chat` is visible. Capture open chat at 1440x900 and 390x844, using reduced motion per existing hub-dock.spec.ts."
+				}
+			]
+		},
+		{
+			"unit": "hub.page.settings",
+			"symbol": "/settings page",
+			"states": [
+				{
+					"id": "settings-page-shows-appearance-control",
+					"title": "Settings renders a single Appearance section with the light-mode switch.",
+					"assert": "Using existing hubHomeFixture signed-in browser context, navigate `/settings`. Assert document title `Settings`, h1 `Settings`, heading `Appearance`, and role=switch name `Light mode`; assert there is one `.hub-settings` column and no inline form. Capture `hub-settings-dark-desktop` and `hub-settings-dark-phone` at hub-home scenario laptop 1440x900 and phone 390x844 after fonts settle."
+				},
+				{
+					"id": "settings-page-remains-readable-in-light-theme",
+					"title": "The Settings page and appearance control remain legible in the light theme.",
+					"assert": "Use hubHomeFixture, chooseTheme(page,\"light\"), navigate `/settings`; assert html data-theme light, Appearance and Light mode visible, no horizontal overflow. Capture `hub-settings-light-desktop` and `hub-settings-light-phone` at registered laptop and phone viewports."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.appearance-settings",
+			"symbol": "AppearanceSettings",
+			"states": [
+				{
+					"id": "light-mode-switch-applies-and-persists-theme",
+					"title": "Switching Light mode applies and saves the device theme.",
+					"assert": "Mount component with appTheme storage fixture initially dark and saveAppTheme resolving true. Assert role=switch name `Light mode` unchecked and helper text `Harness uses dark mode unless you turn this on. Kept on this device.`. Check it; assert switch checked, applyAppTheme called with light, saveAppTheme called with light and document theme light. Capture after mount and switched state at desktop 1440x900 and phone 390x844."
+				},
+				{
+					"id": "failed-save-announces-reset-on-reload",
+					"title": "A failed theme save displays the reset warning.",
+					"assert": "Stub saveAppTheme to return false and mount in dark state. Check Light mode; assert role=alert exact text `Not saved; this choice resets when the page reloads.` and switch remains checked for current page. Capture alert at desktop and phone registered viewports."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock",
+			"symbol": "HubDock",
+			"states": [
+				{
+					"id": "closed-launcher-counts-open-questions",
+					"title": "The closed dock announces its question count and opens the agent list.",
+					"assert": "Use hubHomeFixture and dockData from packages/hub/tests/e2e/hub-dock.spec.ts at desktop 1440x900 and phone 390x844 with dark/light scheme. Assert button name `Agents, 3 have questions`, click it, assert dialog.hd-panel and text `3 have questions · 1 working`; capture closed and open states at each registered dock viewport."
+				},
+				{
+					"id": "phone-dock-is-modal-desktop-dock-is-nonmodal",
+					"title": "The dock covers the phone as a modal and remains nonmodal on desktop.",
+					"assert": "With same fixture click launcher. At 390x844 assert dialog.hd-panel:modal count 1 and bounding box {x:0,y:0,width:390,height:844}; at 1440x900 assert modal count 0 and panel bounds match the existing dock fixture (width 392, right edge 1408, bottom edge 884). Capture both open states."
+				},
+				{
+					"id": "escape-closes-and-restores-launcher-focus",
+					"title": "Escape closes the dock and returns focus to its launcher.",
+					"assert": "Open dock from launcher then press Escape. Assert dialog.hd-panel count 0 and `Agents, 3 have questions` button is focused. Capture closed state after focus restoration at desktop and phone."
+				},
+				{
+					"id": "new-conversation-picks-chief-of-staff",
+					"title": "New conversation chooses Chief of Staff when multiple agents are reachable.",
+					"assert": "Use fixture with Chief of Staff and another reachable agent. Click `New conversation`, assert heading `New conversation`; click button matching Chief of Staff; assert dialog header and textbox `Message Chief of Staff`. Capture pick and chat states at desktop and phone."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock-chat",
+			"symbol": "HubDockChat",
+			"states": [
+				{
+					"id": "question-and-recent-thread-are-shown",
+					"title": "An agent chat displays its open question and the latest conversation messages.",
+					"assert": "Use hub-dock fixture agent Harness Coder with one message text `The viewer is built and its checks pass. One choice is left before I open the pull request.` plus an ask since 134 minutes ago. Assert ordered list name `Harness Coder conversation`, message text visible, question kicker `Question · waiting 2h 14m`, and answer group choices `Grid of all screens`, `Last screen viewed`, `First screen, full size`, `Other`. Capture chat at 1440x900 and 390x844 after state settles."
+				},
+				{
+					"id": "answer-and-note-show-receipt-feedback",
+					"title": "A sent answer and note remain visible with receipt feedback.",
+					"assert": "From the same fixture, click `Grid of all screens`; assert send payload kind answer, option 1, exact question and text, then visible feedback `Answer sent · Grid of all screens` or queued variant. Fill textbox `Message Harness Coder` with `Thanks`, click Send, assert second payload kind note and text Thanks. Capture answered chat at desktop and phone."
+				},
+				{
+					"id": "agent-without-tracker-item-cannot-compose",
+					"title": "An agent with no current Tracker item gets explanatory text instead of a composer.",
+					"assert": "Render agent with id not cos and itemId undefined, no messages or asks. Assert text `This agent has no current Tracker item.` and no textbox named Message <agent>. Capture empty chat at desktop and phone."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock-list",
+			"symbol": "HubDockList",
+			"states": [
+				{
+					"id": "asks-are-listed-before-working-agents",
+					"title": "Needs-you rows precede Working and show wait duration and question text.",
+					"assert": "Use hub-dock fixture of three asking agents and two working, with fixed now. Assert section heading `Have a question for you`, question text for each asker, wait labels `waiting 2h 14m`, `waiting 46m`, `waiting 12m`, and names before Working rows. Click first ask row and assert pick called with first agent id. Capture list at desktop 1440x900 and phone 390x844."
+				},
+				{
+					"id": "empty-working-state-is-labelled",
+					"title": "An empty working list displays Nothing running.",
+					"assert": "Render model with no asking or working agents. Assert heading `Working` and text `Nothing running`; no `.hd-row` elements. Capture at desktop and phone."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock-pick",
+			"symbol": "HubDockPick",
+			"states": [
+				{
+					"id": "reachable-agents-are-selectable-with-status",
+					"title": "Each reachable agent appears with initials, name, and status label.",
+					"assert": "Render agents Sample Builder state working and Sample Idle state idle using existing fixture shape. Assert rows show names and labels Working and Idle and avatar data-state matches each agent state. Capture New conversation pick view at desktop 1440x900 and phone 390x844."
+				},
+				{
+					"id": "choosing-agent-calls-pick",
+					"title": "Choosing a listed agent invokes the callback with that agent ID.",
+					"assert": "Render a single agent id harness-coder named Harness Coder, click its `.hd-row`, assert pick called once with `harness-coder`. Capture selected target before callback transition at desktop and phone."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"symbol": "HubHomeAgentsSection",
+			"states": [
+				{
+					"id": "cards-are-sorted-labelled-and-input-free",
+					"title": "The Agents section sorts cards, shows status and activity, and keeps one chat action per card.",
+					"assert": "Use agents and fixture from packages/hub/tests/e2e/hub-home-agents.spec.ts with Chief of Staff, Sample Asker, Sample Builder, Sample Idle, Sample Offline. Assert region Agents, count `5 · 1 needs you · 2 working`, names in that exact order, each list item has one button `Open chat with <name>`, no input/textarea/select, and Agents section is above Upcoming reminders. Capture desktop and phone in dark and light themes."
+				},
+				{
+					"id": "unavailable-agent-status-is-explicit",
+					"title": "A missing agent record is represented by Status unavailable.",
+					"assert": "Render with cards=true and agents=[]; Chief of Staff fallback card remains with activity `Status unavailable`, and button `Open chat with Chief of Staff`. Assert no extra agent cards."
+				},
+				{
+					"id": "cards-can-be-hidden-while-chief-chat-remains",
+					"title": "With cards false the cards section is absent while Chief of Staff chat component remains mounted.",
+					"assert": "Render cards=false and empty agents; assert region Agents is absent while HubHomeCosChat is mounted without a visible card. Capture surrounding page at desktop and phone viewports."
+				},
+				{
+					"id": "chief-and-other-agent-open-their-chat-surfaces",
+					"title": "Chief of Staff opens its chat dialog and another agent opens the Agents dock.",
+					"assert": "Use existing hub-home-agents E2E fixture: click `Open chat with Chief of Staff`, assert dialog Chief of Staff and textbox Message Chief of Staff, close it, click `Open chat with Sample Builder`, assert dialog.hd-panel heading Sample Builder and textbox Message Sample Builder. Capture each dialog at desktop and phone."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
+			"symbol": "HubHomeBoard",
+			"states": [
+				{
+					"id": "waiting-board-desktop-phone",
+					"title": "Waiting and Needs you columns",
+					"assert": "Using hub-home-fixture synthetic linked Mac data, choose Needs you then Waiting at desktop and phone widths; Needs you contains the urgent ask, Waiting shows the waiting reason without Urgent or Answer controls, selecting its title opens the detail panel with the reason and explanation, and the page has no sideways overflow. Capture the board and opened detail at each viewport."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
+			"symbol": "HubHomeBoardCard",
+			"states": [
+				{
+					"id": "waiting-board-card",
+					"title": "Waiting card summary",
+					"assert": "From the existing hub-home-board-waiting fixture, the Waiting card title is Connect the sample payment sandbox, its waiting reason remains fully visible, and it has no Answer action; Needs you alone displays Urgent. Capture desktop and phone board states."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-cards",
+			"symbol": "HubHomeBoardCards",
+			"states": [
+				{
+					"id": "needs-you-board-cards",
+					"title": "All Needs you cards visible",
+					"assert": "With the existing synthetic fixture set to six questions, selecting Needs you shows seven visible cards without a more button, keeps Needs you as the first column, and has no sideways page overflow at desktop and phone widths. Capture both widths."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-detail",
+			"symbol": "HubHomeBoardDetail",
+			"states": [
+				{
+					"id": "waiting-card-detail",
+					"title": "Waiting card detail panel",
+					"assert": "Click the Waiting card title in the existing linked-Mac fixture; the opened panel contains the waiting reason and the draft-ready explanation and does not label the item Blocked. Capture the opened panel at desktop and phone widths."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-nav",
+			"symbol": "HubHomeBoardNav",
+			"states": [
+				{
+					"id": "home-page-navigation-phone",
+					"title": "Four page buttons fit phone header",
+					"assert": "In the existing empty Home fixture at phone width, all four page buttons remain visible and fit within the header without horizontal overflow; use the shared Home fixture and capture the phone header."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"symbol": "HubHomeBoardStrip",
+			"states": [
+				{
+					"id": "home-computers-and-quota",
+					"title": "Computer names and quota summary",
+					"assert": "With the existing sample Home readings, the phone summary shows each computer name whole with no gap above the overall numbers; the quota warning/details scenario presents its summary when opened. Capture the phone strip and opened quota dialog from existing hub-home-design fixtures."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"symbol": "HubHomeComputerDetail",
+			"states": [
+				{
+					"id": "computer-live-readings",
+					"title": "An online computer shows current resource and session detail",
+					"assert": "Extend the Hub Home board fixture with a Studio Mac computer row providing resources {ramAvailableMB:4096,ramTotalMB:8192,cores:8,loadOne:2,diskFreeGB:64}, agentCount 2 and one session titled Build fixture from Test laptop. Open Studio Mac by its Home computer button. Assert dialog named Studio Mac, RAM \"4 GB free of 8 GB\", CPU \"2 load / 8 cores · 6 estimated free cores\", disk \"64 GB free\", Build fixture, \"From Test laptop\", and \"1 session without listed details\". Capture the dialog in the hub-home viewport projects, then close via the dialog control."
+				},
+				{
+					"id": "computer-offline",
+					"title": "An offline computer has no current resource reading",
+					"assert": "Use the Hub Home board fixture with an offline Studio Mac row, agentCount 0 and no sessions. Open its detail. Assert \"No current resource reading\" and \"Nothing running\", then capture the dialog in the registered Home viewport projects."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card",
+			"symbol": "HubHomeOutgoingDraftCard",
+			"states": [
+				{
+					"id": "outgoing-draft-desktop-tablet-phone",
+					"title": "Review, edit, and record draft result",
+					"assert": "Using the existing intercepted /api/outgoing-drafts fixture and synthetic draft, the chat displays its subject and thread link without write calls; Edit opens the Edit draft dialog with the initial message, saving changed text updates the card, then send on desktop/phone or discard on tablet updates the visible status and exact recorded actions; sending exposes the receipt link after reopening chat. Capture card, editor, and result at each existing viewport."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-editor",
+			"symbol": "HubHomeOutgoingDraftEditor",
+			"states": [
+				{
+					"id": "outgoing-draft-edit-dialog",
+					"title": "Edit draft dialog",
+					"assert": "From the existing outgoing draft Playwright fixture, click Edit; the Edit draft dialog shows the original Message value, accepts a revised body, and Save changes updates the draft card text. Capture the open editor at desktop, tablet, and phone widths."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-preference",
+			"symbol": "HubHomePreference",
+			"states": [
+				{
+					"id": "provider-preference-active",
+					"title": "An active model preference names its expiry",
+					"assert": "Use the Hub Home fixture with providerPreference {provider:\"claude\",until:\"2026-11-29T20:00:00.000Z\"} and clock \"2026-11-29T19:00:00.000Z\" in a UTC browser context. Assert status named Model provider with \"Claude only until\" and \"Computer use stays on Codex.\", and displayed expiry matching en-GB localized 29 Nov 20:00 UTC. Capture the section in the Home viewport projects."
+				},
+				{
+					"id": "provider-preference-expired",
+					"title": "An expired or missing preference has no status row",
+					"assert": "Use the same fixture at exact expiry and an independent snapshot with no preference. Model provider status has count 0. Capture its containing header in the registered Home viewport projects."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+			"symbol": "HubHomeReminderDetail",
+			"states": [
+				{
+					"id": "reminder-detail-long-title",
+					"title": "Full reminder detail and snooze actions",
+					"assert": "Using the existing reminder fixture with a long title and URL, opening the row displays the full title and linked URL in the detail dialog; Done and the existing snooze choices remain available. Capture the list and detail at desktop, tablet, and phone widths."
+				}
+			]
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-group",
+			"symbol": "HubHomeReminderGroup",
+			"states": [
+				{
+					"id": "reminder-groups-responsive",
+					"title": "Work and Personal reminder groups",
+					"assert": "With existing Work and Personal synthetic reminders, Work and Personal are separately labelled groups with their expected rows and counts; row titles stay concise, due chips and Done/Snooze controls appear, targets are at least 44px and do not overlap, and the page does not overflow horizontally. Capture light and dark themes at desktop, tablet, and phone widths."
+				}
+			]
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
+			"symbol": "hubDockRequest",
+			"states": [
+				{
+					"id": "open-clear",
+					"title": "A requested agent remains selected until the dock clears it",
+					"assert": "Use the reports Svelte-compiled Vitest runner. Clear the shared request before and after. Assert agentId null, open(\"agent-a\") sets \"agent-a\", open(\"agent-b\") replaces it with \"agent-b\", clear() returns it to null."
+				},
+				{
+					"id": "dock-mount-count",
+					"title": "The dock remains available while any instance is mounted",
+					"assert": "Use the reports Svelte-compiled Vitest runner with a clean module instance. Assert available false; attach two docks, assert true. Detach first, remains true. Detach second, false. Always detach both in finally."
+				}
+			]
+		}
+	],
+	"skipped": [
+		{
+			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"reason": "Type-only module. Desktop TypeScript and Svelte compilation own shape verification."
+		},
+		{
+			"unit": "desktop.script.mac-tracker-entitlements",
+			"reason": "macOS signing entitlement asset. Validate the plist and inspect entitlements on the built Tracker executable in the native packaging lane."
+		},
+		{
+			"unit": "desktop.style.floating-agent",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/desktop/tests/e2e/project-overview-electron.spec.ts and the native desktop Home screenshot matrix with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "desktop.style.native-home",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/desktop/tests/e2e/project-overview-electron.spec.ts and the native desktop Home screenshot matrix with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-source",
+			"reason": "Svelte context and reactive ownership require the existing Hub Playwright fixture. Extend hub-home-cache.spec.ts for account switch and stale decision refusal, and hub-dock.spec.ts for shared source on navigation. Capture affected Home states on the registered viewport matrix."
+		},
+		{
+			"unit": "hub.migration.0005-hub-home-chat",
+			"reason": "Committed SQL migration. Use disposable D1 schema and migration verification from the Hub workspace, covering migration order and post-migration schema agreement. Avoid runtime callable examples for schema-only units."
+		},
+		{
+			"unit": "hub.migration.0006-account-devices",
+			"reason": "Committed SQL migration. Use disposable D1 schema and migration verification from the Hub workspace, covering migration order and post-migration schema agreement. Avoid runtime callable examples for schema-only units."
+		},
+		{
+			"unit": "hub.migration.0007-browser-session-devices",
+			"reason": "Committed SQL migration. Use disposable D1 schema and migration verification from the Hub workspace, covering migration order and post-migration schema agreement. Avoid runtime callable examples for schema-only units."
+		},
+		{
+			"unit": "hub.migration.0008-sealed-sync",
+			"reason": "Committed SQL migration. Use disposable D1 schema and migration verification from the Hub workspace, covering migration order and post-migration schema agreement. Avoid runtime callable examples for schema-only units."
+		},
+		{
+			"unit": "hub.migration.0009-web-push",
+			"reason": "Committed SQL migration. Use disposable D1 schema and migration verification from the Hub workspace, covering migration order and post-migration schema agreement. Avoid runtime callable examples for schema-only units."
+		},
+		{
+			"unit": "hub.style.hub-home-base",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-home",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-index",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-live-overview",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-live-overview.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-modal",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-modal-chat",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-messages.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-modal-panes",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-needs-you",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-needs-you.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-notifications",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-quota",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-quota.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-quota-modal",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-quota.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-reminders",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-reminders.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-sections",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-home-states",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "hub.style.hub-list",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.app-theme-light",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-appearance.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-agents-section",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-agents.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-board",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-board-cards",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-board-columns",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-board-detail",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-board-phone",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-header",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-board.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-outgoing-drafts",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-outgoing-drafts.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.hub-home-reminder-detail",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/hub/tests/e2e/hub-home-reminders.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.project-overview",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/reports/tests/e2e/project-overview.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.project-overview-cards",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/reports/tests/e2e/project-overview.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.project-overview-controls",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/reports/tests/e2e/project-overview.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "reports.style.project-overview-responsive",
+			"reason": "CSS-only unit. Verify the rendered owner surface in packages/reports/tests/e2e/project-overview.spec.ts with its registered screenshot states and viewport matrix."
+		},
+		{
+			"unit": "script.tracker-docker-relay-docker",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-docker-relay-frames",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-docker-relay-guest",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-docker-relay-run",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-docker-relay-scope",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-docker-relay-unsigned-spoke",
+			"reason": "Shell-based Tracker container relay proof. Use the existing isolated Docker fixture lane with task-owned containers and synthetic data. Apply no configuration to the installed relay."
+		},
+		{
+			"unit": "script.tracker-release-copy",
+			"reason": "Use test/tracker-release-copy.test.ts with fake SSH and rsync, including unsuccessful copy leaving the prior release untouched. Real staging, publication and soak belong to release verification and require explicit target approval."
+		},
+		{
+			"unit": "script.tracker-shim",
+			"reason": "Run the executable shell wrapper against a disposable fake HARNESS_EXECUTABLE and assert it receives tracker followed by the exact input arguments, including spaces. Bundle readback belongs to the native lane."
+		}
+	]
+}
