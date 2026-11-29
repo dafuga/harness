@@ -71,7 +71,9 @@ final class AppleDictation {
         guard speech == .authorized, attempt == session else { return false }
         return await AVCaptureDevice.requestAccess(for: .audio)
     }
+}
 
+extension AppleDictation {
     private func begin(_ recognizer: SFSpeechRecognizer, attempt: UUID) {
         do {
         #if os(iOS)
@@ -98,17 +100,21 @@ final class AppleDictation {
             try engine.start()
             update?("started", nil)
             task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-                let transcript = result?.bestTranscription.formattedString
-                let final = result?.isFinal == true
-                DispatchQueue.main.async {
-                    guard let self, self.session == attempt else { return }
-                    if let transcript { self.update?("result", transcript) }
-                    if final { self.finish() }
-                    else if error != nil { self.finish("Dictation ended. You can keep typing.") }
-                }
+                self?.receive(result, failed: error != nil, attempt: attempt)
             }
         } catch {
             finish("Could not start dictation. Check microphone access.")
+        }
+    }
+
+    private nonisolated func receive(_ result: SFSpeechRecognitionResult?, failed: Bool, attempt: UUID) {
+        let transcript = result?.bestTranscription.formattedString
+        let final = result?.isFinal == true
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.session == attempt else { return }
+            if let transcript { self.update?("result", transcript) }
+            if final { self.finish() }
+            else if failed { self.finish("Dictation ended. You can keep typing.") }
         }
     }
 
