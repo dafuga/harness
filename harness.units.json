@@ -38,15 +38,8 @@
 			"root": "packages/game"
 		}
 	],
-	"tests": [
-		"test/",
-		"tests/"
-	],
-	"global": [
-		"**/.prettierignore",
-		"tsconfig.api.json",
-		"specification/measurements/"
-	],
+	"tests": ["test/", "tests/"],
+	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
 	"ignored": [
 		"**/*.md",
 		"specification/features/",
