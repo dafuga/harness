@@ -28,11 +28,11 @@ const entity = (project: string, branch: string, rest = '') =>
 	`/projects/${project}/harness/branch/${branch}/pages/page%3Aactivity${rest}`;
 const saved = '2026-10-12T08:00:00.000Z';
 
-/** The signed-in board Home: the open question in Blocked, then every project behind Projects. */
+/** The signed-in board Home: the open question under Needs you, then Projects behind its button. */
 async function expectSignedInHome(page: Page) {
-	const blocked = page.getByRole('region', { name: 'Blocked', exact: true });
+	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
 	await expect(
-		blocked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
+		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
 	).toBeVisible();
 	await captureSignedInHome(page);
 	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
@@ -100,7 +100,7 @@ test('signed-in Home lists personal reminders and Needs you leaves them out', as
 	await expect(reminders.getByRole('listitem')).toContainText(
 		/Water the sample plant\s*Overdue · /
 	);
-	/** The board has no header link here: its "Needs you" number opens the Blocked column. */
+	/** The board has no header link here: its "Needs you" number opens that column. */
 	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(reminders).toHaveCount(0);

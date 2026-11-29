@@ -11,11 +11,11 @@ test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon', deviceScaleFactor: 2 });
 
 const blocked = (page: Page) =>
-	page.getByRole('group', { name: 'Show one column' }).getByText('Blocked').click();
+	page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
 const dock = (page: Page) => page.locator('.hd-launch').click();
 const answer = (page: Page) =>
 	page
-		.getByRole('region', { name: 'Blocked' })
+		.getByRole('region', { name: 'Needs you' })
 		.getByRole('button', { name: 'Answer' })
 		.first()
 		.click();
@@ -43,21 +43,15 @@ const states: [string, AppSurface, (page: Page) => Promise<unknown>][] = [
 	['BoardPhone', 'phone', async () => {}],
 	['BoardPhoneBlocked', 'phone', blocked],
 	['BoardPhoneDock', 'phone', dock],
-	[
-		'BoardPhoneDetail',
-		'phone',
-		async (page) => {
-			await blocked(page);
-			await answer(page);
-		}
-	]
+	['BoardPhoneDetail', 'phone', answer]
 ];
 
 for (const scheme of ['light', 'dark'] as const)
 	for (const [name, surface, act] of states)
 		test(`${name} (${scheme})`, async ({ page }) => {
 			await appBoard(page, surface, { scheme });
-			await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3);
+			/** The first page of a run waits for the preview server to compile the app. */
+			await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3, { timeout: 30_000 });
 			await expect(page.locator('.hd-launch')).toBeVisible();
 			await act(page);
 			await page.waitForTimeout(500);

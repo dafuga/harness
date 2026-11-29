@@ -12,7 +12,7 @@ import { macSpecPage, phoneSpecPage, specItem, specTracker } from './support/vie
 
 /**
  * The "N need you" count sits with its items: in the blocked section of the Mac and iPhone inbox,
- * and on the board Home in the "Needs you" number and the Blocked column it opens. Headless
+ * and on the board Home in the "Needs you" number and the column it opens. Headless
  * Chromium. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60_000);

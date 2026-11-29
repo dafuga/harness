@@ -9,7 +9,7 @@ export async function openHomeNeeds(page: Page) {
 		numbers,
 		count: stat.locator('.hb-number'),
 		waiting: page
-			.getByRole('region', { name: 'Blocked', exact: true })
+			.getByRole('region', { name: 'Needs you', exact: true })
 			.locator('.hb-card[data-needs]')
 	};
 }

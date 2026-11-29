@@ -6,9 +6,10 @@ test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon' });
 
 const columns = [
+	['Needs you', '3'],
 	['To do', '7'],
 	['In progress', '5'],
-	['Blocked', '5'],
+	['Waiting', '2'],
 	['Done', '14 this week']
 ] as const;
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
@@ -49,7 +50,7 @@ async function ready(page: Page, surface: AppSurface) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`the Mac app Home is the board with four columns and the dock (${scheme})`, async ({
+	test(`the Mac app Home is the board with five columns and the dock (${scheme})`, async ({
 		page
 	}) => {
 		await appBoard(page, 'mac', { scheme });
@@ -60,7 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
 			boxes.push((await column(page, name).boundingBox())!);
 		}
 		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
-		await expect(column(page, 'Blocked')).toContainText('3 need you');
+		await expect(column(page, 'Needs you').locator('.hb-card[data-needs]')).toHaveCount(3);
 		const strip = page.getByRole('region', { name: 'Overall numbers' });
 		for (const text of ['Primary Mac', 'High load', 'Offline', '64% left', '22% left'])
 			await expect(strip).toContainText(text);
@@ -72,10 +73,12 @@ for (const scheme of ['light', 'dark'] as const) {
 	}) => {
 		await appBoard(page, 'phone', { scheme });
 		await ready(page, 'phone');
-		await expect(column(page, 'In progress')).toBeVisible();
-		await expect(column(page, 'Blocked')).toBeHidden();
-		await page.getByRole('group', { name: 'Show one column' }).getByText('Blocked').click();
-		await expect(column(page, 'Blocked').locator('.hb-card').first()).toContainText('Needs you');
+		/** An open question is what the phone opens on. */
+		await expect(column(page, 'Needs you')).toBeVisible();
+		await expect(column(page, 'In progress')).toBeHidden();
+		await page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
+		await expect(column(page, 'Waiting').locator('.hb-card')).toHaveCount(2);
+		await expect(column(page, 'Needs you')).toBeHidden();
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
 		await noSidewaysScroll(page);
@@ -88,21 +91,18 @@ test('a swipe moves the iPhone to the next column and back, and stops at the end
 	await appBoard(page, 'phone');
 	await ready(page, 'phone');
 	await swipe(page, 320, 80);
-	await expect(column(page, 'Blocked')).toBeVisible();
-	await swipe(page, 80, 320);
-	await swipe(page, 80, 320);
 	await expect(column(page, 'To do')).toBeVisible();
 	await swipe(page, 80, 320);
-	await expect(column(page, 'To do')).toBeVisible();
+	await expect(column(page, 'Needs you')).toBeVisible();
+	await swipe(page, 80, 320);
+	await expect(column(page, 'Needs you')).toBeVisible();
 });
 
 for (const surface of ['mac', 'phone'] as const)
 	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({ page }) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
-		if (surface === 'phone')
-			await page.getByRole('group', { name: 'Show one column' }).getByText('Blocked').click();
-		await column(page, 'Blocked').getByRole('button', { name: 'Answer' }).first().click();
+		await column(page, 'Needs you').getByRole('button', { name: 'Answer' }).first().click();
 		const panel = page.getByRole('dialog').filter({ hasText: 'Design canvas viewer' });
 		await panel.getByRole('button', { name: /Grid of screens/ }).click();
 		await expect.poll(async () => (await sent(page)).length).toBe(1);
