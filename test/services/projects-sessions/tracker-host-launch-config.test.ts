@@ -1,4 +1,6 @@
-import { expect, test } from 'vitest';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
 import { trackerHostLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch';
 import { trackerHostAdmission } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission';
 import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
@@ -115,36 +117,36 @@ test('Gemini admission requires a native Antigravity binding and protects BuildF
 		}
 	}));
 
+function geminiModelFixture(root: string) {
+	const { database, runtime } = configuredLaunchRuntime(root);
+	const config = {
+		managed: {
+			tmux: `${root}/tmux`,
+			stateDirectory: root,
+			trackerBinDirectory: root,
+			native: {
+				agy: `${root}/agy`,
+				codex: `${root}/codex`,
+				claude: `${root}/claude`,
+				profile: root
+			}
+		},
+		repositories: {}
+	};
+	const item = { id: 'gemini0002', title: 'Update README', kind: 'task', status: 'open' } as const;
+	runtime.store.appendLocal({
+		itemId: item.id,
+		fields: { title: item.title, status: 'open', kind: 'task' }
+	});
+	return { database, runtime, config, item };
+}
+
 test('the receiving native host picks Hydrogen for a due item without an explicit model', () =>
 	withTempDir('hnt-gemini-due-', (root) => {
-		const { database, runtime } = configuredLaunchRuntime(root);
-		const config = {
-			managed: {
-				tmux: `${root}/tmux`,
-				stateDirectory: root,
-				trackerBinDirectory: root,
-				native: {
-					agy: `${root}/agy`,
-					codex: `${root}/codex`,
-					claude: `${root}/claude`,
-					profile: root
-				}
-			},
-			repositories: {}
-		};
-		const item = {
-			id: 'gemini0002',
-			title: 'Update README',
-			kind: 'task',
-			status: 'open'
-		} as const;
+		const { database, runtime, config, item } = geminiModelFixture(root);
 		const scheduled = { cli: 'codex', model: 'gpt-6.2-sol', effort: 'low' };
 		const launch = { token: 'mock-due', target: runtime.store.node, source: 'due' } as const;
 		try {
-			runtime.store.appendLocal({
-				itemId: item.id,
-				fields: { title: item.title, status: 'open', kind: 'task' }
-			});
 			const models = trackerHostModelPolicy(runtime.store, config, {
 				now: () => Date.parse('2026-11-30T08:05:00Z')
 			});
@@ -154,7 +156,41 @@ test('the receiving native host picks Hydrogen for a due item without an explici
 			expect(
 				models.redirectPick({ ...item, launch: { ...launch, target: 'harbor-mbp-2' } }, scheduled)
 			).toBeNull();
+			expect(models.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'low' }
+			});
 		} finally {
+			database.close();
+		}
+	}));
+
+test('the Neon default uses a fresh quota observation and falls back to an available provider', () =>
+	withTempDir('hnt-gemini-default-', (root) => {
+		const { database, runtime, config, item } = geminiModelFixture(root);
+		try {
+			const file = join(root, 'model-status.md');
+			writeFileSync(file, '## DEFAULT = GEMINI 4 NEON (current policy)\n');
+			const at = Date.parse('2026-11-30T08:05:00Z');
+			const neonModels = trackerHostModelPolicy(runtime.store, config, {
+				now: () => at,
+				ladderConfig: { autolaunch: { modelStatusFile: file } }
+			});
+			vi.stubEnv('HOME', root);
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'codex' }
+			});
+			const directory = join(root, '.cache', 'harness', 'tracker-quota');
+			mkdirSync(directory, { recursive: true, mode: 0o700 });
+			writeFileSync(join(directory, 'gemini.json'), JSON.stringify([at, 75]), { mode: 0o600 });
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'low' }
+			});
+			runtime.store.writeMeta({ autolaunch_quota_gemini: 'held', autolaunch_quota_codex: 'held' });
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'claude' }
+			});
+		} finally {
+			vi.unstubAllEnvs();
 			database.close();
 		}
 	}));

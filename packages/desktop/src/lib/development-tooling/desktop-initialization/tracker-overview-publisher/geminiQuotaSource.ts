@@ -1,3 +1,4 @@
+// @harness-uid u_t35qoqk7uk
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
@@ -130,6 +131,8 @@ async function readGeminiQuotaScreen(): Promise<string> {
 	}
 }
 
-export function createGeminiQuotaSource(read = readGeminiQuotaScreen): QuotaSource {
+export function createGeminiQuotaSource(
+	read: () => Promise<string> = readGeminiQuotaScreen
+): QuotaSource {
 	return async (now) => geminiSubscription(await read(), now);
 }

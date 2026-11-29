@@ -52,6 +52,7 @@ export function trackerSelectionContext(
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
 		geminiPlacement: options.geminiPlacement,
+		geminiClaudeFallback: options.geminiClaudeFallback,
 		table: options.taskTable
 	};
 }
@@ -108,7 +109,7 @@ function automaticSelection(
 	const plan = trackerModelRoute(item, ladder, context);
 	if (plan.why === 'Gemini automatic placement') {
 		return {
-			rung: geminiOverflowPick(ladder, evidence),
+			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
 			kind,
 			reason: plan.why
 		};
@@ -137,8 +138,12 @@ function automaticSelection(
 	};
 }
 
-function routeNotes({ why }: ClaudeRoute, { claude, preferred }: SelectionContext) {
+function routeNotes(
+	{ why }: ClaudeRoute,
+	{ claude, preferred, geminiClaudeFallback }: SelectionContext
+) {
 	if (preferred) return [why, claudePreferenceNote(preferred)];
+	if (geminiClaudeFallback) return [why, 'Claude fallback while Gemini and Codex are unavailable'];
 	return [why, claude ? resetWindowNote : ''];
 }
 

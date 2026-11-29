@@ -52,6 +52,8 @@
 			"nextRouteRung",
 			"redirectTrackerRung",
 			"retryTrackerModel",
+			"geminiOverflowRungs",
+			"geminiOverflowPick",
 			"climbedStep",
 			"escalationRungs",
 			"trackerEscalation",
@@ -60,6 +62,7 @@
 			"TrackerGeminiAdapter",
 			"hasExplicitModel",
 			"trackerExplicitModel",
+			"geminiTaskHold",
 			"trackerModelRoute"
 		]
 	},
@@ -340,6 +343,38 @@
 				"default": {}
 			},
 			{
+				"name": "geminiOverflowRungs.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "The configured Tracker ladder used to resolve model and effort IDs."
+			},
+			{
+				"name": "geminiOverflowRungs.neonOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Use the Neon-only route. Defaults to the Hydrogen-first ladder."
+			},
+			{
+				"name": "geminiOverflowPick.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Tracker ladder used to build the Gemini retry route."
+			},
+			{
+				"name": "geminiOverflowPick.evidence",
+				"type": "TrackerModelEvidence",
+				"required": false,
+				"description": "Optional recorded failures and incidents. With no failures the route starts on Hydrogen Low."
+			},
+			{
+				"name": "geminiOverflowPick.neonOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Use the Neon-only route. Defaults to the Hydrogen-first ladder."
+			},
+			{
 				"name": "climbedStep.steps",
 				"type": "readonly TrackerModelRung[]",
 				"required": true,
@@ -365,7 +400,7 @@
 			},
 			{
 				"name": "escalationRungs.gemini",
-				"type": "TrackerGeminiAdapter | undefined",
+				"type": "TrackerGeminiAdapter",
 				"required": false,
 				"description": "Gemini launch adapter; none exists yet."
 			},
@@ -424,6 +459,18 @@
 				"description": "Work kind recorded with the selection."
 			},
 			{
+				"name": "geminiTaskHold.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose title, project, intent, and agent determine deployment eligibility."
+			},
+			{
+				"name": "geminiTaskHold.repository",
+				"type": "string",
+				"required": false,
+				"description": "Optional repository name that also identifies BuildFlexity."
+			},
+			{
 				"name": "trackerModelRoute.item",
 				"type": "TrackerModelItem",
 				"required": true,
@@ -436,34 +483,10 @@
 				"description": "Model ladder the route steps are taken from."
 			},
 			{
-				"name": "trackerModelRoute.preferred",
-				"type": "string | undefined",
+				"name": "trackerModelRoute.context",
+				"type": "SelectionContext",
 				"required": true,
-				"description": "End of the active Claude preference."
-			},
-			{
-				"name": "trackerModelRoute.claude",
-				"type": "boolean",
-				"required": true,
-				"description": "Whether only Claude may be chosen."
-			},
-			{
-				"name": "trackerModelRoute.restrictions",
-				"type": "string[]",
-				"required": true,
-				"description": "Safety floor reasons that exclude the cheapest rungs."
-			},
-			{
-				"name": "trackerModelRoute.cfg",
-				"type": "TrackerLadderConfig | undefined",
-				"required": true,
-				"description": "Ladder, learning and task-type table settings."
-			},
-			{
-				"name": "trackerModelRoute.table",
-				"type": "TrackerTaskTable | undefined",
-				"required": true,
-				"description": "Fixed-route models from model-status.md."
+				"description": "Current provider preference, restrictions, quota placement, and task table."
 			}
 		],
 		"outputs": [
@@ -680,7 +703,12 @@
 						"description": "Selected model and effort with the work type and reason for the choice."
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -978,6 +1006,66 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "geminiOverflowRungs",
+				"inputs": [
+					{
+						"name": "geminiOverflowRungs.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "The configured Tracker ladder used to resolve model and effort IDs."
+					},
+					{
+						"name": "geminiOverflowRungs.neonOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Use the Neon-only route. Defaults to the Hydrogen-first ladder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiOverflowRungs",
+						"type": "TrackerModelRung[]",
+						"description": "Hydrogen and Neon efforts in ascending order, with every Hydrogen effort before Neon."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiOverflowPick",
+				"inputs": [
+					{
+						"name": "geminiOverflowPick.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Tracker ladder used to build the Gemini retry route."
+					},
+					{
+						"name": "geminiOverflowPick.evidence",
+						"type": "TrackerModelEvidence",
+						"required": false,
+						"description": "Optional recorded failures and incidents. With no failures the route starts on Hydrogen Low."
+					},
+					{
+						"name": "geminiOverflowPick.neonOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Use the Neon-only route. Defaults to the Hydrogen-first ladder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiOverflowPick",
+						"type": "TrackerModelRung",
+						"description": "Next Gemini rung after the recorded failures, retaining the last rung when the route is exhausted."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "climbedStep",
 				"inputs": [
 					{
@@ -1019,7 +1107,7 @@
 					},
 					{
 						"name": "escalationRungs.gemini",
-						"type": "TrackerGeminiAdapter | undefined",
+						"type": "TrackerGeminiAdapter",
 						"required": false,
 						"description": "Gemini launch adapter; none exists yet."
 					}
@@ -1127,6 +1215,32 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "geminiTaskHold",
+				"inputs": [
+					{
+						"name": "geminiTaskHold.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose title, project, intent, and agent determine deployment eligibility."
+					},
+					{
+						"name": "geminiTaskHold.repository",
+						"type": "string",
+						"required": false,
+						"description": "Optional repository name that also identifies BuildFlexity."
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiTaskHold",
+						"type": "string | null",
+						"description": "Hold reason for BuildFlexity preproduction or production deployment, or null for an eligible item."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerModelRoute",
 				"inputs": [
 					{
@@ -1142,34 +1256,10 @@
 						"description": "Model ladder the route steps are taken from."
 					},
 					{
-						"name": "trackerModelRoute.preferred",
-						"type": "string | undefined",
+						"name": "trackerModelRoute.context",
+						"type": "SelectionContext",
 						"required": true,
-						"description": "End of the active Claude preference."
-					},
-					{
-						"name": "trackerModelRoute.claude",
-						"type": "boolean",
-						"required": true,
-						"description": "Whether only Claude may be chosen."
-					},
-					{
-						"name": "trackerModelRoute.restrictions",
-						"type": "string[]",
-						"required": true,
-						"description": "Safety floor reasons that exclude the cheapest rungs."
-					},
-					{
-						"name": "trackerModelRoute.cfg",
-						"type": "TrackerLadderConfig | undefined",
-						"required": true,
-						"description": "Ladder, learning and task-type table settings."
-					},
-					{
-						"name": "trackerModelRoute.table",
-						"type": "TrackerTaskTable | undefined",
-						"required": true,
-						"description": "Fixed-route models from model-status.md."
+						"description": "Current provider preference, restrictions, quota placement, and task table."
 					}
 				],
 				"outputs": [

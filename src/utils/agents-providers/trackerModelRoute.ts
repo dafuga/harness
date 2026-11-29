@@ -84,9 +84,13 @@ export function trackerModelRoute(
 		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude }) ??
 		fixedTaskRoute(item, ladder, type, table);
 	if (chosen) return chosen;
-	if (claude) return claudeRoute(item, ladder, restricted);
+	if (claude || (context.geminiClaudeFallback && type !== 'computer-use'))
+		return claudeRoute(item, ladder, restricted);
 	if (geminiForTask(item, type, context))
-		return { steps: geminiOverflowRungs(ladder), why: 'Gemini automatic placement' };
+		return {
+			steps: geminiOverflowRungs(ladder, context.geminiPlacement === 'neon'),
+			why: 'Gemini automatic placement'
+		};
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
 }
@@ -96,6 +100,12 @@ function geminiForTask(
 	type: TrackerTaskType,
 	{ geminiPlacement, restrictions }: SelectionContext
 ) {
+	if (geminiPlacement === 'neon')
+		return (
+			!restrictions.length &&
+			['simple', 'default', 'hard'].includes(type) &&
+			trackerTaskRoute(item) === 'default'
+		);
 	const allowed =
 		geminiPlacement === 'overflow' || (geminiPlacement === 'simple' && type === 'simple');
 	return (

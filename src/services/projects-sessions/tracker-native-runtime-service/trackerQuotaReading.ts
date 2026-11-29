@@ -1,3 +1,4 @@
+// @harness-uid u_564zswye2f
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ const reading = z.tuple([z.int().nonnegative(), z.number().min(0).max(100)]);
 export function trackerQuotaRemaining(
 	provider: TrackerProvider,
 	now: number,
-	directory = join(homedir(), '.cache', 'harness', 'tracker-quota')
+	directory: string = join(homedir(), '.cache', 'harness', 'tracker-quota')
 ): number | null {
 	const path = join(directory, `${provider}.json`);
 	try {

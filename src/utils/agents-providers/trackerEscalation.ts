@@ -17,15 +17,23 @@ const astra: TrackerModelRung = {
 };
 
 /** The ordinary Gemini route starts at the cheapest effort and exhausts it before changing models. */
-export function geminiOverflowRungs(ladder: TrackerModelRung[]): TrackerModelRung[] {
-	return ['gemini-4-hydrogen', 'gemini-4-neon'].flatMap((model) =>
+export function geminiOverflowRungs(
+	ladder: TrackerModelRung[],
+	neonOnly: boolean = false
+): TrackerModelRung[] {
+	const models = neonOnly ? ['gemini-4-neon'] : ['gemini-4-hydrogen', 'gemini-4-neon'];
+	return models.flatMap((model) =>
 		efforts.slice(0, -1).map((effort) => parseUnpinned(`${model}:${effort}`, ladder))
 	);
 }
 
 /** Only a completed failure or quality incident advances the Gemini route. */
-export function geminiOverflowPick(ladder: TrackerModelRung[], evidence?: TrackerModelEvidence) {
-	const steps = geminiOverflowRungs(ladder);
+export function geminiOverflowPick(
+	ladder: TrackerModelRung[],
+	evidence?: TrackerModelEvidence,
+	neonOnly: boolean = false
+): TrackerModelRung {
+	const steps = geminiOverflowRungs(ladder, neonOnly);
 	const realEvidence = evidence && { ...evidence, failed: struggles(evidence) };
 	return steps[climbedStep(steps, realEvidence)];
 }
