@@ -25,7 +25,7 @@
 	const runtime = untrack(() => environment);
 	const reader = nativeHomeReader(runtime);
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
-	const accountId = runtime.kind === 'electron' ? () => account?.accountId : undefined;
+	const accountId = runtime.kind === 'web' ? undefined : () => account?.accountId;
 	const source = provideNativeHome(createNativeHomeStore(() => reader, accountId));
 	// An answer given on Home and in the dock is the same answer.
 	provideHomeCosChat(

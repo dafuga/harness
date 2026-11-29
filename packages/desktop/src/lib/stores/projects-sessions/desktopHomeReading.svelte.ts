@@ -39,8 +39,8 @@ class DesktopHomeReading {
 		if (!this.current()) return;
 		this.now = Date.now();
 		this.settled = true;
-		this.fresh = snapshot?.overview.status === 'ready';
-		if (snapshot?.overview.status === 'ready') {
+		this.fresh = snapshot?.overview.status === 'ready' && !snapshot.incomplete;
+		if (snapshot?.overview.status === 'ready' && !snapshot.incomplete) {
 			this.home = snapshot;
 			this.savedAt = this.now;
 			const account = this.account;

@@ -95,13 +95,7 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		const result = await linkedHome.service.read();
 		if (!closed && reader === actor()) options.linked(result);
 	});
-	const follower = freshFollower(
-		() => closed,
-		() => {
-			void stored();
-			void linked();
-		}
-	);
+	const follower = freshFollower(() => closed, options.refresh);
 	return {
 		async read() {
 			await Promise.all([stored(), linked()]);

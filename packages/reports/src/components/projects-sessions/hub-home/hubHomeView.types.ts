@@ -79,6 +79,8 @@ export interface HomeCardsProps {
 
 export interface ReadHomeResult {
 	granted: boolean;
+	/** The client could not verify this read because its request failed. */
+	transient?: true;
 	/** The account that was authorized for this projection. */
 	actorId?: string;
 	snapshot: OwnerHomeSnapshot | null;

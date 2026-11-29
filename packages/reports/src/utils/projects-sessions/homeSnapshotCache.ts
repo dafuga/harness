@@ -5,7 +5,7 @@ import type { HomeSnapshotCache } from './homeSnapshotCache.types';
 
 const prefix = 'harness:home:v1:';
 const omitted =
-	/^(liveOverview|attachments|planning|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
+	/^(attachments|planning|notes|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
 
 /** Storage is scoped both to this origin (or Electron profile) and the verified account. */
 function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {
@@ -24,6 +24,7 @@ function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {
 function cacheable(snapshot: OwnerHomeSnapshot | null | undefined): snapshot is OwnerHomeSnapshot {
 	return (
 		snapshot?.overview?.status === 'ready' &&
+		!snapshot.incomplete &&
 		Array.isArray(snapshot.overview.projects) &&
 		Array.isArray(snapshot.overview.machines) &&
 		Array.isArray(snapshot.agents) &&
@@ -47,6 +48,10 @@ function saveHomeSnapshotCache(record: HomeSnapshotCache): void {
 		plans: snapshot.plans,
 		scheduled: snapshot.scheduled,
 		overdue: snapshot.overdue,
+		liveOverview: snapshot.liveOverview && {
+			...snapshot.liveOverview,
+			machines: snapshot.liveOverview.machines.map(({ sessions: _sessions, ...machine }) => machine)
+		},
 		providers: {
 			...snapshot.providers,
 			quota: snapshot.providers.quota?.map((entry) => ({ ...entry, account: null })) ?? null

@@ -27,26 +27,31 @@ export type { HubHomeSource } from './hubHomeSource.types';
 const sourceKey = Symbol('hub-home-source');
 
 function liveSnapshot(state: Readings) {
-	const snapshot = state.live?.snapshot ?? homeSnapshot(state.home);
-	return state.cached && snapshot?.overview.status !== 'ready' ? null : snapshot;
+	const linked = state.live;
+	if (!linked || linked.unlisted || linked.answered < linked.linked) return null;
+	const snapshot = linked.snapshot ?? homeSnapshot(state.home);
+	return snapshot?.overview.status === 'ready' && !snapshot.incomplete ? snapshot : null;
 }
 
-function saveReading(state: Readings, snapshot: OwnerHomeSnapshot | null | undefined) {
+function saveReading(state: Readings, snapshot: OwnerHomeSnapshot) {
 	const account = state.account;
 	if (!account) return;
-	if (snapshot?.overview.status !== 'ready') return;
 	const record = { account, at: Date.now(), snapshot, controlled: state.home?.controlled ?? [] };
 	homeSnapshotCache.save(record);
-	state.cached = homeSnapshotCache.read(account);
+	state.cached = record;
 }
 
 async function refresh(state: Readings, reading: Reading, computersOnly = false) {
 	const reads = reading.reads;
 	if (!reads) return;
 	const turn = ++reading.readTurn;
+	state.fresh = false;
 	state.updating = true;
 	await (computersOnly ? reads.computers() : reads.read());
 	if (reading.reads !== reads || reading.readTurn !== turn) return;
+	const snapshot = liveSnapshot(state);
+	if (snapshot) saveReading(state, snapshot);
+	state.fresh = Boolean(snapshot);
 	state.updating = false;
 }
 
@@ -64,18 +69,19 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 	state.cached = homeSnapshotCache.read(account);
 	const reads = hubHomeReads({
 		api,
+		refresh: () => void refresh(state, reading),
 		actor: () => (session.actor?.id === account ? account : undefined),
 		home: (result) => {
 			state.home = result;
 			state.now = Date.now();
-			if (result.actorId === account && state.live?.snapshot?.overview.status !== 'ready') {
-				saveReading(state, homeSnapshot(result));
+			if (!result.granted && !result.transient) {
+				homeSnapshotCache.clear(account);
+				state.cached = null;
 			}
 		},
 		linked: (result) => {
 			state.live = result;
 			state.now = Date.now();
-			saveReading(state, result?.snapshot);
 		}
 	});
 	reading.reads = reads;
@@ -96,6 +102,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 		reading.reads = null;
 		state.home = state.live = state.cached = null;
 		state.account = null;
+		state.fresh = false;
 		state.updating = false;
 	};
 }
@@ -108,9 +115,13 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			const refused = { id: message.id, status: 'refused' } as const;
 			if (!reads || browser.session.actor?.id !== state.account) return refused;
 			const decision = message.kind === 'answer' || Boolean(message.armed);
-			if (decision && state.cached && !liveSnapshot(state)) {
+			if (decision && state.cached && !state.fresh) {
 				await refresh(state, reading);
-				if (reads !== reading.reads || !homeShowsDecision(liveSnapshot(state), message))
+				if (
+					reads !== reading.reads ||
+					!state.fresh ||
+					!homeShowsDecision(state.cached?.snapshot ?? null, message)
+				)
 					return refused;
 			}
 			return reads.send(message);
@@ -167,6 +178,7 @@ export function provideHubHomeSource(
 	const state = $state<Readings>({
 		account: null,
 		cached: null,
+		fresh: false,
 		updating: false,
 		home: null,
 		live: null,
@@ -176,14 +188,19 @@ export function provideHubHomeSource(
 	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
 	const mine = $derived(account === state.account);
-	const live = $derived(mine ? liveSnapshot(state) : null);
 	const cached = $derived(mine ? state.cached : null);
 	const controlled = $derived.by(
-		() => (mine && state.home?.controlled) || cached?.controlled || []
+		() => (mine && state.home?.granted && state.home.controlled) || cached?.controlled || []
 	);
-	const raw = $derived.by(() => live ?? cached?.snapshot ?? null);
+	const raw = $derived.by(() => {
+		if (!mine) return null;
+		return (
+			cached?.snapshot ??
+			(state.updating ? null : (state.live?.snapshot ?? homeSnapshot(state.home)))
+		);
+	});
 	const freshness = $derived.by(() =>
-		homeSnapshotFreshness(live ? null : (cached?.at ?? null), Boolean(raw && state.updating))
+		homeSnapshotFreshness(state.fresh ? null : (cached?.at ?? null), Boolean(raw && state.updating))
 	);
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
 	watchHome(browser, state, reading, () => account);
@@ -192,7 +209,8 @@ export function provideHubHomeSource(
 			return mine ? state.home : null;
 		},
 		get live() {
-			return mine ? state.live : null;
+			if (!mine) return null;
+			return raw ? { linked: 0, answered: 0, ...state.live, snapshot: raw } : state.live;
 		},
 		get link() {
 			return state.link;

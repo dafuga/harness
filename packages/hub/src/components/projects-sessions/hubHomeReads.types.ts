@@ -20,6 +20,7 @@ export interface LinkedHomeSession {
 export interface HubHomeReadOptions {
 	api: BrowserApi;
 	actor: () => string | undefined;
+	refresh: () => void;
 	home: (result: ReadHomeResult) => void;
 	linked: (result: LinkedHome) => void;
 }

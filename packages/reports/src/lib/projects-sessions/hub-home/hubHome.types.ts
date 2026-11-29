@@ -189,6 +189,8 @@ export interface HomeProviderPreference {
 
 export interface OwnerHomeSnapshot {
 	overview: OverviewSnapshot;
+	/** An overview-only fallback has no authoritative Home rows. */
+	incomplete?: true;
 	/** Absent when no preference is on, and from older Mac apps. */
 	providerPreference?: HomeProviderPreference;
 	projectDirectory?: HomeTrackerProject[];
@@ -203,7 +205,7 @@ export interface OwnerHomeSnapshot {
 	providers: HomeProviderReadings;
 	/**
 	 * Every project, session and run. Only a linked computer's answer over the encrypted
-	 * connection carries it: it is never uploaded or stored. Older Mac apps omit it.
+	 * connection carries it. Display rows can be cached locally for this account.
 	 */
 	liveOverview?: HomeLiveOverview;
 }

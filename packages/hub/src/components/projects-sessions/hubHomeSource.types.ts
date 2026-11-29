@@ -38,6 +38,7 @@ export interface HubHomeSource {
 export interface Readings {
 	account: string | null;
 	cached: HomeSnapshotCache | null;
+	fresh: boolean;
 	updating: boolean;
 	home: ReadHomeResult | null;
 	live: LinkedHome | null;
