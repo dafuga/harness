@@ -6993,6 +6993,15 @@
 			"definition": "4cd84b6887eaa439a6a6166a57364051c4642622426fee6205c77eba4498415b",
 			"commit": "8c63edfbdb25073fd09d2e1dd88735ec8892ac53",
 			"reason": "Skips search text construction when the query is empty, retaining the existing usage and text filters."
+		},
+		{
+			"unit": "function.impact-seeds",
+			"name": "impactSeeds",
+			"to": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"ownerSource": "src/services/reports-media/impact-service/ImpactService.ts",
+			"definition": "dcdc2f4ec158cc2d5b63edf5d2bcc1e9b2c448d7f7bb87146a343da51be3b9ec",
+			"commit": "9a1b35a0eba44b448206721925ba345a78f659e5",
+			"reason": "Uses active registry ownership to classify API companion source and retains broad verification when no owner or dependent check covers a change."
 		}
 	],
 	"retiredOwners": [
