@@ -65,7 +65,13 @@ async function proveRecovery(root: string) {
 	};
 	const items = new TrackerItemReadRepository(database);
 	try {
-		await startAndDrop(runtime, database, { dispatch, tmux });
+		await startAndDrop(runtime, database, {
+			dispatch,
+			tmux,
+			restart: () => {
+				runtime = makeRuntime();
+			}
+		});
 		await watchdog(minute);
 		await verifyEligibleRecovery(
 			runtime,
@@ -169,7 +175,15 @@ async function waitForRecoveryCapacity(
 async function startAndDrop(
 	runtime: TrackerNativeRuntimeService,
 	database: DatabaseSync,
-	{ dispatch, tmux }: { dispatch: () => Promise<void>; tmux: (...args: string[]) => string }
+	{
+		dispatch,
+		tmux,
+		restart
+	}: {
+		dispatch: () => Promise<void>;
+		tmux: (...args: string[]) => string;
+		restart: () => void;
+	}
 ) {
 	seedTask(runtime, Date.now(), id);
 	for (let index = 0; index < 12; index++)
@@ -181,6 +195,16 @@ async function startAndDrop(
 			return database.prepare('SELECT state FROM runs WHERE id = 1').get();
 		})
 		.toMatchObject({ state: 'running' });
+	const pane = () =>
+		tmux('display-message', '-p', '-t', 'auto-recovr-r1:', '#{pid} #{pane_pid} #{pane_dead}');
+	const before = pane();
+	expect(before.trim()).toMatch(/^\d+ \d+ 0$/);
+	restart();
+	await dispatch();
+	expect(pane()).toBe(before);
+	expect(database.prepare('SELECT state FROM runs WHERE id = 1').get()).toEqual({
+		state: 'running'
+	});
 	expect((await managedTrackerItemRequest(runtime, id, 'start')).ok).toBe(true);
 	runtime.store.appendLocal({
 		itemId: id,
@@ -191,10 +215,14 @@ async function startAndDrop(
 		}
 	});
 	tmux('kill-session', '-t', '=auto-recovr-r1');
+	restart();
 	await dispatch();
-	expect(database.prepare('SELECT state,outcome FROM runs WHERE id = 1').get()).toEqual({
+	expect(
+		database.prepare('SELECT state,outcome,failure_reason FROM runs WHERE id = 1').get()
+	).toEqual({
 		state: 'finished',
-		outcome: 'abandoned'
+		outcome: 'abandoned',
+		failure_reason: 'Managed tmux session disappeared'
 	});
 }
 
