@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+import { captureNeedsYou } from './hub-home-capture';
+import {
+	pressOptionScript,
+	rowLabelsScript
+} from '../../../../scripts/needs-you-canary/hubRowScripts';
 
 /** The Needs you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
 test.setTimeout(60000);
@@ -12,7 +17,7 @@ for (const size of ['desktop', 'phone'] as const)
 	test(`Waiting says what it waits on, and only Needs you says Urgent (${size})`, async ({
 		page
 	}) => {
-		await boardHome(page, size);
+		const chats = await boardHome(page, size);
 		await showColumn(page, 'Needs you');
 		await expect(column(page, 'Needs you').locator('.hb-urgent')).toHaveText(['Urgent']);
 		await showColumn(page, 'Waiting');
@@ -27,6 +32,20 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(panel).toContainText('Waiting on the sample account from [ab12cd]');
 		await expect(panel).toContainText('Draft is ready; waiting on the sample account');
 		await expect(panel).not.toContainText('Blocked');
+		const question = 'Which layout should the catalogue open with?';
+		expect(await page.evaluate(rowLabelsScript('the sample account'))).toBeNull();
+		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(false);
+		await panel.getByRole('button', { name: 'Close viewer' }).click();
+		await showColumn(page, 'Needs you');
+		const readChoices = () => page.evaluate<string[] | null>(rowLabelsScript(question));
+		await readChoices();
+		await captureNeedsYou(page, `canary-board-${size}`);
+		await expect.poll(readChoices).toContain('List');
+		expect(await page.evaluate(pressOptionScript('the sample account', 'List'))).toBe(false);
+		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(true);
+		await expect
+			.poll(() => chats)
+			.toMatchObject([{ kind: 'answer', itemId: 'catalogue', option: 2, text: 'List' }]);
 		await noSidewaysScroll(page, sizes[size].width);
 	});
 
