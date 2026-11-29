@@ -4,8 +4,8 @@
 	"uid": "u_4tqpqge2j4",
 	"kind": "component",
 	"title": "HubDockList",
-	"responsibility": "Owns the HubDockList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Lists agents awaiting answers and agents currently working, with a way to open each conversation.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -21,32 +21,40 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubDockList.svelte"],
-		"symbols": ["HubDockList"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubDockList.svelte"
+		],
+		"symbols": [
+			"HubDockList"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubDockList.model",
 				"type": "HubDockModel",
-				"required": true
+				"required": true,
+				"description": "Dock model with agents grouped into asking and working rows."
 			},
 			{
 				"name": "HubDockList.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for labeling how long questions have waited."
 			},
 			{
 				"name": "HubDockList.pick",
 				"type": "(agentId: string) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the conversation for the selected agent ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubDockList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Grouped list of agents, including question wait times and current activity."
 			}
 		],
 		"errors": [],

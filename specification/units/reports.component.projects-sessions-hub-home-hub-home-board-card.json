@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bcmp23",
 	"kind": "component",
 	"title": "HubHomeBoardCard",
-	"responsibility": "Owns the HubHomeBoardCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows a Tracker item in a Home board column and opens its detail from the title or question action.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -23,31 +23,37 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCard.svelte"
 		],
-		"symbols": ["HubHomeBoardCard"]
+		"symbols": [
+			"HubHomeBoardCard"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardCard.card",
 				"type": "BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "Board card with its Tracker row, column, project and optional open question."
 			},
 			{
 				"name": "HubHomeBoardCard.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for formatting the card’s time labels."
 			},
 			{
 				"name": "HubHomeBoardCard.show",
 				"type": "(key: string, trigger: HTMLElement) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the detail for the card key and receives the button that triggered it."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Item card with title, status context and available timing, model, computer or question details."
 			}
 		],
 		"errors": [],

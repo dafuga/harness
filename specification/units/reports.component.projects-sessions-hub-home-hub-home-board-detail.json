@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bdtl23",
 	"kind": "component",
 	"title": "HubHomeBoardDetail",
-	"responsibility": "Owns the HubHomeBoardDetail Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the selected Tracker item, its available context and a way to answer its question or ask Chief of Staff.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -25,46 +25,55 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte"
 		],
-		"symbols": ["HubHomeBoardDetail"]
+		"symbols": [
+			"HubHomeBoardDetail"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardDetail.card",
 				"type": "BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "Selected board card with its Tracker row and optional open question."
 			},
 			{
 				"name": "HubHomeBoardDetail.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for the card’s displayed timing."
 			},
 			{
 				"name": "HubHomeBoardDetail.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Submits a reply and returns its delivery receipt."
 			},
 			{
 				"name": "HubHomeBoardDetail.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Looks up the latest delivery receipt by message ID."
 			},
 			{
 				"name": "HubHomeBoardDetail.close",
 				"type": "() => void",
-				"required": true
+				"required": true,
+				"description": "Closes the item detail after the Chief of Staff action."
 			},
 			{
 				"name": "HubHomeBoardDetail.askChief",
 				"type": "(itemId: string) => void",
-				"required": true
+				"required": true,
+				"description": "Opens Chief of Staff chat with the selected Tracker item ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardDetail",
-				"type": "markup"
+				"type": "markup",
+				"description": "Item detail panel with an inline open question or an action to ask Chief of Staff about the item."
 			}
 		],
 		"errors": [],
