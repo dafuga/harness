@@ -24,7 +24,7 @@ test('linked Home keeps the aggregate, and stored Home strips it', async () => {
 	const status = moduleStatusProjectionFixture('2026-11-29T22:00:00.000Z');
 	const linked = { ...answer, liveOverview: { ...answer.liveOverview, moduleStatus: status } };
 	expect((await linkedOverview(linked)).snapshot?.liveOverview?.moduleStatus).toEqual(status);
-	expect(parseHomePayload(linked).liveOverview).toBeUndefined();
+	expect(parseHomePayload(linked)).not.toHaveProperty('liveOverview');
 	const bad = {
 		...linked,
 		liveOverview: { ...linked.liveOverview, moduleStatus: { ...status, projects: [] } }

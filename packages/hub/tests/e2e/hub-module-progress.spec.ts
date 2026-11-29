@@ -103,6 +103,6 @@ async function progressHome(page: Page, linked: boolean) {
 		badge.textContent = 'MOCK';
 		badge.style.cssText =
 			'display:inline-block;margin-block:8px;padding:4px 8px;border:1px solid currentColor';
-		main.prepend(badge);
+		main.insertBefore(badge, main.firstChild);
 	});
 }
