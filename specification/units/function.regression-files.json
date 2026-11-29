@@ -22,6 +22,7 @@
 			"testPath",
 			"metadata",
 			"regressionFiles",
+			"sameRegressionInputs",
 			"regressionFixCommit",
 			"regressionTestCommit",
 			"regressionTestCommit"
@@ -74,6 +75,32 @@
 				"examples": [
 					["tests/utils/regressionFiles.test.ts"]
 				]
+			},
+			{
+				"name": "regressionFiles.fixInputs",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Optional exact tracked build or runner configuration paths declared on red. Each path is validated and its actual blob remains in the returned list."
+			},
+			{
+				"name": "sameRegressionInputs.red",
+				"type": "RegressionRecord['inputs']",
+				"required": true,
+				"description": "Path and blob entries sorted by path from the committed failing checkpoint."
+			},
+			{
+				"name": "sameRegressionInputs.green",
+				"type": "RegressionRecord['inputs']",
+				"required": true,
+				"description": "Path and blob entries sorted by path from the candidate passing checkpoint."
+			},
+			{
+				"name": "sameRegressionInputs.fixInputs",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Exact paths declared on red whose blob hashes may differ. Both checkpoints still need an entry for every path."
 			},
 			{
 				"name": "regressionFixCommit.root",
@@ -185,7 +212,7 @@
 			{
 				"name": "regressionFixCommit",
 				"type": "Promise<void>",
-				"description": "Resolves with no value after validating that the fix commit differs from and descends from the red source commit, preserves the red inputs exactly, and changes at least one product-code path."
+				"description": "Resolves after checking that the fix descends from red, preserves every input path and undeclared hash, and changes product code or declared configuration in the fix commit."
 			},
 			{
 				"name": "regressionTestCommit",
@@ -279,6 +306,13 @@
 						"examples": [
 							["tests/utils/regressionFiles.test.ts"]
 						]
+					},
+					{
+						"name": "regressionFiles.fixInputs",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Optional exact tracked build or runner configuration paths declared on red. Each path is validated and its actual blob remains in the returned list."
 					}
 				],
 				"outputs": [
@@ -308,6 +342,39 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "sameRegressionInputs",
+				"inputs": [
+					{
+						"name": "sameRegressionInputs.red",
+						"type": "RegressionRecord['inputs']",
+						"required": true,
+						"description": "Path and blob entries sorted by path from the committed failing checkpoint."
+					},
+					{
+						"name": "sameRegressionInputs.green",
+						"type": "RegressionRecord['inputs']",
+						"required": true,
+						"description": "Path and blob entries sorted by path from the candidate passing checkpoint."
+					},
+					{
+						"name": "sameRegressionInputs.fixInputs",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Exact paths declared on red whose blob hashes may differ. Both checkpoints still need an entry for every path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameRegressionInputs",
+						"type": "boolean",
+						"description": "Returns true when both lists have the same paths in order and every hash outside the declared scope matches."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "regressionFixCommit",
@@ -370,7 +437,7 @@
 					{
 						"name": "regressionFixCommit",
 						"type": "Promise<void>",
-						"description": "Resolves with no value after validating that the fix commit differs from and descends from the red source commit, preserves the red inputs exactly, and changes at least one product-code path."
+						"description": "Resolves after checking that the fix descends from red, preserves every input path and undeclared hash, and changes product code or declared configuration in the fix commit."
 					}
 				],
 				"errors": [
