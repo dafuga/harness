@@ -59,15 +59,15 @@ export const urgentWorkstreamAlertKind = 'urgent-workstream-stalled';
 export function describeUrgentWorkstream(report: TrackerUrgentWorkstream): string {
 	const { blocker, evidence, holds, next, owner, review_at } = report;
 	return [
+		`Next [${next.id}] ${next.owner}: ${next.action}.`,
 		blocker &&
 			`Oldest upstream blocker [${blocker.id}] since ${iso(blocker.at)}: ${blocker.reason}.`,
-		`Next [${next.id}] ${next.owner}: ${next.action}.`,
 		`Last evidence [${evidence.id}] ${iso(evidence.at)}: ${evidence.text}.`,
 		...holds.map(
 			({ id, reason, review_at, overdue }) =>
 				`Hold [${id}] (${overdue ? 'review overdue' : 'deferred'}): ${reason}; review ${review_at}.`
 		),
-		`Workstream owner: ${owner}; next review ${review_at}.`
+		`Workstream owner: ${owner}; next review ${review_at}. Stalled since ${iso(report.stalled_since)}.`
 	]
 		.filter(Boolean)
 		.join(' ');
