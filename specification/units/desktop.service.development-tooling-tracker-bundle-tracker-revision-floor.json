@@ -11,11 +11,7 @@
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor.ts"
 		],
-		"symbols": [
-			"isTrackerRevision",
-			"trackerSourceRevision",
-			"trackerFloorRefusal"
-		]
+		"symbols": ["isTrackerRevision", "trackerSourceRevision", "trackerFloorRefusal"]
 	},
 	"contract": {
 		"origin": "declared",

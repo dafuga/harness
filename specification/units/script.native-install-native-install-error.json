@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install/NativeInstallError.ts"
-		],
-		"symbols": [
-			"NativeInstallError"
-		]
+		"source": ["scripts/native-install/NativeInstallError.ts"],
+		"symbols": ["NativeInstallError"]
 	},
 	"contract": {
 		"origin": "derived",

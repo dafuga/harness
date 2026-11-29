@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install/nativeInstallArtifacts.ts"
-		],
-		"symbols": [
-			"macManifest",
-			"signedIdentity",
-			"verifyNativeArtifact"
-		]
+		"source": ["scripts/native-install/nativeInstallArtifacts.ts"],
+		"symbols": ["macManifest", "signedIdentity", "verifyNativeArtifact"]
 	},
 	"contract": {
 		"origin": "declared",

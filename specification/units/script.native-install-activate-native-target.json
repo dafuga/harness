@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install/activateNativeTarget.ts"
-		],
-		"symbols": [
-			"activateNativeTarget"
-		]
+		"source": ["scripts/native-install/activateNativeTarget.ts"],
+		"symbols": ["activateNativeTarget"]
 	},
 	"contract": {
 		"origin": "declared",
