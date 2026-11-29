@@ -9,17 +9,18 @@ import {
 import { overviewFixture, viewports } from './tracker-overview-fixture';
 
 const project = 'synthetic-sync';
-// Synthetic VP9 receipt video at the contract's minimum duration.
+// Synthetic 20-second VP9 clip with consecutive frames for playback proof.
 const clip = Buffer.from(
-	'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',
+	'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' +
+		'K94EB8YIBe/CBAw==',
 	'base64'
 );
 const pageOne = {
@@ -96,32 +97,18 @@ async function mockBadge(page: Page) {
 async function readyVideo(section: Locator, count: number) {
 	const videos = section.locator('video:visible');
 	await expect(videos).toHaveCount(count);
-	await videos.evaluateAll((elements) =>
-		elements.forEach((element) => {
-			(element as HTMLVideoElement).preload = 'auto';
-			(element as HTMLVideoElement).muted = true;
-		})
-	);
 	for (let index = 0; index < count; index += 1) {
 		const video = videos.nth(index);
 		await expect(video).toBeVisible();
-		await expect
-			.poll(() =>
-				video.evaluate(
-					(element: HTMLVideoElement) =>
-						element.readyState >= 2 && element.videoWidth > 0 && element.videoHeight > 0
-				)
-			)
-			.toBe(true);
 		await video.scrollIntoViewIfNeeded();
-		await video.evaluate(
-			(element: HTMLVideoElement) =>
-				new Promise<void>((resolve) => {
-					element.addEventListener('seeked', () => resolve(), { once: true });
-					const midpoint = element.duration / 2;
-					element.currentTime = element.currentTime === midpoint ? 0 : midpoint;
-				})
-		);
+		await video.evaluate(async (element: HTMLVideoElement) => {
+			const rendered = new Promise<void>((resolve) =>
+				element.requestVideoFrameCallback(() => resolve())
+			);
+			await element.play();
+			await rendered;
+			element.pause();
+		});
 	}
 	await section.page().evaluate(() => window.scrollTo(0, 0));
 }
