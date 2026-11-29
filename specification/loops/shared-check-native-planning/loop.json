@@ -2,11 +2,9 @@
 	"name": "shared-check-native-planning",
 	"goal": "A change to a compiled Swift check selects its native profile through the unit graph, and the tracked ESLint configuration imports resolve without widening the plan.",
 	"createdAt": "2026-11-29T02:01:51.668Z",
-	"updatedAt": "2026-11-29T02:04:25.557Z",
+	"updatedAt": "2026-11-29T02:07:18.208Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -41,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T02:07:18.208Z",
+			"evidence": "The two unchanged regression files passed all 12 tests on 342d711878 on daniel-primary-mbp. The paired checkpoints were recorded with the same Bun runtime, command and controlled environment."
 		},
 		{
 			"id": "siblings",
