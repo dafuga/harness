@@ -2,6 +2,7 @@
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 
 export const solEfforts = ['low', 'medium', 'high', 'xhigh'];
+const geminiEfforts = [...solEfforts, 'max'];
 
 // Tracker's flat transcript estimates, in USD per million tokens.
 const defaultLadder: readonly TrackerModelRung[] = [
@@ -89,10 +90,25 @@ function pinnedProviderModel(
 	effort: string | undefined,
 	ladder: readonly TrackerModelRung[]
 ): TrackerModelRung {
+	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) {
+		if (effort && !geminiEfforts.includes(effort))
+			throw new RangeError(`Gemini effort must be ${geminiEfforts.join(', ')}`);
+		const alias = name.toLowerCase();
+		const suffix = geminiEfforts.find((level) => alias.endsWith(`-${level}`));
+		const model = suffix ? alias.slice(0, -suffix.length - 1) : alias;
+		return {
+			id: model,
+			cli: 'gemini',
+			model,
+			effort: effort ?? suffix ?? 'high',
+			price: null,
+			pinned: true
+		};
+	}
 	const codex = /^(gpt|o\d|codex)/i.test(name);
 	if (!codex && !/^claude-/.test(name))
 		throw new RangeError(
-			`unknown model "${name}" (use a ladder id: ${ladder.map((rung) => rung.id).join(', ')}, or a claude-*/gpt-* model id)`
+			`unknown model "${name}" (use a ladder id: ${ladder.map((rung) => rung.id).join(', ')}, or a claude-*/gpt-*/gemini-* model id)`
 		);
 	return {
 		id: name,
