@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/ModuleStatusService.ts"
-		],
+		"source": ["src/services/projects-sessions/ModuleStatusService.ts"],
 		"symbols": [
 			"ModuleStatusService",
 			"ModuleStatusService.constructor",
@@ -29,7 +27,7 @@
 			},
 			{
 				"name": "ModuleStatusService.read.now",
-				"type": "unknown",
+				"type": "number",
 				"required": false,
 				"description": "Millisecond timestamp for the report and trailing hour. Defaults to the current time."
 			}
@@ -49,7 +47,7 @@
 				"inputs": [
 					{
 						"name": "ModuleStatusService.read.now",
-						"type": "unknown",
+						"type": "number",
 						"required": false,
 						"description": "Millisecond timestamp for the report and trailing hour. Defaults to the current time."
 					}

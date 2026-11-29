@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-contract-review",
+	"uid": "u_2q6d7hur2b",
 	"kind": "service",
 	"title": "contractReview",
 	"responsibility": "Recognizes a dated passing contract verdict from Opus or Neon.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/contractReview.ts"
-		],
-		"symbols": [
-			"passedContractReview"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/contractReview.ts"],
+		"symbols": ["passedContractReview"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -21,7 +18,8 @@
 				"name": "passedContractReview.value",
 				"type": "unknown",
 				"required": true,
-				"description": "Review metadata, a formatted review line, or an array of verdicts."
+				"description": "Review metadata, a formatted review line, or an array of verdicts.",
+				"unknownReason": "Receives raw committed review metadata and validates its shape at runtime."
 			}
 		],
 		"outputs": [
@@ -41,7 +39,8 @@
 						"name": "passedContractReview.value",
 						"type": "unknown",
 						"required": true,
-						"description": "Review metadata, a formatted review line, or an array of verdicts."
+						"description": "Review metadata, a formatted review line, or an array of verdicts.",
+						"unknownReason": "Receives raw committed review metadata and validates its shape at runtime."
 					}
 				],
 				"outputs": [

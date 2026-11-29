@@ -23,7 +23,7 @@ const projects = ['harness', 'harbor'] as const;
 export class ModuleStatusService {
 	constructor(private readonly sources: ModuleSources = {}) {}
 
-	async read(now = Date.now()): Promise<ModuleStatus> {
+	async read(now: number = Date.now()): Promise<ModuleStatus> {
 		return {
 			asOf: new Date(now).toISOString(),
 			projects: await Promise.all(

@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-read-harness-plan",
+	"uid": "u_7loeenu5rm",
 	"kind": "service",
 	"title": "readHarnessPlan",
 	"responsibility": "Builds the Harness plan from the registered active units, contract waves and named examples at a pinned revision.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/readHarnessPlan.ts"
-		],
-		"symbols": [
-			"readHarnessPlan"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/readHarnessPlan.ts"],
+		"symbols": ["readHarnessPlan"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -33,9 +30,19 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "The active registry input is missing, Git data is unreadable, or a committed JSON input is malformed."
+				"description": "The pinned revision has no Harness unit registry."
+			},
+			{
+				"name": "GitCommandError",
+				"type": "thrown",
+				"description": "A required Git object could not be read."
+			},
+			{
+				"name": "SyntaxError",
+				"type": "thrown",
+				"description": "A committed registry, wave, or example file contains malformed JSON."
 			}
 		],
 		"errorStatus": "declared",
@@ -59,9 +66,19 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "The active registry input is missing, Git data is unreadable, or a committed JSON input is malformed."
+						"description": "The pinned revision has no Harness unit registry."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "A required Git object could not be read."
+					},
+					{
+						"name": "SyntaxError",
+						"type": "thrown",
+						"description": "A committed registry, wave, or example file contains malformed JSON."
 					}
 				],
 				"errorStatus": "declared"
@@ -72,6 +89,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
 		},

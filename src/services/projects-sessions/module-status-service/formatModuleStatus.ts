@@ -1,3 +1,4 @@
+// @harness-uid u_ml4ywelmib
 import type { ModuleProjectStatus, ModuleStatus } from './moduleStatus.types';
 
 const number = new Intl.NumberFormat('en-US');

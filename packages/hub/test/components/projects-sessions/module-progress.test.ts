@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { mergeHomeSnapshots } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
+import { mergeHomeSnapshots } from '../../../../reports/src/components/projects-sessions/hub-home/hubHomeMerge';
 import { parseLinkedHome } from '../../../src/routes/api/hub-home/homeLivePayload';
 import { parseHomePayload } from '../../../src/routes/api/hub-home/homePayload';
 import { moduleStatusProjectionFixture } from '../../../../../test/support/moduleStatusProjectionFixture';

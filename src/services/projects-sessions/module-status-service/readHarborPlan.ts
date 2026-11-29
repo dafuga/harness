@@ -1,4 +1,6 @@
+// @harness-uid u_lighlnloyg
 import type { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
+import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type { ModulePlan } from './moduleStatus.types';
 import { passedContractReview } from './contractReview';
 
@@ -9,7 +11,7 @@ const modulePath = /^specification\/harbor\/modules\/([^/_][^/]*)\.md$/;
 export async function readHarborPlan(tree: CommitTreeAdapter): Promise<ModulePlan> {
 	const files = (await tree.list()).map((item) => item.path);
 	const mapPath = prefix + 'MODULES.md';
-	if (!files.includes(mapPath)) throw new Error('Harbor module map unavailable');
+	if (!files.includes(mapPath)) throw new ExpectedCliError('Harbor module map unavailable');
 	const parents = plannedParents(await tree.read(mapPath), files);
 	const units = await Promise.all(
 		files

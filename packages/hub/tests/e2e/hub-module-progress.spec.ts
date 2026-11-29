@@ -71,7 +71,9 @@ test('records the module progress walkthrough', async ({ browser, browserErrors,
 		await expect(page.getByRole('region', { name: 'Harbor', exact: true })).toBeVisible();
 		await page.waitForTimeout(11000);
 		await page.setViewportSize(viewports[2]);
-		await page.waitForTimeout(11000);
+		await page.waitForTimeout(5500);
+		await page.getByRole('region', { name: 'Harbor', exact: true }).scrollIntoViewIfNeeded();
+		await page.waitForTimeout(5500);
 	} finally {
 		await context.close();
 	}

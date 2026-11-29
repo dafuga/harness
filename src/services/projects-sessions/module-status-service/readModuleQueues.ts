@@ -1,3 +1,4 @@
+// @harness-uid u_kq4z6xxemd
 import { ModuleTaskRepository } from '../../../repositories/agents-providers/ModuleTaskRepository';
 import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';

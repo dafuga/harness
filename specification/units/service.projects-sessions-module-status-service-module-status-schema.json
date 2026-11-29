@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-module-status-schema",
+	"uid": "u_mpqn6idzuo",
 	"kind": "service",
 	"title": "moduleStatusSchema",
 	"responsibility": "Validates and bounds module progress received from the encrypted linked-computer Home response.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/moduleStatusSchema.ts"
-		],
-		"symbols": [
-			"moduleStatusSchema"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/moduleStatusSchema.ts"],
+		"symbols": ["moduleStatusSchema"]
 	},
 	"contract": {
 		"origin": "declared",

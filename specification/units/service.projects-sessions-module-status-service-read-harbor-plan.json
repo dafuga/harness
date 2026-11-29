@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-read-harbor-plan",
+	"uid": "u_lighlnloyg",
 	"kind": "service",
 	"title": "readHarborPlan",
 	"responsibility": "Builds the Harbor plan from its module map, unit breakdowns and unit contracts at a pinned revision.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/readHarborPlan.ts"
-		],
-		"symbols": [
-			"readHarborPlan"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/readHarborPlan.ts"],
+		"symbols": ["readHarborPlan"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -33,9 +30,14 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "The Harbor module map is missing or a required Git object cannot be read."
+				"description": "The pinned revision has no Harbor module map."
+			},
+			{
+				"name": "GitCommandError",
+				"type": "thrown",
+				"description": "A required Git object could not be read."
 			}
 		],
 		"errorStatus": "declared",
@@ -59,9 +61,14 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "The Harbor module map is missing or a required Git object cannot be read."
+						"description": "The pinned revision has no Harbor module map."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "A required Git object could not be read."
 					}
 				],
 				"errorStatus": "declared"
@@ -72,6 +79,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
 		},

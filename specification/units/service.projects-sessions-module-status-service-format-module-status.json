@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-format-module-status",
+	"uid": "u_ml4ywelmib",
 	"kind": "service",
 	"title": "formatModuleStatus",
 	"responsibility": "Formats the aggregate as a single human-readable line for either CLI.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/formatModuleStatus.ts"
-		],
-		"symbols": [
-			"formatModuleStatus"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/formatModuleStatus.ts"],
+		"symbols": ["formatModuleStatus"]
 	},
 	"contract": {
 		"origin": "declared",

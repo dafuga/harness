@@ -21,12 +21,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/ModuleProgress.svelte"
-		],
-		"symbols": [
-			"ModuleProgress"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/ModuleProgress.svelte"],
+		"symbols": ["ModuleProgress"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -91,6 +87,11 @@
 			"unit": "reports.component.shared-primitives-atoms-html-time",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
@@ -103,7 +104,7 @@
 			}
 		]
 	},
-	"scenarios": [],
+	"scenarios": ["hub-module-progress"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

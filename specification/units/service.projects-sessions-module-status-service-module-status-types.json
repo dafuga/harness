@@ -1,15 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-module-status-types",
+	"uid": "u_v4tfl3ibac",
 	"kind": "service",
 	"title": "moduleStatus",
 	"responsibility": "Defines the module plan, queue evidence and aggregate status shared by the CLI and Hub.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/moduleStatus.types.ts"
-		],
+		"source": ["src/services/projects-sessions/module-status-service/moduleStatus.types.ts"],
 		"symbols": [
 			"ModuleProject",
 			"ModuleSource",

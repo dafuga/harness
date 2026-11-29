@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_edy5tfc5wc -->
 <script lang="ts">
-	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+	import type { HomeLiveOverview } from '../../../../reports/src/lib/projects-sessions/hub-home/homeLive.types';
 
 	let { status }: { status?: HomeLiveOverview['moduleStatus'] } = $props();
 	const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });

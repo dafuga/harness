@@ -1,3 +1,4 @@
+// @harness-uid u_2q6d7hur2b
 /** Only an explicit, dated passing verdict by an accepted reviewer qualifies. */
 export function passedContractReview(value: unknown): boolean {
 	if (Array.isArray(value)) return value.some(passedContractReview);

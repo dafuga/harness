@@ -1,4 +1,6 @@
+// @harness-uid u_7loeenu5rm
 import type { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
+import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type { ModulePlan } from './moduleStatus.types';
 import { passedContractReview } from './contractReview';
 
@@ -31,7 +33,7 @@ export async function readHarnessPlan(tree: CommitTreeAdapter): Promise<ModulePl
 			files.filter((file) => wavePath.test(file))
 		)
 	]);
-	if (!units.length) throw new Error('Harness unit registry unavailable');
+	if (!units.length) throw new ExpectedCliError('Harness unit registry unavailable');
 	const active = units.filter((unit) => unit.status === 'active');
 	const total = new Set(active.map((unit) => unit.id));
 	const written = new Set(

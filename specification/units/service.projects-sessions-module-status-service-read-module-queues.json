@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-module-status-service-read-module-queues",
+	"uid": "u_kq4z6xxemd",
 	"kind": "service",
 	"title": "readModuleQueues",
 	"responsibility": "Reconciles replicated queue snapshots into unique task and module counts, with main and trailing-hour evidence.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/module-status-service/readModuleQueues.ts"
-		],
-		"symbols": [
-			"readModuleQueues"
-		]
+		"source": ["src/services/projects-sessions/module-status-service/readModuleQueues.ts"],
+		"symbols": ["readModuleQueues"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -51,9 +48,9 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "GitCommandError",
 				"type": "thrown",
-				"description": "Main history could not be read to verify accepted evidence. Unavailable queue replicas are counted separately."
+				"description": "Main history could not be read to verify accepted evidence. Missing replicas are counted in the result."
 			}
 		],
 		"errorStatus": "declared",
@@ -93,8 +90,14 @@
 						"description": "Unique module statuses, device rates, queue revisions and unavailable or unmatched counts."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Main history could not be read to verify accepted evidence. Missing replicas are counted in the result."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
