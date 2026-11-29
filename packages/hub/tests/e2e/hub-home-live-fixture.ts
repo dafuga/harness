@@ -173,6 +173,8 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	const header = trigger.locator('.hb-meter-head');
 	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 sessions/);
 	await expect(computers.getByRole('button', { name: /^dcnuc3/ })).toContainText('0 sessions');
+	await expect(computers.getByRole('button', { name: /^Box\b/ })).toContainText('0 sessions');
+	await expect(computers.locator('.hb-computer-work')).toHaveCount(expectedComputerOrder.length);
 	const nameFits = await header
 		.locator('strong')
 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
