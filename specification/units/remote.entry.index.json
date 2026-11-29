@@ -65,7 +65,25 @@
 			"sealedChainEntry",
 			"sealedChain",
 			"sealedSas",
-			"sealedRecovery"
+			"sealedRecovery",
+			"sealedAgentChat",
+			"sealedAgentChatId",
+			"openSealedAgentChat",
+			"AgentChatContent",
+			"AgentChatMessage",
+			"AgentChatMessagePage",
+			"AgentChatPageCursor",
+			"AgentChatTransport",
+			"SealedAgentChatMessage",
+			"agentChatMock",
+			"agentChatProof",
+			"verifyAgentChatProof",
+			"AgentChatRequestBinding",
+			"sealedAgentChatThread",
+			"openSealedAgentChatThread",
+			"AgentChatThread",
+			"SealedAgentChatThread",
+			"AgentChatApiService"
 		]
 	},
 	"contract": {
@@ -78,6 +96,26 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-agent-chat-mock",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-agent-chat-proof",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat-thread",
+			"via": "reexport",
+			"origin": "derived"
+		},
 		{
 			"unit": "remote.function.networking-security-sealed-chain",
 			"via": "reexport",
@@ -210,6 +248,11 @@
 		},
 		{
 			"unit": "remote.service.host-pairing",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.service.networking-security-agent-chat-api",
 			"via": "reexport",
 			"origin": "derived"
 		},

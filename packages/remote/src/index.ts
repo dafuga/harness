@@ -82,3 +82,28 @@ export { sealedChainEntry } from './utils/networking-security/sealedChainEntry';
 export { sealedChain } from './utils/networking-security/sealedChain';
 export { sealedSas } from './utils/networking-security/sealedSas';
 export { sealedRecovery } from './utils/networking-security/sealedRecovery';
+export {
+	sealedAgentChat,
+	sealedAgentChatId,
+	openSealedAgentChat
+} from './utils/networking-security/sealedAgentChat';
+export type {
+	AgentChatContent,
+	AgentChatMessage,
+	AgentChatMessagePage,
+	AgentChatPageCursor,
+	AgentChatTransport,
+	SealedAgentChatMessage
+} from './utils/networking-security/sealedAgentChat.types';
+export { agentChatMock } from './utils/networking-security/agentChatMock';
+export { agentChatProof, verifyAgentChatProof } from './utils/networking-security/agentChatProof';
+export type { AgentChatRequestBinding } from './utils/networking-security/agentChatProof.types';
+export {
+	sealedAgentChatThread,
+	openSealedAgentChatThread
+} from './utils/networking-security/sealedAgentChatThread';
+export type {
+	AgentChatThread,
+	SealedAgentChatThread
+} from './utils/networking-security/sealedAgentChatThread.types';
+export { AgentChatApiService } from './services/networking-security/AgentChatApiService';
