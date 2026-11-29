@@ -205,6 +205,7 @@
 			Linked devices
 		</hx-button>
 	{/if}
+	<hx-a class="po-action" href={resolve('/settings' as '/')}>Settings</hx-a>
 	<hx-button type="button" class="po-action" onclick={signOut}>Sign out</hx-button>
 {/snippet}
 

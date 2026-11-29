@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.appearance-settings",
+	"uid": "u_5wsai7uxp4",
+	"kind": "component",
+	"title": "AppearanceSettings",
+	"responsibility": "Lets a person switch this device between the dark default and the light theme.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"component.shared-primitives-atoms-html-h2",
+			"component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/shared-primitives/AppearanceSettings.svelte"
+		],
+		"symbols": [
+			"AppearanceSettings"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "AppearanceSettings.label",
+				"type": "string",
+				"required": false,
+				"default": "AppearanceSettings"
+			}
+		],
+		"outputs": [
+			{
+				"name": "AppearanceSettings",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

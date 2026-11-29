@@ -9,11 +9,6 @@
 	color: var(--hx-color-text);
 	font-family: var(--hx-font-family-body);
 }
-/* A dark-only dock keeps the dark accent in a light-scheme browser. */
-.home-scheme > .hh-home.hd-root:not(.home-page) {
-	--home-accent: var(--hx-color-primary);
-	color-scheme: dark;
-}
 /* The bottom band: the page ends above the dock, so the pill never covers a card. A page that
    lays out its own band reads --hh-dock-band, which is set only while the dock shows. */
 :root:has(.hd-root) {

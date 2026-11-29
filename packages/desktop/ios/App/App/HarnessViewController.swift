@@ -4,10 +4,23 @@ import UIKit
 /// The one web view of the app: the same bundled renderer as the desktop, with the plugin that
 /// connects this phone to a computer, the one that holds its own Hub account, and the native Vault.
 class HarnessViewController: CAPBridgeViewController {
+    private let appearance = HarnessAppearance()
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(HarnessRemotePlugin())
         bridge?.registerPluginInstance(HarnessAccountPlugin())
         bridge?.registerPluginInstance(HarnessVaultPlugin())
+        if let webView { appearance.follow(webView, in: self) }
+    }
+
+    /// Dark text on a light page, light text on a dark one.
+    override open var preferredStatusBarStyle: UIStatusBarStyle {
+        appearance.isLight ? .darkContent : .lightContent
+    }
+
+    override open func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        view.window?.overrideUserInterfaceStyle = appearance.isLight ? .light : .dark
     }
 
     #if DEBUG && targetEnvironment(simulator)

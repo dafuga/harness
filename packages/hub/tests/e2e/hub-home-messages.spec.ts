@@ -7,6 +7,7 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
  * Hub messages with the Home upload off: they go to a linked Mac over its encrypted connection,
@@ -36,10 +37,8 @@ async function shot(page: Page, name: string) {
 
 async function linkedHome(page: Page, size: keyof typeof sizes) {
 	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({
-		colorScheme: size === 'tablet' ? 'light' : 'dark',
-		reducedMotion: 'reduce'
-	});
+	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
 	// Nothing is uploaded to the Hub: Home comes only from the linked Mac.
 	await page.route('**/api/hub-home', (route) =>
