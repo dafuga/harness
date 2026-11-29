@@ -4,7 +4,7 @@
 	"uid": "u_ad4mokrbuh",
 	"kind": "function",
 	"title": "hubColumnStart",
-	"responsibility": "Chooses the column the iPhone Hub board opens on: Blocked when questions wait, else a recent remembered column with work, else the first busy column.",
+	"responsibility": "Chooses the column the iPhone Hub board opens on: Needs you when questions wait, else a recent remembered column with work, else the first busy column.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -28,7 +28,7 @@
 			{
 				"name": "startColumn",
 				"type": "StartColumnId",
-				"description": "'blocked' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, blocked, todo, done with tasks; otherwise 'progress'."
+				"description": "'needs' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, waiting, todo, done with tasks; otherwise 'progress'."
 			}
 		],
 		"errors": [],
@@ -48,7 +48,7 @@
 					{
 						"name": "startColumn",
 						"type": "StartColumnId",
-						"description": "'blocked' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, blocked, todo, done with tasks; otherwise 'progress'."
+						"description": "'needs' when needsYou is above 0; otherwise the stored column if it is known, stored at most 12 hours ago and not in the future, and has tasks; otherwise the first of progress, waiting, todo, done with tasks; otherwise 'progress'."
 					}
 				],
 				"errors": [],
@@ -57,7 +57,13 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubColumnStart.ts",

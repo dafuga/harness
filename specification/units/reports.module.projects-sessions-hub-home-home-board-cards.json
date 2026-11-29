@@ -27,12 +27,12 @@
 			},
 			{
 				"name": "compareHomeBoardCards.a",
-				"type": "HomeBoardCard",
+				"type": "Board.HomeBoardRanked",
 				"required": true
 			},
 			{
 				"name": "compareHomeBoardCards.b",
-				"type": "HomeBoardCard",
+				"type": "Board.HomeBoardRanked",
 				"required": true
 			},
 			{
@@ -90,12 +90,12 @@
 				"inputs": [
 					{
 						"name": "compareHomeBoardCards.a",
-						"type": "HomeBoardCard",
+						"type": "Board.HomeBoardRanked",
 						"required": true
 					},
 					{
 						"name": "compareHomeBoardCards.b",
-						"type": "HomeBoardCard",
+						"type": "Board.HomeBoardRanked",
 						"required": true
 					}
 				],
