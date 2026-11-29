@@ -33,6 +33,7 @@ export interface SharedCheck {
 export interface CheckPlan {
 	mode: 'focused' | 'release' | 'unknown';
 	checks: SharedCheck[];
+	plannerVersion?: number;
 	reason?: string;
 	setup?: SharedCheck[];
 }
