@@ -103,6 +103,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
+		recoverIdleDraft: (pane, signal) => tmux.recoverIdleDraft(pane, signal),
 		inventory: (signal) => tmux.inventory(signal),
 		nudge: (input, signal) => tmux.nudge(input, signal),
 		deliver: (input, signal) => deliverToSession(tmux, input, signal),

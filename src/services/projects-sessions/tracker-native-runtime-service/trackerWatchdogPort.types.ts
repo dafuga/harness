@@ -15,6 +15,7 @@ export interface TrackerWatchdogPort {
 	peers?(signal: AbortSignal): Promise<TrackerWatchdogAlert[] | undefined>;
 	close?(input: TrackerTmuxClose, signal: AbortSignal): Promise<boolean>;
 	inventory?(signal: AbortSignal): Promise<WatchdogPane[]>;
+	recoverIdleDraft?(pane: WatchdogPane, signal: AbortSignal): Promise<boolean>;
 	scan(signal: AbortSignal): Promise<WatchdogPane[] | null>;
 	nudge(
 		input: TrackerTmuxNudge & { id: string; itemId: string },
