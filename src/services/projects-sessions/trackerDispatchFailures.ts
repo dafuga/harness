@@ -52,3 +52,10 @@ export class TrackerDispatchFailures {
 		this.log(`tracker: dispatch of item ${id} failed: ${cause}`);
 	}
 }
+
+export function superviseTrackerDispatch(
+	_scheduler: import('./TrackerDispatchSchedulerService').TrackerDispatchSchedulerService | undefined,
+	options: import('./TrackerSupervisorService.types').TrackerSupervisorOptions
+) {
+	return options;
+}
