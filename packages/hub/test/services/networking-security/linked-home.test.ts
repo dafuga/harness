@@ -61,7 +61,30 @@ test('the connection of a computer is kept for the next read and closed with the
 
 test('a computer that fails or sends a malformed view is dropped and tried again next time', async () => {
 	const bad = link(async () => ({ agents: 'nope' }));
-	const good = link(async () => ready);
+	const since = '2026-11-29T19:00:00.000Z';
+	const messages = Array.from({ length: 21 }, (_, index) => ({
+		id: `message-${index}`,
+		text: index === 20 ? 'Current ask' : `Earlier message ${index}`,
+		at: since,
+		from: index === 20 ? 'agent' : 'you'
+	}));
+	const good = link(async () => ({
+		...ready,
+		agents: [
+			{
+				id: 'harness',
+				name: 'Harness',
+				state: 'needs-you',
+				itemId: 'test-item',
+				task: 'Work in progress',
+				machine: null,
+				model: null,
+				since,
+				question: 'Current ask',
+				messages
+			}
+		]
+	}));
 	const create = vi.fn().mockReturnValueOnce(bad).mockReturnValueOnce(good);
 	const service = new LinkedHomeService(
 		api([{ hostId: 'a'.repeat(64), name: 'Primary', online: true }]),
@@ -70,7 +93,9 @@ test('a computer that fails or sends a malformed view is dropped and tried again
 	);
 	expect(await service.read()).toMatchObject({ linked: 1, answered: 0, snapshot: null });
 	expect(bad.close).toHaveBeenCalled();
-	expect(await service.read()).toMatchObject({ linked: 1, answered: 1 });
+	const recovered = await service.read();
+	expect(recovered).toMatchObject({ linked: 1, answered: 1 });
+	expect(recovered.snapshot?.agents[0].messages).toEqual(messages.slice(1));
 });
 
 test('an account with no linked computer, or with remote access off, reads as none linked', async () => {
