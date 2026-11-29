@@ -52,7 +52,8 @@ upload. The Chief of Staff chat uses an opaque storage ID like any other chat.
 - "Chats" lists every agent: needs you first, then newest message. Each row is the avatar, name,
   state chip, one clipped line of the last message, its time and an unread count. Rows have no
   input and no actions; selecting one opens the chat.
-- Agent cards on the Agents page and Home keep "Open chat", which opens this dock.
+- Agent cards on the Agents page and Home have no "Open chat" button. The whole card opens
+  this dock on click or tap, with hover, pressed and keyboard-focus states.
 - Search opens a view in the dock and searches decrypted titles and message bodies on this
   device. A new device reports indexing progress while it decrypts older pages.
 - A signed-in browser without chat keys shows “Approve this browser” in the dock. A device
