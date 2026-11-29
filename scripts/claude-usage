@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Print the weekly and five-hour quota for the local Claude Code subscription."""
+
+import datetime
+import json
+import math
+import os
+import pwd
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+SERVICE = "Claude Code-credentials"
+USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
+def read_oauth(account=None):
+    command = ["/usr/bin/security", "find-generic-password", "-s", SERVICE]
+    if account is not None:
+        command.extend(["-a", account])
+    try:
+        result = subprocess.run(
+            [*command, "-w"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=True,
+            timeout=10,
+        )
+        payload = json.loads(result.stdout)
+        oauth = payload.get("claudeAiOauth") if isinstance(payload, dict) else None
+        return oauth if isinstance(oauth, dict) else {}
+    except (subprocess.SubprocessError, ValueError):
+        return {}
+
+
+def current_token(now_ms):
+    token = read_oauth().get("accessToken")
+    return token if isinstance(token, str) and token else None
+
+
+def read_quota(token):
+    request = urllib.request.Request(
+        USAGE_URL,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "anthropic-beta": "oauth-2025-04-20",
+        },
+    )
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
+        return json.load(response)
+
+
+def quota_lines(payload):
+    lines = []
+    for name in ("seven_day", "five_hour"):
+        window = payload[name]
+        utilization = window["utilization"]
+        reset = datetime.datetime.fromisoformat(window["resets_at"])
+        if (
+            type(utilization) not in (int, float)
+            or not math.isfinite(utilization)
+            or utilization < 0
+            or reset.utcoffset() is None
+        ):
+            raise ValueError("Invalid quota window")
+        lines.append(f"{name} {utilization} {reset.isoformat()}")
+    return lines
+
+
+def main():
+    try:
+        token = current_token(time.time() * 1000)
+        if not token:
+            print("claude-usage: no current Claude Code credential found", file=sys.stderr)
+            return 1
+        lines = quota_lines(read_quota(token))
+    except urllib.error.HTTPError as error:
+        print(f"claude-usage: quota endpoint returned HTTP {error.code}", file=sys.stderr)
+        return 1
+    except (KeyError, TypeError, ValueError, OSError, OverflowError, subprocess.SubprocessError):
+        print("claude-usage: unable to read both quota windows", file=sys.stderr)
+        return 1
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
