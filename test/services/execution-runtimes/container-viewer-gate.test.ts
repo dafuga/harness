@@ -182,10 +182,22 @@ test('the remote viewer requires fresh identity and independent device approval'
 	expect((await get('/viewer', { ...remoteHeaders, cookie: local.cookie })).status).toBe(403);
 	expect((await get('/', { ...remoteHeaders, host: `${remoteHost}:443` })).status).toBe(403);
 	const { first, cookie, code } = await pair(remoteHeaders);
-	expect(first.cookie).toMatch(/^__Host-harness_viewer=.*Max-Age=900; Secure$/u);
+	expect(first.cookie).toMatch(
+		/^__Host-harness_viewer=.*HttpOnly; SameSite=Lax; Max-Age=900; Secure$/u
+	);
 	expect((await get('/viewer', { ...remoteHeaders, cookie })).status).toBe(403);
 	expect(await refused(viewer(cookie, remoteOrigin, remoteHeaders))).toBe(true);
 	expect(remoteDevices.approve(code)).toBe(true);
+	const link = { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'document' };
+	const legacy = await get('/', { ...remoteHeaders, ...link });
+	expect(legacy).toMatchObject({ status: 200, cookie: undefined });
+	expect(legacy.body).not.toContain('Approve this device');
+	expect(remoteDevices.counts().pending).toBe(0);
+	expect(await get('/', { ...remoteHeaders, ...link, cookie })).toMatchObject({
+		status: 302,
+		location: '/viewer',
+		cookie: undefined
+	});
 	expect((await get('/viewer', { ...remoteHeaders, cookie })).status).toBe(200);
 	expect((await get('/viewer', { host: remoteHost, cookie })).status).toBe(403);
 	expect(await refused(viewer(cookie, remoteOrigin, { host: remoteHost }))).toBe(true);
