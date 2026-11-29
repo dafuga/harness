@@ -21,6 +21,15 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 		"import { value } from './source'; if (value < 0) process.exit(1);"
 	);
 	const captureScript = await captureFixture(root);
+	if (template === 'fix') {
+		await writeFile(
+			join(root, 'specification/scenarios/legacy-adapter.json'),
+			JSON.stringify({
+				module: 'legacy-adapter',
+				states: [{ name: 'wrong-chain', reason: 'Reject foreign replies', test: 'proof.ts' }]
+			})
+		);
+	}
 	await runCommand(['git', 'init', '-q'], root);
 	await runCommand(['git', 'config', 'user.name', 'Harness Fixture'], root);
 	await runCommand(['git', 'config', 'user.email', 'fixture@harness.invalid'], root);
@@ -37,7 +46,9 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 					"import { value } from './source';",
 					"import manifest from './package.json'; import { offset } from './playwright.config'; const value = manifest.value + offset;"
 				)
-			: captureScript;
+			: template === 'fix'
+				? "import { strict as assert } from 'node:assert'; import { value } from './source'; assert.equal(value, 3);"
+				: captureScript;
 	await writeFile(join(root, 'proof.ts'), regression);
 	await commitRepair(root, 'fix: commit the failing selected-value test');
 }
@@ -52,7 +63,7 @@ export async function exerciseRepair(
 		const next = await runHarness(['loop', 'next', 'repair', '--json'], root);
 		expect(JSON.parse(next.stdout).step.id).toBe(step.id);
 		if (step.id === 'red' || step.id === 'green') {
-			await phaseProof(root, step.id, frozen, scoped);
+			await phaseProof(root, step.id, frozen, scoped, !frozen.includes('HARNESS_EVIDENCE_DIR'));
 		}
 		if (step.id === 'implement') {
 			if (scoped) {
@@ -129,7 +140,8 @@ async function phaseProof(
 	root: string,
 	phase: string,
 	frozen: string,
-	scoped: boolean
+	scoped: boolean,
+	commandOnly: boolean
 ): Promise<void> {
 	if (phase === 'red') await rejectMissingProof(root);
 	const result = await runHarness(['loop', 'evaluate', 'repair', '--json'], root, false);
@@ -156,6 +168,11 @@ async function phaseProof(
 		])
 	);
 	if (scoped) expect(saved.fixInputs).toEqual(buildInputs);
+	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
+	if (commandOnly) {
+		expect(saved.captures).toBeUndefined();
+		return;
+	}
 	expect(
 		saved.captures ?? [],
 		'focused screenshots survive the committed checkpoint'
@@ -176,7 +193,6 @@ async function phaseProof(
 		})
 	);
 	if (phase === 'green') await expectSavedScreens(root, saved.source.commit);
-	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
 }
 
 async function phaseArguments(root: string, phase: string, frozen: string, scoped: boolean) {
