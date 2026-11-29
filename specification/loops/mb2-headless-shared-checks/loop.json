@@ -2,7 +2,7 @@
 	"name": "mb2-headless-shared-checks",
 	"goal": "Acquire shared check leases in headless macOS with actionable safe failures, discover installed Rust, and bound test and documentation changes to affected checks.",
 	"createdAt": "2026-11-29T17:55:44.835Z",
-	"updatedAt": "2026-11-29T18:06:00.549Z",
+	"updatedAt": "2026-11-29T18:09:17.240Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,12 +41,16 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T18:08:12.611Z",
+			"evidence": "Unchanged recorded Vitest regression is green on 1834937cf4. The same revision acquired and released a real GitHub lease with PATH=/usr/bin:/bin on harbor-mbp-2 in 7.575 seconds; off-PATH Rustup reported pinned Cargo 1.99.0."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T18:09:17.240Z",
+			"evidence": "siblings-85ab5156-a4f2-4baa-bdef-c83e2942b426.json"
 		},
 		{
 			"id": "verify",
