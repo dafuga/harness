@@ -7,6 +7,7 @@ import type {
 	TrackerTmuxAdapterConfig,
 	TrackerTmuxClose,
 	TrackerTmuxNudge,
+	TrackerTmuxNudgeResult,
 	TrackerTmuxPane
 } from './TrackerTmuxAdapter.types';
 import {
@@ -84,15 +85,19 @@ export class TrackerTmuxAdapter {
 	}
 
 	async nudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<boolean> {
+		return (await this.submitNudge(input, signal)) === 'delivered';
+	}
+
+	async submitNudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<TrackerTmuxNudgeResult> {
 		const { pane, cli, message } = input;
-		if (!message || message.length > 5000 || unsafeInput.test(message)) return false;
+		if (!message || message.length > 5000 || unsafeInput.test(message)) return 'busy';
 		const names = input.names ?? (pane.name === 'cos' ? /^cos$/ : trackerSessionName);
 		const candidate = (await this.layouts(signal, names)).find(
 			({ pane: observed }) => observed.name === pane.name && matchesTrackerTmuxPane(observed, pane)
 		);
-		if (!candidate) return false;
+		if (!candidate) return 'busy';
 		const observed = await this.capture(candidate, signal);
-		if (decisions.idlePrompt(observed.pane) !== cli) return false;
+		if (decisions.idlePrompt(observed.pane) !== cli) return 'busy';
 		return sendTrackerTmuxNudge(
 			input,
 			observed,
@@ -101,7 +106,10 @@ export class TrackerTmuxAdapter {
 				capture: async () => {
 					const current = (await this.layouts(signal, names)).find(
 						(entry) =>
-							entry.pane.key === pane.key && entry.pane.name === pane.name && entry.pane.ready
+							entry.pane.key === pane.key &&
+							entry.pane.name === pane.name &&
+							entry.pane.ready &&
+							entry.pane.currentCommand === observed.pane.currentCommand
 					);
 					return current && this.capture(current, signal);
 				}

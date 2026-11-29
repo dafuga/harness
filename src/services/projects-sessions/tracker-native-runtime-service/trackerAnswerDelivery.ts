@@ -2,7 +2,7 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { recordWatchdogAlert, unsubmittedPaneReason } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { PendingTrackerAnswer, TrackerAnswerAttempt } from './trackerAnswerDelivery.types';
@@ -58,9 +58,10 @@ function pendingAnswers(store: TrackerPersistenceService) {
 				AND json_extract(i.clocks,'$.answer') = json_extract(i.clocks,'$.answered_at')
 				AND json_extract(i.clocks,'$.answer') > coalesce(json_extract(i.clocks,'$.question'),'')
 				AND NOT EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = i.id
-					AND instr(n.text, ? || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
+					AND (instr(n.text, ? || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1
+						OR instr(n.text, ? || json_extract(i.clocks,'$.answer') || ' not delivered to ') = 1))`
 		)
-		.all(receiptPrefix) as PendingTrackerAnswer[];
+		.all(receiptPrefix, receiptPrefix) as PendingTrackerAnswer[];
 }
 
 function clearResolvedAnswerAlerts(
@@ -96,12 +97,26 @@ async function deliverAnswer(
 ) {
 	const { id, generation } = answer;
 	const local = run.node === store.node;
-	if (local && (await submitAnswer(store, driver, { answer, run }, signal))) {
+	const result = local ? await submitAnswer(store, driver, { answer, run }, signal) : undefined;
+	if (result === 'unsubmitted' || result === 'delivered') {
+		const failed = result === 'unsubmitted';
+		if (failed)
+			recordWatchdogAlert(
+				store,
+				{
+					itemId: id,
+					kind: 'pane-delivery',
+					session: run.tmux,
+					identity: generation,
+					reason: unsubmittedPaneReason(run.tmux ?? 'the session')
+				},
+				at
+			);
 		store.appendLocal({
 			itemId: id,
 			actor: 'Tracker',
 			fields: {
-				'note+': `${receiptPrefix}${generation} delivered to ${run.tmux} on ${store.node} (run #${run.id}).`
+				'note+': `${receiptPrefix}${generation} ${failed ? 'not delivered' : 'delivered'} to ${run.tmux} on ${store.node} (run #${run.id}).`
 			}
 		});
 		return;
@@ -130,7 +145,7 @@ async function submitAnswer(
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
-	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return false;
+	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return;
 	const result = await driver
 		.deliver?.(
 			{
@@ -142,7 +157,7 @@ async function submitAnswer(
 		)
 		.catch(() => undefined);
 	signal.throwIfAborted();
-	return result === 'delivered';
+	return result;
 }
 
 function answerPrompt({ id, answeredAt, choice, privateReview }: PendingTrackerAnswer) {

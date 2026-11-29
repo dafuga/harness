@@ -6,9 +6,53 @@ import { TrackerRunReadRepository } from '../../../repositories/projects-session
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogStartupService } from '../WatchdogStartupService';
+import { WatchdogPaneService } from '../WatchdogPaneService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
+
+const paneService = new WatchdogPaneService();
+const draftGrace = 15_000;
+const idleDraftKind = 'idle-composer-draft';
+
+export function unsubmittedPaneReason(session: string): string {
+	return `Tracker could not submit the message in ${session}. Chief of Staff, check the Codex composer.`;
+}
+
+function recordIdleDraftAlerts(store: TrackerPersistenceService, snapshot: WatchdogScan): void {
+	const drafts = new Set(snapshot.panes.filter((pane) => paneService.hasIdleCodexDraft(pane)));
+	for (const pane of drafts) {
+		if (snapshot.now - pane.activity < draftGrace) continue;
+		const run = snapshot.runs.find((run) => paneService.matchesRun(pane, run));
+		const item = run
+			? snapshot.items.find(({ id }) => id === run.itemId)
+			: paneService.manualItem(pane, snapshot.items);
+		if (!item || item.deleted || item.status === 'done' || item.status === 'ignored') continue;
+		recordWatchdogAlert(
+			store,
+			{
+				itemId: item.id,
+				kind: idleDraftKind,
+				session: pane.name,
+				identity: pane.key,
+				reason: `Session ${pane.name} is idle with an unsubmitted Codex composer draft. Chief of Staff, check the session.`
+			},
+			snapshot.now
+		);
+	}
+	const alerts = readWatchdogAlerts(store);
+	const active = new Set([...drafts].map(({ key }) => key));
+	const unreadable = new Set(
+		snapshot.panes.filter(({ screen }) => screen === null).map(({ key }) => key)
+	);
+	const entries = Object.entries(alerts);
+	const retained = entries.filter(
+		([, { kind, identity }]) =>
+			kind !== idleDraftKind || active.has(identity) || unreadable.has(identity)
+	);
+	if (retained.length < entries.length)
+		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
+}
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
 
@@ -17,6 +61,7 @@ export function recordStartupAlerts(
 	snapshot: WatchdogScan,
 	startup: WatchdogStartupService
 ): void {
+	recordIdleDraftAlerts(store, snapshot);
 	const previousAlerts = Object.values(readWatchdogAlerts(store))
 		.filter(({ kind }) => kind === 'startup')
 		.map(({ item_id, reason, identity }) => ({ id: item_id, reason, identity }));

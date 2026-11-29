@@ -1,7 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
 import type {
 	TrackerTmuxClose,
-	TrackerTmuxNudge
+	TrackerTmuxNudge,
+	TrackerTmuxNudgeResult
 } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { WatchdogCli, WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -37,5 +38,5 @@ export interface TrackerWatchdogPort {
 			expected?: { startedAt: number; cli: WatchdogCli; key?: string };
 		},
 		signal: AbortSignal
-	): Promise<'delivered' | 'busy' | 'missing'>;
+	): Promise<TrackerTmuxNudgeResult | 'missing'>;
 }

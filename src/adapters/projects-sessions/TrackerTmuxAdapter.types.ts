@@ -16,6 +16,8 @@ export interface TrackerTmuxPane {
 	socket: string;
 }
 
+export type TrackerTmuxNudgeResult = 'delivered' | 'busy' | 'unsubmitted';
+
 export interface TrackerTmuxNudge {
 	pane: Pick<WatchdogPane, 'key' | 'name' | 'activity' | 'createdAt' | 'x' | 'y'>;
 	cli: WatchdogCli;
