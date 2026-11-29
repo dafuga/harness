@@ -5,9 +5,7 @@
 	"updatedAt": "2026-11-29T00:35:11.814Z",
 	"agentModel": "gpt-6.2-sol",
 	"template": "feature",
-	"templateLineage": [
-		"feature"
-	],
+	"templateLineage": ["feature"],
 	"enforceOrder": false,
 	"steps": [
 		{
