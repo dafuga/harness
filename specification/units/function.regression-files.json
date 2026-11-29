@@ -197,7 +197,7 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "Raised when the named tests are empty or invalid, when a failing-test commit includes disallowed changes or names no changed test, or when a fix commit is reused, does not descend from the red commit, changes frozen inputs, or lacks a product-code change."
+				"description": "Raised when the named tests are empty or invalid, when a failing-test commit includes disallowed changes or names no changed test, or when a fix commit is reused, does not descend from the red commit, changes frozen inputs, or lacks a product-code or declared configuration change."
 			}
 		],
 		"errorStatus": "declared",
@@ -377,7 +377,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Thrown when the candidate is the red source commit or is not its descendant, when the frozen inputs differ, or when the candidate changes no path classified as product code."
+						"description": "Thrown when the candidate is the red source commit or is not its descendant, when an input path changes or a blob outside the scope declared on red differs, or when the candidate changes no product-code or declared configuration path."
 					}
 				],
 				"errorStatus": "declared"
