@@ -12,35 +12,11 @@
 			"packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
 			"packages/reports/src/utils/projects-sessions/homeSnapshotCache.types.ts"
 		],
-		"symbols": [
-			"readHomeSnapshotCache",
-			"saveHomeSnapshotCache",
-			"clearHomeSnapshotCache",
-			"homeSnapshotFreshness",
-			"HomeSnapshotCache"
-		]
+		"symbols": ["homeSnapshotCache", "homeSnapshotFreshness", "HomeSnapshotCache"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
-			{
-				"name": "readHomeSnapshotCache.account",
-				"type": "string",
-				"required": true,
-				"description": "Verified account identifier used to select and validate the stored snapshot."
-			},
-			{
-				"name": "saveHomeSnapshotCache.record",
-				"type": "HomeSnapshotCache",
-				"required": true,
-				"description": "Account, observation time, ready Home snapshot, and controlled agents for the current reading."
-			},
-			{
-				"name": "clearHomeSnapshotCache.account",
-				"type": "string",
-				"required": true,
-				"description": "Verified account identifier whose stored Home snapshot is removed."
-			},
 			{
 				"name": "homeSnapshotFreshness.at",
 				"type": "number | null",
@@ -56,19 +32,19 @@
 		],
 		"outputs": [
 			{
-				"name": "readHomeSnapshotCache",
+				"name": "homeSnapshotCache.read",
 				"type": "HomeSnapshotCache | null",
-				"description": "The matching ready snapshot and its timestamp, or null when there is no usable stored reading."
+				"description": "Takes the verified account identifier and returns its last ready snapshot and timestamp, or null when there is no usable stored reading."
 			},
 			{
-				"name": "saveHomeSnapshotCache",
+				"name": "homeSnapshotCache.save",
 				"type": "void",
-				"description": "Stores only sanitized display data for a ready snapshot. If storage fails, live Home continues."
+				"description": "Takes a ready snapshot, its account, observation time, and controlled agents. Stores sanitized display data and lets live Home continue if storage fails."
 			},
 			{
-				"name": "clearHomeSnapshotCache",
+				"name": "homeSnapshotCache.clear",
 				"type": "void",
-				"description": "Removes the account’s snapshot when storage is available."
+				"description": "Takes the verified account identifier and removes its snapshot when storage is available."
 			},
 			{
 				"name": "homeSnapshotFreshness",
@@ -79,66 +55,6 @@
 		"errors": [],
 		"errorStatus": "declared",
 		"operations": [
-			{
-				"name": "readHomeSnapshotCache",
-				"inputs": [
-					{
-						"name": "readHomeSnapshotCache.account",
-						"type": "string",
-						"required": true,
-						"description": "Verified account identifier used to select and validate the stored snapshot."
-					}
-				],
-				"outputs": [
-					{
-						"name": "readHomeSnapshotCache",
-						"type": "HomeSnapshotCache | null",
-						"description": "The matching ready snapshot and its timestamp, or null when there is no usable stored reading."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "saveHomeSnapshotCache",
-				"inputs": [
-					{
-						"name": "saveHomeSnapshotCache.record",
-						"type": "HomeSnapshotCache",
-						"required": true,
-						"description": "Account, observation time, ready Home snapshot, and controlled agents for the current reading."
-					}
-				],
-				"outputs": [
-					{
-						"name": "saveHomeSnapshotCache",
-						"type": "void",
-						"description": "Stores only sanitized display data for a ready snapshot. If storage fails, live Home continues."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "clearHomeSnapshotCache",
-				"inputs": [
-					{
-						"name": "clearHomeSnapshotCache.account",
-						"type": "string",
-						"required": true,
-						"description": "Verified account identifier whose stored Home snapshot is removed."
-					}
-				],
-				"outputs": [
-					{
-						"name": "clearHomeSnapshotCache",
-						"type": "void",
-						"description": "Removes the account’s snapshot when storage is available."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
 			{
 				"name": "homeSnapshotFreshness",
 				"inputs": [

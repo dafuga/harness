@@ -9,25 +9,25 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts"],
-		"symbols": ["desktopHomeReading"]
+		"symbols": ["createDesktopHomeReadingStore"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "desktopHomeReading.actor",
+				"name": "createDesktopHomeReadingStore.actor",
 				"type": "() => string | undefined",
 				"required": true
 			},
 			{
-				"name": "desktopHomeReading.bridge",
+				"name": "createDesktopHomeReadingStore.bridge",
 				"type": "() => DesktopBridge | undefined",
 				"required": true
 			}
 		],
 		"outputs": [
 			{
-				"name": "desktopHomeReading",
+				"name": "createDesktopHomeReadingStore",
 				"type": "unknown"
 			}
 		],
@@ -35,22 +35,22 @@
 		"errorStatus": "none-found",
 		"operations": [
 			{
-				"name": "desktopHomeReading",
+				"name": "createDesktopHomeReadingStore",
 				"inputs": [
 					{
-						"name": "desktopHomeReading.actor",
+						"name": "createDesktopHomeReadingStore.actor",
 						"type": "() => string | undefined",
 						"required": true
 					},
 					{
-						"name": "desktopHomeReading.bridge",
+						"name": "createDesktopHomeReadingStore.bridge",
 						"type": "() => DesktopBridge | undefined",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "desktopHomeReading",
+						"name": "createDesktopHomeReadingStore",
 						"type": "unknown"
 					}
 				],

@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
-	import { clearHomeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
+	import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
 	import type { NativeHostedStatus } from '../models/projects-sessions/ProjectContext.types';
 	import { nativeAccountContext } from '../models/development-tooling/Environment.types';
@@ -47,7 +47,7 @@
 				? 'Sign-in ended. Try again.'
 				: '';
 		const previous = status?.actor?.id;
-		if (previous && previous !== answer.actor?.id) clearHomeSnapshotCache(previous);
+		if (previous && previous !== answer.actor?.id) homeSnapshotCache.clear(previous);
 		status = answer;
 		if (answer.state !== 'pending') signingIn = false;
 	}
@@ -88,7 +88,7 @@
 		const leave = environment?.bridge?.disconnectHosted;
 		if (!leave) return;
 		const account = status?.actor?.id;
-		if (account) clearHomeSnapshotCache(account);
+		if (account) homeSnapshotCache.clear(account);
 		signingIn = false;
 		status = { configured: status?.configured ?? true, state: 'signed-out' };
 		error = '';

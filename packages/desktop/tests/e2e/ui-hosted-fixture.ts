@@ -11,7 +11,7 @@ function installConnection(input: HostedConnectionFixture) {
 	const host = window as unknown as HostedHost;
 	const { state: initial, home, tracker, ...shown } = input;
 	const state = sessionStorage.getItem('fixtureHostedState') ?? initial;
-	const hosted = { state, polls: 0, google: false };
+	const hosted = { state, polls: 0 };
 	const listed = host.harness.listProjects as () => Promise<{ kind: string }[]>;
 	const id = sessionStorage.getItem('fixtureActor') ?? 'google:ada';
 	const actor = { id, name: 'Ada Example', email: 'ada@example.invalid' };
@@ -19,10 +19,7 @@ function installConnection(input: HostedConnectionFixture) {
 		configured: true,
 		state: hosted.state,
 		actor: hosted.state === 'signed-in' ? actor : undefined,
-		handoff:
-			hosted.state === 'pending'
-				? { ...shown, userCode: hosted.google ? '' : shown.userCode }
-				: undefined
+		handoff: hosted.state === 'pending' ? { ...shown } : undefined
 	});
 	Object.assign(host, { __hosted: hosted, __cache: () => {}, __deny: false });
 	Object.assign(host.harness, {
@@ -51,8 +48,8 @@ function installConnection(input: HostedConnectionFixture) {
 			if (hosted.state === 'signed-in') sessionStorage.setItem('fixtureHostedState', 'signed-in');
 			return status();
 		},
-		connectHosted: async (input?: { google?: boolean }) => {
-			hosted.google = input?.google === true;
+		connectHosted: async (options?: { google?: boolean }) => {
+			shown.userCode = options?.google ? '' : input.userCode;
 			hosted.state = 'pending';
 			return status();
 		},

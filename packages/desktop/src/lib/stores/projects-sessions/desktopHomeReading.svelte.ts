@@ -6,11 +6,7 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { homeShowsDecision } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
-import {
-	homeSnapshotFreshness,
-	readHomeSnapshotCache,
-	saveHomeSnapshotCache
-} from '$reports/utils/projects-sessions/homeSnapshotCache';
+import { homeSnapshotCache, homeSnapshotFreshness } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { DesktopBridge } from '../../../models/development-tooling/DesktopBridge.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */
@@ -45,7 +41,7 @@ class DesktopHomeReading {
 			this.home = snapshot;
 			this.savedAt = this.now;
 			const account = this.account;
-			if (account) saveHomeSnapshotCache({ account, at: this.now, snapshot, controlled: [] });
+			if (account) homeSnapshotCache.save({ account, at: this.now, snapshot, controlled: [] });
 		} else if (this.savedAt === null) this.home = snapshot ?? null;
 	});
 
@@ -80,7 +76,7 @@ class DesktopHomeReading {
 	start() {
 		this.active = true;
 		this.account = this.actor();
-		const cached = this.account ? readHomeSnapshotCache(this.account) : null;
+		const cached = this.account ? homeSnapshotCache.read(this.account) : null;
 		if (!cached) return;
 		this.home = cached.snapshot;
 		this.savedAt = cached.at;
@@ -92,7 +88,7 @@ class DesktopHomeReading {
 	}
 }
 
-export function desktopHomeReading(
+export function createDesktopHomeReadingStore(
 	actor: () => string | undefined,
 	bridge: () => DesktopBridge | undefined
 ) {

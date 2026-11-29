@@ -1,10 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import {
-	clearHomeSnapshotCache,
-	homeSnapshotFreshness,
-	readHomeSnapshotCache,
-	saveHomeSnapshotCache
-} from '../../../src/utils/projects-sessions/homeSnapshotCache';
+import { homeSnapshotCache, homeSnapshotFreshness } from '../../../src/utils/projects-sessions/homeSnapshotCache';
 import type { OwnerHomeSnapshot } from '../../../src/lib/projects-sessions/hub-home/hubHome.types';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -26,17 +21,17 @@ test('Home cache reads the last good display snapshot for only its account', () 
 	const secret = 'ghp_012345678901234567890123456789';
 	const display = { ...snapshot, authorization: secret };
 	const record = { account: 'ada', at: 42, snapshot: display, controlled: [] };
-	expect(readHomeSnapshotCache('ada')).toBeNull();
-	saveHomeSnapshotCache(record);
-	saveHomeSnapshotCache({
+	expect(homeSnapshotCache.read('ada')).toBeNull();
+	homeSnapshotCache.save(record);
+	homeSnapshotCache.save({
 		...record,
 		snapshot: { ...snapshot, overview: { status: 'unavailable' } }
 	});
-	expect(readHomeSnapshotCache('ada')).toEqual({ ...record, snapshot });
+	expect(homeSnapshotCache.read('ada')).toEqual({ ...record, snapshot });
 	expect([...storage.values()][0]).not.toContain(secret);
-	expect(readHomeSnapshotCache('grace')).toBeNull();
-	clearHomeSnapshotCache('ada');
-	expect(readHomeSnapshotCache('ada')).toBeNull();
+	expect(homeSnapshotCache.read('grace')).toBeNull();
+	homeSnapshotCache.clear('ada');
+	expect(homeSnapshotCache.read('ada')).toBeNull();
 
 	const lateReading = new Date(2026, 10, 29, 23, 7).getTime();
 	const clock = new Intl.DateTimeFormat(undefined, {

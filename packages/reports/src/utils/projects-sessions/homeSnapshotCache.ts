@@ -8,7 +8,7 @@ const omitted =
 	/^(liveOverview|attachments|planning|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
 
 /** Storage is scoped both to this origin (or Electron profile) and the verified account. */
-export function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {
+function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {
 	try {
 		const value = globalThis.localStorage.getItem(prefix + account);
 		if (!value) return null;
@@ -34,7 +34,7 @@ function cacheable(snapshot: OwnerHomeSnapshot | null | undefined): snapshot is 
 }
 
 /** Persist only display data. Session streams, chat, attachments and provider identities stay out. */
-export function saveHomeSnapshotCache(record: HomeSnapshotCache): void {
+function saveHomeSnapshotCache(record: HomeSnapshotCache): void {
 	if (!cacheable(record.snapshot)) return;
 	const snapshot = record.snapshot;
 	const display: OwnerHomeSnapshot = {
@@ -63,13 +63,19 @@ export function saveHomeSnapshotCache(record: HomeSnapshotCache): void {
 	}
 }
 
-export function clearHomeSnapshotCache(account: string): void {
+function clearHomeSnapshotCache(account: string): void {
 	try {
 		globalThis.localStorage.removeItem(prefix + account);
 	} catch {
 		// Storage can be disabled.
 	}
 }
+
+export const homeSnapshotCache = {
+	read: readHomeSnapshotCache,
+	save: saveHomeSnapshotCache,
+	clear: clearHomeSnapshotCache
+};
 
 export function homeSnapshotFreshness(at: number | null, updating: boolean): string {
 	if (updating) return 'Updating…';

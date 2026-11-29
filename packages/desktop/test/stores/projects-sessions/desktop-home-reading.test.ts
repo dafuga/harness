@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { desktopHomeReading } from '../../../src/lib/stores/projects-sessions/desktopHomeReading.svelte';
+import { createDesktopHomeReadingStore } from '../../../src/lib/stores/projects-sessions/desktopHomeReading.svelte';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { DesktopBridge } from '../../../src/models/development-tooling/DesktopBridge.types';
 
@@ -14,7 +14,7 @@ test('a Home read that finishes after the signed-in account changes is dropped',
 	};
 	const read = vi.fn(async () => snapshot);
 	const bridge = { homeSnapshot: read } as unknown as DesktopBridge;
-	const home = desktopHomeReading(
+	const home = createDesktopHomeReadingStore(
 		() => account,
 		() => bridge
 	);

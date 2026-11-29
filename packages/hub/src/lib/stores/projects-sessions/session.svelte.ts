@@ -1,5 +1,5 @@
 // @harness-uid u_yz656jlmvp
-import { clearHomeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
+import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { BrowserAuth } from '../../../utils/accounts-access/browserAuth';
 import type { AuthStatus } from '../../../models/accounts-access/HubAuth.types';
 
@@ -61,7 +61,7 @@ class SessionState {
 	}
 	private accept(status: AuthStatus) {
 		const previous = this.actor?.id;
-		if (previous && previous !== status.actor?.id) clearHomeSnapshotCache(previous);
+		if (previous && previous !== status.actor?.id) homeSnapshotCache.clear(previous);
 		this.status = status;
 	}
 	challenge() {
@@ -72,7 +72,7 @@ class SessionState {
 	}
 	async signOut() {
 		const account = this.actor?.id;
-		if (account) clearHomeSnapshotCache(account);
+		if (account) homeSnapshotCache.clear(account);
 		this.status = null;
 		await this.change(() => this.auth.logout());
 	}

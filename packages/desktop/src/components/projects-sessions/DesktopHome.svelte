@@ -21,7 +21,7 @@
 	import type { SendHomeChat } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
-	import { desktopHomeReading } from '../../lib/stores/projects-sessions/desktopHomeReading.svelte';
+	import { createDesktopHomeReadingStore } from '../../lib/stores/projects-sessions/desktopHomeReading.svelte';
 	import {
 		nativeAccountContext,
 		type NativeAccountContext
@@ -45,7 +45,7 @@
 		needsOnly?: boolean;
 	} = $props();
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
-	const reading = desktopHomeReading(
+	const reading = createDesktopHomeReadingStore(
 		() => account?.accountId,
 		() => workspace.bridge
 	);

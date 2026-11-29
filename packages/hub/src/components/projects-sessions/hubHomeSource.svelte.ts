@@ -10,11 +10,7 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import {
-	homeSnapshotFreshness,
-	readHomeSnapshotCache,
-	saveHomeSnapshotCache
-} from '$reports/utils/projects-sessions/homeSnapshotCache';
+import { homeSnapshotCache, homeSnapshotFreshness } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
@@ -37,8 +33,8 @@ function saveReading(state: Readings, snapshot: OwnerHomeSnapshot | null | undef
 	if (!account) return;
 	if (snapshot?.overview.status !== 'ready') return;
 	const record = { account, at: Date.now(), snapshot, controlled: state.home?.controlled ?? [] };
-	saveHomeSnapshotCache(record);
-	state.cached = readHomeSnapshotCache(account);
+	homeSnapshotCache.save(record);
+	state.cached = homeSnapshotCache.read(account);
 }
 
 async function refresh(state: Readings, reading: Reading, computersOnly = false) {
@@ -62,7 +58,7 @@ function refreshAll(state: Readings, reading: Reading) {
 function readFor(browser: HostedBrowser, state: Readings, reading: Reading, account: string) {
 	const { api, session } = browser;
 	state.account = account;
-	state.cached = readHomeSnapshotCache(account);
+	state.cached = homeSnapshotCache.read(account);
 	const reads = hubHomeReads({
 		api,
 		actor: () => (session.actor?.id === account ? account : undefined),
