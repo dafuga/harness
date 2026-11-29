@@ -74,12 +74,7 @@ export async function stopManagedRun(
 		if (matchesManagedStop(record, { itemId, runId, name })) requestResourceCleanup(path);
 		return true;
 	}
-	if (
-		probe.code !== 0 ||
-		probe.stdout.trim() !== `HARNESS_TRACKER_ATTEMPT=${token}` ||
-		!matchesManagedStop(record, { itemId, runId, name })
-	)
-		return false;
+	if (!matchesManagedStop(record, { itemId, runId, name }, probe)) return false;
 	// Recheck ownership inside the tmux server before terminating the exact session.
 	const pane = await managedSessionPane(tmux, socket, name, signal);
 	if (!pane) return false;
@@ -116,9 +111,16 @@ async function managedSessionPane(tmux: string, socket: string, name: string, si
 
 function matchesManagedStop(
 	record: TrackerManagedReceipt | undefined,
-	{ itemId, runId, name }: { itemId: string; runId: number; name: string }
+	{ itemId, runId, name }: { itemId: string; runId: number; name: string },
+	probe?: { code: number; stdout: string }
 ) {
-	return record?.itemId === itemId && record.runId === runId && record.tmux === name;
+	return (
+		record?.itemId === itemId &&
+		record.runId === runId &&
+		record.tmux === name &&
+		(!probe ||
+			(probe.code === 0 && probe.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${record.token}`))
+	);
 }
 export function managedTmuxEnvironment(
 	tmux: string,
