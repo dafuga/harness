@@ -159,6 +159,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-column-start",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-text",
 			"via": "import",
 			"origin": "derived"

@@ -130,10 +130,20 @@ function sampledEffort(effort: unknown) {
 
 function lastContextTokens(lines: readonly string[]) {
 	for (let index = lines.length - 1; index >= 0; index--) {
+		// Claude records no usage until its next reply, so the compaction itself is the reading.
+		const compacted = compactedTokens(lines[index]);
+		if (compacted !== undefined) return compacted;
 		const tokens = contextTokens(lines[index]);
 		if (tokens > 0) return tokens;
 	}
 	return 0;
+}
+
+function compactedTokens(line: string): number | undefined {
+	if (!line.includes('"compact_boundary"')) return undefined;
+	const row = record(line);
+	if (row.type !== 'system' || row.subtype !== 'compact_boundary') return undefined;
+	return count(object(row.compactMetadata).postTokens);
 }
 
 function contextTokens(line: string): number {

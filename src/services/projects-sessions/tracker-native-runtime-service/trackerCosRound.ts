@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
 import { watchCosDelivery } from './trackerCosDelivery';
 import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
@@ -18,14 +19,26 @@ export function trackerCosRound(
 	const { now, local } = ports;
 	let lastRun = -Infinity;
 	let peerAlerts: readonly TrackerWatchdogAlert[] = [];
-	const alerts = () => [...local(), ...peerAlerts, ...trackerChiefReviewAlerts(store)];
+	const raised = () => [...local(), ...peerAlerts, ...trackerChiefReviewAlerts(store)];
+	const acknowledged = () => trackerAlertAcknowledged(store);
+	const alerts = () => {
+		const dealtWith = acknowledged();
+		return raised().filter((alert) => !dealtWith(alert));
+	};
 	return {
 		alerts,
+		acknowledge: (reference: string) => acknowledgeCosReceipt(store, reference, raised()),
 		async run(signal: AbortSignal, urgent: boolean) {
 			if (!urgent && now() - lastRun < interval) return;
 			lastRun = now();
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
+			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
 			const deliverable = alerts().filter(({ kind }) => kind !== 'missing');
+			recordCosReceipts(
+				store,
+				unsentCosAlerts(store, raised().filter(acknowledged())),
+				deliverable
+			);
 			const pending = unsentCosAlerts(store, deliverable);
 			const confirmed =
 				pending.length && (await driver.receipts?.(pending, signal).catch(() => undefined));
@@ -37,8 +50,10 @@ export function trackerCosRound(
 					deliverable
 				);
 			// Checked before sending, so a send that throws cannot hide the backlog.
-			watchCosDelivery(store, unsentCosAlerts(store, deliverable), now());
-			await sendWatchdogAlerts(store, driver, deliverable, signal);
+			const acknowledgedNow = acknowledged();
+			const open = deliverable.filter((alert) => !acknowledgedNow(alert));
+			watchCosDelivery(store, unsentCosAlerts(store, open), now());
+			await sendWatchdogAlerts(store, driver, open, signal);
 		}
 	};
 }
