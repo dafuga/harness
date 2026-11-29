@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/native-install/nativeInstallArtifacts.ts"],
-		"symbols": ["macManifest", "signedIdentity", "verifyNativeArtifact"]
+		"symbols": ["macManifest", "signedIdentity", "verifyNativeArtifact", "stampIphoneRenderer"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -56,6 +56,12 @@
 				"type": "NativeInstallCommand",
 				"required": true,
 				"description": "Native process runner used for operating system verification and activation."
+			},
+			{
+				"name": "stampIphoneRenderer.renderer",
+				"type": "string",
+				"required": true,
+				"description": "Directory containing the built Capacitor renderer from the pinned revision."
 			}
 		],
 		"outputs": [
@@ -186,11 +192,36 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "stampIphoneRenderer",
+				"inputs": [
+					{
+						"name": "stampIphoneRenderer.renderer",
+						"type": "string",
+						"required": true,
+						"description": "Directory containing the built Capacitor renderer from the pinned revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stampIphoneRenderer",
+						"type": "Promise<void>",
+						"description": "Completion after writing the source revision resource to be signed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "desktop.script.release-revision",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
 			"via": "import",

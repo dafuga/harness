@@ -2,8 +2,9 @@
 import { NativeInstallError } from './NativeInstallError';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { readFile, realpath } from 'node:fs/promises';
+import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { releaseRevision } from '../../packages/desktop/scripts/release-revision';
 import { isTrackerRevision } from '../../packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor';
 import type {
 	NativeInstallCommand,
@@ -46,10 +47,13 @@ async function verifyIphoneArtifact(
 		join(target.artifact, 'Info.plist')
 	]);
 	const plist = JSON.parse(stdout);
+	const stamp = JSON.parse(
+		await readFile(join(target.artifact, 'public/native-release.json'), 'utf8')
+	);
 	if (
 		plist.CFBundleIdentifier !== 'com.dafuga.harness' ||
 		plist.CFBundleVersion !== target.build ||
-		plist.HarnessSourceRevision !== revision
+		stamp.revision !== revision
 	)
 		throw new NativeInstallError(
 			'The signed iPhone app does not match the requested bundle, revision and build.'
@@ -105,4 +109,11 @@ export async function verifyNativeArtifact(
 			'Mac candidate is missing its signed Tracker ancestry or has the wrong revision.'
 		);
 	return manifest.ancestors;
+}
+
+/** Stamps the already-built Capacitor web assets before they are copied into the signed app. */
+export async function stampIphoneRenderer(renderer: string): Promise<void> {
+	await realpath(join(renderer, 'index.html'));
+	const revision = releaseRevision();
+	await writeFile(join(renderer, 'native-release.json'), `${JSON.stringify({ revision })}\n`);
 }

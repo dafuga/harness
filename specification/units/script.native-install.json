@@ -33,6 +33,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "script.native-install-native-install-artifacts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "script.native-install-native-install-effects",
 			"via": "import",
 			"origin": "derived"
