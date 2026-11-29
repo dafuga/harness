@@ -48,7 +48,7 @@ async function capture(page: Page, info: TestInfo, state: string, viewport: stri
 		if (images.some((image) => !image.complete || !image.naturalWidth || !image.naturalHeight))
 			throw new Error('A delivery image is still loading.');
 		await new Promise<void>((resolve) =>
-			requestAnimationFrame(() => requestAnimationFrame(resolve))
+			requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
 		);
 	});
 	const screenshot = await page.screenshot({
@@ -90,7 +90,7 @@ async function mockBadge(page: Page) {
 			badge.textContent = 'MOCK';
 			badge.style.cssText =
 				'position:fixed;right:16px;bottom:16px;z-index:999999;padding:8px 14px;border-radius:6px;background:#231751;color:#fff;font:600 14px system-ui';
-			document.body.append(badge);
+			document.body.appendChild(badge);
 		});
 	});
 }
