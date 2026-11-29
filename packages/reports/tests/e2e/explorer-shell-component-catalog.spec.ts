@@ -125,6 +125,10 @@ async function prepareDictation(page: Page, component: Locator, state: string) {
 	const start = component.getByRole('button', { name: 'Start dictation' });
 	await expect(start).toHaveCSS('width', '44px');
 	await expect(start).toHaveCSS('height', '44px');
+	await expect(component.getByRole('textbox', { name: 'Draft message' })).toHaveCSS(
+		'border-radius',
+		'8px'
+	);
 	if (!state) return;
 	if (state === 'disabled') {
 		await expect(start).toBeDisabled();

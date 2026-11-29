@@ -162,10 +162,16 @@
 				{:else if id === 'reports.component.harness-harness-selectors' && ['tip', 'at-tip'].includes(variant)}
 					<div class="hx-nav"><Component {...fixture.props} /></div>
 				{:else if id === 'reports.component.shared-primitives-dictation-field'}
-					<Component {...fixture.props}>
-						<textarea aria-label="Draft message" rows={3} disabled={variant === 'disabled'}
-						></textarea>
-					</Component>
+					<div class="other-answer">
+						<Component {...fixture.props}>
+							<textarea
+								class="other-answer-field"
+								aria-label="Draft message"
+								rows={3}
+								disabled={variant === 'disabled'}
+							></textarea>
+						</Component>
+					</div>
 				{:else if id in presentationIds}
 					<PresentationPreviews {id} {variant} />
 				{:else if id === 'desktop.component.shared-primitives-choice-rows'}
