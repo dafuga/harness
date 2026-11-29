@@ -161,11 +161,21 @@ for (const [name, size] of Object.entries(viewports)) {
 			'1003 of 1003 helpers shown'
 		);
 		const categoryMs = (await tab.evaluate(() => performance.now())) - categoryStart;
+		const helperCards = tab.locator('.ex-index article');
+		const moreHelpers = tab.getByRole('button', { name: 'View more Helpers' });
+		await capture(tab, `helpers-initial-${name}`, undefined, false);
+		await expect(helperCards).toHaveCount(24);
+		await moreHelpers.press('Enter');
+		await expect(helperCards).toHaveCount(48);
+		await expect(helperCards.nth(24).getByRole('link').first()).toBeFocused();
+		await capture(tab, `helpers-expanded-${name}`, undefined, false);
 		const searchStart = await tab.evaluate(() => performance.now());
 		await tab.getByRole('searchbox', { name: 'Search helpers' }).fill('generated 999');
 		await expect(tab.getByRole('status').filter({ hasText: 'helpers shown' })).toHaveText(
 			'1 of 1003 helpers shown'
 		);
+		await expect(helperCards).toHaveCount(1);
+		await expect(moreHelpers).toHaveCount(0);
 		const searchMs = (await tab.evaluate(() => performance.now())) - searchStart;
 		await tab.evaluate(async () => {
 			await document.fonts.ready;
