@@ -13,7 +13,16 @@
 	} from '../../../models/development-tooling/Environment.types';
 	import { grantSummary, remoteLabels } from './remoteLabels';
 	import { identityLabel } from '../../../helpers/networking-security/identityLabel';
-	let { store, compact = false }: { store: RemotePhone; compact?: boolean } = $props();
+	let {
+		store,
+		compact = false,
+		inline = false
+	}: {
+		store: RemotePhone;
+		compact?: boolean;
+		/** Already inside a Connection dialog: the details show in place, with no chip to open. */
+		inline?: boolean;
+	} = $props();
 	let connection = $state(false);
 	const account = getContext<NativeAccountContext | undefined>(nativeAccountContext);
 	const status = $derived(store.status);
@@ -64,6 +73,25 @@
 	{#if store.error}<hx-span class="error" role="alert">{store.error}</hx-span>{/if}
 {/snippet}
 
+{#snippet details()}
+	{#if status && labels}
+		<hx-div class="connection-body">
+			{#if labels.detail}<hx-p>{labels.detail}</hx-p>{/if}
+			{#if status.grant}<hx-p>{grantSummary(status.grant)}</hx-p>{/if}
+			{#if status.device}<hx-p class="muted">This phone: {status.device.name}</hx-p>
+				<hx-p class="muted remote-key">Key {identityLabel(status.device.id)}</hx-p>{/if}
+			<hx-div class="connection-actions">
+				<hx-button type="button" disabled={store.busy} onclick={() => void store.disconnect()}
+					>Disconnect</hx-button
+				>
+				<hx-button type="button" class="quiet" onclick={() => account?.signOut()}
+					>Sign out</hx-button
+				>
+			</hx-div>
+		</hx-div>
+	{/if}
+{/snippet}
+
 {#if status && labels}
 	{#if compact}
 		{#if status.state !== 'unpaired'}<hx-section
@@ -79,6 +107,12 @@
 				>
 				{@render failure()}
 			</hx-section>{/if}
+	{:else if status.state === 'online' && inline}
+		<hx-section class="connection-inline" aria-label="Computer connection">
+			<hx-h3>{labels.title}</hx-h3>
+			{@render details()}
+			{@render failure()}
+		</hx-section>
 	{:else if status.state === 'online'}
 		<hx-section class="remote-connection" aria-label="Computer connection">
 			<hx-button
@@ -90,20 +124,7 @@
 			{@render failure()}
 		</hx-section>
 		<Modal open={connection} title="Connection" variant="text" onClose={() => (connection = false)}>
-			<hx-div class="connection-body">
-				{#if labels.detail}<hx-p>{labels.detail}</hx-p>{/if}
-				{#if status.grant}<hx-p>{grantSummary(status.grant)}</hx-p>{/if}
-				{#if status.device}<hx-p class="muted">This phone: {status.device.name}</hx-p>
-					<hx-p class="muted remote-key">Key {identityLabel(status.device.id)}</hx-p>{/if}
-				<hx-div class="connection-actions">
-					<hx-button type="button" disabled={store.busy} onclick={() => void store.disconnect()}
-						>Disconnect</hx-button
-					>
-					<hx-button type="button" class="quiet" onclick={() => account?.signOut()}
-						>Sign out</hx-button
-					>
-				</hx-div>
-			</hx-div>
+			{@render details()}
 		</Modal>
 	{:else}
 		<hx-section class="remote-connection gate" aria-label="Computer connection">
@@ -174,6 +195,14 @@
 		display: grid;
 		gap: var(--hx-space-12);
 		text-align: start;
+	}
+	.connection-inline {
+		display: grid;
+		gap: var(--hx-space-12);
+		text-align: start;
+	}
+	.connection-inline :is(h3, p) {
+		margin: 0;
 	}
 	.connection-actions {
 		display: flex;
