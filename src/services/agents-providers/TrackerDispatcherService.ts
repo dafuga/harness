@@ -12,7 +12,7 @@ import type {
 import { canonicalNode, skip } from './tracker-dispatcher-service/launchEligibility';
 import { requestLaunch } from './tracker-dispatcher-service/launchIntent';
 import { machineWaitIntent } from './tracker-dispatcher-service/machineWaitIntent';
-import type { TrackerMachineWait } from '../../utils/projects-sessions/trackerMachineWait';
+import type { TrackerMachineWait } from '../../utils/projects-sessions/trackerMachineWait.types';
 import { claimLaunch, prepareRetry } from './tracker-dispatcher-service/runClaim';
 import { transitionRun } from './tracker-dispatcher-service/runTransition';
 import { creditHumanRedo, rejectCompletion } from './tracker-dispatcher-service/runReview';

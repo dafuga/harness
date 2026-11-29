@@ -45,5 +45,3 @@ export function trackerMachineWaitRows(db: SqliteDatabase, id?: string) {
 			: [];
 	});
 }
-
-export type TrackerMachineWaitRow = ReturnType<typeof trackerMachineWaitRows>[number];

@@ -1,6 +1,6 @@
 // @harness-uid u_rzpjc6wqqy
 import { createHash } from 'node:crypto';
-import type { TrackerMachineWait } from '../../../utils/projects-sessions/trackerMachineWait';
+import type { TrackerMachineWait } from '../../../utils/projects-sessions/trackerMachineWait.types';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchItem,

@@ -1,5 +1,7 @@
 // @harness-uid u_4pgfvaopdt
 import { z } from 'zod';
+import type { TrackerItemValue } from './normalizeTrackerItemFields.types';
+import type { TrackerMachineWait } from './trackerMachineWait.types';
 import { trackerItemError } from './trackerItemError';
 
 const host = z
@@ -27,8 +29,6 @@ export const trackerMachineWait = z.strictObject({
 		.max(8)
 });
 
-export type TrackerMachineWait = z.infer<typeof trackerMachineWait>;
-
 export const trackerCheckWaitReports = z
 	.array(
 		z.object({
@@ -48,7 +48,7 @@ export function readTrackerMachineWait(raw: string): TrackerMachineWait | undefi
 	}
 }
 
-export function parseTrackerMachineWait(input: unknown): TrackerMachineWait {
+export function parseTrackerMachineWait(input: TrackerItemValue): TrackerMachineWait {
 	const result = trackerMachineWait.safeParse(input);
 	if (result.success) return result.data;
 	const path = result.error.issues[0]?.path.join('.');

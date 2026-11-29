@@ -1,29 +1,16 @@
 // @harness-uid u_bl6xl2h4a3
-import type { z } from 'zod';
-import type { trackerCheckWaitReports } from '../../../utils/projects-sessions/trackerMachineWait';
-import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { localCheckWaitProofs } from './trackerCheckWaitEvidence';
-import { trackerMachineWaitRows, type TrackerMachineWaitRow } from './trackerMachineWaitRows';
+import { trackerMachineWaitRows } from './trackerMachineWaitRows';
+import type { TrackerMachineWaitRow } from './trackerMachineWaitRows.types';
+import type { WaitRuntime, Sample, Evidence } from './trackerMachineWaits.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 
 const maxSampleAge = 135_000;
 const overdueCheckGrace = 30 * 60_000;
 const overdueKind = 'capacity-check-overdue';
-
-type WaitRuntime = Pick<
-	TrackerNativeRuntimeService,
-	'role' | 'store' | 'dispatch' | 'fleetSamples' | 'machines' | 'now'
->;
-type Sample = z.infer<typeof trackerMachineSample>;
-type Evidence = {
-	local: string;
-	samples: ReadonlyMap<string, Sample>;
-	checks: z.infer<typeof trackerCheckWaitReports>;
-	resourceHold: (host: string) => string | null;
-};
 
 /** The hub alone consumes a wait. The supervisor's bounded poll also rechecks a quiet queue. */
 export function trackerMachineWaitTick(runtime: WaitRuntime, queuePath?: string) {

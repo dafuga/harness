@@ -115,7 +115,9 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
@@ -383,6 +385,9 @@
 			"trackerMachineWaitRows",
 			"TrackerMachineWaitRow",
 			"trackerMachineWaitTick",
+			"WaitRuntime",
+			"Sample",
+			"Evidence",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
 			"trackerQuotaHold",
@@ -896,7 +901,7 @@
 			},
 			{
 				"name": "localCheckWaitProofs.path",
-				"type": "unknown",
+				"type": "string",
 				"required": false
 			},
 			{
@@ -4167,7 +4172,7 @@
 					},
 					{
 						"name": "localCheckWaitProofs.path",
-						"type": "unknown",
+						"type": "string",
 						"required": false
 					}
 				],

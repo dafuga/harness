@@ -17,6 +17,7 @@
 			"src/utils/projects-sessions/trackerItemLaunchFields.ts",
 			"src/utils/projects-sessions/trackerItemTransitions.ts",
 			"src/utils/projects-sessions/trackerMachineWait.ts",
+			"src/utils/projects-sessions/trackerMachineWait.types.ts",
 			"src/utils/projects-sessions/trackerModelChoiceFields.ts",
 			"src/utils/projects-sessions/trackerOpenDecision.ts"
 		],
@@ -46,11 +47,11 @@
 			"trackerItemLaunchFields",
 			"trackerItemTransitions",
 			"trackerMachineWait",
-			"TrackerMachineWait",
 			"trackerCheckWaitReports",
 			"readTrackerMachineWait",
 			"parseTrackerMachineWait",
 			"trackerMachineWaitReason",
+			"TrackerMachineWait",
 			"trackerModelChoiceFields",
 			"trackerOpenDecision"
 		]
@@ -179,7 +180,7 @@
 			},
 			{
 				"name": "parseTrackerMachineWait.input",
-				"type": "unknown",
+				"type": "TrackerItemValue",
 				"required": true
 			},
 			{
@@ -504,7 +505,7 @@
 				"inputs": [
 					{
 						"name": "parseTrackerMachineWait.input",
-						"type": "unknown",
+						"type": "TrackerItemValue",
 						"required": true
 					}
 				],

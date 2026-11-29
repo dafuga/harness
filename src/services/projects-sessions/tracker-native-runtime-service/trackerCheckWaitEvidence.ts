@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
 import { trackerCheckWaitReports } from '../../../utils/projects-sessions/trackerMachineWait';
-import type { TrackerMachineWaitRow } from './trackerMachineWaitRows';
+import type { TrackerMachineWaitRow } from './trackerMachineWaitRows.types';
 
 const trackerSharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
 const submission = z.object({
@@ -25,7 +25,7 @@ const verdict = z.object({
 export function localCheckWaitProofs(
 	waits: readonly TrackerMachineWaitRow[],
 	host: string,
-	path = join(trackerSharedCheckHome, 'queue.sqlite')
+	path: string = join(trackerSharedCheckHome, 'queue.sqlite')
 ): z.infer<typeof trackerCheckWaitReports> {
 	const checks = waits.flatMap(({ id, wait }) =>
 		wait.prerequisites.flatMap((condition) =>
@@ -42,8 +42,8 @@ export function localCheckWaitProofs(
 				'SELECT request, result FROM requests WHERE id = ? AND result IS NOT NULL'
 			);
 			return checks
-				.slice(0, 500)
-				.flatMap((check) => matchCheckProof(check, read.get(check.request)));
+				.flatMap((check) => matchCheckProof(check, read.get(check.request)))
+				.slice(0, 500);
 		} finally {
 			db.close();
 		}
