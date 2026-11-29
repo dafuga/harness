@@ -67,6 +67,7 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await projects.getByRole('link', { name: 'Open Tracker Orion' }).click();
 	await expect(page).toHaveURL(/\/tracker\?project=Tracker\+Orion$/);
 	await expect(page.getByRole('heading', { name: 'Tracker Orion', exact: true })).toBeVisible();
+	await page.getByRole('button', { name: /^All \d+$/ }).click();
 	await expect(page.getByText('Orion task')).toBeVisible();
 	await expect(page.getByText('Unrelated task')).toHaveCount(0);
 	await page.evaluate(() => sessionStorage.setItem('fixtureHubUnavailable', 'yes'));
