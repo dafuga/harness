@@ -51,6 +51,8 @@ async function refresh(state: Readings, reading: Reading, computersOnly = false)
 	if (reading.reads !== reads || reading.readTurn !== turn) return;
 	const snapshot = liveSnapshot(state);
 	if (snapshot) saveReading(state, snapshot);
+	else if (!state.cached && !state.fallback)
+		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
 	state.fresh = Boolean(snapshot);
 	state.updating = false;
 }
@@ -77,6 +79,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 			if (!result.granted && !result.transient) {
 				homeSnapshotCache.clear(account);
 				state.cached = null;
+				state.fallback = null;
 			}
 		},
 		linked: (result) => {
@@ -101,6 +104,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 		stop();
 		reading.reads = null;
 		state.home = state.live = state.cached = null;
+		state.fallback = null;
 		state.account = null;
 		state.fresh = false;
 		state.updating = false;
@@ -178,6 +182,7 @@ export function provideHubHomeSource(
 	const state = $state<Readings>({
 		account: null,
 		cached: null,
+		fallback: null,
 		fresh: false,
 		updating: false,
 		home: null,
@@ -192,13 +197,7 @@ export function provideHubHomeSource(
 	const controlled = $derived.by(
 		() => (mine && state.home?.granted && state.home.controlled) || cached?.controlled || []
 	);
-	const raw = $derived.by(() => {
-		if (!mine) return null;
-		return (
-			cached?.snapshot ??
-			(state.updating ? null : (state.live?.snapshot ?? homeSnapshot(state.home)))
-		);
-	});
+	const raw = $derived(mine ? (cached?.snapshot ?? state.fallback) : null);
 	const freshness = $derived.by(() =>
 		homeSnapshotFreshness(state.fresh ? null : (cached?.at ?? null), Boolean(raw && state.updating))
 	);

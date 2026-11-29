@@ -1,6 +1,7 @@
 // @harness-uid u_44fp37kio3
 import type {
 	HomeChatReceipt,
+	OwnerHomeSnapshot,
 	SendHomeChat
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
@@ -38,6 +39,7 @@ export interface HubHomeSource {
 export interface Readings {
 	account: string | null;
 	cached: HomeSnapshotCache | null;
+	fallback: OwnerHomeSnapshot | null;
 	fresh: boolean;
 	updating: boolean;
 	home: ReadHomeResult | null;

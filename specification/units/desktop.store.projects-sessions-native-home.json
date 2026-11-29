@@ -31,6 +31,11 @@
 				"required": true
 			},
 			{
+				"name": "createNativeHomeStore.accountId",
+				"type": "() => string | undefined",
+				"required": false
+			},
+			{
 				"name": "provideNativeHome.store",
 				"type": "NativeHomeStore",
 				"required": true
@@ -60,6 +65,11 @@
 						"name": "createNativeHomeStore.reader",
 						"type": "() => NativeHomeReader",
 						"required": true
+					},
+					{
+						"name": "createNativeHomeStore.accountId",
+						"type": "() => string | undefined",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -117,6 +127,11 @@
 		},
 		{
 			"unit": "desktop.service.project-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.store.projects-sessions-desktop-home-reading",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -20,8 +20,8 @@
 				"required": true
 			},
 			{
-				"name": "createDesktopHomeReadingStore.bridge",
-				"type": "() => DesktopBridge | undefined",
+				"name": "createDesktopHomeReadingStore.reader",
+				"type": "() => NativeHomeReader",
 				"required": true
 			}
 		],
@@ -43,8 +43,8 @@
 						"required": true
 					},
 					{
-						"name": "createDesktopHomeReadingStore.bridge",
-						"type": "() => DesktopBridge | undefined",
+						"name": "createDesktopHomeReadingStore.reader",
+						"type": "() => NativeHomeReader",
 						"required": true
 					}
 				],
@@ -62,7 +62,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "desktop.model.desktop-bridge-types",
+			"unit": "desktop.store.projects-sessions-native-home",
 			"via": "import",
 			"origin": "derived"
 		},
