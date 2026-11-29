@@ -81,8 +81,11 @@ test(
 				for await (const chunk of request) body += chunk;
 				const fields = new URLSearchParams(body);
 				seen.push(fields.get('privacy') ?? fields.get('user_programmatic_access[description]'));
+				const marker = fields.has('user_programmatic_access[name]')
+					? 'class="new-token-value"'
+					: 'id="new-oauth-token"';
 				await sleep(1_000);
-				return response.end(`<!doctype html><code id="new-oauth-token">${dummy}</code>
+				return response.end(`<!doctype html><code ${marker}>${dummy}</code>
 				<script>
 					window.maskedAtResult = Boolean(${masked});
 					document.documentElement.removeAttribute('style');
