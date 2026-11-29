@@ -1,5 +1,6 @@
 import { proveDuplicateIntake } from './trackerDuplicateIntakeFixture';
 import { verifyReviewedFlag } from './trackerNodeReview';
+import { verifyDraftAndTrackerWire } from './trackerOutgoingDraftAssertions';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
 import { verifyLaunchCliOptions } from './trackerManagedLaunchAssertions';
 import { createServer } from 'node:http';
@@ -10,9 +11,7 @@ import {
 	fixtureTrackerJson,
 	loopback,
 	startTrackerFixture,
-	trackerProcess,
-	verifyDefaultPickup,
-	verifyTrackerWire
+	trackerProcess
 } from './trackerNodeProcess';
 import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
 import { verifyCosDryRun } from './verifyCosDryRun';
@@ -51,8 +50,7 @@ export async function proveForegroundSync(
 				.toEqual(expect.arrayContaining([expect.objectContaining({ id })]));
 			expect(await fixtureTrackerJson(hub, ['show', id])).toMatchObject({ stage: 'build' });
 			await verifySpokePublication(hub);
-			await verifyDefaultPickup(hub);
-			await verifyTrackerWire(syncPort, id);
+			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
 			await verifyIgnoreExpiry(spoke, reverse.id);
 			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);

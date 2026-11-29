@@ -18,6 +18,10 @@
 .hh-computer-trigger:hover {
 	background: var(--hx-color-hover);
 }
+.hh-computer-reason {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
 .hh-inbox-link {
 	margin-inline-start: auto;
 	white-space: nowrap;
