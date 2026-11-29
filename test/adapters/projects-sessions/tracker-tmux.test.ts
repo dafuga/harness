@@ -51,8 +51,11 @@ async function proveTmuxPaneIdentity(root: string) {
 	expect(keys[5]).toBe('%9');
 	expect(keys[6]).toMatch(/201.*%9|%9.*201/);
 	expect(keys[7]).toContain("Don'\\''t send; run this");
-	expect(keys[7]).toContain('send-keys -t %9 Enter');
-	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
+	expect(keys[7]).not.toContain('send-keys -t %9 Enter');
+	const events = JSON.parse(readFileSync(join(root, 'events.json'), 'utf8')) as number[];
+	expect(events).toHaveLength(3);
+	expect(events[1] - events[0]).toBeGreaterThanOrEqual(900);
+	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('3');
 }
 
 const tmuxFixture = `
@@ -65,19 +68,23 @@ if (args[1] === 'default') {
 	process.exit(1);
 }
 const layout = args[1] === 'claude' ? 'layout' : 'layout-' + args[1];
-const raw = readFileSync(join(dir, layout), 'utf8');
+const layoutLine = readFileSync(join(dir, layout), 'utf8');
 const submitted = join(dir, 'submitted');
 const keys = join(dir, 'keys.json');
+const events = join(dir, 'events.json');
 const count = existsSync(submitted) ? Number(readFileSync(submitted, 'utf8')) : 0;
+const raw = count === 1 || count === 2 ? layoutLine.replace('|2|2|', '|21|2|') : layoutLine;
 switch (args[2]) {
 	case 'list-panes': case 'display-message': process.stdout.write(raw + '\\n'); break;
 	case 'capture-pane':
-		if (count === 1) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
-		else if (count === 2) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
+		if (count === 1 || count === 2) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
+		else if (count === 3) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
 		else process.stdout.write('fixture\\n\\n› \\n\\n100% context left\\n');
 		break;
 	case 'if-shell':
 		if (count === 0) writeFileSync(keys, JSON.stringify(args));
+		const prior = existsSync(events) ? JSON.parse(readFileSync(events, 'utf8')) : [];
+		writeFileSync(events, JSON.stringify([...prior, Date.now()]));
 		writeFileSync(submitted, String(count + 1));
 		process.stdout.write('tracker-watchdog-sent\\n');
 		break;

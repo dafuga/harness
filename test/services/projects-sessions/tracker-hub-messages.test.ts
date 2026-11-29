@@ -63,7 +63,7 @@ function thread(itemId: string) {
 	return hubSessionMessages(items.getStored(itemId).notes_log);
 }
 
-function port(result: 'delivered' | 'busy' | 'missing' = 'delivered') {
+function port(result: 'delivered' | 'busy' | 'missing' | 'unsubmitted' = 'delivered') {
 	const deliver = vi.fn(async () => result);
 	const driver: TrackerWatchdogPort = {
 		scan: async () => [],
@@ -162,4 +162,26 @@ test('messages and replies are checked before anything is written', async () => 
 	expect((await request(`/messages/${itemId}-00000000/reply`, { text: 'x' })).status).toBe(404);
 	expect((await request('/messages/not-an-id/reply', { text: 'x' })).status).toBe(400);
 	expect(items.getStored(itemId).notes_log).toEqual([]);
+});
+
+test('a message left in the composer has a failed receipt and a content-free Chief of Staff alert', async () => {
+	const itemId = await task();
+	run(7, itemId);
+	const draft = 'A synthetic draft that must stay out of alerts';
+	const { id } = await (
+		await request('/messages', { id: uuid, target: { item: itemId, node, run: 7 }, text: draft })
+	).json();
+	const { driver, deliver } = port('unsubmitted');
+	const poll = trackerHubMessageDelivery({ store, driver, now: () => now });
+	await poll(signal);
+	now += 60_000;
+	await poll(signal);
+	expect(deliver).toHaveBeenCalledTimes(1);
+	expect(thread(itemId)).toMatchObject([
+		{ id, status: 'refused', reason: expect.stringContaining('composer') }
+	]);
+	const alerts = store.getMeta('watchdog_alerts') ?? '{}';
+	expect(alerts).toContain('pane-delivery');
+	expect(alerts).toContain(itemId);
+	expect(alerts).not.toContain(draft);
 });
