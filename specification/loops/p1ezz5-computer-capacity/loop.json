@@ -2,7 +2,7 @@
 	"name": "p1ezz5-computer-capacity",
 	"goal": "Prove the Hub Computers rows show CPU load, used RAM and pressure, health reasons and active hosted work from recorded fleet telemetry across the shared renderer.",
 	"createdAt": "2026-11-29T15:08:52.525Z",
-	"updatedAt": "2026-11-29T15:19:30.515Z",
+	"updatedAt": "2026-11-29T15:22:35.076Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:22:35.076Z",
+			"evidence": "Committed f14f226bd2 red and fe3e678604 green used identical frozen test files and runtime; the linked test suite passed. On harbor-mbp-2 one worker passed all ten Hub cases at fe3e678604 with captured desktop, tablet and phone."
 		},
 		{
 			"id": "verify",
