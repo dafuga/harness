@@ -4,6 +4,7 @@ import { buildHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeT
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
 import type { QuotaSource } from './codexQuotaSource.types';
+import { ModuleStatusService } from '../../../../../../../src/services/projects-sessions/ModuleStatusService';
 import { createHomeProviderReader } from './homeProviderReader';
 
 /**
@@ -13,14 +14,18 @@ import { createHomeProviderReader } from './homeProviderReader';
  */
 export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaSource[]) {
 	const providers = createHomeProviderReader(providerFile, sources);
+	const modules = new ModuleStatusService();
 	return async (): Promise<OwnerHomeSnapshot> => {
 		const now = Date.now();
-		const [readings, sources] = await Promise.all([
+		const [readings, sources, moduleStatus] = await Promise.all([
 			providers(now),
-			readTrackerSources(fetch, true).catch(() => null)
+			readTrackerSources(fetch, true).catch(() => null),
+			modules.read(now).catch(() => undefined)
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);
 		// Added here only: the uploaded copy is built without it and never carries every item.
-		return sources ? { ...snapshot, liveOverview: buildHomeLiveOverview(sources, now) } : snapshot;
+		return sources
+			? { ...snapshot, liveOverview: { ...buildHomeLiveOverview(sources, now), moduleStatus } }
+			: snapshot;
 	};
 }

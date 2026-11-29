@@ -1,5 +1,6 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
+import { moduleStatusSchema } from '../../../../../../src/services/projects-sessions/module-status-service/moduleStatusSchema';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
 	trackerMemoryPressureSchema,
@@ -85,6 +86,7 @@ const board = z.object({
 });
 
 const liveOverview = z.object({
+	moduleStatus: moduleStatusSchema.optional().catch(undefined),
 	// A board this Hub cannot read is dropped; the rows still draw one.
 	board: board.optional().catch(undefined),
 	readAt: time,

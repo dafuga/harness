@@ -200,7 +200,9 @@
 			"TrackerDispatchSchedulerService",
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
-			"hubSessionMessages"
+			"hubSessionMessages",
+			"ModulesStatusCommand",
+			"ModuleStatusService"
 		]
 	},
 	"contract": {
@@ -345,6 +347,11 @@
 		},
 		{
 			"unit": "command.networking-security-permissions",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.projects-sessions-modules-status",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -940,6 +947,11 @@
 		},
 		{
 			"unit": "service.picker-preview",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status",
 			"via": "reexport",
 			"origin": "derived"
 		},

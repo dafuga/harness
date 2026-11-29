@@ -135,6 +135,13 @@ export const commandHelp = [
 		aliases: []
 	},
 	{
+		name: 'modules',
+		signature: 'modules',
+		description: 'Inspect fleet module progress.',
+		term: 'modules',
+		aliases: []
+	},
+	{
 		name: 'module',
 		signature: 'module',
 		description: 'Discover and add project capabilities.',
