@@ -11,10 +11,7 @@
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/startBundledTracker.ts"
 		],
-		"symbols": [
-			"systemTrackerHost",
-			"startBundledTracker"
-		]
+		"symbols": ["systemTrackerHost", "startBundledTracker"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -1,0 +1,152 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-native-install-readback",
+	"uid": "u_hpvdiqfxlv",
+	"kind": "script",
+	"title": "nativeInstallReadback",
+	"responsibility": "Reads the signed installed Mac app, running Tracker and requested physical iPhone build.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/native-install/nativeInstallReadback.ts"
+		],
+		"symbols": [
+			"installedMacApp",
+			"readNativeTarget"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readNativeTarget.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "readNativeTarget.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Device target from the release plan."
+			},
+			{
+				"name": "readNativeTarget.home",
+				"type": "string",
+				"required": true,
+				"description": "Home directory of the local Tracker service."
+			},
+			{
+				"name": "readNativeTarget.run",
+				"type": "NativeInstallCommand",
+				"required": true,
+				"description": "Runner for the target-specific native programs."
+			}
+		],
+		"outputs": [
+			{
+				"name": "installedMacApp",
+				"type": "unknown",
+				"description": "Canonical path inspected for the installed desktop app."
+			},
+			{
+				"name": "readNativeTarget",
+				"type": "Promise<NativeReadback>",
+				"description": "Actual reported source, signature or bundle build for the target."
+			}
+		],
+		"errors": [
+			{
+				"name": "NativeInstallError",
+				"type": "thrown",
+				"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readNativeTarget",
+				"inputs": [
+					{
+						"name": "readNativeTarget.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "readNativeTarget.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Device target from the release plan."
+					},
+					{
+						"name": "readNativeTarget.home",
+						"type": "string",
+						"required": true,
+						"description": "Home directory of the local Tracker service."
+					},
+					{
+						"name": "readNativeTarget.run",
+						"type": "NativeInstallCommand",
+						"required": true,
+						"description": "Runner for the target-specific native programs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readNativeTarget",
+						"type": "Promise<NativeReadback>",
+						"description": "Actual reported source, signature or bundle build for the target."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-layout",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-artifacts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/nativeInstallReadback.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/nativeInstallReadback.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
