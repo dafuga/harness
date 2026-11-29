@@ -65,7 +65,10 @@ export class LinkedHomeService {
 		return {
 			linked: computers.length,
 			answered: snapshots.length,
-			snapshot: mergeHomeSnapshots(snapshots.map(completeHomeSnapshot)),
+			snapshot:
+				snapshots.length === online.length
+					? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot))
+					: null,
 			...(!listed && { unlisted: true as const })
 		};
 	}
