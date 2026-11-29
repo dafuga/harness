@@ -15,6 +15,27 @@ test(
 	20_000
 );
 
+test('submits a collapsed Codex paste after two dropped Enter keys', { timeout: 20_000 }, () =>
+	withTempDir('hnt-tmux-paste-', async (root) => {
+		const executable = join(root, 'tmux-fixture');
+		writeFileSync(executable, `#!${process.execPath}\n${tmuxFixture}`, { mode: 0o700 });
+		writeFileSync(
+			join(root, 'layout'),
+			'auto-abc123-r7|1800000000|71|%9|200|1800000000|2|2|0|0|0|0|1|1|codex'
+		);
+		writeFileSync(join(root, 'layout-tracker-claude-aqua'), '');
+		writeFileSync(join(root, 'paste'), '');
+		const tmux = new TrackerTmuxAdapter({ executable, node: 'harbor-mbp-2' });
+		const signal = new AbortController().signal;
+		const [pane] = await tmux.scan(signal);
+		const message = 'Tracker delivery: ' + 'x'.repeat(987);
+		expect(await tmux.submitNudge({ pane, cli: 'codex', message }, signal)).toBe('delivered');
+		const events = JSON.parse(readFileSync(join(root, 'events.json'), 'utf8')) as number[];
+		expect(events).toHaveLength(4);
+		expect(events[1] - events[0]).toBeGreaterThanOrEqual(1000);
+	})
+);
+
 async function proveTmuxPaneIdentity(root: string) {
 	const executable = join(root, 'tmux-fixture');
 	const trace = join(root, 'keys.json');
@@ -73,12 +94,16 @@ const submitted = join(dir, 'submitted');
 const keys = join(dir, 'keys.json');
 const events = join(dir, 'events.json');
 const count = existsSync(submitted) ? Number(readFileSync(submitted, 'utf8')) : 0;
-const raw = count === 1 || count === 2 ? layoutLine.replace('|2|2|', '|21|2|') : layoutLine;
+const paste = existsSync(join(dir, 'paste'));
+const accepted = paste ? 4 : 3;
+const draftVisible = count > 0 && count < accepted;
+const raw = draftVisible ? layoutLine.replace('|2|2|', '|21|2|') : layoutLine;
 switch (args[2]) {
 	case 'list-panes': case 'display-message': process.stdout.write(raw + '\\n'); break;
 	case 'capture-pane':
-		if (count === 1 || count === 2) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
-		else if (count === 3) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
+		if (draftVisible && paste) process.stdout.write('fixture\\n\\n› [Pasted Content 1005 chars]\\n\\n100% context left\\n');
+		else if (draftVisible) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
+		else if (count === accepted) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
 		else process.stdout.write('fixture\\n\\n› \\n\\n100% context left\\n');
 		break;
 	case 'if-shell':
