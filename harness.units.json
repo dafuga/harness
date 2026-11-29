@@ -3080,6 +3080,12 @@
 			"reason": "The hosted and native Project Overview surfaces share the Reports display contract."
 		},
 		{
+			"from": "packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
+			"reason": "Hub Project Overview validates Tracker utilization with the shared Reports schema."
+		},
+		{
 			"from": "packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.types.ts",
 			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverview.types",
 			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverview.types.ts",
