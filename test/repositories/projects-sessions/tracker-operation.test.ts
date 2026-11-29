@@ -101,6 +101,14 @@ test('applyOps rolls back an incomplete batch and any coupled receipt', () => {
 			throw new Error('receipt refused');
 		})
 	).toThrow('receipt refused');
+	database.exec(`
+		CREATE TRIGGER fixture_fail_receipt BEFORE INSERT ON fixture_claims
+		WHEN NEW.id = 'failed' BEGIN SELECT RAISE(ROLLBACK, 'receipt rejected by SQLite'); END;
+	`);
+	expect(() =>
+		journal.applyOps([first], () => database.exec("INSERT INTO fixture_claims VALUES ('failed')"))
+	).toThrow('receipt rejected by SQLite');
+	expect(database.isTransaction).toBe(false);
 	for (const table of ['ops', 'items', 'item_notes', 'fixture_claims']) {
 		expect(database.prepare(`SELECT count(*) AS total FROM ${table}`).get()).toEqual({ total: 0 });
 	}
