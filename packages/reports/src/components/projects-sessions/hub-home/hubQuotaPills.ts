@@ -23,12 +23,18 @@ function windowMeaning(name: string) {
 	return model ? `weekly limit for ${model}` : `${name} limit`;
 }
 
-/** A model's own weekly limit joins the pill only once it runs low; the worst limit leads. */
+/**
+ * A model's own weekly limit joins the pill only once it runs low, and then leads it. The weekly
+ * limit comes next and the 5-hour one after it.
+ */
 function pillLimits(limits: HomeLimit[]) {
-	const rank = (limit: HomeLimit) => (warningFor(limit.left) ? limit.left : 101);
+	const place = (limit: HomeLimit) => {
+		if (limit.id.startsWith('weekly-')) return 0;
+		return windowName(limit) === '5h' ? 2 : 1;
+	};
 	return limits
 		.filter((limit) => !limit.id.startsWith('weekly-') || warningFor(limit.left))
-		.sort((a, b) => rank(a) - rank(b));
+		.sort((a, b) => place(a) - place(b) || a.left - b.left);
 }
 
 function limitText(limit: HomeLimit, now: number) {
@@ -53,7 +59,7 @@ function readingPill(subscription: HomeSubscription, now: number) {
 	const limits = pillLimits(subscription.limits);
 	if (!limits.length || staleReading(subscription.readAt, now)) return unknownPill(id, provider);
 	const name = shortNames[provider];
-	const [worst] = limits;
+	const [worst] = [...limits].sort((a, b) => a.left - b.left);
 	const tone = warningFor(worst.left);
 	return {
 		id,

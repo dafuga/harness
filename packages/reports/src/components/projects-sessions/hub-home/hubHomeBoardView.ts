@@ -9,6 +9,7 @@ import type {
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { count, staleReading } from './hubHomePresentation';
+import { quotaWindows } from './hubQuotaWindows';
 import { askedCards } from './hubHomeBoardAsks';
 import type {
 	HomeComputer,
@@ -188,18 +189,13 @@ export function boardComputer(machine: HomeComputer) {
 }
 
 /**
- * @pure One headline limit per provider: Claude's shortest window and Codex's longest, unless a
- * limit on the whole account has run out. Without a current reading there is no limit to show.
+ * @pure Each provider's weekly limit leads and its 5-hour one follows. Without a current reading
+ * there is no limit to show.
  */
 export function boardQuota(quota: HomeSubscription[], now: number) {
 	return (['claude', 'codex'] as const).map((provider) => {
 		const own = quota.find((entry) => entry.provider === provider);
 		const limits = own && !staleReading(own.readAt, now) ? own.limits : [];
-		const wanted = provider === 'claude' ? /5|session/i : /week/i;
-		const limit =
-			limits.find((entry) => entry.left <= 0 && !entry.id.startsWith('weekly-')) ??
-			limits.find((entry) => wanted.test(entry.label)) ??
-			limits[0];
-		return { provider, limit };
+		return { provider, ...quotaWindows(provider, limits) };
 	});
 }

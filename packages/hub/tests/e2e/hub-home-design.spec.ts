@@ -69,7 +69,8 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 		quota.getByRole('region', { name: 'Codex' }).getByText('Low', { exact: true }).first()
 	).toBeVisible();
 	await expect(quota.getByText('Add a subscription', { exact: true })).toBeVisible();
-	await expect(quota.getByText(/^Resets \d\d:\d\d · in \d+h \d+m$/).first()).toBeVisible();
+	await expect(quota.getByText(/^Resets \w{3} \d\d:\d\d · in \d+d \d+h$/).first()).toBeVisible();
+	await expect(quota.getByText(/^5-hour: \d+% left, resets \d\d:\d\d$/).first()).toBeVisible();
 	await closeDialog(page);
 	const summaries = [
 		['Plans', '4 open · 1 done'],

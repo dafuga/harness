@@ -102,6 +102,34 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* Each limit's name goes under its provider's, whole. Both providers share the same rows, so
+   their bars line up however long a name is. */
+.hh-home .hb-quota .hb-meter {
+	display: grid;
+	grid-row: span 4;
+	grid-template-rows: subgrid;
+	align-content: start;
+}
+.hh-home .hb-quota .hb-meter-head {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+}
+.hh-home .hb-quota .hb-meter-head > span {
+	font-size: var(--hx-type-size-compact);
+}
+.hh-home .hb-quota .hb-phrase {
+	display: inline-block;
+}
+.hh-home .hb-sub.hb-short {
+	font-size: var(--hx-type-size-xs);
+}
+.hh-home .hb-sub.hb-short[data-level='low'] {
+	color: var(--hx-color-warning);
+}
+.hh-home .hb-sub.hb-short[data-level='critical'] {
+	color: var(--po-error-text, var(--hx-color-error));
+}
 .hh-home .hb-word {
 	margin-inline-start: auto;
 	font-size: var(--hx-type-size-xs);

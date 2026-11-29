@@ -30,7 +30,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubQuotaSubscription.svelte"
 		],
-		"symbols": ["HubQuotaSubscription"]
+		"symbols": ["HubQuotaSubscription", "HubQuotaSubscription.shortReading"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -73,7 +73,21 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubQuotaSubscription.shortReading",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubQuotaSubscription.shortReading",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
@@ -148,6 +162,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
 			"via": "import",
 			"origin": "derived"
 		},
