@@ -12,6 +12,7 @@ import {
 import { canonicalJson } from '../development-tooling/canonicalJson';
 import { checkedMedia, type MediaPlacer } from '../development-tooling/mediaPlace';
 import { mediaFacts } from '../verification-evidence/mediaFacts';
+import { sameRegressionInputs } from '../verification-evidence/regressionFiles';
 import type { ReadNote } from './note-lines/noteCommit';
 export const regressionHash = (bytes: string | Buffer) =>
 	createHash('sha256').update(bytes).digest('hex');
@@ -96,21 +97,6 @@ function sameInputs(red: RegressionRecord, green: RegressionRecord): boolean {
 		canonicalJson(red.tests) === canonicalJson(green.tests)
 	);
 }
-/** Compare every path and every blob outside the scope pinned by the red record. */
-export function sameRegressionInputs(
-	red: RegressionRecord['inputs'],
-	green: RegressionRecord['inputs'],
-	fixInputs: string[] = []
-): boolean {
-	return (
-		red.length === green.length &&
-		red.every(
-			({ path, hash }, index) =>
-				path === green[index].path && (hash === green[index].hash || fixInputs.includes(path))
-		)
-	);
-}
-
 async function regressionPoint(loaded: Loaded, media?: MediaPlacer): Promise<RegressionPoint> {
 	const { record, output } = loaded;
 	const captures = await Promise.all(
