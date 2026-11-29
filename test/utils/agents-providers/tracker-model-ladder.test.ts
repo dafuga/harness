@@ -75,6 +75,16 @@ test('keeps explicit model and effort even when the automatic choice can run che
 		expect(
 			pickTrackerModel({ title: 'Review the scheduler', project: 'Tracker', model: 'fable' })
 		).toMatchObject({ rung: { id: 'fable', model: 'claude-fable-5-2', pinned: true } });
+		for (const spec of ['gemini-4-neon:xhigh', 'gemini-4-neon-xhigh'])
+			expect(pickTrackerModel({ title: 'Review the scheduler', model: spec })).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'xhigh', pinned: true }
+			});
+		expect(
+			pickTrackerModel({ title: 'Review the scheduler', model: 'gemini-4-carbon-high' })
+		).toMatchObject({ rung: { cli: 'gemini', model: 'gemini-4-carbon', effort: 'high' } });
+		expect(() =>
+			pickTrackerModel({ title: 'Review the scheduler', model: 'gemini-4-neon:fast' })
+		).toThrow('Gemini effort');
 	}));
 
 test('enforces the risk floor for automatic choices and pins', () => {

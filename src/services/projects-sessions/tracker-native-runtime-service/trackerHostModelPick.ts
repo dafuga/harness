@@ -18,6 +18,8 @@ import {
 	trackerClaudePreferredUntil
 } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
+import { trackerProviderHold } from './trackerProviderHolds';
+import { trackerQuotaRemaining } from './trackerQuotaReading';
 
 /**
  * Model selection and run limits for one host. Unset limits keep the dispatcher's defaults.
@@ -31,12 +33,21 @@ export function trackerHostModelPolicy(
 	const history = new TrackerRunReadRepository(store.database, store.node);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
+	const routing = ladderConfig?.autolaunch;
+	const gemini = Boolean(
+		'managed' in config && config.managed.native?.agy && routing?.gemini?.enabled !== false
+	);
 	// Read on every choice: the operator can turn the preference on or off while launches wait.
 	const selection = () => {
 		const at = now?.() ?? Date.now();
+		const low = (provider: 'claude' | 'codex') =>
+			Boolean(trackerProviderHold(store, provider, at)) ||
+			(trackerQuotaRemaining(provider, at) ?? 100) < 25;
 		return {
-			cfg: ladderConfig,
+			cfg: { autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: gemini } } },
 			now: at,
+			geminiOverflow:
+				gemini && low('claude') && low('codex') && !trackerProviderHold(store, 'gemini', at),
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)

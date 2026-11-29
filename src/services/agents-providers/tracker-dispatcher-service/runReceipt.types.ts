@@ -1,5 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
-import type { TaskSelection } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
+import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import type {
 	TrackerDispatchOutcome,
 	TrackerLaunchSource
@@ -25,7 +25,7 @@ export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	attempt: number;
 	escalated_from: number | null;
 	rung: string;
-	cli: TaskSelection['provider'] | 'none';
+	cli: TrackerProvider | 'none';
 	model: string;
 	effort: string | null;
 	pinned: boolean;

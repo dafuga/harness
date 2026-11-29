@@ -1,0 +1,67 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
+import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
+import { withTempRepo } from '../../support/temporary';
+
+test('runs the mock Antigravity executable in a managed tmux attempt and seals its receipt', () =>
+	withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-m', 'Gemini fixture source');
+		const { config } = managedFixtureBindings(root);
+		const agy = join(root, 'agy');
+		const proof = join(root, 'gemini-proof.json');
+		writeFileSync(agy, `#!${process.execPath}\n${mockProgram(proof)}`, { mode: 0o700 });
+		const node = 'daniel-primary-mbp';
+		const client = { node, role: 'hub' as const, apiPort: 49281 };
+		const launcher = trackerManagedHostLauncher(
+			{ ...config, native: { ...config.native, agy } },
+			{ client, platform: 'darwin' }
+		);
+		const itemId = 'gemini0001';
+		const key = JSON.stringify([itemId, 'mock-gemini', 1]);
+		const signal = new AbortController().signal;
+		const started = await launcher.start(
+			{
+				node,
+				itemId,
+				key,
+				runId: 1,
+				repo: root,
+				platform: 'macos',
+				backend: 'native',
+				brief: 'MOCK Gemini fixture. Do not use the network.',
+				queuedAt: Date.now(),
+				selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
+			},
+			signal
+		);
+		expect(started).toMatchObject({
+			status: 'started',
+			session: { key, itemId, tmux: 'auto-gemini-r1' }
+		});
+		await expect(launcher.inspect({ node, keys: [key] }, signal)).resolves.toMatchObject([
+			{ key, itemId, state: 'exited', exitCode: 0 }
+		]);
+		const result = JSON.parse(readFileSync(proof, 'utf8'));
+		expect(result).toMatchObject({ itemId, runId: '1', inheritedSecret: false });
+		expect(result.cwd).toMatch(/\/effects\/[a-f\d]{64}\/worktree$/);
+		expect(result.args.slice(0, 6)).toEqual([
+			'--dangerously-skip-permissions',
+			'--model',
+			'gemini-4-hydrogen-low',
+			'--settings',
+			'{"useG1Credits":false,"modelProvider":""}',
+			'--print'
+		]);
+		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
+	}));
+
+function mockProgram(proof: string) {
+	return `const { writeFileSync } = require('node:fs');
+if (process.argv[2] === 'models') { process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\n'); process.exit(0); }
+writeFileSync(${JSON.stringify(proof)}, JSON.stringify({
+  itemId: process.env.TRACKER_ITEM_ID, runId: process.env.TRACKER_RUN_ID, cwd: process.cwd(),
+  args: process.argv.slice(2), inheritedSecret: Boolean(process.env.FIXTURE_SECRET)
+}));`;
+}

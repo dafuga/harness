@@ -33,6 +33,7 @@ import { stopManagedRun } from './trackerTmuxClose';
 import {
 	privateTrackerDirectory,
 	trackerClaudeAuthProblem,
+	trackerGeminiModelAvailable,
 	trackerManagedProviderCommand,
 	validateManagedProfiles
 } from './trackerManagedProviderCommands';
@@ -91,6 +92,15 @@ async function startManagedSession(
 		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
 		if (reason) return { status: 'rejected', reason };
 	}
+	if (
+		input.selection.provider === 'gemini' &&
+		!existsSync(runDirectory) &&
+		!(await trackerGeminiModelAvailable(trackerBin, command, signal))
+	)
+		return {
+			status: 'rejected',
+			detail: 'Antigravity sign-in or the requested Gemini model is unavailable on this host'
+		};
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
 		const plan = await prepareManagedLaunch(
