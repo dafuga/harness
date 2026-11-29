@@ -143,23 +143,18 @@ async function phaseProof(
 		root
 	);
 	const saved = JSON.parse(recorded.stdout);
-	expect(saved).toMatchObject({
-		phase,
-		status: phase === 'red' ? 'failed' : 'passed'
-	});
+	expect(saved).toMatchObject({ phase, status: phase === 'red' ? 'failed' : 'passed' });
 	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
 	if (template === 'fix') {
 		expect(saved.captures).toBeUndefined();
 		return;
 	}
-	expect(saved.measurements, 'focused proof retains benchmark measurements').toEqual(
-		expect.arrayContaining([
-			expect.objectContaining({
-				metric: 'latency-warm-ms',
-				value: 0.5,
-				testedRevision: expect.any(String)
-			})
-		])
+	expect(saved.measurements, 'focused proof retains benchmark measurements').toContainEqual(
+		expect.objectContaining({
+			metric: 'latency-warm-ms',
+			value: 0.5,
+			testedRevision: expect.any(String)
+		})
 	);
 	if (scoped) expect(saved.fixInputs).toEqual(buildInputs);
 	expect(
