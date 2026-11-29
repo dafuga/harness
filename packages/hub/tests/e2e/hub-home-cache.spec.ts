@@ -17,13 +17,45 @@ async function holdHome(page: Page) {
 }
 
 test('a tapped choice is checked against live Home after restoring a cached ask', async ({
-	page
+	page,
+	browserErrors,
+	baseURL
 }) => {
 	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const marker = page.getByRole('status', { name: 'Home data freshness' });
+	const homeRoute = '**/api/hub-home';
+	browserErrors.expectError({
+		type: 'console',
+		message:
+			'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+		source: new URL('/api/hub-home', baseURL).href,
+		reason: 'The Home endpoint fails once during the Tracker outage.'
+	});
+	await page.route(homeRoute, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await showColumn(page, 'Needs you');
+	await expect(marker).toHaveText(/^As of /);
+	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+	await page.route(
+		homeRoute,
+		(route) =>
+			route.fulfill({
+				json: {
+					granted: true,
+					actorId: fixture.state.actor.id,
+					snapshot: { ...fixture.snapshot, incomplete: true, agents: [], openAsks: [] }
+				}
+			}),
+		{ times: 1 }
+	);
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await showColumn(page, 'Needs you');
+	await captureNeedsYou(page, 'hub-home-after-incomplete');
+	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+	await expect(marker).toHaveText(/^As of /);
 	const release = await holdHome(page);
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	await showColumn(page, 'Needs you');
-	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	await expect(marker).toHaveText('Updating…');
 	await captureNeedsYou(page, 'hub-home-cached');
 	const viewport = page.viewportSize()!;
