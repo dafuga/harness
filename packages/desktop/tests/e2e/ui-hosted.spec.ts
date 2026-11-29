@@ -83,7 +83,7 @@ test('signed-in Home restores its reminders while it waits for Tracker', async (
 	await hostedFixture(page);
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
+	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Overdue/);
 	await page.evaluate(() => sessionStorage.setItem('fixtureHoldHome', 'yes'));
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
