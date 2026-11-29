@@ -18,6 +18,7 @@
 			"boardSessions",
 			"boardComputer",
 			"boardQuota",
+			"BoardColumnId",
 			"BoardViewCard",
 			"BoardFilter",
 			"BoardViewColumn",
@@ -79,8 +80,8 @@
 		"outputs": [
 			{
 				"name": "boardColumns",
-				"type": "{ id: HomeBoardColumn; label: string }[]",
-				"description": "Ordered column IDs and labels for To do, In progress, Blocked and Done."
+				"type": "{ id: View.BoardColumnId; label: string }[]",
+				"description": "Ordered column IDs and labels for Needs you, To do, In progress, Waiting and Done."
 			},
 			{
 				"name": "boardView",
@@ -216,6 +217,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-asks",
 			"via": "import",
 			"origin": "derived"
 		},

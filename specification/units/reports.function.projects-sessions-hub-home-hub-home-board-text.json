@@ -15,6 +15,7 @@
 			"boardTime",
 			"boardCardTime",
 			"boardTitle",
+			"emptyColumn",
 			"boardNotice"
 		]
 	},
@@ -64,6 +65,18 @@
 				"description": "Original Tracker title, which may contain links."
 			},
 			{
+				"name": "emptyColumn.column",
+				"type": "View.BoardColumnId",
+				"required": true,
+				"description": "Board column whose empty state is being displayed."
+			},
+			{
+				"name": "emptyColumn.search",
+				"type": "string",
+				"required": true,
+				"description": "Current search text, or an empty string when no search is active."
+			},
+			{
 				"name": "boardNotice.view",
 				"type": "HomeView",
 				"required": true,
@@ -95,6 +108,11 @@
 				"name": "boardTitle",
 				"type": "string",
 				"description": "Title text with recognized links shortened to their hostnames."
+			},
+			{
+				"name": "emptyColumn",
+				"type": "string",
+				"description": "Empty state message for the search results or the selected column."
 			},
 			{
 				"name": "boardNotice",
@@ -216,6 +234,32 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "emptyColumn",
+				"inputs": [
+					{
+						"name": "emptyColumn.column",
+						"type": "View.BoardColumnId",
+						"required": true,
+						"description": "Board column whose empty state is being displayed."
+					},
+					{
+						"name": "emptyColumn.search",
+						"type": "string",
+						"required": true,
+						"description": "Current search text, or an empty string when no search is active."
+					}
+				],
+				"outputs": [
+					{
+						"name": "emptyColumn",
+						"type": "string",
+						"description": "Empty state message for the search results or the selected column."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "boardNotice",

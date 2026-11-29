@@ -1,0 +1,80 @@
+import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
+import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+
+/** The Needs you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
+test.setTimeout(60000);
+
+const titles = (page: Page, name: 'Needs you' | 'Waiting') =>
+	column(page, name).locator('.hb-open');
+
+for (const size of ['desktop', 'phone'] as const)
+	test(`Waiting says what it waits on, and only Needs you says Urgent (${size})`, async ({
+		page
+	}) => {
+		await boardHome(page, size);
+		await showColumn(page, 'Needs you');
+		await expect(column(page, 'Needs you').locator('.hb-urgent')).toHaveText(['Urgent']);
+		await showColumn(page, 'Waiting');
+		await expect(titles(page, 'Waiting')).toHaveText(['Connect the sample payment sandbox']);
+		await expect(column(page, 'Waiting').locator('.hb-reason')).toHaveText(
+			'Waiting on the sample account from [ab12cd]'
+		);
+		await expect(page.locator('.hb-card:not([data-needs]) .hb-urgent')).toHaveCount(0);
+		await expect(column(page, 'Waiting').getByRole('button', { name: /^Answer / })).toHaveCount(0);
+		await titles(page, 'Waiting').click();
+		const panel = cardPanel(page);
+		await expect(panel).toContainText('Waiting on the sample account from [ab12cd]');
+		await expect(panel).toContainText('Draft is ready; waiting on the sample account');
+		await expect(panel).not.toContainText('Blocked');
+		await noSidewaysScroll(page, sizes[size].width);
+	});
+
+for (const size of ['desktop', 'phone'] as const)
+	test(`Needs you is first and never cut short (${size})`, async ({ page }) => {
+		await boardHome(page, size, 'dark', { questions: 6 });
+		await showColumn(page, 'Needs you');
+		await expect(needCards(page).filter({ visible: true })).toHaveCount(7);
+		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
+		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
+		await noSidewaysScroll(page, sizes[size].width);
+	});
+
+/** Words cut off inside their own box, which a page-wide scroll check cannot see. */
+const clipped = (page: Page, selector: string) =>
+	page
+		.locator(selector)
+		.filter({ visible: true })
+		.evaluateAll((elements) =>
+			elements
+				.filter(
+					(element) =>
+						element.scrollWidth > element.clientWidth + 1 ||
+						element.scrollHeight > element.clientHeight + 1
+				)
+				.map((element) => element.textContent?.trim())
+		);
+
+for (const width of [1440, 1180])
+	test(`the words that say what a card needs are whole at ${width}px`, async ({ page }) => {
+		await boardHome(page, 'desktop');
+		await page.setViewportSize({ width, height: 900 });
+		expect(await clipped(page, '.hb-card[data-needs] .hb-project')).toEqual([]);
+		expect(await clipped(page, '.hb-card[data-needs] .hb-line')).toEqual([]);
+		expect(await clipped(page, '.hb-card .hb-reason .hb-line')).toEqual([]);
+	});
+
+test('all five phone segments keep their whole labels at 320px', async ({ page }) => {
+	await boardHome(page, 'phone');
+	await page.setViewportSize({ width: 320, height: 720 });
+	const picker = page.getByRole('group', { name: 'Show one column' });
+	expect(await clipped(page, '.hb-segment')).toEqual([]);
+	const boxes = await picker.getByRole('button').evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const text = button.querySelectorAll(':scope > :last-child')[0].getBoundingClientRect();
+			const own = button.getBoundingClientRect();
+			return { inside: text.left >= own.left - 0.5 && text.right <= own.right + 0.5 };
+		})
+	);
+	expect(boxes.every((box) => box.inside)).toBe(true);
+});

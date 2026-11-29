@@ -51,9 +51,9 @@
 			},
 			{
 				"name": "HubHomeBoardStrip.showColumn",
-				"type": "(column: 'progress' | 'blocked') => void",
+				"type": "(column: 'progress' | 'needs') => void",
 				"required": true,
-				"description": "Reveals the In progress or Blocked column when its statistic is selected."
+				"description": "Reveals the In progress or Needs you column when its statistic is selected."
 			}
 		],
 		"outputs": [

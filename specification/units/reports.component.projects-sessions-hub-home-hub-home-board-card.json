@@ -10,7 +10,6 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -29,7 +28,7 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
+		"primitives": [],
 		"inputs": [
 			{
 				"name": "HubHomeBoardCard.card",
@@ -63,11 +62,6 @@
 		"initialization": []
 	},
 	"dependencies": [
-		{
-			"unit": "reports.component.explorer-ui-explorer-kit-pill",
-			"via": "import",
-			"origin": "derived"
-		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",
@@ -115,6 +109,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-waiting",
 			"via": "import",
 			"origin": "derived"
 		},
