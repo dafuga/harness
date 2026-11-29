@@ -64,11 +64,20 @@
 	.hh-home .hb-computer {
 		max-width: 100%;
 		gap: var(--hx-space-4);
-		padding: var(--hx-space-8);
+		padding: var(--hx-space-6) var(--hx-space-4);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-small);
 		background: var(--hx-color-surface);
 		font-size: var(--hx-type-size-compact);
+	}
+	.hh-home .hb-computer .hb-meter-head {
+		gap: var(--hx-space-2);
+	}
+	.hh-home .hb-computer .hb-meter-head strong {
+		font-size: var(--hx-type-size-xs);
+	}
+	.hh-home .hb-computer .hb-computer-work {
+		font-size: var(--hx-type-size-2xs);
 	}
 	.hh-home .hb-toolbar {
 		flex-direction: column;
@@ -131,6 +140,9 @@
 }
 /* Five segments on the narrowest phones: the longest word, "progress", must still fit. */
 @media (max-width: 360px) {
+	.hh-home .hb-computer-reading .hb-sub {
+		font-size: var(--hx-type-size-2xs);
+	}
 	.hh-home .hb-switch {
 		gap: 0;
 		padding: var(--hx-space-3);

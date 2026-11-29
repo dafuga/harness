@@ -75,7 +75,7 @@ function expectComputerDetails(
 		agentCount: 2,
 		modelProcessCount: 2,
 		testRunnerCount: 3,
-		reasons: ['memory pressure is critical'],
+		reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
 		resources: {
 			ramAvailableMB: 12288,
 			ramTotalMB: 65536,

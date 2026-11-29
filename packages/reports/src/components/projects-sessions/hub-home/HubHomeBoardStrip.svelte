@@ -93,19 +93,14 @@
 							}}
 						>
 							<hx-span class="hb-meter-head">
-								<hx-span class="hb-mark" aria-hidden="true"></hx-span>
-								<hx-strong>{boardComputerName(state.name)}</hx-strong>
+								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
 								<hx-span class="hb-word">{state.word}</hx-span>
+								{#if state.activity}
+									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
+								{/if}
 							</hx-span>
-							{#if state.status !== 'offline'}
-								{@render resource('CPU', state.cpu)}
-								{@render resource('RAM', state.ram)}
-								<hx-span class="hb-sub">{state.pressure ?? 'Pressure not reported'}</hx-span>
-							{/if}
-							<hx-span class="hb-sub">{state.work}</hx-span>
-							{#if state.reason}
-								<hx-span class="hb-sub hb-computer-reason">{state.reason}</hx-span>
-							{/if}
+							{@render resource('CPU', state.cpu)}
+							{@render resource('RAM', state.ram)}
 						</hx-button>
 					</hx-li>
 				{/each}
@@ -127,8 +122,7 @@
 				<hx-span class="hb-meter" data-low={(main && main.left <= 20) || undefined}>
 					<hx-span class="hb-meter-head"
 						><hx-strong>{name}</hx-strong>
-						<hx-span>{main?.label}</hx-span
-						></hx-span
+						<hx-span>{main?.label}</hx-span></hx-span
 					>
 					{#if main}
 						<hx-span class="hb-bar" aria-hidden="true"
