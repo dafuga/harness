@@ -2,7 +2,7 @@
 	"name": "codex-pane-submit",
 	"goal": "Prove Tracker submits Codex pane messages with one safe retry and reports idle drafts to Chief of Staff without copying composer text.",
 	"createdAt": "2026-11-29T22:46:26.817Z",
-	"updatedAt": "2026-11-29T22:47:36.917Z",
+	"updatedAt": "2026-11-29T22:54:27.254Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T22:52:29.783Z",
+			"evidence": "Recorded failed committed regression at 8f3b16f273. Adapter assertion expected false to be true; Hub repeated delivery; watchdog lacked a draft signal."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T22:52:31.934Z",
+			"evidence": "Codex sends literal input and Enter separately, checks the original draft before either Enter, and confirms work or a newly submitted prompt. Failure records contain session references only."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T22:54:27.254Z",
+			"evidence": "The unchanged adapter, pane classification and Hub receipt tests passed at 89f18c00aa in a clean snapshot."
 		},
 		{
 			"id": "siblings",

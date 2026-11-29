@@ -8,7 +8,10 @@ const footer = /^\s*(?:[\w.:-]+(?: [\w-]+)? · (?:~\/|\/)|\d+%\s+(?:context )?le
 const codexPrompt = /^›(?:\s|$)/u;
 const continuation = /^\s{2,}\S/u;
 
-export function codexComposer(lines: readonly string[], cursor: number) {
+export function codexComposer(
+	lines: readonly string[],
+	cursor: number
+): { row: number; draft: string } | undefined {
 	if (!Number.isInteger(cursor) || cursor < 1 || cursor >= lines.length) return undefined;
 	const plain = lines.map((line) => line.replace(paneControls, ''));
 	let row = cursor;
@@ -22,11 +25,13 @@ export function codexComposer(lines: readonly string[], cursor: number) {
 		!plain.slice(end + 1).some((line) => footer.test(line))
 	)
 		return undefined;
-	const draft = promptHasDraft(lines[row], plain[row]) ? promptText(plain, row, end) : '';
+	const filled =
+		promptHasDraft(lines[row], plain[row]) || (plain[row].trim() === '›' && end > row + 1);
+	const draft = filled ? promptText(plain, row, end) : '';
 	return { row, draft };
 }
 
-export function codexSubmittedPrompt(lines: readonly string[], cursor: number) {
+export function codexSubmittedPrompt(lines: readonly string[], cursor: number): string {
 	const composer = codexComposer(lines, cursor);
 	if (!composer || composer.draft) return '';
 	const plain = lines.slice(0, composer.row).map((line) => line.replace(paneControls, ''));

@@ -36,9 +36,11 @@
 			"TrackerTmuxAdapter.captured",
 			"TrackerTmuxAdapter.windows",
 			"TrackerTmuxAdapter.nudge",
+			"TrackerTmuxAdapter.submitNudge",
 			"TrackerTmuxAdapter.closeIdle",
 			"TrackerTmuxAdapterConfig",
 			"TrackerTmuxPane",
+			"TrackerTmuxNudgeResult",
 			"TrackerTmuxNudge",
 			"TrackerTmuxClose",
 			"readClaudeCosReceipts",
@@ -150,6 +152,18 @@
 				"type": "AbortSignal",
 				"required": true,
 				"description": "Lifetime for the identity checks and guarded write."
+			},
+			{
+				"name": "TrackerTmuxAdapter.submitNudge.input",
+				"type": "TrackerTmuxNudge",
+				"required": true,
+				"description": "Observed pane identity and cursor, expected provider, and literal message."
+			},
+			{
+				"name": "TrackerTmuxAdapter.submitNudge.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Lifetime of the guarded write and submission confirmation."
 			},
 			{
 				"name": "TrackerTmuxAdapter.closeIdle.input",
@@ -595,12 +609,6 @@
 				"description": "Control-character-free message already checked by the caller."
 			},
 			{
-				"name": "trackerTmuxKeys.enter",
-				"type": "boolean",
-				"required": false,
-				"default": true
-			},
-			{
 				"name": "isTrackerWorkerClient.database",
 				"type": "string",
 				"required": true
@@ -646,16 +654,10 @@
 				"required": true
 			},
 			{
-				"name": "sendTrackerTmuxNudge.id",
-				"type": "string",
+				"name": "sendTrackerTmuxNudge.before",
+				"type": "TrackerTmuxPane",
 				"required": true,
-				"description": "The identifier of the targeted tmux pane."
-			},
-			{
-				"name": "sendTrackerTmuxNudge.raw",
-				"type": "string",
-				"required": true,
-				"description": "The captured tmux layout fingerprint compared before sending keys."
+				"description": "Fresh tmux layout and screen used to guard the literal write and identify new submission evidence."
 			},
 			{
 				"name": "sendTrackerTmuxNudge.effects",
@@ -837,6 +839,32 @@
 						"name": "TrackerTmuxAdapter.nudge",
 						"type": "Promise<boolean>",
 						"description": "Send literal keys and Enter only if the same pane still has the intended idle composer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerTmuxAdapter.submitNudge",
+				"inputs": [
+					{
+						"name": "TrackerTmuxAdapter.submitNudge.input",
+						"type": "TrackerTmuxNudge",
+						"required": true,
+						"description": "Observed pane identity and cursor, expected provider, and literal message."
+					},
+					{
+						"name": "TrackerTmuxAdapter.submitNudge.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Lifetime of the guarded write and submission confirmation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerTmuxAdapter.submitNudge",
+						"type": "Promise<TrackerTmuxNudgeResult>",
+						"description": "Delivered only with visible proof. Unsubmitted means the original draft remains after both Enter attempts. Busy means proof was unavailable."
 					}
 				],
 				"errors": [],
@@ -1728,12 +1756,6 @@
 						"type": "string",
 						"required": false,
 						"description": "Control-character-free message already checked by the caller."
-					},
-					{
-						"name": "trackerTmuxKeys.enter",
-						"type": "boolean",
-						"required": false,
-						"default": true
 					}
 				],
 				"outputs": [
@@ -1839,16 +1861,10 @@
 						"required": true
 					},
 					{
-						"name": "sendTrackerTmuxNudge.id",
-						"type": "string",
+						"name": "sendTrackerTmuxNudge.before",
+						"type": "TrackerTmuxPane",
 						"required": true,
-						"description": "The identifier of the targeted tmux pane."
-					},
-					{
-						"name": "sendTrackerTmuxNudge.raw",
-						"type": "string",
-						"required": true,
-						"description": "The captured tmux layout fingerprint compared before sending keys."
+						"description": "Fresh tmux layout and screen used to guard the literal write and identify new submission evidence."
 					},
 					{
 						"name": "sendTrackerTmuxNudge.effects",
@@ -1864,7 +1880,8 @@
 				"outputs": [
 					{
 						"name": "sendTrackerTmuxNudge",
-						"type": "unknown"
+						"type": "Promise<TrackerTmuxNudgeResult>",
+						"description": "Reports visible submission, a still-present Codex draft after the retry, or an inconclusive attempt."
 					}
 				],
 				"errors": [],

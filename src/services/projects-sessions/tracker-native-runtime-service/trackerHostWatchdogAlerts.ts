@@ -15,12 +15,8 @@ const paneService = new WatchdogPaneService();
 const draftGrace = 15_000;
 const idleDraftKind = 'idle-composer-draft';
 
-export function unsubmittedPaneReason(session: string): string {
-	return `Tracker could not submit the message in ${session}. Chief of Staff, check the Codex composer.`;
-}
-
 function recordIdleDraftAlerts(store: TrackerPersistenceService, snapshot: WatchdogScan): void {
-	const drafts = new Set(snapshot.panes.filter((pane) => paneService.hasIdleCodexDraft(pane)));
+	const drafts = snapshot.panes.filter((pane) => paneService.hasIdleCodexDraft(pane));
 	for (const pane of drafts) {
 		if (snapshot.now - pane.activity < draftGrace) continue;
 		const run = snapshot.runs.find((run) => paneService.matchesRun(pane, run));
@@ -41,7 +37,7 @@ function recordIdleDraftAlerts(store: TrackerPersistenceService, snapshot: Watch
 		);
 	}
 	const alerts = readWatchdogAlerts(store);
-	const active = new Set([...drafts].map(({ key }) => key));
+	const active = new Set(drafts.map(({ key }) => key));
 	const unreadable = new Set(
 		snapshot.panes.filter(({ screen }) => screen === null).map(({ key }) => key)
 	);

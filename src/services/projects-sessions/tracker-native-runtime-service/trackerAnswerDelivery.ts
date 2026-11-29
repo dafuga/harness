@@ -2,7 +2,7 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert, unsubmittedPaneReason } from './trackerHostWatchdogAlerts';
+import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { PendingTrackerAnswer, TrackerAnswerAttempt } from './trackerAnswerDelivery.types';
@@ -108,7 +108,7 @@ async function deliverAnswer(
 					kind: 'pane-delivery',
 					session: run.tmux,
 					identity: generation,
-					reason: unsubmittedPaneReason(run.tmux ?? 'the session')
+					reason: `Tracker could not submit the recorded answer. Chief of Staff, check the Codex composer in ${run.tmux}.`
 				},
 				at
 			);

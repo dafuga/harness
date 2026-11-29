@@ -6,7 +6,7 @@ import {
 } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert, unsubmittedPaneReason } from './trackerHostWatchdogAlerts';
+import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 
@@ -37,7 +37,7 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 			if (result === 'delivered')
 				recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
 			if (result === 'unsubmitted') {
-				const reason = unsubmittedPaneReason(session.name);
+				const reason = `Tracker could not submit this Hub message. Chief of Staff, check the Codex composer in ${session.name}.`;
 				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
 				recordWatchdogAlert(
 					store,

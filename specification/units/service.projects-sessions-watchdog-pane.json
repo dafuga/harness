@@ -11,6 +11,7 @@
 		"source": [
 			"src/services/projects-sessions/WatchdogPaneService.ts",
 			"src/services/projects-sessions/WatchdogPaneService.types.ts",
+			"src/services/projects-sessions/watchdog-pane-service/codexPaneComposer.ts",
 			"src/services/projects-sessions/watchdog-pane-service/codexStartupMenus.ts",
 			"src/services/projects-sessions/watchdog-pane-service/paneBackgroundWork.ts"
 		],
@@ -20,6 +21,7 @@
 			"WatchdogPaneService",
 			"WatchdogPaneService.startupPrompt",
 			"WatchdogPaneService.idlePrompt",
+			"WatchdogPaneService.hasIdleCodexDraft",
 			"WatchdogPaneService.isManual",
 			"WatchdogPaneService.manualItem",
 			"WatchdogPaneService.isStopped",
@@ -32,6 +34,12 @@
 			"WatchdogItem",
 			"WatchdogRun",
 			"WatchdogScan",
+			"paneControls",
+			"busyPane",
+			"codexComposer",
+			"codexSubmittedPrompt",
+			"claudeComposer",
+			"promptHasDraft",
 			"codexStartupMenus",
 			"paneBackgroundWork"
 		]
@@ -53,6 +61,12 @@
 				"name": "WatchdogPaneService.idlePrompt.pane",
 				"type": "WatchdogPane",
 				"required": true
+			},
+			{
+				"name": "WatchdogPaneService.hasIdleCodexDraft.pane",
+				"type": "WatchdogPane",
+				"required": true,
+				"description": "Verified capture with the active cursor and terminal lines."
 			},
 			{
 				"name": "WatchdogPaneService.isManual.pane",
@@ -98,6 +112,54 @@
 				"name": "WatchdogPaneService.matchesRun.run",
 				"type": "WatchdogRun",
 				"required": true
+			},
+			{
+				"name": "codexComposer.lines",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Visible tmux lines with ANSI styling preserved for placeholder detection."
+			},
+			{
+				"name": "codexComposer.cursor",
+				"type": "number",
+				"required": true,
+				"description": "Zero-based terminal row of the cursor."
+			},
+			{
+				"name": "codexSubmittedPrompt.lines",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Visible tmux lines containing the transcript and composer."
+			},
+			{
+				"name": "codexSubmittedPrompt.cursor",
+				"type": "number",
+				"required": true,
+				"description": "Zero-based terminal row of the cursor."
+			},
+			{
+				"name": "claudeComposer.lines",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Visible terminal lines with styling removed."
+			},
+			{
+				"name": "claudeComposer.y",
+				"type": "number",
+				"required": true,
+				"description": "Zero-based terminal row of the cursor."
+			},
+			{
+				"name": "promptHasDraft.original",
+				"type": "string",
+				"required": true,
+				"description": "Original styled terminal line."
+			},
+			{
+				"name": "promptHasDraft.plain",
+				"type": "string",
+				"required": true,
+				"description": "Same terminal line with styling removed."
 			},
 			{
 				"name": "paneBackgroundWork.pane",
@@ -191,6 +253,26 @@
 						"name": "WatchdogPaneService.idlePrompt",
 						"type": "WatchdogCli | null",
 						"description": "Provider of the empty composer at the captured cursor, or null when a nudge could interfere."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "WatchdogPaneService.hasIdleCodexDraft",
+				"inputs": [
+					{
+						"name": "WatchdogPaneService.hasIdleCodexDraft.pane",
+						"type": "WatchdogPane",
+						"required": true,
+						"description": "Verified capture with the active cursor and terminal lines."
+					}
+				],
+				"outputs": [
+					{
+						"name": "WatchdogPaneService.hasIdleCodexDraft",
+						"type": "boolean",
+						"description": "True for a live Codex composer with typed text, an idle provider, and no startup dialog."
 					}
 				],
 				"errors": [],
@@ -298,6 +380,110 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "codexComposer",
+				"inputs": [
+					{
+						"name": "codexComposer.lines",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Visible tmux lines with ANSI styling preserved for placeholder detection."
+					},
+					{
+						"name": "codexComposer.cursor",
+						"type": "number",
+						"required": true,
+						"description": "Zero-based terminal row of the cursor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexComposer",
+						"type": "{ row: number; draft: string } | undefined",
+						"description": "Composer row and visible draft text, or undefined when the cursor is outside a recognized composer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexSubmittedPrompt",
+				"inputs": [
+					{
+						"name": "codexSubmittedPrompt.lines",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Visible tmux lines containing the transcript and composer."
+					},
+					{
+						"name": "codexSubmittedPrompt.cursor",
+						"type": "number",
+						"required": true,
+						"description": "Zero-based terminal row of the cursor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexSubmittedPrompt",
+						"type": "string",
+						"description": "Latest visible Codex prompt above an empty composer, or an empty string without evidence."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeComposer",
+				"inputs": [
+					{
+						"name": "claudeComposer.lines",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Visible terminal lines with styling removed."
+					},
+					{
+						"name": "claudeComposer.y",
+						"type": "number",
+						"required": true,
+						"description": "Zero-based terminal row of the cursor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeComposer",
+						"type": "boolean",
+						"description": "True when the visible cursor is at the Claude prompt inside its bordered composer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "promptHasDraft",
+				"inputs": [
+					{
+						"name": "promptHasDraft.original",
+						"type": "string",
+						"required": true,
+						"description": "Original styled terminal line."
+					},
+					{
+						"name": "promptHasDraft.plain",
+						"type": "string",
+						"required": true,
+						"description": "Same terminal line with styling removed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "promptHasDraft",
+						"type": "boolean",
+						"description": "True when prompt text is present and it is not a faint placeholder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "paneBackgroundWork",
 				"inputs": [
 					{
@@ -329,7 +515,9 @@
 			}
 		]
 	},
-	"scenarios": ["tracker-watchdog-parity"],
+	"scenarios": [
+		"tracker-watchdog-parity"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

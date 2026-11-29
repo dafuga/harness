@@ -25,10 +25,12 @@ async function submitCodexTrackerDraft(
 	},
 	signal: AbortSignal
 ): Promise<TrackerTmuxNudgeResult> {
-	const matches = (text: string | undefined) =>
-		text?.replace(/\s+/gu, '') === message.replace(/\s+/gu, '');
-	const previous = before.pane.screen?.split('\n') ?? [];
-	const wasSubmitted = matches(codexSubmittedPrompt(previous, before.pane.y));
+	const matches = (text: string | undefined) => matchesVisiblePrompt(text, message.trim());
+	const previous = before.pane.screen ?? '';
+	const baseline = {
+		submitted: matches(codexSubmittedPrompt(previous.split('\n'), before.pane.y)),
+		working: isWorking(before.pane.y, previous.replace(paneControls, ''), 'codex')
+	};
 	let firstEnter = -1;
 	let lastEnter = -1;
 	for (let poll = 0; poll <= 4 || (lastEnter >= 0 && poll <= lastEnter + 4); poll++) {
@@ -39,7 +41,7 @@ async function submitCodexTrackerDraft(
 		if (screen === null) continue;
 		const lines = screen.split('\n');
 		const ours = matches(codexComposer(lines, y)?.draft);
-		if (!ours && firstEnter >= 0 && confirmsCodexSubmission(screen, y, wasSubmitted, matches))
+		if (!ours && firstEnter >= 0 && confirmsCodexSubmission(screen, y, baseline, matches))
 			return 'delivered';
 		if (!ours) continue;
 		if (lastEnter !== firstEnter && poll === lastEnter + 4) return 'unsubmitted';
@@ -55,13 +57,26 @@ async function submitCodexTrackerDraft(
 function confirmsCodexSubmission(
 	screen: string,
 	y: number,
-	wasSubmitted: boolean,
+	baseline: { submitted: boolean; working: boolean },
 	matches: (text: string) => boolean
 ) {
 	return (
-		isWorking(y, screen.replace(paneControls, ''), 'codex') ||
-		(!wasSubmitted && matches(codexSubmittedPrompt(screen.split('\n'), y)))
+		(!baseline.working && isWorking(y, screen.replace(paneControls, ''), 'codex')) ||
+		(!baseline.submitted && matches(codexSubmittedPrompt(screen.split('\n'), y)))
 	);
+}
+
+/** tmux wraps the composer onto indented rows. Ignore only whitespace at those row boundaries. */
+function matchesVisiblePrompt(text: string | undefined, expected: string): boolean {
+	if (!text || !expected) return false;
+	let offset = 0;
+	for (const row of text.split('\n')) {
+		const part = row.trim();
+		while (expected[offset] === ' ') offset++;
+		if (!expected.startsWith(part, offset)) return false;
+		offset += part.length;
+	}
+	return offset === expected.length;
 }
 
 function isWorking(cursor: number, text: string, cli: TrackerTmuxNudge['cli']): boolean {
@@ -93,7 +108,7 @@ export async function sendTrackerTmuxNudge(
 		return result.code === 0 && result.stdout.trim() === 'tracker-watchdog-sent';
 	};
 	const claude = input.cli === 'claude';
-	if (!(await send(raw, trackerTmuxKeys(id, input.message, false)))) return 'busy';
+	if (!(await send(raw, trackerTmuxKeys(id, input.message)))) return 'busy';
 	const submit = (draft: TrackerTmuxPane) => send(draft.raw, trackerTmuxKeys(id));
 	const { capture } = effects;
 	if (!claude) return submitCodexTrackerDraft(input.message, before, { capture, submit }, signal);
