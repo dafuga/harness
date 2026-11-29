@@ -66,7 +66,12 @@ function literalReferences(code: string, masked: string, entry: LiteralPattern):
 	return [...masked.matchAll(entry.pattern)].flatMap((match) => {
 		const end = match.index + match[0].length - (entry.via === 'url' ? urlTail(match[0]) : 1);
 		const specifier = code.slice(end - match[3].length, end);
-		if (entry.via === 'url' && !specifier.startsWith('.')) return [];
+		// A URL for the importing file's own directory names no source dependency.
+		if (
+			entry.via === 'url' &&
+			(!specifier.startsWith('.') || specifier === '.' || specifier === './')
+		)
+			return [];
 		return [{ index: match.index, specifier, via: entry.via, typeOnly: Boolean(match[1]) }];
 	});
 }

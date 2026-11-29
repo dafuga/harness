@@ -74,6 +74,7 @@
 	--hx-style-leading-none: 1;
 	--hx-style-leading-dense: 1.1;
 	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-compact: 1.25;
 	--hx-style-leading-snug: 1.4;
 	--hx-style-leading-normal: 1.5;
 	--hx-style-leading-relaxed: 1.75;
@@ -162,6 +163,7 @@
 	--hx-opacity-disabled: 0.45;
 	--hx-opacity-half: 0.5;
 	--hx-opacity-dim: 0.55;
+	--hx-opacity-muted: 0.56;
 	--hx-opacity-secondary: 0.75;
 	--hx-opacity-full: 1;
 	--hx-motion-fast: 0.15s;
