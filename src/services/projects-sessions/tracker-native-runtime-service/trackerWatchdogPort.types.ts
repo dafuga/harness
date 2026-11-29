@@ -9,6 +9,8 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 export interface TrackerWatchdogPort {
 	/** Maximum batch size supported by a destination with a bounded composer. */
 	batchLimit?: number;
+	/** Select a prefix of the ranked queue that fits the destination. */
+	selectBatch?(alerts: readonly TrackerWatchdogAlert[]): readonly TrackerWatchdogAlert[];
 	peers?(signal: AbortSignal): Promise<TrackerWatchdogAlert[] | undefined>;
 	close?(input: TrackerTmuxClose, signal: AbortSignal): Promise<boolean>;
 	inventory?(signal: AbortSignal): Promise<WatchdogPane[]>;
