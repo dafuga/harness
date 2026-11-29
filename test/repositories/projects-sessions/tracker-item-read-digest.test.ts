@@ -192,3 +192,8 @@ test('digestText renders legacy section order and omits blocked rows from other 
 		].join('\n')
 	);
 });
+
+test('CoS digest reports the stalled login workstream at the two-hour boundary', async () => {
+	const { verifyUrgentWorkstream } = await import('../../support/trackerUrgentWorkstreamFixture');
+	await verifyUrgentWorkstream();
+});
