@@ -2,7 +2,7 @@
 	"name": "tracker-urgent-workstream",
 	"goal": "Replay the #442 and 17z1s7 stall with a fake clock and prove operational status, one Chief of Staff alert, and recovery.",
 	"createdAt": "2026-11-29T17:19:56.322Z",
-	"updatedAt": "2026-11-29T17:21:28.620Z",
+	"updatedAt": "2026-11-29T17:33:50.424Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T17:33:08.604Z",
+			"evidence": "Recorded red at 65c316f9f1. The unchanged digest replay failed at the exact two-hour assertion because urgent_workstreams was undefined."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T17:33:45.023Z",
+			"evidence": "Implemented synced workstream metadata, confirmed run activity, digest output and operational CoS episodes at a6342c7501."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T17:33:50.424Z",
+			"evidence": "Formal Harness green at a6342c7501 passed the unchanged red fixture and assertion."
 		},
 		{
 			"id": "siblings",

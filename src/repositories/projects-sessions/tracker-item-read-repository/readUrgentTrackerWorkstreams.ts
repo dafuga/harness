@@ -1,12 +1,12 @@
 // @harness-uid u_xba7ieg4je
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
-import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import type {
 	TrackerUrgentWorkstream,
 	TrackerWorkstreamEvidence,
 	TrackerWorkstreamStep
 } from '../../../utils/projects-sessions/trackerWorkstream.types';
+import { readWorkstreamStepHistory, workstreamCreatedAt } from './trackerWorkstreamHistory';
 import { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import type {
 	WorkstreamJournalRow,
@@ -54,7 +54,7 @@ function workstreamSources(database: SqliteDatabase, now: number) {
 			const row =
 				step.id === parentId ? undefined : (item.get(step.id) as WorkstreamRow | undefined);
 			const history = row ? (journal.all(step.id) as WorkstreamJournalRow[]) : [];
-			return { ...step, row, ...stepJournal(row, history, now) };
+			return { ...step, row, ...readWorkstreamStepHistory(row, history, now) };
 		},
 		liveEvidence(step: WorkstreamStepState, eligibleSince: number) {
 			return runs.list({ itemId: step.id }).flatMap((run) => {
@@ -72,45 +72,6 @@ function workstreamSources(database: SqliteDatabase, now: number) {
 	};
 }
 
-function stepJournal(row: WorkstreamRow | undefined, history: WorkstreamJournalRow[], now: number) {
-	const evidence: TrackerWorkstreamEvidence[] = [];
-	if (!row) return { evidence };
-	let status: string | null = null;
-	let blockedAt = 0;
-	let completed: TrackerWorkstreamEvidence | undefined;
-	const seen = new Set<string>();
-	for (const event of history) {
-		const at = trackerClockMilliseconds(event.hlc);
-		if (at > now) continue;
-		if (event.status && status !== event.status) {
-			status = event.status;
-			if (status === 'blocked' && !blockedAt) {
-				blockedAt = at;
-				evidence.push({ id: row.id, at, text: event.blocked_reason ?? 'Marked blocked' });
-			}
-			if (status === 'done') {
-				blockedAt = 0;
-				completed = { id: row.id, at, text: event.note ?? 'Completed dependency' };
-			}
-		}
-		const text = event.workstream_evidence?.trim();
-		if (text && !seen.has(text)) {
-			blockedAt = 0;
-			evidence.push({ id: row.id, at, text });
-			seen.add(text);
-		}
-	}
-	const blocker =
-		row.status === 'blocked'
-			? {
-					id: row.id,
-					at: blockedAt || createdAt(row, now),
-					reason: row.blocked_reason ?? 'Marked blocked'
-				}
-			: undefined;
-	return { evidence, blocker, completed: row.status === 'done' ? completed : undefined };
-}
-
 function stalledWorkstream(
 	parent: WorkstreamRow,
 	review_at: string,
@@ -119,39 +80,48 @@ function stalledWorkstream(
 ): TrackerUrgentWorkstream | undefined {
 	const { now } = sources;
 	const required = steps.filter(({ optional }) => !optional);
-	const index = required.findIndex(({ row }) => row?.status !== 'done');
-	const next = required[index];
+	const next = required.find(({ row }) => row?.status !== 'done');
 	const holds = openHolds(steps, now);
 	const overdue = holds.find(({ overdue }) => overdue);
 	if (!next && !overdue) return undefined;
-	const completion = required
-		.slice(0, index < 0 ? required.length : index)
-		.map(({ completed }) => completed)
-		.filter((entry) => entry !== undefined)
-		.sort((a, b) => b.at - a.at)[0];
-	const evidence = latestEvidence({ parent, next, completion, sources });
-	const held = next && holds.some(({ id }) => id === next.id);
-	const stalled = next && !held && now - evidence.at >= twoHours;
-	const action = stalled ? next : overdue && steps.find(({ id }) => id === overdue.id);
+	const completed = required.slice(0, next ? required.indexOf(next) : required.length);
+	const evidence = latestEvidence(parent, next, latestCompletion(completed), sources);
+	const stalled = next && !holds.some(({ id }) => id === next.id) && now - evidence.at >= twoHours;
+	const action = stalled ? next : steps.find(({ id }) => id === overdue?.id);
 	if (!action) return undefined;
-	const blocker =
-		[next?.blocker, action.blocker]
-			.filter((entry) => entry !== undefined)
-			.sort((a, b) => a.at - b.at)[0] ?? null;
 	return {
 		id: parent.id,
 		title: parent.title,
 		owner: parent.owner ?? 'Unassigned',
 		review_at,
 		stalled_since: stalled ? evidence.at + twoHours : Date.parse(overdue!.review_at),
-		blocker,
+		blocker: oldestBlocker(next, action),
 		evidence,
 		holds,
-		next: {
-			id: action.id,
-			owner: action.row?.owner ?? parent.owner ?? 'Unassigned',
-			action: action.action
-		}
+		next: nextStep(parent, action)
+	};
+}
+
+function latestCompletion(steps: WorkstreamStepState[]) {
+	return steps
+		.map(({ completed }) => completed)
+		.filter((entry) => entry !== undefined)
+		.sort((a, b) => b.at - a.at)[0];
+}
+
+function oldestBlocker(next: WorkstreamStepState | undefined, selected: WorkstreamStepState) {
+	return (
+		[next?.blocker, selected.blocker]
+			.filter((entry) => entry !== undefined)
+			.sort((a, b) => a.at - b.at)[0] ?? null
+	);
+}
+
+function nextStep(parent: WorkstreamRow, step: WorkstreamStepState) {
+	return {
+		id: step.id,
+		owner: step.row?.owner ?? parent.owner ?? 'Unassigned',
+		action: step.action
 	};
 }
 
@@ -165,33 +135,31 @@ function openHolds(steps: WorkstreamStepState[], now: number) {
 		.sort((a, b) => a.review_at.localeCompare(b.review_at));
 }
 
-function latestEvidence({
-	parent,
-	next,
-	completion,
-	sources
-}: {
-	parent: WorkstreamRow;
-	next: WorkstreamStepState | undefined;
-	completion: TrackerWorkstreamEvidence | undefined;
-	sources: ReturnType<typeof workstreamSources>;
-}): TrackerWorkstreamEvidence {
-	const eligibleSince = completion?.at ?? 0;
-	const fallback = {
-		id: next?.id ?? parent.id,
-		at: Math.max(eligibleSince, createdAt(next?.row ?? parent, sources.now)),
-		text: next?.row
-			? 'Dependency became eligible'
-			: 'Workstream registered; check the dependency ID'
+function latestEvidence(
+	parent: WorkstreamRow,
+	next: WorkstreamStepState | undefined,
+	completion: TrackerWorkstreamEvidence | undefined,
+	sources: ReturnType<typeof workstreamSources>
+): TrackerWorkstreamEvidence {
+	const registered = {
+		id: parent.id,
+		at: workstreamCreatedAt(parent, sources.now),
+		text: 'Workstream registered'
 	};
-	const evidence = next ? [...next.evidence, ...sources.liveEvidence(next, eligibleSince)] : [];
-	const latest = evidence.filter(({ at }) => at >= fallback.at).sort((a, b) => b.at - a.at)[0];
-	return latest ?? (completion?.at === fallback.at ? completion : fallback);
-}
-
-function createdAt(row: WorkstreamRow, now: number) {
-	const at = Date.parse(row.created_at);
-	return Number.isFinite(at) ? Math.min(now, at) : now;
+	if (!next) return completion ?? registered;
+	const eligibleSince = completion?.at ?? 0;
+	const anchor = workstreamCreatedAt(next.row ?? parent, sources.now);
+	const since = Math.max(eligibleSince, anchor);
+	const latest = [...next.evidence, ...sources.liveEvidence(next, eligibleSince)]
+		.filter(({ at }) => at >= since)
+		.sort((a, b) => b.at - a.at)[0];
+	if (latest) return latest;
+	if (completion?.at === since) return completion;
+	return {
+		id: next.id,
+		at: since,
+		text: next.row ? 'Dependency became eligible' : 'Check the dependency ID'
+	};
 }
 
 function closed(status: string) {

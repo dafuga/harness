@@ -11,6 +11,7 @@ import {
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
@@ -102,6 +103,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === urgentWorkstreamAlertKind ||
 		kind === staleDispatchHeartbeatKind ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||

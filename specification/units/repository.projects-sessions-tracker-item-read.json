@@ -17,10 +17,13 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
-			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts"
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
 		"symbols": [
 			"trackerManualIntakeProjection",
@@ -58,6 +61,11 @@
 			"TrackerBriefInProgressItem",
 			"TrackerBriefDigest",
 			"formatTrackerDigest",
+			"readUrgentTrackerWorkstreams",
+			"WorkstreamRow",
+			"WorkstreamJournalRow",
+			"WorkstreamStepState",
+			"WorkstreamHistory",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
@@ -67,7 +75,9 @@
 			"StoredTrackerCallback",
 			"trackerAnswerFields",
 			"trackerReviewStatus",
-			"trackerTaskTypeFields"
+			"trackerTaskTypeFields",
+			"readWorkstreamStepHistory",
+			"workstreamCreatedAt"
 		]
 	},
 	"contract": {
@@ -212,6 +222,16 @@
 				"required": true
 			},
 			{
+				"name": "readUrgentTrackerWorkstreams.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "serializeTrackerItem.row",
 				"type": "TrackerItemRow",
 				"required": true
@@ -291,6 +311,31 @@
 			{
 				"name": "trackerTaskTypeFields.notes",
 				"type": "TrackerItem['notes_log']",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.row",
+				"type": "WorkstreamRow | undefined",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.events",
+				"type": "WorkstreamJournalRow[]",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.row",
+				"type": "WorkstreamRow",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.now",
+				"type": "number",
 				"required": true
 			}
 		],
@@ -690,6 +735,29 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "readUrgentTrackerWorkstreams",
+				"inputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readUrgentTrackerWorkstreams.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams",
+						"type": "TrackerUrgentWorkstream[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "serializeTrackerItem",
 				"inputs": [
 					{
@@ -887,6 +955,57 @@
 					{
 						"name": "trackerTaskTypeFields",
 						"type": "Pick<TrackerItem, 'task_type' | 'task_type_inferred' | 'explicit_model'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWorkstreamStepHistory",
+				"inputs": [
+					{
+						"name": "readWorkstreamStepHistory.row",
+						"type": "WorkstreamRow | undefined",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.events",
+						"type": "WorkstreamJournalRow[]",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWorkstreamStepHistory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workstreamCreatedAt",
+				"inputs": [
+					{
+						"name": "workstreamCreatedAt.row",
+						"type": "WorkstreamRow",
+						"required": true
+					},
+					{
+						"name": "workstreamCreatedAt.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workstreamCreatedAt",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
