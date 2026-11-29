@@ -118,14 +118,15 @@ export function resolveHomeDecision(
 	return resolveHomeAnswer(input, ask);
 }
 
-type AnswerableAsk = Pick<HomeOpenAsk, 'question' | 'options' | 'confirm' | 'since'>;
+type AnswerableAsk = Pick<HomeOpenAsk, 'options' | 'confirm' | 'since'> &
+	Pick<HomeAgent, 'question'>;
 
 /** An option may move, but its question, effect and required confirmation still have to match. */
 export function resolveHomeAnswer(
 	input: HomeChatInput,
 	ask: AnswerableAsk | undefined
 ): HomeChatInput | null {
-	if (!ask || ask.question !== input.question) return null;
+	if (!ask?.question || ask.question !== input.question) return null;
 	if (input.option === undefined) return input;
 	if (ask.confirm && input.confirmed !== true) return null;
 	if (!input.choice) return ask.options[input.option - 1]?.label === input.text ? input : null;
