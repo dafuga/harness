@@ -200,8 +200,12 @@ export function githubTokenPage(stage, path, origin, expires, requireCurrentForm
 	function readCredential() {
 		if (!masked(document.documentElement) || !document.body || !masked(document.body)) return null;
 		const candidates = new Set();
-		for (const element of document.querySelectorAll('#new-oauth-token,clipboard-copy[value]')) {
-			for (const value of [element.getAttribute('value'), text(element)]) {
+		for (const element of document.querySelectorAll(
+			'#new-oauth-token,.new-token-value,clipboard-copy[value]'
+		)) {
+			if (!masked(element)) return null;
+			const values = [element.getAttribute('value'), element.value, text(element)];
+			for (const value of values) {
 				if (/^github_pat_[A-Za-z0-9_]{40,117}$/.test(value || '')) candidates.add(value);
 			}
 		}
