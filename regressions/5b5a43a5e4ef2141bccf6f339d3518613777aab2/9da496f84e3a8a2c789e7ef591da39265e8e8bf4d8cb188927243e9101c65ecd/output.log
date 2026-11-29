@@ -1,0 +1,56 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 921 installs across 1015 packages (no changes) [61.00ms]
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-nAcsX8/source/packages/hub
+
+ ❯ test/utils/hub-home-board-view.test.ts (12 tests | 1 failed) 14ms
+   ✓ Needs you and Waiting > Needs you comes first and holds only open questions, longest wait first 5ms
+   ✓ Needs you and Waiting > a blocked task without an open question waits; it never needs you 0ms
+   ✓ Needs you and Waiting > Waiting does not count a question that is listed under Needs you 0ms
+   ✓ the columns Home draws > a project filter and a search narrow every column 0ms
+   ✓ the columns Home draws > project chips count unfinished work, busiest first 0ms
+   ✓ the columns Home draws > tasks counted but not sent stay in the column total 0ms
+   ✓ the columns Home draws > an older Mac draws one card per task and says how many it did not list 0ms
+   ✓ the columns Home draws > with no linked Mac only the questions are listed 0ms
+   ✓ the stats strip and card words > running sessions are split by model family, with private ones counted 0ms
+   × the stats strip and card words > a computer shows reported CPU, RAM and active work, and drops stale readings 6ms
+     → expected { name: 'studio-mac', …(6) } to match object { cpu: null, ram: null, …(1) }
+(4 matching properties omitted from actual)
+   ✓ card words > models and computers read as names, and unknown ones are kept as recorded 0ms
+   ✓ card words > an ETA in the past says so instead of showing a stale time 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/hub-home-board-view.test.ts > the stats strip and card words > a computer shows reported CPU, RAM and active work, and drops stale readings
+AssertionError: expected { name: 'studio-mac', …(6) } to match object { cpu: null, ram: null, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "activity": "Sessions unavailable",
++   "activity": undefined,
+    "cpu": null,
+    "ram": null,
+  }
+
+ ❯ test/utils/hub-home-board-view.test.ts:172:34
+    170|   expect(boardComputer({ ...loaded, agentCount: 1 }).activity).toBe('1…
+    171|   expect(boardComputer({ ...machine, remoteRuns: 2 }).activity).toBe('…
+    172|   expect(boardComputer(machine)).toMatchObject({
+       |                                  ^
+    173|    cpu: null,
+    174|    ram: null,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  19:55:29
+   Duration  343ms (transform 88ms, setup 0ms, collect 159ms, tests 14ms, environment 0ms, prepare 35ms)
+
+error: "vitest" exited with code 1
