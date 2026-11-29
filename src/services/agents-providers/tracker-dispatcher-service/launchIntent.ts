@@ -173,7 +173,7 @@ function selectDueLaunch(
 ) {
 	const choice = chooseDueTarget(item, owner, policy);
 	if (!choice.node) return { reason: choice.why };
-	const pick = policy.pickModel(item);
+	const pick = policy.pickModel(item, choice.node);
 	if ('error' in pick) return { reason: pick.error };
 	const held = choice.node === policy.node ? policy.providerHold?.(pick.rung.cli) : null;
 	return held

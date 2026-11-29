@@ -1,3 +1,4 @@
+// @harness-uid u_gfe5ygxpac
 import { homedir } from 'node:os';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
@@ -8,9 +9,13 @@ import type {
 
 export function trackerGeminiCommand(
 	native: NonNullable<TrackerManagedProfiles['native']>,
-	{ itemId, selection: { model, intelligence } }: TrackerHostStartRequest,
+	request: TrackerHostStartRequest,
 	prompt: string
 ): TrackerManagedCommand | undefined {
+	const {
+		itemId,
+		selection: { model, intelligence }
+	} = request;
 	if (!native.agy || native.egress?.items.includes(itemId)) return undefined;
 	return {
 		home: homedir(),
