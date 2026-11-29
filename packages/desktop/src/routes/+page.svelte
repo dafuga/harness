@@ -22,6 +22,7 @@
 	import ProjectGate from '../components/projects-sessions/ProjectGate.svelte';
 	import DesktopHome from '../components/projects-sessions/DesktopHome.svelte';
 	import RemoteConnection from '../components/networking-security/RemoteConnection.svelte';
+	import RemotePhonePanel from '../components/networking-security/remote-phone-panel/RemotePhonePanel.svelte';
 	import WorkspaceShell from '../components/projects-sessions/WorkspaceShell.svelte';
 	import '../lib/styles/workspace.css';
 	import '../lib/styles/design.css';
@@ -40,6 +41,13 @@
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const phoneState = $derived(remote.phone.status?.state);
 	let phoneReady = $state(false);
+	let retrying = $state(false);
+	const needsConnection = $derived(
+		phoneState === 'unpaired' ||
+			phoneState === 'revoked' ||
+			phoneState === 'pairing' ||
+			phoneState === 'pending-approval'
+	);
 	const loading = $derived(
 		phone
 			? !phoneReady && (!phoneState || phoneState === 'connecting' || phoneState === 'online')
@@ -52,12 +60,8 @@
 	// Keep the initial board covered through the first online read. Later connection changes
 	// belong in the board's Connection dialog, which must stay mounted while a user pairs.
 	$effect(() => {
-		if (!phone || phoneReady || !phoneState) return;
-		if (phoneState === 'connecting' || phoneState === 'offline') return;
-		if (phoneState !== 'online') {
-			phoneReady = true;
-			return;
-		}
+		if (needsConnection) phoneReady = false;
+		if (!phone || phoneReady || phoneState !== 'online') return;
 		let active = true;
 		void tick()
 			.then(() => source?.sync())
@@ -105,8 +109,14 @@
 	});
 
 	async function retryConnection() {
-		await account.environment?.tracker?.refresh().catch(() => undefined);
-		await remote.phone.retry();
+		if (retrying) return;
+		retrying = true;
+		try {
+			await account.environment?.tracker?.refresh().catch(() => undefined);
+			await remote.phone.retry();
+		} finally {
+			retrying = false;
+		}
 	}
 
 	function offerOverview(environment: Environment): () => void {
@@ -149,7 +159,7 @@
 				<hx-button
 					type="button"
 					class="startup-retry"
-					disabled={remote.phone.busy}
+					disabled={retrying || remote.phone.busy}
 					onclick={() => void retryConnection()}
 				>
 					Try again
@@ -160,6 +170,17 @@
 					<hx-span>Loading Harness…</hx-span>
 				</hx-div>
 			{/if}
+		</hx-div>
+	</hx-main>
+{:else if phone && needsConnection}
+	<hx-main class="startup-status">
+		<hx-div class="startup-content startup-connection">
+			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
+			<RemotePhonePanel store={remote.phone} />
+			<hx-details>
+				<hx-summary>Signed in with Google</hx-summary>
+				<hx-button type="button" onclick={account.signOut}>Sign out</hx-button>
+			</hx-details>
 		</hx-div>
 	</hx-main>
 {:else if native}

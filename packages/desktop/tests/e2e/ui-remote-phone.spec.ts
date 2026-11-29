@@ -47,8 +47,8 @@ test('the iPhone loads straight from a reconnect into the Home board', async ({
 	await remoteEvidence(page, testInfo, 'phone-startup-board');
 	await page.reload();
 	await announce(page, 'unpaired');
-	await expect(board(page)).toBeVisible();
-	const panel = (await openConnection(page)).getByRole('region', { name: 'Computer connection' });
+	await expect(board(page)).toHaveCount(0);
+	const panel = computer(page);
 	await expect(panel.getByRole('button', { name: `Connect to ${hostName}` })).toBeVisible();
 	await expect(panel.getByRole('button', { name: 'Connect to Studio Mac' })).toBeVisible();
 	await expect(panel.getByRole('textbox')).toHaveCount(0);
@@ -61,20 +61,20 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 }, testInfo) => {
 	await remotePhoneFixture(page);
 	await page.goto('/');
-	const connection = await openConnection(page);
 	const panel = computer(page);
 	await expect(panel.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-account-discovery');
 	await expect(panel.getByText('Other connection options', { exact: true })).toHaveCount(0);
 	await panel.getByRole('button', { name: `Connect to ${hostName}`, exact: true }).click();
-	await expect(panel.getByText(`Connecting to ${hostName}…`)).toBeVisible();
+	await expect(page.getByRole('status').filter({ hasText: 'Loading Harness' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-connecting');
-	await expect(panel.getByText(/Waiting for approval/)).toHaveCount(0);
+	await expect(panel).toHaveCount(0);
 	await expect(projects(page)).toHaveCount(0);
 	expect(await made(page, 'native.scan')).toEqual([]);
 	expect(await made(page, 'native.connectAccountComputer')).toHaveLength(1);
 	await announce(page, 'online');
 	await expect(board(page)).toBeVisible();
+	const connection = await openConnection(page);
 	await expect(
 		connection.getByRole('heading', { name: `Connected to ${hostName}`, exact: true })
 	).toBeVisible();
@@ -87,20 +87,19 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toHaveCount(0);
 	expect(await fits(page)).toBe(true);
 	await announce(page, 'revoked');
-	await expect(projects(page)).toHaveCount(0);
-	await page.keyboard.press('Escape');
-	await expect(page.getByRole('dialog')).toHaveCount(0);
-	await openConnection(page);
 	await expect(panel.getByText(/access was removed on the computer/)).toBeVisible();
+	await expect(board(page)).toHaveCount(0);
 	await expect(projects(page)).toHaveCount(0);
 	await remoteEvidence(page, testInfo, 'phone-revoked');
 	await panel.getByRole('button', { name: 'Back to computers', exact: true }).click();
-	expect((await made(page, 'native.disconnect')).length).toBe(1);
+	expect(await made(page, 'native.disconnect')).toHaveLength(1);
 	await expect(panel.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 	await panel.getByRole('button', { name: 'Connect to Studio Mac', exact: true }).click();
 	await announce(page, 'online');
 	await expect(board(page)).toBeVisible();
-	await expect(connection.getByRole('heading', { name: 'Connected to Studio Mac' })).toBeVisible();
+	await expect(
+		(await openConnection(page)).getByRole('heading', { name: 'Connected to Studio Mac' })
+	).toBeVisible();
 });
 
 for (const width of [320, 390]) {
@@ -231,8 +230,7 @@ test('a lost computer is an explicit read-only cached view, and a disconnect lea
 	await page.getByRole('button', { name: 'Close conversation', exact: true }).click();
 	await status.getByRole('button', { name: 'Disconnect', exact: true }).click();
 	await expect(page).toHaveURL(/\/$/);
-	await expect(board(page)).toBeVisible();
+	await expect(board(page)).toHaveCount(0);
 	await expect(page.getByText(/Alpha/)).toHaveCount(0);
-	const connection = await openConnection(page);
-	await expect(connection.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
+	await expect(computer(page).getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 });
