@@ -16,8 +16,10 @@
 			"TrackerProviderPreferenceAdapter",
 			"TrackerProviderPreferenceAdapter.constructor",
 			"TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+			"TrackerProviderPreferenceAdapter.active",
 			"ProviderPreferenceReader",
 			"TrackerProviderPreferenceAdapterConfig",
+			"ActiveProviderPreference",
 			"ProviderPreferenceReader",
 			"TrackerProviderPreferenceAdapterConfig"
 		]
@@ -36,6 +38,10 @@
 			{
 				"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
 				"type": "Promise<string | undefined>"
+			},
+			{
+				"name": "TrackerProviderPreferenceAdapter.active",
+				"type": "Promise<ActiveProviderPreference | undefined>"
 			}
 		],
 		"errors": [],
@@ -48,6 +54,18 @@
 					{
 						"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
 						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerProviderPreferenceAdapter.active",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerProviderPreferenceAdapter.active",
+						"type": "Promise<ActiveProviderPreference | undefined>"
 					}
 				],
 				"errors": [],

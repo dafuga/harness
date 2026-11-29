@@ -56,10 +56,10 @@ export function taskSelection(
 ): TaskSelection {
 	if (task.model === 'auto') {
 		requireAutoOwnsChoices(task);
-		return autoSelection(
-			preferredProvider === 'claude' ||
-				(!preferredProvider && browserTested(task.verificationFiles))
-		);
+		const onClaude = preferredProvider
+			? preferredProvider === 'claude'
+			: browserTested(task.verificationFiles);
+		return autoSelection(onClaude);
 	}
 	const provider = task.provider ?? modelProvider(task.model);
 	if (!provider) throw new ExpectedCliError('Set provider for this exact model id.');
