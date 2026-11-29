@@ -41,22 +41,52 @@ const ask = (itemId: string, since: string): HomeOpenAsk => ({
 	options: [],
 	since
 });
+const totals = (view: ReturnType<typeof boardView>) => view.columns.map((entry) => entry.total);
 const ids = (view: ReturnType<typeof boardView>, column: string) =>
 	view.columns.find((entry) => entry.id === column)!.cards.map((card) => card.row.itemId);
 
-describe('the columns Home draws', () => {
-	test('questions lead Blocked, longest wait first, ahead of an urgent block', () => {
+describe('Needs you and Waiting', () => {
+	test('Needs you comes first and holds only open questions, longest wait first', () => {
 		const asks = [ask('later', '2026-11-28T18:00:00Z'), ask('asking', '2026-11-28T09:00:00Z')];
+		const view = boardView(live(), asks, all);
 
-		expect(ids(boardView(live(), asks, all), 'blocked')).toEqual(['asking', 'later', 'stuck']);
+		expect(view.columns.map((entry) => entry.label)).toEqual([
+			'Needs you',
+			'To do',
+			'In progress',
+			'Waiting',
+			'Done'
+		]);
+		expect(ids(view, 'needs')).toEqual(['asking', 'later']);
+		expect(ids(view, 'waiting')).toEqual(['stuck']);
+		expect(totals(view)).toEqual([2, 1, 1, 1, 1]);
 	});
 
+	test('a blocked task without an open question waits; it never needs you', () => {
+		const view = boardView(live(), [], all);
+
+		expect(ids(view, 'needs')).toEqual([]);
+		expect(ids(view, 'waiting')).toEqual(['stuck', 'asking']);
+	});
+
+	test('Waiting does not count a question that is listed under Needs you', () => {
+		const sent = live();
+		/** The Mac counted the asking item under blocked but its card fell past the limit. */
+		sent.board!.cards = sent.board!.cards.filter((card) => card.row.itemId !== 'asking');
+		const view = boardView(sent, [ask('asking', '2026-11-28T09:00:00Z')], all);
+
+		expect(ids(view, 'needs')).toEqual(['asking']);
+		expect(view.columns.find((entry) => entry.id === 'waiting')!.total).toBe(1);
+	});
+});
+
+describe('the columns Home draws', () => {
 	test('a project filter and a search narrow every column', () => {
 		const docs = boardView(live(), [], { project: 'docs', search: '' });
-		expect(docs.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0]);
+		expect(docs.columns.map((entry) => entry.total)).toEqual([0, 1, 0, 0, 0]);
 		const found = boardView(live(), [], { project: '', search: 'GUIDE' });
 		expect(ids(found, 'todo')).toEqual(['waiting']);
-		expect(found.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0]);
+		expect(found.columns.map((entry) => entry.total)).toEqual([0, 1, 0, 0, 0]);
 	});
 
 	test('project chips count unfinished work, busiest first', () => {
@@ -93,7 +123,7 @@ describe('the columns Home draws', () => {
 
 	test('with no linked Mac only the questions are listed', () => {
 		const view = boardView(undefined, [ask('asking', '2026-11-28T09:00:00Z')], all);
-		expect(view.columns.map((entry) => entry.total)).toEqual([0, 0, 1, 0]);
+		expect(view.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0, 0]);
 		expect(view.partial).toBe(false);
 	});
 });
@@ -141,7 +171,7 @@ describe('the stats strip and card words', () => {
 	});
 
 	test('an ETA in the past says so instead of showing a stale time', () => {
-		const [card] = boardView(live(), [], all).columns[1].cards;
+		const [card] = boardView(live(), [], all).columns[2].cards;
 		const due = new Date(boardNow - 60_000).toISOString();
 
 		expect(boardCardTime({ ...card, due }, boardNow)).toBe('ETA passed');

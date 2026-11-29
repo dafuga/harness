@@ -27,6 +27,9 @@ export interface HomeBoardCard {
 	notes?: HomeBoardNote[];
 }
 
+/** What a card is ordered by, on the Mac and in the board's own columns. */
+export type HomeBoardRanked = Pick<HomeBoardCard, 'priority' | 'row'> & { column: string };
+
 /** Every item of one project by column, counted before the card limit. */
 export type HomeBoardCount = { project: string } & Record<HomeBoardColumn, number>;
 

@@ -68,3 +68,7 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+.hh-home .hb-waiting-on {
+	font-weight: var(--hx-style-weight-semibold);
+	overflow-wrap: anywhere;
+}

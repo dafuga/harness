@@ -48,7 +48,7 @@
 			},
 			{
 				"name": "HubHomeBoardStrip.showColumn",
-				"type": "(column: 'progress' | 'blocked') => void",
+				"type": "(column: 'progress' | 'needs') => void",
 				"required": true
 			}
 		],

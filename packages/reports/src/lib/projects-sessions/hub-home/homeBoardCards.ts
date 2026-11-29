@@ -3,6 +3,7 @@ import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
 import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
 import { automatedNote } from './homeWorkNow';
+import type * as Board from './homeBoard.types';
 import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
@@ -70,8 +71,8 @@ function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 }
 
 /** @pure Most urgent first, then the newest change. Done is newest first. */
-export function compareHomeBoardCards(a: HomeBoardCard, b: HomeBoardCard) {
-	const rank = (card: HomeBoardCard) =>
+export function compareHomeBoardCards(a: Board.HomeBoardRanked, b: Board.HomeBoardRanked) {
+	const rank = (card: Board.HomeBoardRanked) =>
 		card.column === 'done' ? 0 : priorities.indexOf(card.priority ?? 'normal');
 	return (
 		rank(a) - rank(b) ||

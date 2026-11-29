@@ -1,27 +1,26 @@
 // @harness-uid u_ycw5bvew23
-import {
-	compareHomeBoardCards,
-	homeBoardColumn
-} from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
+import { homeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
 import type {
-	HomeBoardCard,
-	HomeBoardColumn
+	HomeBoard,
+	HomeBoardCard
 } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type {
 	HomeOpenAsk,
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { staleReading } from './hubHomePresentation';
+import { askedCards } from './hubHomeBoardAsks';
 import type {
 	HomeComputer,
 	HomeLiveOverview
 } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 import type * as View from './hubHomeBoardView.types';
 
-export const boardColumns: { id: HomeBoardColumn; label: string }[] = [
+export const boardColumns: { id: View.BoardColumnId; label: string }[] = [
+	{ id: 'needs', label: 'Needs you' },
 	{ id: 'todo', label: 'To do' },
 	{ id: 'progress', label: 'In progress' },
-	{ id: 'blocked', label: 'Blocked' },
+	{ id: 'waiting', label: 'Waiting' },
 	{ id: 'done', label: 'Done' }
 ];
 
@@ -38,43 +37,28 @@ function cardsFromRows(live: HomeLiveOverview): HomeBoardCard[] {
 	);
 }
 
-/** An ask whose item has no card still has to be answerable from the board. */
-function askCard(ask: HomeOpenAsk): HomeBoardCard {
-	return {
-		column: 'blocked',
-		project: ask.agentName,
-		row: {
-			key: `ask:${ask.itemId}`,
-			itemId: ask.itemId,
-			title: ask.title,
-			state: 'blocked',
-			outcome: null,
-			status: 'blocked',
-			stage: null,
-			now: ask.question,
-			owner: null,
-			computer: null,
-			model: null,
-			startedAt: null,
-			updatedAt: ask.since
-		}
-	};
-}
-
-/** @pure Every card with the open question it waits on; questions sort to the top of Blocked. */
-function askedCards(cards: HomeBoardCard[], asks: HomeOpenAsk[]): View.BoardViewCard[] {
-	const open = new Map(asks.map((ask) => [ask.itemId, ask]));
-	const placed = cards.map((card): View.BoardViewCard => {
-		const ask = card.column === 'done' ? undefined : open.get(card.row.itemId);
-		return ask ? { ...card, column: 'blocked', ask } : card;
-	});
-	const listed = new Set(placed.map((card) => card.row.itemId));
-	const missing = asks.filter((ask) => !listed.has(ask.itemId));
-	return [...placed, ...missing.map((ask) => ({ ...askCard(ask), ask }))].sort(
-		(a, b) =>
-			Number(Boolean(b.ask)) - Number(Boolean(a.ask)) ||
-			(a.ask && b.ask ? a.ask.since.localeCompare(b.ask.since) : compareHomeBoardCards(a, b))
+/** Items the Mac counted but did not send, per drawn column. Every open question is listed. */
+function unsentTotal(
+	board: HomeBoard,
+	asks: HomeOpenAsk[],
+	project: string,
+	column: View.BoardColumnId
+): number {
+	if (column === 'needs') return 0;
+	const sentAs = column === 'waiting' ? 'blocked' : column;
+	const unsent = board.counts
+		.filter((count) => !project || count.project === project)
+		.reduce((sum, count) => {
+			const sent = board.cards.filter((c) => c.project === count.project && c.column === sentAs);
+			return sum + Math.max(0, count[sentAs] - sent.length);
+		}, 0);
+	if (column !== 'waiting') return unsent;
+	/** A question past the card limit was counted as blocked, and is listed under Needs you. */
+	const listed = new Set(board.cards.map((card) => card.row.itemId));
+	const moved = asks.filter(
+		(ask) => !listed.has(ask.itemId) && (!project || ask.agentName === project)
 	);
+	return Math.max(0, unsent - moved.length);
 }
 
 /** Open tasks an older Mac counted but sent no row for. */
@@ -99,19 +83,10 @@ export function boardView(
 		(!project || card.project === project) &&
 		(!query ||
 			`${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query));
-	/** Items the Mac counted but did not send, per column. */
-	const unsent = (column: HomeBoardColumn) => {
-		if (query || !full) return 0;
-		return full.counts
-			.filter((count) => !project || count.project === project)
-			.reduce((sum, count) => {
-				const sent = full.cards.filter((c) => c.project === count.project && c.column === column);
-				return sum + Math.max(0, count[column] - sent.length);
-			}, 0);
-	};
 	const columns = boardColumns.map(({ id, label }) => {
 		const shown = cards.filter((card) => card.column === id && matches(card));
-		return { id, label, cards: shown, total: shown.length + unsent(id) };
+		const unsent = query || !full ? 0 : unsentTotal(full, asks, project, id);
+		return { id, label, cards: shown, total: shown.length + unsent };
 	});
 	const totals = new Map<string, number>();
 	for (const card of cards)
