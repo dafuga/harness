@@ -1,0 +1,41 @@
+[WebServer] $ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/ui-remote-phone.spec.ts:27:1 › the iPhone loads straight from a reconnect into the Home board
+  1) [chromium] › tests/e2e/ui-remote-phone.spec.ts:27:1 › the iPhone loads straight from a reconnect into the Home board 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: 'Loading Harness' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Loading Harness' }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: 'Loading Harness' })
+
+
+      31 | 	const loading = page.getByRole('status').filter({ hasText: 'Loading Harness' });
+      32 | 	await remoteEvidence(page, testInfo, `phone-reconnect-${process.env.SCREENSHOT_LABEL}`);
+    > 33 | 	await expect(loading).toBeVisible();
+         | 	                      ^
+      34 | 	await expect(board(page)).toHaveCount(0);
+      35 | 	await expect(page.getByText('Blocked - needs you', { exact: true })).toHaveCount(0);
+      36 | 	await expect(computer(page)).toHaveCount(0);
+        at /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-zhAXHI/source/packages/desktop/tests/e2e/ui-remote-phone.spec.ts:33:24
+
+    Error Context: test-results/ui-remote-phone-the-iPhone-243e2-connect-into-the-Home-board-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › tests/e2e/ui-remote-phone.spec.ts:27:1 › the iPhone loads straight from a reconnect into the Home board 
