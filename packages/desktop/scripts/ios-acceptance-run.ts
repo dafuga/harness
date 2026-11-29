@@ -50,16 +50,8 @@ export async function shot(run: Acceptance, name: string): Promise<void> {
 export async function openDesign(run: Acceptance): Promise<string> {
 	const { page, project } = run;
 	const open = JSON.stringify(`Open ${project.name}`);
-	await page.until(
-		`if (press(${open})) return 'project control pressed';
-return JSON.stringify({
-	root: location.pathname === '/',
-	overview: location.pathname === '/projects',
-	connected: panel().includes('Connected to'),
-	recentProjects: document.querySelectorAll('.recent-projects button').length
-});`,
-		'project control pressed'
-	);
+	await page.until("return press('Projects') ? 'projects opened' : '';", 'projects opened');
+	await page.until(`return press(${open}) ? 'project opened' : '';`, 'project opened');
 	await page.until('return document.title;', project.name);
 	await page.until(
 		"return press('Open Fixture page') ? 'design card pressed' : '';",

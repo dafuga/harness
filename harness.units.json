@@ -1076,12 +1076,6 @@
 			"reason": "The desktop navbar renders the shared brand component through its configured $shared alias."
 		},
 		{
-			"from": "packages/desktop/src/components/projects-sessions/ProjectGate.svelte",
-			"specifier": "$shared/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
-			"reason": "The desktop project gate renders the shared brand component through its configured $shared alias."
-		},
-		{
 			"from": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
 			"specifier": "$shared/BrandMark.svelte",
 			"to": "packages/reports/src/components/BrandMark.svelte",
@@ -3171,12 +3165,6 @@
 		},
 		{
 			"from": "packages/desktop/src/components/networking-security/remote-phone-panel/RemotePhonePanel.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
-			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/ProjectGate.svelte",
 			"specifier": "$shared/Modal.svelte",
 			"to": "packages/reports/src/components/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."

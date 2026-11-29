@@ -142,23 +142,19 @@ cap.nativePromise = (plugin, method, options) => {
 window.dispatchEvent(new Event('focus'));
 `);
 	await page.until(
-		`
-return window.harnessDisabledCollaborationRead && named('Project Overview') && named('Sign out') ? 'ready' : '';
-`,
+		"return window.harnessDisabledCollaborationRead && document.querySelector('.hb-board') && named('Projects') ? 'ready' : '';",
 		'ready'
 	);
 	await page.until('return document.fonts.status;', 'loaded');
 	await shot(run, 'signed-in-home');
-	const result = await page.evaluate(`
-const signOut = named('Sign out').getBoundingClientRect();
-const label = document.createRange();
-label.selectNodeContents([...document.querySelector('.account-status').childNodes].find(node => node.textContent.trim() === 'Signed in with Google'));
-const status = label.getBoundingClientRect();
-return {
-	banner: document.body.innerText.includes('Shared comments are not configured'),
-	accountGap: Math.max(signOut.left - status.right, signOut.top - status.bottom)
-};`);
-	const { banner, accountGap } = JSON.parse(result);
-	record.check(!banner, 'disabled collaboration does not raise a home banner');
-	record.check(accountGap >= 12, 'Sign out is separated from the account label by at least 12 px');
+	const banner = await page.evaluate(
+		"return document.body.innerText.includes('Shared comments are not configured');"
+	);
+	record.check(banner === 'false', 'disabled collaboration does not raise a home banner');
+	await page.until("return press('Account') ? 'account opened' : '';", 'account opened');
+	const signedIn = await page.until(
+		"return named('Sign out') ? text('.hh-account-menu') : '';",
+		'Signed in with Google'
+	);
+	record.check(signedIn.includes('Sign out'), 'the signed-in account menu offers Sign out');
 }
