@@ -52,7 +52,9 @@ describe('the board the linked Mac sends', () => {
 		const updated_at = new Date(boardNow - 8 * 86_400_000).toISOString();
 		expect(columns([item('old', { status: 'done', updated_at })])).toEqual({});
 	});
+});
 
+describe('board card details', () => {
 	test('a card links the newest pull request and says merged only when a note does', () => {
 		const at = new Date(boardNow).toISOString();
 		const link = (n: number) => `https://github.com/example/app/pull/${n}`;
