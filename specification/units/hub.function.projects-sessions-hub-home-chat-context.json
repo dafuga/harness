@@ -11,11 +11,16 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts"
 		],
-		"symbols": ["askKey", "provideHomeCosChat", "homeCosChat"]
+		"symbols": ["askChoiceKey", "askKey", "provideHomeCosChat", "homeCosChat"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "askChoiceKey.ask",
+				"type": "HomeOpenAsk",
+				"required": true
+			},
 			{
 				"name": "askKey.ask",
 				"type": "HomeOpenAsk",
@@ -49,6 +54,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "askChoiceKey",
+				"inputs": [
+					{
+						"name": "askChoiceKey.ask",
+						"type": "HomeOpenAsk",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "askChoiceKey",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "askKey",
 				"inputs": [

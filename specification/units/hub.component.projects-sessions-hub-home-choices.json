@@ -48,14 +48,14 @@
 			},
 			{
 				"name": "HubHomeChoices.selected",
-				"type": "number",
+				"type": "string",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "One-based option number to mark as chosen while the answer is being confirmed."
 			},
 			{
 				"name": "HubHomeChoices.onpick",
-				"type": "(number: number, confirmed: boolean) => void",
+				"type": "(choice: HomeChoice, confirmed: boolean) => void",
 				"required": true,
 				"description": "Receives the 1-based option number and whether the confirm step was completed."
 			},
