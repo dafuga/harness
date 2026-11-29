@@ -4,8 +4,8 @@ import { createNativeHomeStore } from '../../../src/lib/stores/projects-sessions
 import type {
 	HomeChatInput,
 	OwnerHomeSnapshot
-} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
+} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import { homeSnapshotCache } from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
 
 const snapshot: OwnerHomeSnapshot = {
 	overview: { status: 'ready', projects: [], machines: [], liveSessions: 0 },
