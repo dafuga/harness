@@ -2,7 +2,7 @@
 	"name": "mb2-headless-shared-checks",
 	"goal": "Acquire shared check leases in headless macOS with actionable safe failures, discover installed Rust, and bound test and documentation changes to affected checks.",
 	"createdAt": "2026-11-29T17:55:44.835Z",
-	"updatedAt": "2026-11-29T17:57:08.238Z",
+	"updatedAt": "2026-11-29T18:06:00.549Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T18:05:57.614Z",
+			"evidence": "Committed fixture 1882746a54 failed in all three targeted behaviors in the Vitest reproductions. Immutable loop checkpoint matches the remote-rejection diagnostic."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T18:06:00.549Z",
+			"evidence": "Scope remote Git and GitHub helper to headless Harness writes, preserve only classified Git errors, find pinned Rust via Cargo home, and keep known dependents for existing-test edits with a fresh plan version."
 		},
 		{
 			"id": "green",

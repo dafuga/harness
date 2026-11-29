@@ -1,28 +1,74 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../../src/core/errors';
-import { spawnSync } from 'node:child_process';
-import { realpathSync, mkdtempSync, rmdirSync } from 'node:fs';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { existsSync, realpathSync, mkdtempSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CandidateTree, CheckRequest } from './sharedCheck.types';
 
 export class CandidateConflict extends Error {}
 
 export function checkGit(repo: string, args: string[], input?: string): string {
-	const child = spawnSync(
-		process.platform === 'darwin' ? '/usr/bin/git' : 'git',
-		['-C', repo, ...args],
-		{
-			encoding: 'utf8',
-			input,
-			timeout: 30_000,
-			maxBuffer: 8 * 1024 * 1024,
-			env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
-		}
-	);
-	if (child.error) throw child.error;
-	if (child.status !== 0)
-		throw new ExpectedCliError(`git ${args[0]} exited ${child.status ?? child.signal}`);
+	const verb = args[0]!;
+	const program = checkGitProgram(verb);
+	const first = runCheckGit(program, repo, args, input);
+	const helper = githubPushHelper(repo, args, first);
+	const child = helper ? runCheckGit(program, repo, [...helper, ...args], input) : first;
+	if (child.error || child.status !== 0) throw new ExpectedCliError(gitFailure(verb, child));
 	return child.stdout.trimEnd();
+}
+
+function runCheckGit(program: string, repo: string, args: string[], input?: string) {
+	return spawnSync(program, ['-C', repo, ...args], {
+		encoding: 'utf8',
+		input,
+		timeout: 30_000,
+		maxBuffer: 8 * 1024 * 1024,
+		env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
+	});
+}
+
+function checkGitProgram(verb: string): string {
+	if (process.platform !== 'darwin') return 'git';
+	// The Xcode credential helper can hang outside an unlocked login session.
+	if (['fetch', 'ls-remote', 'push'].includes(verb)) {
+		const brew = join(macGitBin(), 'git');
+		if (existsSync(brew)) return brew;
+	}
+	return '/usr/bin/git';
+}
+
+function macGitBin(): string {
+	return process.arch === 'arm64' ? '/opt/homebrew/bin' : '/usr/local/bin';
+}
+
+const httpsAuthenticationFailure = /authentication failed|terminal prompts disabled/i;
+
+/** Reuse the existing GitHub CLI login only for the queue's canonical HTTPS write remote. */
+function githubPushHelper(repo: string, args: string[], result: SpawnSyncReturns<string>) {
+	if (process.platform !== 'darwin' || args[0] !== 'push' || result.error || result.status === 0)
+		return;
+	if (!httpsAuthenticationFailure.test(result.stderr)) return;
+	if (args.slice(1).find((arg) => !arg.startsWith('-')) !== 'origin') return;
+	const gh = join(macGitBin(), 'gh');
+	if (!existsSync(gh)) return;
+	const remote = checkGit(repo, ['remote', 'get-url', '--push', 'origin']);
+	if (!/^https:\/\/github\.com\/dafuga\/harness(?:\.git)?$/i.test(remote)) return;
+	const config = 'credential.https://github.com.helper';
+	return ['-c', `${config}=`, '-c', `${config}=!${gh} auth git-credential`];
+}
+
+function gitFailure(verb: string, result: SpawnSyncReturns<string>): string {
+	const prefix = `git ${verb}`;
+	if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT')
+		return `${prefix} timed out after 30 seconds. For remote operations, check connectivity and the headless Git credential helper.`;
+	if (result.error) return `${prefix} could not complete.`;
+	// Remote output can contain credentials or URLs. Report only recognized categories.
+	const output = `${result.stdout}\n${result.stderr}`;
+	if (httpsAuthenticationFailure.test(output) || /permission denied \(publickey\)/i.test(output))
+		return `${prefix} could not authenticate. Check the headless Git credential helper.`;
+	if (verb === 'push' && /\[remote rejected\]/i.test(output))
+		return `${prefix} was rejected by the remote.`;
+	return `${prefix} exited ${result.status ?? result.signal}.`;
 }
 
 export function emptyCheckCommit(repo: string, message: string, write: boolean): string {

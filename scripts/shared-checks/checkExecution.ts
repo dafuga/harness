@@ -20,6 +20,8 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+const plannerVersion = 2;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -28,10 +30,10 @@ export async function executeCandidate(
 ): Promise<CheckOutcome> {
 	const started = performance.now();
 	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
+	const previous = saved?.importsChecked && saved.plannerVersion === plannerVersion ? saved : undefined;
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
 	const finish = candidateOutcome(candidate, plan, started);
 	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
