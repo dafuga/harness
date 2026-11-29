@@ -14,7 +14,11 @@ import {
 	trackerMutationBody
 } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
-import { isTrackerManualLaunch, planTrackerManualLaunch } from './trackerManualLaunch';
+import {
+	isTrackerLaunchCancellation,
+	isTrackerManualLaunch,
+	planTrackerManualLaunch
+} from './trackerManualLaunch';
 import type { TrackerItemRoute, TrackerItemWrite } from './writeTrackerItem.types';
 
 /** Handles the core item changes: reviewed answers first, then ordinary transitions. */
@@ -60,7 +64,7 @@ function applyItemWrite(
 		: planTrackerManualLaunch(verb as never, items.resolve(id), body, context);
 	const persist = () => {
 		if (action === 'start') recordTrackerSessionItem(store.database, plan.itemId, body.session_run);
-		if (route.manual && verb === 'unlaunch')
+		if (route.manual && isTrackerLaunchCancellation(verb))
 			cancelQueuedDispatchRuns(store, plan.itemId, context.now);
 	};
 	// A flag addressed to Chief of Staff changes no item fields: its channel carries the text.
