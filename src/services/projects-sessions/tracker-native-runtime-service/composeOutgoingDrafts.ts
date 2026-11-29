@@ -1,7 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
+import { composeAgentChannels } from './composeAgentChannels';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { TrackerOutgoingDraftService } from '../TrackerOutgoingDraftService';
 import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
 import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
 import { trackerFailureResponse } from '../tracker-local-api-service/trackerLocalResponse';
@@ -15,13 +15,7 @@ export function composeOutgoingDrafts(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions
 ) {
-	const service =
-		options.role === 'hub'
-			? new TrackerOutgoingDraftService(store, {
-					now: options.now,
-					provider: options.outgoingProvider
-				})
-			: undefined;
+	const { service, channels } = composeAgentChannels(store, options);
 	const link = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
 	const route = async (request: Request) => {
 		const url = new URL(request.url);
@@ -38,7 +32,7 @@ export function composeOutgoingDrafts(
 			return trackerFailureResponse(error);
 		}
 	};
-	return { service, route };
+	return { service, route, channels };
 }
 
 async function relayDraftRequest(

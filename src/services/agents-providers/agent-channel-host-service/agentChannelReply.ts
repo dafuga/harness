@@ -1,0 +1,17 @@
+import type { PlatformMessage } from '../../../core/agents-providers/platformAdapter.types';
+import type { AgentChannelReply } from '../AgentChannelService.types';
+
+/** Turn hashes map to stable UUIDs for Tracker's idempotent draft creation. */
+export function draftId(id: string): string {
+	return `${id.slice(0, 8)}-${id.slice(8, 12)}-8${id.slice(13, 16)}-8${id.slice(17, 20)}-${id.slice(20, 32)}`;
+}
+
+export function replyMessage(reply: AgentChannelReply): PlatformMessage {
+	const { message, originMessageId } = reply;
+	return {
+		channelId: message.to[0],
+		text: message.body,
+		threadId: message.thread?.id,
+		...(message.channel === 'telegram' && { replyToMessageId: originMessageId })
+	};
+}
