@@ -7,7 +7,7 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
-import { dictate, mockDictation } from './support/dictationMock';
+import { dictate, mockDictation } from '../../../../test/support/dictationMock';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**

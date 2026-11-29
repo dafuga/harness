@@ -4,8 +4,8 @@
 	"uid": "u_mbc4eqnvtp",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftEditor",
-	"responsibility": "Owns the HubHomeOutgoingDraftEditor Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Edits the addressed message and subject of an outgoing draft for a separate review and send action.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,6 +19,7 @@
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-dictation-field",
 			"reports.component.shared-primitives-linkified-text"
 		]
 	},
@@ -29,28 +30,32 @@
 		"symbols": ["HubHomeOutgoingDraftEditor", "HubHomeOutgoingDraftEditor.footer"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor.draft",
 				"type": "HomeOutgoingDraft",
-				"required": true
+				"required": true,
+				"description": "The current draft, channel and original fields presented in the editor."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.save",
 				"type": "HomeOutgoingActions['edit']",
-				"required": true
+				"required": true,
+				"description": "Saves the revised recipients, copies, subject and body using the existing draft action."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.close",
 				"type": "(record: HomeOutgoingDraft) => void",
-				"required": true
+				"required": true,
+				"description": "Closes the editor with the retained or updated draft."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor",
-				"type": "markup"
+				"type": "markup",
+				"description": "An edit dialog with destination fields, dictation in subject and message, and save and cancel actions."
 			}
 		],
 		"errors": [],
@@ -115,6 +120,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

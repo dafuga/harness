@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.shared-primitives-dictation-button-write-transcript",
+	"kind": "function",
+	"title": "writeTranscript",
+	"responsibility": "Replaces the previous dictated insertion in a text field, respecting the field limit and delivering its normal input event.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/shared-primitives/dictation-button/writeTranscript.ts"
+		],
+		"symbols": ["writeTranscript"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "writeTranscript.field",
+				"type": "WritingField",
+				"required": true,
+				"description": "The attached editable text input or textarea."
+			},
+			{
+				"name": "writeTranscript.before",
+				"type": "string",
+				"required": true,
+				"description": "The original draft before the selection captured when dictation began."
+			},
+			{
+				"name": "writeTranscript.after",
+				"type": "string",
+				"required": true,
+				"description": "The original draft after that selection."
+			},
+			{
+				"name": "writeTranscript.transcript",
+				"type": "string",
+				"required": true,
+				"description": "The latest complete transcript for this dictation session."
+			}
+		],
+		"outputs": [
+			{
+				"name": "writeTranscript",
+				"type": "string",
+				"description": "The updated field value after preserving the surrounding draft and applying its length limit."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "writeTranscript",
+				"inputs": [
+					{
+						"name": "writeTranscript.field",
+						"type": "WritingField",
+						"required": true,
+						"description": "The attached editable text input or textarea."
+					},
+					{
+						"name": "writeTranscript.before",
+						"type": "string",
+						"required": true,
+						"description": "The original draft before the selection captured when dictation began."
+					},
+					{
+						"name": "writeTranscript.after",
+						"type": "string",
+						"required": true,
+						"description": "The original draft after that selection."
+					},
+					{
+						"name": "writeTranscript.transcript",
+						"type": "string",
+						"required": true,
+						"description": "The latest complete transcript for this dictation session."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeTranscript",
+						"type": "string",
+						"description": "The updated field value after preserving the surrounding draft and applying its length limit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.shared-primitives-dictation-button-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/dictation-button/writeTranscript.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/dictation-button/writeTranscript.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
