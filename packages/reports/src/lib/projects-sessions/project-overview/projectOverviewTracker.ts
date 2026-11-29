@@ -22,15 +22,23 @@ import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
 
+// Home reads the full item list and active runs. Leave time for the linked device to send it.
+const homeTrackerReadMs = 8000;
+
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
+	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
 	const [items, runs, machines, providerPreference] = await Promise.all([
-		getTrackerJson(fetcher, TRACKER_GET_URLS.items),
-		getTrackerJson(fetcher, includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs),
-		getTrackerJson(fetcher, TRACKER_GET_URLS.machines),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
+		getTrackerJson(
+			fetcher,
+			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
+			timeoutMs
+		),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
 		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
 	return {
