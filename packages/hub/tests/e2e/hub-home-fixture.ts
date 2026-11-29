@@ -101,6 +101,7 @@ export async function hubHomeFixture(
 		await route.fulfill({
 			json: {
 				granted,
+				...(granted && { actorId: state.actor.id }),
 				snapshot: hasSnapshot ? snapshot : null,
 				controlled: [...controlled],
 				live,

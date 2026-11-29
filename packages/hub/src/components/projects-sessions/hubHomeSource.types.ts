@@ -7,6 +7,7 @@ import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-h
 import type { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
 import type { LinkedHome } from '../../services/networking-security/LinkedHomeService';
+import type { HomeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache.types';
 import type { HubHomeReads } from './hubHomeReads.types';
 
 /** The one Home reading of a signed-in page, shared by Home and the agents dock. */
@@ -20,6 +21,7 @@ export interface HubHomeSource {
 	readonly controlled: string[];
 	readonly link: RealtimeState | null;
 	readonly now: number;
+	readonly freshness: string;
 	send: SendHomeChat;
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	readDocument: HubHomeReads['readDocument'];
@@ -34,6 +36,9 @@ export interface HubHomeSource {
 
 /** What the shared source has read, as the page sees it. */
 export interface Readings {
+	account: string | null;
+	cached: HomeSnapshotCache | null;
+	updating: boolean;
 	home: ReadHomeResult | null;
 	live: LinkedHome | null;
 	link: RealtimeState | null;
@@ -43,6 +48,7 @@ export interface Readings {
 /** What a signed-in session holds while it reads: its own readers and its last full read. */
 export interface Reading {
 	reads: HubHomeReads | null;
+	readTurn: number;
 	readAllAt: number;
 	listeners: Set<() => void>;
 }

@@ -3,14 +3,13 @@
 <!-- @harness-uid u_k36nzpchr3 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount, setContext, tick, type Snippet } from 'svelte';
+	import { getContext, onMount, setContext, tick, type Snippet } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import Modal from '$shared/Modal.svelte';
 	import type { LoadSpecDocument } from '$shared/explorer-ui/explorer-kit/SpecDocumentView.types';
 	import type {
 		HomeChatReceipt,
-		HomeSection,
-		OwnerHomeSnapshot
+		HomeSection
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
@@ -22,6 +21,11 @@
 	import type { SendHomeChat } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+	import { desktopHomeReading } from '../../lib/stores/projects-sessions/desktopHomeReading.svelte';
+	import {
+		nativeAccountContext,
+		type NativeAccountContext
+	} from '../../models/development-tooling/Environment.types';
 	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
 	import { followTrackerSource } from '../../lib/development-tooling/tracker-inbox/followTrackerSource';
 	import { ProjectSyncService } from '../../services/projects-sessions/ProjectSyncService';
@@ -40,17 +44,20 @@
 		phone?: Snippet;
 		needsOnly?: boolean;
 	} = $props();
-	let home = $state.raw<OwnerHomeSnapshot | null>(null);
-	let settled = $state(false);
-	let now = $state(Date.now());
+	const account = getContext<NativeAccountContext>(nativeAccountContext);
+	const reading = desktopHomeReading(
+		() => account?.accountId,
+		() => workspace.bridge
+	);
+	const home = $derived(reading.home);
+	const now = $derived(reading.now);
 	let link = $state<RealtimeState | null>(null);
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string>();
 	let dialog = $state<'create' | 'devices' | null>(null);
 	let opener: HTMLElement | null = null;
-	let active = true;
 	const receipts = new SvelteMap<string, HomeChatReceipt>();
-	const sync = new ProjectSyncService({ refresh });
+	const sync = new ProjectSyncService({ refresh: reading.read });
 	provideHomeCosChat(
 		() => void sync.sync(),
 		() => workspace.bridge?.homeOutgoing
@@ -65,19 +72,9 @@
 			detail?.value?.flag?.attachments?.find(({ id }) => id === attachment.id)?.content ?? null
 		);
 	});
-	const view = $derived(desktopHomeView(home, workspace, settled, now));
-	async function refresh() {
-		const snapshot = await workspace.bridge?.homeSnapshot?.().catch(() => null);
-		if (!active) return;
-		home = snapshot ?? null;
-		settled = true;
-		now = Date.now();
-	}
+	const view = $derived(desktopHomeView(home, workspace, reading.settled, now));
 	const send: SendHomeChat = async (input) => {
-		const result = (await workspace.bridge?.homeChat?.(input)) ?? {
-			id: input.id,
-			status: 'refused'
-		};
+		const result = await reading.send(input);
 		receipts.set(result.id, result);
 		void sync.sync();
 		return result;
@@ -99,6 +96,7 @@
 	}
 
 	onMount(() => {
+		reading.start();
 		sync.start();
 		void sync.sync();
 		const source = workspace.bridge?.trackerInbox;
@@ -109,7 +107,7 @@
 				state: (state) => (link = state)
 			});
 		return () => {
-			active = false;
+			reading.stop();
 			stop?.();
 			sync.stop();
 		};
@@ -123,6 +121,7 @@
 			localOverview={home?.liveOverview}
 			{link}
 			{accountName}
+			freshness={reading.freshness}
 			{accountMenu}
 			{needsOnly}
 			needsHref={resolve('/') + '?view=needs-you'}

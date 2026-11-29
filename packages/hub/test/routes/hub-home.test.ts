@@ -20,6 +20,7 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 		expect(await first.json()).toEqual({ messages: [] });
 		expect(await (await serve(homeRequest('GET', { cookie }))).json()).toMatchObject({
 			granted: true,
+			actorId: OWNER,
 			snapshot: { plans: [plan] }
 		});
 		const denied = await serve(homeRequest('GET', { cookie: other }));

@@ -2,7 +2,7 @@
 	"name": "hub-cached-snapshot",
 	"goal": "Prove Hub Home restores the correct signed-in account snapshot on web and Mac while a refresh is pending, clears it on sign-out and rechecks Needs You before any write.",
 	"createdAt": "2026-11-29T11:35:34.442Z",
-	"updatedAt": "2026-11-29T11:35:34.442Z",
+	"updatedAt": "2026-11-29T11:44:45.107Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,7 +12,9 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T11:44:45.107Z",
+			"evidence": "Home spec records account admission, storage exclusions, stale-write guard, and fixture and release verification."
 		},
 		{
 			"id": "implement",

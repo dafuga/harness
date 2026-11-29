@@ -35,6 +35,15 @@
 	margin-left: auto;
 	font-size: var(--hx-type-size-sm);
 }
+.hh-home .hh-freshness {
+	flex: none;
+	inline-size: 10.5ch;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
 /* The account menu button: avatar and name in one 44px target. The negative margin keeps both
    where the mockup draws them; the padding is room for the hover wash and the focus ring. */
 .hh-home .hh-account > button,

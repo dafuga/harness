@@ -26,10 +26,10 @@ export interface HubHomeReadOptions {
 
 /** `read` fetches both sources again, `computers` only the linked ones; `close` ends both. */
 export interface HubHomeReads {
-	read: () => void;
+	read: () => Promise<void>;
 	/** A linked computer that showed the item takes the write itself; otherwise the Hub queues it. */
 	send: (message: HomeChatInput) => Promise<HomeChatReceipt>;
 	readDocument: LoadSpecDocument;
-	computers: () => void;
+	computers: () => Promise<void>;
 	close: () => void;
 }

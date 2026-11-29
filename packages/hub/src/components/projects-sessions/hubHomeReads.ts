@@ -55,7 +55,10 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 	let closed = false;
 	const stored = coalesced(async () => {
 		const reader = actor();
-		const result = await readHome(api);
+		if (!reader || closed) return;
+		const answer = await readHome(api);
+		const result =
+			answer.actorId && reader !== answer.actorId ? { granted: false, snapshot: null } : answer;
 		if (!closed && reader === actor()) options.home(result);
 	});
 	const linked = coalesced(async () => {
@@ -76,15 +79,19 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		}
 	);
 	return {
-		read() {
-			void stored();
-			void linked();
+		async read() {
+			await Promise.all([stored(), linked()]);
 		},
 		async send(message) {
-			const mine = !closed && linkedHome && linkedHome.actor === actor();
+			const reader = actor();
+			const refused = { id: message.id, status: 'refused' } as const;
+			if (closed || !reader) return refused;
+			const sent = linkedHome?.actor === reader ? await linkedHome.service.chat(message) : null;
 			const receipt =
-				(mine ? await linkedHome?.service.chat(message) : null) ??
-				(await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
+				sent ??
+				(closed || reader !== actor()
+					? refused
+					: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
 			if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
 			if (message.kind === 'answer') follower.read();
 			return receipt;
@@ -94,7 +101,7 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			() => linkedHome,
 			() => closed
 		),
-		computers: () => void linked(),
+		computers: linked,
 		close() {
 			closed = true;
 			follower.stop();
