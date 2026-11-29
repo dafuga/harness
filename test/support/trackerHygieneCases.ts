@@ -2,9 +2,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
-import { openHygieneBrowserFixture } from './support/trackerHygieneBrowserFixture';
-import { withTempDir } from './support/temporary';
-import { hygieneFixture, findHygieneTmux } from './support/trackerHygieneFixture';
+import { openHygieneBrowserFixture } from './trackerHygieneBrowserFixture';
+import { withTempDir } from './temporary';
+import { hygieneFixture, findHygieneTmux } from './trackerHygieneFixture';
 
 const tmux = findHygieneTmux();
 const scenarios = ['exit', 'stop', 'timeout'] as const;

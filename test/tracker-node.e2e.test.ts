@@ -1,3 +1,4 @@
+import './support/trackerHygieneCases';
 import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
 import { existsSync, realpathSync, unlinkSync } from 'node:fs';
