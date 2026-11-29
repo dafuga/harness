@@ -132,7 +132,6 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 		expect(existsSync(join(root, 'legacy-used'))).toBe(false);
 	});
 }, 25_000);
-
 test(
 	'a coordination-only hub lands a rebased PR using an exact receipt and pinned GitHub request',
 	proveTrackerLandingCli,
