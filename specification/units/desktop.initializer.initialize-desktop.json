@@ -210,6 +210,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-follow-app-theme",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-remote-control",
 			"via": "import",
 			"origin": "derived"
@@ -281,6 +286,11 @@
 		},
 		{
 			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.app-theme",
 			"via": "import",
 			"origin": "derived"
 		}

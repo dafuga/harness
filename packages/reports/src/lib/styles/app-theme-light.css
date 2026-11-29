@@ -1,0 +1,24 @@
+/* @harness-uid u_54hxqc6nkm */
+/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. Only base
+   colours are assigned here, on the same root, so every treatment the catalog mixes from them
+   follows. The accents are darkened until they read as text on paper and carry white as a fill. */
+:root[data-theme='light'] {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-secondary: #a9b1bb;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-success: #0c6645;
+	--hx-color-warning: #8f4300;
+	--hx-color-error: #ad1f28;
+	--hx-color-info: #1b5a99;
+	--hx-color-background: #f2f1eb;
+	--hx-color-surface: #ffffff;
+	--hx-color-surface-raised: #eceef2;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #33414f;
+	--hx-color-text-muted: #505c69;
+	--hx-color-border: #d5d9de;
+	--hx-color-border-strong: #a9b1bb;
+	--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
+}

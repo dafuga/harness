@@ -11,15 +11,7 @@
 	bottom: calc(var(--hh-dock-band) + var(--hx-space-8));
 }
 /* The iPhone draws edge to edge: the status bar takes the header's surface and the home
-   indicator the page's own ground, in both color schemes. */
+   indicator the page's own ground, in both themes. */
 html[data-environment='capacitor']:has(.native-home) body::before {
 	background: var(--hx-color-surface);
-}
-@media (prefers-color-scheme: light) {
-	html[data-environment='capacitor'] body:has(.native-home) {
-		background: color-mix(in srgb, var(--hx-color-text) 88%, var(--hx-color-primary));
-	}
-	html[data-environment='capacitor']:has(.native-home) body::before {
-		background: var(--hx-color-text);
-	}
 }

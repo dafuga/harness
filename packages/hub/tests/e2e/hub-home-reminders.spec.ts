@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { homeClock } from './hub-home-fixture-data';
 import { hubHomeFixture } from './hub-home-fixture';
 import { snoozeChoices } from '../../../reports/src/lib/projects-sessions/hub-home/reminderTimes';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
  * Upcoming reminders on Home: Work by project and Personal, each row with its time, Done and Snooze.
@@ -65,7 +66,8 @@ for (const size of ['desktop', 'phone'] as const) {
 			page
 		}) => {
 			await page.setViewportSize(sizes[size]);
-			await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+			await chooseTheme(page, scheme);
+			await page.emulateMedia({ reducedMotion: 'reduce' });
 			const fixture = await hubHomeFixture(page, 'default');
 			fixture.snapshot.reminders = reminders;
 			await page.goto('/');

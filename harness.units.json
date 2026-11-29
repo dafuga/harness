@@ -68,6 +68,24 @@
 	],
 	"references": [
 		{
+			"from": "packages/desktop/src/lib/styles/workspace-0.css",
+			"specifier": "$reports/lib/styles/app-theme-light.css",
+			"to": "packages/reports/src/lib/styles/app-theme-light.css",
+			"reason": "The shared app stylesheet loads the light theme through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/settings/+page.svelte",
+			"specifier": "$reports/components/shared-primitives/AppearanceSettings.svelte",
+			"to": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte",
+			"reason": "The Settings page offers the shared appearance switch through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/routes/settings/+page.svelte",
+			"specifier": "$reports/components/shared-primitives/AppearanceSettings.svelte",
+			"to": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte",
+			"reason": "The Settings page offers the shared appearance switch through the app build alias."
+		},
+		{
 			"from": "packages/hub/src/components/projects-sessions/DeliveredFeatures.svelte",
 			"specifier": "$shared/verification-evidence/VideoEvidence.svelte",
 			"to": "packages/reports/src/components/verification-evidence/VideoEvidence.svelte",

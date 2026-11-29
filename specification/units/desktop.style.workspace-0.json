@@ -22,6 +22,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "reports.style.app-theme-light",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.style.app-tokens",
 			"via": "style-import",
 			"origin": "derived"

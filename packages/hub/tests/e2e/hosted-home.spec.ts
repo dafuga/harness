@@ -9,6 +9,7 @@ import {
 	homeViewports,
 	macRelease
 } from './hosted-home';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 const archive = '/downloads/Harness-mac-arm64.zip';
 const pendingMac = 'Mac app coming soon';
@@ -126,7 +127,7 @@ for (const answer of ['missing', 'page'] as const)
 for (const view of views)
 	for (const scheme of ['light', 'dark'] as const)
 		test(`the homepage fits a ${view.name} and reads clearly in ${scheme}`, async ({ page }) => {
-			await page.emulateMedia({ colorScheme: scheme });
+			await chooseTheme(page, scheme);
 			await page.setViewportSize({ width: view.width, height: view.height });
 			await hostedFixture(page, { signedIn: false });
 			await macRelease(page, 'page');

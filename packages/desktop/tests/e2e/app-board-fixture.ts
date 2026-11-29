@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 import type { AppSurface, SampleCall } from './app-board-fixture.types';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
@@ -57,7 +58,8 @@ export async function appBoard(
 ) {
 	const { scheme = 'light', answers = true, state = 'online' } = options;
 	await page.setViewportSize(sizes[surface]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+	await chooseTheme(page, scheme);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
