@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 
+import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 
 export const staleDispatchHeartbeatKind = 'stale-dispatch-heartbeat';
@@ -20,5 +21,18 @@ export function isOutageAlert(kind: string): boolean {
 		kind === staleDispatchHeartbeatKind ||
 		trackerCosInboxKinds.has(kind) ||
 		kind.startsWith('credential exposure')
+	);
+}
+
+/** @pure Explicit decision cues in the CoS inbox get a separate, higher-priority batch. */
+export function isCosQuestion({ kind, reason }: TrackerWatchdogAlert): boolean {
+	return (
+		kind === 'chief-review' ||
+		kind === 'chief-review-emergency' ||
+		kind === 'flag-refused' ||
+		(trackerCosInboxKinds.has(kind) &&
+			/\b(?:need your (?:call|decision)|please decide|options\s*(?:[:(]|[A-D](?:[\s/),:]|$)))/i.test(
+				reason
+			))
 	);
 }

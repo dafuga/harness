@@ -408,7 +408,8 @@
 			{
 				"name": "primaryShardBootstrap.candidate",
 				"type": "CandidateTree",
-				"required": true
+				"required": true,
+				"description": "Exact release candidate commit and expected tree assigned to the primary Mac shard."
 			},
 			{
 				"name": "existingProof.cache",
@@ -1358,7 +1359,8 @@
 					{
 						"name": "primaryShardBootstrap.candidate",
 						"type": "CandidateTree",
-						"required": true
+						"required": true,
+						"description": "Exact release candidate commit and expected tree assigned to the primary Mac shard."
 					}
 				],
 				"outputs": [

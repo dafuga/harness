@@ -65,6 +65,7 @@
 			"trackerJobResponse",
 			"cosChatTitle",
 			"trackerMessageEndpoint",
+			"storeTrackerPeerMessage",
 			"MessageDependencies",
 			"RequestTarget",
 			"writeTrackerPlanning",
@@ -80,7 +81,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerLocalApiService.constructor.store",
@@ -370,6 +371,23 @@
 				"required": true
 			},
 			{
+				"name": "storeTrackerPeerMessage.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "storeTrackerPeerMessage.text",
+				"type": "unknown",
+				"required": true,
+				"description": "Text supplied to the peer-alert endpoint.",
+				"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+			},
+			{
+				"name": "storeTrackerPeerMessage.dependencies",
+				"type": "MessageDependencies",
+				"required": true
+			},
+			{
 				"name": "writeTrackerPlanning.request",
 				"type": "Request",
 				"required": true
@@ -564,6 +582,10 @@
 			{
 				"name": "trackerMessageEndpoint",
 				"type": "Promise<{ status: number; body: object } | undefined>"
+			},
+			{
+				"name": "storeTrackerPeerMessage",
+				"type": "unknown"
 			},
 			{
 				"name": "writeTrackerPlanning",
@@ -1110,6 +1132,36 @@
 					{
 						"name": "trackerMessageEndpoint",
 						"type": "Promise<{ status: number; body: object } | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "storeTrackerPeerMessage",
+				"inputs": [
+					{
+						"name": "storeTrackerPeerMessage.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "storeTrackerPeerMessage.text",
+						"type": "unknown",
+						"required": true,
+						"description": "Text supplied to the peer-alert endpoint.",
+						"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+					},
+					{
+						"name": "storeTrackerPeerMessage.dependencies",
+						"type": "MessageDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeTrackerPeerMessage",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
