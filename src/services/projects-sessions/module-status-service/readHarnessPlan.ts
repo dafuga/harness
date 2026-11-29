@@ -17,7 +17,7 @@ interface RegisteredContract {
 }
 
 interface Wave {
-	contracts?: Array<{ unit: string; verified_by?: unknown }>;
+	contracts?: Array<{ unit: string; review?: unknown; verified_by?: unknown }>;
 	skipped?: Array<{ unit: string }>;
 }
 
@@ -36,6 +36,12 @@ export async function readHarnessPlan(tree: CommitTreeAdapter): Promise<ModulePl
 	if (!units.length) throw new ExpectedCliError('Harness unit registry unavailable');
 	const active = units.filter((unit) => unit.status === 'active');
 	const total = new Set(active.map((unit) => unit.id));
+	const contracts = readContractStatus(active, waves, total);
+	const landed = await readLandedExamples(tree, files, total);
+	return { total, ...contracts, landed, unscoped: 0 };
+}
+
+function readContractStatus(active: RegisteredContract[], waves: Wave[], total: Set<string>) {
 	const written = new Set(
 		active.filter((unit) => unit.contract?.origin === 'declared').map((unit) => unit.id)
 	);
@@ -49,14 +55,13 @@ export async function readHarnessPlan(tree: CommitTreeAdapter): Promise<ModulePl
 		for (const item of wave.contracts ?? []) {
 			if (!total.has(item.unit)) continue;
 			written.add(item.unit);
-			if (passedContractReview(item.verified_by)) reviewed.add(item.unit);
+			if (passedContractReview(item.review ?? item.verified_by)) reviewed.add(item.unit);
 		}
 		for (const item of wave.skipped ?? []) {
 			if (total.has(item.unit)) exempt.add(item.unit);
 		}
 	}
-	const landed = await readLandedExamples(tree, files, total);
-	return { total, written, reviewed, landed, exempt, unscoped: 0 };
+	return { written, reviewed, exempt };
 }
 
 async function readLandedExamples(tree: CommitTreeAdapter, files: string[], total: Set<string>) {

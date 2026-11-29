@@ -14,7 +14,7 @@ test('counts distinct units, exact main evidence and attributable work in the la
 		expect(harness).toMatchObject({
 			main: f.harnessMain,
 			total: 5,
-			contracts: { written: 3, reviewed: 1, missing: 1, exempt: 1 },
+			contracts: { written: 3, reviewed: 2, missing: 1, exempt: 1 },
 			modules: { built: 2, landed: 2, queued: 1, failed: 0, running: 0 },
 			lastHour: [{ device: 'mb2', built: 1 }],
 			etaHours: 2,

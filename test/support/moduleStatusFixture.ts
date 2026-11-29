@@ -98,6 +98,14 @@ function harnessFiles() {
 				{
 					unit: 'service.new',
 					verified_by: [{ reviewer: 'opus', verdict: 'pass', reviewed_at: reviewDate }]
+				},
+				{
+					unit: 'service.existing',
+					review: { reviewer: 'opus', date: reviewDate, verdict: 'pass' }
+				},
+				{
+					unit: 'service.pending',
+					review: { reviewer: 'opus', date: reviewDate, verdict: 'fail' }
 				}
 			],
 			skipped: [{ unit: 'service.exempt' }]
