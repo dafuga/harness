@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
+import { denyDictation, dictate, mockDictation } from './support/dictationMock';
 import { captureNeedsYou } from './hub-home-capture';
 import {
 	cardPanel,
@@ -19,6 +20,7 @@ import {
 test.setTimeout(60000);
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home asks go to Chief of Staff without an Agents modal (${size})`, async ({ page }) => {
+		await mockDictation(page);
 		const fixture = await needsYouHome(page, size, 'two-asks');
 		const rows = needCards(page);
 		if (size === 'phone')
@@ -84,6 +86,18 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const field = modal.getByRole('textbox', { name: 'Your answer' });
 		await expect(field).toBeFocused();
 		await expect(modal.getByRole('button', { name: 'Send answer' })).toBeDisabled();
+		const mic = modal.getByRole('button', { name: 'Start dictation' });
+		await mic.click();
+		await expect(modal.getByText('Listening…', { exact: false })).toBeVisible();
+		await denyDictation(page);
+		await expect(modal.getByText('Allow microphone access to use dictation.')).toBeVisible();
+		await expect(field).toBeEditable();
+		await mic.click();
+		await expect(modal.getByText('Listening…', { exact: false })).toBeVisible();
+		await dictate(page, 'Ship it Friday after the freeze.');
+		await expect(field).toHaveValue('Ship it Friday after the freeze.');
+		await captureNeedsYou(page, `hub-other-modal-dictating-${size}`);
+		await modal.getByRole('button', { name: 'Stop dictation' }).click();
 		await field.fill('Ship it Friday,\nafter the freeze.');
 		await captureNeedsYou(page, `hub-other-modal-${size}`);
 		await page.keyboard.press('Escape');
