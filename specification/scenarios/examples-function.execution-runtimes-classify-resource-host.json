@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-classify-resource-host",
+	"title": "function.execution-runtimes-classify-resource-host examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-classify-resource-host"],
+	"builds": [],
+	"states": [
+		{
+			"id": "classifies-a-fresh-healthy-sample-as-ok",
+			"title": "Classifies a fresh healthy sample as ok",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-a-missing-or-stale-sample-offline",
+			"title": "Marks a missing or stale sample offline",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-low-idle-cores-busy",
+			"title": "Marks low idle cores busy",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-critical-memory-pressure-overloaded",
+			"title": "Marks critical memory pressure overloaded",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-classify-resource-host.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"classifies-a-fresh-healthy-sample-as-ok",
+				"marks-a-missing-or-stale-sample-offline",
+				"marks-low-idle-cores-busy",
+				"marks-critical-memory-pressure-overloaded"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"classifies-a-fresh-healthy-sample-as-ok",
+				"marks-a-missing-or-stale-sample-offline",
+				"marks-low-idle-cores-busy",
+				"marks-critical-memory-pressure-overloaded"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"classifies-a-fresh-healthy-sample-as-ok",
+				"marks-a-missing-or-stale-sample-offline",
+				"marks-low-idle-cores-busy",
+				"marks-critical-memory-pressure-overloaded"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-stored-tracker-attachments",
+	"title": "function.projects-sessions-stored-tracker-attachments examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-stored-tracker-attachments"],
+	"builds": [],
+	"states": [
+		{
+			"id": "stores-nothing-for-missing-attachments",
+			"title": "Stores nothing for missing attachments",
+			"coverage": "required"
+		},
+		{
+			"id": "stores-a-link-only-design-without-documents",
+			"title": "Stores a link-only design without documents",
+			"coverage": "required"
+		},
+		{
+			"id": "packs-a-spec-document-that-reads-back-intact",
+			"title": "Packs a spec document that reads back intact",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-empty-lists-and-specs-without-text",
+			"title": "Rejects empty lists and specs without text",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-stored-tracker-attachments.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"stores-nothing-for-missing-attachments",
+				"stores-a-link-only-design-without-documents",
+				"packs-a-spec-document-that-reads-back-intact",
+				"rejects-empty-lists-and-specs-without-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"stores-nothing-for-missing-attachments",
+				"stores-a-link-only-design-without-documents",
+				"packs-a-spec-document-that-reads-back-intact",
+				"rejects-empty-lists-and-specs-without-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"stores-nothing-for-missing-attachments",
+				"stores-a-link-only-design-without-documents",
+				"packs-a-spec-document-that-reads-back-intact",
+				"rejects-empty-lists-and-specs-without-text"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
