@@ -1,22 +1,37 @@
 import { expect, test } from 'vitest';
 import { mergeHomeSnapshots } from '../../../../reports/src/components/projects-sessions/hub-home/hubHomeMerge';
-import { parseLinkedHome } from '../../../src/routes/api/hub-home/homeLivePayload';
 import { parseHomePayload } from '../../../src/routes/api/hub-home/homePayload';
+import { LinkedHomeService } from '../../../src/services/networking-security/LinkedHomeService';
 import { moduleStatusProjectionFixture } from '../../../../../test/support/moduleStatusProjectionFixture';
 import { recordedTracker } from '../../support/recordedTracker';
 import { recordedMacAnswer } from '../../support/recordedTrackerMac';
+
+const api = {
+	get: async () => ({ computers: [{ hostId: 'a'.repeat(64), name: 'Mac', online: true }] })
+};
+
+function linkedOverview(answer: unknown) {
+	const service = new LinkedHomeService(
+		api as never,
+		'owner',
+		() => ({ home: async () => answer, close: () => {} }) as never
+	);
+	return service.read().finally(() => service.close());
+}
 
 test('linked Home keeps the aggregate, and stored Home strips it', async () => {
 	const answer = await recordedMacAnswer(recordedTracker());
 	const status = moduleStatusProjectionFixture('2026-11-29T22:00:00.000Z');
 	const linked = { ...answer, liveOverview: { ...answer.liveOverview, moduleStatus: status } };
-	expect(parseLinkedHome(linked).liveOverview?.moduleStatus).toEqual(status);
+	expect((await linkedOverview(linked)).snapshot?.liveOverview?.moduleStatus).toEqual(status);
 	expect(parseHomePayload(linked).liveOverview).toBeUndefined();
 	const bad = {
 		...linked,
 		liveOverview: { ...linked.liveOverview, moduleStatus: { ...status, projects: [] } }
 	};
-	expect(parseLinkedHome(bad).liveOverview?.moduleStatus).toBeUndefined();
+	const sanitized = (await linkedOverview(bad)).snapshot?.liveOverview;
+	expect(sanitized).toBeDefined();
+	expect(sanitized?.moduleStatus).toBeUndefined();
 });
 
 test('a second linked computer cannot add a replica to the totals', async () => {
