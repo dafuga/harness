@@ -56,17 +56,17 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 export async function exerciseRepair(
 	root: string,
 	steps: { id: string }[],
-	scoped: boolean
+	template: string
 ): Promise<void> {
 	const frozen = await readFile(join(root, 'proof.ts'), 'utf8');
 	for (const step of steps.filter((item) => item.id !== 'verify')) {
 		const next = await runHarness(['loop', 'next', 'repair', '--json'], root);
 		expect(JSON.parse(next.stdout).step.id).toBe(step.id);
 		if (step.id === 'red' || step.id === 'green') {
-			await phaseProof(root, step.id, frozen, scoped, !frozen.includes('HARNESS_EVIDENCE_DIR'));
+			await phaseProof(root, step.id, frozen, template);
 		}
 		if (step.id === 'implement') {
-			if (scoped) {
+			if (template === 'regression-prevention') {
 				await writeFile(join(root, 'package.json'), packageManifest(2));
 				await writeFile(join(root, 'playwright.config.ts'), 'export const offset = 1;');
 			} else {
@@ -140,9 +140,9 @@ async function phaseProof(
 	root: string,
 	phase: string,
 	frozen: string,
-	scoped: boolean,
-	commandOnly: boolean
+	template: string
 ): Promise<void> {
+	const scoped = template === 'regression-prevention';
 	if (phase === 'red') await rejectMissingProof(root);
 	const result = await runHarness(['loop', 'evaluate', 'repair', '--json'], root, false);
 	expect(JSON.parse(result.stdout).passed).toBe(phase === 'green');
@@ -158,6 +158,11 @@ async function phaseProof(
 		phase,
 		status: phase === 'red' ? 'failed' : 'passed'
 	});
+	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
+	if (template === 'fix') {
+		expect(saved.captures).toBeUndefined();
+		return;
+	}
 	expect(saved.measurements, 'focused proof retains benchmark measurements').toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -168,11 +173,6 @@ async function phaseProof(
 		])
 	);
 	if (scoped) expect(saved.fixInputs).toEqual(buildInputs);
-	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
-	if (commandOnly) {
-		expect(saved.captures).toBeUndefined();
-		return;
-	}
 	expect(
 		saved.captures ?? [],
 		'focused screenshots survive the committed checkpoint'
