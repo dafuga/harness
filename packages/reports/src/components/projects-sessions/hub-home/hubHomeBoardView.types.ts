@@ -1,5 +1,6 @@
 // @harness-uid u_ycw5bvew23
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
+import type { HomeInfoCard } from '$reports/lib/projects-sessions/hub-home/homeForYou.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
 /**
@@ -12,6 +13,7 @@ export type BoardColumnId = 'needs' | 'todo' | 'progress' | 'waiting' | 'done';
 export type BoardViewCard = Omit<HomeBoardCard, 'column'> & {
 	column: BoardColumnId;
 	ask?: HomeOpenAsk;
+	info?: HomeInfoCard;
 };
 
 export interface BoardFilter {

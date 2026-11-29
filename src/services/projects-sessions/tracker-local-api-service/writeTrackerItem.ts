@@ -4,6 +4,7 @@ import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTr
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
+import { writeTrackerForYou } from './trackerForYouWrite';
 import { readActor } from './trackerLocalActor';
 import {
 	itemAction,
@@ -27,6 +28,8 @@ export async function writeTrackerItem(
 	[, id, verb]: string[],
 	ports: TrackerLocalApiDependencies
 ): Promise<Response | undefined> {
+	if (verb === 'inform' || verb === 'read')
+		return writeTrackerForYou(request, ['items', id, verb], ports);
 	const route = itemRoute(request.method, { id, verb }, ports);
 	if (!route) return undefined;
 	const input = await readItemBody(request);
