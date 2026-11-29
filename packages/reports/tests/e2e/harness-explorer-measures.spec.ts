@@ -3,14 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { at, checkpoint, explorer } from './support/explorer';
 import { captureSections, viewports } from './support/harnessCapture';
-import { revision, seeded, short, withMeasuredModel } from './support/harnessHistory';
+import { home, revision, seeded, short } from './support/harnessHistory';
 import { fits } from './support/sharedSelect';
 import type { HarnessRevision } from '../../src/models/explorer-ui/Harness.types';
-import { explorerKindCategory } from '../../../../src/utils/explorerRoute';
-
-const measurementTest = test.extend<{ measuredRevision: HarnessRevision }>({
-	measuredRevision: async ({}, use) => withMeasuredModel(commits.shelled, use)
-});
+import { explorerCategory } from '../../src/utils/explorer-ui/explorerCategory';
 
 /** Evidence runs require both observed figures, not merely a successful navigation. */
 function expectRuntimeObservations(state: string, category: string): void {
@@ -28,48 +24,48 @@ function expectRuntimeObservations(state: string, category: string): void {
 }
 
 for (const viewport of viewports)
-	measurementTest(
-		`every entity kind shows selected source measurements at ${viewport.id} width`,
-		async ({ page, measuredRevision }) => {
-			await page.setViewportSize({ width: viewport.width, height: viewport.height });
-			for (const category of [
-				'pages',
-				'layouts',
-				'components',
-				'functions',
-				'configs',
-				'services',
-				'models'
-			]) {
-				const unit = measuredRevision.registry.units.find(
-					(unit) =>
-						explorerKindCategory(unit.kind) === category &&
-						(category !== 'functions' || unit.id === 'function.slugify')
-				)!;
-				expect(unit, `the standard fixture covers ${category}`).toBeDefined();
-				await page.goto(at('feature/shells', commits.shelled, `${category}/${unit.id}`));
-				const profile = page.getByRole('region', { name: 'Performance profile', exact: true });
-				await expect(profile).toBeVisible();
-				await checkpoint(page, `current-measurements-${category}-${viewport.id}`);
-				expectRuntimeObservations(`current-measurements-${category}-${viewport.id}`, category);
-				for (const name of ['Source size', 'Complexity']) {
-					const after = profile
-						.getByRole('row', { name: new RegExp(`^${name} `) })
-						.getByRole('cell')
-						.nth(1);
-					await expect(metric(page, name).or(after)).toHaveText(/^\d/);
-				}
-				await captureSections(page, `current-measurements-${category}-${viewport.id}`, checkpoint);
-				await page.goto(at('feature/shells', commits.shelled, `${category}/${unit.id}/details`));
-				const tab = category === 'pages' ? 'Models' : 'Contract';
-				await expect(page.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
-					'aria-selected',
-					'true'
-				);
-				await checkpoint(page, `details-measurements-${category}-${viewport.id}`);
+	test(`every entity kind shows selected source measurements at ${viewport.id} width`, async ({
+		page
+	}) => {
+		const measuredRevision = revision<HarnessRevision>(commits.shelled);
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		for (const category of [
+			'pages',
+			'layouts',
+			'components',
+			'functions',
+			'configs',
+			'services',
+			'models'
+		]) {
+			const unit = measuredRevision.registry.units.find(
+				(unit) =>
+					explorerCategory(unit) === category &&
+					(category !== 'functions' || unit.id === 'function.slugify')
+			)!;
+			expect(unit, `the standard fixture covers ${category}`).toBeDefined();
+			await page.goto(at('feature/shells', commits.shelled, `${category}/${unit.id}`));
+			const profile = page.getByRole('region', { name: 'Performance profile', exact: true });
+			await expect(profile).toBeVisible();
+			await checkpoint(page, `current-measurements-${category}-${viewport.id}`);
+			expectRuntimeObservations(`current-measurements-${category}-${viewport.id}`, category);
+			for (const name of ['Source size', 'Complexity']) {
+				const after = profile
+					.getByRole('row', { name: new RegExp(`^${name} `) })
+					.getByRole('cell')
+					.nth(1);
+				await expect(metric(page, name).or(after)).toHaveText(/^\d/);
 			}
+			await captureSections(page, `current-measurements-${category}-${viewport.id}`, checkpoint);
+			await page.goto(at('feature/shells', commits.shelled, `${category}/${unit.id}/details`));
+			const tab = category === 'pages' ? 'Models' : 'Contract';
+			await expect(page.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
+				'aria-selected',
+				'true'
+			);
+			await checkpoint(page, `details-measurements-${category}-${viewport.id}`);
 		}
-	);
+	});
 
 const { commits, keptBranch } = seeded();
 const { explorerUnits: units } = explorer();

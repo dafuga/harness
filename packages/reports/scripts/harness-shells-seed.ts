@@ -36,6 +36,16 @@ export async function seedShells(
 ): Promise<Record<'framed' | 'framedBaseline' | 'shelled' | 'shellRetained', string>> {
 	await repo.git(['checkout', '-q', '-b', shellsBranch, from]);
 	await repo.write(file, frame('Titles'));
+	await repo.write(
+		'src/models/AcceptancePayload.ts',
+		[
+			'/** Stores a title payload in the synthetic Explorer history. */',
+			'export class AcceptancePayload {',
+			"\tstatic readonly definition = { table: 'payloads', fields: { id: { type: 'string' } } };",
+			'}',
+			''
+		].join('\n')
+	);
 	await repo.harness(['units', 'index', '--write']);
 	await explain(repo, 'Adds a frame that puts the title list under a heading.');
 	const framed = await repo.commit('feat: add a frame around the title list');
