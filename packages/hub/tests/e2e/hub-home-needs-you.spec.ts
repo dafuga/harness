@@ -137,9 +137,9 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	await expect(rowOf(page, 'harbor')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 	const navigation = page.getByRole('navigation', { name: 'Pages', exact: true });
-	expect(await navigation.evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)).toBe(
-		true
-	);
+	expect(
+		await navigation.evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)
+	).toBe(true);
 	await captureNeedsYou(page, 'hub-home-cached-phone');
 	await page.setViewportSize(viewport);
 	const choice = (await openAsk(page, 'harbor')).getByRole('button', { name: /Hold harbor/ });
