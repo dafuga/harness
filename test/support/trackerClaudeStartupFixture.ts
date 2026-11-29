@@ -108,7 +108,7 @@ export async function verifyOwnedWorktreeTrust(repo: TemporaryRepo) {
 export async function verifyClaudeLinkage(repo: TemporaryRepo) {
 	await withClaudeLaunch(repo, 'ready', async ({ root, database, runtime, tick }) => {
 		await tick();
-		const name = 'Harness: Synthetic Claude launch  tmux format';
+		const name = 'Harness: Synthetic Claude launch;  tmux format '.padEnd(78, 'x');
 		expect(readFileSync(join(root, 'window-names'), 'utf8').trim()).toBe(name);
 		expect((await managedTrackerItemRequest(runtime, claudeItem, 'done')).ok).toBe(true);
 		await tick();
@@ -182,7 +182,9 @@ async function withClaudeLaunch(
 			itemId: claudeItem,
 			fields: {
 				title:
-					mode === 'ready' ? 'Synthetic Claude launch #( tmux format' : 'Synthetic Claude launch',
+					mode === 'ready'
+						? 'Synthetic Claude launch; #( tmux format '.padEnd(71, 'x') + ';; continued'
+						: 'Synthetic Claude launch',
 				status: 'open',
 				kind: 'task',
 				project: 'Harness',
