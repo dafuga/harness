@@ -1,5 +1,6 @@
 // @harness-uid u_bya7wvvkm5
 import type { ModuleTaskQueue } from './ModuleTaskRepository.types';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { TaskQueueContentionError } from './ModuleTaskRepository.types';
 import { GitAdapter } from '../../adapters/git-source-history/GitAdapter';
 import { stableJson } from '../../utils/development-tooling/stableJson';
@@ -8,12 +9,24 @@ import { syncTaskQueue } from './module-task-repository/syncTaskQueue';
 import { taskOwner } from './module-task-repository/taskOwner';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 export { featureSchema, taskInputSchema } from './module-task-repository/taskSchemas';
+
+type QueueGuard = (
+	root: string,
+	before: { commit?: string; data: ModuleTaskQueue },
+	after: ModuleTaskQueue
+) => Promise<void>;
+
 /** A Git-committed queue shared by this repository's worktrees; source and index are untouched. */
 export class ModuleTaskRepository {
+	private static readonly updateGuard = new AsyncLocalStorage<QueueGuard>();
 	private readonly git: GitAdapter;
 	readonly ref = 'refs/harness/tasks';
 	constructor(readonly root: string) {
 		this.git = new GitAdapter(root);
+	}
+	/** Apply a scoped precondition to each compare-and-swap attempt in one operation. */
+	static withUpdateGuard<T>(guard: QueueGuard, operation: () => Promise<T>): Promise<T> {
+		return this.updateGuard.run(guard, operation);
 	}
 	async read() {
 		const commit = await this.git.attempt(['rev-parse', '--verify', this.ref]);
@@ -31,8 +44,10 @@ export class ModuleTaskRepository {
 		for (let attempt = 0; attempt < 16; attempt++) {
 			const before = await this.read(),
 				after = JSON.parse(stableJson(before.data)) as ModuleTaskQueue;
-			const value = change(after),
-				validated = queueSchema.parse(after);
+			const value = change(after);
+			const guard = ModuleTaskRepository.updateGuard.getStore();
+			if (guard) await guard(this.root, before, after);
+			const validated = queueSchema.parse(after);
 			this.preserveContracts(before.data, validated);
 			const text = stableJson(validated);
 			if (text === stableJson(before.data)) return { value, commit: before.commit };
