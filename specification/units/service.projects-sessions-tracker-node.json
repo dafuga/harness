@@ -249,14 +249,12 @@
 			{
 				"name": "readTrackerSyncAuth.config",
 				"type": "TrackerNodeConfig",
-				"required": true,
-				"description": "Tracker role and paths to individually configured node credentials."
+				"required": true
 			},
 			{
 				"name": "readTrackerSyncAuth.secret",
 				"type": "string",
-				"required": true,
-				"description": "Shared fleet key or this spoke’s upstream signing key, loaded from the private key file."
+				"required": true
 			},
 			{
 				"name": "verifyTrackerLegacyFence.config",
@@ -456,8 +454,7 @@
 			},
 			{
 				"name": "readTrackerSyncAuth",
-				"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>",
-				"description": "Shared verifier and any configured node or outgoing-owner verifiers."
+				"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
 			},
 			{
 				"name": "verifyTrackerLegacyFence",
@@ -897,21 +894,18 @@
 					{
 						"name": "readTrackerSyncAuth.config",
 						"type": "TrackerNodeConfig",
-						"required": true,
-						"description": "Tracker role and paths to individually configured node credentials."
+						"required": true
 					},
 					{
 						"name": "readTrackerSyncAuth.secret",
 						"type": "string",
-						"required": true,
-						"description": "Shared fleet key or this spoke’s upstream signing key, loaded from the private key file."
+						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "readTrackerSyncAuth",
-						"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>",
-						"description": "Shared verifier and any configured node or outgoing-owner verifiers."
+						"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
 					}
 				],
 				"errors": [
