@@ -14,6 +14,8 @@ export async function assertPreviewLoading(content: Locator, id: string, variant
 	);
 	if (id === 'reports.component.entity-states')
 		await expect(content).not.toContainText('Loading recorded capture…');
+	if (id === 'hub.component.projects-sessions-delivered-features')
+		await expect(content.getByText('No delivery videos yet.')).toBeVisible();
 }
 
 function previewLoadingMessage(id: string, variant: string): string | undefined {
