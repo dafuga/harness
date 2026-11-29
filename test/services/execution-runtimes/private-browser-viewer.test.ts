@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { rm } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -9,12 +9,60 @@ import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserViewerService } from '../../../src/services/execution-runtimes/PrivateBrowserViewerService';
+import { createPrivateViewer } from '../../../src/workflows/accounts-access/serve-credential-broker/createPrivateViewer';
 import { createTempDirectory } from '../../support/temporary';
 
 const host = 'private-viewer.example.test';
 const origin = `https://${host}`;
 const deviceId = 'vault-approver';
 const proof = { host, 'cf-access-jwt-assertion': 'synthetic-access-assertion' };
+
+test('a protected request files a Tracker flag with the public entry URL only', async () => {
+	const root = await createTempDirectory('private-viewer-flag-');
+	const executable = join(root, 'tracker');
+	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
+	const devices = new ViewerDeviceRepository(join(root, 'pairing'));
+	const { token } = enroll(devices);
+	const gate = new PrivateBrowserGateService({
+		revokeInput: async () => undefined,
+		disposeForm: async () => undefined,
+		verifyResult: async () => true
+	});
+	const viewer = createPrivateViewer(
+		{
+			port: 0,
+			assets: root,
+			pairedDevice: createHash('sha256').update(token).digest('hex'),
+			remote: { host, devices, authorize: async () => undefined },
+			tracker: { executable, item: 'fixture1' },
+			pipe: () => {
+				throw new Error('No screen before device input');
+			},
+			prepare: async () => {
+				expect(await gate.read(async () => 'unsafe')).toBeUndefined();
+			}
+		},
+		gate,
+		deviceId
+	);
+	try {
+		await gate.recover();
+		const receipt = await gate.request(deviceId, viewer.prepare);
+		expect(await viewer.show(receipt!.requestId)).toBe(true);
+		const args = await readFile(`${executable}.args`, 'utf8');
+		expect(args.split('\n').slice(0, 3)).toEqual([
+			'flag',
+			'fixture1',
+			`Open the private browser to enter the requested information and tap Done. ${origin}/`
+		]);
+		expect(args).not.toContain(receipt!.requestId);
+		expect(args).not.toContain(token);
+	} finally {
+		await gate.close();
+		await viewer.service.close();
+		await rm(root, { recursive: true, force: true });
+	}
+});
 
 test('the paired viewer completes only the active private request and its screen closes before disposal', async () => {
 	const root = await createTempDirectory('private-viewer-');
@@ -26,7 +74,7 @@ test('the paired viewer completes only the active private request and its screen
 	const disposeForm = vi.fn(async () => {
 		if (pipe.mock.calls.length) expect(screen.destroyed).toBe(true);
 	});
-	const gate = new PrivateBrowserGateService({
+	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
 		revokeInput: async () => viewer.revoke(),
 		disposeForm,
 		verifyResult: async () => true

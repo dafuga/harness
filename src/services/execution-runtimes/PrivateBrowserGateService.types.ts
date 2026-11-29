@@ -21,9 +21,12 @@ export interface PrivateBrowserRequest {
 	deviceId: string;
 	expiresAt: number;
 	expiry: ReturnType<typeof setTimeout>;
-	drained: Promise<unknown>;
+	drained: Promise<boolean>;
+	preparation: AbortController;
 	native?: { controller: AbortController; drained: Promise<void> };
 }
+
+export type PrivateBrowserPreparation = (signal: AbortSignal) => Promise<void>;
 
 export interface PrivateBrowserReceipt {
 	readonly requestId: string;
