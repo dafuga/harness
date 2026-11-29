@@ -9,6 +9,7 @@ import {
 	homeRunPayload
 } from '$reports/lib/projects-sessions/hub-home/homeProviderPayload';
 import { controlledIdPattern } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import { homeMessageLimit } from '$reports/lib/projects-sessions/hub-home/homeTrackerThread';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
 	trackerArtifactMaxBytes,
@@ -75,7 +76,11 @@ const agent = z.object({
 	question: text(2000).nullable(),
 	options,
 	confirm: z.enum(['deploy', 'money', 'secret']).optional(),
-	messages: z.array(message).max(20)
+	// Older Macs could append the current question or answer after capping the thread.
+	messages: z
+		.array(message)
+		.max(homeMessageLimit + 1)
+		.transform((messages) => messages.slice(-homeMessageLimit))
 });
 
 // A listed ask is always answerable by tap: 2 to 4 choices, exactly one recommended.
