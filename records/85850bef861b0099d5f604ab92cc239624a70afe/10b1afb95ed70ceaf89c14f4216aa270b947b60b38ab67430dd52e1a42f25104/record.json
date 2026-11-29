@@ -1,0 +1,740 @@
+{
+	"id": "10b1afb95ed70ceaf89c14f4216aa270b947b60b38ab67430dd52e1a42f25104",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/7c1231e806b33171e97470bde2af3514c3e613db9b545c611e1d77f445e09c9d/worktree",
+	"source": {
+		"commit": "85850bef861b0099d5f604ab92cc239624a70afe",
+		"tree": "e669d6270ce65b51202347eadce2c5c6bd411859",
+		"base": null
+	},
+	"profile": {
+		"id": "b1ac200134b5ecb6",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 8.0.1-3ubuntu2 Copyright (c) 2007-2025 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-11-29T23:50:26.255Z",
+	"finishedAt": "2026-11-29T23:53:04.780Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 43252,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 2448,
+				"sha256": "8a51be390bdba3d1b17c0d7abc711fcfe3933d295d519d7b97565e9cbee87815"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"states": [
+				{
+					"id": "reports-component-shared-primitives-dictation-field",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 76,
+								"width": 896,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-desktop.png",
+							"sha256": "854514ebdcc89841f4cabe073edb812af509c9b954d96c114c707e5219c72317",
+							"bytes": 1630,
+							"capturedAt": "2026-11-29T23:53:03.463Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "reports-component-shared-primitives-dictation-field",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-profile.json",
+							"sha256": "8885531c94448006273ac7624da3f44dd626dff4729b448a81ccc85772b4c696",
+							"bytes": 772,
+							"capturedAt": "2026-11-29T23:53:03.464Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field",
+							"viewport": "tablet",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 752,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-tablet.png",
+							"sha256": "24f7866759617ce55bb8444280f96411c62aadd9c4ac5f542d8400f192480d99",
+							"bytes": 1594,
+							"capturedAt": "2026-11-29T23:53:03.472Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field",
+							"viewport": "mobile",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 374,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-mobile.png",
+							"sha256": "2863ec6beb832e84bb46175ace4fe3ee6310456a29392903e1b27c7729d38b09",
+							"bytes": 1461,
+							"capturedAt": "2026-11-29T23:53:03.478Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						}
+					]
+				},
+				{
+					"id": "reports-component-shared-primitives-dictation-field-starting",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-starting",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 76,
+								"width": 896,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-desktop.png",
+							"sha256": "259c2955b08f5f6816a15bf289a39a40ac7fd29315d55c81b163b2503c77908b",
+							"bytes": 3855,
+							"capturedAt": "2026-11-29T23:53:03.466Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "reports-component-shared-primitives-dictation-field-starting",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-profile.json",
+							"sha256": "591ebe0e95dbdc8a10d4db3e5542f5331a2d431521e2299cadd8c1d817fe4b11",
+							"bytes": 789,
+							"capturedAt": "2026-11-29T23:53:03.466Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-starting",
+							"viewport": "tablet",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 752,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-tablet.png",
+							"sha256": "f6ea1860754ffb9855a00470f1019191d26f893e8c86878042d2e8b3f16ec465",
+							"bytes": 3769,
+							"capturedAt": "2026-11-29T23:53:03.474Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-starting",
+							"viewport": "mobile",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 374,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-mobile.png",
+							"sha256": "e7b2b49f22ab4de935be1a3eb5f9f820826f05097f40dc8d47c742f89979c22c",
+							"bytes": 3527,
+							"capturedAt": "2026-11-29T23:53:03.479Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						}
+					]
+				},
+				{
+					"id": "reports-component-shared-primitives-dictation-field-listening",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-listening",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 76,
+								"width": 896,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-desktop.png",
+							"sha256": "3266e1c08da143ad4b115a48dc5f3d28e5b5cc231ee502397d0b5692ef11438a",
+							"bytes": 7352,
+							"capturedAt": "2026-11-29T23:53:03.468Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "reports-component-shared-primitives-dictation-field-listening",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-profile.json",
+							"sha256": "aaa1ba1dacef6c58dc06301dcaab725fa66ce72780dc0fe4b8ed9400eb14c173",
+							"bytes": 791,
+							"capturedAt": "2026-11-29T23:53:03.468Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-listening",
+							"viewport": "tablet",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 752,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-tablet.png",
+							"sha256": "e3d7453cc00a417910138042e76ba4d32b22b3f783c54ea8c9a6c5467a07f2ab",
+							"bytes": 6983,
+							"capturedAt": "2026-11-29T23:53:03.475Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-listening",
+							"viewport": "mobile",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 374,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-mobile.png",
+							"sha256": "b56cc128abb47068a8d9191d0d3c7c652be6dea87ebd841457b91406492bb12d",
+							"bytes": 6960,
+							"capturedAt": "2026-11-29T23:53:03.480Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						}
+					]
+				},
+				{
+					"id": "reports-component-shared-primitives-dictation-field-permission-denied",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-permission-denied",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 76,
+								"width": 896,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-desktop.png",
+							"sha256": "65b2dc471a841dc07bed66fadad7077fec6e5b9c43948589e51b05b499acefd1",
+							"bytes": 4878,
+							"capturedAt": "2026-11-29T23:53:03.470Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "reports-component-shared-primitives-dictation-field-permission-denied",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-profile.json",
+							"sha256": "78246e48fbdf404bbb17278d833f8b3d7d1eeb54ae0d2e59c6ca3affaf5828f6",
+							"bytes": 806,
+							"capturedAt": "2026-11-29T23:53:03.470Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-permission-denied",
+							"viewport": "tablet",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 752,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-tablet.png",
+							"sha256": "7ea2ba8cb20266d7ae42a3855af863daa47a32c3da1a702f4454465c25bd7680",
+							"bytes": 4962,
+							"capturedAt": "2026-11-29T23:53:03.477Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-permission-denied",
+							"viewport": "mobile",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 374,
+								"height": 111
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-mobile.png",
+							"sha256": "0c82db927980bf3147df2297e189b520c3864b03e863901bc80241fbae75ba35",
+							"bytes": 4704,
+							"capturedAt": "2026-11-29T23:53:03.481Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						}
+					]
+				},
+				{
+					"id": "reports-component-shared-primitives-dictation-field-disabled",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-disabled",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 76,
+								"width": 896,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-desktop.png",
+							"sha256": "f9d45e8679d32d1997337acc1631a65383c685894328331071e31410e6f100e3",
+							"bytes": 1686,
+							"capturedAt": "2026-11-29T23:53:03.471Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "reports-component-shared-primitives-dictation-field-disabled",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-profile.json",
+							"sha256": "6ce698d38e8af13fcb9503d438c4cf81121d11473d0e61f1bbe4f875f672e628",
+							"bytes": 790,
+							"capturedAt": "2026-11-29T23:53:03.471Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-disabled",
+							"viewport": "tablet",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 752,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-tablet.png",
+							"sha256": "0039fccd8d1ee2dc5c5015b23ac53e9890e42a1dbf6d9e653e4b3933b3307c56",
+							"bytes": 1647,
+							"capturedAt": "2026-11-29T23:53:03.478Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "reports-component-shared-primitives-dictation-field-disabled",
+							"viewport": "mobile",
+							"clip": {
+								"x": 8,
+								"y": 70,
+								"width": 374,
+								"height": 89
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-mobile.png",
+							"sha256": "63b1da296ec674b077b82c1ceb19ec4b46426cafe0c6fcafd251b5c028baa4a5",
+							"bytes": 1498,
+							"capturedAt": "2026-11-29T23:53:03.482Z",
+							"server": {
+								"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+								"revision": "85850bef861b0099d5f604ab92cc239624a70afe"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to reports.component.shared-primitives-dictation-field: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "915d29db7ba294954370fff51c8ebeb73b89f0a7839e6e15c040b80997eadb90",
+			"source": "16e57acbbe127102b270422c4578bcebd13ec694061ff4c80e906b45d142721c",
+			"contract": "18dfe00d2a0a1fc63b058f3566b0ca4033a38eb1846328891ce370a5ba2db7ef",
+			"runtime": "0c05d1f4107fd0e71eb39ba42fa1c85cd62bd758099b7b8fe62941150c24a2da",
+			"files": [
+				{
+					"path": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+					"hash": "4afe5e0a94e1ce8d52a88c169ca3d9fc1a1fbe12"
+				},
+				{
+					"path": "packages/reports/src/components/shared-primitives/DictationField.types.ts",
+					"hash": "bf436d2735ab78638f328feaa7a7ec192331b734"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 49.959272000000055,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27304392,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 50.07242700000006,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount-starting",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27413952,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount-starting",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 50.14804399999957,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount-listening",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27427012,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount-listening",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 83.3315709999988,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount-permission-denied",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27439308,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount-permission-denied",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 49.996194999999716,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount-disabled",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27313272,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount-disabled",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "85850bef861b0099d5f604ab92cc239624a70afe",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "115d39eeb87e2a8df65939f0c8a1ef59937701a856a18e398578ae85f4909bbb",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}
