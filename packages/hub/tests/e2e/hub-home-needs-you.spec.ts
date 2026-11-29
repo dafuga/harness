@@ -148,6 +148,34 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
 });
 
+test('sign-out clears Home cache and another account cannot restore it', async ({ page }) => {
+	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const owner = fixture.state.actor;
+	const release = await holdHome(page);
+	try {
+		fixture.state.actor = { ...owner, id: 'fixture-other-account', name: 'Other account' };
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const account = page.getByRole('button', { name: 'Account', exact: true });
+		await expect(account).toContainText('Other account');
+		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
+
+		fixture.state.actor = owner;
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(account).toContainText(owner.name);
+		await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+		await account.click();
+		await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+		await expect(account).toHaveCount(0);
+
+		fixture.state.signedIn = true;
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(account).toContainText(owner.name);
+		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
+	} finally {
+		release();
+	}
+});
+
 test('closing the chat returns focus to the card that asked', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'two-asks');
 	await talk(page, 'harbor');

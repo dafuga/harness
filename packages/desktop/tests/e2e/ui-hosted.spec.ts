@@ -97,6 +97,36 @@ test('signed-in Home restores its reminders while it waits for Tracker', async (
 	await expect(reminders).toHaveCount(0);
 });
 
+test('Mac Home only restores the verified account and sign-out clears that reading', async ({
+	page
+}) => {
+	await hostedFixture(page);
+	await page.goto('/');
+	const reminder = page.getByText('Water the sample plant', { exact: true });
+	await expect(reminder).toBeVisible();
+	await page.evaluate(() => {
+		sessionStorage.setItem('fixtureHoldHome', 'yes');
+		sessionStorage.setItem('fixtureActor', 'google:other');
+	});
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	const account = page.getByRole('button', { name: 'Account', exact: true });
+	await expect(account).toBeVisible();
+	await expect(reminder).toHaveCount(0);
+
+	await page.evaluate(() => sessionStorage.removeItem('fixtureActor'));
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(reminder).toBeVisible();
+	await account.click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+	await page.evaluate(() => sessionStorage.setItem('fixtureHostedState', 'signed-in'));
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(account).toBeVisible();
+	await expect(reminder).toHaveCount(0);
+	await page.evaluate(() => sessionStorage.removeItem('fixtureHoldHome'));
+	await expect(reminder).toBeVisible();
+});
+
 test('typed-code recovery displays the code and polls at the Hub interval', async ({ page }) => {
 	await hostedFixture(page, 'signed-out');
 	await page.goto('/');
