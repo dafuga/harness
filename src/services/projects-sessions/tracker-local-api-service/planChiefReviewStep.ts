@@ -10,8 +10,7 @@ import type {
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import type { ChiefReviewRequest } from './trackerChiefReview.types';
-
-type ReviewStep = ChiefReviewRequest & { review: ChiefReview; reviewer: 'chief' | 'daniel' };
+import type { ReviewStep } from './planChiefReviewStep.types';
 
 export function planChiefReviewStep(
 	item: TrackerItemSnapshot,

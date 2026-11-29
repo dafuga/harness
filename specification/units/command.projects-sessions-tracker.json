@@ -39,6 +39,7 @@
 			"src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.types.ts",
+			"src/commands/projects-sessions/tracker-command/selectedTrackerConfig.ts",
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
@@ -111,13 +112,13 @@
 			"isLocalBackupCommand",
 			"runLocalTrackerBackup",
 			"renderTrackerBackup",
-			"selectedTrackerConfig",
 			"runNativeTracker",
 			"isTrackerCoordinationCommand",
 			"runTrackerCoordination",
 			"runTrackerInstructions",
 			"TrackerInstructionsRepair",
 			"TrackerInstructionsResult",
+			"selectedTrackerConfig",
 			"trackerInstructionsBlock",
 			"repairTrackerInstructions",
 			"trackerLandPull",
@@ -783,10 +784,6 @@
 				"type": "number"
 			},
 			{
-				"name": "selectedTrackerConfig",
-				"type": "string | undefined"
-			},
-			{
 				"name": "runNativeTracker",
 				"type": "Promise<number>"
 			},
@@ -801,6 +798,10 @@
 			{
 				"name": "runTrackerInstructions",
 				"type": "number"
+			},
+			{
+				"name": "selectedTrackerConfig",
+				"type": "string | undefined"
 			},
 			{
 				"name": "trackerInstructionsBlock",
@@ -1790,18 +1791,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "selectedTrackerConfig",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "selectedTrackerConfig",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "runNativeTracker",
 				"inputs": [
 					{
@@ -1883,6 +1872,18 @@
 					{
 						"name": "runTrackerInstructions",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectedTrackerConfig",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "selectedTrackerConfig",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],

@@ -143,7 +143,7 @@
 			"src/services/projects-sessions/tracker-notification-service/isHiddenByReview.ts",
 			"src/utils/projects-sessions/isTrackerAwaitingAnswer.ts",
 			"src/utils/projects-sessions/isTrackerAwaitingAnswer.types.ts",
-			"src/utils/projects-sessions/trackerCosSendWindow.ts"
+			"src/utils/projects-sessions/trackerCosSendWindowStart.ts"
 		],
 		"symbols": [
 			"TrackerNativeRuntimeService",
@@ -440,7 +440,7 @@
 			"isHiddenByReview",
 			"isTrackerAwaitingAnswer",
 			"TrackerAwaitingItem",
-			"cosSendWindowStart"
+			"trackerCosSendWindowStart"
 		]
 	},
 	"contract": {
@@ -2780,7 +2780,7 @@
 				"required": true
 			},
 			{
-				"name": "cosSendWindowStart.now",
+				"name": "trackerCosSendWindowStart.now",
 				"type": "number",
 				"required": true
 			}
@@ -7690,17 +7690,17 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "cosSendWindowStart",
+				"name": "trackerCosSendWindowStart",
 				"inputs": [
 					{
-						"name": "cosSendWindowStart.now",
+						"name": "trackerCosSendWindowStart.now",
 						"type": "number",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "cosSendWindowStart",
+						"name": "trackerCosSendWindowStart",
 						"type": "number | null"
 					}
 				],
