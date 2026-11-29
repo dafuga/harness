@@ -217,7 +217,7 @@
 			{
 				"name": "TrackerItemRequestError",
 				"type": "thrown",
-				"description": "A request with invalid Tracker input carries status 400 and a compatibility message."
+				"description": "Invalid Tracker input carries status 400. A title over 70 Unicode code points after trimming directs the caller to put details in the notes."
 			}
 		],
 		"errorStatus": "found",
@@ -491,8 +491,14 @@
 						"description": "Mutation fields normalized to the Tracker journal representation."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerItemRequestError",
+						"type": "thrown",
+						"description": "Invalid supplied fields are rejected, including empty titles or titles over 70 Unicode code points after trimming."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "clearsTrackerRecurrence",

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { parseLinkedHome } from '../../src/routes/api/hub-home/homeLivePayload';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
-import { homeBoardCardsPerProject } from '../../../reports/src/lib/projects-sessions/hub-home/homeBoardCards';
 import type {
 	TrackerItemRecord,
 	TrackerRunRecord
@@ -52,17 +51,6 @@ describe('the board the linked Mac sends', () => {
 	test('finished work older than a week is left out', () => {
 		const updated_at = new Date(boardNow - 8 * 86_400_000).toISOString();
 		expect(columns([item('old', { status: 'done', updated_at })])).toEqual({});
-	});
-
-	test('a long column sends its most urgent cards and still counts every task', () => {
-		const many = Array.from({ length: homeBoardCardsPerProject + 4 }, (_, index) =>
-			item(`open${index}`, { status: 'open', priority: index === 18 ? 'urgent' : 'normal' })
-		);
-		const board = overview(many).board!;
-
-		expect(board.cards).toHaveLength(homeBoardCardsPerProject);
-		expect(board.cards[0]).toMatchObject({ priority: 'urgent', row: { itemId: 'open18' } });
-		expect(board.counts[0].todo).toBe(many.length);
 	});
 
 	test('a card links the newest pull request and says merged only when a note does', () => {
@@ -136,6 +124,17 @@ describe('what the Hub accepts from a linked Mac', () => {
 	test('a board arrives as the Mac built it', async () => {
 		const sent = live();
 		expect((await parsed(sent))!.board).toEqual(JSON.parse(JSON.stringify(sent.board)));
+	});
+
+	test('all 17 cards in one project column reach Hub in priority order', async () => {
+		const many = Array.from({ length: 17 }, (_, index) =>
+			item(`open${index}`, { status: 'open', priority: index === 16 ? 'urgent' : 'normal' })
+		);
+		const board = (await parsed(overview(many)))!.board!;
+
+		expect(board.cards).toHaveLength(17);
+		expect(board.cards[0]).toMatchObject({ priority: 'urgent', row: { itemId: 'open16' } });
+		expect(board.counts[0].todo).toBe(17);
 	});
 
 	test('a board with a link outside GitHub pull requests is dropped, keeping the rows', async () => {

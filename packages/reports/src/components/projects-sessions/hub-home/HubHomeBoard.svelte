@@ -17,9 +17,6 @@
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 
-	const firstShown = 5;
-	const moreShown = 20;
-
 	let {
 		view,
 		open,
@@ -36,7 +33,6 @@
 	let project = $state('');
 	let search = $state('');
 	let chosen = $state<BoardColumnId>();
-	let limits = $state<Partial<Record<BoardColumnId, number>>>({});
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
 	const choose = (next: BoardColumnId) => (chosen = next);
@@ -156,9 +152,6 @@
 		>{/if}
 	<hx-div class="hb-columns" {@attach swipe}>
 		{#each board.columns as entry (entry.id)}
-			<!-- Needs you is never cut short: every open question is on the board. -->
-			{@const limit = entry.id === 'needs' ? entry.cards.length : (limits[entry.id] ?? firstShown)}
-			{@const rest = entry.cards.length - Math.min(limit, entry.cards.length)}
 			<hx-section
 				class="hb-column"
 				id={`hb-column-${entry.id}`}
@@ -178,18 +171,13 @@
 					>
 				</hx-div>
 				{#if entry.cards.length}
-					<hx-ul class="hb-cards">
-						{#each entry.cards.slice(0, limit) as card (card.row.key)}
+					<hx-ul class="hb-cards" aria-label={`${entry.label} tasks`} tabindex="0">
+						{#each entry.cards as card (card.row.key)}
 							<HubHomeBoardCard {card} now={view.now} {show} />
 						{/each}
 					</hx-ul>
 				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
-				{#if rest > 0}<hx-button
-						type="button"
-						class="hb-more"
-						onclick={() => (limits[entry.id] = limit + moreShown)}
-						>Show {Math.min(rest, moreShown)} more</hx-button
-					>{:else if entry.total > entry.cards.length}<hx-p class="hb-empty"
+				{#if entry.total > entry.cards.length}<hx-p class="hb-empty"
 						>{entry.total - entry.cards.length} older tasks are not listed</hx-p
 					>{/if}
 			</hx-section>

@@ -14,7 +14,7 @@ export async function boardHome(
 	page: Page,
 	size: keyof typeof sizes,
 	scheme: 'light' | 'dark' = 'dark',
-	{ older = false, questions = 0 } = {}
+	{ older = false, questions = 0, extraTasks = 0 } = {}
 ) {
 	await page.setViewportSize(sizes[size]);
 	await chooseTheme(page, scheme);
@@ -27,6 +27,15 @@ export async function boardHome(
 	);
 	const sources = boardSample();
 	sources.items.push(...extraQuestions(questions));
+	const template = sources.items[0];
+	for (let index = 1; index <= extraTasks; index++) {
+		sources.items.push({
+			...template,
+			id: `extra-${index}`,
+			title: `Check sample bed ${index}`,
+			due: undefined
+		});
+	}
 	const liveOverview = buildHomeLiveOverview(sources, boardClock);
 	if (older) delete liveOverview.board;
 	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
