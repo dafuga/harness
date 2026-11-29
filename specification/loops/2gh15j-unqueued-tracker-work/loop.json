@@ -2,11 +2,9 @@
 	"name": "2gh15j-unqueued-tracker-work",
 	"goal": "Prove eligible open work is surfaced to Chief of Staff with no queue entry, plans receive an immediate actionable launch refusal, and Hub To do counts work separately from ideas, reminders and personal items.",
 	"createdAt": "2026-11-29T18:51:05.456Z",
-	"updatedAt": "2026-11-29T19:07:44.978Z",
+	"updatedAt": "2026-11-29T19:11:55.193Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -41,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T19:11:55.193Z",
+			"evidence": "Identical recorded tests failed at 2623ab2e44 and passed at 157c585fbd. All seven browser cases passed on harbor-mbp-2 at 157c585fbd across desktop, tablet and phone layouts."
 		},
 		{
 			"id": "siblings",
