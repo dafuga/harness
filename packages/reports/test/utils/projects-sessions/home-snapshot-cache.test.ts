@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import {
 	clearHomeSnapshotCache,
+	homeSnapshotFreshness,
 	readHomeSnapshotCache,
 	saveHomeSnapshotCache
 } from '../../../src/utils/projects-sessions/homeSnapshotCache';
@@ -36,4 +37,14 @@ test('Home cache reads the last good display snapshot for only its account', () 
 	expect(readHomeSnapshotCache('grace')).toBeNull();
 	clearHomeSnapshotCache('ada');
 	expect(readHomeSnapshotCache('ada')).toBeNull();
+
+	const lateReading = new Date(2026, 10, 29, 23, 7).getTime();
+	const clock = new Intl.DateTimeFormat(undefined, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23'
+	});
+	expect(homeSnapshotFreshness(lateReading, true)).toBe('Updating…');
+	expect(homeSnapshotFreshness(lateReading, false)).toBe(`As of ${clock.format(lateReading)}`);
+	expect(homeSnapshotFreshness(null, false)).toBe('');
 });
