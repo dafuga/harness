@@ -48,7 +48,7 @@ const currentForm = `<!doctype html><form method="post" action="${resultPath}">
 <input type="hidden" name="integration[default_permissions][issues]" value="write">
 <input type="hidden" name="integration[default_permissions][metadata]" value="read">
 <input type="hidden" name="integration[default_permissions][contents]" value="none">
-${form.slice(form.indexOf('<input id="privacy"'))}`;
+${form.slice(form.indexOf('<input id="privacy"')).replace('name="privacy"', 'name="user_programmatic_access[description]"')}`;
 
 test(
 	'masked dummy GitHub creation goes through a private pipe and rejects scope drift',
@@ -79,7 +79,8 @@ test(
 			if (request.method === 'POST' && request.url === resultPath) {
 				let body = '';
 				for await (const chunk of request) body += chunk;
-				seen.push(new URLSearchParams(body).get('privacy'));
+				const fields = new URLSearchParams(body);
+				seen.push(fields.get('privacy') ?? fields.get('user_programmatic_access[description]'));
 				await sleep(1_000);
 				return response.end(`<!doctype html><code id="new-oauth-token">${dummy}</code>
 				<script>
@@ -97,8 +98,8 @@ test(
 			await once(server, 'listening');
 			const origin = `http://127.0.0.1:${server.address().port}`;
 			const port = await debugPort(profile);
-			assert.equal(
-				await withTab(port, async (tab) => {
+			const maskedTransfer = (requireCurrentForm) =>
+				withTab(port, async (tab) => {
 					const outcome = await captureGitHubToken(
 						tab,
 						origin,
@@ -112,13 +113,12 @@ test(
 								? 'dummy stored'
 								: 'dummy failed';
 						},
-						{ prepare: true }
+						{ prepare: true, requireCurrentForm }
 					);
 
 					return outcome;
-				}),
-				'dummy stored'
-			);
+				});
+			assert.equal(await maskedTransfer(false), 'dummy stored');
 			assert.deepEqual(seen, ['true']);
 
 			for (const [before, after] of [
@@ -153,6 +153,7 @@ test(
 				'scope verified; no submission',
 				'current GitHub POST form scope'
 			);
+			assert.equal(await maskedTransfer(true), 'dummy stored');
 			html = form;
 			assert.equal(await checkCurrent(), 'scope unconfirmed');
 			for (const [before, after] of [
@@ -181,7 +182,7 @@ test(
 				),
 				'confirmation unavailable; check provider state before retrying'
 			);
-			assert.deepEqual(seen, ['true']);
+			assert.deepEqual(seen, ['true', 'true']);
 		} finally {
 			server.close();
 			browser.kill();
