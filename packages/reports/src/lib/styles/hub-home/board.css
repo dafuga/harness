@@ -159,7 +159,7 @@
 	background: var(--hx-color-info);
 }
 .hh-home .hb-computers .hb-meters {
-	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
 	gap: var(--hx-space-12);
 }
 .hh-home .hb-computer {

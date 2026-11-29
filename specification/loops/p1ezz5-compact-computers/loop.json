@@ -2,7 +2,7 @@
 	"name": "p1ezz5-compact-computers",
 	"goal": "Verify compact, equal-height CPU/RAM computer cards on Hub, Mac and iPhone with inline status and runs, readable bars and the enrolled NUC.",
 	"createdAt": "2026-11-29T16:33:09.032Z",
-	"updatedAt": "2026-11-29T16:52:17.708Z",
+	"updatedAt": "2026-11-29T17:55:09.641Z",
 	"template": "visual-change",
 	"templateLineage": [
 		"feature",
@@ -41,6 +41,11 @@
 		{
 			"id": "browser-proof",
 			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "pending"
+		},
+		{
+			"id": "session-counts",
+			"title": "Show only running Tracker sessions per computer, including 0 sessions when the NUC runs only background workers.",
 			"status": "pending"
 		}
 	],

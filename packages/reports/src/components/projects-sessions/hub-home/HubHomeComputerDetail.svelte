@@ -65,7 +65,6 @@
 		{#if capacity.pressure}<hx-p class="po-sessions">{capacity.pressure}</hx-p>{/if}
 		<hx-section aria-label="Running sessions">
 			<hx-h3 class="po-label">Running sessions</hx-h3>
-			{#if capacity.workers}<hx-p class="po-sessions">{capacity.workers}</hx-p>{/if}
 			{#if sessions.length}
 				<hx-ul class="po-items">
 					{#each sessions as session (session.key)}

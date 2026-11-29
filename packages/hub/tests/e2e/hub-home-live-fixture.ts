@@ -171,11 +171,14 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	const trigger = computers.getByRole('button', { name: /^MacBook 2/ });
 	await captureNeedsYou(page, `host-work-${device}`, computers);
 	const header = trigger.locator('.hb-meter-head');
-	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 runs/);
+	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 sessions/);
+	await expect(computers.getByRole('button', { name: /^dcnuc3/ })).toContainText('0 sessions');
 	const nameFits = await header
 		.locator('strong')
 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
-	expect(nameFits, 'the overloaded computer name fits beside its status and run count').toBe(true);
+	expect(nameFits, 'the overloaded computer name fits beside its status and session count').toBe(
+		true
+	);
 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('3.5 load / 10 cores', { exact: true })).toBeVisible();
 	await expect(trigger.getByText('RAM', { exact: true })).toBeVisible();
@@ -194,7 +197,7 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	await captureNeedsYou(page, `host-detail-${device}`);
 	await expect(detail).toContainText('memory pressure is critical');
 	await expect(detail).toContainText('Critical pressure');
-	await expect(detail).toContainText('2 model processes · 3 test runners');
+	await expect(detail).not.toContainText(/model processes|test runners/i);
 	await expect(detail).toContainText('12 GB free of 64 GB');
 	await expect(detail).toContainText('3.5 load / 10 cores');
 	await expect(detail).toContainText('6.5 estimated free cores');

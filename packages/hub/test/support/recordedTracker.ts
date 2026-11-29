@@ -53,7 +53,13 @@ export function seedComputerWork(tracker: RecordedTracker) {
 			disks: [{ mount: '/', free_gb: 45.5 }]
 		},
 		{ node: 'alpha-runner', status: 'ok' },
-		{ node: 'dcnuc3', status: 'ok', cores: 8, load: [1.25, 1, 1] },
+		{
+			node: 'dcnuc3',
+			status: 'ok',
+			cores: 8,
+			load: [1.25, 1, 1],
+			agents: { claude: 0, codex: 1, test_runners: 1, browsers: 0 }
+		},
 		{ node: 'daniel-primary-mbp', status: 'ok' }
 	);
 	return running.map((run) => tracker.items.find((item) => item.id === run.item_id)!.title);

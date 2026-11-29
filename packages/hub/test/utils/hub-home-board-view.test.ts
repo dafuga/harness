@@ -165,22 +165,21 @@ describe('the stats strip and card words', () => {
 			cpu: { value: '9 load / 8 cores', filled: 100 },
 			ram: { value: '12 / 16 GB used', filled: 75 },
 			pressure: 'Elevated pressure',
-			activity: '2 workers',
-			workers: '2 test runners'
+			activity: '0 sessions'
 		});
+		expect(boardComputer({ ...loaded, agentCount: 1 }).activity).toBe('1 session');
+		expect(boardComputer({ ...machine, remoteRuns: 2 }).activity).toBe('2 sessions');
 		expect(boardComputer(machine)).toMatchObject({
 			cpu: null,
 			ram: null,
-			activity: undefined,
-			workers: ''
+			activity: undefined
 		});
 		expect(boardComputer({ ...loaded, status: 'offline' })).toMatchObject({
 			word: 'Offline',
 			cpu: null,
 			ram: null,
 			pressure: undefined,
-			activity: undefined,
-			workers: ''
+			activity: undefined
 		});
 	});
 });
