@@ -1,10 +1,11 @@
+import { ProcessIdentityAdapter } from '../../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
 import { withModuleModelTurn } from '../../../src/services/execution-runtimes/host-concurrency-service/withModuleModelTurn';
 import {
 	moduleTaskCheckLabel,
 	resourceRequestSchema
 } from '../../../src/core/execution-runtimes/resourceTypes';
 import { resourceQueueFixture } from '../../support/resourceFixture';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { HostConcurrencyService } from '../../../src/services/execution-runtimes/HostConcurrencyService';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
@@ -85,3 +86,50 @@ test('a module model turn supplies an identity without a CPU reservation for its
 	}, home);
 	expect(service.queue.all()).toEqual([]);
 });
+
+test('admits a 50-worker pool when headroom holds and pauses with every lease intact', () =>
+	measureWorkload('service.execution-runtimes-host-concurrency', 'fifty-worker-ramp', () =>
+		withTempDir('host-concurrency-ramp-', async (home) => {
+			let now = 180_000;
+			let availableMB = 43_000;
+			const controller = new HostConcurrencyService({
+				home,
+				now: () => now,
+				sample: () => ({
+					cores: 10,
+					load: 5,
+					totalMB: 65_536,
+					availableMB,
+					pressure: 'normal',
+					swapMB: 0
+				})
+			});
+			const identity = vi.spyOn(ProcessIdentityAdapter.prototype, 'find').mockReturnValue({
+				exists: true,
+				startedAt: 'fixture process'
+			});
+			const leases: (() => void)[] = [];
+			try {
+				for (let count = 1; count <= 50; count += 1) {
+					const release = controller.tryModule();
+					expect(release, `worker ${count}`).not.toBeNull();
+					if (release) leases.push(release);
+					expect(controller.tryModule()).toBeNull();
+					availableMB -= 512;
+					now += 15_000;
+				}
+				expect(controller.status().sessions.current).toBe(50);
+				availableMB = 9700;
+				now += 15_000;
+				expect(controller.status()).toMatchObject({
+					sessions: { current: 50, target: 50 },
+					freeSlots: 0,
+					reason: expect.stringContaining('15%')
+				});
+			} finally {
+				leases.reverse().forEach((release) => release());
+				controller.close();
+				identity.mockRestore();
+			}
+		})
+	));
