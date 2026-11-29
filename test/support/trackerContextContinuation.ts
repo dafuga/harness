@@ -45,7 +45,11 @@ export async function proveContinuation(
 		'Managed tmux session ended for context handoff'
 	);
 	const request = { item: items.getStored(itemId), launch: trackerRecoveryLaunch(dispatch)!, now };
-	expect(request.item.status).toBe('in_progress');
+	expect(request.item.status).toBe('open');
+	expect(database.prepare('SELECT state, model, effort FROM runs WHERE id > 9').all()).toEqual([
+		{ state: 'queued', model: 'gpt-6.2-sol', effort: 'high' }
+	]);
+	expect(await dispatch.record(itemId, run, event!)).toMatchObject({ status: 'ignored' });
 	await recoverTrackerSession(store, request);
 	await recoverTrackerSession(store, { ...request, item: items.getStored(itemId) });
 	expect(database.prepare('SELECT item_id,model,effort FROM runs WHERE id > 9').all()).toEqual([
