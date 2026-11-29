@@ -28,12 +28,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/desktop/src/components/development-tooling/TrackerWork.svelte"
-		],
-		"symbols": [
-			"TrackerWork"
-		]
+		"source": ["packages/desktop/src/components/development-tooling/TrackerWork.svelte"],
+		"symbols": ["TrackerWork"]
 	},
 	"contract": {
 		"origin": "declared",
