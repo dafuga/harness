@@ -164,8 +164,15 @@ for (const size of ['desktop', 'phone'] as const) {
 
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`View design reads the pinned canvas beside the answer choices (${size})`, async ({
-		page
+		page,
+		browserErrors
 	}) => {
+		browserErrors.expectError({
+			type: 'console',
+			message:
+				"Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set.",
+			reason: 'The fixture clock injects a script into frames. The artboard sandbox blocks it.'
+		});
 		await chatWithSpec(page, size);
 		const requests = await mockAskDesign(page);
 		await openAskDesign(page);
