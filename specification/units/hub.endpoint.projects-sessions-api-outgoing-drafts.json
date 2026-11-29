@@ -4,29 +4,242 @@
 	"uid": "u_n6dmwj3gpk",
 	"kind": "endpoint",
 	"title": "/(projects-sessions)/api/outgoing-drafts",
-	"responsibility": "Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Serves and forwards outgoing draft requests for the verified Harness Hub owner.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts"],
-		"symbols": ["GET", "POST"]
+		"source": [
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.types.ts"
+		],
+		"symbols": [
+			"GET",
+			"POST",
+			"outgoingGateway",
+			"forwardOutgoingDraft",
+			"serveOutgoingDrafts",
+			"OutgoingDraftDeps"
+		]
 	},
 	"contract": {
-		"origin": "derived",
-		"inputs": [],
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "outgoingGateway.input",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Cloudflare bindings arrive as untrusted runtime values. The parser accepts a JSON string and returns null for invalid values."
+			},
+			{
+				"name": "forwardOutgoingDraft.method",
+				"type": "'GET' | 'POST'",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.binding",
+				"type": "z.infer<typeof gateway>",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.fetcher",
+				"type": "typeof fetch",
+				"required": true
+			},
+			{
+				"name": "serveOutgoingDrafts.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "serveOutgoingDrafts.deps",
+				"type": "OutgoingDraftDeps",
+				"required": true
+			}
+		],
 		"outputs": [
 			{
 				"name": "GET",
-				"type": "unknown"
+				"type": "Promise<Response>"
 			},
 			{
 				"name": "POST",
-				"type": "unknown"
+				"type": "Promise<Response>"
 			}
 		],
-		"errors": [],
-		"errorStatus": "none-found",
-		"operations": [],
+		"errors": [
+			{
+				"name": "HttpError 403",
+				"type": "Response with HTTP 403",
+				"description": "forbidden"
+			},
+			{
+				"name": "HttpError 404",
+				"type": "Response with HTTP 404",
+				"description": "not-found"
+			},
+			{
+				"name": "HttpError 405",
+				"type": "Response with HTTP 405",
+				"description": "method-not-allowed"
+			},
+			{
+				"name": "HttpError 415",
+				"type": "Response with HTTP 415",
+				"description": "unsupported-media-type"
+			},
+			{
+				"name": "HttpError 503",
+				"type": "Response with HTTP 503",
+				"description": "drafts-unavailable"
+			},
+			{
+				"name": "body limit or read failure",
+				"type": "Mapped HTTP response from the bounded body reader"
+			},
+			{
+				"name": "admitted Tracker error",
+				"type": "Response with HTTP 400, 403, 404, 409 or 413"
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "outgoingGateway",
+				"inputs": [
+					{
+						"name": "outgoingGateway.input",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Cloudflare bindings arrive as untrusted runtime values. The parser accepts a JSON string and returns null for invalid values."
+					}
+				],
+				"outputs": [
+					{
+						"name": "outgoingGateway",
+						"type": "z.infer<typeof gateway> | null"
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid binding value",
+						"type": "Returns null"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "forwardOutgoingDraft",
+				"inputs": [
+					{
+						"name": "forwardOutgoingDraft.method",
+						"type": "'GET' | 'POST'",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.binding",
+						"type": "z.infer<typeof gateway>",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.fetcher",
+						"type": "typeof fetch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "forwardOutgoingDraft",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [
+					{
+						"name": "signing or fetch failure",
+						"type": "Promise rejection"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "serveOutgoingDrafts",
+				"inputs": [
+					{
+						"name": "serveOutgoingDrafts.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "serveOutgoingDrafts.deps",
+						"type": "OutgoingDraftDeps",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveOutgoingDrafts",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError 403",
+						"type": "Response with HTTP 403",
+						"description": "forbidden"
+					},
+					{
+						"name": "HttpError 404",
+						"type": "Response with HTTP 404",
+						"description": "not-found"
+					},
+					{
+						"name": "HttpError 405",
+						"type": "Response with HTTP 405",
+						"description": "method-not-allowed"
+					},
+					{
+						"name": "HttpError 415",
+						"type": "Response with HTTP 415",
+						"description": "unsupported-media-type"
+					},
+					{
+						"name": "HttpError 503",
+						"type": "Response with HTTP 503",
+						"description": "drafts-unavailable"
+					},
+					{
+						"name": "body limit or read failure",
+						"type": "Mapped HTTP response from the bounded body reader"
+					},
+					{
+						"name": "admitted Tracker error",
+						"type": "Response with HTTP 400, 403, 404, 409 or 413"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [
@@ -36,7 +249,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.request-session",
 			"via": "import",
 			"origin": "derived"
 		}
