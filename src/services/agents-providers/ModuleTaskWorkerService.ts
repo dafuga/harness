@@ -50,22 +50,22 @@ export class ModuleTaskWorkerService {
 		if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(worker))
 			throw new ExpectedCliError('Worker must be a lowercase dotted or dashed identifier.');
 		const preference = this.options.preference ?? new TrackerProviderPreferenceAdapter();
-		const claudeOnlyUntil = await preference.claudeOnlyUntil();
+		const active = await preference.active();
 		const { claim, blocked } = await preflightClaim(this.root, this.repository, worker, {
 			modules,
 			allowTaskChecks: this.options.allowTaskChecks,
-			claudeOnly: claudeOnlyUntil !== undefined
+			preferredProvider: active?.provider
 		});
 		if (!claim?.value)
 			return blocked.length
 				? { status: 'blocked' as const, problems: blocked }
 				: { status: 'idle' as const };
-		const quota = new QuotaFallback(this.root, preference, claudeOnlyUntil);
+		const quota = new QuotaFallback(this.root, preference, active);
 		return this.execute(claim.value, claim.commit!, { signal, quota });
 	}
 	private async execute(task: ModuleTask, commit: string, { signal, quota }: TaskDispatch) {
 		const service = new ModuleTaskService(this.root);
-		const { selection, prompt } = service.prepare(task, commit, quota.claudeOnly);
+		const { selection, prompt } = service.prepare(task, commit, quota.preferredProvider);
 		const result = await taskWorkspace(this.root, task, selection);
 		const { sourceCommit, worktree } = result;
 		try {
