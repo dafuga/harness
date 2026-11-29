@@ -2,7 +2,7 @@
 	"name": "yw4q4z-dispatch-timeout",
 	"goal": "Keep Tracker SQLite writable and roll back partial changes when a dispatch tick times out or a host command fails",
 	"createdAt": "2026-11-29T15:18:14.930Z",
-	"updatedAt": "2026-11-29T15:18:17.128Z",
+	"updatedAt": "2026-11-29T15:19:21.108Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:21.108Z",
+			"evidence": "Unchanged scheduler regression at 7bf89c307f reproduced cannot start a transaction within a transaction on the next journal write after the dispatch watchdog fired."
 		},
 		{
 			"id": "implement",

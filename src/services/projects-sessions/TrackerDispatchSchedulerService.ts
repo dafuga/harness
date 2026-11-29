@@ -84,6 +84,8 @@ export class TrackerDispatchSchedulerService {
 		try {
 			await this.currentTick;
 		} catch (failure) {
+			if (this.repository.rollbackInterruptedWrite())
+				console.error('tracker: rolled back an open SQLite transaction after dispatch failed');
 			if (watchdog.timedOut()) throw this.recordTimeout(failure);
 			if (!signal.aborted) this.lastError = `dispatch tick failed: ${trackerFailureCause(failure)}`;
 			throw failure;
