@@ -7,6 +7,7 @@
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { browserViewerUrl } from '../../../lib/projects-sessions/hub-home/homeOpenAsks';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { boardColumns } from './hubHomeBoardView';
@@ -73,7 +74,7 @@
 			{/each}
 		</hx-ul>
 		{#if card.ask}
-			<HubHomeAsk ask={card.ask} {send} {receipt} />
+			<HubHomeAsk ask={card.ask} {send} {receipt} viewerUrl={browserViewerUrl(card.ask.question)} />
 		{:else if why}<hx-p class="hb-why"><LinkifiedText text={why} /></hx-p>{/if}
 		<hx-div class="hb-detail-actions">
 			<hx-button
