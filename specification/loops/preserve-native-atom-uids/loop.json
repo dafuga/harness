@@ -2,11 +2,9 @@
 	"name": "preserve-native-atom-uids",
 	"goal": "Regenerating native HTML and SVG atoms preserves existing UIDs and installs missing atoms.",
 	"createdAt": "2026-11-29T02:50:51.195Z",
-	"updatedAt": "2026-11-29T02:53:57.857Z",
+	"updatedAt": "2026-11-29T02:57:13.095Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -41,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T02:57:13.095Z",
+			"evidence": "The unchanged committed workflow example passed at ce5a65019a in the same clean-snapshot runtime that reproduced b5aebaa271."
 		},
 		{
 			"id": "siblings",
