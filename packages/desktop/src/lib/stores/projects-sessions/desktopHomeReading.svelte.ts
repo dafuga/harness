@@ -4,7 +4,7 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '../../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import { homeShowsDecision } from '../../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+import { resolveHomeDecision } from '../../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
 import { coalesced } from '../../../../../reports/src/lib/projects-sessions/realtime/coalesced';
 import {
 	homeSnapshotCache,
@@ -55,20 +55,15 @@ class DesktopHomeReading {
 		if (this.current()) this.updating = false;
 	};
 
-	private needsLiveDecision(input: HomeChatInput) {
-		return (
-			(!this.fresh || this.updating) &&
-			this.savedAt !== null &&
-			(input.kind === 'answer' || input.armed)
-		);
-	}
-
 	async send(input: HomeChatInput): Promise<HomeChatReceipt> {
 		const refused = { id: input.id, status: 'refused' } as const;
 		if (!this.current()) return refused;
-		if (this.needsLiveDecision(input)) {
-			await this.read();
-			if (!this.current() || !this.fresh || !homeShowsDecision(this.home, input)) return refused;
+		if (this.savedAt !== null && (input.kind === 'answer' || input.armed)) {
+			if (!this.fresh || this.updating) await this.read();
+			if (!this.current() || !this.fresh) return refused;
+			const resolved = resolveHomeDecision(this.home, input);
+			if (!resolved) return refused;
+			input = resolved;
 		}
 		return (await this.reader().send?.(input)) ?? refused;
 	}

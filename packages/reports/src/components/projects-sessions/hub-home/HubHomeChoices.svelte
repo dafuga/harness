@@ -5,7 +5,7 @@
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { hasWebLink } from '$reports/utils/strings/linkSegments';
-	import { tick, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import Modal from '$reports/components/Modal.svelte';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import OtherAnswerModal from '$reports/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte';
@@ -23,9 +23,9 @@
 		agent: Pick<HomeAgent, 'options' | 'confirm' | 'question'>;
 		busy?: boolean;
 		/** Option whose answer is being sent or has been acknowledged. */
-		selected?: number;
+		selected?: string;
 		/** Called with the option's 1-based number and whether the confirm step was done. */
-		onpick: (number: number, confirmed: boolean) => void;
+		onpick: (choice: HomeChoice, confirmed: boolean) => void;
 		/** Called with the answer written in the Other modal. */
 		onother: (text: string) => void;
 		/** When supplied, show compact chips and present their dialogs outside the list. */
@@ -33,7 +33,8 @@
 	} = $props();
 	let writing = $state(false);
 
-	const choices = $derived(orderedChoices(agent));
+	// The parent keys this view by the decision's content, including its confirmation.
+	const choices = untrack(() => orderedChoices(agent));
 	let pending = $state<number | null>(null);
 	const pendingChoice = $derived(choices.find((entry) => entry.number === pending) ?? null);
 
@@ -66,21 +67,21 @@
 		void tick().then(() => target?.focus());
 	}
 
-	function tap(number: number, trigger: HTMLElement) {
+	function tap(choice: HomeChoice, trigger: HTMLElement) {
 		if (!present) opener = trigger;
 		if (!agent.confirm) {
-			onpick(number, false);
+			onpick(choice, false);
 			return;
 		}
-		pending = number;
+		pending = choice.number;
 		if (present) openDetail(confirmDialog, trigger);
 	}
 
 	function confirm() {
-		if (pending === null) return;
-		const number = pending;
+		const choice = pendingChoice;
+		if (!choice) return;
 		closeDetail();
-		onpick(number, true);
+		onpick(choice, true);
 	}
 </script>
 
@@ -97,7 +98,7 @@
 			{#if linkedLabel || linkedEffect}
 				<hx-div
 					class="hh-choice hh-choice-linked"
-					data-chosen={busy && number === selected ? true : undefined}
+					data-chosen={busy && option.label === selected ? true : undefined}
 					data-recommended={option.recommended || undefined}
 				>
 					{#if linkedLabel}
@@ -147,12 +148,12 @@
 	<hx-button
 		type="button"
 		class={linkedLabel || linkedEffect ? 'po-action hh-linked-pick' : 'hh-choice'}
-		data-chosen={busy && number === selected ? true : undefined}
+		data-chosen={busy && option.label === selected ? true : undefined}
 		data-recommended={option.recommended ? 'true' : undefined}
 		disabled={busy}
 		aria-haspopup={present && agent.confirm ? 'dialog' : undefined}
 		aria-label={linkedLabel ? `Choose ${option.label}` : undefined}
-		onclick={(event) => tap(number, event.currentTarget)}
+		onclick={(event) => tap({ number, option }, event.currentTarget)}
 	>
 		{#if linkedLabel}Choose{:else}
 			<hx-strong title={present ? option.label : undefined}>{option.label}</hx-strong>

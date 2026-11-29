@@ -2,7 +2,7 @@
 	"name": "g9f6qz-first-option-tap",
 	"goal": "A single tap on the current Needs you option shows immediate sending feedback and records one answer on Hub web, Mac, and iPhone.",
 	"createdAt": "2026-11-29T16:27:56.927Z",
-	"updatedAt": "2026-11-29T16:29:28.768Z",
+	"updatedAt": "2026-11-29T17:03:15.318Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T16:33:22.552Z",
+			"evidence": "cca4b2c82f. Red proof recorded. On three web viewports the target ceased to exist after the full Tracker row was visible. Mac and iPhone mock renderers separately failed on missing Sending after the same transition."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T17:03:15.318Z",
+			"evidence": "The detail and displayed choice survive board hydration. Fresh reads, Hub and the Mac writer match label, effect and confirmation. Tracker checks the published ask and records the answer in the same transaction."
 		},
 		{
 			"id": "green",
