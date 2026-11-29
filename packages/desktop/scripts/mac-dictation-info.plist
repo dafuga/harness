@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>dev.harness.desktop.dictation</string>
+	<key>CFBundleName</key>
+	<string>Harness Dictation</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Dictate into Harness text fields.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribe dictation on this device.</string>
+</dict>
+</plist>

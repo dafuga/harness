@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_kiwx5uumot -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import Select from '$shared/Select.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
@@ -79,7 +80,10 @@
 							>{item.owner}/{item.name}</hx-option
 						>{/each}</Select
 				></hx-label
-			><hx-label>Project name<hx-input bind:value={name} required maxlength="80" /></hx-label>
+			><DictationField
+				><hx-label>Project name<hx-input bind:value={name} required maxlength="80" /></hx-label
+				></DictationField
+			>
 			<hx-button class="primary" disabled={saving || !repository || !name.trim()}
 				>Create project</hx-button
 			>

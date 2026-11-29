@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.shared-primitives-dictation-dictation-input",
+	"uid": "u_oxf7utfg2f",
+	"kind": "function",
+	"title": "dictationInput",
+	"responsibility": "Maintains the recording state of a field and ensures that only one field can dictate at a time.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/shared-primitives/dictation/dictationInput.svelte.ts"
+		],
+		"symbols": ["dictationInput"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "dictationInput",
+				"type": "unknown",
+				"description": "Returns reactive phase, feedback, toggle and cancel controls."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "dictationInput",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "dictationInput",
+						"type": "unknown",
+						"description": "Returns reactive phase, feedback, toggle and cancel controls."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-field-dictation-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/dictation/dictationInput.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/dictation/dictationInput.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

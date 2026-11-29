@@ -19,6 +19,7 @@
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-dictation-field",
 			"reports.component.shared-primitives-linkified-text"
 		]
 	},
@@ -115,6 +116,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

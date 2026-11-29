@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-preload-initialization-desktop-dictation",
+	"uid": "u_adwm3sxohw",
+	"kind": "module",
+	"title": "desktopDictation",
+	"responsibility": "Exposes cancellable macOS dictation through the isolated Electron preload.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/preload-initialization/desktopDictation.ts"
+		],
+		"symbols": ["exposeDesktopDictation"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "exposeDesktopDictation",
+				"type": "unknown",
+				"description": "Installs the speech bridge in the macOS renderer."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "exposeDesktopDictation",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "exposeDesktopDictation",
+						"type": "unknown",
+						"description": "Installs the speech bridge in the macOS renderer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/preload-initialization/desktopDictation.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/preload-initialization/desktopDictation.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

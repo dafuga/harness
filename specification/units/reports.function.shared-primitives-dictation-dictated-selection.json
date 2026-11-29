@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.shared-primitives-dictation-dictated-selection",
+	"uid": "u_kzwvuutr7w",
+	"kind": "function",
+	"title": "dictatedSelection",
+	"responsibility": "Replaces a captured field selection with the newest transcript while respecting edits and length limits.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/shared-primitives/dictation/dictatedSelection.ts"],
+		"symbols": ["isSpeechInputEvent", "dictatedSelection"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isSpeechInputEvent.event",
+				"type": "Event",
+				"required": true
+			},
+			{
+				"name": "dictatedSelection.field",
+				"type": "SpeechField",
+				"required": true,
+				"description": "The connected field and selection to update."
+			}
+		],
+		"outputs": [
+			{
+				"name": "dictatedSelection",
+				"type": "unknown",
+				"description": "Returns a transcript updater that stops accepting changes after a manual edit."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isSpeechInputEvent",
+				"inputs": [
+					{
+						"name": "isSpeechInputEvent.event",
+						"type": "Event",
+						"required": true,
+						"description": "The input event received by the dictation session."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isSpeechInputEvent",
+						"type": "unknown",
+						"description": "True when dictation dispatched the event for a transcript update."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dictatedSelection",
+				"inputs": [
+					{
+						"name": "dictatedSelection.field",
+						"type": "SpeechField",
+						"required": true,
+						"description": "The connected field and selection to update."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dictatedSelection",
+						"type": "unknown",
+						"description": "Returns a transcript updater that stops accepting changes after a manual edit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/dictation/dictatedSelection.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/dictation/dictatedSelection.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

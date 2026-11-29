@@ -20,7 +20,8 @@
 			"reports.component.shared-primitives-atoms-html-small",
 			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-html-strong",
-			"reports.component.shared-primitives-atoms-html-time"
+			"reports.component.shared-primitives-atoms-html-time",
+			"reports.component.shared-primitives-dictation-field"
 		]
 	},
 	"owns": {
@@ -219,6 +220,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-time",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,45 @@
+{
+	"name": "zec87a-field-dictation",
+	"goal": "Each editable text field supports keyboard-accessible dictation with live cursor insertion and no submission across Hub, Mac and iPhone. Verify permissions, mock isolation, and real platform evidence.",
+	"createdAt": "2026-11-29T17:44:18.893Z",
+	"updatedAt": "2026-11-29T18:32:08.373Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T17:45:31.739Z",
+			"evidence": "specification/features/planned/field-dictation.md"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T18:32:08.373Z",
+			"evidence": "Reports dictation-field.test.ts covers cursor updates, manual edits, length limits, native adapter selection, browser partials and permission failures. Hub field-dictation.spec.ts covers chat, Other answers and a normal project form in the real built UI with a fake recognizer."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

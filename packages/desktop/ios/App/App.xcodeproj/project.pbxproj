@@ -25,6 +25,9 @@
 		0D16E62573A5AA245BD0301C /* RemotePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14FB9519A3F3027F59F09AD /* RemotePolicy.swift */; };
 		E639C426BF66311903B58174 /* RemoteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27617805AC0847FACEC8EEEB /* RemoteLink.swift */; };
 		314A746D4564898F03A0697D /* RemoteSessionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */; };
+		D1C7A7200000000000000001 /* OnDeviceDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C7A7100000000000000001 /* OnDeviceDictation.swift */; };
+		D1C7A7200000000000000002 /* DictationPermissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C7A7100000000000000002 /* DictationPermissions.swift */; };
+		D1C7A7200000000000000003 /* HarnessDictationPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C7A7100000000000000003 /* HarnessDictationPlugin.swift */; };
 		0CE34E901FFB2435752FF2AE /* HarnessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BEB4F63930D50425734A43 /* HarnessViewController.swift */; };
 		0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BEB4F63930D50425734A44 /* HarnessAppearance.swift */; };
 		47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */; };
@@ -173,6 +176,9 @@
 		B14FB9519A3F3027F59F09AD /* RemotePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemotePolicy.swift; sourceTree = "<group>"; };
 		27617805AC0847FACEC8EEEB /* RemoteLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteLink.swift; sourceTree = "<group>"; };
 		43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteSessionLink.swift; sourceTree = "<group>"; };
+		D1C7A7100000000000000001 /* OnDeviceDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation/OnDeviceDictation.swift; sourceTree = "<group>"; };
+		D1C7A7100000000000000002 /* DictationPermissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation/DictationPermissions.swift; sourceTree = "<group>"; };
+		D1C7A7100000000000000003 /* HarnessDictationPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation/HarnessDictationPlugin.swift; sourceTree = "<group>"; };
 		42BEB4F63930D50425734A43 /* HarnessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessViewController.swift; sourceTree = "<group>"; };
 		42BEB4F63930D50425734A44 /* HarnessAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAppearance.swift; sourceTree = "<group>"; };
 		5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/HarnessRemotePlugin.swift; sourceTree = "<group>"; };
@@ -352,6 +358,9 @@
 				B14FB9519A3F3027F59F09AD /* RemotePolicy.swift */,
 				27617805AC0847FACEC8EEEB /* RemoteLink.swift */,
 				43ABD42DE296604A6441E9D3 /* RemoteSessionLink.swift */,
+				D1C7A7100000000000000001 /* OnDeviceDictation.swift */,
+				D1C7A7100000000000000002 /* DictationPermissions.swift */,
+				D1C7A7100000000000000003 /* HarnessDictationPlugin.swift */,
 				42BEB4F63930D50425734A43 /* HarnessViewController.swift */,
 				42BEB4F63930D50425734A44 /* HarnessAppearance.swift */,
 				5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */,
@@ -611,6 +620,9 @@
 				0D16E62573A5AA245BD0301C /* RemotePolicy.swift in Sources */,
 				E639C426BF66311903B58174 /* RemoteLink.swift in Sources */,
 				314A746D4564898F03A0697D /* RemoteSessionLink.swift in Sources */,
+				D1C7A7200000000000000001 /* OnDeviceDictation.swift in Sources */,
+				D1C7A7200000000000000002 /* DictationPermissions.swift in Sources */,
+				D1C7A7200000000000000003 /* HarnessDictationPlugin.swift in Sources */,
 				0CE34E901FFB2435752FF2AE /* HarnessViewController.swift in Sources */,
 				0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */,
 				47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */,

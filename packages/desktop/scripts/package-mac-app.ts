@@ -12,6 +12,7 @@ import { stageTrackerBundle } from './package-mac-tracker';
 export const bundleId = 'dev.harness.desktop';
 /** Electron reports `isPackaged=false` for an executable named `electron`, so it is renamed. */
 const executableName = 'Harness';
+export const dictationBinary = 'Contents/Helpers/HarnessDictation';
 export const migrationBinary = 'Contents/Helpers/HarnessKeychainMigration';
 
 async function copyProject(output: string, sources: MacAppSources): Promise<void> {
@@ -47,6 +48,11 @@ async function brandApp(output: string): Promise<void> {
 		`Set :CFBundleExecutable ${executableName}`
 	])
 		execFileSync('/usr/libexec/PlistBuddy', ['-c', command, plist]);
+	for (const [key, value] of [
+		['NSMicrophoneUsageDescription', 'Dictate into Harness text fields.'],
+		['NSSpeechRecognitionUsageDescription', 'Transcribe dictation on this device.']
+	])
+		execFileSync('/usr/bin/plutil', ['-replace', key, '-string', value, plist]);
 }
 
 function compileMigrationHelper(helper: string): void {
@@ -66,6 +72,30 @@ function compileMigrationHelper(helper: string): void {
 	]);
 }
 
+function compileDictationHelper(helper: string): void {
+	const shared = join(import.meta.dirname, '../ios/App/App/Dictation');
+	execFileSync('/usr/bin/xcrun', [
+		'swiftc',
+		'-swift-version',
+		'5',
+		'-target',
+		`${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macosx13.0`,
+		'-Xlinker',
+		'-sectcreate',
+		'-Xlinker',
+		'__TEXT',
+		'-Xlinker',
+		'__info_plist',
+		'-Xlinker',
+		join(import.meta.dirname, 'mac-dictation-info.plist'),
+		join(shared, 'OnDeviceDictation.swift'),
+		join(shared, 'DictationPermissions.swift'),
+		join(import.meta.dirname, 'mac-dictation-main.swift'),
+		'-o',
+		helper
+	]);
+}
+
 /** Builds the unsigned Harness.app at `output` from the installed Electron distribution. */
 export async function assembleMacApp(output: string, sources: MacAppSources): Promise<void> {
 	const { default: electron } = await import('electron');
@@ -77,6 +107,7 @@ export async function assembleMacApp(output: string, sources: MacAppSources): Pr
 	const helper = join(output, migrationBinary);
 	await mkdir(dirname(helper), { recursive: true });
 	compileMigrationHelper(helper);
+	compileDictationHelper(join(output, dictationBinary));
 	await stageTrackerBundle(output);
 	restrictBundleModes(output);
 }
@@ -98,6 +129,8 @@ export function verifyMacAppLayout(app: string): void {
 		throw new MacPackageError(`Artifact's executable must be named ${executableName}.`);
 	if (!lstatSync(join(app, 'Contents/MacOS', executable), { throwIfNoEntry: false })?.isFile())
 		throw new MacPackageError(`Artifact is missing its ${executableName} executable.`);
+	if (!lstatSync(join(app, dictationBinary), { throwIfNoEntry: false })?.isFile())
+		throw new MacPackageError(`Artifact is missing its ${dictationBinary} executable.`);
 	const writable = execFileSync('/usr/bin/find', [app, '!', '-type', 'l', '-perm', '+022'], {
 		encoding: 'utf8',
 		maxBuffer: 16 * 1024 * 1024

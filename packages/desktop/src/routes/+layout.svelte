@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
-	import { homeSnapshotCache } from '../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+	import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 	import NativeHomeShell from '../components/projects-sessions/NativeHomeShell.svelte';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
 	import type { NativeHostedStatus } from '../models/projects-sessions/ProjectContext.types';
@@ -16,6 +16,7 @@
 		NativeAccountContext
 	} from '../models/development-tooling/Environment.types';
 	import { selectEnvironment } from '../lib/verification-evidence/select-environment/selectEnvironment';
+	import { installIosDictation } from '../lib/verification-evidence/select-environment/installIosDictation';
 	import '../lib/styles/workspace.css';
 	import '../lib/styles/design.css';
 
@@ -113,6 +114,7 @@
 	});
 
 	onMount(() => {
+		installIosDictation();
 		const selected = selectEnvironment(window as unknown as EnvironmentHost);
 		environment = selected;
 		document.documentElement.dataset.environment = selected.kind;

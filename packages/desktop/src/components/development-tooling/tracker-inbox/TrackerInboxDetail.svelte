@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_r5yo6df2ta -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import './trackerInboxDetail.css';
 	import type {
 		ConfirmedWrite,
@@ -25,7 +26,6 @@
 	import TrackerInboxRecord from './TrackerInboxRecord.svelte';
 	import TrackerInboxAsk from './TrackerInboxAsk.svelte';
 	import { inboxDocuments } from '../../../lib/development-tooling/tracker-inbox/inboxDocuments';
-
 	let {
 		source,
 		id,
@@ -37,7 +37,6 @@
 		mode?: 'phone' | 'mac';
 		onchanged: () => Promise<void>;
 	} = $props();
-
 	let detail = $state.raw<InboxDetail | null>(null);
 	let loadMessage = $state('');
 	/** The revision the user last reviewed. Set only when the item is opened or reviewed again. */
@@ -53,7 +52,6 @@
 			? writeGate(action, detail, reviewed ? { revision: reviewed.revision } : null)
 			: null
 	);
-
 	function fresh(reply: InboxReply<InboxDetail>) {
 		detail = reply.value ?? null;
 		loadMessage = reply.value ? '' : loadFailureMessage(reply.code, mode);
@@ -180,16 +178,18 @@
 				</hx-p>
 			{:else if action}
 				{#if !confirming}
-					<hx-label class="draft">
-						<hx-span>Your text</hx-span>
-						<hx-textarea
-							maxlength="512"
-							rows="3"
-							value={text}
-							oninput={(event: Event) =>
-								(text = (event.currentTarget as HTMLTextAreaElement).value)}
-						></hx-textarea>
-					</hx-label>
+					<DictationField
+						><hx-label class="draft">
+							<hx-span>Your text</hx-span>
+							<hx-textarea
+								maxlength="512"
+								rows="3"
+								value={text}
+								oninput={(event: Event) =>
+									(text = (event.currentTarget as HTMLTextAreaElement).value)}
+							></hx-textarea>
+						</hx-label></DictationField
+					>
 					<hx-button
 						type="button"
 						disabled={text.trim() === ''}

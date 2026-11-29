@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.shared-primitives-dictation-field",
+	"uid": "u_hid7yqp47b",
+	"kind": "component",
+	"title": "DictationField",
+	"responsibility": "Places a keyboard-accessible recording control and speech status beside a field without altering its submission behavior.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-rect",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/shared-primitives/DictationField.svelte"],
+		"symbols": ["DictationField"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DictationField.children",
+				"type": "Snippet",
+				"required": true,
+				"description": "The existing editable input or textarea, with its label when applicable."
+			},
+			{
+				"name": "DictationField.grow",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Lets the field fill the available space in a horizontal layout."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DictationField",
+				"type": "markup",
+				"description": "Renders the field beside its microphone control and live status."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-rect",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/DictationField.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

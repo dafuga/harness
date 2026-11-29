@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.shared-primitives-dictation-start-dictation",
+	"uid": "u_lmmapg7p6n",
+	"kind": "function",
+	"title": "startDictation",
+	"responsibility": "Selects on-device or browser speech recognition and normalizes recognition events.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/shared-primitives/dictation/startDictation.ts"],
+		"symbols": ["startDictation"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "startDictation.language",
+				"type": "string",
+				"required": true,
+				"description": "The preferred speech locale."
+			},
+			{
+				"name": "startDictation.emit",
+				"type": "(event: DictationEvent) => void",
+				"required": true,
+				"description": "Receives normalized recording, transcript and terminal events."
+			}
+		],
+		"outputs": [
+			{
+				"name": "startDictation",
+				"type": "DictationSession",
+				"description": "Returns controls to stop or cancel the selected provider."
+			}
+		],
+		"errors": [
+			{
+				"name": "DictationUnavailableError",
+				"type": "thrown",
+				"description": "The browser has no speech recognizer and no native adapter."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "startDictation",
+				"inputs": [
+					{
+						"name": "startDictation.language",
+						"type": "string",
+						"required": true,
+						"description": "The preferred speech locale."
+					},
+					{
+						"name": "startDictation.emit",
+						"type": "(event: DictationEvent) => void",
+						"required": true,
+						"description": "Receives normalized recording, transcript and terminal events."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startDictation",
+						"type": "DictationSession",
+						"description": "Returns controls to stop or cancel the selected provider."
+					}
+				],
+				"errors": [
+					{
+						"name": "DictationUnavailableError",
+						"type": "thrown",
+						"description": "The browser has no speech recognizer and no native adapter."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/dictation/startDictation.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/dictation/startDictation.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

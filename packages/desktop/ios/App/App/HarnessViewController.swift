@@ -10,6 +10,7 @@ class HarnessViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(HarnessRemotePlugin())
         bridge?.registerPluginInstance(HarnessAccountPlugin())
         bridge?.registerPluginInstance(HarnessVaultPlugin())
+        bridge?.registerPluginInstance(HarnessDictationPlugin())
         if let webView { appearance.follow(webView, in: self) }
     }
 

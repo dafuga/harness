@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-dictation-ipc",
+	"uid": "u_equcv3yg5c",
+	"kind": "module",
+	"title": "dictationIpc",
+	"responsibility": "Admits dictation commands from the trusted desktop window and owns the lifetime of its bundled speech process.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/dictationIpc.ts"
+		],
+		"symbols": ["dictationIpc"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "dictationIpc.currentWindow",
+				"type": "() => BrowserWindow | undefined",
+				"required": true,
+				"description": "Resolves the current trusted desktop window."
+			}
+		],
+		"outputs": [
+			{
+				"name": "dictationIpc",
+				"type": "unknown",
+				"description": "Registers desktop-only speech IPC handlers."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "dictationIpc",
+				"inputs": [
+					{
+						"name": "dictationIpc.currentWindow",
+						"type": "() => BrowserWindow | undefined",
+						"required": true,
+						"description": "Resolves the current trusted desktop window."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dictationIpc",
+						"type": "unknown",
+						"description": "Registers desktop-only speech IPC handlers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.function.trusted-sender",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/dictationIpc.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/dictationIpc.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

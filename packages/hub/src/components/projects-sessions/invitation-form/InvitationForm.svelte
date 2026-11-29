@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_fawmjo2keq -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import { formatTime } from '$reports/helpers/strings/formatTime';
 	import Select from '$shared/Select.svelte';
 	import type { Invitation } from 'collaboration';
@@ -55,8 +56,10 @@
 			void invite();
 		}}
 	>
-		<hx-label
-			>Email<hx-input type="email" bind:value={email} required autocomplete="off" /></hx-label
+		<DictationField
+			><hx-label
+				>Email<hx-input type="email" bind:value={email} required autocomplete="off" /></hx-label
+			></DictationField
 		><hx-label
 			>Role<Select label="Role" bind:value={role}
 				><hx-option value="writer">Write · read, comment and ask AI</hx-option><hx-option
