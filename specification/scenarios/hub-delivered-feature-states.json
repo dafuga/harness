@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "hub-delivered-feature-states",
+	"title": "Hub delivered feature states",
+	"kind": "ui",
+	"units": ["hub.component.projects-sessions-delivered-features"],
+	"states": [
+		{
+			"id": "loading",
+			"title": "Loading a project\u2019s delivery list in light mode",
+			"coverage": "required"
+		},
+		{
+			"id": "loading-dark",
+			"title": "Loading a project\u2019s delivery list in dark mode",
+			"coverage": "required"
+		},
+		{
+			"id": "empty",
+			"title": "No deliveries are available in light mode",
+			"coverage": "required"
+		},
+		{
+			"id": "empty-dark",
+			"title": "No deliveries are available in dark mode",
+			"coverage": "required"
+		},
+		{
+			"id": "default",
+			"title": "The first delivery and its stage are shown in light mode",
+			"coverage": "required"
+		},
+		{
+			"id": "default-dark",
+			"title": "The first delivery and its stage are shown in dark mode",
+			"coverage": "required"
+		},
+		{
+			"id": "more",
+			"title": "Show more appends the next delivery page in light mode",
+			"coverage": "required"
+		},
+		{
+			"id": "more-dark",
+			"title": "Show more appends the next delivery page in dark mode",
+			"coverage": "required"
+		},
+		{
+			"id": "retry",
+			"title": "A failed list offers a working retry in light mode",
+			"coverage": "required"
+		},
+		{
+			"id": "retry-dark",
+			"title": "A failed list offers a working retry in dark mode",
+			"coverage": "required"
+		}
+	],
+	"viewports": [
+		{
+			"id": "desktop",
+			"width": 1440,
+			"height": 900
+		},
+		{
+			"id": "tablet",
+			"width": 920,
+			"height": 800
+		},
+		{
+			"id": "mobile",
+			"width": 390,
+			"height": 844
+		}
+	],
+	"tests": [
+		{
+			"id": "delivered-features",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test tests/e2e/delivered-features.spec.ts --workers=1",
+			"cwd": "packages/hub",
+			"timeoutMs": 300000
+		}
+	],
+	"evidence": [
+		{
+			"id": "delivery-screen",
+			"kind": "screenshot",
+			"build": "hub",
+			"required": true,
+			"provenance": "actual-capture",
+			"capture": "full-page",
+			"states": [
+				"loading",
+				"loading-dark",
+				"empty",
+				"empty-dark",
+				"default",
+				"default-dark",
+				"more",
+				"more-dark",
+				"retry",
+				"retry-dark"
+			],
+			"viewports": ["desktop", "tablet", "mobile"]
+		}
+	]
+}
