@@ -24,6 +24,12 @@ import type {
 } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
+import {
+	dispatchRunRows,
+	persistDispatchRun
+} from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows';
+import { recordedHostEvent } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunEvents';
+import { attemptKey } from '../../../src/services/agents-providers/tracker-dispatcher-service/launchEligibility';
 const itemId = 'abc123def4';
 const host = 'harbor-mbp-2';
 const createdAt = 1_800_000_000_000;
@@ -121,7 +127,7 @@ async function proveHandoff(sampled: boolean) {
 	try {
 		const store = new TrackerPersistenceService(db, host, { now: () => now });
 		seedHandoffItem(store);
-		const attempt = seedHandoffRun(db);
+		const attempt = seedHandoffRun(store);
 		const repo = new TrackerItemReadRepository(store.database);
 		const scan = (activity: number): WatchdogScan & { canRelaunch: boolean } => ({
 			host,
@@ -177,10 +183,33 @@ async function proveContinuation(
 	now: number
 ) {
 	const { database } = store;
-	database.prepare("UPDATE runs SET state = 'finished', ended_at = ? WHERE id = 9").run(now);
 	const dispatch = new TrackerDispatcherService(
 		new TrackerDispatchRepository(store),
 		fixturePolicy(() => now, { node: host })
+	);
+	const run = dispatchRunRows(database, host, itemId)[0];
+	const key = attemptKey(run);
+	const inventory = {
+		store,
+		key,
+		items,
+		legacySession: () => undefined,
+		sessions: [
+			{
+				key,
+				itemId,
+				id: run.session_id!,
+				tmux: pane.name,
+				startedAt: createdAt,
+				state: 'lost' as const
+			}
+		]
+	};
+	const event = recordedHostEvent(run, inventory);
+	expect(event).toBeDefined();
+	expect(await dispatch.record(itemId, run, event!)).toMatchObject({ status: 'recorded' });
+	expect(dispatchRunRows(database, host, itemId)[0].failure_reason).toBe(
+		'Managed tmux session ended for context handoff'
 	);
 	const request = { item: items.getStored(itemId), launch: trackerRecoveryLaunch(dispatch)!, now };
 	expect(request.item.status).toBe('in_progress');
@@ -208,12 +237,39 @@ function seedHandoffItem(store: TrackerPersistenceService) {
 	});
 }
 
-function seedHandoffRun(db: DatabaseSync) {
+function seedHandoffRun(store: TrackerPersistenceService) {
 	const attempt = 'a'.repeat(64);
-	db.exec(trackerRunSchema);
-	db.prepare(
-		`INSERT INTO runs(id,item_id,rung,cli,model,effort,state,queued_at,started_at,tmux,session_id)
-			VALUES(9,?,'manual','codex','gpt-6.2-sol','high','running',?,?,?,?)`
-	).run(itemId, createdAt, createdAt, pane.name, attempt);
+	store.database.exec(trackerRunSchema);
+	persistDispatchRun(
+		store,
+		{
+			node: host,
+			id: 9,
+			item_id: itemId,
+			auto_token: 'fixture-auto',
+			launch_source: 'manual',
+			attempt: 1,
+			escalated_from: null,
+			rung: 'manual',
+			cli: 'codex',
+			model: 'gpt-6.2-sol',
+			effort: 'high',
+			pinned: false,
+			kind: 'task',
+			project: null,
+			reason: null,
+			state: 'running',
+			outcome: null,
+			failure_reason: null,
+			queued_at: createdAt,
+			started_at: createdAt,
+			ended_at: null,
+			eta_at: null,
+			session_id: attempt,
+			tmux: pane.name,
+			revision: 0
+		},
+		host
+	);
 	return attempt;
 }
