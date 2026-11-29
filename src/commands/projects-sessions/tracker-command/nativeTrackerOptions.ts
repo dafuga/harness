@@ -32,6 +32,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 					'confirm',
 					'needs-daniel',
 					'next-step',
+					'workstream-evidence',
 					'note',
 					'tz',
 					'reminder',
@@ -47,6 +48,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 		needs_daniel: input['needs-daniel'],
 		...nativeTrackerAskBody(input),
 		next_step: input['next-step'],
+		workstream_evidence: input['workstream-evidence'],
 		remind_at: input['remind-at'] ?? input.at,
 		every_tz: tz,
 		repo: typeof repo === 'string' && repo ? resolve(repo) : repo
@@ -82,7 +84,10 @@ export const nativeTrackerCommandOptions = new Map<
 	['add', { ...itemOptions, later: flag, reminder: flag, at: text }],
 	['plan', itemOptions],
 	['goal', itemOptions],
-	['update', { ...itemOptions, note: text, 'remind-at': text }],
+	[
+		'update',
+		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
+	],
 	['note', {}],
 	['alert', { peer: flag }],
 	['progress', {}],

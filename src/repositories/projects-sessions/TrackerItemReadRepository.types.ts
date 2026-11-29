@@ -1,4 +1,8 @@
 // @harness-uid u_xba7ieg4je
+import type {
+	TrackerUrgentWorkstream,
+	TrackerWorkstream
+} from '../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerTaskType } from '../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
@@ -110,6 +114,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		missed: string | null;
 		adapter_instructions?: string;
 		area_claim?: string;
+		workstream?: TrackerWorkstream;
 		notes_log: TrackerItemNote[];
 		/** When the open ask with choices was raised. */
 		asked_at?: string;
@@ -196,6 +201,8 @@ export type TrackerProjectStatus = TrackerStatusCounts & {
 };
 
 export type TrackerDigest = TrackerDigestGroups & {
+	/** Operational review for Chief of Staff, independent of Daniel decisions. */
+	urgent_workstreams?: TrackerUrgentWorkstream[];
 	projects: TrackerProjectStatus[];
 	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
 	to_unblock: TrackerDigestItem[];
