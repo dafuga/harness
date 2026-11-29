@@ -10,7 +10,7 @@ import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
 } from '$reports/utils/projects-sessions/homeSnapshotCache';
-import type { DesktopBridge } from '../../../models/development-tooling/DesktopBridge.types';
+import type { NativeHomeReader } from './nativeHome.svelte.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */
 class DesktopHomeReading {
@@ -25,7 +25,7 @@ class DesktopHomeReading {
 
 	constructor(
 		private readonly actor: () => string | undefined,
-		private readonly bridge: () => DesktopBridge | undefined
+		private readonly reader: () => NativeHomeReader
 	) {}
 
 	private current() {
@@ -33,8 +33,8 @@ class DesktopHomeReading {
 	}
 
 	private readonly refresh = coalesced(async () => {
-		const snapshot = await this.bridge()
-			?.homeSnapshot?.()
+		const snapshot = await this.reader()
+			.read()
 			.catch(() => null);
 		if (!this.current()) return;
 		this.now = Date.now();
@@ -56,7 +56,11 @@ class DesktopHomeReading {
 	};
 
 	private needsLiveDecision(input: HomeChatInput) {
-		return !this.fresh && this.savedAt !== null && (input.kind === 'answer' || input.armed);
+		return (
+			(!this.fresh || this.updating) &&
+			this.savedAt !== null &&
+			(input.kind === 'answer' || input.armed)
+		);
 	}
 
 	async send(input: HomeChatInput): Promise<HomeChatReceipt> {
@@ -66,7 +70,7 @@ class DesktopHomeReading {
 			await this.read();
 			if (!this.current() || !this.fresh || !homeShowsDecision(this.home, input)) return refused;
 		}
-		return (await this.bridge()?.homeChat?.(input)) ?? refused;
+		return (await this.reader().send?.(input)) ?? refused;
 	}
 
 	get freshness() {
@@ -93,7 +97,7 @@ class DesktopHomeReading {
 
 export function createDesktopHomeReadingStore(
 	actor: () => string | undefined,
-	bridge: () => DesktopBridge | undefined
+	reader: () => NativeHomeReader
 ) {
-	return new DesktopHomeReading(actor, bridge);
+	return new DesktopHomeReading(actor, reader);
 }

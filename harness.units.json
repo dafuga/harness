@@ -3639,20 +3639,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$shared/explorer-ui/explorer-kit/SpecDocumentView.types",
-			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
-			"reason": "Resolve the Reports source used by Home through the workspace build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "Resolve the Reports source used by Home through the workspace build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/lib/projects-sessions/realtime/realtime.types",
-			"to": "packages/reports/src/lib/projects-sessions/realtime/realtime.types.ts",
 			"reason": "Resolve the Reports source used by Home through the workspace build alias."
 		},
 		{
@@ -3909,20 +3897,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/HubHomeLive.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/HubHomeLive.svelte",
-			"reason": "Resolves the shared Home dependency through the Reports build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
 			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte",
 			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
-			"reason": "Resolves the shared Home dependency through the Reports build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeView.types",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
 		},
 		{
@@ -3942,6 +3918,66 @@
 			"specifier": "$reports/lib/styles/hub-home/index.css",
 			"to": "packages/reports/src/lib/styles/hub-home/index.css",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/test/utils/projects-sessions/desktop-home-view.test.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeBoardText",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts",
+			"reason": "Resolve the Reports board notice the native Home test reads through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubDock.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubSpecDocument",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubSpecDocument.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/realtime/realtime.types",
+			"to": "packages/reports/src/lib/projects-sessions/realtime/realtime.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$shared/explorer-ui/explorer-kit/SpecDocumentView.types",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
 		},
 		{
 			"from": "packages/desktop/src/utils/projects-sessions/desktopHomeView.ts",
@@ -4044,6 +4080,12 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
 			"reason": "Resolve shared Home snapshot dependencies through the Reports build alias."
+		},
+		{
+			"from": "packages/desktop/test/stores/projects-sessions/desktop-home-reading.test.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Seed the shared Home snapshot fixture through the Reports build alias."
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",

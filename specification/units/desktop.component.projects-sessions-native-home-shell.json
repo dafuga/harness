@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.projects-sessions-native-home-shell",
+	"uid": "u_vs2bxxn7ix",
+	"kind": "component",
+	"title": "NativeHomeShell",
+	"responsibility": "Shares one reading of this device's Home with every signed-in page of the Mac and iPhone apps, and shows the agents dock over them.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-dock",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte"],
+		"symbols": ["NativeHomeShell"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NativeHomeShell.environment",
+				"type": "Environment",
+				"required": true,
+				"description": "The runtime the app runs in. A web page reads nothing; the Mac reads this computer and the iPhone reads its computer once the connection is online."
+			},
+			{
+				"name": "NativeHomeShell.children",
+				"type": "Snippet",
+				"required": true,
+				"description": "The signed-in page the shell wraps."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NativeHomeShell",
+				"type": "markup",
+				"description": "The page, followed by the agents dock only while a Home reading lists agents."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.model.environment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-native-home-reader",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.store.projects-sessions-native-home",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.style.native-home",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

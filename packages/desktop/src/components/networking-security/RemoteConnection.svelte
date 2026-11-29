@@ -9,7 +9,11 @@
 	import { remoteContext } from '../../models/development-tooling/Environment.types';
 	import RemoteHostPanel from './remote-host-panel/RemoteHostPanel.svelte';
 	import RemotePhonePanel from './remote-phone-panel/RemotePhonePanel.svelte';
-	let { workspace, compact = false }: { workspace: Workspace; compact?: boolean } = $props();
+	let {
+		workspace,
+		compact = false,
+		inline = false
+	}: { workspace: Workspace; compact?: boolean; inline?: boolean } = $props();
 	/**
 	 * The environment decides which side this is: a desktop sets up phone access, a phone connects
 	 * to a computer. A host app without either, such as a hosted page, renders nothing here.
@@ -32,6 +36,7 @@
 	/>{:else if stores && workspace.remote.phone}<RemotePhonePanel
 		store={stores.phone}
 		{compact}
+		{inline}
 	/>{#if workspace.remote.phone.openVault}<hx-div class="vault-entry">
 			<hx-button type="button" class="vault" onclick={openVault}>Vault</hx-button>
 			{#if vaultIssue}<hx-span class="error" role="alert">{vaultIssue}</hx-span>{/if}

@@ -6,6 +6,7 @@ import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/home
 import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
 import { soonestWork } from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 import type { HomeView } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
+import type { DesktopHomeReading } from './desktopHomeView.types';
 import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
 
 const hubNotices = {
@@ -13,6 +14,19 @@ const hubNotices = {
 	offline: 'Showing saved Hub projects.',
 	denied: 'Access to Hub projects was refused.',
 	unavailable: 'Hub projects could not be loaded.'
+};
+
+/** What the board says while the one computer it reads has not answered. */
+const unreadNotices = {
+	mac: {
+		reading: 'Reading the tasks on this Mac…',
+		failed:
+			'The tasks on this Mac could not be read, so the board is empty. Check that Tracker is running.'
+	},
+	phone: {
+		reading: 'Asking your Mac for its tasks…',
+		failed: 'Your Mac did not answer, so the board is empty. Open Harness on your Mac.'
+	}
 };
 
 export function desktopHomeView(
@@ -26,8 +40,7 @@ export function desktopHomeView(
 		| 'hubProjectListStatus'
 		| 'localProjectListFailed'
 	>,
-	settled: boolean,
-	now: number
+	{ settled, now, surface = 'mac' }: DesktopHomeReading
 ): HomeView {
 	const tracker = trackerHome(home, settled, now);
 	const notices = [
@@ -44,7 +57,8 @@ export function desktopHomeView(
 			projects: workspace.projectListReady ? workspace.projects : null,
 			projectBusy: workspace.busy,
 			openProject: (id) => void workspace.switchProject(id),
-			notices
+			notices,
+			...(home ? {} : { boardNotice: unreadNotices[surface][settled ? 'failed' : 'reading'] })
 		},
 		trackerProjects: null,
 		projectSnapshots: {},
@@ -52,7 +66,8 @@ export function desktopHomeView(
 		owner: true,
 		needsMac: false,
 		linkedComputers: 0,
-		computers: null,
+		// The one computer these apps read is the board's source, as a linked Mac is on the Hub.
+		computers: home ? { linked: 1, answered: 1, snapshot: home } : null,
 		now
 	};
 }

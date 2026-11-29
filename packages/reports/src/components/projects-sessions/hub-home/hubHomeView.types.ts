@@ -46,6 +46,8 @@ export interface HomeView {
 		openProject: (id: string) => void;
 		projectBusy: boolean;
 		notices: string[];
+		/** Why this device's own board is empty, while its computer has not answered. */
+		boardNotice?: string;
 	};
 	trackerProjects: Extract<OverviewSnapshot, { status: 'ready' }> | null;
 	projectSnapshots: Record<string, ProjectSnapshot>;

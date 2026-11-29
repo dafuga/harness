@@ -15,7 +15,7 @@ test('signed-in Home restores its reminders while it waits for Tracker', async (
 	await captureSignedInHome(page, 'cached');
 	await page.evaluate(() => sessionStorage.removeItem('fixtureHoldHome'));
 	await expect(marker).toBeEmpty();
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(reminder).toHaveCount(0);
 });
