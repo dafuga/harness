@@ -255,6 +255,11 @@
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.strings-link-segments",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

@@ -10,6 +10,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.harness-harness-icon",
 			"reports.component.projects-sessions-hub-home-hub-dock-chat",
 			"reports.component.projects-sessions-hub-home-hub-dock-list",
 			"reports.component.projects-sessions-hub-home-hub-dock-pick",
@@ -29,6 +31,7 @@
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubDock.source",
@@ -76,7 +79,27 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.public-site-home-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.style.hub-home-index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.harness-harness-icon",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -137,6 +160,36 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-cards",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-controls",
 			"via": "import",
 			"origin": "derived"
 		}
