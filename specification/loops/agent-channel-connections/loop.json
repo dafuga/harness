@@ -1,0 +1,43 @@
+{
+	"name": "agent-channel-connections",
+	"goal": "Prove bound Slack and Telegram groups route addressed messages to one agent, with scoped and reviewed replies, then verify Hub setup",
+	"createdAt": "2026-11-29T23:24:24.264Z",
+	"updatedAt": "2026-11-29T23:25:16.397Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:25:16.397Z",
+			"evidence": "specification/features/planned/agent-channel-connections.md defines provider, routing, owner approval, mock and live proof"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
