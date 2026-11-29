@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.execution-runtimes-private-browser-agent",
+	"uid": "u_2gqbg52t3o",
+	"kind": "adapter",
+	"title": "PrivateBrowserAgentAdapter",
+	"responsibility": "Expose only status, private-entry request and a reviewed read to one kernel-verified agent UID.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.ts",
+			"src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.types.ts"
+		],
+		"symbols": [
+			"PrivateBrowserAgentAdapter",
+			"PrivateBrowserAgentAdapter.constructor",
+			"PrivateBrowserAgentAdapter.listen",
+			"PrivateBrowserAgentAdapter.close",
+			"PrivateBrowserAgentAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrivateBrowserAgentAdapter.constructor.config",
+				"type": "PrivateBrowserAgentAdapterConfig",
+				"required": true,
+				"description": "Executor-owned socket, pinned agent UID and peer lookup, the gate, a paired device and reviewed field delivery, and one allowlisted read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrivateBrowserAgentAdapter.listen",
+				"type": "Promise<void>",
+				"description": "Starts the owner-controlled Unix listener and grants socket access only to its configured group."
+			},
+			{
+				"name": "PrivateBrowserAgentAdapter.close",
+				"type": "Promise<void>",
+				"description": "Stops accepting agent requests, closes active connections and removes the executor-owned Unix socket."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "An invalid socket path or agent UID, or a socket whose permissions cannot be restricted."
+			},
+			{
+				"name": "NodeJS.ErrnoException",
+				"type": "thrown",
+				"description": "The closed agent socket could not be removed."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "PrivateBrowserAgentAdapter.listen",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserAgentAdapter.listen",
+						"type": "Promise<void>",
+						"description": "Starts the owner-controlled Unix listener and grants socket access only to its configured group."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "An invalid socket path or agent UID, or a socket whose permissions cannot be restricted."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserAgentAdapter.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserAgentAdapter.close",
+						"type": "Promise<void>",
+						"description": "Stops accepting agent requests, closes active connections and removes the executor-owned Unix socket."
+					}
+				],
+				"errors": [
+					{
+						"name": "NodeJS.ErrnoException",
+						"type": "thrown",
+						"description": "The closed agent socket could not be removed."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PrivateBrowserAgentAdapter.constructor",
+				"inputs": [
+					{
+						"name": "PrivateBrowserAgentAdapter.constructor.config",
+						"type": "PrivateBrowserAgentAdapterConfig",
+						"required": true,
+						"description": "Executor-owned socket, pinned agent UID and peer lookup, the gate, a paired device and reviewed field delivery, and one allowlisted read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserAgentAdapter.constructor",
+						"type": "unknown",
+						"description": "Builds the adapter; no socket is bound until listen is called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-gate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-phone",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

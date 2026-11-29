@@ -17,6 +17,7 @@
 			"CdpSession.open",
 			"CdpSession.evaluate",
 			"CdpSession.navigate",
+			"CdpSession.closeTarget",
 			"CdpSession.history",
 			"CdpSession.closeBrowser",
 			"CdpSession.close",
@@ -47,6 +48,11 @@
 				"required": true
 			},
 			{
+				"name": "CdpSession.closeTarget.targetId",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "CdpSession.history.action",
 				"type": "ContainerHistoryAction",
 				"required": true
@@ -63,6 +69,10 @@
 			},
 			{
 				"name": "CdpSession.navigate",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "CdpSession.closeTarget",
 				"type": "Promise<void>"
 			},
 			{
@@ -153,6 +163,24 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CdpSession.closeTarget",
+				"inputs": [
+					{
+						"name": "CdpSession.closeTarget.targetId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CdpSession.closeTarget",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

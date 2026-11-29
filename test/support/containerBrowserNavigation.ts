@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chromium, expect, type Page } from '@playwright/test';
 import type { ContainerBrowserAdapter } from '../../src/adapters/execution-runtimes/ContainerBrowserAdapter';
 import { ContainerCdpAdapter } from '../../src/adapters/execution-runtimes/ContainerCdpAdapter';
-import { dockerHost } from '../../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
+import type { ContainerBrowserHost } from '../../src/adapters/execution-runtimes/ContainerBrowserAdapter.types';
 import { pipeWebSocket } from '../../src/adapters/execution-runtimes/container-cdp-adapter/pipeWebSocket';
 import { ViewerDeviceRepository } from '../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { ContainerViewerGateService } from '../../src/services/execution-runtimes/ContainerViewerGateService';
@@ -15,7 +15,11 @@ const url = 'http://127.0.0.1:18703';
 const sizes = { desktop: [1440, 900], tablet: [768, 1024], phone: [390, 844] } as const;
 
 /** Drives the real paired viewer and a headed Chromium popup in a disposable profile. */
-export async function checkContainerViewer(browser: ContainerBrowserAdapter, profile: string) {
+export async function checkContainerViewer(
+	browser: ContainerBrowserAdapter,
+	profile: string,
+	docker: ContainerBrowserHost
+) {
 	const directory = await createTempDirectory('container-viewer-e2e-');
 	const cdp = new ContainerCdpAdapter(browser);
 	const [parent] = await cdp.pages();
@@ -31,7 +35,7 @@ export async function checkContainerViewer(browser: ContainerBrowserAdapter, pro
 	const client = await chromium.launch({ headless: true });
 	try {
 		await browser.copyViewerAssets(assets);
-		await startFixtureSite(profile);
+		await startFixtureSite(profile, docker);
 		await openPopup(browser, parent.id);
 		const popup = await findPopup(cdp, parent.id);
 		const original = await cdp.attach(parent);
@@ -64,8 +68,7 @@ export async function checkContainerViewer(browser: ContainerBrowserAdapter, pro
 		await gate.close().catch(() => undefined);
 		await rm(directory, { recursive: true, force: true });
 	}
-	await errors.finish();
-	return 'Back, Forward, Reload, Home and URL acted on the popup';
+	return errors.finish().then(() => 'Back, Forward, Reload, Home and URL acted on the popup');
 }
 
 async function pairViewer(viewer: Page, devices: ViewerDeviceRepository, port: number) {
@@ -107,7 +110,7 @@ async function clickNavigation(
 		.toBe(path);
 }
 
-async function startFixtureSite(profile: string) {
+async function startFixtureSite(profile: string, docker: ContainerBrowserHost) {
 	const name = `harness-browser-${profile}`;
 	const file = '/tmp/container-viewer-fixture';
 	const site = `<!doctype html><title>Sign-in popup fixture</title><h1>Sign-in popup fixture</h1>`;
@@ -117,7 +120,6 @@ while IFS= read -r line; do
 done
 printf 'HTTP/1.1 200 OK\\r\\nContent-Type: text/html\\r\\nContent-Length: ${site.length}\\r\\nConnection: close\\r\\n\\r\\n%s' '${site}'
 `;
-	const docker = dockerHost();
 	await docker.docker([
 		'exec',
 		name,

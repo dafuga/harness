@@ -39,6 +39,8 @@ struct RequestsView: View {
                 switch item.kind {
                 case .release(let request):
                     RequestReviewView(model: model, connection: item.connection, request: request)
+                case .privateBrowser(let offer):
+                    PrivateBrowserReviewView(model: model, connection: item.connection, offer: offer)
                 case .vaultAdd(let request):
                     VaultAddReviewView(model: model, connection: item.connection, request: request)
                 case .passwordImport(let request):
@@ -53,6 +55,81 @@ struct RequestsView: View {
             guard let notificationReview else { return }
             reviewing = notificationReview
             self.notificationReview = nil
+        }
+    }
+}
+
+
+@available(iOS 17.0, *)
+private struct PrivateBrowserReviewView: View {
+    let model: VaultModel
+    let connection: BrokerConnection
+    let offer: PrivateBrowserOffer
+    @Environment(\.dismiss) private var dismiss
+    @State private var values: [String: String] = [:]
+    @State private var submission: Task<Void, Never>?
+    @State private var receipt = false
+
+    var body: some View {
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                Form {
+                    Section("Request") {
+                        LabeledContent("Broker", value: connection.machine.title)
+                        LabeledContent("Website", value: offer.website)
+                        LabeledContent("Action", value: offer.action.replacingOccurrences(of: "-", with: " ").capitalized)
+                    }
+                    if receipt {
+                        Label("Private entry completed", systemImage: "checkmark.circle")
+                    } else if connection.live(offer), model.isCurrent(connection) {
+                        entry.onDisappear { values = [:] }
+                    } else {
+                        Text("This private entry is no longer available.").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Private entry")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(receipt ? "Done" : "Close") { dismiss() }
+                }
+            }
+        }
+        .onDisappear {
+            values = [:]
+            submission?.cancel()
+        }
+    }
+
+    private var entry: some View {
+        Section("Secure input") {
+            ForEach(offer.fieldNames, id: \.self) { name in
+                ProtectedField(name.replacingOccurrences(of: "-", with: " ").capitalized,
+                               text: Binding(get: { values[name] ?? "" }, set: { values[name] = $0 }),
+                               secure: true)
+                    .frame(minHeight: 28)
+                    .accessibilityIdentifier(offer.fields == nil ? "private-browser-field" : "private-browser-field-\(name)")
+            }
+            Button("Approve and submit", action: send)
+                .accessibilityIdentifier("submit-private-browser-field")
+                .disabled(!canSubmit || submission != nil)
+            if submission != nil { ProgressView("Submitting") }
+        }
+        .disabled(model.workInProgress)
+    }
+
+    private var canSubmit: Bool {
+        offer.fieldNames.allSatisfy { !(values[$0] ?? "").isEmpty }
+            && values.values.reduce(0) { $0 + $1.utf8.count } <= 8_192
+    }
+
+    private func send() {
+        let submitted = offer.fieldNames.compactMap { values[$0] }
+        values = [:]
+        submission = Task {
+            receipt = await model.submitPrivateFields(submitted, for: offer, at: connection)
+            submission = nil
         }
     }
 }

@@ -6,6 +6,8 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 import { trackerHostStartupEvent, trackerItemStatus } from './trackerHostLaunchPort';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { contextCloseKey } from './trackerContextHandoff';
 
 export function recordedHostEvent(
 	run: TrackerRunReceipt,
@@ -13,11 +15,13 @@ export function recordedHostEvent(
 		key,
 		sessions,
 		items,
+		store,
 		legacySession
 	}: {
 		key: string;
 		sessions: readonly TrackerHostSession[];
 		items: TrackerItemReadRepository;
+		store: TrackerPersistenceService;
 		legacySession: (run: TrackerRunReceipt) => TrackerHostSession | undefined;
 	}
 ): TrackerDispatchEvent | undefined {
@@ -38,8 +42,17 @@ export function recordedHostEvent(
 		session: session.state,
 		activityAt: session.activityAt,
 		exitCode: session.exitCode,
-		diagnostic: session.diagnostic
+		diagnostic: session.diagnostic,
+		contextHandoff: confirmedContextHandoff(run, session, store)
 	};
+}
+
+function confirmedContextHandoff(
+	run: TrackerRunReceipt,
+	session: TrackerHostSession,
+	store: TrackerPersistenceService
+) {
+	return session.state !== 'live' && store.getMeta(contextCloseKey(session.id)) === String(run.id);
 }
 
 function missingSessionEvent(
