@@ -74,7 +74,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		return managedDispatchRuns(this.store.database, this.node);
 	}
 
-	/** Journal writes are synchronous, so no transaction should outlive a failed tick. */
+	/** Journal writes are synchronous, so no transaction should outlive a tick. */
 	rollbackInterruptedWrite(): boolean {
 		const database = this.store.database;
 		if (!database.inTransaction && !database.isTransaction) return false;
