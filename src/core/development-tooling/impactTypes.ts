@@ -29,6 +29,7 @@ export interface ImpactReport {
 export interface ImpactSide {
 	revision: string;
 	config: UnitsConfig;
+	verificationConfig?: string;
 	entries: TreeEntry[];
 	manifests: ComponentManifest[];
 	scenarios: ScenarioManifest[];

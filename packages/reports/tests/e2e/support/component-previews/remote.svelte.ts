@@ -161,6 +161,13 @@ function trackerInboxCases(): PreviewCases {
 		},
 		[`${unit}-detail`]: { source, id: trackerItem.id, onchanged: trackerNoop },
 		[`${unit}-record`]: { detail: trackerDetail },
+		[`${unit}-reminder`]: {
+			header: trackerReminders[0],
+			open: true,
+			busy: false,
+			tap: done,
+			onselect: trackerNoop
+		},
 		[`${unit}-reminders`]: {
 			source,
 			mode: 'phone',

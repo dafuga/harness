@@ -142,13 +142,14 @@ for (const [viewport, size] of Object.entries(viewports)) {
 			await expect(
 				page.getByRole('heading', { name: commit ? 'purchases' : 'orders', exact: true })
 			).toBeVisible();
-			await expect(page.getByRole('cell', { name: 'account_id', exact: true })).toBeVisible();
+			const accountId = page.getByRole('cell').filter({ hasText: /^account_id$/ });
+			await expect(accountId).toBeVisible();
 			await readableTables(page.getByRole('tabpanel', { name: 'Order table', exact: true }));
 			expect(await where(page)).toMatchObject({ ...route, tab: 'table' });
 			expect(await fits(page)).toBe(true);
 			await page.reload();
 			await ready(page);
-			await expect(page.getByRole('cell', { name: 'account_id', exact: true })).toBeVisible();
+			await expect(accountId).toBeVisible();
 		}
 	});
 	test(`page sections show used models instead of a contract at ${viewport} width`, async ({

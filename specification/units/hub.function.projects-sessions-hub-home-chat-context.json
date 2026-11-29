@@ -31,7 +31,8 @@
 			{
 				"name": "provideHomeCosChat.outgoingSource",
 				"type": "() => HomeOutgoingSource | undefined",
-				"required": false
+				"required": false,
+				"description": "Optional reader for the current session’s draft source. When omitted, the context leaves outgoing drafts unavailable."
 			}
 		],
 		"outputs": [
@@ -80,7 +81,8 @@
 					{
 						"name": "provideHomeCosChat.outgoingSource",
 						"type": "() => HomeOutgoingSource | undefined",
-						"required": false
+						"required": false,
+						"description": "Optional reader for the current session’s draft source. When omitted, the context leaves outgoing drafts unavailable."
 					}
 				],
 				"outputs": [

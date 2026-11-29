@@ -4,8 +4,8 @@
 	"uid": "u_z72s4ol4di",
 	"kind": "component",
 	"title": "HubDockChat",
-	"responsibility": "Owns the HubDockChat Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows a selected agent’s conversation and open questions and sends messages to that agent.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -16,7 +16,8 @@
 			"reports.component.shared-primitives-atoms-html-li",
 			"reports.component.shared-primitives-atoms-html-ol",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-span"
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
@@ -24,38 +25,44 @@
 		"symbols": ["HubDockChat"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubDockChat.agent",
 				"type": "HomeAgent",
-				"required": true
+				"required": true,
+				"description": "Selected agent with its display name, Tracker item and conversation history."
 			},
 			{
 				"name": "HubDockChat.asks",
 				"type": "HomeOpenAsk[]",
-				"required": true
+				"required": true,
+				"description": "Open Home questions available to show in the selected conversation."
 			},
 			{
 				"name": "HubDockChat.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for rendering question context."
 			},
 			{
 				"name": "HubDockChat.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Submits chat input and returns its delivery receipt."
 			},
 			{
 				"name": "HubDockChat.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Looks up the latest delivery receipt by message ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubDockChat",
-				"type": "markup"
+				"type": "markup",
+				"description": "Agent conversation with open question cards, messages and the composer."
 			}
 		],
 		"errors": [],
@@ -110,7 +117,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		}

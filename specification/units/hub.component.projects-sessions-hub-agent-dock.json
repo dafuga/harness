@@ -4,24 +4,28 @@
 	"uid": "u_pxioyctqnc",
 	"kind": "component",
 	"title": "HubAgentDock",
-	"responsibility": "Owns the HubAgentDock Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the shared agents dock on signed-in Hub pages with a Home snapshot and supplies the linked document reader.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": ["reports.component.shared-primitives-atoms-html-div"]
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-dock",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubAgentDock.svelte"],
 		"symbols": ["HubAgentDock"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "HubAgentDock",
-				"type": "markup"
+				"type": "markup",
+				"description": "Bottom band and agent dock bound to the shared Home snapshot, or no markup until a snapshot is available."
 			}
 		],
 		"errors": [],
@@ -32,6 +36,16 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -23,7 +23,8 @@
 			{
 				"name": "trackerPersonalName.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Raw Tracker title, which may include a reminder label, parenthetical asides or a note to Chief of Staff."
 			}
 		],
 		"outputs": [
@@ -67,7 +68,8 @@
 					{
 						"name": "trackerPersonalName.title",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Raw Tracker title, which may include a reminder label, parenthetical asides or a note to Chief of Staff."
 					}
 				],
 				"outputs": [

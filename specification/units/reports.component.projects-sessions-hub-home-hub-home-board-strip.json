@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bstr23",
 	"kind": "component",
 	"title": "HubHomeBoardStrip",
-	"responsibility": "Owns the HubHomeBoardStrip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Summarizes Home activity, open questions, computer status and model quota above the board.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -28,34 +28,39 @@
 		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.phrases", "HubHomeBoardStrip.resource"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardStrip.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home view providing open questions, current time and any overview fallback data."
 			},
 			{
 				"name": "HubHomeBoardStrip.live",
 				"type": "HomeLiveOverview",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional live overview with current sessions, computers and quotas. Omitted when no live reading is available."
 			},
 			{
 				"name": "HubHomeBoardStrip.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Opens the quota details section."
 			},
 			{
 				"name": "HubHomeBoardStrip.showColumn",
 				"type": "(column: 'progress' | 'needs') => void",
-				"required": true
+				"required": true,
+				"description": "Reveals the In progress or Needs you column when its statistic is selected."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardStrip",
-				"type": "markup"
+				"type": "markup",
+				"description": "Statistics strip with board shortcuts, available computer meters and a quota details action."
 			}
 		],
 		"errors": [],

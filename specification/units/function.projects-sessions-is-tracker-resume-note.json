@@ -4,30 +4,32 @@
 	"uid": "u_4orrqhupc5",
 	"kind": "function",
 	"title": "isTrackerResumeNote",
-	"responsibility": "Owns the isTrackerResumeNote shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Tells whether a Tracker note is a handoff note that a later session resumes from: it starts with 'stopped:' and later names 'resume from:'.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/utils/projects-sessions/isTrackerResumeNote.ts"],
 		"symbols": ["isTrackerResumeNote"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "isTrackerResumeNote.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The Tracker note text; case is ignored and the parts may span lines."
 			}
 		],
 		"outputs": [
 			{
 				"name": "isTrackerResumeNote",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when the text starts with 'stopped:' and contains 'resume from:' after it."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "isTrackerResumeNote",
@@ -35,17 +37,19 @@
 					{
 						"name": "isTrackerResumeNote.text",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The Tracker note text; case is ignored and the parts may span lines."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isTrackerResumeNote",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when the text starts with 'stopped:' and contains 'resume from:' after it."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

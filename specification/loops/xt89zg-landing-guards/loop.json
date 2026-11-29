@@ -1,0 +1,67 @@
+{
+	"name": "xt89zg-landing-guards",
+	"goal": "Keep the selected registry and Explorer checks passing on the combined main repair, with real alias bindings and existing page-card behavior preserved",
+	"createdAt": "2026-11-29T04:58:13.802Z",
+	"updatedAt": "2026-11-29T05:17:54.595Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T04:59:33.634Z",
+			"evidence": "On 6a07cbbccf, the existing impact suites fail four assertions: 55 missing declared build aliases and stale script.run-checks. On harbor-mbp-2, the existing Explorer case fails on obsolete empty page-footer expectations and the 500 ms interaction assertion."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T04:59:34.554Z",
+			"evidence": "Retain the existing impact assertions, refine the existing Explorer page/relationship cases to match the declared optional usage footer, and preserve the 500 ms cap for each existing interaction while naming failures by action."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T05:09:28.198Z",
+			"evidence": "The committed impact-seeds Example failed before implementation at the new reference-only assertion. The MB2 Explorer checkpoint a921c31b77 independently rendered 1,003 cards on all three viewports against the same expected 24, and the original registry suites failed 4 of 13 checks."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T05:09:39.244Z",
+			"evidence": "Added 55 concrete bindings, reconciled the affected manifests, bounded Helpers rendering without changing the 500 ms assertion, and kept registry configuration changes selective only for import-binding edits."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T05:14:50.687Z",
+			"evidence": "The same committed impact-seeds assertion passed on 8011eaf010 in the same pinned environment; prior failure at 82302a88ce. All 20 Explorer cases pass on 46dbc3a13d including 24/48-card keyboard playback and the unchanged 500 ms limit. Registry impact cases 16/16 and the native profile 3/3."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T05:17:54.595Z",
+			"evidence": "siblings-32ef1731-22b3-4daf-9262-863a6a65ec2f.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

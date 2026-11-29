@@ -12,6 +12,10 @@ export function shellActivity(route: Route) {
 
 /** Hold or refuse the real data requests before the console mounts. */
 export async function routeShellCatalog(page: Page, id: string, variant: string) {
+	if (id === 'hub.component.projects-sessions-delivered-features')
+		await page.route('**/api/tracker-overview/deliveries?*', (route) =>
+			route.fulfill({ json: { deliveries: [], cursor: null } })
+		);
 	if (id === 'reports.component.harness-entity-behavior' && variant === 'loading')
 		await page.route('**/media/**', async () => {
 			await new Promise<void>((resolve) => page.once('close', () => resolve()));

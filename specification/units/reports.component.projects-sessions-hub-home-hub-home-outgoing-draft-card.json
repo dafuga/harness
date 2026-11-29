@@ -4,8 +4,8 @@
 	"uid": "u_4f4poxrujm",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftCard",
-	"responsibility": "Owns the HubHomeOutgoingDraftCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays an outgoing message draft and exposes the available send, discard and edit actions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -38,7 +38,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"primitives": [
 			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-detail-list"
@@ -47,28 +47,33 @@
 			{
 				"name": "HubHomeOutgoingDraftCard.draft",
 				"type": "HomeOutgoingDraft",
-				"required": true
+				"required": true,
+				"description": "Versioned outgoing record including message contents, destination and delivery state."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.send",
 				"type": "HomeOutgoingActions['send']",
-				"required": true
+				"required": true,
+				"description": "Requests delivery of the current record or retries a failed delivery."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.discard",
 				"type": "HomeOutgoingActions['discard']",
-				"required": true
+				"required": true,
+				"description": "Requests discarding the current draft revision."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.edit",
 				"type": "(draft: HomeOutgoingDraft, trigger: HTMLButtonElement) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the editor with the draft and its Edit button as the trigger."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Draft card with channel, message details, delivery status and any available actions and outcome feedback."
 			}
 		],
 		"errors": [],

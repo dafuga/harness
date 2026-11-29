@@ -600,6 +600,10 @@
 				"type": "boolean"
 			},
 			{
+				"name": "isTrackerLaunchCancellation",
+				"type": "boolean"
+			},
+			{
 				"name": "planTrackerManualLaunch",
 				"type": "unknown"
 			},

@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bvew23",
 	"kind": "function",
 	"title": "hubHomeBoardView",
-	"responsibility": "Owns the hubHomeBoardView shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Builds filtered board columns, computer and session summaries, and provider quota headlines from Home readings.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -26,64 +26,76 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "boardView.live",
 				"type": "HomeLiveOverview | undefined",
-				"required": true
+				"required": true,
+				"description": "Optional live overview with full board cards and totals, or older project rows used as a partial board."
 			},
 			{
 				"name": "boardView.asks",
 				"type": "HomeOpenAsk[]",
-				"required": true
+				"required": true,
+				"description": "Open questions to attach to matching cards or add as blocked cards when their items are missing."
 			},
 			{
 				"name": "boardView.filter",
 				"type": "View.BoardFilter",
-				"required": true
+				"required": true,
+				"description": "Project filter and search text matched against title, project and item ID."
 			},
 			{
 				"name": "boardSessions.live",
 				"type": "HomeLiveOverview | undefined",
-				"required": true
+				"required": true,
+				"description": "Optional overview of project rows and hidden running sessions."
 			},
 			{
 				"name": "boardComputer.machine",
 				"type": "HomeComputer",
-				"required": true
+				"required": true,
+				"description": "Computer name, status and optional load and core readings."
 			},
 			{
 				"name": "boardQuota.quota",
 				"type": "HomeSubscription[]",
-				"required": true
+				"required": true,
+				"description": "Subscription readings with provider, reading timestamp and reported limits."
 			},
 			{
 				"name": "boardQuota.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds used to ignore stale quota readings."
 			}
 		],
 		"outputs": [
 			{
 				"name": "boardColumns",
-				"type": "{ id: View.BoardColumnId; label: string }[]"
+				"type": "{ id: View.BoardColumnId; label: string }[]",
+				"description": "Ordered column IDs and labels for Needs you, To do, In progress, Waiting and Done."
 			},
 			{
 				"name": "boardView",
-				"type": "View.BoardView"
+				"type": "View.BoardView",
+				"description": "Filtered columns with available cards and totals, project counts and an indicator for partial older readings."
 			},
 			{
 				"name": "boardSessions",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Total running sessions and a breakdown by model family, including the reported private count."
 			},
 			{
 				"name": "boardComputer",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Computer display name, state, optional load share, and wide and short status summaries."
 			},
 			{
 				"name": "boardQuota",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "One headline limit per provider when current readings contain a limit, otherwise an undefined limit."
 			}
 		],
 		"errors": [],
@@ -95,23 +107,27 @@
 					{
 						"name": "boardView.live",
 						"type": "HomeLiveOverview | undefined",
-						"required": true
+						"required": true,
+						"description": "Optional live overview with full board cards and totals, or older project rows used as a partial board."
 					},
 					{
 						"name": "boardView.asks",
 						"type": "HomeOpenAsk[]",
-						"required": true
+						"required": true,
+						"description": "Open questions to attach to matching cards or add as blocked cards when their items are missing."
 					},
 					{
 						"name": "boardView.filter",
 						"type": "View.BoardFilter",
-						"required": true
+						"required": true,
+						"description": "Project filter and search text matched against title, project and item ID."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardView",
-						"type": "View.BoardView"
+						"type": "View.BoardView",
+						"description": "Filtered columns with available cards and totals, project counts and an indicator for partial older readings."
 					}
 				],
 				"errors": [],
@@ -123,13 +139,15 @@
 					{
 						"name": "boardSessions.live",
 						"type": "HomeLiveOverview | undefined",
-						"required": true
+						"required": true,
+						"description": "Optional overview of project rows and hidden running sessions."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardSessions",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Total running sessions and a breakdown by model family, including the reported private count."
 					}
 				],
 				"errors": [],
@@ -141,13 +159,15 @@
 					{
 						"name": "boardComputer.machine",
 						"type": "HomeComputer",
-						"required": true
+						"required": true,
+						"description": "Computer name, status and optional load and core readings."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardComputer",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Computer display name, state, optional load share, and wide and short status summaries."
 					}
 				],
 				"errors": [],
@@ -159,18 +179,21 @@
 					{
 						"name": "boardQuota.quota",
 						"type": "HomeSubscription[]",
-						"required": true
+						"required": true,
+						"description": "Subscription readings with provider, reading timestamp and reported limits."
 					},
 					{
 						"name": "boardQuota.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current time in epoch milliseconds used to ignore stale quota readings."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardQuota",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "One headline limit per provider when current readings contain a limit, otherwise an undefined limit."
 					}
 				],
 				"errors": [],

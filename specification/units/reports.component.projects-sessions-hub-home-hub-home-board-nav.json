@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bnav23",
 	"kind": "component",
 	"title": "HubHomeBoardNav",
-	"responsibility": "Owns the HubHomeBoardNav Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Opens the Projects, Scheduled, Plans and Agents sections from the Home board.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,18 +19,20 @@
 		"symbols": ["HubHomeBoardNav"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardNav.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Opens the section dialog for the selected section ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardNav",
-				"type": "markup"
+				"type": "markup",
+				"description": "Navigation with one button for each of the four section dialogs."
 			}
 		],
 		"errors": [],

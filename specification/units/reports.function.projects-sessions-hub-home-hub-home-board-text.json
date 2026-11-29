@@ -4,8 +4,8 @@
 	"uid": "u_ycw5btxt23",
 	"kind": "function",
 	"title": "hubHomeBoardText",
-	"responsibility": "Owns the hubHomeBoardText shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Formats computer names, models, times, titles and availability notices for the Home board.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts"],
@@ -20,87 +20,104 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "boardComputerName.name",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Recorded computer name, or null when no computer is recorded."
 			},
 			{
 				"name": "boardModel.model",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Recorded model ID, optionally followed by an effort suffix, or null when absent."
 			},
 			{
 				"name": "boardTime.value",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Valid date-time string to format in the local time zone."
 			},
 			{
 				"name": "boardTime.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for determining the relative calendar day."
 			},
 			{
 				"name": "boardCardTime.card",
 				"type": "View.BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "Card with column, run timing, optional deadline, queue information and open question."
 			},
 			{
 				"name": "boardCardTime.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for comparing deadlines and formatting timestamps."
 			},
 			{
 				"name": "boardTitle.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Original Tracker title, which may contain links."
 			},
 			{
 				"name": "emptyColumn.column",
 				"type": "View.BoardColumnId",
-				"required": true
+				"required": true,
+				"description": "Board column whose empty state is being displayed."
 			},
 			{
 				"name": "emptyColumn.search",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Current search text, or an empty string when no search is active."
 			},
 			{
 				"name": "boardNotice.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home view with the state of computer readings and any available Mac connection link."
 			}
 		],
 		"outputs": [
 			{
 				"name": "boardComputerName",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Display alias for a known computer, the original name for an unknown computer, or null."
 			},
 			{
 				"name": "boardModel",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Recognized model family and optional version, the model ID without the effort suffix for an unknown family, or null."
 			},
 			{
 				"name": "boardTime",
-				"type": "string"
+				"type": "string",
+				"description": "Local clock time, relative day, abbreviated weekday or short date depending on distance from today."
 			},
 			{
 				"name": "boardCardTime",
-				"type": "string"
+				"type": "string",
+				"description": "Time or queue label for the card’s current column, or an empty string when no label applies."
 			},
 			{
 				"name": "boardTitle",
-				"type": "string"
+				"type": "string",
+				"description": "Title text with recognized links shortened to their hostnames."
 			},
 			{
 				"name": "emptyColumn",
-				"type": "string"
+				"type": "string",
+				"description": "Empty state message for the search results or the selected column."
 			},
 			{
 				"name": "boardNotice",
-				"type": "{ text: string; connect?: string }"
+				"type": "{ text: string; connect?: string }",
+				"description": "Notice text explaining computer availability, plus a Mac connection link when applicable."
 			}
 		],
 		"errors": [],
@@ -112,13 +129,15 @@
 					{
 						"name": "boardComputerName.name",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Recorded computer name, or null when no computer is recorded."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardComputerName",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Display alias for a known computer, the original name for an unknown computer, or null."
 					}
 				],
 				"errors": [],
@@ -130,13 +149,15 @@
 					{
 						"name": "boardModel.model",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Recorded model ID, optionally followed by an effort suffix, or null when absent."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardModel",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Recognized model family and optional version, the model ID without the effort suffix for an unknown family, or null."
 					}
 				],
 				"errors": [],
@@ -148,18 +169,21 @@
 					{
 						"name": "boardTime.value",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Valid date-time string to format in the local time zone."
 					},
 					{
 						"name": "boardTime.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current time in epoch milliseconds for determining the relative calendar day."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardTime",
-						"type": "string"
+						"type": "string",
+						"description": "Local clock time, relative day, abbreviated weekday or short date depending on distance from today."
 					}
 				],
 				"errors": [],
@@ -171,18 +195,21 @@
 					{
 						"name": "boardCardTime.card",
 						"type": "View.BoardViewCard",
-						"required": true
+						"required": true,
+						"description": "Card with column, run timing, optional deadline, queue information and open question."
 					},
 					{
 						"name": "boardCardTime.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current time in epoch milliseconds for comparing deadlines and formatting timestamps."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardCardTime",
-						"type": "string"
+						"type": "string",
+						"description": "Time or queue label for the card’s current column, or an empty string when no label applies."
 					}
 				],
 				"errors": [],
@@ -194,13 +221,15 @@
 					{
 						"name": "boardTitle.title",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Original Tracker title, which may contain links."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardTitle",
-						"type": "string"
+						"type": "string",
+						"description": "Title text with recognized links shortened to their hostnames."
 					}
 				],
 				"errors": [],
@@ -212,18 +241,21 @@
 					{
 						"name": "emptyColumn.column",
 						"type": "View.BoardColumnId",
-						"required": true
+						"required": true,
+						"description": "Board column whose empty state is being displayed."
 					},
 					{
 						"name": "emptyColumn.search",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Current search text, or an empty string when no search is active."
 					}
 				],
 				"outputs": [
 					{
 						"name": "emptyColumn",
-						"type": "string"
+						"type": "string",
+						"description": "Empty state message for the search results or the selected column."
 					}
 				],
 				"errors": [],
@@ -235,13 +267,15 @@
 					{
 						"name": "boardNotice.view",
 						"type": "HomeView",
-						"required": true
+						"required": true,
+						"description": "Home view with the state of computer readings and any available Mac connection link."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardNotice",
-						"type": "{ text: string; connect?: string }"
+						"type": "{ text: string; connect?: string }",
+						"description": "Notice text explaining computer availability, plus a Mac connection link when applicable."
 					}
 				],
 				"errors": [],
@@ -263,6 +297,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.strings-link-segments",
 			"via": "import",
 			"origin": "derived"
 		}

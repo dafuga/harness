@@ -4,12 +4,13 @@ import { capture, fits, open, openVerification, viewports } from './entityPrevie
 import { reviewServiceContract } from './entityPreviewServiceContract';
 import { reviewServiceExamples } from './entityPreviewServiceExamples';
 import { commits, ids } from './entityUnits';
+import './entityPreviewContractCases';
 
 const entity = { category: 'services' as const, entity: ids.store, tab: 'tests' as const };
 
 test('the default test view explains input and output without requiring JSON', async ({ page }) => {
 	await openVerification(page, entity);
-	const item = page.locator('.cases > table > tbody > tr').first();
+	const item = page.getByRole('table', { name: 'Recorded examples' }).getByRole('row').nth(1);
 	await expect(item.locator('dt')).toHaveText(['Search text']);
 	await expect(item.locator('dd')).toHaveText('TextSERVICE');
 	await expect(item.locator('td[data-label="Observed output"] .value-list')).toContainText(

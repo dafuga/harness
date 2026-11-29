@@ -97,6 +97,8 @@ function hubCases(): PreviewCases {
 		'hub.component.native-approval': { handoffId: 'preview-request' },
 		'hub.component.project-create': { created: done },
 		'hub.component.project-list': { projects: [project] },
+		'hub.component.projects-sessions-delivered-features': { project: project.id },
+		'hub.component.projects-sessions-hub-agent-dock': {},
 		'hub.component.public-site-home-page': {},
 		'hub.component.public-site-home-hero': { download: '#download' },
 		'hub.component.public-site-home-download': {

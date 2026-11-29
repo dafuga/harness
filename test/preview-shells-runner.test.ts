@@ -25,8 +25,6 @@ const planned = (path: string) =>
 	}));
 const preview = (spec: string) =>
 	`ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts test/${spec}`;
-const plannedPreview = (spec: string) =>
-	spec === 'entity-preview-contract.spec.ts' ? `bun x playwright test test/${spec}` : preview(spec);
 const previews = readdirSync('packages/reports/test')
 	.filter((name) => /^entity-preview[\w-]*\.spec\.ts$/.test(name))
 	.sort();
@@ -74,7 +72,6 @@ test('every entity preview spec of the reports package is run by the config that
 	expect(previews).toEqual([
 		'entity-preview-actions.spec.ts',
 		'entity-preview-captures.spec.ts',
-		'entity-preview-contract.spec.ts',
 		'entity-preview-groups.spec.ts',
 		'entity-preview-marks.spec.ts',
 		'entity-preview-metric-diff.spec.ts',
@@ -89,8 +86,22 @@ test('every entity preview spec of the reports package is run by the config that
 	for (const spec of previews)
 		expect([spec, planned(`packages/reports/test/${spec}`)[0].command]).toEqual([
 			spec,
-			plannedPreview(spec)
+			preview(spec)
 		]);
+});
+
+test('the declared Explorer behavior suite discovers its contract browser cases', () => {
+	const [check] = planned('packages/reports/test/entity-preview-test-cases.spec.ts');
+	const listed = spawnSync('/bin/sh', ['-c', `${check.command} --list`], {
+		cwd: resolve(check.cwd),
+		env: { ...ownEnvironment(), PLAYWRIGHT_BROWSERS_PATH: '/unavailable-harness-browser' },
+		encoding: 'utf8',
+		timeout: 20_000
+	});
+	expect(listed.status, listed.stderr).toBe(0);
+	expect(listed.stdout, 'registered runner discovers the contract cases').toContain(
+		'component contracts expose Props and keep verification states on States'
+	);
 });
 
 /** Setup data must load before Vite, Vitest or a browser has installed renderer hooks. */

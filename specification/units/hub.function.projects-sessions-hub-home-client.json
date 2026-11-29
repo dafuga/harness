@@ -29,7 +29,8 @@
 			{
 				"name": "homeOutgoing.api",
 				"type": "BrowserApi",
-				"required": true
+				"required": true,
+				"description": "Browser session API client used to read the outgoing queue and post draft actions."
 			}
 		],
 		"outputs": [
@@ -93,7 +94,8 @@
 					{
 						"name": "homeOutgoing.api",
 						"type": "BrowserApi",
-						"required": true
+						"required": true,
+						"description": "Browser session API client used to read the outgoing queue and post draft actions."
 					}
 				],
 				"outputs": [
@@ -116,6 +118,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},
