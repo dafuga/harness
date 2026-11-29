@@ -89,6 +89,7 @@ function pickOptions(
 ) {
 	return {
 		cfg: api.ladderConfig,
+		codexOnly: api.codexOnly?.(),
 		evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
 		claudePreferredUntil: api.claudePreferredUntil?.(),
 		claudePreferredSince: api.claudePreferredSince?.(),

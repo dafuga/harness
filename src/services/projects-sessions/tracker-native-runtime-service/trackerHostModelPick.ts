@@ -14,6 +14,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
 import {
+	activeTrackerProviderPreference,
 	trackerClaudePreferredSince,
 	trackerClaudePreferredUntil
 } from './trackerProviderPreference';
@@ -37,6 +38,7 @@ export function trackerHostModelPolicy(
 		return {
 			cfg: ladderConfig,
 			now: at,
+			codexOnly: activeTrackerProviderPreference(store, at)?.provider === 'codex',
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)

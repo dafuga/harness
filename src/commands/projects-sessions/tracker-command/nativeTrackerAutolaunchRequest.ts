@@ -3,12 +3,13 @@ import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 
 const autolaunchUsage = 'usage: tracker autolaunch status|dry-run|pause|resume|clear-quota';
 const preferUsage =
-	'usage: tracker autolaunch prefer claude --until <ISO> | prefer default | pause codex --until <ISO> | resume codex';
+	'usage: tracker autolaunch prefer codex [--until <ISO>] | prefer claude --until <ISO> | prefer default | pause codex --until <ISO> | resume codex';
 
 export function nativeTrackerAutolaunchRequest(
 	[mode, ...rest]: string[],
 	until?: string | boolean
 ): NativeTrackerRequest | undefined {
+	if (until === true) throw new TypeError(preferUsage);
 	const end = typeof until === 'string' ? until : undefined;
 	if (mode === 'prefer') return preferRequest(rest, end);
 	if (isCodexSwitch(mode, rest)) return codexRequest(mode, rest.slice(1), end);
@@ -34,7 +35,8 @@ function clearQuotaRequest([provider, ...trailing]: string[]): NativeTrackerRequ
 }
 
 function preferRequest([provider, ...rest]: string[], until?: string): NativeTrackerRequest {
-	if (!rest.length && provider === 'claude' && until) return preference('claude', until);
+	if (!rest.length && (provider === 'codex' || (provider === 'claude' && until)))
+		return preference(provider, until);
 	if (!rest.length && provider === 'default' && !until) return preference(null);
 	throw new TypeError(preferUsage);
 }
@@ -46,7 +48,7 @@ function codexRequest(mode: 'pause' | 'resume', rest: string[], until?: string) 
 	return preference(pause ? 'claude' : null, until);
 }
 
-function preference(provider: 'claude' | null, until?: string): NativeTrackerRequest {
+function preference(provider: 'claude' | 'codex' | null, until?: string): NativeTrackerRequest {
 	return {
 		method: 'POST',
 		path: '/autolaunch/prefer',

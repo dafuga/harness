@@ -9,7 +9,7 @@ const metaKey = 'tracker_provider_preference';
 
 /** A cleared preference keeps its time, so clearing on the hub also reaches every computer. */
 const stored: z.ZodType<TrackerProviderPreference> = z.object({
-	provider: z.literal('claude').nullable(),
+	provider: z.enum(['claude', 'codex']).nullable(),
 	until: z.iso.datetime({ offset: true }).nullable(),
 	set_at: z.number(),
 	since: z.number().optional()
@@ -34,7 +34,8 @@ export function trackerClaudePreferredUntil(
 	store: Pick<TrackerPersistenceService, 'getMeta'>,
 	now: number
 ): string | undefined {
-	return activePreferenceEnd(readTrackerProviderPreference(store)?.until, now);
+	const preference = readTrackerProviderPreference(store);
+	return preference?.provider === 'claude' ? activePreferenceEnd(preference.until, now) : undefined;
 }
 
 /** When the preference in force began. */
@@ -43,7 +44,8 @@ export function trackerClaudePreferredSince(
 	now: number
 ): number | undefined {
 	const preference = readTrackerProviderPreference(store);
-	if (!preference || !activePreferenceEnd(preference.until, now)) return undefined;
+	if (preference?.provider !== 'claude' || !activePreferenceEnd(preference.until, now))
+		return undefined;
 	return preference.since ?? preference.set_at;
 }
 
@@ -53,10 +55,10 @@ export function activeTrackerProviderPreference(
 	now: number
 ) {
 	const preference = readTrackerProviderPreference(store);
-	const until = activePreferenceEnd(preference?.until, now);
-	return preference && until
-		? { provider: 'claude' as const, until, set_at: new Date(preference.set_at).toISOString() }
-		: null;
+	if (!preference?.provider) return null;
+	const { provider, until, set_at } = preference;
+	const active = (provider === 'codex' && until === null) || activePreferenceEnd(until, now);
+	return active ? { provider, until, set_at: new Date(set_at).toISOString() } : null;
 }
 
 /** Take the hub's preference when it was set after the one held here. */
