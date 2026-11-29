@@ -1,0 +1,94 @@
+{
+	"schemaVersion": 1,
+	"title": "Personal: reminders calendar, important people, messages with a Send tap, and images",
+	"artboards": [
+		{
+			"file": "PersonalDesktop.html",
+			"title": "Personal: calendar, today, drafts and people on one page (web)"
+		},
+		{
+			"file": "PersonalMac.html",
+			"title": "Personal: the same page in the Mac app"
+		},
+		{
+			"file": "PersonalTablet.html",
+			"title": "Personal: calendar on top, today and people below (tablet)"
+		},
+		{
+			"file": "ReminderDesktop.html",
+			"title": "Reminder: details open over the calendar (web and Mac)"
+		},
+		{
+			"file": "PersonDesktop.html",
+			"title": "Person: summary on the left, every channel in one thread (web)"
+		},
+		{
+			"file": "PersonMac.html",
+			"title": "Person: the same view in the Mac app"
+		},
+		{
+			"file": "DraftDesktop.html",
+			"title": "Message: the draft waits in the thread for your Send (web and Mac)"
+		},
+		{
+			"file": "ImageDesktop.html",
+			"title": "Image: the board stays in view while you write your move (web and Mac)"
+		},
+		{
+			"file": "EditPersonDesktop.html",
+			"title": "People: add or edit a person and the channels linked to them (web and Mac)"
+		},
+		{
+			"file": "DraftStates.html",
+			"title": "Draft card: every state from Draft to Sent (web, Mac and iPhone)"
+		},
+		{
+			"file": "LockedDesktop.html",
+			"title": "Locked: a new browser shows no names, counts or reminders (web)"
+		},
+		{
+			"file": "PersonalPhone.html",
+			"title": "Personal: this week, today, drafts and people (iPhone)"
+		},
+		{
+			"file": "CalendarPhone.html",
+			"title": "Calendar: the whole month, then the day you tap (iPhone)"
+		},
+		{
+			"file": "ReminderPhone.html",
+			"title": "Reminder: details in a sheet (iPhone)"
+		},
+		{
+			"file": "PersonPhone.html",
+			"title": "Person: the summary and what is waiting on you (iPhone)"
+		},
+		{
+			"file": "ThreadPhone.html",
+			"title": "Person: Email and iMessage in one thread, images inline (iPhone)"
+		},
+		{
+			"file": "ComposePhone.html",
+			"title": "Message: write with the board pinned above the text (iPhone)"
+		},
+		{
+			"file": "DraftPhone.html",
+			"title": "Message: the draft waits for Send or Discard (iPhone)"
+		},
+		{
+			"file": "ImagePhone.html",
+			"title": "Image: full screen, earlier boards one swipe away (iPhone)"
+		},
+		{
+			"file": "EditPersonPhone.html",
+			"title": "People: edit a person and their channels in a sheet (iPhone)"
+		},
+		{
+			"file": "LockedPhone.html",
+			"title": "Locked: a new phone shows nothing until you approve it (iPhone)"
+		},
+		{
+			"file": "MorePhone.html",
+			"title": "More: Personal sits first in the list (iPhone)"
+		}
+	]
+}
