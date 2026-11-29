@@ -73,6 +73,10 @@
 			<hx-ul class="hb-meters" aria-label="Computers">
 				{#each machines as machine (machine.name)}
 					{@const state = boardComputer(machine, live)}
+					{@const reason =
+						machine.status === 'busy' || machine.status === 'overloaded'
+							? machine.reasons?.[0]
+							: undefined}
 					<hx-li>
 						<hx-button
 							type="button"
@@ -94,6 +98,7 @@
 							>
 							<hx-span class="hb-sub hb-wide">{state.detail}</hx-span>
 							<hx-span class="hb-sub hb-narrow">{state.short}</hx-span>
+							{#if reason}<hx-span class="hb-sub hb-computer-reason">{reason}</hx-span>{/if}
 						</hx-button>
 					</hx-li>
 				{/each}

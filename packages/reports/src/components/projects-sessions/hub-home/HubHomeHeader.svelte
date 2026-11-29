@@ -155,6 +155,10 @@
 			{#if machines.length}
 				<hx-ul class="po-machines" aria-label="Computers">
 					{#each machines as machine (machine.name)}
+						{@const reason =
+							machine.status === 'busy' || machine.status === 'overloaded'
+								? machine.reasons?.[0]
+								: undefined}
 						<Pill
 							as="li"
 							tone={machine.utilization
@@ -182,6 +186,7 @@
 									<hx-span>· Agents unavailable</hx-span>
 								{/if}
 								<hx-span class="po-machine-status">· {machine.status}</hx-span>
+								{#if reason}<hx-span class="hh-computer-reason">· {reason}</hx-span>{/if}
 								{#if machine.utilization}
 									<hx-span class="po-machine-utilization">
 										CPU {machine.utilization.actual.cpu === null

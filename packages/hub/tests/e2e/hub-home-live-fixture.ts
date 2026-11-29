@@ -172,7 +172,8 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	await expect(trigger).toHaveText(device.startsWith('phone') ? /35% load/ : /High load/, {
 		useInnerText: true
 	});
-	await captureNeedsYou(page, `host-work-${device}`);
+	await captureNeedsYou(page, `host-work-${device}`, computers);
+	await expect(trigger.getByText('memory pressure is critical', { exact: true })).toBeVisible();
 	await trigger.click();
 	const detail = page.getByRole('dialog', { name: 'harbor-mbp-2' });
 	await expect(detail).toBeVisible();

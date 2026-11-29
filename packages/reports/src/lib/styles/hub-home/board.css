@@ -122,6 +122,10 @@
 	border-radius: var(--hx-radius-round);
 	background: var(--hx-color-info);
 }
+.hh-home .hb-computer-reason {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
 .hh-home .hb-computer[data-state='ok'] .hb-mark {
 	background: var(--hx-color-success);
 }
