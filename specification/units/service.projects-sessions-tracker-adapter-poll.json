@@ -396,18 +396,8 @@
 				"required": false
 			},
 			{
-				"name": "duplicateIntakeMatches.store",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "duplicateIntakeMatches.dependencies",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "duplicateIntakeMatches.policy",
-				"type": "unknown",
+				"name": "duplicateIntakeMatches.context",
+				"type": "TrackerAdapterIntakeContext",
 				"required": true
 			},
 			{
@@ -1184,18 +1174,8 @@
 				"name": "duplicateIntakeMatches",
 				"inputs": [
 					{
-						"name": "duplicateIntakeMatches.store",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "duplicateIntakeMatches.dependencies",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "duplicateIntakeMatches.policy",
-						"type": "unknown",
+						"name": "duplicateIntakeMatches.context",
+						"type": "TrackerAdapterIntakeContext",
 						"required": true
 					},
 					{

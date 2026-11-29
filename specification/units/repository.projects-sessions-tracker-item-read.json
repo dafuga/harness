@@ -88,7 +88,7 @@
 			},
 			{
 				"name": "TrackerItemReadRepository.candidates.now",
-				"type": "unknown",
+				"type": "number",
 				"required": false
 			},
 			{
@@ -376,7 +376,7 @@
 				"inputs": [
 					{
 						"name": "TrackerItemReadRepository.candidates.now",
-						"type": "unknown",
+						"type": "number",
 						"required": false
 					}
 				],

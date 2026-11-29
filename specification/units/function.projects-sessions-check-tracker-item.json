@@ -24,8 +24,8 @@
 			"TrackerDuplicateDetails",
 			"TrackerCandidateRow",
 			"TrackerItemRequestError",
-			"checkTrackerItemInput",
-			"guardTrackerDuplicate",
+			"trackerAddDuplicateProbes",
+			"trackerQuestionDuplicateProbe",
 			"trackerItemError"
 		]
 	},
@@ -52,33 +52,33 @@
 				"description": "Optional agent ranking hint, excluded item ID and clock for the 14-day completion window."
 			},
 			{
-				"name": "checkTrackerItemInput.fields",
-				"type": "Record<string, TrackerItemValue>",
+				"name": "trackerAddDuplicateProbes.fields",
+				"type": "TrackerItemInput",
 				"required": true
 			},
 			{
-				"name": "checkTrackerItemInput.context",
+				"name": "trackerAddDuplicateProbes.context",
 				"type": "TrackerItemMutationContext",
 				"required": true
 			},
 			{
-				"name": "checkTrackerItemInput.force",
-				"type": "unknown",
+				"name": "trackerAddDuplicateProbes.force",
+				"type": "boolean",
 				"required": true
 			},
 			{
-				"name": "checkTrackerItemInput.current",
+				"name": "trackerQuestionDuplicateProbe.fields",
+				"type": "TrackerItemInput",
+				"required": true
+			},
+			{
+				"name": "trackerQuestionDuplicateProbe.current",
 				"type": "TrackerItemSnapshot",
-				"required": false
-			},
-			{
-				"name": "guardTrackerDuplicate.context",
-				"type": "TrackerItemMutationContext",
 				"required": true
 			},
 			{
-				"name": "guardTrackerDuplicate.probe",
-				"type": "TrackerDuplicateProbe",
+				"name": "trackerQuestionDuplicateProbe.force",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -151,56 +151,56 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "checkTrackerItemInput",
+				"name": "trackerAddDuplicateProbes",
 				"inputs": [
 					{
-						"name": "checkTrackerItemInput.fields",
-						"type": "Record<string, TrackerItemValue>",
+						"name": "trackerAddDuplicateProbes.fields",
+						"type": "TrackerItemInput",
 						"required": true
 					},
 					{
-						"name": "checkTrackerItemInput.context",
+						"name": "trackerAddDuplicateProbes.context",
 						"type": "TrackerItemMutationContext",
 						"required": true
 					},
 					{
-						"name": "checkTrackerItemInput.force",
-						"type": "unknown",
+						"name": "trackerAddDuplicateProbes.force",
+						"type": "boolean",
 						"required": true
-					},
-					{
-						"name": "checkTrackerItemInput.current",
-						"type": "TrackerItemSnapshot",
-						"required": false
 					}
 				],
 				"outputs": [
 					{
-						"name": "checkTrackerItemInput",
-						"type": "void"
+						"name": "trackerAddDuplicateProbes",
+						"type": "{ parent: string | undefined; probes: TrackerDuplicateProbe[] }"
 					}
 				],
 				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "guardTrackerDuplicate",
+				"name": "trackerQuestionDuplicateProbe",
 				"inputs": [
 					{
-						"name": "guardTrackerDuplicate.context",
-						"type": "TrackerItemMutationContext",
+						"name": "trackerQuestionDuplicateProbe.fields",
+						"type": "TrackerItemInput",
 						"required": true
 					},
 					{
-						"name": "guardTrackerDuplicate.probe",
-						"type": "TrackerDuplicateProbe",
+						"name": "trackerQuestionDuplicateProbe.current",
+						"type": "TrackerItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "trackerQuestionDuplicateProbe.force",
+						"type": "boolean",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "guardTrackerDuplicate",
-						"type": "void"
+						"name": "trackerQuestionDuplicateProbe",
+						"type": "TrackerDuplicateProbe | undefined"
 					}
 				],
 				"errors": [],

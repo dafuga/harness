@@ -10,10 +10,11 @@ import type {
 } from '../TrackerAdapterPollService.types';
 
 export function duplicateIntakeMatches(
-	{ store, dependencies, policy }: TrackerAdapterIntakeContext,
+	context: TrackerAdapterIntakeContext,
 	source: TrackerAdapterSource,
 	record: TrackerAdapterIntakeRecord
 ): string[] {
+	const { store, dependencies, policy } = context;
 	const now = (dependencies.now ?? store.now)();
 	const sourcePrefix = (policy?.titlePrefix ?? source.target) + ' #';
 	const rows = new TrackerItemReadRepository(store.database)

@@ -58,7 +58,7 @@ export class TrackerItemReadRepository {
 	}
 
 	/** Read rows needed by duplicate probing and mutation planning. */
-	candidates(now = this.now()): TrackerItemRow[] {
+	candidates(now: number = this.now()): TrackerItemRow[] {
 		return this.database
 			.prepare(
 				`SELECT * FROM items WHERE ${visibleItems} AND
