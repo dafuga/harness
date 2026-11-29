@@ -1,7 +1,8 @@
-import type { DictationEvents, NativeSpeechWindow } from './dictation.types';
+// @harness-uid u_biazkgxq5f
+import type { DictationEvents, DictationStop, NativeSpeechWindow } from './dictation.types';
 import { browserDictation } from './browserDictation';
 
-export function startDictation(events: DictationEvents): () => void {
+export function startDictation(events: DictationEvents): DictationStop {
 	const host = window as NativeSpeechWindow;
 	const mac = host.harnessDictation;
 	const phone = host.Capacitor;

@@ -92,7 +92,7 @@ for (const viewport of catalogViewports) {
 				viewport
 			});
 			await page.setViewportSize(viewport);
-			if (isDictation) await mockDictation(page);
+			if (isDictation) await mockDictation(page, state === 'starting');
 			await preview.openPreview(page, home, unit.id, variant);
 			await expect(page.locator('#preview-title')).toHaveText(unit.title);
 			const component = await preview.readyPreview(page, unit.id, variant);
@@ -127,7 +127,15 @@ async function prepareDictation(page: Page, component: Locator, state: string) {
 	await expect(start).toHaveCSS('width', '44px');
 	await expect(start).toHaveCSS('height', '44px');
 	if (!state) return;
+	if (state === 'disabled') {
+		await expect(start).toBeDisabled();
+		return;
+	}
 	await start.click();
+	if (state === 'starting') {
+		await expect(component.getByRole('status')).toContainText('Starting dictation…');
+		return;
+	}
 	await expect(component.getByRole('status')).toContainText('Listening…');
 	if (state === 'permission-denied') {
 		await denyDictation(page);

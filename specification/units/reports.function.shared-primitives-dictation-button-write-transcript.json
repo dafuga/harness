@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.function.shared-primitives-dictation-button-write-transcript",
+	"uid": "u_qre2doo7qd",
 	"kind": "function",
 	"title": "writeTranscript",
 	"responsibility": "Replaces the previous dictated insertion in a text field, respecting the field limit and delivering its normal input event.",

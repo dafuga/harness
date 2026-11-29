@@ -1,3 +1,4 @@
+// @harness-uid u_qjgcgxs7ud
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcRendererEvent } from 'electron';
 import { dictationStart, dictationStop, dictationUpdate } from './dictationChannels';

@@ -1,5 +1,7 @@
+// @harness-uid u_h267pdguqx
 import type {
 	DictationEvents,
+	DictationStop,
 	RecognitionConstructor,
 	RecognitionOptions,
 	RecognitionResultEvent,
@@ -23,7 +25,7 @@ function errorMessage(event: Event): string {
 	return 'Dictation ended. You can keep typing.';
 }
 
-export function browserDictation(events: DictationEvents): () => void {
+export function browserDictation(events: DictationEvents): DictationStop {
 	const host = window as SpeechWindow;
 	const engine = host.SpeechRecognition ?? host.webkitSpeechRecognition;
 	const unavailable = 'On-device dictation is unavailable in this browser or language.';

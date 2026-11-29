@@ -1,3 +1,4 @@
+// @harness-uid u_qre2doo7qd
 import type { WritingField } from './dictation.types';
 
 export function writeTranscript(

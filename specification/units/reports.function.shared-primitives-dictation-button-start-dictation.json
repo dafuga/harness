@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.function.shared-primitives-dictation-button-start-dictation",
+	"uid": "u_biazkgxq5f",
 	"kind": "function",
 	"title": "startDictation",
 	"responsibility": "Chooses the Mac, iPhone or browser recognizer and translates its messages into the same field callbacks.",
@@ -25,7 +26,7 @@
 		"outputs": [
 			{
 				"name": "startDictation",
-				"type": "() => void",
+				"type": "DictationStop",
 				"description": "A cleanup action that stops the chosen session and detaches its updates."
 			}
 		],
@@ -45,7 +46,7 @@
 				"outputs": [
 					{
 						"name": "startDictation",
-						"type": "() => void",
+						"type": "DictationStop",
 						"description": "A cleanup action that stops the chosen session and detaches its updates."
 					}
 				],

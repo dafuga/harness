@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.script.speech-dictation-main",
+	"uid": "u_iestehhlgu",
 	"kind": "script",
 	"title": "main",
 	"responsibility": "Runs a standalone Mac Apple Speech session and writes typed transcript and status events to the private parent-process pipe.",
