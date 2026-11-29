@@ -6,6 +6,13 @@ import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/t
 import { trackerNodeNotifications } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeNotifications';
 import type { TrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { withTempDir } from '../../support/temporary';
+import {
+	clock,
+	fixtureItem,
+	notificationFixture,
+	start,
+	wire
+} from './tracker-notification/fixture';
 
 const targets = {
 	cos: { url: 'https://cos.invalid/hook' },
@@ -20,16 +27,62 @@ function compose(notifications: Record<string, unknown>, role = 'hub') {
 	} as unknown as TrackerNodeConfig);
 }
 
-test('bot routes and per-event unrouted rules reach the webhook', () => {
+test('bot routes and per-event unrouted rules reach the webhook', async () => {
 	const options = compose({
 		webhook: 'cos',
 		routes: { coder: { target: 'coder', aliases: ['codex'] } },
-		unrouted: { recurring_due: 'cos', changed: 'drop' }
+		unrouted: { recurring_due: 'cos', done: 'cos', changed: 'drop' }
 	});
 	expect(options?.webhook?.routes).toEqual({
 		coder: { destination: { kind: 'http', id: 'coder' }, aliases: ['codex'] }
 	});
-	expect(options?.webhook?.unrouted).toEqual({ recurring_due: 'cos', changed: 'drop' });
+	expect(options?.webhook?.unrouted).toEqual({
+		recurring_due: 'cos',
+		done: 'cos',
+		changed: 'drop'
+	});
+
+	const f = notificationFixture({ options: { webhook: options?.webhook } });
+	await f.service.tick();
+	for (const [id, agent] of [
+		['routed', 'codex'],
+		['unrouted', null]
+	] as const) {
+		f.rows.set(id, fixtureItem(id, { agent, every: '0 23 * * *', occurrence: 'current' }));
+		f.service.enqueue({
+			kind: 'recurring_due',
+			itemId: id,
+			key: id,
+			at: start,
+			payload: { occurrence: 'current' }
+		});
+	}
+	f.rows.set('done', fixtureItem('done', { status: 'done' }));
+	f.rows.set('changed', fixtureItem('changed', { agent: 'unknown-agent' }));
+	f.ops.push(
+		{
+			seq: 1,
+			item_id: 'done',
+			hlc: clock(),
+			node: 'peer',
+			actor: null,
+			fields: { status: 'done' }
+		},
+		{ seq: 2, item_id: 'changed', hlc: clock(), node: 'peer', actor: null, fields: { due: null } }
+	);
+	await f.service.tick();
+	expect(f.calls.map((call) => [call.destination.id, wire(call)])).toEqual([
+		[
+			'coder',
+			expect.objectContaining({ recurring_due: [expect.objectContaining({ item_id: 'routed' })] })
+		],
+		[
+			'cos',
+			expect.objectContaining({ recurring_due: [expect.objectContaining({ item_id: 'unrouted' })] })
+		],
+		['cos', expect.objectContaining({ event: 'done', item_id: 'done' })]
+	]);
+	expect(f.queue.read().outbox.get(`changed|changed|${clock()}`)?.status).toBe('dropped');
 });
 
 test('without routes or unrouted rules the webhook keeps its defaults', () => {
