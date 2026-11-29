@@ -82,19 +82,19 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 test('signed-in Home restores its reminders while it waits for Tracker', async ({ page }) => {
 	await hostedFixture(page);
 	await page.goto('/');
-	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders).toContainText('Water the sample plant');
+	const reminder = page.getByText('Water the sample plant', { exact: true });
+	await expect(reminder).toBeVisible();
 	await page.evaluate(() => sessionStorage.setItem('fixtureHoldHome', 'yes'));
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	await expect(marker).toHaveText('Updating…');
-	await expect(reminders).toContainText('Water the sample plant');
+	await expect(reminder).toBeVisible();
 	await captureSignedInHome(page, 'cached');
 	await page.evaluate(() => sessionStorage.removeItem('fixtureHoldHome'));
 	await expect(marker).toBeEmpty();
 	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
-	await expect(reminders).toHaveCount(0);
+	await expect(reminder).toHaveCount(0);
 });
 
 test('Mac Home only restores the verified account and sign-out clears that reading', async ({

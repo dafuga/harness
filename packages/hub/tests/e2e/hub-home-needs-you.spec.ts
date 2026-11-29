@@ -129,10 +129,16 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	await showColumn(page, 'Blocked');
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
-	await captureNeedsYou(page, 'hub-home-cached');
 	await expect(marker).toHaveText('Updating…');
-	await talk(page, 'harbor');
-	const choice = widget(page).getByRole('button', { name: /Hold harbor/ });
+	await captureNeedsYou(page, 'hub-home-cached');
+	const viewport = page.viewportSize()!;
+	await page.setViewportSize({ width: 390, height: 844 });
+	await showColumn(page, 'Blocked');
+	await expect(rowOf(page, 'harbor')).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+	await captureNeedsYou(page, 'hub-home-cached-phone');
+	await page.setViewportSize(viewport);
+	const choice = (await openAsk(page, 'harbor')).getByRole('button', { name: /Hold harbor/ });
 	await choice.click();
 	expect(fixture.sent).toHaveLength(0);
 	const harbor = fixture.snapshot.agents.find(({ id }) => id === 'harbor')!;
@@ -142,7 +148,7 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	await expect(marker).toBeEmpty();
 	expect(fixture.sent).toHaveLength(0);
 	await page.keyboard.press('Escape');
-	await talk(page, 'harbor');
+	await openAsk(page, 'harbor');
 	await choice.click();
 	await expect.poll(() => fixture.sent.length).toBe(1);
 	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
