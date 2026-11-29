@@ -1366,6 +1366,18 @@ recorded verdict for an attempt returns it with `replayed: true`, so a driver th
 stopped after Harness recorded a verdict can read it back. A different verdict for
 a reviewed attempt is refused.
 
+A task without an exact model uses `auto`: `gpt-6-luna` at medium for headless
+work, or `claude-haiku-5-5` at medium when `verificationFiles` name a `*.spec.*`
+or `e2e/` file. A confirmed quota rejection retries once on the other provider.
+While the local Tracker prefers Claude only (`tracker autolaunch status` shows
+`provider_preference`), `task worker` runs every `auto` task on
+`claude-haiku-5-5` at medium, and a Claude quota rejection fails the attempt
+without falling back to Codex. The worker reads the preference before each claim
+and again at a Claude quota rejection. The usual choice returns when the
+preference ends. A computer whose Tracker cannot be read also uses the usual
+choice, although a run that began under the preference still stays off Codex until
+that preference's end. An exact task `--model` always wins.
+
 Workers check the machine before they claim. An unwritable task worktree
 directory (EPERM or EACCES), a missing `requiredTools` executable such as
 `ffmpeg`, or a provider whose quota rejected a run until its reported reset
