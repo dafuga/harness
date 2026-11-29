@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install/nativeInstallEffects.ts"
-		],
-		"symbols": [
-			"nativeInstallEffects",
-			"requireLocalComputer",
-			"nativeInstallRoot"
-		]
+		"source": ["scripts/native-install/nativeInstallEffects.ts"],
+		"symbols": ["nativeInstallEffects", "requireLocalComputer", "nativeInstallRoot"]
 	},
 	"contract": {
 		"origin": "declared",
