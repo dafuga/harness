@@ -14,78 +14,87 @@ import {
 import type { DesktopBridge } from '../../../models/development-tooling/DesktopBridge.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */
+class DesktopHomeReading {
+	home = $state.raw<OwnerHomeSnapshot | null>(null);
+	settled = $state(false);
+	now = $state(Date.now());
+	private savedAt = $state<number | null>(null);
+	private updating = $state(false);
+	private fresh = $state(false);
+	private account: string | undefined;
+	private active = false;
+
+	constructor(
+		private readonly actor: () => string | undefined,
+		private readonly bridge: () => DesktopBridge | undefined
+	) {}
+
+	private current() {
+		return this.active && this.account === this.actor();
+	}
+
+	private readonly refresh = coalesced(async () => {
+		const snapshot = await this.bridge()
+			?.homeSnapshot?.()
+			.catch(() => null);
+		if (!this.current()) return;
+		this.now = Date.now();
+		this.settled = true;
+		this.fresh = snapshot?.overview.status === 'ready';
+		if (snapshot?.overview.status === 'ready') {
+			this.home = snapshot;
+			this.savedAt = this.now;
+			const account = this.account;
+			if (account) saveHomeSnapshotCache({ account, at: this.now, snapshot, controlled: [] });
+		} else if (this.savedAt === null) this.home = snapshot ?? null;
+	});
+
+	readonly read = async () => {
+		if (!this.current()) return;
+		this.updating = true;
+		await this.refresh();
+		if (this.current()) this.updating = false;
+	};
+
+	private needsLiveDecision(input: HomeChatInput) {
+		return !this.fresh && this.savedAt !== null && (input.kind === 'answer' || input.armed);
+	}
+
+	async send(input: HomeChatInput): Promise<HomeChatReceipt> {
+		const refused = { id: input.id, status: 'refused' } as const;
+		if (!this.current()) return refused;
+		if (this.needsLiveDecision(input)) {
+			await this.read();
+			if (!this.current() || !this.fresh || !homeShowsDecision(this.home, input)) return refused;
+		}
+		return (await this.bridge()?.homeChat?.(input)) ?? refused;
+	}
+
+	get freshness() {
+		return homeSnapshotFreshness(
+			this.fresh ? null : this.savedAt,
+			Boolean(this.home && this.updating)
+		);
+	}
+
+	start() {
+		this.active = true;
+		this.account = this.actor();
+		const cached = this.account ? readHomeSnapshotCache(this.account) : null;
+		if (!cached) return;
+		this.home = cached.snapshot;
+		this.savedAt = cached.at;
+		this.settled = true;
+	}
+
+	stop() {
+		this.active = false;
+	}
+}
+
 export function desktopHomeReading(
 	actor: () => string | undefined,
 	bridge: () => DesktopBridge | undefined
 ) {
-	let home = $state.raw<OwnerHomeSnapshot | null>(null);
-	let settled = $state(false);
-	let now = $state(Date.now());
-	let savedAt = $state<number | null>(null);
-	let updating = $state(false);
-	let fresh = $state(false);
-	let account: string | undefined;
-	let active = false;
-	const current = () => active && account === actor();
-	const refresh = coalesced(async () => {
-		const snapshot = await bridge()
-			?.homeSnapshot?.()
-			.catch(() => null);
-		if (!current()) return;
-		now = Date.now();
-		settled = true;
-		fresh = snapshot?.overview.status === 'ready';
-		if (snapshot && fresh) {
-			home = snapshot;
-			savedAt = now;
-			if (account) saveHomeSnapshotCache({ account, at: now, snapshot, controlled: [] });
-		} else if (savedAt === null) home = snapshot ?? null;
-	});
-
-	async function read() {
-		if (!current()) return;
-		updating = true;
-		await refresh();
-		if (current()) updating = false;
-	}
-
-	async function send(input: HomeChatInput): Promise<HomeChatReceipt> {
-		const refused = { id: input.id, status: 'refused' } as const;
-		if (!current()) return refused;
-		if (!fresh && savedAt !== null && (input.kind === 'answer' || input.armed)) {
-			await read();
-			if (!current() || !fresh || !homeShowsDecision(home, input)) return refused;
-		}
-		return (await bridge()?.homeChat?.(input)) ?? refused;
-	}
-
-	return {
-		get home() {
-			return home;
-		},
-		get settled() {
-			return settled;
-		},
-		get now() {
-			return now;
-		},
-		get freshness() {
-			return homeSnapshotFreshness(fresh ? null : savedAt, Boolean(home && updating));
-		},
-		start() {
-			active = true;
-			account = actor();
-			const cached = account ? readHomeSnapshotCache(account) : null;
-			if (cached) {
-				home = cached.snapshot;
-				savedAt = cached.at;
-				settled = true;
-			}
-		},
-		stop() {
-			active = false;
-		},
-		read,
-		send
-	};
+	return new DesktopHomeReading(actor, bridge);
 }

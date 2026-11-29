@@ -45,6 +45,30 @@ function homeDocumentReader(
 	};
 }
 
+function homeSender(
+	{ api, actor }: HubHomeReadOptions,
+	session: () => LinkedHomeSession | undefined,
+	closed: () => boolean,
+	follower: ReturnType<typeof freshFollower>
+): HubHomeReads['send'] {
+	const current = () => (closed() ? undefined : actor());
+	return async (message) => {
+		const reader = current();
+		const refused = { id: message.id, status: 'refused' } as const;
+		if (!reader) return refused;
+		const linked = session();
+		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
+		const receipt =
+			sent ??
+			(reader !== current()
+				? refused
+				: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
+		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
+		if (message.kind === 'answer') follower.read();
+		return receipt;
+	};
+}
+
 /**
  * What a change notice reads again: the published Home and the linked computers. Each has one
  * flight at a time, so a burst of notices cannot discard every answer before it lands.
@@ -82,20 +106,12 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		async read() {
 			await Promise.all([stored(), linked()]);
 		},
-		async send(message) {
-			const reader = actor();
-			const refused = { id: message.id, status: 'refused' } as const;
-			if (closed || !reader) return refused;
-			const sent = linkedHome?.actor === reader ? await linkedHome.service.chat(message) : null;
-			const receipt =
-				sent ??
-				(closed || reader !== actor()
-					? refused
-					: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
-			if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
-			if (message.kind === 'answer') follower.read();
-			return receipt;
-		},
+		send: homeSender(
+			options,
+			() => linkedHome,
+			() => closed,
+			follower
+		),
 		readDocument: homeDocumentReader(
 			options,
 			() => linkedHome,

@@ -1,5 +1,6 @@
 // @harness-uid u_pfflsnhfco
 import { getContext, setContext, untrack } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import {
 	homeShowsDecision,
 	listedHomeSnapshot
@@ -132,6 +133,30 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 	};
 }
 
+function watchHome(
+	browser: HostedBrowser,
+	state: Readings,
+	reading: Reading,
+	wanted: () => string | undefined
+) {
+	const pushes = $derived(Boolean(state.home?.granted && state.home.live));
+	$effect(() => {
+		const account = wanted();
+		if (account) return untrack(() => readFor(browser, state, reading, account));
+	});
+	$effect(() => {
+		if (!pushes) return;
+		const stop = followHubUpdates({
+			changed: () => ((state.now = Date.now()), void refresh(state, reading)),
+			state: (link) => (state.link = link)
+		});
+		return () => {
+			stop();
+			state.link = null;
+		};
+	});
+}
+
 /**
  * Held by the layout, so every page shares one reading and one connection to each linked
  * computer. It reads only while `wanted` names a signed-in account.
@@ -149,34 +174,20 @@ export function provideHubHomeSource(
 		link: null,
 		now: Date.now()
 	});
-	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new Set() };
+	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
 	const mine = $derived(account === state.account);
 	const live = $derived(mine ? liveSnapshot(state) : null);
 	const cached = $derived(mine ? state.cached : null);
-	const controlled = $derived((mine && state.home?.controlled) || cached?.controlled || []);
-	const raw = $derived(live ?? cached?.snapshot ?? null);
-	const freshness = $derived(
-		homeSnapshotFreshness(!live && cached ? cached.at : null, Boolean(raw && state.updating))
+	const controlled = $derived.by(
+		() => (mine && state.home?.controlled) || cached?.controlled || []
+	);
+	const raw = $derived.by(() => live ?? cached?.snapshot ?? null);
+	const freshness = $derived.by(() =>
+		homeSnapshotFreshness(live ? null : (cached?.at ?? null), Boolean(raw && state.updating))
 	);
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
-	const pushes = $derived(Boolean(state.home?.granted && state.home.live));
-	$effect(() => {
-		if (!account) return;
-		// Only the account restarts the reading; what the reading changes must not.
-		return untrack(() => readFor(browser, state, reading, account));
-	});
-	$effect(() => {
-		if (!pushes) return;
-		const stop = followHubUpdates({
-			changed: () => ((state.now = Date.now()), void refresh(state, reading)),
-			state: (link) => (state.link = link)
-		});
-		return () => {
-			stop();
-			state.link = null;
-		};
-	});
+	watchHome(browser, state, reading, () => account);
 	return setContext<HubHomeSource>(sourceKey, {
 		get home() {
 			return mine ? state.home : null;
