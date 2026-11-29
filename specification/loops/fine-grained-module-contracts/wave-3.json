@@ -4015,7 +4015,17 @@
 					"title": "Starts a new Slack message when the next block would not fit",
 					"assert": "Import formatXDigest from src/services/agents-providers/x-digest-service/formatXDigest. Helper post(id, over = {}) = { id, author: 'user' + id, name: 'User ' + id, text: 'post ' + id, likes: 3, reposts: 2, replies: 0, ...over }. Feeds are { mentions: [], following: [], forYou: [] } with posts filled in. mentions = Array.from({ length: 30 }, (_, i) => post(String(i), { text: 't'.repeat(200) })); out = formatXDigest({ mentions, following: [], forYou: [] }, 'd'). Assert out.length is 3 and out.map((m) => m.length) toEqual [3556, 3560, 1144]; every message length is <= 3800; out[0] starts with '*X digest · d*\\n\\n*Mentions* (30 new)\\n• User 0 (user0): '; out[1] starts with '• User 13 (user13): ' (a post was never cut in half); out[2] ends with '*Following*\\nNothing new.\\n\\n*For you*\\nNothing new.'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "c46de1b38e7401128620e3bc0b4f33cb9a5dbafe186dcf413269260863fd3f1f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.agents-providers-xfeed-reader",
@@ -4097,7 +4107,17 @@
 					"title": "Turns any failure into the same 404",
 					"assert": "Fixture (real temp directory, fake response): dir = mkdtempSync(join(tmpdir(), 'viewer-')); root = join(dir, 'novnc'); mkdirSync(join(root, 'app'), { recursive: true }); writeFileSync(join(root, 'vnc.html'), '<html>vnc</html>'); writeFileSync(join(root, 'app', 'ui.js'), 'js!'); writeFileSync(join(root, 'data.bin'), 'bin'); writeFileSync(join(dir, 'secret.txt'), 'secret'); symlinkSync(join(dir, 'secret.txt'), join(root, 'link.txt')); remove dir in afterEach. Fake response: a Writable subclass collecting chunks as strings, with writeHead = vi.fn() recording (status, headers); helper call(pathname, rootDir = root) creates it, awaits sendViewerAsset(response, rootDir, pathname) imported from src/services/execution-runtimes/container-viewer-gate-service/sendViewerAsset, then awaits the 'finish' event (or setTimeout 50) and returns { status: writeHead.mock.calls[0][0], headers: writeHead.mock.calls[0][1], body }. The 404 response is exactly status 404, headers { 'cache-control': 'no-store', 'content-type': 'text/plain' }, body 'Not found.'. call('/app/%zz') (decodeURIComponent throws) equals the 404 response. call('/vnc.html', join(dir, 'no-such-root')) equals the 404 response."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "fc309a100f5f727105a6364f2fc4e4b2053be9b407b77ff6a22d4a4c49b770ab",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.execution-runtimes-scripted-deploy",
@@ -4189,7 +4209,17 @@
 					"title": "Adds a size problem to the error",
 					"assert": "Import { artboardSource } from src/services/planning-collaboration/design-canvas-service/artboardSource and { DesignCanvasError } from packages/reports/src/models/planning-collaboration/DesignCanvasError. Fixtures: okHtml = '<!doctype html><html><head><meta name=\"artboard-size\" content=\"800x600\"><title>t</title></head><body>hi</body></html>'; noSizeHtml = '<!doctype html><html><head><title>t</title></head><body>hi</body></html>'. Errors are DesignCanvasError instances with name 'DesignCanvasError'. (a) artboardSource({ html: okHtml + ' '.repeat(512 * 1024) }) throws new DesignCanvasError('The artboard is larger than 512 KB.'). (b) noSizeHtml + ' '.repeat(512 * 1024) throws new DesignCanvasError('The artboard needs <meta name=\"artboard-size\" content=\"WIDTHxHEIGHT\"> (100-4096 by 100-8192); is larger than 512 KB.'). (c) okHtml padded to exactly 512 * 1024 bytes is accepted."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "c94da8eb5cf4bfdc746afa37578751cc14c8fb4efd6842106fa517f46ca98e24",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-backup",
@@ -4291,7 +4321,17 @@
 					"title": "assertTrackerBackupOwner resolves when nothing is guarded or the id matches",
 					"assert": "Fixture (real files, real SQLite): root = mkdtempSync(join(tmpdir(), 'write-backup-')); remove it in afterEach. makeDb(id) = openSqlite(join(root, id + '.db')) (from src/adapters/development-tooling/openSqlite) with db.exec('CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)') and db.prepare('INSERT INTO meta VALUES (?, ?)').run('db_id', id); one = makeDb('db-one'); two = makeDb('db-two'); close them in afterEach. dir = join(root, 'out'). Import writeTrackerBackup and assertTrackerBackupOwner from src/services/projects-sessions/tracker-backup-service/writeTrackerBackup and .../assertTrackerBackupOwner. names = () => readdirSync(dir).filter((n) => n.startsWith('tracker-')).sort(). 2026-11-27 is a Friday and 2026-11-29 a Sunday. (a) await expect(assertTrackerBackupOwner(join(root, 'no-such-snapshot.db'), join(root, 'empty-dir'), ['tracker-2026-11-27.db.gz'])).resolves.toBeUndefined() (the folder does not exist, so nothing is guarded and the snapshot is never opened). (b) After await writeTrackerBackup(one, dir, '2026-11-27'), copyFileSync(join(root, 'db-one.db'), join(root, 'snap.db')) and await expect(assertTrackerBackupOwner(join(root, 'snap.db'), dir, ['tracker-2026-11-27.db.gz'])).resolves.toBeUndefined(). (c) For the snapshot of db-two ('db-two.db' copied) the same call rejects with the TypeError 'tracker-2026-11-27.db.gz belongs to another database (db-one, this one is db-two); nothing was replaced or rotated in ' + dir."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "889be52746d995454c1be2fe4d7228f9381d81c1fbebfa82182890a4e5bc8b38",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-health-service-tracker-health-api",
@@ -4327,7 +4367,17 @@
 					"title": "Gives a generic detail when the request throws or the body is not JSON",
 					"assert": "Fixture: config = { version: 1, node: 'hub-1', role: 'hub', apiPort: 7700, database: '/tmp/x.db', legacyFenceFile: '/tmp/fence', syncSecretFile: '/tmp/secret', syncPort: 7701 } cast as TrackerNodeConfig (a spoke variant sets role: 'spoke', node: 'spoke-2'). fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock); vi.unstubAllGlobals() in afterEach. Helper ok(body, status = 200) = new Response(JSON.stringify(body), { status }). Import { trackerHealthRequest, trackerHealthApiCheck } from src/services/projects-sessions/tracker-health-service/trackerHealthApi and TrackerHealthHttpError from src/services/projects-sessions/tracker-health-service/TrackerHealthHttpError. (a) fetchMock.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:7700 secret')): result toEqual { check: { name: 'api', ok: false, severity: 'fail', detail: 'Tracker API on port 7700 is not answering' } }. (b) fetchMock.mockResolvedValue(new Response('not json', { status: 200 })): the same result. Neither detail contains 'ECONNREFUSED' or 'secret'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "085625b6adab1cb8f967275ee94926ea9d37d58efc8b39dce3703fd646eb4245",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-health-service-tracker-health-webhook-checks",
@@ -4363,7 +4413,17 @@
 					"title": "Appends a non-failing paused notice after the main check",
 					"assert": "Import { trackerHealthWebhookChecks } from src/services/projects-sessions/tracker-health-service/trackerHealthWebhookChecks. Helper good(over = {}) = { sender: true, configured: true, outbox: { failed: 0 }, stuck: 0, routes: [{ name: 'slack', ready: true }], ...over }; state(over = {}) = { checks: {}, ...over }. Status is { webhook: good(...) } cast as TrackerHealthStatus. trackerHealthWebhookChecks({ webhook: good({ paused: true }) }, state()) toEqual [{ name: 'webhook', ok: true, severity: 'fail', detail: 'ok' }, { name: 'webhook_paused', ok: false, severity: 'info', detail: 'webhook is paused; Chief of Staff events are held' }]. With good({ paused: { since: 'x' }, stuck: 1 }) the first entry is the failing check with detail '1 event(s) failing for over 60 min' and the second is still the paused notice. paused: false or absent adds no second entry."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "2c6638edb1f4f2201ae43c0ee7f59e8d34cb462e9cfb47e57e438213a03b2b60",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-host-service-install-tracker-health-agent-plist",
@@ -4394,7 +4454,17 @@
 					"title": "Escapes ampersands and angle brackets in labels, paths and arguments",
 					"assert": "Import { trackerHealthAgentPlist } from src/services/projects-sessions/tracker-host-service-install/trackerHealthAgentPlist. input = { executable: '/opt/harness/bin/harness', config: '/etc/tracker/node.json', role: 'hub', database: '/data/tracker.sqlite', home: '/Users/test', uid: 501 } cast as TrackerHostInstallInput. The six calendar slots are hours 0, 4, 8, 12, 16, 20 at minute 0, each written as '<dict><key>Hour</key><integer>H</integer><key>Minute</key><integer>0</integer></dict>'. xml = trackerHealthAgentPlist('com.example.a&b', { ...input, executable: '/opt/<h>&/harness' }). Assert xml contains '<string>com.example.a&amp;b</string>' and '<string>/opt/&lt;h&gt;&amp;/harness</string>' and does not contain '/opt/<h>' or 'a&b</string>'. With a service whose logs are ['/var/log/b&c.log'] the output path appears as '<string>/var/log/b&amp;c.log</string>'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "1dbf4363e45e84bcda8a626a3f139ead2b7e69d9161e21d883ff8c72ec964292",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-host-supervisor-service-tracker-supervisor-files",
@@ -4410,7 +4480,17 @@
 					"title": "Is a pure string function",
 					"assert": "Assert trackerSupervisorFiles('relative/tracker.db') toEqual { lockFile: 'relative/tracker.db.host-supervisor-lock.sqlite', pidFile: 'relative/tracker.db.host-supervisor.pid', log: 'relative/tracker.db.log' } and trackerSupervisorFiles('') toEqual { lockFile: '.host-supervisor-lock.sqlite', pidFile: '.host-supervisor.pid', log: '.log' }. Assert trackerSupervisorFiles('/nonexistent/dir/tracker.sqlite') returns the three derived paths even though that directory does not exist, and that existsSync of each returned path is false (nothing is created)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "f7bdd96f4a43161b83caf1ad43b503657435c886d78102b3f59cc687227e0daa",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "command.projects-sessions-tracker-command-run-local-tracker-web-push",
@@ -4456,7 +4536,17 @@
 					"title": "Status after setup reports the hub, public key and saved push state with ISO times",
 					"assert": "Same fixture. Run setup for 'https://hub.example.com' and parse web-push.json for publicKey. Write join(dir, 'web-push-state.json') with JSON.stringify({ sent: ['a', 'b'], lastSentAt: 1700000000000, holdUntil: 1700000060000, failures: 2, lastError: 'push service said 410' }) using writeFileSync(path, text, { mode: 0o600 }) then chmodSync(path, 0o600). Clear the log spy and call runLocalTrackerWebPush(['status', '--json'], hubConfig). Assert it returns 0 and JSON.parse of the single log argument equals { set_up: true, hub: 'https://hub.example.com', public_key: publicKey, announced_asks: 2, last_sent_at: '2023-11-14T22:13:20.000Z', held_until: '2023-11-14T22:14:20.000Z', failures: 2, last_problem: 'push service said 410' }. Never print or assert privateKey."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8c37e8404dbe585065795f98c2df5d124d7cb3084cfd8a3622f7bde22d90b8c6",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "command.projects-sessions-tracker-serve",
@@ -4492,7 +4582,17 @@
 					"title": "A start failure prints one error line, returns 1 and leaves no signal listeners behind",
 					"assert": "Same mocks. loadTrackerNodeConfig returns { role: 'hub', node: 'n1' }; the mocked service's start rejects with new Error('journal is owned'). Record before = process.listenerCount('SIGINT') and process.listenerCount('SIGTERM'). Call run(['--config', '/x/config.json', '--role', 'hub']). Assert it resolves to 1, err was called once with 'tracker: native service startup, drain, or rollback check failed' (the underlying message is not printed), and both signal listener counts equal before. Add a second case where start succeeds but owner.close rejects after SIGTERM: the run also returns 1 with the same error line."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "b496e425cafd8cb8a1d1e1fb34b6f6cbfe08a0f007b6efb63dbdd1a480185176",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "helper.attention-timing-is-quiet-hour",
@@ -4716,7 +4816,17 @@
 					"title": "Module, line, rejection, actual cost and credit fields are copied when present",
 					"assert": "Fixture: base = { source: 'harness', id: 'r1', taskId: 't1', chainId: 'c1', taskType: 'feature', project: null, provider: 'claude', model: 'unpriced-model', effort: null, finishedAt: '2026-11-20T10:00:00.000Z', outcome: 'failed', attempt: null } (type RunRecordInput); no ports to fake. createRunRecord({ ...base, effort: 'high', moduleId: 'unit.x', linesChanged: 40, rejectionCause: 'tests failed', actualUsd: 2.5, codexCredits: 7 }) has effort 'high', moduleId 'unit.x', linesChanged 40, rejectionCause 'tests failed', actualUsd 2.5, codexCredits 7."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "5fefa7306bc78ffde0e3e9bc6ad2aeea9187b81d041ab9f7ed514b5877216887",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.agents-providers-module-task-analytics-service-tracker-run-records",
@@ -4762,7 +4872,17 @@
 					"title": "A Codex row with no saved cost is estimated from tokens with a min and max range",
 					"assert": "Fixture: base row = { node: 'node-a', id: 7, item_id: 'item-1', auto_token: 'launch-a', rung: 'haiku', model: 'claude-haiku-5-5', cli: 'claude', effort: 'high', kind: 'feature', project: 'Harness', attempt: 1, state: 'finished', outcome: 'rejected', started_at: 1000, ended_at: 2000, input_tokens: 100, output_tokens: 20, cache_read_tokens: 15, cache_write_tokens: 5, cost_usd: 0.002 } satisfies TrackerRunRow. chain(row) = createHash('sha256').update(JSON.stringify([row.item_id, row.auto_token ?? null])).digest('hex'). No ports to fake (pure). row = { ...base, cli: 'codex', model: 'gpt-6-luna', cost_usd: null, input_tokens: 1_000_000, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 1_000_000 }. cost = trackerRunCost(row). Assert cost.basis 'standard-api-estimate', cost.rateCard 'standard-global-2026-11-19', cost.usd null (range, not a point), cost.minimumUsd toBeCloseTo(0.6, 9), cost.maximumUsd toBeCloseTo(0.95, 9) (long-context tier above 272000 input tokens). Passing explicit usage as the second argument overrides the row: trackerRunCost(row, { inputTokens: 1_000, outputTokens: 1_000, cacheReadTokens: 0, cacheWriteTokens: 0, reportedCostUsd: 0.25 }) returns usd 0.25, minimumUsd 0.25, maximumUsd 0.25, basis 'cli-reported'. A codex row with input_tokens undefined (token totals unknown) returns usd null, basis 'unavailable' and note 'Incomplete token usage.'; the same with model 'unlisted-model' returns note 'No verified price for this model.'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "32468d96e1aa71e7f33c420e3ae0309779548c9683f66c8c06099e081b672962",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.agents-providers-project-assistant",
@@ -4864,7 +4984,17 @@
 					"title": "launch_tracker_item calls tracker.launch with the id and reports the request",
 					"assert": "Fixture: tracker = { list: vi.fn(async () => items), show: vi.fn(async (id) => item), add: vi.fn(async () => ({ id: 'abc123' })), launch: vi.fn(async () => {}) } cast as unknown as TrackerCliAdapter; github = { createIssue: vi.fn(async () => ({ number: 12, url: 'https://github.com/o/r/issues/12' })) } cast as unknown as GitHubAppAdapter; health = { names: () => ['staging', 'prod'], probe: vi.fn(async (name) => ({ name, url: 'https://' + name + '.example.com/health', status: 200, latencyMs: 42 })) } cast as unknown as HealthProbeAdapter. item(n) = { id: 'id' + n, title: 'Title ' + n, status: 'open', stage: 'build', priority: 'high', due: '2026-12-01', owner: 'Ana', notes: ['note one', 'note two'] }. byName(tools, name) finds the tool by name. launch = byName(writeTools(github, tracker), 'launch_tracker_item'); launch.input toEqual { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] }. await launch.run({ id: 'abc123' }) toEqual { text: 'Launch requested for abc123', sources: [] } and tracker.launch was called once with 'abc123'. await launch.run({}) calls tracker.launch with '' and returns text 'Launch requested for undefined' (current behaviour; record as a gap)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "fa40f518e576b39de604c10ceb6c874e79101d2eab265dc89f2a64d3d4ecfdf7",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.agents-providers-x-digest-service-x-digest-question",
@@ -4885,7 +5015,17 @@
 					"title": "The viewer URL is inserted as given, even when empty, and the two wordings differ only in the reason",
 					"assert": "Assert xDigestQuestion('signed-out', '') equals 'X digest: the X container browser is not signed in. Open  on a device with Tailscale, then finish that step yourself in the browser shown.' (two spaces where the URL would be). Assert xDigestQuestion('site-check', 'http://100.64.0.1:6080/?k=1') contains 'Open http://100.64.0.1:6080/?k=1 on a device' unchanged. Assert xDigestQuestion('site-check', 'u') !== xDigestQuestion('signed-out', 'u')."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "5d277d55e8065a81a2babb2b202dcf9d74a20ec17b675c3d05c3dbdfa432c758",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.analytics",
@@ -5104,7 +5244,17 @@
 					"title": "A canvas without boards adds no pages",
 					"assert": "Fixture: canvas = { name: 'cards', title: 'Cards', boards: [{ title: 'Desktop', width: 1440, height: 900, file: 'Desktop.html' }, { title: 'Mobile', width: 390, height: 844, file: 'Mobile.html' }] } cast as unknown as DesignCanvasData; source = { repository: 'https://github.com/example/repo', commit: 'a'.repeat(40), branch: 'feat/x' } (no viewer unless stated). Pure function, no ports. result = canvasArtifact({ ...canvas, boards: [] } cast, source). Assert result.pages toEqual [] and result.links toEqual [{ label: 'Cards · committed canvas', url: 'https://github.com/example/repo/tree/' + 'a'.repeat(40) + '/designs/cards' }]. With existing = { pages: [{ name: 'Cards · Desktop' }] } the stale 'Cards · Desktop' page is removed: result.pages toEqual []."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "4775ba47ff0bf60a85967dd42ab73b3a30541c60a9679bd6d093b248d78865d8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-backup-service-restore-tracker-backup",
@@ -5145,7 +5295,17 @@
 					"title": "A backup that fails expansion or the integrity check rejects without creating the target or temp files",
 					"assert": "Fixture (real SQLite through node:sqlite, no mocks): dir = mkdtempSync(join(tmpdir(), 'backup-restore-')) (removed in afterEach). makeDb(path, { items, ops, dbId, extra }) opens new DatabaseSync(path) and runs: CREATE TABLE items (id TEXT PRIMARY KEY, title TEXT); CREATE TABLE item_notes (id INTEGER PRIMARY KEY, item_id TEXT, note TEXT); CREATE TABLE ops (id INTEGER PRIMARY KEY, op TEXT); CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT); INSERT INTO meta VALUES ('db_id', dbId); then inserts `items` titled rows (ids 'i1','i2',...) and `ops` rows ('op1',...), runs the optional `extra` SQL, and closes the database. backup = join(dir, 'backup.db') made with makeDb(backup, { items: 2, ops: 3, dbId: 'backup-id' }). gz(path) writes path + '.gz' using gzipSync(readFileSync(path)). rows(path, sql) opens the file, returns db.prepare(sql).all() and closes it. Write join(dir, 'broken.db') with the text 'not a database'. to = join(dir, 'restored.db'). await expect(restoreTrackerBackup({ backup: join(dir, 'broken.db'), to })).rejects.toThrow(). Assert existsSync(to) is false and readdirSync(dir) contains no entry that includes '.tmp-' or ends with '.done', '-wal' or '-shm'. Same with a gz file containing 'not gzip' (join(dir, 'broken.db.gz'))."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "696814c68ddca0588fa87da09e9721a3d949b89bf2e108c3d4738002c200fc86",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-change-feed-serve-tracker-changes",
@@ -5196,7 +5356,22 @@
 					"title": "If the run tables cannot be read the digest is taken over empty lists",
 					"assert": "Fixture: vi.useFakeTimers() (restore real timers afterEach). state = { seq: 5, runs: [] as object[], listener: undefined as (() => void) | undefined }; unsubscribe = vi.fn(); store = { dbId: 'db1', maxSeq: vi.fn(() => state.seq), database: { prepare: vi.fn((sql: string) => ({ all: () => (sql.includes('FROM runs') ? state.runs : []) })) }, subscribe: vi.fn((fn: () => void) => { state.listener = fn; return unsubscribe; }) } cast as unknown as TrackerPersistenceService. digest(runs, remote = []) = createHash('sha256').update(JSON.stringify(runs)).update(JSON.stringify(remote)).digest('hex').slice(0, 16); cursor(seq = 5, runs = []) = 'db1.' + seq + '.' + digest(runs). get(query = '', signal?) builds new Request('http://127.0.0.1/changes' + query, { signal }), awaits serveTrackerChanges(request, store) and returns { response, body: await response.json() } (for pending cases keep the promise and resolve it later). store.database.prepare = vi.fn(() => { throw new Error('no such table: runs'); }). Assert (await get('')).body toEqual { cursor: cursor(5, []), changed: true } (digest of two empty lists)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "fail",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "a9569f40bfb567f917d216111456084b33d4390bff56953d83d93c54454c0cb2",
+				"status": "returned-to-writer",
+				"readyForKits": false,
+				"repairs": [
+					"Fixture (all states): add vi.mock('node:timers', async (importOriginal) => ({ ...(await importOriginal()), setTimeout: (...a) => globalThis.setTimeout(...a), clearTimeout: (id) => globalThis.clearTimeout(id), setInterval: (...a) => globalThis.setInterval(...a), clearInterval: (id) => globalThis.clearInterval(id) })) so the source's timers are the faked globals at call time (verified: with this mock the 2 s timeout and the 200 ms poll pass and getTimerCount is 0 afterwards). Without it, unchanged-wait-times-out-with-the-same-cursor, wait-is-capped-at-25-seconds and run-state-changes-are-found-by-polling-every-200-ms fail.",
+					"cursor-without-wait-compares-and-answers-at-once, a-journal-write-wakes-a-waiting-request, a-client-that-missed-a-change-is-answered-without-waiting, a-closed-request-ends-the-wait-with-the-current-cursor: the 'vi.getTimerCount() is 0' assertions are vacuous without the node:timers mock above; keep them only together with that mock.",
+					"a-closed-request-ends-the-wait-with-the-current-cursor: drop the hedge '(or the request rejects if Request construction rejects an aborted signal: in that case skip this half)'; new Request accepts an already-aborted signal and serveTrackerChanges answers { cursor: c, changed: false } at once, so assert that unconditionally."
+				]
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-health-service-tracker-health-fallback",
@@ -5242,7 +5417,20 @@
 					"title": "The posted failing list drops other fields of each check",
 					"assert": "Fixture: dir = mkdtempSync(join(tmpdir(), 'health-fallback-')) (removed afterEach); put(name, text, mode = 0o600) does writeFileSync(join(dir, name), text, { mode }) then chmodSync(join(dir, name), mode). Default files: put('health-fallback.url', 'https://alerts.example.com/hook') and put('health-fallback.key', 'test-key'). now = Date.parse('2026-11-16T12:00:00Z') (1794830400000, midday in Lisbon so not quiet hours). target = { config: {} as never, configPath: join(dir, 'tracker.json'), post: vi.fn(async () => new Response(null, { status: 204 })), now }. check(name, detail) = { name, ok: false, severity: 'fail', detail }. report = { at: '2026-11-16T12:00:00.000Z', node: 'node-a', ok: false, failing: [check('api', 'API down'), check('disk', 'Disk almost full')], checks: [], alertProblems: [] as string[] }. state = { checks: { api: { ok: false }, disk: { ok: false } } } (the caller always creates an entry for every failing check). apiUp is true unless stated. report.failing = [{ name: 'api', ok: false, severity: 'fail', detail: 'API down', extra: 'internal' }] cast as never. await sendTrackerHealthFallback(target, report, state, true). Assert JSON.parse(target.post.mock.calls[0][1].body).failing toEqual [{ name: 'api', detail: 'API down' }] and the body text does not contain 'internal', 'severity' or 'ok'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "fail",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "1f5f43242a8f62aeada867477402909c906a35189ed23d7b3509d70e4f118a49",
+				"status": "returned-to-writer",
+				"readyForKits": false,
+				"repairs": [
+					"quiet-hours-defer-the-alert-only-while-the-api-is-up: state that the 07:59 and 08:00 checks start from a fresh state ({ checks: { api: { ok: false }, disk: { ok: false } } }) with no last_fallback and a fresh post mock; then assert post is not called at Date.parse('2026-11-17T07:59:00Z') with apiUp true, and is called once at Date.parse('2026-11-17T08:00:00Z') with apiUp true. Otherwise trackerHealthDue (24 h repeat) suppresses the 08:00 send after the earlier quietNow send."
+				]
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-host-install",
