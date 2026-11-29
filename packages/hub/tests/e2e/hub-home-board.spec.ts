@@ -88,7 +88,10 @@ for (const size of ['desktop', 'phone'] as const)
 			await panel.getByRole('button', { name: 'Close', exact: true }).click();
 			await expect(trigger).toBeFocused();
 		}
-		await card.locator('.hb-line').click();
+		const question = (await card
+			.getByText('Which layout should the catalogue open with?')
+			.boundingBox())!;
+		await page.mouse.click(question.x + question.width / 2, question.y + question.height / 2);
 		await expect(panel).toBeVisible();
 		const bounds = (await panel.boundingBox())!;
 		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);

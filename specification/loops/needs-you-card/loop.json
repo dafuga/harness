@@ -4,9 +4,7 @@
 	"createdAt": "2026-11-29T15:07:47.348Z",
 	"updatedAt": "2026-11-29T15:08:12.454Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
