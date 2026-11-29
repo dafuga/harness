@@ -11,7 +11,7 @@ export type CheckAttempt = IsolatedResult & Pick<CheckObservation, 'shardLogs' |
 
 export interface CheckFailure {
 	detail: string;
-	kind?: 'timeout';
+	kind?: CheckResult['failureKind'];
 }
 
 export interface CheckSnapshot {

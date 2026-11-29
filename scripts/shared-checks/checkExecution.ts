@@ -8,6 +8,7 @@ import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
+import { hasUnsafeCheckCleanup } from './checkTimeouts';
 import type {
 	CheckAttempt,
 	CheckFailure,
@@ -21,6 +22,7 @@ import type {
 	CandidateTree,
 	CheckObservation,
 	CheckPlan,
+	CheckResult,
 	CandidateRun,
 	SharedCheck
 } from './sharedCheck.types';
@@ -104,7 +106,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		status: CheckOutcome['status'],
 		checks: CheckObservation[],
 		detail = plan.reason,
-		failureKind?: 'timeout'
+		failureKind?: CheckResult['failureKind']
 	): CheckOutcome => ({
 		status,
 		mode: plan.mode,
@@ -182,8 +184,13 @@ async function runChecks(
 
 function checkFailure(check: SharedCheck, result: CheckAttempt): CheckFailure {
 	const retry = result.timeoutRetry ? ` Initial timeout log: ${result.timeoutRetry.log}.` : '';
+	const kind = hasUnsafeCheckCleanup(result)
+		? 'unsafe-cleanup'
+		: result.status === 'timeout'
+			? 'timeout'
+			: undefined;
 	return {
 		detail: `${check.id} ${result.status}. Log: ${result.log.path}.${retry}`,
-		...(result.status === 'timeout' ? { kind: 'timeout' } : {})
+		kind
 	};
 }

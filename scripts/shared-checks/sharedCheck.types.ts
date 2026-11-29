@@ -58,7 +58,7 @@ export interface CheckResult {
 	checks: CheckObservation[];
 	elapsedMs: number;
 	detail?: string;
-	failureKind?: 'timeout';
+	failureKind?: 'timeout' | 'unsafe-cleanup';
 }
 
 export interface CheckWorkerDependencies {

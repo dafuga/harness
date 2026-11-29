@@ -60,7 +60,9 @@ export function classifyCheckTimeout(result: IsolatedResult, report?: string): I
 }
 
 export function canRetryCheckTimeout(result: IsolatedResult): boolean {
-	return (
-		result.status === 'timeout' && !result.unknown && !result.resisted && !result.survivors.length
-	);
+	return result.status === 'timeout' && !hasUnsafeCheckCleanup(result);
+}
+
+export function hasUnsafeCheckCleanup(result: IsolatedResult): boolean {
+	return Boolean(result.unknown || result.resisted || result.survivors.length);
 }

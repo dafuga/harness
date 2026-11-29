@@ -11,7 +11,8 @@ import type { TrackerPlacement } from '../../src/utils/projects-sessions/tracker
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { allowsE2e, backgroundArguments } from './checkScheduling';
-import { isRootUnitCheck, unitShard } from './checkUnitWorkers';
+import { hasUnsafeCheckCleanup } from './checkTimeouts';
+import { isRootUnitCheck, unitShard, unsafeShardCleanup } from './checkUnitWorkers';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
 const primary = 'daniel-primary-mbp';
@@ -72,6 +73,8 @@ export async function runSplitUnitCheck(
 }
 
 function primaryOutcome(result: IsolatedResult): IsolatedResult | undefined {
+	if (result.exitCode === unsafeShardCleanup) return { ...result, status: 'failed', unknown: true };
+	if (hasUnsafeCheckCleanup(result)) return { ...result, status: 'failed' };
 	if (result.timedOut || result.exitCode === shardTimeout) return { ...result, status: 'timeout' };
 	if (result.exitCode === 0 || result.exitCode === shardFailure) return result;
 }

@@ -10,7 +10,8 @@ import {
 import {
 	unitTestCommand,
 	unitWorkerArguments,
-	unitWorkerBudget
+	unitWorkerBudget,
+	unsafeShardCleanup
 } from '../scripts/shared-checks/checkUnitWorkers';
 import { snapshot } from './support/resourceFixture';
 
@@ -73,11 +74,15 @@ describe('primary shard results', () => {
 		expect(result.shardLogs).toEqual(['--shard=1/2', 'primary', '--shard=2/2']);
 	});
 
-	test.each([75, 124])('preserves unsafe primary cleanup for exit %s', async (code) => {
+	test.each([
+		[75, true],
+		[124, true],
+		[unsafeShardCleanup, false]
+	])('preserves unsafe primary cleanup for exit %s', async (code, unknown) => {
 		const local = vi.fn(async () => runResult(0, 'local'));
 		const result = await runSplitUnitCheck(check, new AbortController().signal, {
 			local,
-			primary: async () => ({ ...runResult(code, 'primary'), unknown: true })
+			primary: async () => ({ ...runResult(code, 'primary'), unknown })
 		});
 		expect(result).toMatchObject({ status: 'failed', unknown: true });
 		expect(local).toHaveBeenCalledOnce();

@@ -6,8 +6,8 @@ import { checkCommit, checkGit, checkRepository } from './checkGit';
 import { runCheckAttempt } from './checkInvocation';
 import { installCheckDependencies } from './checkPlanning';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
-import { unitShard, unitTestCommand } from './checkUnitWorkers';
-import { rootUnitTimeoutMs } from './checkTimeouts';
+import { unitShard, unitTestCommand, unsafeShardCleanup } from './checkUnitWorkers';
+import { hasUnsafeCheckCleanup, rootUnitTimeoutMs } from './checkTimeouts';
 import type { CheckSnapshot } from './checkExecution.types';
 
 async function primaryShard(signal: AbortSignal): Promise<number> {
@@ -64,6 +64,7 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 		const result = await runCheckAttempt(snapshot, check);
 		snapshot.signal.throwIfAborted();
 		console.log(`${check.id} ${result.status}. Primary log: ${result.log.path}`);
+		if (hasUnsafeCheckCleanup(result)) return unsafeShardCleanup;
 		if (result.status !== 'passed') return 75;
 	}
 	const result = await runCheckAttempt(
@@ -72,6 +73,7 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 	);
 	snapshot.signal.throwIfAborted();
 	console.log(`test:unit shard 2/2 ${result.status}. Primary log: ${result.log.path}`);
+	if (hasUnsafeCheckCleanup(result)) return unsafeShardCleanup;
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	return result.status === 'passed' ? 0 : result.status === 'timeout' ? 124 : 66;
 }
