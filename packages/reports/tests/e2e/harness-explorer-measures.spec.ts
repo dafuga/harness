@@ -73,16 +73,17 @@ for (const viewport of viewports)
 			await expect(profile).toBeVisible();
 			await checkpoint(page, `current-measurements-${category}-${viewport.id}`);
 			expectRuntimeObservations(`current-measurements-${category}-${viewport.id}`, category);
-			for (const metric of ['Source size', 'Complexity']) {
-				const row = profile
-					.locator('dl > div')
-					.filter({ has: page.getByText(metric, { exact: true }) });
-				await expect(row).not.toContainText('Not measured');
-				await expect(row.locator('dd')).toContainText(/\d/);
+			for (const name of ['Source size', 'Complexity']) {
+				const after = profile
+					.getByRole('row', { name: new RegExp(`^${name} `) })
+					.getByRole('cell')
+					.nth(1);
+				await expect(metric(page, name).or(after)).toHaveText(/^\d/);
 			}
 			await captureSections(page, `current-measurements-${category}-${viewport.id}`, checkpoint);
 			await page.goto(at('feature/shells', commits.shelled, `${category}/${unit.id}/details`));
-			await expect(page.getByRole('tab', { name: 'Contract', exact: true })).toHaveAttribute(
+			const tab = category === 'pages' ? 'Models' : 'Contract';
+			await expect(page.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
 				'aria-selected',
 				'true'
 			);
