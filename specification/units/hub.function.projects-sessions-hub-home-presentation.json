@@ -351,6 +351,13 @@
 				"description": "Current time in milliseconds since the Unix epoch."
 			},
 			{
+				"name": "quotaReset.named",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Adds the weekday to the reset clock even when the reset is under a day away."
+			},
+			{
 				"name": "resetClock.time",
 				"type": "string | null",
 				"required": true,
@@ -1201,6 +1208,13 @@
 						"type": "number",
 						"required": true,
 						"description": "Current time in milliseconds since the Unix epoch."
+					},
+					{
+						"name": "quotaReset.named",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Adds the weekday to the reset clock even when the reset is under a day away."
 					}
 				],
 				"outputs": [

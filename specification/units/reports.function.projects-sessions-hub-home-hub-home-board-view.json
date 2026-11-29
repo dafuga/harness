@@ -189,6 +189,11 @@
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-asks",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

@@ -94,6 +94,17 @@
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-2xs);
 }
+.hh-home .hh-q-short {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-2xs);
+}
+.hh-home .hh-q-short[data-level='low'] {
+	color: var(--hx-color-warning);
+}
+.hh-home .hh-q-short[data-level='critical'] {
+	color: var(--po-error-text, var(--hx-color-error));
+}
 .hh-home .hh-q-flag {
 	display: inline-flex;
 	align-items: center;
