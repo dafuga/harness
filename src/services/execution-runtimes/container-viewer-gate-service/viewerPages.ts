@@ -60,7 +60,9 @@ export function sendViewerPairing(
 		sendPairingPage(response, access.code, undefined, admission.pairing);
 		return;
 	}
-	const { token, code } = admission.devices.request();
+	const { token, code } = admission.devices.request(
+		admission.pairing === 'vault' ? 'exclusive' : undefined
+	);
 	const secure = admission.expiresAt !== undefined;
 	const age = secure ? viewerSessionMs / 1000 : 31_536_000;
 	const cookie = `${viewerCookie(secure)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}`;

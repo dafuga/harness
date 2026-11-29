@@ -3,6 +3,7 @@ export interface ViewerDevice {
 	hash: string;
 	approvedAt: string;
 	vaultApproved?: true;
+	expiresAt?: number;
 }
 
 export interface ViewerPairing {

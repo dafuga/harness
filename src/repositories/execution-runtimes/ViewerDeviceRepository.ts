@@ -2,6 +2,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { viewerSessionMs } from '../../utils/execution-runtimes/createViewerAccess';
 import type { ViewerAccess, ViewerDevices } from './ViewerDeviceRepository.types';
 
 const pairingMs = 24 * 60 * 60 * 1000;
@@ -35,18 +36,16 @@ export class ViewerDeviceRepository {
 		return waiting ? { status: 'pending', code: waiting.code } : { status: 'unknown' };
 	}
 
-	request(): { token: string; code: string } {
+	request(mode?: 'exclusive'): { token: string; code: string } {
 		const state = this.load();
 		const token = randomBytes(32).toString('base64url');
 		let code: string;
 		do code = String(randomInt(0, 1_000_000)).padStart(6, '0');
 		while (state.pending.some((pairing) => pairing.code === code));
-		const pairing = {
-			hash: digest(token),
-			code,
-			expiresAt: this.now() + (this.lifetimeMs ?? pairingMs)
-		};
-		state.pending = [...state.pending, pairing].slice(-maxPending);
+		const lifetime = this.lifetimeMs ?? pairingMs;
+		const expiresAt =
+			this.now() + (mode === 'exclusive' ? Math.min(lifetime, viewerSessionMs) : lifetime);
+		state.pending = [...state.pending, { hash: digest(token), code, expiresAt }].slice(-maxPending);
 		this.save(state);
 		return { token, code };
 	}
@@ -56,11 +55,17 @@ export class ViewerDeviceRepository {
 		if (mode === 'exclusive' && state.devices.length !== 0) return false;
 		const found = state.pending.find((pairing) => pairing.code === code);
 		if (!found) return false;
+		const approvedAt = this.now();
 		state.pending = state.pending.filter((pairing) => pairing !== found);
 		state.devices.push({
 			hash: found.hash,
-			approvedAt: new Date(this.now()).toISOString(),
-			...(mode === 'exclusive' ? { vaultApproved: true } : {})
+			approvedAt: new Date(approvedAt).toISOString(),
+			...(mode === 'exclusive'
+				? {
+						vaultApproved: true,
+						expiresAt: Math.min(found.expiresAt, approvedAt + viewerSessionMs)
+					}
+				: {})
 		});
 		this.save(state);
 		return true;
@@ -105,11 +110,15 @@ export class ViewerDeviceRepository {
 		const state = JSON.parse(raw) as ViewerDevices;
 		const now = this.now();
 		state.pending = state.pending.filter((pairing) => pairing.expiresAt > now);
-		const lifetime = this.lifetimeMs;
-		if (lifetime)
-			state.devices = state.devices.filter(
-				(device) => Date.parse(device.approvedAt) + lifetime > now
+		state.devices = state.devices.filter((device) => {
+			const lifetime = device.vaultApproved
+				? Math.min(this.lifetimeMs ?? viewerSessionMs, viewerSessionMs)
+				: this.lifetimeMs;
+			return (
+				(device.expiresAt === undefined || device.expiresAt > now) &&
+				(!lifetime || Date.parse(device.approvedAt) + lifetime > now)
 			);
+		});
 		return state;
 	}
 

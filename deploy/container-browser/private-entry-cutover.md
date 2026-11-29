@@ -197,8 +197,9 @@ Supply the Access host and verifier, its independent approved-device store,
 the noVNC assets and an executor-only
 screen pipe. Pin the loopback viewer port in the service and in its protected
 ingress rule. Set `pairedDevice` to `vault` with a fresh, executor-owned store
-to enable the signed grant. The store admits one device at a time. A fixed
-approved cookie digest continues to support explicitly pinned deployments.
+to enable the signed grant. The store admits one device at a time and expires
+its grant at the viewer cookie deadline, 15 minutes after the pairing request.
+A fixed approved cookie digest continues to support explicitly pinned deployments.
 The driver prepares the form with an abort signal after reviewed
 operations drain. Use the separate profile's verified result check after
 screen revocation and form disposal. A failed verification keeps reads paused

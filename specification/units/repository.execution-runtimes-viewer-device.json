@@ -57,6 +57,11 @@
 				"required": false
 			},
 			{
+				"name": "ViewerDeviceRepository.request.mode",
+				"type": "'exclusive'",
+				"required": false
+			},
+			{
 				"name": "ViewerDeviceRepository.approve.code",
 				"type": "string",
 				"required": true
@@ -130,7 +135,13 @@
 			},
 			{
 				"name": "ViewerDeviceRepository.request",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "ViewerDeviceRepository.request.mode",
+						"type": "'exclusive'",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "ViewerDeviceRepository.request",
@@ -249,7 +260,13 @@
 			}
 		]
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.execution-runtimes-create-viewer-access",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/repositories/execution-runtimes/ViewerDeviceRepository.ts",
