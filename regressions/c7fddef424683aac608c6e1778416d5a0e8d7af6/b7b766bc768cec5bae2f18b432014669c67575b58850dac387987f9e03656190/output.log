@@ -1,0 +1,45 @@
+
+ RUN  v3.2.4 /Users/danielfugere/projects/harness-proof-y9gs37/harness-snapshot-OtwyvP/source
+
+ ❯ test/loop.e2e.test.ts (8 tests | 1 failed | 7 skipped) 26729ms
+   ↓ loop CLI classifies, reports and reuses registered bug classes
+   ↓ loop CLI traces work and remains audit-safe in generated projects
+   ↓ generated app and lib instructions mention harness loops
+   ↓ loop CLI creates from templates, searches, guides next, and evaluates
+   ↓ bug-fix CLI records proof and leaves verification pending across failed and passing checks
+   ↓ fix CLI records proof and leaves verification pending across failed and passing checks
+   × regression-prevention CLI records proof and leaves verification pending across failed and passing checks 26726ms
+     → expected 'error: unknown option \'--fix-input\'…' to contain 'runner configuration'
+   ↓ standalone evidence capture preserves images and measurements without inventing a regression or full verdict
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/loop.e2e.test.ts > regression-prevention CLI records proof and leaves verification pending across failed and passing checks
+AssertionError: expected 'error: unknown option \'--fix-input\'…' to contain 'runner configuration'
+
+- Expected
++ Received
+
+- runner configuration
++ error: unknown option '--fix-input'
++
+
+ ❯ rejected test/support/loopRepair.ts:82:24
+     80|  const result = await runHarness(['loop', 'record', 'repair', ...flags…
+     81|  expect(result.exitCode).toBe(1);
+     82|  expect(result.stderr).toContain(reason);
+       |                        ^
+     83| }
+     84| 
+ ❯ phaseProof test/support/loopRepair.ts:148:3
+ ❯ exerciseRepair test/support/loopRepair.ts:59:4
+ ❯ test/loop.e2e.test.ts:139:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  00:43:16
+   Duration  31.08s (transform 254ms, setup 157ms, collect 428ms, tests 26.73s, environment 0ms, prepare 31ms)
+
