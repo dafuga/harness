@@ -177,23 +177,56 @@ test('with no computer linked the board says so and shows no tasks', async ({ pa
 	await expect(page.locator('.hb-card')).toHaveCount(0);
 });
 
-test('a linked Mac that is off is reported as not answering', async ({ page }) => {
-	await productionHome(page);
-	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
-		route.fulfill({
-			json: { computers: [{ hostId: 'a'.repeat(40), name: 'Desk Mac', online: false }] }
-		})
+test('a linked Mac is reported as not answering and Home recovers on the next turn', async ({
+	page
+}) => {
+	const tracker = recordedTracker();
+	const answer = await macAnswer(tracker);
+	const { recordedAt } = tracker;
+	answer.agents[0].messages = Array.from({ length: 21 }, (_, index) => ({
+		id: `message-${index}`,
+		text: index === 20 ? 'Current ask' : `Earlier message ${index}`,
+		at: recordedAt,
+		from: index === 20 ? 'agent' : 'you'
+	}));
+	answer.providers.quota = (['claude', 'codex'] as const).map((provider, index) => ({
+		id: provider,
+		provider,
+		plan: null,
+		account: null,
+		readAt: recordedAt,
+		limits: [{ id: 'weekly', label: 'Weekly', left: index ? 48 : 67, resetsAt: null }],
+		credits: null,
+		history: [],
+		agents: []
+	}));
+	await productionHome(page, answer);
+	await page.route(
+		/\/api\/remote\/hosts\?linked=1$/,
+		(route) =>
+			route.fulfill({
+				json: { computers: [{ hostId: 'a'.repeat(40), name: 'Desk Mac', online: false }] }
+			}),
+		{ times: 1 }
 	);
 	await page.setViewportSize({ width: 390, height: 844 });
+	await page.clock.install({ time: new Date(recordedAt) });
 	await page.goto('/');
 
-	await expect(page.getByRole('status', { name: 'System alerts' })).toContainText(
-		'No linked computer answered'
-	);
+	const alert = page.getByRole('status', { name: 'System alerts' });
+	await expect(alert).toContainText('No linked computer answered');
 	await expect(page.locator('.hb-card')).toHaveCount(0);
 	await expectNoSidewaysScroll(page, 390);
-	if (process.env.TAKE_SCREENSHOT)
-		await page.screenshot({ path: test.info().outputPath('live-overview-offline.png') });
+	await page.clock.runFor(20_000);
+	try {
+		await expect(alert).toBeHidden();
+		await expect(page.getByRole('status', { name: 'Home data freshness' })).toHaveText(/^As of /);
+		const quota = page.getByRole('button', { name: 'Quota details' });
+		await expect(quota).toContainText('67% left');
+		await expect(quota).toContainText('48% left');
+	} finally {
+		await captureNeedsYou(page, 'linked-home-recovery');
+	}
 });
 
 test('a Mac app without the overview is asked to update instead of showing a partial list', async ({

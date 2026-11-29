@@ -44,7 +44,15 @@ test('Tracker plan artifacts, children, due items, current question and privacy 
 			}
 		}
 	};
-	const work = { ...base, parent: plan.id, ...flaggedAsk };
+	const work = {
+		...base,
+		parent: plan.id,
+		...flaggedAsk,
+		notes_log: Array.from({ length: 20 }, (_, index) => ({
+			at: new Date(now - (20 - index) * 1000).toISOString(),
+			text: `Hub message: Earlier message ${index}`
+		}))
+	};
 	const completed = { ...base, id: 'step-two', parent: plan.id, status: 'done' as const };
 	const sensitive = { ...base, id: 'hidden', parent: plan.id, sensitive: true };
 	const routine = {
@@ -86,6 +94,10 @@ test('Tracker plan artifacts, children, due items, current question and privacy 
 	expect(listHomeAgents(home.agents).agents).toMatchObject([
 		{ name: 'Chief of Staff', itemId: base.id, question }
 	]);
+	const [agent] = home.agents;
+	expect(agent.messages).toHaveLength(20);
+	expect(agent.messages[0].text).toBe('Earlier message 1');
+	expect(agent.messages.at(-1)).toMatchObject({ id: 'question', text: question });
 	expect(soonestWork(home.overview)).toMatchObject([{ id: base.id }]);
 	expect(JSON.stringify(home)).not.toContain('"hidden"');
 	expect([9, 10, 24, 25].map(warningFor)).toEqual(['critical', 'low', 'low', null]);
