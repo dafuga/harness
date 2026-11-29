@@ -30,6 +30,7 @@ export interface TrackerLocalApiOptions {
 	/** Why a requested launch has no run yet. */
 	/** The end of the operator's Claude preference while it is on, for `tracker pick`. */
 	claudePreferredUntil?(): string | undefined;
+	codexOnly?(): boolean;
 	taskTable?(): TrackerTaskTable | undefined;
 	claudePreferredSince?(): number | undefined;
 	launchWait?(item: TrackerItem): { computer: string; reason: string };

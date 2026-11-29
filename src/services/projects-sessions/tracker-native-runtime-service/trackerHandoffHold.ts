@@ -4,6 +4,7 @@ import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTra
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerProviderHold } from './trackerProviderHolds';
 import {
+	activeTrackerProviderPreference,
 	trackerClaudePreferredSince,
 	trackerClaudePreferredUntil
 } from './trackerProviderPreference';
@@ -16,6 +17,7 @@ export function trackerHandoffHold(
 	const claudePreferredUntil = trackerClaudePreferredUntil(store, now);
 	const next = redirectTrackerRung(item, run, {
 		now,
+		codexOnly: activeTrackerProviderPreference(store, now)?.provider === 'codex',
 		claudePreferredUntil,
 		claudePreferredSince: trackerClaudePreferredSince(store, now)
 	})?.rung.cli;

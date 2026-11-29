@@ -14,8 +14,8 @@ import { trackerTaskType } from './trackerTaskType';
 /**
  * The replacement for a model chosen earlier (a scheduled pick, a queued retry or a watchdog
  * handoff), or null when that model may still start. An explicit --model replaces any other
- * choice; otherwise only the Claude preference replaces an earlier Codex one, and never one
- * named on the item since that preference began.
+ * choice under default routing. Codex-only routing replaces any earlier Claude choice. The Claude
+ * preference replaces earlier Codex choices except when named on the item since it began.
  */
 export function redirectTrackerRung(
 	item: TrackerModelItem,
@@ -23,6 +23,8 @@ export function redirectTrackerRung(
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
+	if (options.codexOnly)
+		return choice.cli === 'claude' ? replaced(choice, pickTrackerModel(item, options)) : null;
 	const until = activePreferenceEnd(options.claudePreferredUntil, options.now);
 	if (!until || choice.cli !== 'codex' || trackerTaskType(item) === 'computer-use') return null;
 	const named = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };
