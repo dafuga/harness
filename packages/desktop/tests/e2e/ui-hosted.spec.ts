@@ -57,7 +57,8 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	await projects.getByRole('button', { name: 'Open Gamma', exact: true }).click();
 	await expect(page).toHaveURL(new RegExp(`/projects/${gamma}/harness/`));
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	const catalog = page.getByRole('navigation', { name: 'Catalog categories' });
+	await catalog.getByRole('link', { name: 'Needs you', exact: true }).click();
 	await expect(page).toHaveURL(/\?view=needs-you$/);
 	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
