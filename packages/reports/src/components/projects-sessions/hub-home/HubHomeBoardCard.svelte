@@ -31,7 +31,7 @@
 	<hx-button
 		id={card.ask ? `hh-ask-${card.row.itemId}` : undefined}
 		type="button"
-		class="hb-open"
+		class={card.ask ? 'hb-open hh-needs-talk' : 'hb-open'}
 		aria-haspopup="dialog"
 		aria-label={card.ask ? `Answer ${title}` : undefined}
 		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
