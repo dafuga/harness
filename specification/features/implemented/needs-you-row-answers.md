@@ -37,3 +37,5 @@ Daniel, 26 Nov 2026. Replaces the 25 Nov layout rule that kept answer controls o
   activation selects the choice and shows “Sending answer…” on the next frame, within 100 ms,
   while the write is pending. The row prevents repeat submissions and shows a recoverable error
   if the write is refused or its receipt cannot be confirmed.
+- On web, Mac and iPhone, an open answer panel stays in place when Home receives the full
+  Tracker card for the same question. One press spanning that update still answers once.
