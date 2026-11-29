@@ -85,6 +85,7 @@ export type TrackerDispatchEvent =
 			idleReview?: boolean;
 			usage?: TrackerReceiptUsage;
 			diagnostic?: string;
+			contextHandoff?: boolean;
 	  }
 	| {
 			type: 'startup-failed';

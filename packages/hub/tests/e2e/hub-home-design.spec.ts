@@ -32,7 +32,8 @@ async function closeDialog(page: Page) {
 
 test('an empty Home explains itself and offers one next step', async ({ page }) => {
 	await home(page, 'empty');
-	for (const name of ['To do', 'In progress', 'Blocked', 'Done'] as const)
+	await expect(column(page, 'Needs you')).toContainText('Nothing needs you');
+	for (const name of ['To do', 'In progress', 'Waiting', 'Done'] as const)
 		await expect(column(page, name)).toContainText('Nothing here');
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toHaveAttribute(
 		'href',
@@ -68,7 +69,8 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 		quota.getByRole('region', { name: 'Codex' }).getByText('Low', { exact: true }).first()
 	).toBeVisible();
 	await expect(quota.getByText('Add a subscription', { exact: true })).toBeVisible();
-	await expect(quota.getByText(/^Resets \d\d:\d\d · in \d+h \d+m$/).first()).toBeVisible();
+	await expect(quota.getByText(/^Resets \w{3} \d\d:\d\d · in \d+d \d+h$/).first()).toBeVisible();
+	await expect(quota.getByText(/^5-hour: \d+% left, resets \d\d:\d\d$/).first()).toBeVisible();
 	await closeDialog(page);
 	const summaries = [
 		['Plans', '4 open · 1 done'],

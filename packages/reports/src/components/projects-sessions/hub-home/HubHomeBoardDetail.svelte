@@ -7,11 +7,13 @@
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { browserViewerUrl } from '../../../lib/projects-sessions/hub-home/homeOpenAsks';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { boardColumns } from './hubHomeBoardView';
 	import { boardComputerName, boardModel, boardTime, boardTitle } from './hubHomeBoardText';
 	import { workNow } from './hubHomeLive';
+	import { waitingLine, waitingReason } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
 	import type { SendHomeChat } from './hubHomeView.types';
 
@@ -32,7 +34,14 @@
 	} = $props();
 	const chat = homeCosChat();
 	const title = $derived(boardTitle(card.row.title));
-	const why = $derived(workNow(card.row));
+	const waiting = $derived(card.column === 'waiting' ? waitingLine(card) : null);
+	/** A waiting task's full reason follows the short line, without repeating it. */
+	const why = $derived.by(() => {
+		const full = workNow(card.row);
+		if (!waiting) return full;
+		const reason = waitingReason(full);
+		return reason && !waiting.endsWith(reason) ? reason : null;
+	});
 	const state = $derived(boardColumns.find((column) => column.id === card.column)?.label ?? '');
 	const facts = $derived(
 		[
@@ -56,6 +65,7 @@
 				<hx-span class="hb-sub">waiting {waitAge(card.ask.since, now)}</hx-span>
 			{:else}<hx-span class="hb-tag">{state}</hx-span>{/if}
 		</hx-div>
+		{#if waiting}<hx-p class="hb-waiting-on"><LinkifiedText text={waiting} /></hx-p>{/if}
 		{#if title !== card.row.title}<hx-p class="hb-why"><LinkifiedText text={card.row.title} /></hx-p
 			>{/if}
 		<hx-ul class="hb-facts">
@@ -64,7 +74,7 @@
 			{/each}
 		</hx-ul>
 		{#if card.ask}
-			<HubHomeAsk ask={card.ask} {send} {receipt} />
+			<HubHomeAsk ask={card.ask} {send} {receipt} viewerUrl={browserViewerUrl(card.ask.question)} />
 		{:else if why}<hx-p class="hb-why"><LinkifiedText text={why} /></hx-p>{/if}
 		<hx-div class="hb-detail-actions">
 			<hx-button

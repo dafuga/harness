@@ -43,6 +43,13 @@
 	let kind = $state<EnvironmentKind>('web');
 	const local = $derived(kind !== 'capacitor');
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
+	/** The phone shows the board once it has reached its computer; until then, how to reach it. */
+	const phoneBoard = $derived(
+		kind === 'capacitor' &&
+			account.signedIn &&
+			!needsOnly &&
+			remote.phone.status?.state === 'online'
+	);
 	/** The phone offers Project Overview after the Hub confirms this account may read it. */
 	let overview = $state(false);
 	onMount(() => {
@@ -111,13 +118,16 @@
 	></svelte:head
 >
 {#if workspace.snapshot}<WorkspaceShell {workspace} />
-{:else if kind === 'electron' && account.signedIn}
+{:else if (kind === 'electron' && account.signedIn) || phoneBoard}
 	<DesktopHome
 		{workspace}
 		{needsOnly}
+		surface={phoneBoard ? 'phone' : 'mac'}
+		{overview}
 		accountName={account.accountName}
 		signOut={account.signOut}
-		phone={workspace.remote.host ? phoneAccess : undefined}
+		phone={phoneBoard ? boardConnection : workspace.remote.host ? phoneAccess : undefined}
+		unread={phoneBoard ? savedInbox : undefined}
 	/>
 	{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p>{/if}
 {:else}<ProjectGate
@@ -148,6 +158,9 @@
 				data-sveltekit-reload>Plans and schedule</hx-a
 			>
 		{/if}
+		{#if kind !== 'web'}
+			<hx-a class="project-overview-link" href={resolve('/settings' as '/')}>Settings</hx-a>
+		{/if}
 		{#if available && !local}<RemoteConnection {workspace} />{/if}
 		{#if account.signedIn && (local || remote.phone.status?.state !== 'online')}
 			<hx-div class="account-status" class:phone-account={!local}>
@@ -158,6 +171,8 @@
 	</ProjectGate>{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p
 		>{/if}{/if}
 {#snippet phoneAccess()}<RemoteConnection {workspace} />{/snippet}
+{#snippet boardConnection()}<RemoteConnection {workspace} inline />{/snippet}
+{#snippet savedInbox()}{#if inbox}<TrackerInbox source={inbox} mode="phone" home />{/if}{/snippet}
 
 <style>
 	.account-status {

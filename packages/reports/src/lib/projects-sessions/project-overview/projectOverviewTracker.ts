@@ -14,6 +14,8 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
+	trackerMachineAgentsSchema,
+	trackerMachineRamSchema,
 	trackerUtilizationSchema
 } from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
@@ -129,6 +131,7 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 	const row = asRecord(value, 'machine');
 	const remoteRuns = z.int().min(0).max(1_000_000).safeParse(row.remote_runs).data;
 	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
+	const agents = includeHomeFields && trackerMachineAgentsSchema.safeParse(row.agents).data;
 	return {
 		remoteRuns,
 		...(utilization && { utilization }),
@@ -138,13 +141,16 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
 			resources: machineResources(row)
+		}),
+		...(agents && {
+			modelProcessCount: agents.claude + agents.codex,
+			testRunnerCount: agents.test_runners
 		})
 	};
 }
 
 function machineResources(row: Record<string, unknown>) {
-	const ram = z.object({ available_mb: nonnegative, total_mb: z.number().positive() });
-	const memory = ram.safeParse(row.ram).data;
+	const memory = trackerMachineRamSchema.safeParse(row.ram).data;
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
 	const cores = z.int().positive().safeParse(row.cores).data;
@@ -152,6 +158,7 @@ function machineResources(row: Record<string, unknown>) {
 	return {
 		ramAvailableMB: memory?.available_mb,
 		ramTotalMB: memory?.total_mb,
+		memoryPressure: memory?.pressure,
 		cores,
 		loadOne: load?.[0],
 		diskFreeGB: root?.free_gb

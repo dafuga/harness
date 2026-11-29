@@ -77,7 +77,7 @@ export function seedLiveDisposition(tracker: RecordedTracker) {
 /** The card of one task, found by its title in one column. */
 export const taskCard = (
 	page: Page,
-	name: 'To do' | 'In progress' | 'Blocked' | 'Done',
+	name: 'To do' | 'In progress' | 'Waiting' | 'Done',
 	title: string
 ) =>
 	column(page, name)
@@ -89,7 +89,7 @@ export const columnCount = (page: Page, name: 'In progress' | 'Done') =>
 
 async function openCard(
 	page: Page,
-	name: 'To do' | 'In progress' | 'Blocked',
+	name: 'To do' | 'In progress' | 'Waiting',
 	title: string,
 	check: { card?: RegExp; panel: RegExp }
 ) {
@@ -113,7 +113,7 @@ export async function expectLiveDisposition(page: Page, blockedTitle: string) {
 		card: /Queued #2,000/,
 		panel: /Waiting for a slot/
 	});
-	await openCard(page, 'Blocked', blockedTitle, {
+	await openCard(page, 'Waiting', blockedTitle, {
 		card: /Waiting on Daniel/,
 		panel: /Waiting on Daniel/
 	});
@@ -169,10 +169,14 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 		{ useInnerText: true }
 	);
 	const trigger = computers.getByRole('button', { name: /^MacBook 2/ });
-	await expect(trigger).toHaveText(device.startsWith('phone') ? /35% load/ : /High load/, {
-		useInnerText: true
-	});
 	await captureNeedsYou(page, `host-work-${device}`, computers);
+	await expect(trigger.getByText('Overloaded', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('3.5 load / 10 cores', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('RAM', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('52 / 64 GB used', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('Critical pressure', { exact: true })).toBeVisible();
+	await expect(trigger).toContainText('2 runs · 2 model processes · 3 test runners');
 	await expect(trigger.getByText('memory pressure is critical', { exact: true })).toBeVisible();
 	await trigger.click();
 	const detail = page.getByRole('dialog', { name: 'harbor-mbp-2' });

@@ -83,8 +83,9 @@ export class ModuleTaskService {
 		const { task, commit } = await this.show(id);
 		return this.prepare(task, commit!).prompt;
 	}
-	prepare(task: ModuleTask, commit: string) {
-		return { prompt: moduleTaskPrompt(task, commit), selection: taskSelection(task) };
+	prepare(task: ModuleTask, commit: string, claudeOnly?: boolean) {
+		const selection = taskSelection(task, claudeOnly);
+		return { prompt: moduleTaskPrompt(task, commit), selection };
 	}
 	async retry(id: string) {
 		const owner = await this.repository.owner();

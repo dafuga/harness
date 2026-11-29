@@ -1,4 +1,5 @@
 // @harness-uid u_yz656jlmvp
+import { homeSnapshotCache } from '../../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
 import type { BrowserAuth } from '../../../utils/accounts-access/browserAuth';
 import type { AuthStatus } from '../../../models/accounts-access/HubAuth.types';
 
@@ -25,7 +26,7 @@ class SessionState {
 	private async readAfresh(turn: number) {
 		try {
 			const status = await this.auth.status();
-			if (turn === this.asked) this.status = status;
+			if (turn === this.asked) this.accept(status);
 		} catch (cause) {
 			if (turn !== this.asked) return;
 			this.status = null;
@@ -53,10 +54,15 @@ class SessionState {
 		try {
 			const status = await this.auth.status();
 			if (turn !== this.asked || JSON.stringify(status) === JSON.stringify(this.status)) return;
-			this.status = status;
+			this.accept(status);
 		} catch {
 			/* Reported by the read that needs the session; this one is asked again. */
 		}
+	}
+	private accept(status: AuthStatus) {
+		const previous = this.actor?.id;
+		if (previous && previous !== status.actor?.id) homeSnapshotCache.clear(previous);
+		this.status = status;
 	}
 	challenge() {
 		return this.auth.challenge();
@@ -65,6 +71,9 @@ class SessionState {
 		await this.change(() => this.auth.google(credential, csrf));
 	}
 	async signOut() {
+		const account = this.actor?.id;
+		if (account) homeSnapshotCache.clear(account);
+		this.status = null;
 		await this.change(() => this.auth.logout());
 	}
 	async sendEmailCode() {

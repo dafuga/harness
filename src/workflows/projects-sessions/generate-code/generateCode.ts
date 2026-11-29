@@ -5,10 +5,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExportPlan } from '../../../core/projects-sessions/exports';
 import { fail } from '../../../core/development-tooling/errors';
-import {
-	ensureParents,
-	writePlannedFiles
-} from '../../../adapters/development-tooling/planned-files/writePlannedFiles';
+import { ensureParents } from '../../../adapters/development-tooling/planned-files/writePlannedFiles';
+import { writeGeneratedFiles } from '../../../adapters/development-tooling/planned-files/writeGeneratedFiles';
 import { renderFileList } from '../../../core/development-tooling/renderFileList';
 import { detectGameDimension, detectProjectKind } from './project';
 import { validateCodeName } from '../../../core/development-tooling/validation';
@@ -50,7 +48,7 @@ export async function generateModel(input: GenerateModelInput): Promise<Generate
 
 	assertUniqueGroupedNames(root, selection?.group.id, files);
 	await ensureParents(root, files);
-	const writes = await writePlannedFiles(root, files, { force: input.force });
+	const writes = await writeGeneratedFiles(root, files, { force: input.force });
 	writes.push(...(await saveGenerationGroup(root, selection)));
 	if (adapter === 'sqlite') writes.push(...(await new ModelDependencyService().ensure(root)));
 	const exportsUpdated = await maybeExport(
@@ -87,7 +85,7 @@ export async function generatePiece(input: GeneratePieceInput): Promise<Generate
 	]);
 	assertUniqueGroupedNames(root, selection?.group.id, files);
 	await ensureParents(root, files);
-	const writes = await writePlannedFiles(root, files, { force: input.force });
+	const writes = await writeGeneratedFiles(root, files, { force: input.force });
 	writes.push(...(await saveGenerationGroup(root, selection)));
 	if (input.kind === 'resource') writes.push(...(await new ModelDependencyService().ensure(root)));
 	const exportsUpdated =

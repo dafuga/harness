@@ -58,7 +58,10 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.types.ts",
@@ -72,6 +75,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerGithubCli.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandLaunchSelection.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffHold.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdapter.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdapterSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
@@ -217,10 +221,16 @@
 			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
+			"compactClaudeContext",
+			"clearContextCompaction",
 			"trackerContextHandoffs",
+			"trackerAlertAcknowledged",
+			"acknowledgeCosReceipt",
+			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
 			"isChiefReviewAlert",
 			"isOutageAlert",
+			"isCosQuestion",
 			"chiefReviewEmergency",
 			"watchCosDelivery",
 			"readCosSafetyNotice",
@@ -243,6 +253,9 @@
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
+			"handoffTarget",
+			"belowContextLimit",
+			"handoffKey",
 			"trackerHostAdapter",
 			"configuredHostAdapter",
 			"adapterIssue",
@@ -288,6 +301,7 @@
 			"withTrackerRunUsage",
 			"trackerItemStatus",
 			"startTrackerHost",
+			"trackerRouteBackend",
 			"trackerHostStartupEvent",
 			"claudeStartupFailure",
 			"hostSession",
@@ -433,6 +447,7 @@
 			"TrackerContextSample",
 			"TrackerTranscriptRecord",
 			"TrackerHandoffTarget",
+			"TrackerCompactionAttempts",
 			"TrackerHandoffAttempt",
 			"readTrackerWatchdogPeer",
 			"trackerWatchdogPort",
@@ -870,6 +885,31 @@
 				"required": true
 			},
 			{
+				"name": "compactClaudeContext.host",
+				"type": "{ store: TrackerPersistenceService; driver: TrackerWatchdogPort; now: number }",
+				"required": true
+			},
+			{
+				"name": "compactClaudeContext.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "compactClaudeContext.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "clearContextCompaction.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "clearContextCompaction.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
 				"name": "trackerContextHandoffs.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -890,6 +930,26 @@
 				"required": true
 			},
 			{
+				"name": "trackerAlertAcknowledged.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "acknowledgeCosReceipt.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "acknowledgeCosReceipt.reference",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "acknowledgeCosReceipt.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
 				"name": "isChiefReviewAlert.kind",
 				"type": "string",
 				"required": true
@@ -898,6 +958,18 @@
 				"name": "isOutageAlert.kind",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "isCosQuestion.kind",
+				"type": "string",
+				"required": true,
+				"description": "Watchdog alert kind used for delivery ordering."
+			},
+			{
+				"name": "isCosQuestion.reason",
+				"type": "string",
+				"required": true,
+				"description": "Alert text that may contain an explicit request for a decision."
 			},
 			{
 				"name": "chiefReviewEmergency.kind",
@@ -1093,6 +1165,32 @@
 			{
 				"name": "trackerHandoffHold.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "handoffTarget.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "handoffTarget.scan",
+				"type": "WatchdogScan",
+				"required": true
+			},
+			{
+				"name": "handoffTarget.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "belowContextLimit.contextTokens",
+				"type": "number | undefined",
+				"required": true,
+				"description": "Most recent active-context count, when the pane scan has a reading."
+			},
+			{
+				"name": "handoffKey.pane",
+				"type": "WatchdogPane",
 				"required": true
 			},
 			{
@@ -1451,6 +1549,11 @@
 			{
 				"name": "startTrackerHost.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerRouteBackend.route",
+				"type": "TrackerHostTarget",
 				"required": true
 			},
 			{
@@ -3955,6 +4058,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "compactClaudeContext",
+				"inputs": [
+					{
+						"name": "compactClaudeContext.host",
+						"type": "{ store: TrackerPersistenceService; driver: TrackerWatchdogPort; now: number }",
+						"required": true
+					},
+					{
+						"name": "compactClaudeContext.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					},
+					{
+						"name": "compactClaudeContext.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactClaudeContext",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "clearContextCompaction",
+				"inputs": [
+					{
+						"name": "clearContextCompaction.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "clearContextCompaction.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clearContextCompaction",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerContextHandoffs",
 				"inputs": [
 					{
@@ -3982,6 +4136,52 @@
 					{
 						"name": "trackerContextHandoffs",
 						"type": "Promise<Set<string>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlertAcknowledged",
+				"inputs": [
+					{
+						"name": "trackerAlertAcknowledged.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlertAcknowledged",
+						"type": "(alert: TrackerWatchdogAlert)"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "acknowledgeCosReceipt",
+				"inputs": [
+					{
+						"name": "acknowledgeCosReceipt.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "acknowledgeCosReceipt.reference",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "acknowledgeCosReceipt.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acknowledgeCosReceipt",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -4017,6 +4217,31 @@
 				"outputs": [
 					{
 						"name": "isOutageAlert",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCosQuestion",
+				"inputs": [
+					{
+						"name": "isCosQuestion.kind",
+						"type": "string",
+						"required": true,
+						"description": "Watchdog alert kind used for delivery ordering."
+					},
+					{
+						"name": "isCosQuestion.reason",
+						"type": "string",
+						"required": true,
+						"description": "Alert text that may contain an explicit request for a decision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCosQuestion",
 						"type": "boolean"
 					}
 				],
@@ -4409,6 +4634,71 @@
 					{
 						"name": "trackerHandoffHold",
 						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handoffTarget",
+				"inputs": [
+					{
+						"name": "handoffTarget.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "handoffTarget.scan",
+						"type": "WatchdogScan",
+						"required": true
+					},
+					{
+						"name": "handoffTarget.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "handoffTarget",
+						"type": "TrackerHandoffTarget | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "belowContextLimit",
+				"inputs": [
+					{
+						"name": "belowContextLimit.contextTokens",
+						"type": "number | undefined",
+						"required": true,
+						"description": "Most recent active-context count, when the pane scan has a reading."
+					}
+				],
+				"outputs": [
+					{
+						"name": "belowContextLimit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "handoffKey",
+				"inputs": [
+					{
+						"name": "handoffKey.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "handoffKey",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5070,6 +5360,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRouteBackend",
+				"inputs": [
+					{
+						"name": "trackerRouteBackend.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRouteBackend",
+						"type": "'native' | 'docker'"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerHostStartupEvent",

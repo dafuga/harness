@@ -84,6 +84,7 @@ async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
 	if (url.search) return json({ error: 'not-found' }, 404);
 	return json({
 		granted: true,
+		actorId: actor,
 		snapshot: deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null,
 		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
 		...(deps.accounts && { live: true }),

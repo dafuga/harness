@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-follow-app-theme",
+	"uid": "u_mwrs45xkqf",
+	"kind": "module",
+	"title": "followAppTheme",
+	"responsibility": "Owns the followAppTheme library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.types.ts"
+		],
+		"symbols": ["followAppTheme", "ThemedWindow", "NativeAppearance"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "followAppTheme.window",
+				"type": "ThemedWindow",
+				"required": true
+			},
+			{
+				"name": "followAppTheme.native",
+				"type": "NativeAppearance",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "followAppTheme",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "followAppTheme",
+				"inputs": [
+					{
+						"name": "followAppTheme.window",
+						"type": "ThemedWindow",
+						"required": true
+					},
+					{
+						"name": "followAppTheme.native",
+						"type": "NativeAppearance",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "followAppTheme",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.app-theme",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1572,15 +1572,21 @@
 			"unit": "desktop.initializer.initialize-desktop",
 			"from": "packages/desktop/src/lib/initialize-desktop/initializeDesktop.ts",
 			"to": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-			"definition": "92cb865bf80f1479b16816f6e1d9c230970da5f4b26e51fae70e09c81ac905e0",
+			"definition": "f38cebf7ff3a5be52248fbc3258b901a5ef1a39ef27e29441eeaf263ced3f8ac",
 			"relocationDefinition": "ad6779f744c3301ed9c076ccd555033b60565ddb328f789f7efeff9f93b08d6b",
 			"review": {
-				"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+				"commit": "1359e29e84256090cd3ba4cbc0cf50a756fe169a",
 				"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-				"definition": "92cb865bf80f1479b16816f6e1d9c230970da5f4b26e51fae70e09c81ac905e0",
-				"reason": "Pass the existing Tracker Home read and chat services to the signed-in local window."
+				"definition": "f38cebf7ff3a5be52248fbc3258b901a5ef1a39ef27e29441eeaf263ced3f8ac",
+				"reason": "Follow the device theme in the Mac window and show it only after its page loads."
 			},
 			"previousReviews": [
+				{
+					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+					"definition": "92cb865bf80f1479b16816f6e1d9c230970da5f4b26e51fae70e09c81ac905e0",
+					"reason": "Pass the existing Tracker Home read and chat services to the signed-in local window."
+				},
 				{
 					"commit": "e336491c115d614e5ae5fcc45deb3fb031b27b09",
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",

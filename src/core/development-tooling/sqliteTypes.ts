@@ -7,6 +7,8 @@ export interface SqliteStatement {
 	run(...bindings: SqliteValue[]): { changes: number | bigint; lastInsertRowid: number | bigint };
 }
 export interface SqliteDatabase {
+	readonly inTransaction?: boolean; // Bun SQLite
+	readonly isTransaction?: boolean; // Node DatabaseSync
 	prepare(sql: string): SqliteStatement;
 	exec(sql: string): unknown;
 	close(): void;

@@ -4,9 +4,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import type { HomeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
+	import { startColumn } from './hubColumnStart';
+	import type { BoardColumnId } from './hubHomeBoardView.types';
 	import { boardView } from './hubHomeBoardView';
-	import { boardNotice } from './hubHomeBoardText';
+	import { boardColumnSwipe } from './hubBoardColumnSwipe';
+	import { boardNotice, emptyColumn } from './hubHomeBoardText';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
@@ -33,16 +35,27 @@
 	const live = $derived(view.computers?.snapshot?.liveOverview);
 	let project = $state('');
 	let search = $state('');
-	let column = $state<HomeBoardColumn>('progress');
-	let limits = $state<Partial<Record<HomeBoardColumn, number>>>({});
+	let chosen = $state<BoardColumnId>();
+	let limits = $state<Partial<Record<BoardColumnId, number>>>({});
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
+	const choose = (next: BoardColumnId) => (chosen = next);
+	const swipe = boardColumnSwipe(() => column, choose);
 	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
-	const needing = $derived(
-		board.columns.find((entry) => entry.id === 'blocked')!.cards.filter((card) => card.ask).length
-	);
+	/** A phone shows one column: the one picked, else Needs you while a question is open. */
+	const column = $derived.by(() => {
+		if (chosen) return chosen;
+		const counts = Object.fromEntries(board.columns.map((entry) => [entry.id, entry.total]));
+		return startColumn({
+			stored: null,
+			storedAt: null,
+			counts: counts as Record<BoardColumnId, number>,
+			needsYou: counts.needs,
+			now: view.now
+		});
+	});
 	/** The open panel keeps its question, so an answer's confirmation stays beside it. */
 	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '' }));
 	const detail = $derived(
@@ -58,7 +71,7 @@
 		opener = trigger;
 		opened = key;
 	}
-	/** An answered card has no Answer button left, so focus goes to the Needs you number. */
+	/** When an answered card leaves, restore focus to the Needs you number. */
 	function leave() {
 		const target = opener;
 		opened = undefined;
@@ -71,8 +84,8 @@
 	/** The question's chat is not modal on a wide screen, so the panel leaves before it opens. */
 	const askChief = (itemId: string) =>
 		void leave().then((target) => target && chat?.openAsk(target, itemId));
-	async function showColumn(id: HomeBoardColumn) {
-		column = id;
+	async function showColumn(id: BoardColumnId) {
+		chosen = id;
 		await tick();
 		document.getElementById(`hb-column-${id}`)?.scrollIntoView({ block: 'nearest' });
 	}
@@ -124,14 +137,9 @@
 				type="button"
 				class="hb-segment"
 				aria-pressed={column === entry.id}
-				onclick={() => (column = entry.id)}
+				onclick={() => (chosen = entry.id)}
 			>
-				<hx-strong
-					>{entry.total}{#if entry.id === 'blocked' && needing}<hx-span
-							class="hb-diamond"
-							aria-label={`, ${needing} need you`}>◆</hx-span
-						>{/if}</hx-strong
-				>
+				<hx-strong>{entry.total}</hx-strong>
 				<hx-span>{entry.label}</hx-span>
 			</hx-button>
 		{/each}
@@ -146,9 +154,10 @@
 				? `, and ${board.unlistedOpen} more open tasks are not listed`
 				: ''}. Update Harness on your Mac to see the whole board.</hx-p
 		>{/if}
-	<hx-div class="hb-columns">
+	<hx-div class="hb-columns" {@attach swipe}>
 		{#each board.columns as entry (entry.id)}
-			{@const limit = limits[entry.id] ?? firstShown}
+			<!-- Needs you is never cut short: every open question is on the board. -->
+			{@const limit = entry.id === 'needs' ? entry.cards.length : (limits[entry.id] ?? firstShown)}
 			{@const rest = entry.cards.length - Math.min(limit, entry.cards.length)}
 			<hx-section
 				class="hb-column"
@@ -159,7 +168,7 @@
 			>
 				<hx-div class="hb-column-head">
 					<hx-span class="hb-mark" aria-hidden="true"></hx-span>
-					<hx-h2 id={entry.id === 'blocked' ? 'hh-needs-title' : undefined}>{entry.label}</hx-h2>
+					<hx-h2 id={entry.id === 'needs' ? 'hh-needs-title' : undefined}>{entry.label}</hx-h2>
 					<hx-span class="hb-count"
 						>{entry.total}{entry.id === 'done'
 							? board.partial
@@ -167,9 +176,6 @@
 								: ' this week'
 							: ''}</hx-span
 					>
-					{#if entry.id === 'blocked' && needing}<hx-span class="hb-needing"
-							>◆ {needing} {needing === 1 ? 'needs' : 'need'} you</hx-span
-						>{/if}
 				</hx-div>
 				{#if entry.cards.length}
 					<hx-ul class="hb-cards">
@@ -177,7 +183,7 @@
 							<HubHomeBoardCard {card} now={view.now} {show} />
 						{/each}
 					</hx-ul>
-				{:else}<hx-p class="hb-empty">{search ? 'No matching tasks' : 'Nothing here'}</hx-p>{/if}
+				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
 				{#if rest > 0}<hx-button
 						type="button"
 						class="hb-more"

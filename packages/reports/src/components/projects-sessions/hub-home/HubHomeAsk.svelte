@@ -23,7 +23,8 @@
 		receipt,
 		submitted,
 		present,
-		kicker
+		kicker,
+		viewerUrl
 	}: {
 		ask: HomeOpenAsk;
 		send: SendHomeChat;
@@ -33,7 +34,12 @@
 		present?: (content: Snippet | null) => void;
 		/** Heads the question where the agent is already named, as in the agents dock. */
 		kicker?: string;
+		/** Replaces the viewer address in the question with a top-level action in the item detail. */
+		viewerUrl?: string;
 	} = $props();
+	const questionText = $derived(
+		viewerUrl ? ask.question.replace(viewerUrl, '').trim() || ask.title : ask.question
+	);
 	const load = hubSpecDocuments();
 	const feedback: Record<HomeChatStatus | 'sending', string> = {
 		sending: 'Sending answer…',
@@ -139,11 +145,16 @@
 			{#if kicker}
 				<hx-p class="hh-ask-kicker">{kicker}</hx-p>
 				<hx-p class="hh-ask-question"
-					><hx-strong><LinkifiedText text={ask.question} /></hx-strong></hx-p
+					><hx-strong><LinkifiedText text={questionText} /></hx-strong></hx-p
 				>
 			{:else}
 				<hx-p class="hh-ask-question"
-					><hx-strong>{ask.agentName}</hx-strong> · <LinkifiedText text={ask.question} /></hx-p
+					><hx-strong>{ask.agentName}</hx-strong> · <LinkifiedText text={questionText} /></hx-p
+				>
+			{/if}
+			{#if viewerUrl}
+				<hx-a class="po-action" href={viewerUrl} target="_blank" rel="noopener noreferrer"
+					>Continue to browser viewer</hx-a
 				>
 			{/if}
 			{#if ask.attachments?.length}

@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.function.design-directions",
+	"title": "desktop.function.design-directions examples",
+	"kind": "headless",
+	"units": ["desktop.function.design-directions"],
+	"builds": [],
+	"states": [
+		{
+			"id": "starts-with-the-most-direct-interpretation",
+			"title": "Starts with the most direct interpretation",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-no-directions-when-count-is-zero",
+			"title": "Returns no directions when count is zero",
+			"coverage": "required"
+		},
+		{
+			"id": "bounds-the-request-to-the-listed-directions",
+			"title": "Bounds the request to the listed directions",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.function.design-directions.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"starts-with-the-most-direct-interpretation",
+				"returns-no-directions-when-count-is-zero",
+				"bounds-the-request-to-the-listed-directions"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"starts-with-the-most-direct-interpretation",
+				"returns-no-directions-when-count-is-zero",
+				"bounds-the-request-to-the-listed-directions"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"starts-with-the-most-direct-interpretation",
+				"returns-no-directions-when-count-is-zero",
+				"bounds-the-request-to-the-listed-directions"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

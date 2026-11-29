@@ -10,6 +10,8 @@ import {
 } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { z } from 'zod';
+import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
+import type { TrackerHubOptions } from '../TrackerHubSyncService.types';
 import { trackerHostEffectsSchema } from '../tracker-native-runtime-service/trackerHostEffectsSchema';
 import { trackerRoutingSchema } from './trackerRoutingSchema';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
@@ -50,14 +52,19 @@ const configFields = {
 		})
 		.optional()
 };
-const upstream = z.strictObject({ url: z.string(), accessFile: absolutePath.optional() });
+const upstreamFields = { url: z.string(), accessFile: absolutePath.optional() };
 const configSchema = z.discriminatedUnion('role', [
-	z.strictObject({ ...configFields, role: z.literal('hub'), syncPort: port }),
+	z.strictObject({
+		...configFields,
+		role: z.literal('hub'),
+		syncPort: port,
+		nodeSyncSecretFiles: z.record(nodeName, absolutePath).optional()
+	}),
 	z.strictObject({
 		...configFields,
 		role: z.literal('spoke'),
-		upstream,
-		peer: z.strictObject({ upstream, listenPort: port }).optional()
+		upstream: z.strictObject({ ...upstreamFields, nodeScoped: z.boolean().optional() }),
+		peer: z.strictObject({ upstream: z.strictObject(upstreamFields), listenPort: port }).optional()
 	})
 ]);
 
@@ -77,6 +84,13 @@ const fenceSchema = z.strictObject({
 export function loadTrackerNodeConfig(path: string): TrackerNodeConfig {
 	const config = configSchema.parse(readPrivateJson(path));
 	if (config.apiPort === trackerSyncPort(config)) throw new TypeError('Tracker ports must differ');
+	if (config.role === 'spoke' && config.upstream.nodeScoped && config.peer)
+		throw new TypeError('A node-scoped Tracker spoke cannot use a peer link');
+	validateHostEffectOwner(config);
+	return config;
+}
+
+function validateHostEffectOwner(config: TrackerNodeConfig): void {
 	const effects = config.hostEffects;
 	if (
 		effects?.mode === 'active' &&
@@ -86,11 +100,39 @@ export function loadTrackerNodeConfig(path: string): TrackerNodeConfig {
 		throw new TypeError(
 			'Tracker adapter polling and watchdog CoS delivery require the designated primary Mac'
 		);
-	return config;
 }
 
 export function trackerSyncPort(config: TrackerNodeConfig): number | undefined {
 	return config.role === 'hub' ? config.syncPort : config.peer?.listenPort;
+}
+
+export function readTrackerSyncAuth(
+	config: TrackerNodeConfig,
+	secret: string
+): Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'> {
+	const ownerKeyPath = config.role === 'hub' && process.env.HARNESS_TRACKER_OUTGOING_OWNER_KEY_FILE;
+	const ownerKey = ownerKeyPath ? readPrivateText(ownerKeyPath).trim() : '';
+	if (ownerKeyPath && (ownerKey.length < 32 || ownerKey === secret))
+		throw new TypeError('Tracker outgoing owner key requires a distinct private grant');
+	return {
+		auth: new TrackerSyncAuthService(secret),
+		nodeAuth: readTrackerNodeAuth(config, [secret, ownerKey]),
+		outgoingOwnerAuth: ownerKey ? new TrackerSyncAuthService(ownerKey) : undefined
+	};
+}
+
+function readTrackerNodeAuth(config: TrackerNodeConfig, reserved: readonly string[]) {
+	if (config.role !== 'hub' || !config.nodeSyncSecretFiles) return undefined;
+	const used = new Set(reserved);
+	return new Map(
+		Object.entries(config.nodeSyncSecretFiles).map(([node, path]) => {
+			const key = readPrivateText(path).trim();
+			if (key.length < 32 || used.has(key))
+				throw new TypeError('Each Tracker node requires a distinct private sync key');
+			used.add(key);
+			return [node, new TrackerSyncAuthService(key)];
+		})
+	);
 }
 
 export function verifyTrackerLegacyFence(config: TrackerNodeConfig): string {

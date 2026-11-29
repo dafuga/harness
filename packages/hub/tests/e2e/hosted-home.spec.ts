@@ -9,6 +9,7 @@ import {
 	homeViewports,
 	macRelease
 } from './hosted-home';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 const archive = '/downloads/Harness-mac-arm64.zip';
 const pendingMac = 'Mac app coming soon';
@@ -58,7 +59,7 @@ test('a signed-in person gets the board home and its header and strip dialogs', 
 	);
 	await page.goto('/');
 	await expect(page).toHaveTitle('Harness · Home');
-	for (const name of ['To do', 'In progress', 'Blocked', 'Done'])
+	for (const name of ['Needs you', 'To do', 'In progress', 'Waiting', 'Done'])
 		await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
 	const pages = page.getByRole('navigation', { name: 'Pages' });
 	for (const name of ['Projects', 'Scheduled', 'Plans', 'Agents', 'Quota']) {
@@ -126,7 +127,7 @@ for (const answer of ['missing', 'page'] as const)
 for (const view of views)
 	for (const scheme of ['light', 'dark'] as const)
 		test(`the homepage fits a ${view.name} and reads clearly in ${scheme}`, async ({ page }) => {
-			await page.emulateMedia({ colorScheme: scheme });
+			await chooseTheme(page, scheme);
 			await page.setViewportSize({ width: view.width, height: view.height });
 			await hostedFixture(page, { signedIn: false });
 			await macRelease(page, 'page');

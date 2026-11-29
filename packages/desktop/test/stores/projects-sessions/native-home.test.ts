@@ -1,0 +1,72 @@
+import { expect, test, vi } from 'vitest';
+import { createNativeHomeStore } from '../../../src/lib/stores/projects-sessions/nativeHome.svelte';
+import { nativeHomeReader } from '../../../src/lib/development-tooling/tracker-inbox/nativeHomeReader';
+import type { Environment } from '../../../src/models/development-tooling/Environment.types';
+
+const snapshot = { openAsks: [] };
+
+function phone(state: string) {
+	const read = vi.fn(async () => snapshot);
+	const send = vi.fn();
+	const environment = {
+		kind: 'capacitor',
+		local: false,
+		bridge: undefined,
+		trackerHome: { read, send },
+		phone: { status: async () => ({ state }) }
+	} as unknown as Environment;
+	return { environment, read, send };
+}
+
+test('an iPhone asks nothing of a computer it has not reached', async () => {
+	for (const state of ['unpaired', 'pairing', 'connecting', 'offline', 'revoked']) {
+		const { environment, read } = phone(state);
+		expect(await nativeHomeReader(environment).read(), state).toBeNull();
+		expect(read, state).not.toHaveBeenCalled();
+	}
+});
+
+test('a connected iPhone reads its Home and writes through the same computer', async () => {
+	const { environment, read, send } = phone('online');
+	const reader = nativeHomeReader(environment);
+	expect(await reader.read()).toBe(snapshot);
+	expect(read).toHaveBeenCalledOnce();
+	expect(reader.send).toBe(send);
+});
+
+test('the Mac app reads this Mac, with its pushes, and a preview reads nothing', async () => {
+	const inbox = { detail: vi.fn() };
+	const homeSnapshot = vi.fn(async () => snapshot);
+	const reader = nativeHomeReader({
+		kind: 'electron',
+		local: true,
+		bridge: { homeSnapshot, trackerInbox: inbox }
+	} as unknown as Environment);
+	expect(await reader.read()).toBe(snapshot);
+	expect(reader.inbox).toBe(inbox);
+	const preview = nativeHomeReader({ kind: 'web', local: true, bridge: undefined } as Environment);
+	expect(await preview.read()).toBeNull();
+	expect(preview.send).toBeUndefined();
+});
+
+test('one reading serves Home and the dock, and a sent message keeps its receipt', async () => {
+	const homeChat = vi.fn(async ({ id }: { id: string }) => ({ id, status: 'accepted' as const }));
+	const answers = [snapshot, null];
+	const store = createNativeHomeStore(() => ({
+		read: async () => answers.shift() as never,
+		send: homeChat as never
+	}));
+	const leave = store.showSchemePage();
+	expect(store.onSchemePage).toBe(true);
+	leave();
+	expect(store.onSchemePage).toBe(false);
+	const stop = store.start();
+	await vi.waitFor(() => expect(store.settled).toBe(true));
+	expect(store.home).toEqual(snapshot);
+	await store.send({ id: 'message-1' } as never);
+	expect(await store.receipt('message-1')).toEqual({ id: 'message-1', status: 'accepted' });
+	// A computer that stops answering leaves nothing current behind.
+	await vi.waitFor(() => expect(store.home).toBeNull());
+	expect(await store.receipt('message-2')).toEqual({ id: 'message-2', status: 'unconfirmed' });
+	stop();
+});

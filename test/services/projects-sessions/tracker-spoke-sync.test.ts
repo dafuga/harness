@@ -11,7 +11,7 @@ import {
 
 const unit = 'service.projects-sessions-tracker-spoke-sync';
 
-function spoke(options: Pick<TrackerSpokeOptions, 'store' | 'transport' | 'link'>) {
+function spoke(options: Pick<TrackerSpokeOptions, 'store' | 'transport' | 'link' | 'nodeScoped'>) {
 	return new TrackerSpokeSyncService({ secret: fixtureSecret, pullWaitSeconds: 0, ...options });
 }
 
@@ -73,6 +73,12 @@ test('push rejects an unsuccessful receipt and replays all retained origins on a
 		'2',
 		'0'
 	]);
+	const scopedRemote = createSpokeJournal('fixture-hub');
+	store.writeMeta({ hub_db_id: 'old-id', pull_cursor: '30', pushed_seq: '1', push_all: '0' });
+	const transport = legacyTrackerTransport(scopedRemote, 'new-id');
+	await expect(spoke({ store, transport, nodeScoped: true }).push()).resolves.toBe(1);
+	expect(scopedRemote.entries.map(({ op_id }) => op_id)).toEqual(['own']);
+	expect(store.getMeta('push_all')).toBe('0');
 });
 
 test('pull applies without remote sequence numbers and re-reads after a failed cursor write', async () => {

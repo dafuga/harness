@@ -11,6 +11,7 @@ import {
 } from './hosted-fixture';
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 function projectId(index: number) {
 	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -97,11 +98,11 @@ export async function hubHomeFixture(
 	await page.route('**/api/hub-home', async (route) => {
 		if (mode === 'loading') await pending;
 		const granted = state.signedIn && state.actor.id === ada.id;
-		const hasSnapshot = granted && (mode !== 'unavailable' || released);
 		await route.fulfill({
 			json: {
 				granted,
-				snapshot: hasSnapshot ? snapshot : null,
+				...(granted && { actorId: state.actor.id }),
+				snapshot: granted && (mode !== 'unavailable' || released) ? snapshot : null,
 				controlled: [...controlled],
 				live,
 				outgoingDrafts: granted && outgoingDrafts
@@ -168,13 +169,13 @@ export async function unavailableHome(
 	await expect(opener).toBeFocused();
 }
 
-/** The page never scrolls sideways; a phone shows one board column, wider screens all four. */
+/** The page never scrolls sideways; a phone shows one board column, wider screens all five. */
 export async function fit(page: Page, width: number) {
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 		width
 	);
 	const shown = page.locator('.hb-column').filter({ visible: true });
-	await expect(shown).toHaveCount(width === 390 ? 1 : 4);
+	await expect(shown).toHaveCount(width === 390 ? 1 : 5);
 }
 
 export const needsYouSizes = {
@@ -190,10 +191,8 @@ export async function needsYouHome(
 	live = false
 ) {
 	await page.setViewportSize(needsYouSizes[size]);
-	await page.emulateMedia({
-		colorScheme: size === 'tablet' ? 'light' : 'dark',
-		reducedMotion: 'reduce'
-	});
+	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default', { live });
 	const [chief] = fixture.snapshot.agents;
 	if (change === 'two-asks')
@@ -217,7 +216,7 @@ export async function needsYouHome(
 		}
 	await page.goto('/');
 	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;
 }

@@ -55,6 +55,7 @@ export interface NativeTrackerItem {
 	remind_at?: string | null;
 	next_step?: string;
 	parked_until?: string;
+	schedule_hold?: { reason: string; until: string | null };
 	owner?: string;
 	agent?: string;
 	auto?: string;
@@ -93,6 +94,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 }
 
 export interface NativeTrackerAlertReceipt {
+	kind?: string;
 	/** Null when the target is not a known item; the message is in the inbox all the same. */
 	item_id: string | null;
 	target: string;

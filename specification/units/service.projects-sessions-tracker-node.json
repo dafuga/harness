@@ -36,7 +36,8 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
-			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts"
+			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts"
 		],
 		"symbols": [
 			"TrackerNodeService",
@@ -61,6 +62,7 @@
 			"reviewIncomingAdds",
 			"loadTrackerNodeConfig",
 			"trackerSyncPort",
+			"readTrackerSyncAuth",
 			"verifyTrackerLegacyFence",
 			"verifyTrackerDatabasePath",
 			"readPrivateText",
@@ -77,7 +79,8 @@
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
 			"trackerUpstreamLink",
-			"allowedTrackerTransport"
+			"allowedTrackerTransport",
+			"trackerWatchdogResponse"
 		]
 	},
 	"contract": {
@@ -244,6 +247,16 @@
 				"required": true
 			},
 			{
+				"name": "readTrackerSyncAuth.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
+				"name": "readTrackerSyncAuth.secret",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "verifyTrackerLegacyFence.config",
 				"type": "TrackerNodeConfig",
 				"required": true
@@ -357,6 +370,21 @@
 				"name": "allowedTrackerTransport.url",
 				"type": "URL",
 				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerWatchdogResponse.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -425,6 +453,10 @@
 				"type": "number | undefined"
 			},
 			{
+				"name": "readTrackerSyncAuth",
+				"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
+			},
+			{
 				"name": "verifyTrackerLegacyFence",
 				"type": "string"
 			},
@@ -475,6 +507,10 @@
 			{
 				"name": "allowedTrackerTransport",
 				"type": "boolean"
+			},
+			{
+				"name": "trackerWatchdogResponse",
+				"type": "unknown"
 			}
 		],
 		"errors": [
@@ -853,6 +889,34 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "readTrackerSyncAuth",
+				"inputs": [
+					{
+						"name": "readTrackerSyncAuth.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					},
+					{
+						"name": "readTrackerSyncAuth.secret",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerSyncAuth",
+						"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "verifyTrackerLegacyFence",
 				"inputs": [
 					{
@@ -1159,6 +1223,34 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerWatchdogResponse",
+				"inputs": [
+					{
+						"name": "trackerWatchdogResponse.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerWatchdogResponse.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerWatchdogResponse.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWatchdogResponse",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -1320,6 +1412,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-change-feed-serve-tracker-changes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-dispatch-scheduler",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
 			"via": "import",
 			"origin": "derived"
 		},

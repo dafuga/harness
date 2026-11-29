@@ -68,6 +68,8 @@ export interface TrackerHostRepository {
 	github?: { executable: string; configDirectory: string };
 	repo: string;
 	platform: 'linux' | 'macos';
+	/** Explicitly use the dedicated host account for an approved Linux repository. */
+	nativeBackend?: true;
 	/** Shell command that must pass after done. Managed macOS routes only. */
 	verify?: string;
 	/** False runs sessions in the checkout itself. Non-git directories always run in place. */

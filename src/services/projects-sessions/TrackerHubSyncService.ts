@@ -67,14 +67,18 @@ export class TrackerHubSyncService {
 		const now = this.#options.now?.() ?? Date.now();
 		if (pathAndQuery === outgoingDraftOwnerPath) return this.ownerRoute(request, body, now);
 		const authorization = headers.get('authorization') ?? undefined;
-		if (!this.#options.auth.verify({ method, pathAndQuery, body }, authorization, now)) {
+		const label = headers.get('x-tracker-node') ?? '';
+		const peer = label === '' ? '?' : label;
+		const auth = this.authForNode(peer);
+		if (!auth.verify({ method, pathAndQuery, body }, authorization, now)) {
 			return trackerHubResponse(401, { error: 'unauthorized' });
 		}
-		// TrackerHMAC authenticates a fleet member. The node header is its reported label.
-		const label = headers.get('x-tracker-node') ?? '';
-		const peer = label.length === 0 ? '?' : label;
 		this.#seen.set(peer, new Date(now).toISOString());
 		return this.fleetRoute(request, body, peer) ?? this.route(request, body, peer);
+	}
+
+	private authForNode(peer: string) {
+		return this.#options.nodeAuth?.get(peer) ?? this.#options.auth;
 	}
 
 	private ownerRoute(request: TrackerHubRequest, body: string, now: number) {
@@ -102,7 +106,7 @@ export class TrackerHubSyncService {
 		const store = this.#options.store;
 		switch (`${method} ${path}`) {
 			case 'POST /sync/push':
-				return receiveJournalPush(store, body, this.#options.reviewIncomingAdds);
+				return this.receivePush(body, peer);
 			case 'GET /sync/pull':
 				return readJournalPage(
 					this.#options,
@@ -125,6 +129,16 @@ export class TrackerHubSyncService {
 			default:
 				return coordinateHubRequest(this.#options, { method, path, body, peer });
 		}
+	}
+
+	private receivePush(body: string, peer: string): Response {
+		const { store, reviewIncomingAdds, nodeAuth } = this.#options;
+		return receiveJournalPush(
+			store,
+			body,
+			reviewIncomingAdds,
+			nodeAuth?.has(peer) ? peer : undefined
+		);
 	}
 }
 

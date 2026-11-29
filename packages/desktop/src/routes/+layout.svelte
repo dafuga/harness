@@ -5,6 +5,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
+	import { homeSnapshotCache } from '../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+	import NativeHomeShell from '../components/projects-sessions/NativeHomeShell.svelte';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
 	import type { NativeHostedStatus } from '../models/projects-sessions/ProjectContext.types';
 	import { nativeAccountContext } from '../models/development-tooling/Environment.types';
@@ -45,6 +47,8 @@
 			signingIn && status?.state === 'pending' && answer.state === 'signed-out'
 				? 'Sign-in ended. Try again.'
 				: '';
+		const previous = status?.actor?.id;
+		if (previous && previous !== answer.actor?.id) homeSnapshotCache.clear(previous);
 		status = answer;
 		if (answer.state !== 'pending') signingIn = false;
 	}
@@ -84,6 +88,8 @@
 	function signOut() {
 		const leave = environment?.bridge?.disconnectHosted;
 		if (!leave) return;
+		const account = status?.actor?.id;
+		if (account) homeSnapshotCache.clear(account);
 		signingIn = false;
 		status = { configured: status?.configured ?? true, state: 'signed-out' };
 		error = '';
@@ -99,6 +105,9 @@
 		},
 		get accountName() {
 			return status?.actor?.name;
+		},
+		get accountId() {
+			return signedIn ? status?.actor?.id : undefined;
 		},
 		signOut
 	});
@@ -131,7 +140,7 @@
 
 {#if environment && (!required || signedIn)}
 	{#key status?.actor?.id}
-		{@render children()}
+		<NativeHomeShell {environment}>{@render children()}</NativeHomeShell>
 	{/key}
 {:else if environment}
 	<AccountSignIn {status} {error} {busy} {connect} cancel={signOut} retry={refresh} />
