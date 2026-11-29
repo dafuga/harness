@@ -53,7 +53,7 @@ const launchPolicy = {
 				.strictObject({ executable: absolutePath, configDirectory: absolutePath })
 				.optional(),
 			platform: z.enum(['linux', 'macos']),
-			backend: z.literal('native').optional(),
+			nativeBackend: z.literal(true).optional(),
 			verify: z.string().trim().min(1).max(2000).optional(),
 			worktree: z.boolean().optional()
 		})
@@ -122,7 +122,7 @@ export const trackerHostEffectsSchema = z.discriminatedUnion('mode', [
 					.refine(
 						({ managed, repositories }) =>
 							Boolean(managed.native) ||
-							Object.values(repositories).every(({ backend }) => backend !== 'native'),
+							Object.values(repositories).every(({ nativeBackend }) => !nativeBackend),
 						'native repositories require a native launcher profile'
 					)
 					.refine(...hostVerify)

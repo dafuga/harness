@@ -92,7 +92,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 
 async function verifyNativeLinux(
 	linux: ReturnType<typeof createLauncher>,
-	native: TrackerHostStartRequest
+	native: ReturnType<typeof launchInput>
 ) {
 	expect(await linux.start(native, signal)).toEqual({ status: 'rejected' });
 	const nuc = { ...native, platform: 'linux' as const, node: 'dcnuc3' };
@@ -129,7 +129,7 @@ function loadManagedFixture(
 				checkpoint: 'fixture',
 				launch: {
 					managed,
-					repositories: { Harness: { repo: root, platform: 'linux', backend: 'native' } }
+					repositories: { Harness: { repo: root, platform: 'linux', nativeBackend: true } }
 				}
 			}
 		}),
@@ -142,11 +142,7 @@ function loadManagedFixture(
 	return effects.launch.managed;
 }
 
-function launchInput(
-	repo: string,
-	runId: number,
-	backend: 'native' | 'docker'
-): TrackerHostStartRequest {
+function launchInput(repo: string, runId: number, backend: 'native' | 'docker') {
 	const itemId = ['abc123def4', 'def123abc4'][runId - 1];
 	const brief =
 		'# Fixture\n' +
@@ -163,7 +159,7 @@ function launchInput(
 		platform: backend === 'docker' ? 'linux' : 'macos',
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
-	};
+	} satisfies TrackerHostStartRequest;
 }
 
 function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindings>['profiles']) {

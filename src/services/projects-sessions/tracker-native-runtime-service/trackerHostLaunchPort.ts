@@ -131,7 +131,7 @@ export async function startTrackerHost(
 }
 
 export function trackerRouteBackend(route: TrackerHostTarget): 'native' | 'docker' {
-	return route.platform === 'macos' || ('backend' in route && route.backend === 'native')
+	return route.platform === 'macos' || ('nativeBackend' in route && route.nativeBackend === true)
 		? 'native'
 		: 'docker';
 }
