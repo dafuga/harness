@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"reports.component.projects-sessions-hub-home-hub-home-computer-sign-ins",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -40,6 +41,12 @@
 				"type": "HomeLiveOverview",
 				"required": false,
 				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubHomeBoardStrip.loginRequests",
+				"type": "number",
+				"required": false,
+				"default": 0
 			},
 			{
 				"name": "HubHomeBoardStrip.open",
@@ -124,6 +131,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-sign-ins",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -116,6 +116,11 @@
 			"unit": "function.projects-sessions-tracker-provider-login",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

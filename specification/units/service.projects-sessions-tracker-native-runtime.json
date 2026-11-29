@@ -192,8 +192,10 @@
 			"machineReport",
 			"trackerFleetMachineStore",
 			"trackerSpokeStatus",
+			"validateTrackerLinks",
 			"composeTrackerTelemetry",
 			"TrackerTelemetryParts",
+			"TrackerTelemetryExchange",
 			"openTrackerReviewStore",
 			"readTrackerDuePreview",
 			"trackerDueItemPreview",
@@ -223,6 +225,7 @@
 			"publishApprovedReviews",
 			"compactClaudeContext",
 			"clearContextCompaction",
+			"contextCloseKey",
 			"trackerContextHandoffs",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
@@ -488,7 +491,7 @@
 			},
 			{
 				"name": "composeTrackerResponder.runtime",
-				"type": "Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>",
+				"type": "Pick< TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts' | 'deviceSignIns' | 'deviceLogin' >",
 				"required": true
 			},
 			{
@@ -598,6 +601,11 @@
 				"required": false
 			},
 			{
+				"name": "trackerHubMachines.deviceSignIns",
+				"type": "ReturnType<typeof trackerDeviceSignInRegistry>",
+				"required": true
+			},
+			{
 				"name": "localRunnerStatus.scheduler",
 				"type": "TrackerDispatchSchedulerService",
 				"required": false
@@ -620,6 +628,27 @@
 			{
 				"name": "trackerSpokeStatus.links",
 				"type": "readonly TrackerSpokeLoopService[]",
+				"required": true
+			},
+			{
+				"name": "validateTrackerLinks.links",
+				"type": "unknown[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "validateTrackerLinks.role",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "validateTrackerLinks.recurring",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "validateTrackerLinks.notification",
+				"type": "unknown",
 				"required": true
 			},
 			{
@@ -907,6 +936,11 @@
 			{
 				"name": "clearContextCompaction.pane",
 				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "contextCloseKey.session",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1629,6 +1663,11 @@
 			{
 				"name": "recordedHostEvent.items",
 				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "recordedHostEvent.store",
+				"type": "TrackerPersistenceService",
 				"required": true
 			},
 			{
@@ -3248,7 +3287,7 @@
 				"inputs": [
 					{
 						"name": "composeTrackerResponder.runtime",
-						"type": "Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>",
+						"type": "Pick< TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts' | 'deviceSignIns' | 'deviceLogin' >",
 						"required": true
 					},
 					{
@@ -3461,6 +3500,11 @@
 						"name": "trackerHubMachines.scheduler",
 						"type": "TrackerDispatchSchedulerService",
 						"required": false
+					},
+					{
+						"name": "trackerHubMachines.deviceSignIns",
+						"type": "ReturnType<typeof trackerDeviceSignInRegistry>",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -3546,6 +3590,45 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateTrackerLinks",
+				"inputs": [
+					{
+						"name": "validateTrackerLinks.links",
+						"type": "unknown[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "validateTrackerLinks.role",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "validateTrackerLinks.recurring",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "validateTrackerLinks.notification",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateTrackerLinks",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -4107,6 +4190,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "contextCloseKey",
+				"inputs": [
+					{
+						"name": "contextCloseKey.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "contextCloseKey",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerContextHandoffs",
@@ -5507,6 +5608,11 @@
 					{
 						"name": "recordedHostEvent.items",
 						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "recordedHostEvent.store",
+						"type": "TrackerPersistenceService",
 						"required": true
 					},
 					{
@@ -8134,6 +8240,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-egress-policy",
 			"via": "import",
 			"origin": "derived"
@@ -8289,12 +8400,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-request-tracker-device-login",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-ask-options-rule",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-automation-browser-rule",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-device-sign-in-registry",
 			"via": "import",
 			"origin": "derived"
 		},
