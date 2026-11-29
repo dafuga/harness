@@ -35,7 +35,7 @@ export class CredentialCommand {
 	register(program: Command): void {
 		const credential = program
 			.command('credential')
-			.description('Request, attach and finish Credential Vault logins; check site recipes.')
+			.description('Manage Credential Vault requests.')
 			.option('--socket <path>', 'Broker Unix socket; defaults to HARNESS_VAULT_SOCKET.');
 		this.credential = credential;
 		credential
