@@ -12,36 +12,41 @@
 		"symbols": ["viewerSessionMs", "createViewerAccess"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "createViewerAccess.team",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Cloudflare Access team slug used to form the trusted issuer and signing-key URL."
 			},
 			{
 				"name": "createViewerAccess.audience",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Audience tag of the single Access application protecting this viewer."
 			},
 			{
 				"name": "createViewerAccess.email",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Exact email address the assertion must identify as the viewer owner."
 			}
 		],
 		"outputs": [
 			{
 				"name": "viewerSessionMs",
-				"type": "unknown"
+				"type": "number",
+				"description": "Maximum permitted viewer session age in milliseconds (15 minutes)."
 			},
 			{
 				"name": "createViewerAccess",
-				"type": "(assertion: string)"
+				"type": "(assertion: string) => Promise<number | undefined>",
+				"description": "Returns the earlier of the token expiry and its issue time plus the session limit, as Unix milliseconds. Returns undefined when verification or authorization fails."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "createViewerAccess",
@@ -49,27 +54,31 @@
 					{
 						"name": "createViewerAccess.team",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Cloudflare Access team slug used to form the trusted issuer and signing-key URL."
 					},
 					{
 						"name": "createViewerAccess.audience",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Audience tag of the single Access application protecting this viewer."
 					},
 					{
 						"name": "createViewerAccess.email",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Exact email address the assertion must identify as the viewer owner."
 					}
 				],
 				"outputs": [
 					{
 						"name": "createViewerAccess",
-						"type": "(assertion: string)"
+						"type": "(assertion: string) => Promise<number | undefined>",
+						"description": "Returns the viewer cutoff as Unix milliseconds or undefined when verification or authorization fails."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
