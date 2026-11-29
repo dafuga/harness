@@ -1,13 +1,9 @@
-import { captureFixture, expectSquashedScreens } from './loop-repair/captureFixture';
-import { createHash } from 'node:crypto';
+import { captureFixture, expectSavedScreens } from './loop-repair/captureFixture';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runCommand, runHarness } from './cli';
-import { HistoryNoteRepository } from '../../src/repositories/git-source-history/history-note-repository/HistoryNoteRepository';
-import { EvidenceTreeAdapter } from '../../src/adapters/verification-evidence/EvidenceTreeAdapter';
 import { expectSiblingProof } from './sibling-bug-sweep/exerciseSiblingCli';
-import { readRegression } from '../../src/utils/regressionHistory';
 
 const buildInputs = ['package.json', 'playwright.config.ts'];
 
@@ -140,37 +136,17 @@ async function phaseProof(
 	expect(JSON.parse(result.stdout).passed).toBe(phase === 'green');
 	expect(result.exitCode).toBe(phase === 'green' ? 0 : 1);
 	expect(await readFile(join(root, 'proof.ts'), 'utf8')).toBe(frozen);
-	const flags =
-		phase === 'red'
-			? ['--test', 'proof.ts', '--command', 'bun proof.ts', '--assertion', '1 !== 3']
-			: [];
-	if (scoped && phase === 'red') {
-		await rejected(
-			root,
-			['--phase', phase, ...flags, '--fix-input', 'proof.ts'],
-			'runner configuration'
-		);
-		flags.push('--fix-input', ...buildInputs);
-	}
-	if (phase === 'green') {
-		await rejectChangedInput(root, 'proof.ts', frozen);
-		if (scoped) {
-			await rejectChangedInput(root, 'vite.config.ts', 'export default {};');
-			await rejected(root, ['--phase', phase, '--fix-input', ...buildInputs], 'same');
-		}
-	}
+	const flags = await phaseArguments(root, phase, frozen, scoped);
 	const recorded = await runHarness(
 		['loop', 'record', 'repair', '--phase', phase, ...flags, '--json'],
 		root
 	);
-	expect(JSON.parse(recorded.stdout)).toMatchObject({
-		phase: phase,
+	const saved = JSON.parse(recorded.stdout);
+	expect(saved).toMatchObject({
+		phase,
 		status: phase === 'red' ? 'failed' : 'passed'
 	});
-	expect(
-		JSON.parse(recorded.stdout).measurements,
-		'focused proof retains benchmark measurements'
-	).toEqual(
+	expect(saved.measurements, 'focused proof retains benchmark measurements').toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
 				metric: 'latency-warm-ms',
@@ -179,7 +155,6 @@ async function phaseProof(
 			})
 		])
 	);
-	const saved = JSON.parse(recorded.stdout);
 	if (scoped) expect(saved.fixInputs).toEqual(buildInputs);
 	expect(
 		saved.captures ?? [],
@@ -204,43 +179,28 @@ async function phaseProof(
 	if (phase === 'red') await rejected(root, ['--phase', 'green'], 'separate fix commit');
 }
 
-/** A Git-backed rebuild keeps the pixels, while loss of those bytes rejects the proof. */
-async function expectSavedScreens(root: string, commit: string): Promise<void> {
-	await expectSquashedScreens(root, commit);
-	const out = join(root, 'history');
-	await runHarness(['history', 'build', '--out', out, '--limit', '3'], root);
-	const index = JSON.parse(await readFile(join(out, 'index.json'), 'utf8'));
-	expect(index.benchmarks, 'history retains focused performance observations').toContainEqual(
-		expect.objectContaining({ unit: 'function.sample', metric: 'latency-warm-ms' })
-	);
-	const detail = JSON.parse(await readFile(join(out, 'revisions', commit + '.json'), 'utf8'));
-	expect(detail.regressions[0].green.captures).toContainEqual(
-		expect.objectContaining({
-			unit: 'function.sample',
-			capture: expect.objectContaining({ media: expect.stringMatching(/^media\//) })
-		})
-	);
-	const screen = detail.regressions[0].green.captures[0];
-	for (const kept of detail.regressions[0].green.captures) {
-		const bytes = await readFile(join(out, kept.capture.media));
-		expect(createHash('sha256').update(bytes).digest('hex')).toBe(kept.capture.sha256);
+async function phaseArguments(root: string, phase: string, frozen: string, scoped: boolean) {
+	const flags =
+		phase === 'red'
+			? ['--test', 'proof.ts', '--command', 'bun proof.ts', '--assertion', '1 !== 3']
+			: [];
+	if (scoped && phase === 'red') {
+		await rejected(
+			root,
+			['--phase', phase, ...flags, '--fix-input', 'proof.ts'],
+			'runner configuration'
+		);
+		flags.push('--fix-input', ...buildInputs);
 	}
-	expect(screen.capture.media, 'rebuilt history resolves focused screenshot media').toMatch(
-		/^media\//
-	);
-	expect((await readFile(join(out, screen.capture.media))).length).toBe(screen.capture.bytes);
-	const note = (await new HistoryNoteRepository(root).read(commit)).entries.find(
-		(entry) => entry.kind === 'regression' && entry.phase === 'green'
-	);
-	if (note?.kind !== 'regression') throw new Error('Expected the recorded checkpoint');
-	const tree = new EvidenceTreeAdapter(root);
-	await expect(
-		readRegression(note, (path) =>
-			path === screen.capture.path
-				? Promise.resolve(undefined)
-				: tree.read(note.evidence.commit, note.evidence.path + '/' + path)
-		)
-	).rejects.toThrow(/capture.*missing/i);
+	if (phase === 'green') {
+		await rejectChangedInput(root, 'proof.ts', frozen);
+		if (scoped) {
+			await rejectChangedInput(root, 'vite.config.ts', 'export default {};');
+			await rejected(root, ['--phase', phase, '--fix-input', ...buildInputs], 'same');
+		}
+	}
+
+	return flags;
 }
 
 async function rejectMissingProof(root: string): Promise<void> {
