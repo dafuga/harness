@@ -75,7 +75,7 @@ function startupMemory(rss: number, pid: number, rendererHeap: number) {
 			unitOfMeasure: 'bytes',
 			value: rendererHeap,
 			method:
-				'Runtime.getHeapUsage on the project-gate renderer; whole V8 isolate including shared app code, not isolated preload memory; excludes main/GPU.'
+				'Runtime.getHeapUsage on the Home board renderer; whole V8 isolate including shared app code, not isolated preload memory; excludes main/GPU.'
 		}
 	];
 }

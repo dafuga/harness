@@ -38,7 +38,7 @@ async function assertPickerReview(component: Locator, id: string, variant: strin
 			component.getByRole('listbox'),
 			'Opening a revision picker displays its choices'
 		).toBeVisible();
-	if (['desktop.component.project-gate', 'desktop.component.project-switcher'].includes(id)) {
+	if (id === 'desktop.component.project-switcher') {
 		await expect(component).not.toContainText(/Preview project|Shared workbench|A workbench with/);
 		await expect(component.getByText('preview', { exact: true })).toHaveCount(0);
 	}
@@ -47,7 +47,6 @@ async function assertPickerReview(component: Locator, id: string, variant: strin
 export async function assertPickerPresentation(component: Locator, id: string, variant: string) {
 	await assertPickerReview(component, id, variant);
 	await assertPickerFrame(component, id, variant);
-	if (id === 'desktop.component.project-gate') await assertGatePresentation(component, variant);
 	if (id === 'desktop.component.revision-picker')
 		await assertRevisionPresentation(component, variant);
 	if (id === 'desktop.component.game-view-fields' && variant === 'multiple') {
@@ -78,15 +77,6 @@ export async function assertPickerPresentation(component: Locator, id: string, v
 		await expect(add).toBeVisible();
 		await expect(add).toBeDisabled();
 	}
-}
-
-async function assertGatePresentation(component: Locator, variant: string) {
-	await expect(component).not.toContainText('Recent activity is ready to review.');
-	if (variant !== 'busy') return;
-	const opening = component.getByRole('button', { name: 'Opening project…', exact: true });
-	await expect(opening, 'Opening a project is visibly busy').toBeVisible();
-	await expect(opening).toBeDisabled();
-	await expect(opening).toHaveAttribute('aria-busy', 'true');
 }
 
 async function assertRevisionContextFits(summary: Locator) {

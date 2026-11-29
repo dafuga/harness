@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { expect, test } from '../../../../test/support/browserTest';
 import { fakeProject } from './ui-workspace-fixture';
 
@@ -6,7 +7,9 @@ const commitHash = 'b'.repeat(40);
 /** Opens the named picker from the workspace bar of the fixture project. */
 async function openPicker(page: import('@playwright/test').Page, name: string) {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await page.getByRole('button', { name, exact: true }).click();
 	const dialog = page.getByRole('dialog', { name, exact: true });
 	await expect(dialog).toBeVisible();

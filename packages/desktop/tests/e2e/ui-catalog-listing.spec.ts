@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { analytics, charted, former, idsOf, ordinary } from '../../test/catalog-listing-manifests';
 import { listedIds, listedProject, pictured } from './ui-catalog-listing-fixture';
@@ -14,7 +15,9 @@ const cards = (page: Page) => page.locator('main.catalog article');
 async function opened(page: Page) {
 	const project = await listedProject(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await expect(page.getByRole('heading', { name: 'Pages', exact: true, level: 1 })).toBeVisible();
 	await expect(cards(page).first()).toBeVisible();
 	return project;

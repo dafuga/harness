@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { git, project } from './support/nativeDesktopProjectFixture';
 import { nativeImageFixture } from './native-image-fixture';
 import { nativeCapture } from './native-capture';
@@ -57,7 +58,9 @@ async function openDraftThroughUi(page: Page, root: string) {
 		title: 'Native activity',
 		goal: 'Review committed images through the native bridge.'
 	});
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await expect(page.locator('.revision-summary strong')).toHaveText('feat/native');
 	await expect(page.getByRole('button', { name: 'New page' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Work with agent', exact: true })).toBeVisible();

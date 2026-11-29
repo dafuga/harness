@@ -1,16 +1,20 @@
+import { openHomeProjects } from './support/homeProjects';
 import type { Call } from './ui-remote-host.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { captured, remoteEvidence } from './remote-evidence';
+import { captured, coldStartNative, remoteEvidence } from './remote-evidence';
 import { alpha, gamma, phone, remoteHostFixture } from './ui-remote-host-fixture';
 const made = async (page: Page, op: string) =>
 	(await page.evaluate(() => (window as unknown as { __calls: Call[] }).__calls)).filter(
 		(call) => call.op === op
 	);
 const access = (page: Page) => page.getByRole('region', { name: 'Linked devices' });
-/** The home keeps phone access behind its quiet hint: the settings open in a dialog. */
+/** The board account menu opens the device settings in a dialog. */
 const home = async (page: Page) => {
-	await page.goto('/');
-	await expect(page.getByText(/sign in with the same Google account/)).toBeVisible();
+	const projects = await openHomeProjects(page);
+	await expect(projects.getByRole('button', { name: 'Open project', exact: true })).toBeEnabled();
+	await page.keyboard.press('Escape');
+	await expect(projects).toHaveCount(0);
+	await page.getByRole('button', { name: 'Account', exact: true }).click();
 	await expect(access(page)).toHaveCount(0);
 	await page.getByRole('button', { name: 'Linked devices', exact: true }).click();
 	await expect(page.getByRole('dialog', { name: 'Linked devices' })).toBeVisible();
@@ -24,9 +28,9 @@ test('the Electron environment manages a linked Mac without pairing controls', a
 	page
 }, testInfo) => {
 	await remoteHostFixture(page, true);
+	await coldStartNative(page, testInfo, 'mac');
 	const panel = await home(page);
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'electron');
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeEnabled();
 	await expect(computer(page)).toHaveCount(0);
 	await expect(panel.getByText('This Mac is linked · relay.example.invalid')).toBeVisible();
 	await expect(panel.getByText(/keep working while this Mac is locked and awake/)).toBeVisible();
@@ -46,6 +50,7 @@ test('linked devices are listed in settings and revoking one removes its access'
 	page
 }, testInfo) => {
 	await remoteHostFixture(page, true);
+	await page.goto('/');
 	const panel = await home(page);
 	await page.evaluate(() =>
 		(window as unknown as { __remoteHost: { request: () => void } }).__remoteHost.request()
@@ -108,7 +113,7 @@ test('an ordinary page selects the web environment and has neither connection', 
 	await page.goto('/');
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'web');
 	await expect(page.getByText(/Browser preview · read-only\./)).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toHaveCount(0);
 	await expect(access(page)).toHaveCount(0);
 	await expect(computer(page)).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Shared projects' })).toHaveCount(0);

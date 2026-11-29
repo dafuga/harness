@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '../../../../test/support/browserTest';
 import { fakeProject } from './ui-workspace-fixture';
@@ -20,7 +21,9 @@ for (const [name, size, scale] of [
 		test(`category bar at ${name}`, async ({ page }) => {
 			await fakeProject(page);
 			await page.goto('/');
-			await page.getByRole('button', { name: 'Open project', exact: true }).click();
+			await (await openHomeProjects(page))
+				.getByRole('button', { name: 'Open project', exact: true })
+				.click();
 			await expect(
 				page.getByRole('navigation', { name: 'Catalog categories' }).getByRole('link').first()
 			).toBeVisible();

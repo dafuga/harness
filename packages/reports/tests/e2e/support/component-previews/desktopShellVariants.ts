@@ -14,7 +14,6 @@ export function desktopShellVariant(
 ): PreviewProps | null {
 	const name = id.replace('desktop.component.', '');
 	if (name === 'composer') return composer(props, variant);
-	if (name === 'project-gate') return gate(props, data, variant);
 	if (name === 'design-panel') return design(props, data, variant);
 	if (name === 'history-panel') return history(props, data, variant);
 	if (name === 'catalog-view') return catalog(props, data, variant);
@@ -68,15 +67,6 @@ function composer(props: PreviewProps, variant: string): PreviewProps {
 		retry: { comment: async () => false }
 	};
 	return { ...props, ...changes[variant] };
-}
-function gate(props: PreviewProps, data: DesktopData, variant: string): PreviewProps {
-	return {
-		...props,
-		available: variant !== 'remote-empty',
-		busy: variant === 'busy',
-		local: !variant.startsWith('remote-'),
-		projects: ['recent', 'remote-projects'].includes(variant) ? data.workspace.projects : []
-	};
 }
 function design(props: PreviewProps, data: DesktopData, variant: string): PreviewProps {
 	if (variant === 'loading') data.bridge.image = () => new Promise(() => {});

@@ -59,7 +59,26 @@ test('the account menu lists signed-in devices and reaches the linked Macs', asy
 		connected = false;
 		return route.fulfill({ json: { ok: true } });
 	});
-	await page.goto('/');
+	let release = () => {};
+	const auth = new Promise<void>((resolve) => (release = resolve));
+	await page.route(
+		'**/api/auth/status',
+		async (route) => {
+			await auth;
+			await route.fallback();
+		},
+		{ times: 1 }
+	);
+	try {
+		await page.goto('/');
+		await expect(page.getByRole('main', { name: 'Loading Harness' })).toBeVisible();
+		await expect(page.getByRole('button', signIn)).toHaveCount(0);
+		await expect(page.locator('[data-harness-component="hub-home"]')).toHaveCount(0);
+	} finally {
+		release();
+	}
+	await expect(page.locator('[data-harness-component="hub-home"]')).toBeVisible();
+	await expect(page.getByRole('button', signIn)).toHaveCount(0);
 	await page.getByRole('button', { name: 'Account', exact: true }).click();
 	await page.getByRole('link', { name: 'Devices', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Devices', exact: true })).toBeVisible();

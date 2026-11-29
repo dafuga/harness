@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { assertWorkspaceHeaderFits, fakeProject } from './ui-workspace-fixture';
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 
@@ -11,7 +12,9 @@ test('at 390 pixels the categories are one scrolling row that keeps the active o
 	await fakeProject(page);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	const nav = categoryNav(page);
 	await expect(nav).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);

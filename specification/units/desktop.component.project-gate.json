@@ -6,7 +6,7 @@
 	"title": "Project gate",
 	"responsibility": "Offer local workspace actions and the paired-phone project list, with an accessible logo and optional device settings.",
 	"responsibilityOrigin": "declared",
-	"status": "active",
+	"status": "retired",
 	"composition": {
 		"level": "organism",
 		"uses": [
@@ -254,5 +254,9 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
+	},
+	"retired": {
+		"reason": "The shared native Home board owns startup and project selection on Mac and iPhone.",
+		"at": "2026-11-29T14:50:47.337Z"
 	}
 }

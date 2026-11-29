@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { expect, type Page } from '../../../../test/support/browserTest';
 import { captureGame as capture, viewSettings, closeViewSettings } from './game-unsaved-fixture';
 import { fakeProject } from './ui-workspace-fixture';
@@ -26,7 +27,9 @@ export async function checkProjectCreation(page: Page) {
 	);
 	await page.goto('/');
 	await expect(page.getByRole('form', { name: 'New project' })).toHaveCount(0);
-	await page.getByRole('button', { name: 'New project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'New project', exact: true })
+		.click();
 	await expect(page.getByRole('dialog', { name: 'New project' })).toBeVisible();
 	await expect(page.getByLabel('Project type', { exact: true })).toHaveValue('app');
 	await page.getByLabel('Project type', { exact: true }).selectOption('game');

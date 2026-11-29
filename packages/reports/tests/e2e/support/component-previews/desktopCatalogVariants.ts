@@ -59,13 +59,6 @@ export const desktopCatalogVariants: Record<string, string[]> = {
 	'desktop.component.environment-picker': ['stage', 'preprod', 'prod', 'with-action'],
 	'desktop.component.history-panel': ['empty', 'incomplete', 'more', 'loading', 'error', 'long'],
 	'desktop.component.nav-bar': ['readonly', 'account', 'game'],
-	'desktop.component.project-gate': [
-		'available',
-		'busy',
-		'recent',
-		'remote-empty',
-		'remote-projects'
-	],
 	'desktop.component.project-switcher': ['open', 'shared', 'empty', 'busy', 'long'],
 	'desktop.component.revision-picker': [
 		'branch-open',

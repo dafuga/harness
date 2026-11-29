@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { assertWorkspaceHeaderFits, catalogCategories, fakeProject } from './ui-workspace-fixture';
 import { expect, test } from '../../../../test/support/browserTest';
 import { chooseRow, currentRow } from './picker-rows';
@@ -8,13 +9,15 @@ test('browser preview exposes no writable backend', async ({ page }) => {
 		await page.evaluate(() => document.fonts.ready);
 		await page.screenshot({ path: 'test-results/ui-preview.png', fullPage: true });
 	}
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toHaveCount(0);
 	await expect(page.getByText(/Browser preview · read-only/)).toBeVisible();
 });
 test('designless Plan preserves truthful status and branch/commit paths', async ({ page }) => {
 	await fakeProject(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	for (const name of ['Choose branch', 'Choose commit']) {
 		const icon = page.getByRole('button', { name, exact: true });
 		expect((await icon.boundingBox())!.height).toBeLessThanOrEqual(36);
@@ -68,7 +71,9 @@ test('designless Plan preserves truthful status and branch/commit paths', async 
 test('catalog search, changed filter and conversational plan request', async ({ page }) => {
 	await fakeProject(page, true);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Filters', exact: true }).click();
 	await page.getByRole('switch', { name: 'Changed only', exact: true }).check();
@@ -94,7 +99,9 @@ test('Revision navigation exits historical and explicitly pinned tip revisions',
 	await fakeProject(page, true);
 	await page.setViewportSize({ width: 320, height: 568 });
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	for (const commit of ['b'.repeat(40), 'a'.repeat(40)]) {
 		await chooseRow(page, 'Choose commit', commit.slice(0, 7));
 		await expect(page).toHaveURL(new RegExp(`/commit/${commit}/pages$`));
@@ -142,7 +149,9 @@ test('workspace selectors start collapsed and environment stays directly selecta
 }) => {
 	await fakeProject(page, true);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await page.evaluate(() => document.fonts.ready);
 	if (process.env.TAKE_SCREENSHOT === 'true')
 		await page.screenshot({

@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test } from '../../../../test/support/browserTest';
@@ -58,7 +59,9 @@ test('the Mac app shows a local canvas under its own strict policy', async ({ pa
 test('a local project offers Designs only when its bridge reads canvases', async ({ page }) => {
 	await projectFixture(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open Alpha', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open Alpha', exact: true })
+		.click();
 	const categories = page.getByRole('navigation', { name: 'Catalog categories' });
 	await expect(categories.getByRole('link', { name: 'Pages' })).toBeVisible();
 	await expect(categories.getByRole('link', { name: 'Designs' })).toHaveCount(0);
