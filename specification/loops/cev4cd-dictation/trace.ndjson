@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-29T23:21:43.102Z","name":"cev4cd-dictation","goal":"Dictate into Harness writing fields on Hub, Mac and iPhone, with editable live text and no automatic submission.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T23:22:43.205Z","loop":"cev4cd-dictation","step":"spec","evidence":"specification/features/planned/dictation.md records editing, permissions, zero-spend mock scope and platform proof."}

@@ -7,6 +7,7 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { dictate, mockDictation } from './support/dictationMock';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
@@ -90,6 +91,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home's chat box reaches Chief of Staff and shows delivery and the reply (${size})`, async ({
 		page
 	}) => {
+		await mockDictation(page);
 		const { fixture, chief, chats } = await linkedHome(page, size);
 		await shot(page, `hub-cos-home-${size}`);
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveCount(0);
@@ -118,7 +120,21 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(box.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveValue(
 			'Saved draft'
 		);
-		await box.getByRole('textbox', { name: 'Message Chief of Staff' }).fill('Ship the hub release');
+		const draft = box.getByRole('textbox', { name: 'Message Chief of Staff' });
+		await draft.selectText();
+		const mic = box.getByRole('button', { name: 'Start dictation' });
+		await mic.click();
+		const stop = box.getByRole('button', { name: 'Stop dictation' });
+		await expect(box.getByText('Listening…')).toBeVisible();
+		await dictate(page, 'Ship the hub');
+		await expect(draft).toHaveValue('Ship the hub');
+		await dictate(page, 'Ship the hub later');
+		await expect(draft).toHaveValue('Ship the hub later');
+		await expect(stop).toBeVisible();
+		await shot(page, `hub-cos-chat-dictating-${size}`);
+		await stop.click();
+		await draft.fill('Ship the hub release');
+		expect(chats).toHaveLength(0);
 		await box.getByRole('button', { name: 'Send' }).click();
 		await expect.poll(() => chats.length).toBe(1);
 		expect(chats[0]).toMatchObject({
