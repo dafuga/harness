@@ -59,7 +59,6 @@ const minute = 60_000;
 /** One message per half hour, sooner while more alerts than one message holds are waiting. */
 const cosInterval = 30 * minute;
 const backlogInterval = 5 * minute;
-
 /** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
 const cosMessageLimit = 450;
 const cosBatchLimit = 4;
@@ -93,7 +92,6 @@ function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
 function plain(text: string) {
 	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
 }
-
 function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
 	let nextCosTick = 0;
 	return {
