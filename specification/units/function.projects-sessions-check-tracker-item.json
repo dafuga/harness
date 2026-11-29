@@ -4,16 +4,18 @@
 	"uid": "u_gfp6bkgz67",
 	"kind": "function",
 	"title": "checkTrackerItem",
-	"responsibility": "Find and rank open or ignored Tracker item matches from supplied item rows.",
+	"responsibility": "Rank lexical and semantic matches among active, ignored and recently completed Tracker items.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/utils/projects-sessions/checkTrackerItem.ts",
 			"src/utils/projects-sessions/checkTrackerItem.types.ts",
+			"src/utils/projects-sessions/trackerItemDuplicateGuard.ts",
 			"src/utils/projects-sessions/trackerItemError.ts"
 		],
 		"symbols": [
+			"trackerRecentCompletionMs",
 			"checkTrackerItem",
 			"TrackerMatchRow",
 			"TrackerMatchOptions",
@@ -22,6 +24,8 @@
 			"TrackerDuplicateDetails",
 			"TrackerCandidateRow",
 			"TrackerItemRequestError",
+			"checkTrackerItemInput",
+			"guardTrackerDuplicate",
 			"trackerItemError"
 		]
 	},
@@ -45,7 +49,37 @@
 				"type": "TrackerMatchOptions",
 				"required": false,
 				"default": {},
-				"description": "Optional agent filter and item ID to exclude. Defaults to neither filter."
+				"description": "Optional agent ranking hint, excluded item ID and clock for the 14-day completion window."
+			},
+			{
+				"name": "checkTrackerItemInput.fields",
+				"type": "Record<string, TrackerItemValue>",
+				"required": true
+			},
+			{
+				"name": "checkTrackerItemInput.context",
+				"type": "TrackerItemMutationContext",
+				"required": true
+			},
+			{
+				"name": "checkTrackerItemInput.force",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "checkTrackerItemInput.current",
+				"type": "TrackerItemSnapshot",
+				"required": false
+			},
+			{
+				"name": "guardTrackerDuplicate.context",
+				"type": "TrackerItemMutationContext",
+				"required": true
+			},
+			{
+				"name": "guardTrackerDuplicate.probe",
+				"type": "TrackerDuplicateProbe",
+				"required": true
 			},
 			{
 				"name": "trackerItemError.message",
@@ -71,7 +105,7 @@
 			{
 				"name": "checkTrackerItem",
 				"type": "TrackerItemMatches",
-				"description": "Ranked matches split into ignored and open items."
+				"description": "Ranked ignored matches and existing work, including recent completions when a clock is supplied."
 			}
 		],
 		"errors": [
@@ -103,14 +137,70 @@
 						"type": "TrackerMatchOptions",
 						"required": false,
 						"default": {},
-						"description": "Optional agent filter and item ID to exclude. Defaults to neither filter."
+						"description": "Optional agent ranking hint, excluded item ID and clock for the 14-day completion window."
 					}
 				],
 				"outputs": [
 					{
 						"name": "checkTrackerItem",
 						"type": "TrackerItemMatches",
-						"description": "Ranked matches split into ignored and open items."
+						"description": "Ranked ignored matches and existing work, including recent completions when a clock is supplied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkTrackerItemInput",
+				"inputs": [
+					{
+						"name": "checkTrackerItemInput.fields",
+						"type": "Record<string, TrackerItemValue>",
+						"required": true
+					},
+					{
+						"name": "checkTrackerItemInput.context",
+						"type": "TrackerItemMutationContext",
+						"required": true
+					},
+					{
+						"name": "checkTrackerItemInput.force",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "checkTrackerItemInput.current",
+						"type": "TrackerItemSnapshot",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkTrackerItemInput",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "guardTrackerDuplicate",
+				"inputs": [
+					{
+						"name": "guardTrackerDuplicate.context",
+						"type": "TrackerItemMutationContext",
+						"required": true
+					},
+					{
+						"name": "guardTrackerDuplicate.probe",
+						"type": "TrackerDuplicateProbe",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardTrackerDuplicate",
+						"type": "void"
 					}
 				],
 				"errors": [],
@@ -151,7 +241,23 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-next-tracker-clock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-normalize-tracker-item-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/utils/projects-sessions/checkTrackerItem.ts",

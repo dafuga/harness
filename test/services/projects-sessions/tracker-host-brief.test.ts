@@ -61,6 +61,8 @@ test('every session brief requires per-requirement, per-computer proof before tr
 		expect(brief).toMatch(/production.{0,100}explicit approval/i);
 		expect(brief).toMatch(/database change.*approval before.*irreversible/i);
 		expect(brief).toContain('tracker check "<topic>"');
+		expect(brief).toContain('Before adding a follow-up, run `tracker check "<topic>"`');
+		expect(brief).toContain('`--new "<why different>"`');
 		expect(brief).toMatch(/ignored.{0,80}do not raise/i);
 		expect(brief).toMatch(/update.*tests.*run them/i);
 		expect(brief).toContain('reread every note, one bounded page at a time');

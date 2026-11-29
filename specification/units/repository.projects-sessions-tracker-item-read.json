@@ -87,6 +87,11 @@
 				"required": true
 			},
 			{
+				"name": "TrackerItemReadRepository.candidates.now",
+				"type": "unknown",
+				"required": false
+			},
+			{
 				"name": "TrackerItemReadRepository.list.filters",
 				"type": "TrackerItemListFilters",
 				"required": false,
@@ -368,7 +373,13 @@
 			},
 			{
 				"name": "TrackerItemReadRepository.candidates",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.candidates.now",
+						"type": "unknown",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.candidates",
@@ -842,6 +853,11 @@
 		},
 		{
 			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
 		},

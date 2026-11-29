@@ -112,12 +112,13 @@ export interface TrackerAdapterPollOptions {
 
 export interface TrackerAdapterAction {
 	priority?: TrackerItemPriority;
-	action: 'create' | 'link' | 'covered';
+	action: 'create' | 'link' | 'covered' | 'duplicate';
 	external_id: string;
 	item_id?: string;
 	title: string;
 	url: string;
 	auto_launch: boolean;
+	matching_item_ids?: string[];
 }
 
 export interface TrackerAdapterWriteError {

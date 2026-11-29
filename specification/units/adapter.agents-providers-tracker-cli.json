@@ -56,6 +56,16 @@
 				"required": true
 			},
 			{
+				"name": "TrackerCliAdapter.add.parent",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "TrackerCliAdapter.add.whyDifferent",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "TrackerCliAdapter.launch.id",
 				"type": "string",
 				"required": true
@@ -140,6 +150,16 @@
 						"name": "TrackerCliAdapter.add.note",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "TrackerCliAdapter.add.parent",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "TrackerCliAdapter.add.whyDifferent",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [

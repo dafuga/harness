@@ -80,10 +80,17 @@ export function writeTools(
 		),
 		define(
 			'create_tracker_item',
-			'Create a tracker item for this project when a writer asks for work to be tracked.',
-			{ fields: { title: 'string', notes: 'string' }, required: ['title'], write: true },
+			'Create a Tracker item for this project. On a duplicate refusal, show the matches. Supply why_different only when the writer gives a reason to create separate work.',
+			{
+				fields: { title: 'string', notes: 'string', parent: 'string', why_different: 'string' },
+				required: ['title'],
+				write: true
+			},
 			async (input) => {
-				const made = await tracker.add(String(input.title ?? ''), String(input.notes ?? ''));
+				const made = await tracker.add(String(input.title ?? ''), String(input.notes ?? ''), {
+					parent: typeof input.parent === 'string' ? input.parent : undefined,
+					whyDifferent: typeof input.why_different === 'string' ? input.why_different : undefined
+				});
 				return { text: `Created tracker item ${made.id}`, sources: [] };
 			}
 		),

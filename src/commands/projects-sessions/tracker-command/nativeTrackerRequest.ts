@@ -26,11 +26,16 @@ export function nativeTrackerArgs(args: string[]) {
 	const command = args[0];
 	const options = nativeTrackerCommandOptions.get(command);
 	if (!options) throw new TypeError('command is unavailable in native mode; run tracker help');
+	const creation = command === 'add' || command === 'plan' || command === 'goal';
 	const { values, positionals: words } = parseArgs({
 		args: args.slice(1),
 		allowPositionals: true,
 		allowNegative: true,
-		options: { ...nativeTrackerCommonOptions, ...options }
+		options: {
+			...nativeTrackerCommonOptions,
+			...options,
+			...(creation && { new: { type: 'string' } })
+		}
 	});
 	const request = wordRequest(command, words) ?? nativeTrackerRequest(command, words, values);
 	return { command, values, words, request };

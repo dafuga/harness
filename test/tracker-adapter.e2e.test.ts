@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempDir } from './support/temporary';
+import { proveAdapterDuplicateIntake } from './support/trackerAdapterDuplicateFixture';
 import {
 	adapterFixture,
 	adapterIssue,
@@ -9,6 +10,10 @@ import {
 	sourceRun,
 	sqliteFixtureLease
 } from './support/trackerAdapterFixture';
+test(
+	'poll refuses a semantic duplicate and preserves the existing item',
+	proveAdapterDuplicateIntake
+);
 test('poll holds the shared lease across a delayed read and releases it on cancellation', async () => {
 	await withTempDir('harness-adapter-lease-', async (directory) => {
 		const lease = sqliteFixtureLease(join(directory, 'owner.lock'));
@@ -78,7 +83,6 @@ test('poll retries a partially consumed feed and acknowledges the write only aft
 		}
 	});
 });
-
 test('poll commits links and event receipts with their operations and preserves close and reopen', async () => {
 	const fixture = adapterFixture();
 	const { database, feed, service, store, items } = fixture;

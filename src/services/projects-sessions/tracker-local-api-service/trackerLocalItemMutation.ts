@@ -149,12 +149,13 @@ export function itemMutationContext(
 	explicitLaunch = false
 ): TrackerItemMutationContext {
 	const { planLaunch, runs } = options;
+	const now = options.now?.() ?? store.now();
 	return {
 		node: store.node,
-		now: options.now?.() ?? Date.now(),
+		now,
 		timeZone: options.timeZone,
 		launchNonce: randomUUID(),
-		candidates: items.candidates(),
+		candidates: items.candidates(now),
 		validateModel: options.validateModel,
 		planLaunch:
 			planLaunch &&

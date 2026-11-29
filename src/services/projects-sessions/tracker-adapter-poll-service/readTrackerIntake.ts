@@ -5,6 +5,7 @@ import type {
 	TrackerAdapterCommentEvent,
 	TrackerGithubFollowUpPolicy,
 	TrackerAdapterIntakeContext,
+	TrackerAdapterIntakeRecord,
 	TrackerAdapterReadQuery,
 	TrackerGithubComment,
 	TrackerGithubIssue
@@ -16,6 +17,7 @@ import {
 } from './applyTrackerIntakeEvents';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { commitTrackerIntake, planTrackerIntake } from './commitTrackerIntake';
+import { recordDuplicateIntake } from './trackerAdapterDuplicateIntake';
 import {
 	followUpInstructions,
 	githubCommentEvent,
@@ -23,7 +25,6 @@ import {
 	planGithubFollowUp,
 	readGithubIntakeRecord
 } from './githubIntakeRecord';
-
 export async function readTrackerIssues(
 	context: TrackerAdapterIntakeContext,
 	source: TrackerAdapterSource,
@@ -51,15 +52,27 @@ export async function readTrackerIssues(
 		if (!link) {
 			record.acceptanceInstructions = issueAcceptance(context, source, issue);
 			const action = planTrackerIntake(context, source, record);
-			if (!dryRun) {
-				link = commitTrackerIntake(context, source, record, action);
-				action.item_id = link.item_id;
-			}
+			if (!dryRun) link = intakeIssue(context, source, record, action);
 			actions.push(action);
 		}
 		if (link && !dryRun) events += applyTrackerIntakeEvents(repository, store, link, record);
 	}
 	return { actions, events };
+}
+
+function intakeIssue(
+	context: TrackerAdapterIntakeContext,
+	source: TrackerAdapterSource,
+	record: TrackerAdapterIntakeRecord,
+	action: TrackerAdapterAction
+) {
+	if (action.action === 'duplicate') {
+		recordDuplicateIntake(context, source, action);
+		return undefined;
+	}
+	const link = commitTrackerIntake(context, source, record, action);
+	action.item_id = link.item_id;
+	return link;
 }
 
 function issueAcceptance(
@@ -174,7 +187,9 @@ function followUpIntake(
 		if (!(await lookup(event.key))) return undefined;
 		const record = planGithubFollowUp(source, event, { ...policy, followUp });
 		const action = planTrackerIntake(context, source, record);
-		if (!dryRun) {
+		if (!dryRun && action.action === 'duplicate') {
+			recordDuplicateIntake(context, source, action);
+		} else if (!dryRun) {
 			recordIssueAcceptance(context, source, record);
 			if (action.action !== 'covered')
 				action.item_id = commitTrackerIntake(context, source, record, action).item_id;

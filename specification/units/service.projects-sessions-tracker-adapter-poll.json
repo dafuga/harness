@@ -17,6 +17,7 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.types.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterDuplicateIntake.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts"
@@ -76,6 +77,8 @@
 			"readTrackerIssues",
 			"readTrackerComments",
 			"trackerTesterLogin",
+			"duplicateIntakeMatches",
+			"recordDuplicateIntake",
 			"TrackerAdapterPollError",
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
@@ -393,6 +396,46 @@
 				"required": false
 			},
 			{
+				"name": "duplicateIntakeMatches.store",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "duplicateIntakeMatches.dependencies",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "duplicateIntakeMatches.policy",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "duplicateIntakeMatches.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "duplicateIntakeMatches.record",
+				"type": "TrackerAdapterIntakeRecord",
+				"required": true
+			},
+			{
+				"name": "recordDuplicateIntake.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "recordDuplicateIntake.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "recordDuplicateIntake.action",
+				"type": "TrackerAdapterAction",
+				"required": true
+			},
+			{
 				"name": "TrackerAdapterPollError.constructor.message",
 				"type": "string",
 				"required": true
@@ -505,6 +548,14 @@
 			{
 				"name": "trackerTesterLogin",
 				"type": "boolean"
+			},
+			{
+				"name": "duplicateIntakeMatches",
+				"type": "string[]"
+			},
+			{
+				"name": "recordDuplicateIntake",
+				"type": "void"
 			},
 			{
 				"name": "assertTrackerPollActive",
@@ -1130,6 +1181,72 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "duplicateIntakeMatches",
+				"inputs": [
+					{
+						"name": "duplicateIntakeMatches.store",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "duplicateIntakeMatches.dependencies",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "duplicateIntakeMatches.policy",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "duplicateIntakeMatches.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "duplicateIntakeMatches.record",
+						"type": "TrackerAdapterIntakeRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicateIntakeMatches",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordDuplicateIntake",
+				"inputs": [
+					{
+						"name": "recordDuplicateIntake.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "recordDuplicateIntake.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "recordDuplicateIntake.action",
+						"type": "TrackerAdapterAction",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordDuplicateIntake",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"inputs": [
 					{
@@ -1248,6 +1365,16 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

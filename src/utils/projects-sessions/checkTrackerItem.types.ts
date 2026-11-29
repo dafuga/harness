@@ -10,6 +10,8 @@ export interface TrackerMatchRow {
 	readonly needs_daniel?: number | boolean;
 	readonly resolved?: number | boolean;
 	readonly deleted?: number | boolean;
+	readonly updated_at?: string | null;
+	readonly clocks?: string;
 	readonly ignored_reason?: string | null;
 	readonly ignored_by?: string | null;
 	readonly ignored_at?: string | null;
@@ -19,6 +21,7 @@ export interface TrackerMatchRow {
 export interface TrackerMatchOptions {
 	readonly agent?: unknown;
 	readonly excludeId?: string;
+	readonly now?: number;
 }
 
 export interface TrackerItemMatch {

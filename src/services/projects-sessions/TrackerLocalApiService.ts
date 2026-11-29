@@ -80,11 +80,13 @@ export class TrackerLocalApiService {
 				if (response) return response;
 				break;
 			}
-			case 'check':
+			case 'check': {
+				const now = this.store.now();
 				return trackerResponse(
 					200,
-					checkTrackerItem(this.items.candidates(), query.text, { agent: query.agent })
+					checkTrackerItem(this.items.candidates(now), query.text, { agent: query.agent, now })
 				);
+			}
 			case 'digest': {
 				const now = this.options.now?.() ?? Date.now();
 				const timeZone = this.options.timeZone;
