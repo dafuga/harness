@@ -171,6 +171,7 @@
 					>
 				</hx-div>
 				{#if entry.cards.length}
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to scroll each desktop column.) -->
 					<hx-ul class="hb-cards" aria-label={`${entry.label} tasks`} tabindex="0">
 						{#each entry.cards as card (card.row.key)}
 							<HubHomeBoardCard {card} now={view.now} {show} />

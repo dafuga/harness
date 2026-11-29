@@ -154,6 +154,10 @@ for (const size of ['desktop', 'tablet', 'phone'] as const)
 		const before = size !== 'phone' ? await heading.boundingBox() : null;
 		const pageTop = await page.evaluate(() => window.scrollY);
 		await captureNeedsYou(page, `board-scroll-${size}-top`);
+		if (size !== 'phone') {
+			await list.press('End');
+			await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		}
 		await cards.last().scrollIntoViewIfNeeded();
 		await expect(cards.last()).toBeInViewport();
 		if (size !== 'phone') {

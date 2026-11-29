@@ -30,6 +30,7 @@
 		<hx-span class="hh-reminders-count">{group.rows.length}</hx-span>
 	</hx-div>
 	{#if group.sections.length}
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to scroll long reminder groups.) -->
 		<hx-div
 			class="hh-reminders-scroll"
 			role="group"
