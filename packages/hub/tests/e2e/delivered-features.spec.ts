@@ -57,6 +57,11 @@ async function capture(page: Page, info: TestInfo, state: string, viewport: stri
 		scale: 'css'
 	});
 	await info.attach(`${state}-${viewport}.png`, { body: screenshot, contentType: 'image/png' });
+	const scheme = state.endsWith('-dark') ? 'dark' : 'light';
+	await expect(page.getByRole('region', { name: 'Delivered features' })).toHaveCSS(
+		'color-scheme',
+		scheme
+	);
 	if (!evidenceRequested()) return;
 	const stamp = await page.locator('meta[name="harness-build"]').getAttribute('content');
 	const buildId = buildStamp(stamp ?? undefined);
@@ -181,7 +186,6 @@ for (const viewport of viewports) {
 			}
 			await expect(section.getByText('No delivery videos yet.')).toBeVisible();
 			await capture(page, testInfo, `empty${suffix}`, viewport.id);
-
 			phase = 'list';
 			await page.reload();
 			await expect(section.getByRole('heading', { name: 'Mock release' })).toBeVisible();
