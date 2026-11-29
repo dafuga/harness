@@ -148,6 +148,9 @@
 				data-sveltekit-reload>Plans and schedule</hx-a
 			>
 		{/if}
+		{#if kind !== 'web'}
+			<hx-a class="project-overview-link" href={resolve('/settings' as '/')}>Settings</hx-a>
+		{/if}
 		{#if available && !local}<RemoteConnection {workspace} />{/if}
 		{#if account.signedIn && (local || remote.phone.status?.state !== 'online')}
 			<hx-div class="account-status" class:phone-account={!local}>

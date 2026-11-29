@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
 	import AgentSettings from '../../components/agents-providers/AgentSettings.svelte';
 	import { isWorkspacePath } from '../../utils/projects-sessions/workspaceRoute';
 	import '../../lib/styles/workspace.css';
@@ -36,6 +37,7 @@
 		{back === '/' ? 'Back to home' : 'Back to project'}</hx-a
 	>
 	<hx-h1>{title}</hx-h1>
+	<AppearanceSettings />
 	<AgentSettings />
 </hx-main>
 
@@ -46,7 +48,8 @@
 		gap: var(--hx-space-16);
 		width: min(100%, 592px);
 		margin: 0 auto;
-		padding: var(--hx-space-48) var(--hx-space-16) var(--hx-space-40);
+		padding: max(var(--hx-space-48), calc(env(safe-area-inset-top) + var(--hx-space-12)))
+			var(--hx-space-16) var(--hx-space-40);
 	}
 	h1 {
 		margin: 0;

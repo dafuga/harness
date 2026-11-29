@@ -13,6 +13,7 @@ import {
 	widget
 } from './hub-home-click-through';
 import manifest from '../../../../specification/scenarios/hub-home.json' with { type: 'json' };
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 const screens = [
 	{ id: 'quota', title: 'Quota' },
 	{ id: 'plans', title: 'Plans' },
@@ -29,7 +30,8 @@ for (const viewport of manifest.viewports) {
 				browserErrors
 			}) => {
 				await page.setViewportSize({ width: viewport.width, height: viewport.height });
-				await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+				await chooseTheme(page, scheme);
+				await page.emulateMedia({ reducedMotion: 'reduce' });
 				const fixture = await hubHomeFixture(page, mode);
 				const path = [viewport.id, scheme, mode] as const;
 				if (mode === 'unavailable')

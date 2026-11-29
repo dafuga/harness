@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
 	webDir: 'build',
 	ios: {
 		contentInset: 'never',
-		backgroundColor: '#031a28',
+		backgroundColor: '#0d1a26',
 		allowsLinkPreview: false
 	}
 };

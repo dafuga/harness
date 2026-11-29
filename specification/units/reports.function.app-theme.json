@@ -1,0 +1,181 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.app-theme",
+	"uid": "u_e4ixbh3sxm",
+	"kind": "function",
+	"title": "appTheme",
+	"responsibility": "Remembers this device's dark or light choice and applies it to the page, with dark as the default.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/utils/shared-primitives/appTheme.ts",
+			"packages/reports/src/utils/shared-primitives/appTheme.types.ts"
+		],
+		"symbols": [
+			"appThemeKey",
+			"appThemeCanvas",
+			"readAppTheme",
+			"applyAppTheme",
+			"saveAppTheme",
+			"AppTheme",
+			"AppThemeRoot"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readAppTheme.storage",
+				"type": "Pick<Storage, 'getItem'>",
+				"required": false,
+				"description": "Where this device keeps its choice; defaults to the browser's localStorage."
+			},
+			{
+				"name": "applyAppTheme.theme",
+				"type": "AppTheme",
+				"required": true,
+				"description": "The theme to put on the page."
+			},
+			{
+				"name": "applyAppTheme.root",
+				"type": "AppThemeRoot",
+				"required": false,
+				"description": "The element that carries the theme; defaults to the document root."
+			},
+			{
+				"name": "saveAppTheme.theme",
+				"type": "AppTheme",
+				"required": true,
+				"description": "The theme the person chose."
+			},
+			{
+				"name": "saveAppTheme.storage",
+				"type": "Pick<Storage, 'setItem'>",
+				"required": false,
+				"description": "Where to keep the choice; defaults to the browser's localStorage."
+			}
+		],
+		"outputs": [
+			{
+				"name": "appThemeKey",
+				"type": "string",
+				"description": "The storage key that holds the choice; both app.html boot scripts read it."
+			},
+			{
+				"name": "appThemeCanvas",
+				"type": "Record<AppTheme, string>",
+				"description": "The page colour of each theme, painted behind the page by the Mac window and iPhone shell."
+			},
+			{
+				"name": "readAppTheme",
+				"type": "AppTheme",
+				"description": "The saved theme, or dark when nothing readable says light."
+			},
+			{
+				"name": "applyAppTheme",
+				"type": "void",
+				"description": "Nothing; it sets data-theme on the root and updates the theme-color meta tag."
+			},
+			{
+				"name": "saveAppTheme",
+				"type": "boolean",
+				"description": "False when the choice could not be saved and a reload would lose it."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readAppTheme",
+				"inputs": [
+					{
+						"name": "readAppTheme.storage",
+						"type": "Pick<Storage, 'getItem'>",
+						"required": false,
+						"description": "Where this device keeps its choice; defaults to the browser's localStorage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAppTheme",
+						"type": "AppTheme",
+						"description": "The saved theme, or dark when nothing readable says light."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "applyAppTheme",
+				"inputs": [
+					{
+						"name": "applyAppTheme.theme",
+						"type": "AppTheme",
+						"required": true,
+						"description": "The theme to put on the page."
+					},
+					{
+						"name": "applyAppTheme.root",
+						"type": "AppThemeRoot",
+						"required": false,
+						"description": "The element that carries the theme; defaults to the document root."
+					}
+				],
+				"outputs": [
+					{
+						"name": "applyAppTheme",
+						"type": "void",
+						"description": "Nothing; it sets data-theme on the root and updates the theme-color meta tag."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "saveAppTheme",
+				"inputs": [
+					{
+						"name": "saveAppTheme.theme",
+						"type": "AppTheme",
+						"required": true,
+						"description": "The theme the person chose."
+					},
+					{
+						"name": "saveAppTheme.storage",
+						"type": "Pick<Storage, 'setItem'>",
+						"required": false,
+						"description": "Where to keep the choice; defaults to the browser's localStorage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveAppTheme",
+						"type": "boolean",
+						"description": "False when the choice could not be saved and a reload would lose it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/utils/shared-primitives/appTheme.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/utils/shared-primitives/appTheme.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

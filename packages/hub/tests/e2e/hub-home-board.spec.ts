@@ -9,6 +9,7 @@ import { boardClock, boardSample, pullLink } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 import { backgroundLightness } from './hosted-home';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
 test.setTimeout(60000);
@@ -28,7 +29,8 @@ async function boardHome(
 	older = false
 ) {
 	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+	await chooseTheme(page, scheme);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await hubHomeFixture(page, 'default');
 	await page.clock.setFixedTime(boardClock);
 	// Nothing is stored on the Hub: the board comes only from the linked Mac.
