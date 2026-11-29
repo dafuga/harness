@@ -70,6 +70,7 @@
 			"writeTrackerPlanning",
 			"trackerRejectItem",
 			"isTrackerManualLaunch",
+			"isTrackerLaunchCancellation",
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
@@ -419,6 +420,11 @@
 				"required": true
 			},
 			{
+				"name": "isTrackerLaunchCancellation.verb",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
 				"name": "planTrackerManualLaunch.verb",
 				"type": "string",
 				"required": true
@@ -569,6 +575,10 @@
 			},
 			{
 				"name": "isTrackerManualLaunch",
+				"type": "boolean"
+			},
+			{
+				"name": "isTrackerLaunchCancellation",
 				"type": "boolean"
 			},
 			{
@@ -1188,6 +1198,24 @@
 				"outputs": [
 					{
 						"name": "isTrackerManualLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTrackerLaunchCancellation",
+				"inputs": [
+					{
+						"name": "isTrackerLaunchCancellation.verb",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerLaunchCancellation",
 						"type": "boolean"
 					}
 				],
