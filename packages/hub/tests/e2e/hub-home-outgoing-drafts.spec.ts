@@ -57,7 +57,7 @@ async function outgoingFixture(page: Page) {
 
 async function openChat(page: Page) {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+	await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
 	return page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
 }
 

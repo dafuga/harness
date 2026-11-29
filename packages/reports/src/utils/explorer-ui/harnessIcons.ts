@@ -90,6 +90,7 @@ export const harnessIcons = {
 	'chevron-down': 'M5 9l7 7 7-7',
 	search: 'M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21',
 	close: 'M5 5l14 14M19 5L5 19',
+	check: 'M5 12.5l4.5 4.5L19 7.5',
 	external: 'M14 4h6v6M20 4l-9 9M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5',
 	expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
 	help: `${ring}M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.6v.1`,

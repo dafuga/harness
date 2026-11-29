@@ -16,7 +16,13 @@ test('Labels a future reminder and distinct deadline', () => {
 	};
 	const output = reminderNextTime(reminder, now);
 
-	expect(output).toEqual({ due: false, label: 'Today 10:00', deadline: 'Due Tomorrow 11:00' });
+	expect(output).toEqual({
+		due: false,
+		label: 'Today 10:00',
+		tone: 'today',
+		when: 'Today 10:00',
+		deadline: 'Due Tomorrow 11:00'
+	});
 	recordExampleCases(
 		{
 			unitId,
@@ -34,7 +40,13 @@ test('Marks an exact due instant overdue', () => {
 	const reminder = { at: '2026-01-10T08:00:00Z', due: '2026-01-10T08:00:00Z' };
 	const output = reminderNextTime(reminder, now);
 
-	expect(output).toEqual({ due: true, label: 'Overdue · Today 08:00', deadline: null });
+	expect(output).toEqual({
+		due: true,
+		label: 'Due now',
+		tone: 'now',
+		when: 'Due Today 08:00',
+		deadline: null
+	});
 	recordExampleCases(
 		{
 			unitId,
@@ -56,7 +68,13 @@ test('Omits time from a future all-day deadline', () => {
 	};
 	const output = reminderNextTime(reminder, now);
 
-	expect(output).toEqual({ due: false, label: 'Due Tomorrow', deadline: null });
+	expect(output).toEqual({
+		due: false,
+		label: 'Due Tomorrow',
+		tone: 'later',
+		when: 'Due Tomorrow',
+		deadline: null
+	});
 	recordExampleCases(
 		{
 			unitId,

@@ -118,7 +118,7 @@ export async function hubHomeFixture(
 		const id = new URL(route.request().url()).searchParams.get('id');
 		return route.fulfill({ json: { id, status: 'sent' } });
 	});
-	return { release, sent, state, snapshot };
+	return { release, sent, state, snapshot, controlled };
 }
 
 export async function unavailableHome(
@@ -215,7 +215,7 @@ export async function needsYouHome(
 			delete agent.confirm;
 		}
 	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;

@@ -76,7 +76,7 @@ const asking = (page: Page) => page.getByText('Asking your linked Mac for its ta
 /** What the board says while it loads, with nothing to show, and with a question waiting. */
 async function homeState(page: Page, mode: 'default' | 'busy' | 'empty' | 'loading') {
 	if (mode === 'loading') return expect(asking(page)).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	if (mode === 'empty') {
 		await expect(needCards(page)).toHaveCount(0);
 		await expect(page.locator('.hb-column').filter({ hasText: 'Nothing here' })).toHaveCount(4);

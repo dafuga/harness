@@ -29,7 +29,7 @@
 		<hx-h3 class="hh-reminders-group" id={heading}>{group.label}</hx-h3>
 		<hx-span class="hh-reminders-count">{group.rows.length}</hx-span>
 	</hx-div>
-	{#if group.sections.length}
+	{#if group.rows.length}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to scroll long reminder groups.) -->
 		<hx-div
 			class="hh-reminders-scroll"
@@ -37,16 +37,12 @@
 			aria-label={`${group.label} reminders`}
 			tabindex="0"
 		>
-			{#each group.sections as section (section.project)}
-				{#if section.project}
-					<hx-h4 class="hh-reminders-project">{section.project}</hx-h4>
-				{/if}
-				<hx-ul class="hh-reminders-list" aria-label={section.project ?? group.label}>
-					{#each section.rows as reminder (reminder.itemId)}
-						<HubHomeReminder {reminder} {now} {send} {receipt} />
-					{/each}
-				</hx-ul>
-			{/each}
+			<!-- One list in time order; each row names its project. -->
+			<hx-ul class="hh-reminders-list" aria-label={group.label}>
+				{#each group.rows as reminder (reminder.itemId)}
+					<HubHomeReminder {reminder} {now} {send} {receipt} />
+				{/each}
+			</hx-ul>
 		</hx-div>
 	{:else}
 		<hx-p class="hh-reminders-empty">{group.empty}</hx-p>

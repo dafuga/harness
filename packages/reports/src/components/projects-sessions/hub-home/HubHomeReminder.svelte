@@ -4,17 +4,17 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import { slide } from 'svelte/transition';
-	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
+	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import type {
 		HomeChatInput,
 		HomeChatReceipt,
 		HomeReminder
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import {
-		reminderNextTime,
-		snoozeChoices
-	} from '$reports/lib/projects-sessions/hub-home/reminderTimes';
+	import { reminderShortTitle } from '$reports/lib/projects-sessions/hub-home/reminderShortTitle';
+	import { reminderNextTime } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
+	import { tick } from 'svelte';
 	import type { SendHomeChat } from './hubHomeView.types';
+	import HubHomeReminderDetail from './HubHomeReminderDetail.svelte';
 
 	let {
 		reminder,
@@ -29,12 +29,25 @@
 	} = $props();
 	const reduceMotion = new MediaQuery('(prefers-reduced-motion: reduce)');
 	let busy = $state(false);
-	let snoozing = $state(false);
+	/** The control that opened the detail view, so focus returns to it. */
+	let detail = $state.raw<HTMLElement | null>(null);
 	let status = $state('');
 	/** The armed time already acted on; the buttons return when the Tracker shows a new one. */
 	let acted = $state<string | null>(null);
 	const open = $derived(acted !== reminder.at);
 	const next = $derived(reminderNextTime(reminder, now));
+	const title = $derived(reminderShortTitle(reminder.title));
+	/** One quiet line after the chip: where it belongs, how often it repeats and its deadline. */
+	const facts = $derived(
+		[reminder.project, reminder.repeats, next.deadline].filter(Boolean).join(' · ')
+	);
+
+	async function closeDetail() {
+		const trigger = detail;
+		detail = null;
+		await tick();
+		trigger?.focus({ preventScroll: true });
+	}
 	const refused = 'Not changed: the reminder moved, or your Mac needs the latest Harness app.';
 
 	async function tap(until?: string) {
@@ -51,7 +64,6 @@
 		};
 		const armed = reminder.at;
 		busy = true;
-		snoozing = false;
 		status = 'Sending…';
 		try {
 			await follow(message.id, armed, await send(message));
@@ -66,6 +78,7 @@
 		if (result.status === 'queued') {
 			acted = armed;
 			status = 'Waiting for your Mac…';
+			detail = null;
 		}
 		for (let attempt = 0; attempt < 15 && result.status === 'queued'; attempt++) {
 			await new Promise((done) => setTimeout(done, 2000));
@@ -74,6 +87,7 @@
 		if (result.status === 'sent') {
 			acted = armed;
 			status = 'Saved';
+			detail = null;
 		} else if (result.status === 'refused') {
 			acted = null;
 			status = refused;
@@ -84,43 +98,53 @@
 <hx-li
 	class="hh-reminder"
 	data-due={next.due}
+	data-saved={status === 'Saved' && !open}
 	out:slide|global={{ duration: reduceMotion.current ? 0 : 320 }}
 >
 	<hx-div class="hh-reminder-text">
-		<hx-span class="hh-reminder-title"><LinkifiedText text={reminder.title} /></hx-span>
+		<hx-button
+			type="button"
+			class="hh-reminder-title"
+			aria-haspopup="dialog"
+			onclick={(event) => (detail = event.currentTarget)}>{title}</hx-button
+		>
 		<hx-span class="hh-reminder-meta">
-			<hx-span class="hh-reminder-when">{next.label}</hx-span>
-			{#if next.deadline}<hx-span>{next.deadline}</hx-span>{/if}
-			{#if reminder.repeats}<hx-span>{reminder.repeats}</hx-span>{/if}
+			<hx-span class="hh-reminder-chip" data-tone={next.tone}>{next.label}</hx-span>
+			{#if facts}<hx-span class="hh-reminder-facts">{facts}</hx-span>{/if}
 		</hx-span>
 	</hx-div>
 	{#if open}
 		<hx-div class="hh-reminder-actions">
 			<hx-button
 				type="button"
-				class="po-action"
-				aria-label={`Done: ${reminder.title}`}
+				class="hh-reminder-icon"
+				aria-label={`Done: ${title}`}
 				disabled={busy}
-				onclick={() => void tap()}>Done</hx-button
+				onclick={() => void tap()}
+				><hx-span><HarnessIcon name="check" size={16} /></hx-span></hx-button
 			>
 			<hx-button
 				type="button"
-				class="po-action"
-				aria-label={`Snooze: ${reminder.title}`}
-				aria-expanded={snoozing}
+				class="hh-reminder-icon"
+				aria-label={`Snooze: ${title}`}
+				aria-haspopup="dialog"
 				disabled={busy}
-				onclick={() => (snoozing = !snoozing)}>Snooze</hx-button
+				onclick={(event) => (detail = event.currentTarget)}
+				><hx-span><HarnessIcon name="clock" size={16} /></hx-span></hx-button
 			>
 		</hx-div>
 	{/if}
-	{#if open && snoozing}
-		<hx-div class="hh-reminder-snooze" role="group" aria-label="Snooze until">
-			{#each snoozeChoices(now) as choice (choice.label)}
-				<hx-button type="button" class="po-action" onclick={() => void tap(choice.until)}
-					>{choice.label}</hx-button
-				>
-			{/each}
-		</hx-div>
+	{#if status && !detail}<hx-p class="hh-reminder-status" role="status">{status}</hx-p>{/if}
+	{#if detail}
+		<HubHomeReminderDetail
+			{reminder}
+			{title}
+			{now}
+			{busy}
+			{status}
+			actions={open}
+			tap={(until) => void tap(until)}
+			close={() => void closeDetail()}
+		/>
 	{/if}
-	{#if status}<hx-p class="hh-reminder-status" role="status">{status}</hx-p>{/if}
 </hx-li>

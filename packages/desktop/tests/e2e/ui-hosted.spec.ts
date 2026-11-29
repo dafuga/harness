@@ -97,9 +97,7 @@ test('signed-in Home lists personal reminders and Needs you leaves them out', as
 	await hostedFixture(page);
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(
-		/Water the sample plant\s*Overdue · /
-	);
+	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
 	/** The board has no header link here: its "Needs you" number opens that column. */
 	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
