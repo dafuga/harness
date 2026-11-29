@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
-import { afterAll, expect } from 'vitest';
+import { afterAll } from 'vitest';
 import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
 import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSealAdapter';
 import type { VaultRunnerKey } from '../../../src/adapters/accounts-access/VaultSealAdapter.types';
@@ -16,7 +16,7 @@ import type {
 } from '../../../src/validators/accounts-access/VaultWireValidator.types';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { createTempDirectory } from '../temporary';
-import { FakePhone, randomNonce } from './phone';
+import { FakePhone } from './phone';
 
 // Keep the full lease socket address within the Unix sockaddr path limit on macOS.
 const root = await createTempDirectory('harness-vault-', '/tmp');
@@ -185,32 +185,4 @@ export function agentRequest(
 		call.once('error', reject);
 		call.end();
 	});
-}
-
-export async function verifyFixtureViewerGrant(
-	socketPath: string,
-	phone: FakePhone,
-	scopeOrigin: string,
-	code: string
-) {
-	const client = new VaultBrokerClientAdapter({ socketPath });
-	const challenge = '/v1/private-browser/challenge';
-	const path = '/v1/private-browser/viewer-grant';
-	const scope = { path, expiresAt: Date.now() + 20_000 };
-	await expect(client.call(path, { code })).rejects.toMatchObject({ status: 400 });
-	const wrongPhone = new FakePhone('unassigned-phone');
-	const denied = wrongPhone.prove(scopeOrigin, challenge, randomNonce(), scope);
-	await expect(client.call(challenge, denied)).rejects.toMatchObject({ status: 403 });
-	const { nonce: generic } = await client.call<{ nonce: string }>('/v1/device/challenge', {
-		deviceId: phone.deviceId
-	});
-	const unscoped = phone.prove(scopeOrigin, path, generic, { code });
-	await expect(client.call(path, unscoped)).rejects.toMatchObject({ status: 401 });
-	const { nonce } = await client.call<{ nonce: string }>(
-		challenge,
-		phone.prove(scopeOrigin, challenge, randomNonce(), scope)
-	);
-	const grant = phone.prove(scopeOrigin, path, nonce, { code });
-	expect(await client.call(path, grant)).toEqual({ status: 'approved' });
-	await expect(client.call(path, grant)).rejects.toMatchObject({ status: 401 });
 }
