@@ -2,7 +2,12 @@
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type {
+	TrackerEarlierChoice,
+	TrackerModelSelectionOptions
+} from '../../../utils/agents-providers/pickTrackerModel.types';
 import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTrackerModelFromRuns';
+import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
 import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
@@ -10,6 +15,7 @@ import type {
 	TrackerDispatchItem,
 	TrackerRetryAttempt
 } from '../../agents-providers/TrackerDispatcherService.types';
+import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
@@ -38,16 +44,15 @@ export function trackerHostModelPolicy(
 		'managed' in config && config.managed.native?.agy && routing?.gemini?.enabled !== false
 	);
 	// Read on every choice: the operator can turn the preference on or off while launches wait.
-	const selection = () => {
+	const selection = (item: TrackerDispatchItem): TrackerModelSelectionOptions => {
 		const at = now?.() ?? Date.now();
-		const low = (provider: 'claude' | 'codex') =>
-			Boolean(trackerProviderHold(store, provider, at)) ||
-			(trackerQuotaRemaining(provider, at) ?? 100) < 25;
+		const geminiPlacement = gemini ? localGeminiPlacement(store, item, at) : undefined;
 		return {
-			cfg: { autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: gemini } } },
+			cfg: {
+				autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: !!geminiPlacement } }
+			},
 			now: at,
-			geminiOverflow:
-				gemini && low('claude') && low('codex') && !trackerProviderHold(store, 'gemini', at),
+			geminiPlacement,
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)
@@ -57,7 +62,7 @@ export function trackerHostModelPolicy(
 	const withEvidence = (item: TrackerDispatchItem, failing?: TrackerRetryAttempt) => {
 		const saved = history.list({ itemId: item.id });
 		const notes = items.getStored(item.id).notes_log;
-		return { ...selection(), evidence: trackerRetryEvidence(saved, notes, failing) };
+		return { ...selection(item), evidence: trackerRetryEvidence(saved, notes, failing) };
 	};
 	return {
 		maxRetries,
@@ -74,9 +79,35 @@ export function trackerHostModelPolicy(
 		},
 		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>
 			retryTrackerModel(item, run, withEvidence(item, run)),
-		redirectPick: (
-			item: TrackerDispatchItem,
-			rung: { cli: string; model: string; effort?: string | null }
-		) => redirectTrackerRung(item, rung, withEvidence(item))
+		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
+			redirectHostPick(item, rung, withEvidence(item))
 	};
+}
+
+/** Due work can transfer before claim. Only the receiving host knows its CLI and usage. */
+function localGeminiPlacement(
+	store: TrackerPersistenceService,
+	item: TrackerDispatchItem,
+	now: number
+) {
+	if (!item.launch) return undefined;
+	const { target } = item.launch;
+	if (target && canonicalNode(target, {}) !== store.node) return undefined;
+	if (trackerProviderHold(store, 'gemini', now)) return undefined;
+	const low = (provider: 'claude' | 'codex') =>
+		Boolean(trackerProviderHold(store, provider, now)) ||
+		(trackerQuotaRemaining(provider, now) ?? 100) < 25;
+	return low('claude') && low('codex') ? 'overflow' : 'simple';
+}
+
+function redirectHostPick(
+	item: TrackerDispatchItem,
+	rung: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	const redirected = redirectTrackerRung(item, rung, options);
+	if (redirected || item.model || item.launch?.source !== 'due') return redirected;
+	if (!options.geminiPlacement || rung.cli === 'gemini') return null;
+	const localPick = pickTrackerModel(item, options);
+	return localPick.rung.cli === 'gemini' ? localPick : null;
 }

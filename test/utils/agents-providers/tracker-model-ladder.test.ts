@@ -174,3 +174,36 @@ test('retries a pin on its named effort and advances Sol effort to its ceiling',
 		).toMatchObject({ id: 'sol', effort });
 	}
 });
+
+test('automatic Gemini overflow tries Hydrogen first and climbs only after real failures', () => {
+	const item = { title: 'Update the README wording' };
+	const now = Date.parse('2026-11-29T21:00:00Z');
+	const overflow = { now, geminiPlacement: 'overflow' } as const;
+	const hydrogen = { model: 'gemini-4-hydrogen', effort: 'low' };
+	expect(pickTrackerModel(item, overflow).rung).toMatchObject(hydrogen);
+	expect(pickTrackerModel(item, { now, geminiPlacement: 'simple' }).rung).toMatchObject(hydrogen);
+	const run = { rung: hydrogen.model, ...hydrogen };
+	const lost = { failed: [{ ...hydrogen, lost: true }], incidents: [] };
+	expect(retryTrackerModel(item, run, { ...overflow, evidence: lost })).toMatchObject(hydrogen);
+	const failure = { failed: [hydrogen], incidents: [] };
+	expect(retryTrackerModel(item, run, { ...overflow, evidence: failure })).toMatchObject({
+		model: hydrogen.model,
+		effort: 'medium'
+	});
+	const top = { ...hydrogen, effort: 'xhigh' };
+	const exhausted = { failed: [top], incidents: [] };
+	expect(
+		retryTrackerModel(item, { rung: top.model, ...top }, { ...overflow, evidence: exhausted })
+	).toMatchObject({ model: 'gemini-4-neon', effort: 'low' });
+	expect(
+		pickTrackerModel({ title: 'Deploy to prod', project: 'BuildFlexity' }, overflow).rung.cli
+	).toBe('claude');
+	const named = {
+		title: 'Promote to preprod',
+		project: 'BuildFlexity',
+		model: 'gemini-4-neon-xhigh'
+	};
+	expect(() => pickTrackerModel({ ...named, explicit_model: named.model }, overflow)).toThrow(
+		'Gemini is unavailable for BuildFlexity preprod or production deploys'
+	);
+});

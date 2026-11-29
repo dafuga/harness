@@ -177,37 +177,6 @@ test('Carbon joins hard escalation only when the Gemini lane is enabled', () => 
 	expect(ids(ladder, cfg, carbon)).toEqual(['fable', 'astra', 'gemini-4-carbon']);
 });
 
-test('automatic Gemini overflow tries Hydrogen first and climbs only after real failures', () => {
-	const item = { title: 'Update the README wording' };
-	const overflow = { ...off, geminiOverflow: true };
-	const hydrogen = { model: 'gemini-4-hydrogen', effort: 'low' };
-	expect(pickTrackerModel(item, overflow).rung).toMatchObject(hydrogen);
-	const run = { rung: hydrogen.model, ...hydrogen };
-	const lost = { failed: [{ ...hydrogen, lost: true }], incidents: [] };
-	expect(retryTrackerModel(item, run, { ...overflow, evidence: lost })).toMatchObject(hydrogen);
-	const failure = { failed: [hydrogen], incidents: [] };
-	expect(retryTrackerModel(item, run, { ...overflow, evidence: failure })).toMatchObject({
-		model: hydrogen.model,
-		effort: 'medium'
-	});
-	const top = { ...hydrogen, effort: 'xhigh' };
-	const exhausted = { failed: [top], incidents: [] };
-	expect(
-		retryTrackerModel(item, { rung: top.model, ...top }, { ...overflow, evidence: exhausted })
-	).toMatchObject({ model: 'gemini-4-neon', effort: 'low' });
-	expect(
-		pickTrackerModel({ title: 'Deploy to prod', project: 'BuildFlexity' }, overflow).rung.cli
-	).toBe('claude');
-	const named = {
-		title: 'Promote to preprod',
-		project: 'BuildFlexity',
-		model: 'gemini-4-neon-xhigh'
-	};
-	expect(() => pickTrackerModel({ ...named, explicit_model: named.model }, overflow)).toThrow(
-		'Gemini is unavailable for BuildFlexity preprod or production deploys'
-	);
-});
-
 test('an explicit --model beats the preference, the floor, climbing and escalation', () => {
 	for (const [title, model] of [
 		['Add CSV export', 'gpt-6.1-terra:medium'],

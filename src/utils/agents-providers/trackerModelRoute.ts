@@ -74,8 +74,9 @@ function codexRoute(item: TrackerModelItem, ids: TrackerModelRung[], type: Track
 export function trackerModelRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ preferred, claude, restrictions, cfg, table, geminiOverflow }: SelectionContext
+	context: SelectionContext
 ): ClaudeRoute {
+	const { preferred, claude, restrictions, cfg, table } = context;
 	const restricted = restrictions.length > 0;
 	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
 	const type = trackerTaskType(item);
@@ -84,13 +85,23 @@ export function trackerModelRoute(
 		fixedTaskRoute(item, ladder, type, table);
 	if (chosen) return chosen;
 	if (claude) return claudeRoute(item, ladder, restricted);
-	if (
-		geminiOverflow &&
-		!restricted &&
-		trackerTaskRoute(item) === 'default' &&
-		type !== 'computer-use'
-	)
-		return { steps: geminiOverflowRungs(ladder), why: 'Gemini quota overflow' };
+	if (geminiForTask(item, type, context))
+		return { steps: geminiOverflowRungs(ladder), why: 'Gemini automatic placement' };
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
+}
+
+function geminiForTask(
+	item: TrackerModelItem,
+	type: TrackerTaskType,
+	{ geminiPlacement, restrictions }: SelectionContext
+) {
+	const allowed =
+		geminiPlacement === 'overflow' || (geminiPlacement === 'simple' && type === 'simple');
+	return (
+		allowed &&
+		!restrictions.length &&
+		type !== 'computer-use' &&
+		trackerTaskRoute(item) === 'default'
+	);
 }

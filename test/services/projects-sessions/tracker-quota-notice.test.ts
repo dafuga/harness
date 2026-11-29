@@ -1,4 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
+import { chmodSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
@@ -12,6 +14,8 @@ import {
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds';
 import { recoverTrackerSession } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionRecovery';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
+import { trackerQuotaRemaining } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading';
+import { withTempDir } from '../../support/temporary';
 
 test('recognizes CLI exhaustion notices and ignores warnings and quoted text', () => {
 	for (const [cli, line] of [
@@ -52,6 +56,18 @@ test('autolaunch pause, resume and clear-quota are native commands', () => {
 	expect(() => nativeTrackerArgs(['autolaunch', 'clear-quota'])).toThrow('<codex|claude|gemini>');
 	expect(() => nativeTrackerArgs(['autolaunch', 'pause', 'now'])).toThrow('usage');
 });
+
+test('routing consumes only fresh private readings from the local quota publisher', () =>
+	withTempDir('gemini-quota-pressure-', (directory) => {
+		const now = Date.parse('2026-11-29T21:00:00Z');
+		const file = join(directory, 'codex.json');
+		writeFileSync(file, JSON.stringify([now, 24]), { mode: 0o600 });
+		expect(trackerQuotaRemaining('codex', now, directory)).toBe(24);
+		expect(trackerQuotaRemaining('claude', now, directory)).toBeNull();
+		expect(trackerQuotaRemaining('codex', now + 600_000, directory)).toBeNull();
+		chmodSync(file, 0o644);
+		expect(trackerQuotaRemaining('codex', now, directory)).toBeNull();
+	}));
 
 test('a headless Gemini exit holds Gemini once even after its pane disappears', () => {
 	const database = new DatabaseSync(':memory:');
