@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
@@ -18,6 +18,11 @@ const script = `
 			const writer = new SharedCheckCache(firstHost, candidate, remote);
 			const reader = new SharedCheckCache(secondHost, candidate, remote);
 			const { signal } = new AbortController();
+			const rejection = await withSharedCheckLease(candidate, remote, signal, async () => {
+				throw new Error('Rejected lease ran checks');
+			}).catch((error) => error.message);
+			const { unlinkSync } = await import('node:fs');
+			unlinkSync(remote + '/hooks/pre-receive');
 			let executions = 0;
 			const executed = await Promise.all([writer, reader].map((cache) =>
 				withSharedCheckLease(candidate, remote, signal, async () => {
@@ -37,7 +42,7 @@ const script = `
 			const refs = checkGit(remote, ['for-each-ref', '--format=%(objectname)', 'refs/harness/check-cache']);
 			console.log(JSON.stringify({
 				local: writer.source(check), remote: reader.source(check),
-				executions, executed,
+				executions, executed, rejection,
 				inflight: checkGit(remote, ['for-each-ref', '--format=%(refname)', 'refs/harness/check-inflight']),
 				changed: reader.source(modified), differentTree: differentTree.source(check),
 				receiptContents: checkGit(remote, ['ls-tree', refs])
@@ -54,6 +59,11 @@ test('two host databases reuse only the exact tree and check receipt from a shar
 		mkdirSync(repo);
 		execFileSync('git', ['init', '-q', '--bare', remote]);
 		execFileSync('git', ['-C', repo, 'init', '-q']);
+		writeFileSync(
+			join(remote, 'hooks', 'pre-receive'),
+			'#!/bin/sh\necho "synthetic-private-remote-output" >&2\nexit 1\n',
+			{ mode: 0o700 }
+		);
 
 		const out = execFileSync('bun', ['-e', script, repo, folder, remote], {
 			encoding: 'utf8',
@@ -65,6 +75,8 @@ test('two host databases reuse only the exact tree and check receipt from a shar
 			receiptContents: '',
 			executions: 1,
 			executed: [true, false],
+			rejection:
+				'The shared Git remote did not accept the check lease. git push was rejected by the remote.',
 			inflight: ''
 		});
 	} finally {

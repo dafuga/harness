@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { DatabaseSync } from 'node:sqlite';
+import { resourceDatabase } from '../src/services/execution-runtimes/resource-queue-service/resourceDatabase';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
 const cli = resolve('scripts/shared-checks.ts');
@@ -39,6 +40,7 @@ export function fixture(pauseCombined = false): Fixture {
 	const notes = join(folder, 'tracker-notes');
 	const client = join(folder, 'check-client.ts');
 	const started = join(folder, 'combined-started');
+	resourceDatabase(join(home, 'resources')).close();
 	write(folder, 'check-client.ts', checkClientSource(notes));
 	writeFixtureRepo(repo, client, pauseCombined ? started : undefined);
 	const base = commit(repo, 'Baseline');
