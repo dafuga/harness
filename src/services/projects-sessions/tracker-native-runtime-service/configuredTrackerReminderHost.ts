@@ -9,10 +9,22 @@ import { trackerWatchdogPort } from './trackerWatchdogPort';
 
 const hostDestination = { kind: 'command', id: 'tracker-scheduled-reminder' } as const;
 
+// A node with an empty allowlist still records blocked item callbacks.
+const emptyAllowlist: TrackerNativeNotificationOptions = {
+	destinations: {
+		available: () => false,
+		async send() {
+			return { status: 'rejected', error: 'Tracker destination unavailable' };
+		}
+	}
+};
+
 export function configuredTrackerReminderHost(
 	options: TrackerNativeRuntimeOptions
 ): TrackerNativeNotificationOptions | undefined {
-	const { node, role, hostEffects, hostEffectsHeld, notification } = options;
+	const { node, role, hostEffects, hostEffectsHeld } = options;
+	const notification =
+		options.notification ?? (hostEffects && !hostEffectsHeld ? emptyAllowlist : undefined);
 	const watchdog = hostEffects?.watchdog;
 	if (role !== 'hub' || node !== 'daniel-primary-mbp' || hostEffectsHeld || !watchdog?.chiefOfStaff)
 		return notification;

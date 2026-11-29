@@ -110,6 +110,9 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 		if (!stored || typeof stored !== 'object' || !('node' in stored)) return null;
 		if (typeof stored.node !== 'string') return null;
 		const destination = this.options.resolveDestination(stored);
-		return destination ? { node: stored.node, ...destination, legacyTarget: value } : null;
+		if (destination) return { node: stored.node, ...destination, legacyTarget: value };
+		return 'url' in stored && typeof stored.url === 'string' && !('cmd' in stored)
+			? { node: stored.node, kind: 'unlisted-url' }
+			: null;
 	}
 }
