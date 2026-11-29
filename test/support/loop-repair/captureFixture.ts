@@ -4,7 +4,7 @@ import { HistoryNoteRepository } from '../../../src/repositories/git-source-hist
 import { createHash } from 'node:crypto';
 import { ScenarioRepository } from '../../../src/repositories/verification-evidence/ScenarioRepository';
 import { UnitRegistryRepository } from '../../../src/repositories/verification-evidence/UnitRegistryRepository';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runCommand, runHarness } from '../cli';
@@ -92,7 +92,7 @@ export async function expectSquashedScreens(root: string, source: string): Promi
 }
 
 /** Both explicit unit names and canonical scenario slots use the same standard proof fixture. */
-export async function captureFixture(root: string): Promise<string> {
+export async function captureFixture(root: string, legacy = false): Promise<string> {
 	await new UnitRegistryRepository(root).write([
 		{
 			schemaVersion: 1,
@@ -138,7 +138,18 @@ export async function captureFixture(root: string): Promise<string> {
 			}
 		]
 	});
-	return proofScript;
+	return legacy ? legacyProof(root) : proofScript;
+}
+
+async function legacyProof(root: string): Promise<string> {
+	await writeFile(
+		join(root, 'specification/scenarios/legacy-adapter.json'),
+		JSON.stringify({
+			module: 'legacy-adapter',
+			states: [{ name: 'wrong-chain', reason: 'Reject foreign replies', test: 'proof.ts' }]
+		})
+	);
+	return "import { strict as assert } from 'node:assert'; import { value } from './source'; assert.equal(value, 3);";
 }
 
 const proofScript = `import { strict as assert } from 'node:assert'; import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'; import { value } from './source';

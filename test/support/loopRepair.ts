@@ -20,16 +20,7 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 		join(root, 'proof.ts'),
 		"import { value } from './source'; if (value < 0) process.exit(1);"
 	);
-	const captureScript = await captureFixture(root);
-	if (template === 'fix') {
-		await writeFile(
-			join(root, 'specification/scenarios/legacy-adapter.json'),
-			JSON.stringify({
-				module: 'legacy-adapter',
-				states: [{ name: 'wrong-chain', reason: 'Reject foreign replies', test: 'proof.ts' }]
-			})
-		);
-	}
+	const captureScript = await captureFixture(root, template === 'fix');
 	await runCommand(['git', 'init', '-q'], root);
 	await runCommand(['git', 'config', 'user.name', 'Harness Fixture'], root);
 	await runCommand(['git', 'config', 'user.email', 'fixture@harness.invalid'], root);
@@ -46,9 +37,7 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 					"import { value } from './source';",
 					"import manifest from './package.json'; import { offset } from './playwright.config'; const value = manifest.value + offset;"
 				)
-			: template === 'fix'
-				? "import { strict as assert } from 'node:assert'; import { value } from './source'; assert.equal(value, 3);"
-				: captureScript;
+			: captureScript;
 	await writeFile(join(root, 'proof.ts'), regression);
 	await commitRepair(root, 'fix: commit the failing selected-value test');
 }
