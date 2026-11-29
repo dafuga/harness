@@ -19,5 +19,7 @@ test('a select field is written once, in the shared component, and nowhere besid
 	expect(holding(/<select[\s>]/)).toEqual([]);
 	expect(holding(/<hx-select[\s>]/)).toEqual([shared]);
 	expect(holding(/createElement\(\s*['"]select['"]/)).toEqual([]);
-	expect(holding(/<Select[\s>]/).length).toBeGreaterThan(1);
+	const consumers = holding(/<Select[\s>]/);
+	expect(consumers).toContain('components/planning-collaboration/DesignsHeader.svelte');
+	expect(consumers.length).toBeGreaterThan(1);
 });
