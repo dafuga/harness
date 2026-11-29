@@ -2,7 +2,7 @@
 	"name": "9z0dtp-mb2-takeover-install",
 	"goal": "Prove an isolated MB2 stock Chrome executor exposes only the enrolled phone endpoints and the paired viewer, sends only the fixed Tracker notice, and denies agent observation during takeover. Rehearse installation and rollback before recording installed synthetic and enrolled iPhone acceptance.",
 	"createdAt": "2026-11-29T21:23:51.693Z",
-	"updatedAt": "2026-11-29T21:33:24.531Z",
+	"updatedAt": "2026-11-29T21:36:22.991Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -26,7 +26,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T21:36:22.991Z",
+			"evidence": "The protected-broker fixture first failed without a listener and then at the iPhone signed enrollment wire. Both unchanged expectations now pass. Node/Vitest covers 29 broker, device, agent, gate, phone and viewer tests. Native-peer MOCK relay and stock-engine tests pass. Installed phone and Mac acceptance remain pending."
 		},
 		{
 			"id": "verify",
