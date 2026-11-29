@@ -24,6 +24,7 @@ import {
 	type RecordedTracker
 } from '../support/recordedTracker';
 import { recordedMacAnswer } from '../support/recordedTrackerMac';
+import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 
 let tracker: RecordedTracker;
 const now = () => Date.parse(tracker.recordedAt);
@@ -56,16 +57,44 @@ function expectInitialProjectList(overview: HomeLiveOverview) {
 const api = {
 	get: async () => ({ computers: [{ hostId: 'a'.repeat(40), name: 'Mac', online: true }] })
 };
-const linked = (answer: unknown) =>
+const linkedService = (answer: unknown, chat = vi.fn()) =>
 	new LinkedHomeService(
 		api as never,
 		'owner',
 		() =>
 			({
 				home: async () => answer,
+				chat,
 				close: () => {}
 			}) as never
-	).read();
+	);
+const linked = (answer: unknown) => linkedService(answer).read();
+
+async function expectAcknowledgement(answer: unknown, itemId: string, infoId: string) {
+	const trackerFetch = recordedTrackerFetch(tracker);
+	const write = vi.fn(async (_url: string | Request | URL, _init?: RequestInit) =>
+		Response.json({})
+	);
+	const mac = createHomeChatWriter(((url, init) =>
+		init?.method === 'POST' ? write(url, init) : trackerFetch(url, init)) as typeof fetch);
+	const service = linkedService(answer, vi.fn(mac));
+	await service.read();
+	const command = {
+		id: '13f88678-9aab-4f77-9bdd-ffd9059cab78',
+		kind: 'info-read' as const,
+		agentId: 'cos',
+		itemId,
+		question: null,
+		text: 'Mark as read',
+		infoIds: [infoId]
+	};
+	expect(await service.chat(command)).toEqual({ id: command.id, status: 'sent' });
+	expect(write).toHaveBeenCalledOnce();
+	const [url, init] = write.mock.calls[0];
+	expect(url).toBe(`http://127.0.0.1:7701/items/${itemId}/read`);
+	expect(new Headers(init?.headers).get('x-tracker-as')).toBe('Daniel');
+	expect(JSON.parse(String(init?.body))).toEqual({ ids: [infoId] });
+}
 
 function expectComputerDetails(
 	machine: HomeLiveOverview['machines'][number] | undefined,
@@ -140,6 +169,7 @@ describe('how the browser receives it', () => {
 		expectInitialProjectList(snapshot!.liveOverview!);
 		expect(snapshot?.liveOverview?.runningAgentCount).toBe(14);
 		expectPausedLaunch(snapshot!.liveOverview!);
+		await expectAcknowledgement(answer, described.id, update.id);
 	});
 
 	test('an overview this Hub cannot read leaves the rest of Home in place', async () => {
