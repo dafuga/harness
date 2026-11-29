@@ -210,3 +210,8 @@ test('digestBrief and brief digestText show project counts, in-progress and flag
 	expect(text).not.toContain('\nOVERDUE (');
 	expect(text).not.toContain('\nDUE TODAY (');
 });
+
+test('CoS digest reports the stalled login workstream at the two-hour boundary', async () => {
+	const { verifyUrgentWorkstream } = await import('../../support/trackerUrgentWorkstreamFixture');
+	await verifyUrgentWorkstream();
+});
