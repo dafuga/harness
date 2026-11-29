@@ -53,6 +53,7 @@ export async function proveForegroundSync(
 			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
 			await verifyIgnoreExpiry(spoke, reverse.id);
+			await verifyUnlistedCallback(spoke, sink);
 			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);
 			await verifyProjectFollowUp(hub, spoke);
 			expect(await fixtureTrackerJson(spoke, ['status'])).toMatchObject({
@@ -68,6 +69,27 @@ export async function proveForegroundSync(
 	}
 	expect((await trackerProcess(spoke, ['ensure']).exited).code).toBe(3);
 }
+
+async function verifyUnlistedCallback(
+	spoke: TrackerNodeFixture,
+	sink: Awaited<ReturnType<typeof notificationSink>>
+) {
+	const { id } = await fixtureTrackerJson(spoke, [
+		'add',
+		'Unlisted completion callback fixture',
+		'--callback-url',
+		sink.base + '/unlisted'
+	]);
+	await fixtureTrackerJson(spoke, ['done', id]);
+	const notice = 'Item callback skipped for done: URL is not on this node’s callback allowlist.';
+	await expect
+		.poll(() => fixtureTrackerJson(spoke, ['needs-attention']), { timeout: 8_000 })
+		.toContainEqual(expect.objectContaining({ item_id: id, reason: notice }));
+	const shown = await trackerProcess(spoke, ['show', id]).exited;
+	expect(shown.stdout).toContain(notice);
+	expect([...sink.receipts.values()].filter(({ path }) => path === '/unlisted')).toEqual([]);
+}
+
 async function verifySpokePublication(hub: TrackerNodeFixture) {
 	await expect
 		.poll(() => fixtureTrackerJson(hub, ['runs', '--item', 'spokerun22']), { timeout: 8_000 })
