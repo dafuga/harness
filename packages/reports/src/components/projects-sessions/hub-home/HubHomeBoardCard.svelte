@@ -11,9 +11,14 @@
 	let {
 		card,
 		now,
-		show
-	}: { card: BoardViewCard; now: number; show: (key: string, trigger: HTMLElement) => void } =
-		$props();
+		show,
+		position
+	}: {
+		card: BoardViewCard;
+		now: number;
+		show: (key: string, trigger: HTMLElement) => void;
+		position?: { index: number; total: number };
+	} = $props();
 	const title = $derived(boardTitle(card.row.title));
 	const model = $derived(boardModel(card.row.model));
 	const planned = $derived(
@@ -21,7 +26,14 @@
 	);
 </script>
 
-<hx-li class="hb-card" data-needs={card.ask ? true : undefined} data-column={card.column}>
+<hx-li
+	class="hb-card"
+	data-needs={card.ask ? true : undefined}
+	data-column={card.column}
+	data-board-key={position ? card.row.key : undefined}
+	aria-posinset={position?.index}
+	aria-setsize={position?.total}
+>
 	<hx-div class="hb-card-top">
 		<hx-span class="hb-project">{card.project}</hx-span>
 		{#if card.ask}<hx-span class="hb-age">· waiting {waitAge(card.ask.since, now)}</hx-span>{/if}

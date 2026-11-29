@@ -1,4 +1,7 @@
+import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { sampleClock, sampleHome } from './app-board-sample';
+import { projectFixture } from './ui-project-fixture';
 import { appBoard, sent, type AppSurface } from './app-board-fixture';
 
 /** The Mac and iPhone Home as the board with the agents dock, over MOCK data. */
@@ -179,3 +182,21 @@ for (const surface of ['mac', 'phone'] as const)
 		expect(own.y + own.height).toBeLessThanOrEqual(dock.y);
 		await bubble.click();
 	});
+
+test('the Mac Home mounts a bounded window of a 1,202-card column', async ({ page }) => {
+	await projectFixture(page);
+	await page.clock.setFixedTime(sampleClock);
+	await page.addInitScript((home) => {
+		const { harness } = window as unknown as { harness: object };
+		Object.assign(harness, {
+			homeSnapshot: async () => home,
+			hostedStatus: async () => ({
+				configured: true,
+				state: 'signed-in',
+				actor: { id: 'google:mock', name: 'Owner', email: 'owner@example.invalid' }
+			})
+		});
+	}, sampleHome(1195));
+	await page.goto('/');
+	await measureLargeHomeBoard(page, 'mac-renderer');
+});

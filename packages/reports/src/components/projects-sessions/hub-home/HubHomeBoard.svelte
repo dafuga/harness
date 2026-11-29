@@ -10,7 +10,7 @@
 	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice, emptyColumn } from './hubHomeBoardText';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
-	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
+	import HubHomeBoardCards from './HubHomeBoardCards.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
 	import HubHomeCosChat from './HubHomeCosChat.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
@@ -171,12 +171,12 @@
 					>
 				</hx-div>
 				{#if entry.cards.length}
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to scroll each desktop column.) -->
-					<hx-ul class="hb-cards" aria-label={`${entry.label} tasks`} tabindex="0">
-						{#each entry.cards as card (card.row.key)}
-							<HubHomeBoardCard {card} now={view.now} {show} />
-						{/each}
-					</hx-ul>
+					<HubHomeBoardCards
+						cards={entry.cards}
+						label={`${entry.label} tasks`}
+						now={view.now}
+						{show}
+					/>
 				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
 				{#if entry.total > entry.cards.length}<hx-p class="hb-empty"
 						>{entry.total - entry.cards.length} older tasks are not listed</hx-p

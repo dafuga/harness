@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { pullLink } from './hub-home-board-fixture';
 import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { captureNeedsYou } from './hub-home-capture';
 import { backgroundLightness } from './hosted-home';
 
@@ -209,3 +210,13 @@ test('an older Mac says which tasks the board leaves out', async ({ page }) => {
 	await expect(column(page, 'Done')).not.toContainText('this week');
 	await noSidewaysScroll(page, 390);
 });
+
+for (const size of ['desktop', 'phone'] as const)
+	test(`a 1,202-card column stays bounded and reaches the last task (${size})`, async ({
+		page
+	}) => {
+		await boardHome(page, size, 'dark', { extraTasks: 1195 });
+		await showColumn(page, 'To do');
+		await measureLargeHomeBoard(page, `web-${size}`);
+		await captureNeedsYou(page, `board-window-${size}-last`);
+	});
