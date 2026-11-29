@@ -25,7 +25,7 @@ function commit(attempt: Attempt, file: string) {
 }
 
 test(
-	'removes clean, published checkouts and keeps their receipts',
+	'removes clean, published attempts and keeps unknown evidence',
 	() =>
 		withNode(async (node) => {
 			const untouched = node.attempt('untouched');
@@ -33,6 +33,8 @@ test(
 			pushed.git('switch', '-qc', 'feat/pushed');
 			commit(pushed, 'pushed.txt');
 			pushed.git('push', '-q', 'origin', 'feat/pushed');
+			const evidence = node.attempt('evidence');
+			writeFileSync(join(evidence.path, 'acceptance.webm'), 'evidence');
 			const built = node.attempt('built');
 			mkdirSync(join(built.worktree, 'dist'));
 			built.write('dist/out.js');
@@ -43,10 +45,12 @@ test(
 			await node.pass();
 			for (const attempt of [untouched, pushed, built]) {
 				expect(attempt.kept()).toBe(false);
-				expect(existsSync(join(attempt.path, 'receipt.json'))).toBe(true);
+				expect(existsSync(attempt.path)).toBe(false);
 			}
+			expect(evidence.kept()).toBe(true);
+			expect(existsSync(join(evidence.path, 'acceptance.webm'))).toBe(true);
 			expect(existsSync(join(shared, 'package.json'))).toBe(true);
-			expect(node.git(node.source, 'worktree', 'list').split('\n')).toHaveLength(1);
+			expect(node.git(node.source, 'worktree', 'list').split('\n')).toHaveLength(2);
 			expect(node.git(node.source, 'branch', '--list', 'feat/pushed')).toContain('feat/pushed');
 		}),
 	60_000
@@ -143,7 +147,7 @@ test(
 	'waits for the grace period, the finished run and the closed session',
 	() =>
 		withNode(async (node) => {
-			const recent = node.attempt('recent', { endedAt: start + 40 * hour });
+			const recent = node.attempt('recent', { endedAt: start + 40 * hour, itemStatus: 'open' });
 			const running = node.attempt('running', { state: 'running' });
 			const open = node.attempt('open session');
 			open.live();

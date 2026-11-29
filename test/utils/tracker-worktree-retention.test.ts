@@ -38,6 +38,7 @@ test('releases a finished run only after the grace period and with a known item'
 	expect(hold([item('own')])).toBeNull();
 	expect(hold([item('own')], ended + 23 * hour)).toBe('within the grace period');
 	expect(hold([])).toBe('item unknown');
+	expect(hold([item('own', { status: 'done' })], ended + hour)).toBeNull();
 });
 
 test('holds checkouts that open items name, in any text field', () => {
