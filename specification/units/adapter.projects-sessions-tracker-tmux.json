@@ -125,6 +125,11 @@
 				"description": "Lifetime for the socket inventory calls."
 			},
 			{
+				"name": "TrackerTmuxAdapter.inventory.names",
+				"type": "unknown",
+				"required": false
+			},
+			{
 				"name": "TrackerTmuxAdapter.captured.pane",
 				"type": "WatchdogPane",
 				"required": true
@@ -763,6 +768,11 @@
 						"type": "AbortSignal",
 						"required": true,
 						"description": "Lifetime for the socket inventory calls."
+					},
+					{
+						"name": "TrackerTmuxAdapter.inventory.names",
+						"type": "unknown",
+						"required": false
 					}
 				],
 				"outputs": [

@@ -18,6 +18,7 @@
 	import HubDockPick from './HubDockPick.svelte';
 	import HubDockChat from './HubDockChat.svelte';
 	import { hubDockRequest } from './hubDockRequest.svelte';
+	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/project-overview-cards.css';
 	import '$reports/lib/styles/project-overview-controls.css';
@@ -48,6 +49,7 @@
 	let dialog = $state<HTMLDialogElement>();
 	let launcher = $state<HTMLElement>();
 	const phone = new MediaQuery('max-width: 560px');
+	const cosChat = homeCosChat();
 	const model = $derived(hubDockModel(source, now));
 	const pill = $derived(dockPillText(model));
 	const chatId = $derived(view.name === 'chat' ? view.agentId : null);
@@ -173,7 +175,9 @@
 				{#if chatAgent}
 					<hx-h2 class="hd-title">{chatAgent.name}</hx-h2>
 					<hx-p class="hd-sub"
-						>{[chatAgent.task, chatAgent.machine].filter(Boolean).join(' · ')}</hx-p
+						>{chatAgent.id === 'cos' && cosChat?.transcript
+							? cosChat.transcript.connected ? 'Live session' : 'Session offline'
+							: [chatAgent.task, chatAgent.machine].filter(Boolean).join(' · ')}</hx-p
 					>
 				{:else if view.name === 'pick'}
 					<hx-h2 class="hd-title">New conversation</hx-h2>

@@ -19,6 +19,7 @@ export interface HubHomeSource {
 	readonly live: LinkedHome | null;
 	/** The newest of both, listed as Home shows it. */
 	readonly snapshot: ReturnType<typeof listedHomeSnapshot> | null;
+	readonly cosTranscript: OwnerHomeSnapshot['cosTranscript'];
 	readonly controlled: string[];
 	readonly link: RealtimeState | null;
 	readonly now: number;
@@ -28,6 +29,7 @@ export interface HubHomeSource {
 	readDocument: HubHomeReads['readDocument'];
 	/** Reads the Home and the linked computers again. */
 	refresh: () => void;
+	refreshChat: () => Promise<void>;
 	/** Reads the Home again without asking pages to read their own data. */
 	reread: () => void;
 	setControlled: (controlled: string[]) => void;
@@ -40,6 +42,7 @@ export interface Readings {
 	account: string | null;
 	cached: HomeSnapshotCache | null;
 	fallback: OwnerHomeSnapshot | null;
+	cosTranscript?: OwnerHomeSnapshot['cosTranscript'];
 	fresh: boolean;
 	updating: boolean;
 	home: ReadHomeResult | null;

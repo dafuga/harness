@@ -1,10 +1,12 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
+import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
 	trackerMemoryPressureSchema,
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import { parseHomeCosTranscript } from '$reports/lib/projects-sessions/hub-home/homeCosTranscript';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -128,7 +130,13 @@ const liveOverview = z.object({
  * overview this Hub cannot read is dropped and the rest of Home stays.
  */
 export function parseLinkedHome(value: unknown) {
-	const snapshot = parseHomePayload(value);
+	const stored = parseHomePayload(value);
 	const live = z.object({ liveOverview }).safeParse(value);
+	const cosTranscript = parseHomeCosTranscript(
+		z.object({ cosTranscript: z.unknown() }).safeParse(value).data?.cosTranscript
+	);
+	const snapshot: typeof stored & Pick<OwnerHomeSnapshot, 'cosTranscript'> = cosTranscript
+		? { ...stored, cosTranscript }
+		: stored;
 	return live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
 }

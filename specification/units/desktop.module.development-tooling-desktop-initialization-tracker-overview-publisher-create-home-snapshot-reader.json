@@ -26,6 +26,11 @@
 				"name": "createHomeSnapshotReader.sources",
 				"type": "QuotaSource[]",
 				"required": false
+			},
+			{
+				"name": "createHomeSnapshotReader.readTranscript",
+				"type": "() => Promise<OwnerHomeSnapshot['cosTranscript']>",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -50,6 +55,11 @@
 					{
 						"name": "createHomeSnapshotReader.sources",
 						"type": "QuotaSource[]",
+						"required": false
+					},
+					{
+						"name": "createHomeSnapshotReader.readTranscript",
+						"type": "() => Promise<OwnerHomeSnapshot['cosTranscript']>",
 						"required": false
 					}
 				],

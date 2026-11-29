@@ -69,6 +69,21 @@ function homeSender(
 	};
 }
 
+function homeTranscriptReader(
+	{ actor, transcript: publish }: HubHomeReadOptions,
+	session: () => LinkedHomeSession | undefined,
+	closed: () => boolean
+): HubHomeReads['readTranscript'] {
+	return async () => {
+		const current = session();
+		if (!current || closed() || current.actor !== actor()) return false;
+		const transcript = await current.service.readTranscript();
+		if (!transcript || closed() || current.actor !== actor()) return false;
+		publish?.(transcript);
+		return true;
+	};
+}
+
 /**
  * What a change notice reads again: the published Home and the linked computers. Each has one
  * flight at a time, so a burst of notices cannot discard every answer before it lands.
@@ -92,7 +107,9 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			linkedHome?.service.close();
 			linkedHome = { actor: reader, service: new LinkedHomeService(api, reader) };
 		}
-		const result = await linkedHome.service.read();
+		const result = await linkedHome.service.read((transcript) => {
+			if (!closed && reader === actor()) options.transcript?.(transcript);
+		});
 		if (!closed && reader === actor()) options.linked(result);
 	});
 	const follower = freshFollower(() => closed, options.refresh);
@@ -107,6 +124,11 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			follower
 		),
 		readDocument: homeDocumentReader(
+			options,
+			() => linkedHome,
+			() => closed
+		),
+		readTranscript: homeTranscriptReader(
 			options,
 			() => linkedHome,
 			() => closed

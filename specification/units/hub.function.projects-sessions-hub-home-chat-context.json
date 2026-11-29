@@ -11,7 +11,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts"
 		],
-		"symbols": ["askKey", "provideHomeCosChat", "homeCosChat"]
+		"symbols": ["askKey", "provideHomeCosChat", "homeCosChat", "followCosChat"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -24,7 +24,7 @@
 			},
 			{
 				"name": "provideHomeCosChat.refreshAsk",
-				"type": "() => void",
+				"type": "() => void | Promise<void>",
 				"required": false,
 				"description": "Refreshes the open-ask list on demand when a question is opened."
 			},
@@ -32,6 +32,16 @@
 				"name": "provideHomeCosChat.outgoingSource",
 				"type": "() => HomeOutgoingSource | undefined",
 				"required": false
+			},
+			{
+				"name": "provideHomeCosChat.live",
+				"type": "{ read: () => CosTranscriptSnapshot | undefined; refresh?: () => void | Promise<void>; }",
+				"required": false
+			},
+			{
+				"name": "followCosChat.refresh",
+				"type": "() => void | Promise<void>",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -73,13 +83,18 @@
 				"inputs": [
 					{
 						"name": "provideHomeCosChat.refreshAsk",
-						"type": "() => void",
+						"type": "() => void | Promise<void>",
 						"required": false,
 						"description": "Refreshes the open-ask list on demand when a question is opened."
 					},
 					{
 						"name": "provideHomeCosChat.outgoingSource",
 						"type": "() => HomeOutgoingSource | undefined",
+						"required": false
+					},
+					{
+						"name": "provideHomeCosChat.live",
+						"type": "{ read: () => CosTranscriptSnapshot | undefined; refresh?: () => void | Promise<void>; }",
 						"required": false
 					}
 				],
@@ -105,11 +120,34 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "followCosChat",
+				"inputs": [
+					{
+						"name": "followCosChat.refresh",
+						"type": "() => void | Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "followCosChat",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.projects-sessions-cos-transcript",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-chat-context-types",
 			"via": "import",

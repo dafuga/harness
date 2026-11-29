@@ -18,6 +18,12 @@
 				"name": "renderSpecMarkdown.document",
 				"type": "TrackerAttachmentDocument",
 				"required": true
+			},
+			{
+				"name": "renderSpecMarkdown.textOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
@@ -36,6 +42,12 @@
 						"name": "renderSpecMarkdown.document",
 						"type": "TrackerAttachmentDocument",
 						"required": true
+					},
+					{
+						"name": "renderSpecMarkdown.textOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [

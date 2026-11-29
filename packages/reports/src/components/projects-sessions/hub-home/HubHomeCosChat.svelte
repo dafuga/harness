@@ -14,9 +14,11 @@
 		HomeOpenAsk,
 		SendHomeChat
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { agentLabels, messageStatusText, overviewTone, runTime } from './hubHomePresentation';
+	import { agentLabels, overviewTone } from './hubHomePresentation';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { cosChatPending, cosChatSubmission } from './cosChatEntries';
+	import HubCosTranscript from './HubCosTranscript.svelte';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeComposer from './HubHomeComposer.svelte';
 	import HubHomeOutgoingDraftCard from './HubHomeOutgoingDraftCard.svelte';
@@ -107,21 +109,18 @@
 	const thread = $derived(chief.messages.filter((entry) => entry.messageId || entry.replyTo));
 	/** Sent here and not yet read back from the Tracker. */
 	const waiting = $derived(
-		sent.filter((entry) => !thread.some((known) => known.messageId === entry.messageId))
+		sent.filter((entry) => !entry.messageId || !thread.some((known) => known.messageId === entry.messageId))
 	);
-	const shown = $derived([...thread, ...waiting].slice(-4));
+	const transcript = $derived(chat.transcript);
+	const shown = $derived(
+		transcript
+			? cosChatPending(transcript, [...thread, ...waiting])
+			: [...thread, ...waiting].slice(-4)
+	);
 
 	function submitted(message: HomeChatInput, receipt: HomeChatReceipt) {
-		if (receipt.status !== 'sent' || !receipt.messageId) return;
-		const entry: HomeMessage = {
-			id: `sent-${message.id}`,
-			messageId: receipt.messageId,
-			text: message.text,
-			at: new Date().toISOString(),
-			from: 'you',
-			status: 'stored'
-		};
-		sent = [...sent, entry];
+		const entry = cosChatSubmission(message, receipt);
+		if (entry) sent = [...sent, entry];
 	}
 </script>
 
@@ -156,18 +155,10 @@
 		{#if item && !askId}<hx-p class="po-sessions hh-cos-context" aria-label="Attached item">
 				About <LinkifiedText text={item.title} />
 			</hx-p>{/if}
-		{#if shown.length || ask || askId || outgoingActions?.drafts.length}
+		{#if transcript?.entries.length || shown.length || ask || askId || outgoingActions?.drafts.length}
 			<hx-div class="hh-cos-history">
 				<hx-ol class="hh-thread hh-cos-thread" aria-label="Chief of Staff conversation">
-					{#each shown as entry (entry.id)}
-						{@const status = messageStatusText(entry, name)}
-						<hx-li class="hh-msg" data-from={entry.from} data-status={entry.status}>
-							<hx-p><LinkifiedText text={entry.text} /></hx-p>
-							<hx-span class="hh-msg-at"
-								>{status ? `${status} · ${runTime(entry.at)}` : runTime(entry.at)}</hx-span
-							>
-						</hx-li>
-					{/each}
+					<HubCosTranscript entries={transcript?.entries} pending={shown} />
 					{#if outgoingActions}
 						{#each outgoingActions.drafts as record (record.id)}
 							<hx-li class="outgoing-entry">
@@ -190,7 +181,11 @@
 				</hx-ol>
 			</hx-div>
 		{:else}
-			<hx-p class="po-sessions hh-cos-empty">No messages yet.</hx-p>
+			<hx-p class="po-sessions hh-cos-empty"
+				>{transcript?.connected
+					? 'No messages yet.'
+					: 'Waiting for the Chief of Staff session.'}</hx-p
+			>
 		{/if}
 		{#if chat.outgoing?.unavailable}
 			<hx-p class="po-sessions" role="status">Outgoing drafts are temporarily unavailable.</hx-p>
@@ -208,7 +203,11 @@
 		/>
 	</hx-div>
 	{#if editing && outgoingActions}
-		<HubHomeOutgoingDraftEditor draft={editing.draft} save={outgoingActions.edit} close={closeOutgoing} />
+		<HubHomeOutgoingDraftEditor
+			draft={editing.draft}
+			save={outgoingActions.edit}
+			close={closeOutgoing}
+		/>
 	{/if}
 </Modal>
 

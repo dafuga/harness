@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-home-reading",
+	"uid": "u_dqadrv4cdn",
+	"kind": "function",
+	"title": "hubHomeReading",
+	"responsibility": "Owns the hubHomeReading shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/hubHomeReading.ts"],
+		"symbols": ["refreshHomeReading"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "refreshHomeReading.state",
+				"type": "Readings",
+				"required": true
+			},
+			{
+				"name": "refreshHomeReading.reading",
+				"type": "Reading",
+				"required": true
+			},
+			{
+				"name": "refreshHomeReading.computersOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "refreshHomeReading",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "refreshHomeReading",
+				"inputs": [
+					{
+						"name": "refreshHomeReading.state",
+						"type": "Readings",
+						"required": true
+					},
+					{
+						"name": "refreshHomeReading.reading",
+						"type": "Reading",
+						"required": true
+					},
+					{
+						"name": "refreshHomeReading.computersOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "refreshHomeReading",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-source-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-home-snapshot-cache",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/hubHomeReading.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

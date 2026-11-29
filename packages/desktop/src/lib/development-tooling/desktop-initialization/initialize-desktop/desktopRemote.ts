@@ -9,6 +9,7 @@ import { RelaySocketAdapter } from '../../../../adapters/networking-security/Rel
 import { RemoteHostStoreAdapter } from '../../../../adapters/networking-security/RemoteHostStoreAdapter';
 import { RemoteRegistrationAdapter } from '../RemoteRegistrationAdapter';
 import { liveQuotaSources } from '../tracker-overview-publisher/liveQuotaSources';
+import { createCosTranscriptReader } from '../tracker-overview-publisher/createCosTranscriptReader';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
@@ -24,7 +25,14 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 	const phoneWriteToken = process.env.HARNESS_TRACKER_PHONE_WRITE_TOKEN;
 	const home = createHomeSnapshotReader(
 		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
-		liveQuotaSources()
+		liveQuotaSources(),
+		createCosTranscriptReader({
+			owner: process.env.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
+			principal: async () => {
+				const session = await hosted.read();
+				return session && session.origin === origin ? session.principalId : undefined;
+			}
+		})
 	);
 	const homeChat = createHomeChatWriter();
 	const remote = new RemoteHostService({

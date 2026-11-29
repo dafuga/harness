@@ -29,8 +29,9 @@
 	const source = provideNativeHome(createNativeHomeStore(() => reader, accountId));
 	// An answer given on Home and in the dock is the same answer.
 	provideHomeCosChat(
-		() => void source.sync(),
-		() => runtime.trackerHome?.outgoing ?? runtime.bridge?.homeOutgoing
+		source.sync,
+		() => runtime.trackerHome?.outgoing ?? runtime.bridge?.homeOutgoing,
+		{ read: () => (accountId?.() ? source.home?.cosTranscript : undefined) }
 	);
 	setContext(hubSpecDocumentKey, source.loadDocument);
 	const agents = $derived(source.home ? listedHomeSnapshot(source.home) : null);

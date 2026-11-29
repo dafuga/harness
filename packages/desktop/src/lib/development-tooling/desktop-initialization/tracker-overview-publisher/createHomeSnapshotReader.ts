@@ -11,16 +11,25 @@ import { createHomeProviderReader } from './homeProviderReader';
  * Tracker work and sessions running here, and the provider quota it knows. It is read when asked
  * and travels only over the encrypted device connection, never through a stored copy.
  */
-export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaSource[]) {
+export function createHomeSnapshotReader(
+	providerFile?: string,
+	sources?: QuotaSource[],
+	readTranscript?: () => Promise<OwnerHomeSnapshot['cosTranscript']>
+) {
 	const providers = createHomeProviderReader(providerFile, sources);
 	return async (): Promise<OwnerHomeSnapshot> => {
 		const now = Date.now();
-		const [readings, sources] = await Promise.all([
+		const [readings, sources, cosTranscript] = await Promise.all([
 			providers(now),
-			readTrackerSources(fetch, true).catch(() => null)
+			readTrackerSources(fetch, true).catch(() => null),
+			readTranscript?.().catch(() => undefined)
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);
 		// Added here only: the uploaded copy is built without it and never carries every item.
-		return sources ? { ...snapshot, liveOverview: buildHomeLiveOverview(sources, now) } : snapshot;
+		return {
+			...snapshot,
+			...(sources && { liveOverview: buildHomeLiveOverview(sources, now) }),
+			...(cosTranscript && { cosTranscript })
+		};
 	};
 }

@@ -7,8 +7,7 @@ import {
 } from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
-	HomeChatReceipt,
-	OwnerHomeSnapshot
+	HomeChatReceipt
 } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
@@ -18,6 +17,7 @@ import type { HostedBrowser } from '../../utils/development-tooling/browserConte
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
 import { homeSnapshot } from './hubHomeClient';
+import { refreshHomeReading as refresh } from './hubHomeReading';
 import { hubHomeReads } from './hubHomeReads';
 import type { HubHomeReads } from './hubHomeReads.types';
 import type { HubHomeSource, Reading, Readings } from './hubHomeSource.types';
@@ -25,37 +25,6 @@ import type { HubHomeSource, Reading, Readings } from './hubHomeSource.types';
 export type { HubHomeSource } from './hubHomeSource.types';
 
 const sourceKey = Symbol('hub-home-source');
-
-function liveSnapshot(state: Readings) {
-	const linked = state.live;
-	if (!linked || linked.unlisted || (linked.linked > 0 && !linked.snapshot)) return null;
-	const snapshot = linked.snapshot ?? homeSnapshot(state.home);
-	return snapshot?.overview.status === 'ready' && !snapshot.incomplete ? snapshot : null;
-}
-
-function saveReading(state: Readings, snapshot: OwnerHomeSnapshot) {
-	const account = state.account;
-	if (!account) return;
-	const record = { account, at: Date.now(), snapshot, controlled: state.home?.controlled ?? [] };
-	homeSnapshotCache.save(record);
-	state.cached = record;
-}
-
-async function refresh(state: Readings, reading: Reading, computersOnly = false) {
-	const reads = reading.reads;
-	if (!reads) return;
-	const turn = ++reading.readTurn;
-	state.fresh = false;
-	state.updating = true;
-	await (computersOnly ? reads.computers() : reads.read());
-	if (reading.reads !== reads || reading.readTurn !== turn) return;
-	const snapshot = liveSnapshot(state);
-	if (snapshot) saveReading(state, snapshot);
-	else if (!state.cached && !state.fallback)
-		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
-	state.fresh = Boolean(snapshot);
-	state.updating = false;
-}
 
 function refreshAll(state: Readings, reading: Reading) {
 	if (!reading.reads) return;
@@ -83,6 +52,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 			}
 			if (!state.cached && !state.fallback) state.fallback = homeSnapshot(result);
 		},
+		transcript: (transcript) => (state.cosTranscript = transcript),
 		linked: (result) => {
 			state.live = result;
 			state.now = Date.now();
@@ -107,6 +77,7 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 		state.home = state.live = state.cached = null;
 		state.fallback = null;
 		state.account = null;
+		state.cosTranscript = undefined;
 		state.fresh = false;
 		state.updating = false;
 	};
@@ -135,6 +106,10 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),
+		async refreshChat() {
+			const live = state.updating ? undefined : refresh(state, reading);
+			if (!(await reading.reads?.readTranscript())) await live;
+		},
 		setControlled(controlled: string[]) {
 			if (state.home) state.home = { ...state.home, controlled };
 		},
@@ -223,6 +198,9 @@ export function provideHubHomeSource(
 		},
 		get snapshot() {
 			return snapshot;
+		},
+		get cosTranscript() {
+			return mine ? state.cosTranscript : undefined;
 		},
 		get controlled() {
 			return controlled;

@@ -33,7 +33,7 @@
 	gap: var(--hx-space-4);
 	max-width: 82%;
 }
-.hh-home .hh-msg p {
+.hh-home .hh-msg :is(p:not(.hd-markdown *), .hd-markdown) {
 	padding: var(--hx-space-10) var(--hx-space-14);
 	overflow-wrap: anywhere;
 	border: var(--hx-border-thin) solid var(--hx-color-border);
@@ -46,7 +46,7 @@
 	align-self: flex-end;
 	align-items: flex-end;
 }
-.hh-home .hh-msg[data-from='you'] p {
+.hh-home .hh-msg[data-from='you'] :is(p:not(.hd-markdown *), .hd-markdown) {
 	border-color: var(--hx-color-primary-line);
 	background: var(--hx-color-primary-soft);
 }

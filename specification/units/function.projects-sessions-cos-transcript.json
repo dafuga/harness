@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-cos-transcript",
+	"uid": "u_vkhux6usgv",
+	"kind": "function",
+	"title": "cosTranscript",
+	"responsibility": "Owns the cosTranscript shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/cosTranscript.ts",
+			"src/utils/projects-sessions/cosTranscript.types.ts"
+		],
+		"symbols": [
+			"cosTranscriptLimit",
+			"cosTranscriptTextLimit",
+			"cosSessionIdPattern",
+			"sanitizeCosTranscriptText",
+			"cosTranscript",
+			"CosTranscriptEntry",
+			"CosTranscriptSnapshot"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "sanitizeCosTranscriptText.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cosTranscript.line",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cosTranscript.session",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "cosTranscriptLimit",
+				"type": "unknown"
+			},
+			{
+				"name": "cosTranscriptTextLimit",
+				"type": "unknown"
+			},
+			{
+				"name": "cosSessionIdPattern",
+				"type": "unknown"
+			},
+			{
+				"name": "sanitizeCosTranscriptText",
+				"type": "string"
+			},
+			{
+				"name": "cosTranscript",
+				"type": "CosTranscriptEntry | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "sanitizeCosTranscriptText",
+				"inputs": [
+					{
+						"name": "sanitizeCosTranscriptText.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sanitizeCosTranscriptText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosTranscript",
+				"inputs": [
+					{
+						"name": "cosTranscript.line",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cosTranscript.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosTranscript",
+						"type": "CosTranscriptEntry | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-sanitize-tracker-text",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/cosTranscript.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/cosTranscript.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
