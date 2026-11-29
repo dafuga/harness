@@ -6,7 +6,8 @@
 	"agentModel": "gpt-6.2-sol",
 	"completion": {
 		"version": 1,
-		"kind": "planning"
+		"kind": "planning",
+		"plan": "specification/loops/fine-grained-module-contracts/README.md"
 	},
 	"steps": [
 		{
