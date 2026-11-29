@@ -1,4 +1,6 @@
 // @harness-uid u_g7kdpz7bel
+import { readActor } from './trackerLocalActor';
+import { storeTrackerPeerMessage } from './trackerLocalMessages';
 import { createHash } from 'node:crypto';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
@@ -23,17 +25,26 @@ export async function trackerAlertResponse(
 	target: string,
 	dependencies: TrackerAlertDependencies
 ): Promise<Response> {
+	const body = await readItemBody(request);
+	if (body.peer === true && !body.refused)
+		return trackerResponse(
+			200,
+			storeTrackerPeerMessage(target, body.text, {
+				...dependencies,
+				actor: readActor(request.headers)
+			})
+		);
 	const { store, items, options } = dependencies;
 	const now = options.now?.() ?? Date.now();
-	return trackerResponse(200, await trackerAlertItem(request, target, { store, items, now }));
+	return trackerResponse(200, trackerAlertItem(body, target, { store, items, now }));
 }
 
 /**
  * Put a monitor's message, or a refused flag, on its item and on the Chief of Staff channel. It never
  * asks Daniel, and a finished, unknown or ambiguous target never loses the message.
  */
-async function trackerAlertItem(
-	request: Request,
+function trackerAlertItem(
+	body: Record<string, unknown>,
 	target: string,
 	dependencies: {
 		store: TrackerPersistenceService;
@@ -41,7 +52,6 @@ async function trackerAlertItem(
 		now: number;
 	}
 ) {
-	const body = await readItemBody(request);
 	const text = String(body.text ?? '')
 		.trim()
 		.slice(0, maxMessage);

@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { randomUUID } from 'node:crypto';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
@@ -30,6 +31,27 @@ export async function trackerMessageEndpoint(
 	if (parts.length === 3 && parts[2] === 'reply')
 		return replyTo(parts[1], await readItemBody(request), dependencies);
 	return undefined;
+}
+
+/** Route only to one live run of the resolved item. The existing message queue pins that run. */
+export function storeTrackerPeerMessage(
+	target: string,
+	text: unknown,
+	dependencies: MessageDependencies
+) {
+	const item = dependencies.items.resolve(target).id;
+	const runs = dependencies.options.runs?.list({ itemId: item }) ?? [];
+	const active = runs.filter(
+		(run) => run.state === 'running' && run.ended_at === null && run.node && run.tmux
+	);
+	const [run] = active;
+	if (active.length !== 1 || !run.node)
+		throw trackerItemError('peer alert needs exactly one running session on the target item', 409);
+	storeMessage(
+		{ id: randomUUID(), text, target: { item, node: run.node, run: run.id } },
+		dependencies
+	);
+	return { item_id: item, target, kind: 'peer' };
 }
 
 function storeMessage(body: Record<string, unknown>, dependencies: MessageDependencies) {

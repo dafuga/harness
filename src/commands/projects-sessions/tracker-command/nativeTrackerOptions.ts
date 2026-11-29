@@ -84,7 +84,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['goal', itemOptions],
 	['update', { ...itemOptions, note: text, 'remind-at': text }],
 	['note', {}],
-	['alert', {}],
+	['alert', { peer: flag }],
 	['progress', {}],
 	['flag', decisionOptions],
 	['release', decisionOptions],
