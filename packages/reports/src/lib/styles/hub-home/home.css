@@ -142,7 +142,11 @@
    The two-row cut is the overview's [data-extra] rule, repeated here so the home owns it. */
 @media (max-width: 560px) {
 	.hh-home .hh-topbar {
+		gap: var(--hx-space-8);
 		min-height: 60px;
+	}
+	.hh-home .hh-account:has(.hh-freshness) {
+		flex: none;
 	}
 	.hh-home .hh-crumb,
 	.hh-home .hh-account-name {
