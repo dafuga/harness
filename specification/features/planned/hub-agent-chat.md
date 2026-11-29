@@ -159,8 +159,12 @@ The sealed route never falls back to the plaintext `/api/hub-home/chat` path.
 
 Web uses its signed-in Hub session. Mac uses its main process and native session. On iPhone,
 the native Hub bridge admits only the required sealed-chat and enrollment methods. The Mac,
-iPhone and web read Cloudflare directly after enrollment. Publish changes through the existing
-content-free account notification path, then read using `after`.
+iPhone and web read Cloudflare directly after enrollment. The chat operations live under
+`/api/sync/v1/chats/<scope>`. Each request carries a short-lived proof signed by the enrolled
+device over its account, path, method and serialized body. D1 verifies the current chain
+head when committing a write. Publish changes through the existing content-free account
+notification path, then read using `after`. Reconcile queued delivery statuses separately
+because an acknowledgment updates an existing message without advancing its sequence.
 
 ## Speed
 
@@ -203,6 +207,15 @@ the first build task is a mock mode.
    Measure cold and warm opens with the writer asleep and record the authorized spend cap
    before starting the real check.
 7. Whoever changes the message contract refreshes the fixtures in the same pull request.
+
+## Integration dependencies
+
+Reuse the sealed-account enrollment and rotation work in PR #333 and its independent
+Credential Vault recovery flow. PRs #339 and #340 provide the browser and iPhone key and
+cache paths. PR #611 provides the shared thread and delivery UI. Use synthetic enrolled
+accounts while these integrations are pending. Real chat activation requires a verified
+first-device setup, approved new-device enrollment, revocation, recovery after loss, and an
+encrypted delivery adapter on the agent computer.
 
 ## Build order
 
