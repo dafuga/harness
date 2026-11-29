@@ -4,6 +4,7 @@ import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { staleDispatchAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { ignoringNode, allIgnored } from '../../support/trackerIgnoreFixture';
@@ -26,6 +27,7 @@ test('reports node status and waits for in-flight work after cancellation', asyn
 		proveWorkerLifecycle
 	);
 	await measureStatus();
+	await proveDispatchRecovery();
 });
 
 async function proveWorkerLifecycle() {
@@ -64,6 +66,42 @@ async function proveWorkerLifecycle() {
 		database.close();
 	}
 	expect(adapter).toHaveBeenCalledTimes(1);
+}
+
+async function proveDispatchRecovery() {
+	vi.useFakeTimers();
+	const database = new DatabaseSync(':memory:');
+	const runtime = configuredSpoke(database, () => Date.now());
+	const scheduler = runtime.scheduler!;
+	const abort = new AbortController();
+	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+	// Keep all attempts failing through the first restart, then restore the worker.
+	const tick = vi.spyOn(scheduler, 'tick').mockRejectedValue(new Error('host fixture unavailable'));
+	const service = new TrackerSupervisorService(runtime, { intervalMs: 5_000 });
+	const running = service.run(abort.signal);
+	try {
+		await vi.advanceTimersByTimeAsync(179_000);
+		expect(staleDispatchAlerts(runtime)).toEqual([]);
+		await vi.advanceTimersByTimeAsync(1_000);
+		expect.soft(log).toHaveBeenCalledWith(expect.stringContaining('restarting dispatch worker'));
+		expect
+			.soft(staleDispatchAlerts(runtime))
+			.toMatchObject([{ host: primary, kind: 'stale-dispatch-heartbeat' }]);
+		await vi.advanceTimersByTimeAsync(30_000);
+		expect
+			.soft(log.mock.calls.filter(([line]) => String(line).includes('restarting dispatch worker')))
+			.toHaveLength(1);
+		tick.mockRestore();
+		await vi.advanceTimersByTimeAsync(5_000);
+		expect(scheduler.runnerStatus().last_tick_at).not.toBeNull();
+		expect(staleDispatchAlerts(runtime)).toEqual([]);
+	} finally {
+		abort.abort();
+		await running;
+		log.mockRestore();
+		vi.useRealTimers();
+		database.close();
+	}
 }
 
 test('the hub restores ignored items once their ignore expires, and a spoke leaves them', () =>
@@ -144,14 +182,14 @@ function expectConnectedFleet(
 		});
 }
 
-function configuredSpoke(database: DatabaseSync) {
+function configuredSpoke(database: DatabaseSync, clock = now) {
 	let pulled = false;
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node: primary,
-		now,
+		now: clock,
 		role: 'spoke',
 		dispatch: {
-			policy: fixturePolicy(now),
+			policy: fixturePolicy(clock),
 			runner: { start: async () => undefined, observe: async () => undefined },
 			telemetry: { sample: () => ({ at: timestamp }) }
 		},
