@@ -1,3 +1,4 @@
+// @harness-uid u_c5mwmd6z6z
 import { trackerItemFields } from '../../../adapters/projects-sessions/TrackerSchemaAdapter';
 import type { SqliteDatabase, SqliteValue } from '../../../core/development-tooling/sqliteTypes';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
