@@ -28,12 +28,18 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeCosChat.svelte"],
-		"symbols": ["HubHomeCosChat"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeCosChat.svelte"
+		],
+		"symbols": [
+			"HubHomeCosChat"
+		]
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-pill"
+		],
 		"inputs": [
 			{
 				"name": "HubHomeCosChat.agent",
@@ -72,7 +78,8 @@
 				"name": "HubHomeCosChat.outgoing",
 				"type": "HomeOutgoingActions",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Draft list and actions for sending, discarding and editing outgoing messages. Defaults to the chat context actions when available."
 			},
 			{
 				"name": "HubHomeCosChat.showCard",
