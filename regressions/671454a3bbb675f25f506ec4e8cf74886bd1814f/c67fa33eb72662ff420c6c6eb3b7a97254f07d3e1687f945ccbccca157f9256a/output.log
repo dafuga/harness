@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-qmFYme/source
+
+ ✓ test/services/projects-sessions/tracker-chief-review-queue.test.ts (6 tests) 130ms
+ ✓ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts (2 tests) 2826ms
+   ✓ a provider updated after the launcher was built runs in the next session  1524ms
+   ✓ trusts only the private Codex worktree and rejects a directory-trust screen  1296ms
+ ✓ test/adapters/projects-sessions/tracker-tmux.test.ts (2 tests) 17905ms
+   ✓ rechecks the idle pane and sends literal keys only to its unchanged socket identity  7805ms
+   ✓ submits a collapsed Codex paste after two dropped Enter keys  10095ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  23:52:32
+   Duration  22.46s (transform 867ms, setup 530ms, collect 1.29s, tests 20.86s, environment 0ms, prepare 134ms)
+
