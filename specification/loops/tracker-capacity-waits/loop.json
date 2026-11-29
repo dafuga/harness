@@ -2,7 +2,7 @@
 	"name": "tracker-capacity-waits",
 	"goal": "Replay the MB2 incident with a typed wait, fresh host and exact receipt evidence, and one retry through dispatch",
 	"createdAt": "2026-11-29T17:16:15.748Z",
-	"updatedAt": "2026-11-29T17:23:42.678Z",
+	"updatedAt": "2026-11-29T23:02:32.910Z",
 	"template": "regression-prevention",
 	"templateLineage": [
 		"regression-prevention"
@@ -41,17 +41,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T23:02:23.484Z",
+			"evidence": "Typed block registration, exact queue receipt validation, signed spoke telemetry, supervisor fallback, and atomic admission wired and covered by focused Tracker tests."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T23:02:29.494Z",
+			"evidence": "Unchanged API test passed in the clean Harness snapshot at 2f2825d543. Frozen red checkpoint 7b82f13ceb rejected the same request with 400."
 		},
 		{
 			"id": "guard",
 			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T23:02:32.910Z",
+			"evidence": "Isolated snapshots reproduced the original failure without the repair and passed with the repair. Focused replay covers stale and future samples, runner capacity, signed exact receipts, manual waits and approvals, opt-out, pending intents, duplicate ticks and overdue alerts."
 		},
 		{
 			"id": "verify",
