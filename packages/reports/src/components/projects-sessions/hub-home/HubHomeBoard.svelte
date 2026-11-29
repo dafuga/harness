@@ -7,6 +7,7 @@
 	import { startColumn } from './hubColumnStart';
 	import type { BoardColumnId } from './hubHomeBoardView.types';
 	import { boardView } from './hubHomeBoardView';
+	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice, emptyColumn } from './hubHomeBoardText';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
@@ -38,6 +39,8 @@
 	let limits = $state<Partial<Record<BoardColumnId, number>>>({});
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
+	const choose = (next: BoardColumnId) => (chosen = next);
+	const swipe = boardColumnSwipe(() => column, choose);
 	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
@@ -151,7 +154,7 @@
 				? `, and ${board.unlistedOpen} more open tasks are not listed`
 				: ''}. Update Harness on your Mac to see the whole board.</hx-p
 		>{/if}
-	<hx-div class="hb-columns">
+	<hx-div class="hb-columns" {@attach swipe}>
 		{#each board.columns as entry (entry.id)}
 			<!-- Needs you is never cut short: every open question is on the board. -->
 			{@const limit = entry.id === 'needs' ? entry.cards.length : (limits[entry.id] ?? firstShown)}

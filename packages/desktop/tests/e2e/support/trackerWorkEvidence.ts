@@ -64,10 +64,31 @@ export async function verifyPlanWork(page: Page, mode: string) {
 	await expect(all).toBeFocused();
 }
 
-export async function verifyScheduledChat(page: Page, mode: string, messages: HomeChatInput[]) {
-	const opener = page
-		.getByRole('region', { name: 'Scheduled', exact: true })
-		.getByRole('button', { name: scheduledTitle, exact: true });
+/** The Mac's board keeps plans and the schedule behind its page buttons, each in a dialog. */
+export async function verifyBoardPages(page: Page, messages: HomeChatInput[]) {
+	const pages = page.getByRole('navigation', { name: 'Pages' });
+	await pages.getByRole('button', { name: 'Plans', exact: true }).click();
+	const plans = page.getByRole('dialog', { name: 'Plans', exact: true });
+	await checkDetail(
+		page,
+		plans.getByRole('button', { name: planTitle, exact: true }),
+		'mac',
+		'plan-detail'
+	);
+	await page.keyboard.press('Escape');
+	await expect(plans).toHaveCount(0);
+	await pages.getByRole('button', { name: 'Scheduled', exact: true }).click();
+	const scheduled = page.getByRole('dialog', { name: 'Scheduled', exact: true });
+	await verifyScheduledChat(page, 'mac', messages, scheduled);
+}
+
+export async function verifyScheduledChat(
+	page: Page,
+	mode: string,
+	messages: HomeChatInput[],
+	list: Locator = page.getByRole('region', { name: 'Scheduled', exact: true })
+) {
+	const opener = list.getByRole('button', { name: scheduledTitle, exact: true });
 	await opener.click();
 	const dialog = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
 	await expect(dialog.getByLabel('Attached item')).toContainText(scheduledTitle);
