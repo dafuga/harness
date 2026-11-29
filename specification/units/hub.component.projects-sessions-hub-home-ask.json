@@ -19,8 +19,14 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"],
-		"symbols": ["HubHomeAsk", "HubHomeAsk.choices", "HubHomeAsk.answers"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"
+		],
+		"symbols": [
+			"HubHomeAsk",
+			"HubHomeAsk.choices",
+			"HubHomeAsk.answers"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -61,7 +67,8 @@
 				"name": "HubHomeAsk.kicker",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional short label above the question. The label is omitted when empty or unset."
 			}
 		],
 		"outputs": [

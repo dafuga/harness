@@ -8,8 +8,14 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
-		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
+		"source": [
+			"packages/hub/src/components/projects-sessions/hubHomeClient.ts"
+		],
+		"symbols": [
+			"readHome",
+			"homeSnapshot",
+			"homeOutgoing"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -29,7 +35,8 @@
 			{
 				"name": "homeOutgoing.api",
 				"type": "BrowserApi",
-				"required": true
+				"required": true,
+				"description": "Browser session API client used to read the outgoing queue and post draft actions."
 			}
 		],
 		"outputs": [
@@ -93,7 +100,8 @@
 					{
 						"name": "homeOutgoing.api",
 						"type": "BrowserApi",
-						"required": true
+						"required": true,
+						"description": "Browser session API client used to read the outgoing queue and post draft actions."
 					}
 				],
 				"outputs": [

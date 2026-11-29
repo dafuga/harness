@@ -37,7 +37,9 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": ["reports.component.select"],
+		"primitives": [
+			"reports.component.select"
+		],
 		"inputs": [
 			{
 				"name": "HubHomeComposer.agents",
@@ -91,7 +93,8 @@
 				"name": "HubHomeComposer.sendText",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional visible send button label. An arrow icon is shown when the value is empty or omitted."
 			},
 			{
 				"name": "HubHomeComposer.send",
