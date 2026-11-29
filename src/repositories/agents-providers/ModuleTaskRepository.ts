@@ -1,5 +1,6 @@
 // @harness-uid u_bya7wvvkm5
 import type { ModuleTaskQueue } from './ModuleTaskRepository.types';
+import type { QueueGuard } from './module-task-repository/queueGuard.types';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { TaskQueueContentionError } from './ModuleTaskRepository.types';
 import { GitAdapter } from '../../adapters/git-source-history/GitAdapter';
@@ -9,12 +10,6 @@ import { syncTaskQueue } from './module-task-repository/syncTaskQueue';
 import { taskOwner } from './module-task-repository/taskOwner';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 export { featureSchema, taskInputSchema } from './module-task-repository/taskSchemas';
-
-type QueueGuard = (
-	root: string,
-	before: { commit?: string; data: ModuleTaskQueue },
-	after: ModuleTaskQueue
-) => Promise<void>;
 
 /** A Git-committed queue shared by this repository's worktrees; source and index are untouched. */
 export class ModuleTaskRepository {

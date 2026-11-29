@@ -558,6 +558,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.agents-providers-module-task-repository-queue-guard-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.agents-providers-module-task-repository-task-usage",
 			"via": "import",
 			"origin": "derived"
