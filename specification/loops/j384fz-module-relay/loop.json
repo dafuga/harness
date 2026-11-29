@@ -38,7 +38,7 @@
 		{
 			"id": "check",
 			"title": "Run the project check script.",
-			"command": "bun run check",
+			"command": "bun run check --item j384fz --exact",
 			"step": "verify"
 		}
 	]

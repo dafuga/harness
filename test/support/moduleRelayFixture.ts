@@ -4,7 +4,8 @@ import { GitAdapter } from '../../src/adapters/git-source-history/GitAdapter';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import type { RemoteRelay } from '../../scripts/module-relay.types';
 import { collectCheckpoint, fetchAssignment } from '../../scripts/module-relay/exchange';
-import { issueAssignment } from '../../scripts/module-relay/queue';
+import { runModuleRelay } from '../../scripts/module-relay';
+import { assignmentSchema } from '../../scripts/module-relay/protocol';
 import { moduleTaskFixture } from './moduleTaskFixture';
 import { verifiedTaskBaseline } from './moduleTaskEvidence';
 
@@ -21,7 +22,9 @@ export async function relayFixture(scratch: Array<() => Promise<void>>, verified
 	const service = new ModuleTaskService(primary.root);
 	await service.feature({ id: 'checkout', goal: 'Validate orders', tldr: 'Reject empty orders' });
 	await service.add(JSON.parse(await readFile(await primary.input({ assignee: id }), 'utf8')));
-	const assignment = await issueAssignment(primary.git, repo, id, attempt);
+	const manifest = join(primary.root, 'assignment.json');
+	await runModuleRelay(['issue', primary.root, repo, id, attempt, manifest]);
+	const assignment = assignmentSchema.parse(JSON.parse(await readFile(manifest, 'utf8')));
 	const nuc = join(primary.root, 'nuc');
 	await primary.git.run(['clone', '--local', '--no-hardlinks', primary.root, nuc]);
 	const git = new GitAdapter(nuc);
