@@ -4,7 +4,7 @@
 	"uid": "u_2lourf4ae2",
 	"kind": "workflow",
 	"title": "generateElements",
-	"responsibility": "Installs canonical HTML and SVG atoms in app or game projects while retaining a configured shared library and the existing design system.",
+	"responsibility": "Installs canonical HTML and SVG atoms in app or game projects while preserving existing atom UIDs and retaining a configured shared library.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -19,7 +19,7 @@
 				"type": "{ root?: string; force?: boolean }",
 				"required": false,
 				"default": {},
-				"description": "Optional options object (defaults to {}): root is the project directory, falling back to process.cwd() only when it is undefined or null, and detectProjectKind(root) must return 'app' or 'game'. force is forwarded unchanged as the force option of writePlannedFiles, so an omitted value passes undefined and force has no effect when a shared library is configured.",
+				"description": "Optional options object (defaults to {}): root is the project directory, falling back to process.cwd() only when it is undefined or null, and detectProjectKind(root) must return 'app' or 'game'. force allows replacement of modified local templates while preserving existing native atom UIDs. It has no effect when a shared library is configured.",
 				"examples": [
 					{},
 					{
@@ -36,7 +36,7 @@
 			{
 				"name": "generateElements",
 				"type": "Promise<GenerateResult>",
-				"description": "Resolves to a GenerateResult with kind 'elements' and exportsUpdated always false. When atomLibrary(root) is not 'src/components/atoms', it resolves with name 'existing shared native atom library' and writes [] without writing files; otherwise it resolves with name 'HTML and SVG atoms' and writes set to the writePlannedFiles result.",
+				"description": "Resolves to a GenerateResult with kind 'elements' and exportsUpdated always false. When atomLibrary(root) is not 'src/components/atoms', it resolves with name 'existing shared native atom library' and writes [] without writing files; otherwise it resolves with name 'HTML and SVG atoms' and writes reporting created, skipped or overwritten files. A canonical local atom with an existing UID is skipped, and a forced replacement carries its UID forward.",
 				"examples": [
 					{
 						"kind": "elements",
@@ -62,7 +62,7 @@
 			{
 				"name": "Element generation failure",
 				"type": "propagated",
-				"description": "Rejections from detectProjectKind, ensureParents and writePlannedFiles, and exceptions from atomLibrary(root), atomicComponentFiles() or process.cwd() (called only when root is undefined or null), propagate unchanged. The implementation has no try/catch, so no success result is returned when one of them fails."
+				"description": "Project detection, library discovery, planning and filesystem failures propagate, including overwrite refusal for modified files without force. A missing native atom is allowed and is created by the writer."
 			}
 		],
 		"errorStatus": "declared",
@@ -75,7 +75,7 @@
 						"type": "{ root?: string; force?: boolean }",
 						"required": false,
 						"default": {},
-						"description": "Optional options object (defaults to {}): root is the project directory, falling back to process.cwd() only when it is undefined or null, and detectProjectKind(root) must return 'app' or 'game'. force is forwarded unchanged as the force option of writePlannedFiles, so an omitted value passes undefined and force has no effect when a shared library is configured.",
+						"description": "Optional options object (defaults to {}): root is the project directory, falling back to process.cwd() only when it is undefined or null, and detectProjectKind(root) must return 'app' or 'game'. force allows replacement of modified local templates while preserving existing native atom UIDs. It has no effect when a shared library is configured.",
 						"examples": [
 							{},
 							{
@@ -92,7 +92,7 @@
 					{
 						"name": "generateElements",
 						"type": "Promise<GenerateResult>",
-						"description": "Resolves to a GenerateResult with kind 'elements' and exportsUpdated always false. When atomLibrary(root) is not 'src/components/atoms', it resolves with name 'existing shared native atom library' and writes [] without writing files; otherwise it resolves with name 'HTML and SVG atoms' and writes set to the writePlannedFiles result.",
+						"description": "Resolves to a GenerateResult with kind 'elements' and exportsUpdated always false. When atomLibrary(root) is not 'src/components/atoms', it resolves with name 'existing shared native atom library' and writes [] without writing files; otherwise it resolves with name 'HTML and SVG atoms' and writes reporting created, skipped or overwritten files. A canonical local atom with an existing UID is skipped, and a forced replacement carries its UID forward.",
 						"examples": [
 							{
 								"kind": "elements",
@@ -118,7 +118,7 @@
 					{
 						"name": "Element generation failure",
 						"type": "propagated",
-						"description": "Rejections from detectProjectKind, ensureParents and writePlannedFiles, and exceptions from atomLibrary(root), atomicComponentFiles() or process.cwd() (called only when root is undefined or null), propagate unchanged. The implementation has no try/catch, so no success result is returned when one of them fails."
+						"description": "Project detection, library discovery, planning and filesystem failures propagate, including overwrite refusal for modified files without force. A missing native atom is allowed and is created by the writer."
 					}
 				],
 				"errorStatus": "declared"
