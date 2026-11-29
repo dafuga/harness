@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-otp-route",
+	"title": "function.accounts-access-vault-otp-route examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-otp-route"],
+	"builds": [],
+	"states": [
+		{
+			"id": "totp-expires-at-the-end-of-its-step",
+			"title": "TOTP expires at the end of its step",
+			"coverage": "required"
+		},
+		{
+			"id": "sms-is-entered-on-the-phone-with-autofill",
+			"title": "SMS is entered on the phone with autofill",
+			"coverage": "required"
+		},
+		{
+			"id": "push-asks-for-device-confirmation",
+			"title": "Push asks for device confirmation",
+			"coverage": "required"
+		},
+		{
+			"id": "stops-on-a-channel-the-recipe-does-not-allow",
+			"title": "Stops on a channel the recipe does not allow",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-otp-route.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"totp-expires-at-the-end-of-its-step",
+				"sms-is-entered-on-the-phone-with-autofill",
+				"push-asks-for-device-confirmation",
+				"stops-on-a-channel-the-recipe-does-not-allow"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"totp-expires-at-the-end-of-its-step",
+				"sms-is-entered-on-the-phone-with-autofill",
+				"push-asks-for-device-confirmation",
+				"stops-on-a-channel-the-recipe-does-not-allow"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"totp-expires-at-the-end-of-its-step",
+				"sms-is-entered-on-the-phone-with-autofill",
+				"push-asks-for-device-confirmation",
+				"stops-on-a-channel-the-recipe-does-not-allow"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
