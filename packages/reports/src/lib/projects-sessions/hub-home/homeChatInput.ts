@@ -1,6 +1,7 @@
 // @harness-uid u_shlebgkfvv
 import { z } from 'zod';
 import { sanitizeText } from '../project-overview/projectOverviewPrivacy';
+import { trackerInfoId } from './homeForYou';
 
 const text = z
 	.string()
@@ -9,6 +10,18 @@ const text = z
 const id = z.string().min(1).max(200);
 
 export const chatId = z.string().uuid();
+
+/** The acknowledgement goes through a linked device. Hosted Home writes use homeChatInput. */
+export const homeInfoReadInput = z.strictObject({
+	id: chatId,
+	kind: z.literal('info-read'),
+	agentId: z.literal('cos'),
+	itemId: z.string().regex(/^[a-z0-9-]{1,80}$/i),
+	question: z.null(),
+	text: z.literal('Mark as read'),
+	infoIds: z.array(trackerInfoId).nonempty()
+});
+export type HomeInfoReadInput = z.infer<typeof homeInfoReadInput>;
 
 /** `<computer>#<run>`: one exact Tracker run, never "whichever session is there now". */
 export const homeRunId = z.string().regex(/^[^\s#]{1,100}#[1-9][0-9]{0,15}$/);

@@ -4,9 +4,19 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { homeInfoReadInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 
 /** Whether this computer reported what the write targets: an ask, an item, a run or a reminder. */
 export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeChatInput) {
+	const info = homeInfoReadInput.safeParse(message);
+	if (info.success) {
+		const { itemId, infoIds } = info.data;
+		return Boolean(
+			snapshot.liveOverview?.forYou?.some(
+				(card) => card.itemId === itemId && card.messages.some(({ id }) => infoIds.includes(id))
+			)
+		);
+	}
 	if (message.armed)
 		return Boolean(
 			snapshot.reminders?.some(

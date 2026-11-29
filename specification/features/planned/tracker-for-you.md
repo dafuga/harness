@@ -9,3 +9,9 @@ Daniel can find updates and answers on their Tracker item and acknowledge them a
 - `tracker read <id>` and the Home action preserve history. Acknowledging an older view preserves any newer message. Retrying an acknowledgement keeps the same result.
 - Chief of Staff includes unread items on status ticks and uses the same feature to track questions it cannot answer immediately. Launch briefs instruct sessions when to post information.
 - A local SQLite fixture exercises the journal, read API and digest at zero paid calls. Browser and native fixtures use synthetic messages without touching the live Tracker. The release is verified on each requested surface.
+
+## Verification setup
+
+The existing fixture adapters supply synthetic Tracker items and a linked Mac response. They exercise the shared board and receipt handling without contacting a paid provider or a live Tracker. Test rejection of malformed acknowledgements and preservation of updates that arrive after a card opens. Use those fixtures for browser screenshots and the delivery video, with a visible MOCK label in the walkthrough. Update the fixtures with the feature when the linked response or receipt changes.
+
+Allow about 15 minutes and no metered provider calls for the single installed web, Mac and iPhone acceptance pass. Verify the same acknowledgement from the real Home through a linked Mac and back through Tracker sync before closing the item.

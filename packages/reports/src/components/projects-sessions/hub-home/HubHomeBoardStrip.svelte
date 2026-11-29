@@ -7,7 +7,7 @@
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardComputer, boardQuota, boardSessions } from './hubHomeBoardView';
 	import { boardComputerName } from './hubHomeBoardText';
-	import { quotaReset, warningFor, warningLabel } from './hubHomePresentation';
+	import { count, quotaReset, warningFor, warningLabel } from './hubHomePresentation';
 	import { shortNames } from './hubQuotaPills';
 	import { shortLine } from './hubQuotaWindows';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
@@ -35,6 +35,9 @@
 	);
 	const infoCount = $derived(live?.forYou?.length ?? 0);
 	const forYouCount = $derived(view.openAsks.length + infoCount);
+	const forYouSummary = $derived(
+		`${count(view.openAsks.length, 'decision')} · ${count(infoCount, 'unread update')}`
+	);
 	const oldest = $derived(view.openAsks.map((ask) => ask.since).sort()[0]);
 	const machines: HomeComputer[] = $derived(
 		(live?.machines ?? read?.machines ?? []).slice().sort(compareOverviewMachines)
@@ -68,14 +71,14 @@
 		type="button"
 		class="hb-stat hb-stat-needs"
 		data-needs={view.openAsks.length > 0 || undefined}
-		aria-label={`For you · ${view.openAsks.length} decisions · ${infoCount} unread updates`}
+		aria-label={`For you · ${forYouSummary}`}
 		onclick={() => showColumn('needs')}
 	>
 		<hx-span class="hb-label"><hx-span class="hb-wide">For you</hx-span></hx-span>
 		<hx-strong class="hb-number">{forYouCount}</hx-strong>
 		<hx-span class="hb-sub hb-wide"
 			>{infoCount
-				? `${view.openAsks.length} decisions · ${infoCount} unread updates`
+				? forYouSummary
 				: oldest
 					? `Oldest waiting ${waitAge(oldest, view.now)}`
 					: 'Nothing waiting'}</hx-span
