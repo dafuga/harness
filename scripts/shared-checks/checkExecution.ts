@@ -29,8 +29,7 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked && saved.plannerVersion === plannerVersion ? saved : undefined;
+	const previous = release ? undefined : currentCheckPlan(queue, candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
@@ -68,6 +67,11 @@ export async function executeCandidate(
 		);
 		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
 	});
+}
+
+function currentCheckPlan(queue: CheckQueue, candidate: CandidateTree): CheckPlan | undefined {
+	const cached = queue.plan(candidate);
+	return cached?.importsChecked && cached.plannerVersion === plannerVersion ? cached : undefined;
 }
 
 async function runCandidateChecks(

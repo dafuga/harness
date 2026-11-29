@@ -51,7 +51,7 @@ function githubPushHelper(repo: string, args: string[], result: SpawnSyncReturns
 	if (args.slice(1).find((arg) => !arg.startsWith('-')) !== 'origin') return;
 	const gh = join(macGitBin(), 'gh');
 	if (!existsSync(gh)) return;
-	const remote = checkGit(repo, ['remote', 'get-url', '--push', 'origin']);
+	const remote = checkGit(repo, ['remote', 'get-url', '--push', '--all', 'origin']);
 	if (!/^https:\/\/github\.com\/dafuga\/harness(?:\.git)?$/i.test(remote)) return;
 	const config = 'credential.https://github.com.helper';
 	return ['-c', `${config}=`, '-c', `${config}=!${gh} auth git-credential`];
