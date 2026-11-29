@@ -1,9 +1,9 @@
 // @harness-uid u_dbqtdrtrfx
 import { randomBytes } from 'node:crypto';
-import type { ServerResponse } from 'node:http';
-import type { ViewerDeviceRepository } from '../../../repositories/execution-runtimes/ViewerDeviceRepository';
+import type { IncomingHttpHeaders, ServerResponse } from 'node:http';
 import type { ViewerAccess } from '../../../repositories/execution-runtimes/ViewerDeviceRepository.types';
 import { viewerSessionMs } from '../../../utils/execution-runtimes/createViewerAccess';
+import type { ViewerAdmission } from '../ContainerViewerGateService.types';
 import { viewerCookie } from './viewerRequest';
 
 const headers = {
@@ -13,6 +13,14 @@ const headers = {
 	'x-content-type-options': 'nosniff',
 	'x-frame-options': 'DENY'
 };
+
+/** Starts a new navigation from the viewer origin so existing Strict cookies can be sent. */
+export function retryViewerNavigation(response: ServerResponse): void {
+	response.writeHead(200, headers);
+	response.end(`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url=/"><title>Open viewer</title>
+<a href="/">Open viewer</a></html>`);
+}
 
 /** The only page an unapproved device can see. It shows nothing of the browser. */
 export function sendPairingPage(response: ServerResponse, code: string, cookie?: string): void {
@@ -29,17 +37,24 @@ export function sendPairingPage(response: ServerResponse, code: string, cookie?:
 
 export function sendViewerPairing(
 	response: ServerResponse,
-	devices: ViewerDeviceRepository,
-	access: Exclude<ViewerAccess, { status: 'approved' }>,
-	secure: boolean
+	requestHeaders: IncomingHttpHeaders,
+	admission: ViewerAdmission,
+	access: Exclude<ViewerAccess, { status: 'approved' }>
 ): void {
+	if (requestHeaders['sec-fetch-site'] === 'cross-site') {
+		// Navigating again from the viewer origin restores a legacy Strict cookie.
+		if (requestHeaders['sec-fetch-dest'] === 'document') retryViewerNavigation(response);
+		else refuse(response, 403);
+		return;
+	}
 	if (access.status === 'pending') {
 		sendPairingPage(response, access.code);
 		return;
 	}
-	const { token, code } = devices.request();
+	const { token, code } = admission.devices.request();
+	const secure = admission.expiresAt !== undefined;
 	const age = secure ? viewerSessionMs / 1000 : 31_536_000;
-	const cookie = `${viewerCookie(secure)}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}`;
+	const cookie = `${viewerCookie(secure)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}`;
 	sendPairingPage(response, code, secure ? `${cookie}; Secure` : cookie);
 }
 

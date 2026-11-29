@@ -68,27 +68,29 @@ export class ContainerViewerGateService {
 	private async serve(request: IncomingMessage, response: ServerResponse): Promise<void> {
 		const admission = await admitViewer(request, this.config, this.hosts);
 		if (!admission) return refuse(response, 403);
-		const path = new URL(request.url ?? '/', 'http://viewer').pathname;
 		const secure = admission.expiresAt !== undefined;
 		const access = admission.devices.access(viewerToken(request, secure));
-		if (request.method === 'POST' && path === '/navigate') {
+		if (
+			request.method === 'POST' &&
+			new URL(request.url ?? '/', 'http://viewer').pathname === '/navigate'
+		) {
 			if (request.headers.origin !== admission.origin || access.status !== 'approved')
 				return refuse(response, 403);
 			return navigateViewer(request, response, this.cdp);
 		}
 		if (request.method !== 'GET') return refuse(response, 403);
-		return this.servePage(response, path, admission, access);
+		return this.servePage(request, response, admission, access);
 	}
 
 	private async servePage(
+		request: IncomingMessage,
 		response: ServerResponse,
-		path: string,
 		admission: ViewerAdmission,
 		access: ViewerAccess
 	): Promise<void> {
+		const path = new URL(request.url ?? '/', 'http://viewer').pathname;
 		if (access.status !== 'approved') {
-			if (path === '/')
-				sendViewerPairing(response, admission.devices, access, admission.expiresAt !== undefined);
+			if (path === '/') sendViewerPairing(response, request.headers, admission, access);
 			else refuse(response, 403);
 		} else if (path === '/')
 			response.writeHead(302, { location: '/viewer', 'cache-control': 'no-store' }).end();

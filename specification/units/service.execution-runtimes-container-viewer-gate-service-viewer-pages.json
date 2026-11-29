@@ -9,11 +9,22 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts"],
-		"symbols": ["sendPairingPage", "sendViewerPairing", "sendViewerControls", "refuse"]
+		"symbols": [
+			"retryViewerNavigation",
+			"sendPairingPage",
+			"sendViewerPairing",
+			"sendViewerControls",
+			"refuse"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "retryViewerNavigation.response",
+				"type": "ServerResponse",
+				"required": true
+			},
 			{
 				"name": "sendPairingPage.response",
 				"type": "ServerResponse",
@@ -35,18 +46,18 @@
 				"required": true
 			},
 			{
-				"name": "sendViewerPairing.devices",
-				"type": "ViewerDeviceRepository",
+				"name": "sendViewerPairing.requestHeaders",
+				"type": "IncomingHttpHeaders",
+				"required": true
+			},
+			{
+				"name": "sendViewerPairing.admission",
+				"type": "ViewerAdmission",
 				"required": true
 			},
 			{
 				"name": "sendViewerPairing.access",
 				"type": "Exclude<ViewerAccess, { status: 'approved' }>",
-				"required": true
-			},
-			{
-				"name": "sendViewerPairing.secure",
-				"type": "boolean",
 				"required": true
 			},
 			{
@@ -67,6 +78,10 @@
 		],
 		"outputs": [
 			{
+				"name": "retryViewerNavigation",
+				"type": "void"
+			},
+			{
 				"name": "sendPairingPage",
 				"type": "void"
 			},
@@ -86,6 +101,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "retryViewerNavigation",
+				"inputs": [
+					{
+						"name": "retryViewerNavigation.response",
+						"type": "ServerResponse",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryViewerNavigation",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "sendPairingPage",
 				"inputs": [
@@ -123,18 +156,18 @@
 						"required": true
 					},
 					{
-						"name": "sendViewerPairing.devices",
-						"type": "ViewerDeviceRepository",
+						"name": "sendViewerPairing.requestHeaders",
+						"type": "IncomingHttpHeaders",
+						"required": true
+					},
+					{
+						"name": "sendViewerPairing.admission",
+						"type": "ViewerAdmission",
 						"required": true
 					},
 					{
 						"name": "sendViewerPairing.access",
 						"type": "Exclude<ViewerAccess, { status: 'approved' }>",
-						"required": true
-					},
-					{
-						"name": "sendViewerPairing.secure",
-						"type": "boolean",
 						"required": true
 					}
 				],
@@ -199,6 +232,11 @@
 		},
 		{
 			"unit": "repository.execution-runtimes-viewer-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate",
 			"via": "import",
 			"origin": "derived"
 		},
