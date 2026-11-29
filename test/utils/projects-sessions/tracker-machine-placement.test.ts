@@ -8,6 +8,7 @@ import {
 	trackerMachineStatus
 } from '../../../src/utils/projects-sessions/trackerMachineStatus';
 import type { TrackerResourceSample } from '../../../src/utils/projects-sessions/trackerMachine.types';
+import { assignUnnamedLaunch, hubNode, peerNode } from '../../support/trackerFleetFixture';
 import { resourceSample } from '../../support/trackerMachineFixture';
 
 const now = Date.parse('2026-11-26T12:00:00Z');
@@ -160,3 +161,23 @@ test('never recommends an overloaded or offline computer', () => {
 	expect(placeTrackerWork([offline, busy], { kind: 'browser-tests' }).recommended).toBeNull();
 	expect(placement.ranked.at(-1)).toMatchObject({ node: 'harbor-mbp-2', score: null });
 });
+
+test.each([
+	['Update a README', 1, 19, peerNode],
+	['Update a README', 10, 1, peerNode],
+	['Run the full build', 1, 19, hubNode],
+	['Run the full build', 0, 19, peerNode],
+	['Open Chrome to inspect a page', 0, 19, null]
+])(
+	'the hub assigns unnamed work by workload and slots (%s, %i vs %i)',
+	async (title, primarySlots, peerSlots, target) => {
+		const shown = await assignUnnamedLaunch(title, primarySlots, peerSlots);
+		expect(shown).toMatchObject({ computer: target, launch_target: target });
+		if (target) {
+			const profile = title.startsWith('Run') ? 'CPU-heavy' : 'memory-heavy';
+			expect(shown.notes_log.at(-1).text).toMatch(
+				new RegExp(`${profile}.*needs .* cores and .* GB RAM`)
+			);
+		}
+	}
+);

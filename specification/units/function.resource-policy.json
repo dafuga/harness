@@ -9,20 +9,53 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/services/execution-runtimes/resource-queue-service/resource-policy/moduleCheckAdmission.ts",
 			"src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts"
 		],
 		"symbols": [
+			"moduleCheckTarget",
+			"limitModuleChecks",
+			"moduleCheckTarget",
 			"Budget",
 			"resourcePressure",
 			"memoryReserve",
 			"impossibleRequest",
-			"resourcePolicy",
-			"moduleCheckTarget"
+			"resourcePolicy"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "moduleCheckTarget.cores",
+				"type": "number",
+				"required": true,
+				"description": "Number of logical or quota-limited cores available to this host."
+			},
+			{
+				"name": "moduleCheckTarget.cpuAvailable",
+				"type": "number",
+				"required": true,
+				"description": "Measured currently available capacity, in cores."
+			},
+			{
+				"name": "limitModuleChecks.jobs",
+				"type": "ResourceJob[]",
+				"required": true,
+				"description": "Resource queue snapshot with model-turn identities excluded from ordinary CPU reservations."
+			},
+			{
+				"name": "limitModuleChecks.sample",
+				"type": "ResourceSnapshot",
+				"required": true,
+				"description": "Current host CPU availability and free physical memory used to select ordinary check slots."
+			},
+			{
+				"name": "limitModuleChecks.order",
+				"type": "(left: ResourceJob, right: ResourceJob) => number",
+				"required": true,
+				"description": "Comparator used to retain the queue’s existing priority and sequence ordering."
+			},
 			{
 				"name": "resourcePressure.sample",
 				"type": "ResourceSnapshot",
@@ -94,18 +127,6 @@
 				"type": "number",
 				"required": false,
 				"description": "Current epoch time in milliseconds for telemetry freshness, queue ordering or lease expiry."
-			},
-			{
-				"name": "moduleCheckTarget.cores",
-				"type": "number",
-				"required": true,
-				"description": "Number of logical or quota-limited cores available to this host."
-			},
-			{
-				"name": "moduleCheckTarget.cpuAvailable",
-				"type": "number",
-				"required": true,
-				"description": "Measured currently available capacity, in cores."
 			}
 		],
 		"outputs": [
@@ -133,6 +154,70 @@
 		"errors": [],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "moduleCheckTarget",
+				"inputs": [
+					{
+						"name": "moduleCheckTarget.cores",
+						"type": "number",
+						"required": true,
+						"description": "Number of logical or quota-limited cores available to this host."
+					},
+					{
+						"name": "moduleCheckTarget.cpuAvailable",
+						"type": "number",
+						"required": true,
+						"description": "Measured currently available capacity, in cores."
+					}
+				],
+				"outputs": [
+					{
+						"name": "moduleCheckTarget",
+						"type": "number",
+						"description": "Maximum simultaneous ordinary local checks after accounting for the host and release reserve."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "limitModuleChecks",
+				"inputs": [
+					{
+						"name": "limitModuleChecks.jobs",
+						"type": "ResourceJob[]",
+						"required": true,
+						"description": "Resource queue snapshot with model-turn identities excluded from ordinary CPU reservations."
+					},
+					{
+						"name": "limitModuleChecks.sample",
+						"type": "ResourceSnapshot",
+						"required": true,
+						"description": "Current host CPU availability and free physical memory used to select ordinary check slots."
+					},
+					{
+						"name": "limitModuleChecks.order",
+						"type": "(left: ResourceJob, right: ResourceJob) => number",
+						"required": true,
+						"description": "Comparator used to retain the queue’s existing priority and sequence ordering."
+					}
+				],
+				"outputs": [
+					{
+						"name": "limitModuleChecks",
+						"type": "unknown",
+						"description": "Queue entries eligible for standard resource admission. Running checks stay present as CPU and memory headroom fall."
+					}
+				],
+				"errors": [
+					{
+						"name": "Comparator error",
+						"type": "thrown",
+						"description": "A caller-provided ordering function that throws interrupts selection before any queue state changes."
+					}
+				],
+				"errorStatus": "declared"
+			},
 			{
 				"name": "resourcePressure",
 				"inputs": [
@@ -256,32 +341,6 @@
 						"name": "resourcePolicy",
 						"type": "{ granted: string[]; reason: string | null; }",
 						"description": "IDs admitted by priority and bounded parent pools, plus the public waiting reason."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "moduleCheckTarget",
-				"inputs": [
-					{
-						"name": "moduleCheckTarget.cores",
-						"type": "number",
-						"required": true,
-						"description": "Number of logical or quota-limited cores available to this host."
-					},
-					{
-						"name": "moduleCheckTarget.cpuAvailable",
-						"type": "number",
-						"required": true,
-						"description": "Measured currently available capacity, in cores."
-					}
-				],
-				"outputs": [
-					{
-						"name": "moduleCheckTarget",
-						"type": "number",
-						"description": "Maximum simultaneous ordinary local checks after accounting for the host and release reserve."
 					}
 				],
 				"errors": [],
