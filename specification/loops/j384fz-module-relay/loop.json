@@ -1,0 +1,45 @@
+{
+	"name": "j384fz-module-relay",
+	"goal": "Prove exact NUC assignment intake, one claim, and reviewed checkpoint-only return via Git bundles across disposable repositories.",
+	"createdAt": "2026-11-29T22:37:36.910Z",
+	"updatedAt": "2026-11-29T22:48:40.886Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:38:47.263Z",
+			"evidence": "Provider-free fixture exercises the real Git transport artifacts in two disposable repositories. Production entry point uses the existing primary SSH route only; first launch is separately authorized. Preserve queue revision, source commit/tree, contract hash, assignment and attempt; return a single reviewed checkpoint and a strict receipt."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:48:37.983Z",
+			"evidence": "Primary issue/send/receive and NUC ingest/start/collect use the pinned queue and native task review. The SSH/SFTP transport drops to harness before file and process operations."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:48:40.886Z",
+			"evidence": "Provider-free local fixture exercises Git bundle intake and return with a native worker, real native verify and review, stale or mismatched rejection, concurrent claim and receipt replay, and strict sanitization."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
