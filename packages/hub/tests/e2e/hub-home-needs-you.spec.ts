@@ -22,11 +22,9 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const rows = needCards(page);
 		if (size === 'phone')
 			await expect(
-				page
-					.getByRole('group', { name: 'Show one column' })
-					.getByRole('button', { name: /Blocked/ })
-			).toHaveAccessibleName(/2 need you/);
-		else await expect(needsYou(page).getByText(/2 need you/)).toBeVisible();
+				page.getByRole('group', { name: 'Show one column' }).getByRole('button').first()
+			).toHaveText(/^\s*2\s*Needs you\s*$/);
+		else await expect(needsYou(page).locator('.hb-column-head .hb-count')).toHaveText('2');
 		await expect(rowOf(page, 'harbor')).toContainText(/waiting \d+[mhd].*Ship harbor\?/s);
 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
 		await expect(needsYou(page).locator('input, textarea, select, form')).toHaveCount(0);
@@ -52,7 +50,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(page.getByRole('region', { name: 'Agents', exact: true })).toHaveCount(0);
 		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
 		await page.getByRole('link', { name: 'Home', exact: true }).click();
-		await showColumn(page, 'Blocked');
+		await showColumn(page, 'Needs you');
 		await expect(rows).toHaveCount(2);
 
 		await talk(page, 'harbor');

@@ -25,7 +25,7 @@
 		view: HomeView;
 		live?: HomeLiveOverview;
 		open: OpenHomeSection;
-		showColumn: (column: 'progress' | 'blocked') => void;
+		showColumn: (column: 'progress' | 'needs') => void;
 	} = $props();
 	/** An older Mac sends no live overview; its Tracker reading still counts and lists computers. */
 	const read = $derived(view.overview?.status === 'ready' ? view.overview : null);
@@ -58,7 +58,7 @@
 		type="button"
 		class="hb-stat hb-stat-needs"
 		data-needs={view.openAsks.length > 0 || undefined}
-		onclick={() => showColumn('blocked')}
+		onclick={() => showColumn('needs')}
 	>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Needs you</hx-span></hx-span>
 		<hx-strong class="hb-number">{view.openAsks.length}</hx-strong>
