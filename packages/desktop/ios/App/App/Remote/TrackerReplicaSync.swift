@@ -34,6 +34,11 @@ extension RemoteSession {
 
     func refreshTracker() {
         queue.async {
+            if self.state == "offline", self.record != nil {
+                self.attempts = 0
+                self.connect()
+                return
+            }
             self.trackerDelay = 60
             self.pullTracker()
         }

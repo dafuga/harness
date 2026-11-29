@@ -22,7 +22,9 @@
 				place-items: center;
 				padding: var(--hx-space-24, 24px);
 				color: var(--hx-color-text-supporting, #e9edf2);
-				font: 500 0.875rem system-ui, sans-serif;
+				font:
+					500 0.875rem system-ui,
+					sans-serif;
 				text-align: center;
 			}
 			html[data-theme='light'] .startup-status {
@@ -52,10 +54,14 @@
 				min-height: 44px;
 			}
 			@keyframes startup-spin {
-				to { transform: rotate(360deg); }
+				to {
+					transform: rotate(360deg);
+				}
 			}
 			@media (prefers-reduced-motion: reduce) {
-				.startup-spinner { animation: none; }
+				.startup-spinner {
+					animation: none;
+				}
 			}
 		</style>
 		<script>

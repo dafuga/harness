@@ -43,8 +43,7 @@
 	let phoneReady = $state(false);
 	const loading = $derived(
 		phone
-			? !phoneReady &&
-					(!phoneState || phoneState === 'connecting' || phoneState === 'online')
+			? !phoneReady && (!phoneState || phoneState === 'connecting' || phoneState === 'online')
 			: native && !source?.settled
 	);
 	const connectionFailed = $derived(
@@ -54,17 +53,25 @@
 	// Keep the initial board covered through the first online read. Later connection changes
 	// belong in the board's Connection dialog, which must stay mounted while a user pairs.
 	$effect(() => {
-		if (!phone || !phoneState || phoneReady || phoneState === 'connecting' || phoneState === 'offline')
+		if (
+			!phone ||
+			!phoneState ||
+			phoneReady ||
+			phoneState === 'connecting' ||
+			phoneState === 'offline'
+		)
 			return;
 		if (phoneState !== 'online') {
 			phoneReady = true;
 			return;
 		}
 		let active = true;
-		void tick().then(() => source?.sync()).then(() => {
-			if (!active || remote.phone.status?.state !== 'online') return;
-			phoneReady = true;
-		});
+		void tick()
+			.then(() => source?.sync())
+			.then(() => {
+				if (!active || remote.phone.status?.state !== 'online') return;
+				phoneReady = true;
+			});
 		return () => void (active = false);
 	});
 
@@ -106,6 +113,11 @@
 		};
 	});
 
+	async function retryConnection() {
+		await account.environment?.tracker?.refresh().catch(() => undefined);
+		await remote.phone.retry();
+	}
+
 	function offerOverview(environment: Environment): () => void {
 		const bridge = environment.bridge;
 		let active = true;
@@ -143,7 +155,12 @@
 			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
 			{#if connectionFailed}
 				<hx-p role="alert">Could not reach your Mac.</hx-p>
-				<hx-button type="button" class="startup-retry" disabled={remote.phone.busy} onclick={() => void remote.phone.retry()}>
+				<hx-button
+					type="button"
+					class="startup-retry"
+					disabled={remote.phone.busy}
+					onclick={() => void retryConnection()}
+				>
 					Try again
 				</hx-button>
 			{:else}
