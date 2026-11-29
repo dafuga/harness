@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.service.development-tooling-tracker-bundle-native-activation-lock",
+	"uid": "u_tqudg6lphc",
 	"kind": "service",
 	"title": "nativeActivationLock",
 	"responsibility": "Holds a stable macOS kernel lock while one installer activates a device.",
@@ -10,9 +11,7 @@
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/nativeActivationLock.ts"
 		],
-		"symbols": [
-			"withNativeActivationLock"
-		]
+		"symbols": ["withNativeActivationLock"]
 	},
 	"contract": {
 		"origin": "declared",
