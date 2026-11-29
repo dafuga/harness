@@ -55,7 +55,10 @@ function formatItemDetail(item: NativeTrackerItemDetail): string {
 	lines.push(...itemNotes(item));
 	if (item.callback) lines.push(`  callback: ${item.callback.target} on ${item.callback.node}`);
 	lines.push(...recurringDetails(item), ...launchDetails(item));
-	for (const run of item.runs ?? []) lines.push(`  run ${formatListedRun(run)}`);
+	const runs = item.runs ?? [];
+	if (runs.length > 5)
+		lines.push(`  runs: latest 5 of ${runs.length}; tracker runs --item ${item.id}`);
+	for (const run of runs.slice(-5)) lines.push(`  run ${formatListedRun(run)}`);
 	lines.push(`  created ${item.created_at} on ${item.created_by}; updated ${item.updated_at}`);
 	return lines.join('\n');
 }
