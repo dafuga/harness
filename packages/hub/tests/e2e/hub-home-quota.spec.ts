@@ -72,6 +72,9 @@ for (const width of [1440, 768, 390])
 			id: 'gemini',
 			provider: 'gemini',
 			plan: 'Google AI Ultra (MOCK)',
+			account: null,
+			history: [],
+			agents: [],
 			limits: [
 				{ id: 'weekly', label: 'Weekly · Gemini', left: 99.99, resetsAt },
 				{ id: 'session', label: '5-hour · Gemini', left: 99.98, resetsAt },
@@ -97,6 +100,7 @@ for (const width of [1440, 768, 390])
 			await expect(
 				card.getByRole('meter', { name: `${window} · Claude and GPT remaining` })
 			).toHaveAttribute('aria-valuenow', '100');
+		await card.scrollIntoViewIfNeeded();
 		await capture(page, `quota-dialog-gemini-${width}`);
 	});
 

@@ -97,7 +97,11 @@ async function readGeminiQuotaScreen(): Promise<string> {
 		);
 	try {
 		await exec(agy, ['models'], { cwd: directory, env, timeout: 8_000 });
-		const settings = JSON.stringify({ useG1Credits: false, trustedWorkspaces: [directory] });
+		const settings = JSON.stringify({
+			useG1Credits: false,
+			modelProvider: '',
+			trustedWorkspaces: [directory]
+		});
 		await run([
 			'new-session',
 			'-d',
