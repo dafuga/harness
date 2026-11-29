@@ -172,7 +172,7 @@ test('a seeded Tracker decision survives a live reorder during a slow write', as
 		await chain.tracker.ask('fixtureother', original);
 		await page.goto('/');
 		await expect(indicator(page)).toHaveText('Live');
-		await showColumn(page, 'Needs you');
+		await showColumn(page, 'For you');
 		await shows(page, original);
 		chain.tracker.add('fixturelive', 'Fixture realtime item');
 		const question = 'Hold for the next window?';

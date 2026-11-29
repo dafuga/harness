@@ -216,7 +216,7 @@ export async function needsYouHome(
 		}
 	await page.goto('/');
 	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;
 }

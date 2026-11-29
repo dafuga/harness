@@ -28,14 +28,14 @@ const entity = (project: string, branch: string, rest = '') =>
 	`/projects/${project}/harness/branch/${branch}/pages/page%3Aactivity${rest}`;
 const saved = '2026-10-12T08:00:00.000Z';
 
-/** The signed-in board Home: the open question under Needs you, then Projects behind its button. */
+/** The signed-in board Home: the open question under For you, then Projects behind its button. */
 async function expectSignedInHome(page: Page) {
-	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
+	const asked = page.getByRole('region', { name: 'For you', exact: true });
 	await expect(
 		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
 	).toBeVisible();
 	await captureSignedInHome(page);
-	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
+	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('For you');
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	const projects = await openHomeProjects(page);
 	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
@@ -98,7 +98,7 @@ test('signed-in Home lists personal reminders and Needs you leaves them out', as
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
 	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
-	/** The board has no header link here: its "Needs you" number opens that column. */
+	/** The board has no header link here: its "For you" number opens that column. */
 	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(reminders).toHaveCount(0);

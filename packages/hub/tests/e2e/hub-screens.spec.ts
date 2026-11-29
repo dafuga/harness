@@ -142,8 +142,8 @@ for (const size of sizes) {
 	test(`Hub links open apart from Tracker actions at ${size.id}`, async ({ page }) => {
 		await page.setViewportSize(size);
 		const fixture = await homeWithLinks(page);
-		await showColumn(page, 'Needs you');
-		const board = column(page, 'Needs you');
+		await showColumn(page, 'For you');
+		const board = column(page, 'For you');
 		const asked = needCards(page).filter({ hasText: itemLinks.title.slice(8, 23) });
 		await checkLink(asked, itemLinks.question);
 		await expect(board.locator('button a, a button')).toHaveCount(0);
