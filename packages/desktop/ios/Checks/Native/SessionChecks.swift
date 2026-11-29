@@ -39,6 +39,11 @@ func lockChecks() {
     check(bench.status["locked"] as? Bool == false, "an unlocked computer is stated as unlocked")
     bench.event(bench.link, "connection", 3, ["kind": "host", "state": "suspending"])
     check(bench.state == "offline" && bench.status["locked"] == nil, "a computer going to sleep is offline and has no lock state")
+    let previous = bench.link
+    bench.session.refreshTracker()
+    bench.settle()
+    check(bench.state == "connecting" && bench.link !== previous && previous.closed,
+          "a manual refresh retries the existing pairing immediately")
 }
 
 func staleChecks() {
