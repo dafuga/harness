@@ -145,8 +145,19 @@
 		gap: var(--hx-space-8);
 		min-height: 60px;
 	}
-	.hh-home .hh-account:has(.hh-freshness) {
-		flex: none;
+	.hh-home .hh-topbar:has(.hb-nav .po-action) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		row-gap: 0;
+	}
+	.hh-home .hh-topbar .hb-nav {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		margin: 0 0 var(--hx-space-8);
+	}
+	.hh-home .hb-nav + .hh-account {
+		grid-column: 3;
+		grid-row: 1;
 	}
 	.hh-home .hh-crumb,
 	.hh-home .hh-account-name {
