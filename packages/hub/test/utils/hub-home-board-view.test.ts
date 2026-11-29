@@ -144,23 +144,46 @@ describe('the stats strip and card words', () => {
 		expect(boardSessions(undefined)).toEqual({ total: 0, detail: 'Nothing running' });
 	});
 
-	test('a computer shows load only when it reported both load and cores', () => {
+	test('a computer shows reported CPU, RAM and active work, and drops stale readings', () => {
 		const machine = { name: 'studio-mac', status: 'busy' as const };
-		const loaded = { ...machine, resources: { loadOne: 6, cores: 8 } };
+		const loaded = {
+			...machine,
+			agentCount: 0,
+			testRunnerCount: 2,
+			reasons: ['Memory pressure is elevated'],
+			resources: {
+				loadOne: 9,
+				cores: 8,
+				ramAvailableMB: 4096,
+				ramTotalMB: 16384,
+				memoryPressure: 'warn' as const
+			}
+		};
 
-		expect(boardComputer(loaded, live())).toMatchObject({
+		expect(boardComputer(loaded)).toMatchObject({
 			word: 'Busy',
-			load: 75,
-			detail: '1 session · 75% load'
+			cpu: { value: '9 load / 8 cores', filled: 100 },
+			ram: { value: '12 / 16 GB used', filled: 75 },
+			pressure: 'Elevated pressure',
+			reason: 'Memory pressure is elevated',
+			work: '2 test runners'
 		});
-		expect(boardComputer(machine, live())).toMatchObject({ load: null, detail: '1 session' });
-		expect(boardComputer({ ...loaded, status: 'offline' }, live())).toMatchObject({
+		expect(boardComputer(machine)).toMatchObject({
+			cpu: null,
+			ram: null,
+			work: 'Work not reported'
+		});
+		expect(boardComputer({ ...loaded, status: 'offline' })).toMatchObject({
 			word: 'Offline',
-			load: null,
-			detail: 'Not reachable'
+			cpu: null,
+			ram: null,
+			pressure: undefined,
+			work: 'Not reachable'
 		});
 	});
+});
 
+describe('card words', () => {
 	test('models and computers read as names, and unknown ones are kept as recorded', () => {
 		expect(boardModel('claude-sonnet-5-5:high')).toBe('Sonnet 5.5');
 		expect(boardModel('gpt-6.2-sol')).toBe('Sol 6.2');

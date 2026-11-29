@@ -25,7 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte"
 		],
-		"symbols": ["HubHomeBoardStrip"]
+		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.resource"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -61,7 +61,32 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeBoardStrip.resource",
+				"inputs": [
+					{
+						"name": "HubHomeBoardStrip.resource.label",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubHomeBoardStrip.resource.reading",
+						"type": "{ value: string; filled: number } | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardStrip.resource",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{

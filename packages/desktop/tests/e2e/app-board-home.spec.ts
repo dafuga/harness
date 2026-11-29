@@ -63,7 +63,7 @@ for (const scheme of ['light', 'dark'] as const) {
 		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
 		await expect(column(page, 'Needs you').locator('.hb-card[data-needs]')).toHaveCount(3);
 		const strip = page.getByRole('region', { name: 'Overall numbers' });
-		for (const text of ['Primary Mac', 'High load', 'Offline', '64% left', '22% left'])
+		for (const text of ['Primary Mac', 'Overloaded', 'Offline', '64% left', '22% left'])
 			await expect(strip).toContainText(text);
 		await expect(page.locator('.hb-card input, .hb-card textarea')).toHaveCount(0);
 	});

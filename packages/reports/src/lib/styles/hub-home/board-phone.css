@@ -55,16 +55,13 @@
 		border: 0;
 		background: none;
 	}
-	/* Each chip takes its name's width first, so a name is whole; a long one starts a new row. */
 	.hh-home .hb-computers .hb-meters {
-		display: flex;
-		flex-wrap: wrap;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--hx-space-8);
 	}
 	.hh-home .hb-computer {
-		flex: 1 0 auto;
 		max-width: 100%;
-		gap: var(--hx-space-2);
+		gap: var(--hx-space-4);
 		padding: var(--hx-space-8);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-small);
