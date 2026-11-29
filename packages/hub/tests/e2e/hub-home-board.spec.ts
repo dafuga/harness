@@ -77,15 +77,23 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(card.getByRole('button'), 'One answer target per card').toHaveCount(1);
 		const trigger = card.getByRole('button', { name: 'Answer Pick the seed catalogue layout' });
 		const panel = cardPanel(page);
-		await card.click({ position: { x: 4, y: 4 } });
+		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });
+		const background = () => card.evaluate((element) => getComputedStyle(element).backgroundColor);
+		const resting = await background();
+		await card.hover({ position: { x: 4, y: 4 } });
+		const hovered = await background();
+		expect(hovered).not.toBe(resting);
+		await page.mouse.down();
+		expect(await background()).not.toBe(hovered);
+		await page.mouse.up();
 		await expect(panel).toBeVisible();
 		await captureNeedsYou(page, `answer-panel-${size}`);
-		await panel.getByRole('button', { name: 'Close', exact: true }).click();
+		await close.click();
 		await expect(trigger).toBeFocused();
 		for (const key of ['Enter', 'Space']) {
 			await trigger.press(key);
 			await expect(panel).toBeVisible();
-			await panel.getByRole('button', { name: 'Close', exact: true }).click();
+			await close.click();
 			await expect(trigger).toBeFocused();
 		}
 		const question = (await card
