@@ -1,0 +1,164 @@
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "15795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] (node:12288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12390) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] (node:12533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:12823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number (6.6s)
+(node:13482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/e2e/hub-home-cache.spec.ts:106:1 › a refused answer refreshes an open detail to the current question (584ms)
+  ✘  3 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) (5.8s)
+(node:14059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) (6.0s)
+(node:14463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) (6.1s)
+
+
+  1) tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "agentId": "harbor",
+    -     "kind": "answer",
+    -     "option": 1,
+    -     "text": "Hold harbor",
+    -   },
+    - ]
+    + Array []
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+       98 | 		await expect
+       99 | 			.poll(() => fixture.sent)
+    > 100 | 			.toMatchObject([{ agentId: 'harbor', kind: 'answer', option: 1, text: 'Hold harbor' }]);
+          | 			 ^
+      101 | 	} finally {
+      102 | 		release();
+      103 | 	}
+        at /private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-cache.spec.ts:100:5
+
+    Error Context: test-results/hub-home-cache-the-first-t-f4a90-llows-its-new-option-number/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-9c9b5-e-answers-that-ask-desktop-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-bbb56-ge-answers-that-ask-tablet-/error-context.md
+
+  4) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-HQX1P5/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-e9dc1-nge-answers-that-ask-phone-/error-context.md
+
+  4 failed
+    tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) 
+  1 passed (32.3s)
