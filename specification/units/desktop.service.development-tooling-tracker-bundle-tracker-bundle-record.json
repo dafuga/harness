@@ -11,11 +11,7 @@
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleRecord.ts"
 		],
-		"symbols": [
-			"readRecord",
-			"writeRecord",
-			"recordRelease"
-		]
+		"symbols": ["readRecord", "writeRecord", "recordRelease"]
 	},
 	"contract": {
 		"origin": "declared",

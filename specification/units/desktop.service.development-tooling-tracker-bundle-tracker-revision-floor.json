@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
+	"uid": "u_o7wjd42x5c",
 	"kind": "service",
 	"title": "trackerRevisionFloor",
 	"responsibility": "Reads the installed Tracker source revision and rejects a candidate without proven compatible ancestry.",
@@ -21,7 +22,7 @@
 		"inputs": [
 			{
 				"name": "isTrackerRevision.value",
-				"type": "unknown",
+				"type": "JavaScript value",
 				"required": true,
 				"description": "Value to check for a full lowercase Git revision."
 			},
@@ -76,7 +77,7 @@
 				"inputs": [
 					{
 						"name": "isTrackerRevision.value",
-						"type": "unknown",
+						"type": "JavaScript value",
 						"required": true,
 						"description": "Value to check for a full lowercase Git revision."
 					}

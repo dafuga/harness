@@ -58,25 +58,32 @@ async function repointLinks(links: ReleaseLink[], release: string) {
 	return before;
 }
 
+async function bundleRefusal(
+	input: TrackerBundleInput,
+	layout: TrackerBundleLayout,
+	program: string[] | null
+): Promise<string | null> {
+	if (program !== null && !isTrackerServe(program))
+		return 'The Tracker LaunchAgent is not a Tracker service.';
+	const foreign = await foreignEntry(layout);
+	if (foreign) return `${foreign} is not a link this app owns.`;
+	const active = await input.host.activeExecutable?.();
+	if (active && !(await present(active))) return 'The loaded Tracker executable is missing.';
+	return trackerFloorRefusal(
+		[...(program ? [program[0]] : []), ...(active ? [active] : []), layout.launcher],
+		input.revision,
+		input.ancestors
+	);
+}
+
 async function apply(
 	input: TrackerBundleInput,
 	layout: TrackerBundleLayout,
 	files: ReturnType<typeof bundledTrackerFiles>
 ): Promise<TrackerBundleOutcome> {
 	const program = await readAgentProgram(layout.agent, input.host);
-	if (program !== null && !isTrackerServe(program))
-		return { status: 'refused', reason: 'The Tracker LaunchAgent is not a Tracker service.' };
-	const foreign = await foreignEntry(layout);
-	if (foreign) return { status: 'refused', reason: `${foreign} is not a link this app owns.` };
-	const active = await input.host.activeExecutable?.();
-	if (active && !(await present(active)))
-		return { status: 'refused', reason: 'The loaded Tracker executable is missing.' };
-	const floor = await trackerFloorRefusal(
-		[...(program ? [program[0]] : []), ...(active ? [active] : []), layout.launcher],
-		input.revision,
-		input.ancestors
-	);
-	if (floor) return { status: 'refused', reason: floor };
+	const refusal = await bundleRefusal(input, layout, program);
+	if (refusal) return { status: 'refused', reason: refusal };
 	const staged = await stageTrackerRelease(files, layout.releases, input.revision);
 	const executable = join(staged.directory, 'harness');
 	// Every link moves before the service restarts, so it never starts beside an older one.

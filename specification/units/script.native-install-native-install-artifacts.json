@@ -1,0 +1,232 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-native-install-artifacts",
+	"uid": "u_hipgrr74v5",
+	"kind": "script",
+	"title": "nativeInstallArtifacts",
+	"responsibility": "Verifies staged Macs, standalone Tracker releases and iPhone apps against their pinned identities.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/native-install/nativeInstallArtifacts.ts"
+		],
+		"symbols": [
+			"macManifest",
+			"signedIdentity",
+			"verifyNativeArtifact"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "macManifest.app",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path of a staged or installed Harness app bundle."
+			},
+			{
+				"name": "signedIdentity.path",
+				"type": "string",
+				"required": true,
+				"description": "Path of the artifact whose code signature is verified."
+			},
+			{
+				"name": "signedIdentity.run",
+				"type": "NativeInstallCommand",
+				"required": true,
+				"description": "Native process runner used for operating system verification and activation."
+			},
+			{
+				"name": "signedIdentity.deep",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether to verify the signatures of nested executables."
+			},
+			{
+				"name": "verifyNativeArtifact.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan with the exact source revision, owner and target pins."
+			},
+			{
+				"name": "verifyNativeArtifact.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Activation target from the release plan."
+			},
+			{
+				"name": "verifyNativeArtifact.run",
+				"type": "NativeInstallCommand",
+				"required": true,
+				"description": "Native process runner used for operating system verification and activation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "macManifest",
+				"type": "unknown",
+				"description": "Exact packaged Git revision and optional signed Tracker ancestry."
+			},
+			{
+				"name": "signedIdentity",
+				"type": "unknown",
+				"description": "Verified code signature CDHash of the staged or installed artifact."
+			},
+			{
+				"name": "verifyNativeArtifact",
+				"type": "Promise<readonly string[]>",
+				"description": "Verified Mac candidate ancestry, or an empty list for other verified artifacts."
+			}
+		],
+		"errors": [
+			{
+				"name": "NativeInstallError",
+				"type": "thrown",
+				"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "macManifest",
+				"inputs": [
+					{
+						"name": "macManifest.app",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path of a staged or installed Harness app bundle."
+					}
+				],
+				"outputs": [
+					{
+						"name": "macManifest",
+						"type": "unknown",
+						"description": "Exact packaged Git revision and optional signed Tracker ancestry."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "signedIdentity",
+				"inputs": [
+					{
+						"name": "signedIdentity.path",
+						"type": "string",
+						"required": true,
+						"description": "Path of the artifact whose code signature is verified."
+					},
+					{
+						"name": "signedIdentity.run",
+						"type": "NativeInstallCommand",
+						"required": true,
+						"description": "Native process runner used for operating system verification and activation."
+					},
+					{
+						"name": "signedIdentity.deep",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Whether to verify the signatures of nested executables."
+					}
+				],
+				"outputs": [
+					{
+						"name": "signedIdentity",
+						"type": "unknown",
+						"description": "Verified code signature CDHash of the staged or installed artifact."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "verifyNativeArtifact",
+				"inputs": [
+					{
+						"name": "verifyNativeArtifact.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan with the exact source revision, owner and target pins."
+					},
+					{
+						"name": "verifyNativeArtifact.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Activation target from the release plan."
+					},
+					{
+						"name": "verifyNativeArtifact.run",
+						"type": "NativeInstallCommand",
+						"required": true,
+						"description": "Native process runner used for operating system verification and activation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyNativeArtifact",
+						"type": "Promise<readonly string[]>",
+						"description": "Verified Mac candidate ancestry, or an empty list for other verified artifacts."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/nativeInstallArtifacts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/nativeInstallArtifacts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

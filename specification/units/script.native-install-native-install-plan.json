@@ -1,0 +1,58 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-native-install-plan",
+	"uid": "u_yo34lp5jui",
+	"kind": "script",
+	"title": "nativeInstallPlan",
+	"responsibility": "Validates the release owner, approval, pinned artifact identity, target IDs and install order.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/native-install/nativeInstallPlan.ts",
+			"scripts/native-install/nativeInstallPlan.types.ts"
+		],
+		"symbols": [
+			"nativeInstallPlan",
+			"NativeInstallPlan",
+			"NativeInstallTarget",
+			"NativeReadback",
+			"NativeInstallReceipt",
+			"NativeInstallCommand",
+			"NativeInstallCommandResult",
+			"NativeInstallEffects"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "nativeInstallPlan",
+				"type": "unknown",
+				"description": "Schema that validates a local activation plan and normalizes device UUIDs."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/nativeInstallPlan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/nativeInstallPlan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
