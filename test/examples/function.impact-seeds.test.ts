@@ -9,6 +9,7 @@ import type { ImpactSeeds } from '../../src/utils/reports-media/impactSeeds';
 const UNIT = 'function.impact-seeds';
 const OWNED = 'src/services/reports-media/impact-service/impactSeeds.ts';
 const LEGACY = 'src/utils/impactSeeds.ts';
+const COMPANION = 'packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts';
 const UNIT_FILE = 'specification/units/function.impact-seeds.json';
 const REGISTRY = 'harness.units.json';
 
@@ -23,6 +24,7 @@ const CONFIG: Sides['base']['config'] = {
 
 const MIXED: Changes = [
 	{ path: OWNED, status: 'modified' },
+	{ path: COMPANION, status: 'modified' },
 	{ path: 'README.md', status: 'modified' },
 	{ path: 'package.json', status: 'modified' },
 	{ path: 'notes/plan.txt', status: 'added' }
@@ -64,11 +66,22 @@ function summarise(result: ImpactSeeds) {
 }
 
 test('Classifies changed paths into seeds and expansions', () => {
-	const sides = sidesFor([OWNED], [LEGACY]);
+	const sides = sidesFor([OWNED, COMPANION], [LEGACY]);
 	const mixed = impactSeeds(MIXED, sides);
 	const ignoredOnly = impactSeeds(IGNORED, sides);
 
-	expect(mixed.seeds).toEqual([`file:${OWNED}`, 'file:package.json', 'file:notes/plan.txt']);
+	expect(mixed.changed, 'registered companion files count as source').toContainEqual({
+		path: COMPANION,
+		status: 'modified',
+		classification: 'source',
+		unit: UNIT
+	});
+	expect(mixed.seeds).toEqual([
+		`file:${OWNED}`,
+		`file:${COMPANION}`,
+		'file:package.json',
+		'file:notes/plan.txt'
+	]);
 	expect([...mixed.direct]).toEqual([UNIT]);
 	expect(mixed.expansions).toEqual([
 		{ node: 'file:package.json', reason: 'global-change', detail: 'package.json' },
