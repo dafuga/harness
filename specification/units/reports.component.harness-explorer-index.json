@@ -72,9 +72,9 @@
 			},
 			{
 				"name": "ExplorerIndex.list",
-				"type": "Snippet<[CatalogRow[]]>",
+				"type": "Snippet<[CatalogRow[], number?]>",
 				"required": true,
-				"description": "The required Svelte snippet that renders row arrays: it receives each displayed section’s rows when sections are present, or the filtered rows otherwise."
+				"description": "Renders each section's filtered rows, or the complete filtered row array for ungrouped categories. An optional second argument gives the batch size for a large Helpers section."
 			}
 		],
 		"outputs": [

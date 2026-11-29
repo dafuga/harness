@@ -134,6 +134,11 @@
 						"name": "ExplorerCatalogScreen.list.listed",
 						"type": "CatalogRow[]",
 						"required": true
+					},
+					{
+						"name": "ExplorerCatalogScreen.list.batch",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [

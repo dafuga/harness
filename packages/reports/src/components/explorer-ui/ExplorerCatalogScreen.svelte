@@ -25,14 +25,18 @@
 				{rows}
 				scope={JSON.stringify([host.route.branch, host.scope.commit])}
 			>
-				{#snippet list(listed: CatalogRow[])}
-					<ExplorerCatalogItems
-						{category}
-						rows={listed}
-						{nav}
-						lens={host.lens}
-						mediaBase={host.mediaBase}
-					/>
+				{#snippet list(listed: CatalogRow[], batch?: number)}
+					{#key batch ? listed : undefined}
+						<ExplorerCatalogItems
+							{category}
+							rows={listed}
+							{nav}
+							lens={host.lens}
+							mediaBase={host.mediaBase}
+							{batch}
+							label={batch ? 'Helpers' : undefined}
+						/>
+					{/key}
 				{/snippet}
 			</ExplorerIndex>
 		{/snippet}
