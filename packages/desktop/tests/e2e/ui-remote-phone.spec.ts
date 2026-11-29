@@ -24,20 +24,32 @@ async function openConnection(page: Page) {
 }
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('the signed-in iPhone shows both Macs without a scanner, code, or address', async ({
-	page
-}, testInfo) => {
-	await remotePhoneFixture(page);
+test('the iPhone loads straight from a reconnect into the Home board', async ({ page }, testInfo) => {
+	await remotePhoneFixture(page, 'connecting');
 	await page.goto('/');
-	const panel = computer(page);
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor');
+	const loading = page.getByRole('status').filter({ hasText: 'Loading Harness' });
+	await remoteEvidence(page, testInfo, `phone-reconnect-${process.env.SCREENSHOT_LABEL}`);
+	await expect(loading).toBeVisible();
+	await expect(board(page)).toHaveCount(0);
+	await expect(page.getByText('Blocked - needs you', { exact: true })).toHaveCount(0);
+	await expect(computer(page)).toHaveCount(0);
+	await announce(page, 'offline');
+	await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeVisible();
+	await expect(computer(page)).toHaveCount(0);
+	await remoteEvidence(page, testInfo, 'phone-startup-retry');
+	await announce(page, 'online');
+	await expect(board(page)).toBeVisible();
+	await expect(loading).toHaveCount(0);
+	await remoteEvidence(page, testInfo, 'phone-startup-board');
+	await page.reload();
+	await announce(page, 'unpaired');
+	await expect(board(page)).toBeVisible();
+	const panel = (await openConnection(page)).getByRole('region', { name: 'Computer connection' });
 	await expect(panel.getByRole('button', { name: `Connect to ${hostName}` })).toBeVisible();
 	await expect(panel.getByRole('button', { name: 'Connect to Studio Mac' })).toBeVisible();
-	await remoteEvidence(page, testInfo, 'phone-start');
-	await expect(panel.getByText('Other connection options', { exact: true })).toHaveCount(0);
 	await expect(panel.getByRole('textbox')).toHaveCount(0);
 	await expect(panel.getByRole('button', { name: /Scan|QR code/ })).toHaveCount(0);
-	await expect(projects(page)).toHaveCount(0);
 	expect(await fits(page)).toBe(true);
 });
 
