@@ -51,7 +51,7 @@ export function trackerSelectionContext(
 		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
-		geminiOverflow: options.geminiOverflow,
+		geminiPlacement: options.geminiPlacement,
 		table: options.taskTable
 	};
 }
@@ -106,7 +106,7 @@ function automaticSelection(
 ) {
 	const { kind, size, claude, preferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
-	if (plan.why === 'Gemini quota overflow') {
+	if (plan.why === 'Gemini automatic placement') {
 		return {
 			rung: geminiOverflowPick(ladder, evidence),
 			kind,

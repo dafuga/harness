@@ -1,5 +1,8 @@
 // @harness-uid u_rzpjc6wqqy
-import type { TaskSelection } from '../../repositories/agents-providers/ModuleTaskRepository.types';
+import type {
+	TrackerProvider,
+	TrackerProviderSelection
+} from '../../utils/agents-providers/parseTrackerModelSpec.types';
 
 import type { TrackerRunReceipt } from './tracker-dispatcher-service/runReceipt.types';
 export type {
@@ -71,7 +74,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 
 export interface TrackerLaunchRung {
 	id: string;
-	cli: TaskSelection['provider'];
+	cli: TrackerProvider;
 	model: string;
 	effort?: string | null;
 	pinned?: boolean;
@@ -176,7 +179,7 @@ export interface TrackerDispatchWrites {
 export type TrackerDispatchResult =
 	| { status: 'requested' | 'existing'; intent: TrackerLaunchIntent }
 	| { status: 'held' | 'conflict' | 'ignored'; reason: string }
-	| { status: 'start'; run: TrackerRunReceipt; key: string; selection: TaskSelection }
+	| { status: 'start'; run: TrackerRunReceipt; key: string; selection: TrackerProviderSelection }
 	| { status: 'recorded'; run: TrackerRunReceipt; retry?: TrackerRunReceipt };
 
 export interface TrackerDispatchDecision {
