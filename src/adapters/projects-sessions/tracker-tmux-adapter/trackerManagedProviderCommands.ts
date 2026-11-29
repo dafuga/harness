@@ -19,6 +19,7 @@ import type {
 import { claudeSessionArguments } from './trackerClaudeSessionArguments';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
+import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
 
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
@@ -57,35 +58,10 @@ export function trackerManagedProviderCommand(
 ): TrackerManagedCommand | undefined {
 	const { native, docker } = profiles;
 	const { platform, backend, itemId, selection, sessionName } = input;
+	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
+	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
-	if (selection.provider === 'gemini') {
-		if (backend !== 'native' || !native?.agy || native.egress?.items.includes(itemId))
-			return undefined;
-		if (host !== (platform === 'macos' ? 'darwin' : 'linux')) return undefined;
-		return trackerGeminiCommand(native.agy, selection, prompt);
-	}
-	if (platform === 'linux' && backend === 'docker' && docker)
-		return {
-			home: docker.profile,
-			image: docker.image,
-			argv: [
-				docker.harness,
-				'task',
-				'orchestrate',
-				'--platform',
-				'linux',
-				'--tracker',
-				itemId,
-				'--brief',
-				briefPath,
-				'--model',
-				selection.model,
-				'--intelligence',
-				selection.intelligence ?? 'medium'
-			]
-		};
-	const nativeHost = platform === 'macos' ? 'darwin' : 'linux';
-	if (backend !== 'native' || host !== nativeHost || !native) return undefined;
+	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
@@ -95,46 +71,31 @@ export function trackerManagedProviderCommand(
 	});
 }
 
-function trackerGeminiCommand(
-	agy: string,
-	{ model, intelligence }: TrackerHostStartRequest['selection'],
-	prompt: string
-): TrackerManagedCommand {
+function dockerTrackerCommand(
+	docker: TrackerManagedProfiles['docker'],
+	{ platform, itemId, selection }: TrackerHostStartRequest,
+	briefPath: string
+): TrackerManagedCommand | undefined {
+	if (!docker || platform !== 'linux' || selection.provider === 'gemini') return undefined;
 	return {
-		home: homedir(),
+		home: docker.profile,
+		image: docker.image,
 		argv: [
-			agy,
-			'--dangerously-skip-permissions',
+			docker.harness,
+			'task',
+			'orchestrate',
+			'--platform',
+			'linux',
+			'--tracker',
+			itemId,
+			'--brief',
+			briefPath,
 			'--model',
-			`${model}-${intelligence || 'high'}`,
-			'--settings',
-			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
-			'--print',
-			prompt
+			selection.model,
+			'--intelligence',
+			selection.intelligence ?? 'medium'
 		]
 	};
-}
-
-export async function trackerGeminiModelAvailable(
-	trackerBin: string,
-	command: TrackerManagedCommand,
-	signal: AbortSignal
-): Promise<boolean> {
-	const model = command.argv[command.argv.indexOf('--model') + 1];
-	try {
-		const { code, stdout } = await runTrackerHostCommand(
-			command.argv[0],
-			['models'],
-			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
-			{ environment: trackerManagedProviderEnvironment(trackerBin, command) }
-		);
-		return (
-			code === 0 && stdout.split('\n').some((line) => line.trim().split(/\s+/, 1)[0] === model)
-		);
-	} catch {
-		signal.throwIfAborted();
-		return false;
-	}
 }
 
 function nativeTrackerProviderCommand(

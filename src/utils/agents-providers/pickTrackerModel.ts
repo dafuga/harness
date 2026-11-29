@@ -118,14 +118,13 @@ function automaticSelection(
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
 	const type = trackerTaskType(item);
-	const escalation =
-		type === 'computer-use' || type === 'deploy'
-			? undefined
-			: trackerEscalation(evidence, {
-					ladder,
-					cfg: type === 'hard' ? cfg : undefined,
-					claudeOnly: claude
-				});
+	const escalation = ['computer-use', 'deploy'].includes(type)
+		? undefined
+		: trackerEscalation(evidence, {
+				ladder,
+				cfg: type === 'hard' ? cfg : undefined,
+				claudeOnly: claude
+			});
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];

@@ -90,21 +90,7 @@ function pinnedProviderModel(
 	effort: string | undefined,
 	ladder: readonly TrackerModelRung[]
 ): TrackerModelRung {
-	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) {
-		if (effort && !geminiEfforts.includes(effort))
-			throw new RangeError(`Gemini effort must be ${geminiEfforts.join(', ')}`);
-		const alias = name.toLowerCase();
-		const suffix = geminiEfforts.find((level) => alias.endsWith(`-${level}`));
-		const model = suffix ? alias.slice(0, -suffix.length - 1) : alias;
-		return {
-			id: model,
-			cli: 'gemini',
-			model,
-			effort: effort ?? suffix ?? 'high',
-			price: null,
-			pinned: true
-		};
-	}
+	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) return geminiPin(name, effort);
 	const codex = /^(gpt|o\d|codex)/i.test(name);
 	if (!codex && !/^claude-/.test(name))
 		throw new RangeError(
@@ -115,6 +101,22 @@ function pinnedProviderModel(
 		cli: codex ? 'codex' : 'claude',
 		model: name,
 		effort: effort ?? (codex ? 'xhigh' : 'high'),
+		price: null,
+		pinned: true
+	};
+}
+
+function geminiPin(name: string, effort: string | undefined): TrackerModelRung {
+	if (effort && !geminiEfforts.includes(effort))
+		throw new RangeError(`Gemini effort must be ${geminiEfforts.join(', ')}`);
+	const alias = name.toLowerCase();
+	const suffix = geminiEfforts.find((level) => alias.endsWith(`-${level}`));
+	const model = suffix ? alias.slice(0, -suffix.length - 1) : alias;
+	return {
+		id: model,
+		cli: 'gemini',
+		model,
+		effort: effort ?? suffix ?? 'high',
 		price: null,
 		pinned: true
 	};

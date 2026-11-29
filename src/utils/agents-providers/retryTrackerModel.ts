@@ -22,11 +22,8 @@ export function retryTrackerModel(
 	if (explicit) return explicit.rung;
 	// Only the item's current pin binds a retry. The failed attempt's own model never does.
 	if (item.model) return pickTrackerModel(item, options).rung;
-	if (/^gemini-4-(?:hydrogen|neon)$/.test(run.model) && !context.claude) {
-		return options.evidence
-			? geminiOverflowPick(ladder, options.evidence)
-			: nextRouteRung({ steps: geminiOverflowRungs(ladder), why: 'Gemini overflow' }, run);
-	}
+	const gemini = !context.claude && geminiRetry(ladder, run, options.evidence);
+	if (gemini) return gemini;
 	const next = nextRouteRung(trackerModelRoute(item, ladder, context), run);
 	if (trackerTaskType(item) === 'computer-use') return next;
 	const escalation = trackerEscalation(options.evidence, {
@@ -35,4 +32,15 @@ export function retryTrackerModel(
 		claudeOnly: context.claude
 	});
 	return escalation?.rung ?? next;
+}
+
+function geminiRetry(
+	ladder: TrackerModelRung[],
+	run: TrackerRetryRun,
+	evidence: TrackerRetryOptions['evidence']
+) {
+	if (!/^gemini-4-(?:hydrogen|neon)$/.test(run.model)) return undefined;
+	return evidence
+		? geminiOverflowPick(ladder, evidence)
+		: nextRouteRung({ steps: geminiOverflowRungs(ladder), why: 'Gemini overflow' }, run);
 }
