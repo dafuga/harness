@@ -41,6 +41,8 @@ test(
 				"const asset = new URL('./asset.wasm', import.meta.url);",
 				"const directory = new URL('.', import.meta.url);",
 				"const sameDirectory = new URL('./', import.meta.url);",
+				"const packages = resolve(import.meta.dirname, '../..');",
+				"await writeFile(resolve(import.meta.dirname, '..', ios), image);",
 				"const checkConfig = new URL('./harness.audit.json', import.meta.url);",
 				"import * as ns from 'node:path';"
 			].join('\n');
