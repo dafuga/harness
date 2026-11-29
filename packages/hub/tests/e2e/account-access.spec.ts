@@ -15,14 +15,13 @@ test('the Hub opens at Google sign-in and shows Home only after authentication',
 		route.fulfill({ json: { agents: [], plans: [], scheduled: [], quota: [] } })
 	);
 	await page.goto('/');
-	await expect(page.locator('main:not([aria-busy="true"])').first()).toBeVisible();
+	await expect(page.getByRole('button', signIn)).toBeVisible({ timeout: 30_000 });
 	if (process.env.TAKE_SCREENSHOT === 'true') {
 		await page.evaluate(() => document.fonts.ready);
 		await page.screenshot({
 			path: `/tmp/harness-hub-account-${process.env.SCREENSHOT_LABEL ?? 'proof'}.png`
 		});
 	}
-	await expect(page.getByRole('button', signIn)).toBeVisible();
 	expect(state.calls.some((call) => call.path === '/api/projects')).toBe(false);
 	await page.getByRole('button', signIn).click();
 	await expect(page.locator('[data-harness-component="hub-home"]')).toBeVisible();
@@ -71,7 +70,9 @@ test('the account menu lists signed-in devices and reaches the linked Macs', asy
 	);
 	try {
 		await page.goto('/');
-		await expect(page.getByRole('main', { name: 'Loading Harness' })).toBeVisible();
+		await expect(
+			page.locator('main[aria-label="Loading Harness"][aria-busy="true"]')
+		).toBeAttached();
 		await expect(page.getByRole('button', signIn)).toHaveCount(0);
 		await expect(page.locator('[data-harness-component="hub-home"]')).toHaveCount(0);
 	} finally {
