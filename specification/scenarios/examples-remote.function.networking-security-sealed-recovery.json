@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-remote.function.networking-security-sealed-recovery",
+	"title": "remote.function.networking-security-sealed-recovery examples",
+	"kind": "headless",
+	"units": ["remote.function.networking-security-sealed-recovery"],
+	"builds": [],
+	"states": [
+		{
+			"id": "opens-device-keys-sealed-under-the-secret",
+			"title": "Opens device keys sealed under the secret",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-the-wrong-secret",
+			"title": "Rejects the wrong secret",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-short-recovery-secret-when-sealing",
+			"title": "Refuses a short recovery secret when sealing",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/remote.function.networking-security-sealed-recovery.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"opens-device-keys-sealed-under-the-secret",
+				"rejects-the-wrong-secret",
+				"refuses-a-short-recovery-secret-when-sealing"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"opens-device-keys-sealed-under-the-secret",
+				"rejects-the-wrong-secret",
+				"refuses-a-short-recovery-secret-when-sealing"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"opens-device-keys-sealed-under-the-secret",
+				"rejects-the-wrong-secret",
+				"refuses-a-short-recovery-secret-when-sealing"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

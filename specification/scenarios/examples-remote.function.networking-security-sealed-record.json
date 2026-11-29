@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-remote.function.networking-security-sealed-record",
+	"title": "remote.function.networking-security-sealed-record examples",
+	"kind": "headless",
+	"units": ["remote.function.networking-security-sealed-record"],
+	"builds": [],
+	"states": [
+		{
+			"id": "opens-a-record-it-sealed",
+			"title": "Opens a record it sealed",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-a-tampered-envelope",
+			"title": "Rejects a tampered envelope",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-other-scope-keys",
+			"title": "Rejects other scope keys",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-header-with-wrong-id-sizes",
+			"title": "Refuses a header with wrong id sizes",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/remote.function.networking-security-sealed-record.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"opens-a-record-it-sealed",
+				"rejects-a-tampered-envelope",
+				"rejects-other-scope-keys",
+				"refuses-a-header-with-wrong-id-sizes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"opens-a-record-it-sealed",
+				"rejects-a-tampered-envelope",
+				"rejects-other-scope-keys",
+				"refuses-a-header-with-wrong-id-sizes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"opens-a-record-it-sealed",
+				"rejects-a-tampered-envelope",
+				"rejects-other-scope-keys",
+				"refuses-a-header-with-wrong-id-sizes"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

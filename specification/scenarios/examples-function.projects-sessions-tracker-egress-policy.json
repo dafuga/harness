@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-egress-policy",
+	"title": "function.projects-sessions-tracker-egress-policy examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-egress-policy"],
+	"builds": [],
+	"states": [
+		{
+			"id": "adds-normalised-tracker-hosts-to-the-sorted-baseline",
+			"title": "Adds normalised tracker hosts to the sorted baseline",
+			"coverage": "required"
+		},
+		{
+			"id": "fails-closed-without-tracker-hosts",
+			"title": "Fails closed without tracker hosts",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-wildcards-ports-and-project-ip-literals",
+			"title": "Refuses wildcards, ports and project ip literals",
+			"coverage": "required"
+		},
+		{
+			"id": "builds-claude-and-codex-arguments",
+			"title": "Builds Claude and Codex arguments",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-egress-policy.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"adds-normalised-tracker-hosts-to-the-sorted-baseline",
+				"fails-closed-without-tracker-hosts",
+				"refuses-wildcards-ports-and-project-ip-literals",
+				"builds-claude-and-codex-arguments"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"adds-normalised-tracker-hosts-to-the-sorted-baseline",
+				"fails-closed-without-tracker-hosts",
+				"refuses-wildcards-ports-and-project-ip-literals",
+				"builds-claude-and-codex-arguments"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"adds-normalised-tracker-hosts-to-the-sorted-baseline",
+				"fails-closed-without-tracker-hosts",
+				"refuses-wildcards-ports-and-project-ip-literals",
+				"builds-claude-and-codex-arguments"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

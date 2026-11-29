@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-remote.function.networking-security-sealed-device",
+	"title": "remote.function.networking-security-sealed-device examples",
+	"kind": "headless",
+	"units": ["remote.function.networking-security-sealed-device"],
+	"builds": [],
+	"states": [
+		{
+			"id": "makes-non-extractable-p256-pairs-by-default",
+			"title": "Makes non-extractable P-256 pairs by default",
+			"coverage": "required"
+		},
+		{
+			"id": "makes-extractable-pairs-for-a-recovery-device",
+			"title": "Makes extractable pairs for a recovery device",
+			"coverage": "required"
+		},
+		{
+			"id": "public-view-encodes-keys-and-sorts-scopes",
+			"title": "Public view encodes keys and sorts scopes",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/remote.function.networking-security-sealed-device.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"makes-non-extractable-p256-pairs-by-default",
+				"makes-extractable-pairs-for-a-recovery-device",
+				"public-view-encodes-keys-and-sorts-scopes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"makes-non-extractable-p256-pairs-by-default",
+				"makes-extractable-pairs-for-a-recovery-device",
+				"public-view-encodes-keys-and-sorts-scopes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"makes-non-extractable-p256-pairs-by-default",
+				"makes-extractable-pairs-for-a-recovery-device",
+				"public-view-encodes-keys-and-sorts-scopes"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
