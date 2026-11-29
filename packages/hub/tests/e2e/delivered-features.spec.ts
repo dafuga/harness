@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Locator, Page, Route, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../../test/support/browserTest';
 import { buildStamp } from '../../../../src/utils/buildStamp';
@@ -8,18 +9,17 @@ import {
 import { overviewFixture, viewports } from './tracker-overview-fixture';
 
 const project = 'synthetic-sync';
-// A one-second synthetic VP9 color clip. Its bytes stay inside the test.
+// Synthetic VP9 receipt video at the contract's minimum duration.
 const clip = Buffer.from(
-	'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAI8EU2bdLpNu4tTq4QVSalmU6yB' +
-		'oU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEyTbuMU6uEHFO7a1OsggIm7AEAAAAAAABZAAAAAAAAAAAAAAAA' +
+	'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAIiEU2bdLpNu4tTq4QVSalmU6yB' +
+		'oU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEzTbuMU6uEHFO7a1OsggIM7AEAAAAAAABZAAAAAAAAAAAAAAAA' +
 		'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-		'AAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjMuMS4xMDJXQYxMYXZmNjMuMS4xMDJEiYhAj0AAAAAAABZU' +
-		'rmvXrgEAAAAAAABO14EBc8WI1UgRUYEVwQKcgQAitZyDdW5kiIEAhoVWX1ZQOYOBASPjg4QO5rKA4JCwgUC6gTCa' +
-		'gQJVsIRVuYEBVe6BAOwBAAAAAAAAAgAAElTDZ/5zc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYzLjEuMTAyc3PZ' +
-		'Y8CLY8WI1UgRUYEVwQJnyKRFo4dFTkNPREVSRIeXTGF2YzYzLjEuMTAyIGxpYnZweC12cDlnyKFFo4hEVVJBVElP' +
-		'TkSHkzAwOjAwOjAxLjAwMDAwMDAwMAAfQ7Z17OeBAKOogQAAgIJJg0IAA/AC9gA4JBwYSgAAMGAAABzf//uKbAAI' +
-		'////9poAAKOTgQD6AIYAQJKcAFAAAAMgAABUcKOTgQH0AIYAQJKcAE7gAAMgAABUcKOTgQLuAIYAQJKcAFAAAAMg' +
-		'AABUcBxTu2uRu4+zgQC3iveBAfGCAbXwgQM=',
+		'AAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjMuMS4xMDJXQYxMYXZmNjMuMS4xMDJEiYhA04gAAAAAABZU' +
+		'rmvYrgEAAAAAAABP14EBc8WIq6Z3dzeUU1mcgQAitZyDdW5kiIEAhoVWX1ZQOYOBASPjg4UCVAvkAOCQsIFguoE2' +
+		'moECVbCEVbmBAVXugQDsAQAAAAAAAAIAABJUw2f+c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2My4xLjEwMnNz' +
+		'2WPAi2PFiKumd3c3lFNZZ8ikRaOHRU5DT0RFUkSHl0xhdmM2My4xLjEwMiBsaWJ2cHgtdnA5Z8ihRaOIRFVSQVRJ' +
+		'T05Eh5MwMDowMDoyMC4wMDAwMDAwMDAAH0O2dbLngQCjrYEAAICCSYNCAAXwA1YAOCQcGEoAADBgAABpAf//sFxf' +
+		'///yYP///9kJ1GKYAB9DtnWa54InEKOUgQAAAIYAQJKcAFAAAANgAABY9gAcU7trkbuPs4EAt4r3gQHxggG28IED',
 	'base64'
 );
 const pageOne = {
@@ -30,8 +30,8 @@ const pageOne = {
 			title: 'Mock release',
 			stage: 'live',
 			at: '2026-11-28T10:15:00.000Z',
-			sha256: 'a'.repeat(64),
-			durationSeconds: 1
+			sha256: createHash('sha256').update(clip).digest('hex'),
+			durationSeconds: 20
 		}
 	],
 	cursor: 'cursor-page-two'
@@ -157,7 +157,7 @@ for (const viewport of viewports) {
 					return route.fulfill({
 						json: {
 							deliveries: [
-								{ ...pageOne.deliveries[0], id: 'testrelease-two', title: 'Mock follow-up' }
+								{ ...pageOne.deliveries[0], id: 'testreleasetwo', title: 'Mock follow-up' }
 							],
 							cursor: null
 						}
