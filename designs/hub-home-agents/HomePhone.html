@@ -1,0 +1,192 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="artboard-size" content="390x1240" /><title>Home: Agents above reminders (phone)</title>
+<style>:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #228065;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #ad434b;
+	--hx-color-info: #4875a4;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-added: #a9c8b7;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-removed: #dab3ae;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-indirect: #b7c4cd;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-accent: #6e612f;
+	--hx-shadow-popover: 0 8px 24px #0d1a2629;
+	--hx-shadow-overlay: 0 16px 40px #0d1a2629;
+	--hx-shadow-dialog: 0 24px 80px #0d1a2629;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: #f3c33b1f;
+	--hx-color-primary-tint: #f3c33b38;
+	--hx-color-primary-wash: #f3c33b0f;
+	--hx-color-primary-line: #f3c33b73;
+	--hx-color-direct: #5e552d;
+	--hx-color-primary-light: #f3d06b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d39924;
+	--hx-color-success-line: #34d39966;
+	--hx-color-added: #1b5b4e;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b24;
+	--hx-color-error-line: #f2545b66;
+	--hx-color-removed: #5d2e39;
+	--hx-color-info-soft: #73b7ff24;
+	--hx-color-info-line: #73b7ff66;
+	--hx-color-indirect: #315172;
+	--hx-color-scrim: #0d1a26cc;
+	--hx-color-scrim-strong: #0d1a26eb;
+	--hx-color-shadow: #0d1a26e6;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-hover: #f2f5fa0d;
+	--hx-color-selected: #f2f5fa14;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-accent: #f3c33b;
+	--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+	--hx-shadow-overlay: 0 16px 40px #0d1a26e6;
+	--hx-shadow-dialog: 0 24px 80px #0d1a26e6;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a26e6;
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--hx-color-background); color: var(--hx-color-text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+ul { list-style: none; }
+.page { padding: 24px 32px; display: grid; gap: 24px; }
+.phone .page { padding: 16px; gap: 24px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.top b { font-size: 18px; }
+.muted { color: var(--hx-color-text-muted); font-size: 12px; }
+.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.phone .board { grid-template-columns: 1fr; }
+.col { height: 120px; border: 1px dashed var(--hx-color-border-strong); border-radius: 12px;
+  padding: 12px; color: var(--hx-color-text-muted); font-size: 12px; }
+.phone .col { height: 64px; }
+.sec { display: grid; gap: 12px; }
+.sec-head { display: flex; align-items: baseline; gap: 8px; }
+.sec-head h2 { font-size: 15px; font-weight: 650; }
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.agent { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 12px; border: 1px solid var(--hx-color-border); border-radius: 12px; background: var(--hx-color-surface); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--hx-color-surface-raised); font-size: 12px; font-weight: 650; }
+.avatar[data-s=working] { background: var(--hx-color-success-soft); box-shadow: inset 0 0 0 1px var(--hx-color-success-line); }
+.avatar[data-s=needs] { background: var(--hx-color-primary-soft); box-shadow: inset 0 0 0 1px var(--hx-color-primary-line); }
+.who { display: grid; gap: 4px; min-width: 0; }
+.name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 650; white-space: nowrap; background: var(--hx-color-surface-raised);
+  color: var(--hx-color-text-supporting); }
+.chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.working { background: var(--hx-color-success-soft); color: var(--hx-color-success); }
+.chip.needs, .chip.now { background: var(--hx-color-primary-soft); color: var(--hx-color-accent); }
+:root[data-theme='dark'] .chip.needs, :root[data-theme='dark'] .chip.now { color: var(--hx-color-primary-light); }
+.chip.today { background: var(--hx-color-info-soft); color: var(--hx-color-info); }
+.btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--hx-color-border-strong); border-radius: 10px;
+  background: transparent; color: inherit; font: inherit; font-weight: 600; white-space: nowrap; }
+.btn.primary { background: var(--hx-color-primary); border-color: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.phone .cols { grid-template-columns: 1fr; }
+.card { border: 1px solid var(--hx-color-border); border-radius: 12px; background: var(--hx-color-surface);
+  display: flex; flex-direction: column; }
+.card-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 12px 8px 16px; }
+.card-head h3 { font-size: 14px; font-weight: 650; }
+.card-head a { margin-left: auto; color: var(--hx-color-text-supporting); font-size: 12px; text-decoration: underline; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 16px; border-top: 1px solid var(--hx-color-border); }
+.row .text { display: grid; gap: 4px; min-width: 0; }
+.row .title { font-size: 14px; }
+.meta { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--hx-color-text-muted); font-size: 12px; }
+.acts { display: flex; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--hx-color-text-supporting); }
+.icon span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--hx-color-border-strong); }
+.icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row.done { opacity: .55; } .row.done .title { text-decoration: line-through; }
+.saved { color: var(--hx-color-success); font-size: 12px; font-weight: 650; padding: 0 12px; }
+.empty { padding: 12px 16px 16px; border-top: 1px solid var(--hx-color-border); }
+.scrim { position: absolute; inset: 0; background: var(--hx-color-scrim); }
+.dialog { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); width: 520px; padding: 24px;
+  display: grid; gap: 16px; border: 1px solid var(--hx-color-border); border-radius: 16px;
+  background: var(--hx-color-surface); box-shadow: var(--hx-shadow-dialog); }
+.phone .dialog { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; border-radius: 16px 16px 0 0;
+  padding: 20px 16px 32px; box-shadow: var(--hx-shadow-sheet); }
+.dialog h2 { font-size: 17px; font-weight: 650; }
+.full { font-size: 14px; overflow-wrap: anywhere; }
+.full code { font: 12px/1.5 ui-monospace, Menlo, monospace; }
+.dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; }
+.dl dt { color: var(--hx-color-text-muted); }
+.kicker { font-size: 12px; font-weight: 650; color: var(--hx-color-text-muted); }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note { font-size: 12px; color: var(--hx-color-text-muted); border-left: 2px solid var(--hx-color-primary-line); padding-left: 8px; }
+</style></head><body class="phone" style="position:relative;width:390px;height:1240px;overflow:hidden"><div class="page"><div class="top"><b>Home</b><span class="muted">Board above is unchanged</span></div>
+<div class="board"><div class="col">Board columns (unchanged)</div></div>
+<section class="sec"><div class="sec-head"><h2>Agents</h2><span class="muted">4 · 2 working</span></div>
+<ul class="agents"><li class="agent"><span class="avatar" data-s="working">CS</span>
+<div class="who"><span class="name">Chief of Staff</span>
+<div class="name-line"><span class="chip working"><i></i>Working</span><span class="muted clip">Watching 6 sessions · primary Mac</span></div></div><button class="btn">Open chat</button></li><li class="agent"><span class="avatar" data-s="needs">AT</span>
+<div class="who"><span class="name">Atlas</span>
+<div class="name-line"><span class="chip needs"><i></i>Needs you</span><span class="muted clip">Asked: merge the release candidate?</span></div></div><button class="btn">Open chat</button></li><li class="agent"><span class="avatar" data-s="working">BI</span>
+<div class="who"><span class="name">Birch</span>
+<div class="name-line"><span class="chip working"><i></i>Working</span><span class="muted clip">Looped model evaluation · MB2</span></div></div><button class="btn">Open chat</button></li><li class="agent"><span class="avatar" data-s="idle">EL</span>
+<div class="who"><span class="name">Elm</span>
+<div class="name-line"><span class="chip idle"><i></i>Idle</span><span class="muted clip">No session running</span></div></div><button class="btn">Open chat</button></li></ul></section>
+<section class="sec"><div class="sec-head"><h2>Upcoming reminders</h2><span class="muted">11 in the next 14 days</span></div>
+<div class="cols"><section class="card"><div class="card-head"><h3>Work</h3><span class="muted">7</span></div><ul><li class="row"><div class="text"><span class="title clip">Run msig approvals</span>
+<span class="meta"><span class="chip now">Due now</span><span class="clip">chief-of-staff · Daily</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Check the test payer balance</span>
+<span class="meta"><span class="chip today">Today 18:00</span><span class="clip">birch · Weekly</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Renew the TestFlight build</span>
+<span class="meta"><span class="chip ">Tomorrow 09:00</span><span class="clip">atlas</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Review the Delta store listing</span>
+<span class="meta"><span class="chip ">Wed 2 Dec</span><span class="clip">delta</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Send the Cedar invoice</span>
+<span class="meta"><span class="chip ">Fri 4 Dec</span><span class="clip">cedar · Monthly</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li></ul></section>
+<section class="card"><div class="card-head"><h3>Personal</h3><span class="muted">4</span></div><ul><li class="row"><div class="text"><span class="title clip">Call the garage about the service</span>
+<span class="meta"><span class="chip now">Due now</span><span class="clip">car</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Book the dentist appointment</span>
+<span class="meta"><span class="chip today">Today 17:30</span><span class="clip">family</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Pay the car insurance</span>
+<span class="meta"><span class="chip ">Tomorrow</span><span class="clip">Due Thu 3 Dec</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li><li class="row"><div class="text"><span class="title clip">Order a birthday present</span>
+<span class="meta"><span class="chip ">Mon 7 Dec</span><span class="clip">family</span></span></div><div class="acts"><button class="icon" aria-label="Done"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="icon" aria-label="Snooze"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></button></div></li></ul></section></div></section></div></body></html>
