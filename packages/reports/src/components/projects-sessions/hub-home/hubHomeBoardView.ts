@@ -172,14 +172,15 @@ function computerWork({
 
 /** @pure A computer's reported health, resources and active work. */
 export function boardComputer(machine: HomeComputer) {
-	const { resources = {}, name, status, reasons } = machine;
+	const { name, status, reasons } = machine;
 	const offline = status === 'offline';
+	const resources = offline ? {} : (machine.resources ?? {});
 	return {
 		name,
 		status,
 		word: computerStates[status],
-		cpu: offline ? null : cpuReading(resources),
-		ram: offline ? null : ramReading(resources),
+		cpu: cpuReading(resources),
+		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
 		work: offline ? 'Not reachable' : computerWork(machine),
 		reason: status === 'busy' || status === 'overloaded' ? reasons?.[0] : undefined
