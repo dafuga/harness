@@ -49,8 +49,13 @@ const chiefOfStaff: HomeAgent = {
 };
 
 /** MOCK DATA. What a computer would answer when asked for its Home. */
-export function sampleHome(): OwnerHomeSnapshot {
+export function sampleHome(extraTasks = 0): OwnerHomeSnapshot {
 	const sources = sampleSources();
+	for (let index = 0; index < extraTasks; index++) {
+		sources.items.push(
+			item(`board-scale-${index}`, 'Harness', `Sample task ${index}`, { status: 'open' })
+		);
+	}
 	const scheduled = sources.items.concat(
 		schedule.map(([title, due], index) =>
 			item(`scheduled-${index}`, 'Harness', title, { due, status: 'open' })
