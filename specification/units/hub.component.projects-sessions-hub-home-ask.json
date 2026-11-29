@@ -4,7 +4,7 @@
 	"uid": "u_gnhmm7tirz",
 	"kind": "component",
 	"title": "HubHomeAsk",
-	"responsibility": "Shows one agent's open Tracker question on the Agents card with its option buttons and a short reply, and sends the answer to the owner chat queue.",
+	"responsibility": "Shows a Tracker question and submits its choices, written answer or delivery review to the existing Tracker answer path.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -12,7 +12,10 @@
 		"uses": [
 			"hub.component.projects-sessions-hub-home-choices",
 			"reports.component.explorer-ui-explorer-kit-view-spec-buttons",
+			"reports.component.explorer-ui-explorer-kit-view-spec-modal",
+			"reports.component.projects-sessions-delivery-review-actions",
 			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-strong",
@@ -20,8 +23,15 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"],
-		"symbols": ["HubHomeAsk", "HubHomeAsk.choices", "HubHomeAsk.answers"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"
+		],
+		"symbols": [
+			"HubHomeAsk",
+			"HubHomeAsk.choices",
+			"HubHomeAsk.answers",
+			"HubHomeAsk.answers"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -70,6 +80,13 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Canonical protected viewer address. The item detail shows a named action that opens it in a new tab."
+			},
+			{
+				"name": "HubHomeAsk.closeReview",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Closes a board-opened delivery preview and returns focus to the board."
 			}
 		],
 		"outputs": [
@@ -104,6 +121,18 @@
 			},
 			{
 				"name": "HubHomeAsk.answers",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHomeAsk.answers",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHomeAsk.answers",
 				"inputs": [
 					{
 						"name": "HubHomeAsk.answers.close",
@@ -123,6 +152,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-choices",
 			"via": "import",
@@ -149,7 +183,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.explorer-ui-explorer-kit-view-spec-modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-delivery-review-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},

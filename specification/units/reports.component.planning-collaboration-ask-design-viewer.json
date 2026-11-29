@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.planning-collaboration-ask-design-viewer",
+	"uid": "u_nyelwa27z5",
+	"kind": "component",
+	"title": "AskDesignViewer",
+	"responsibility": "Shows one sandboxed artboard at a time with swipe, zoom and optional per-screen votes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.planning-collaboration-design-canvas-sandboxed-artboard",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/planning-collaboration/AskDesignViewer.svelte",
+			"packages/reports/src/components/planning-collaboration/AskDesignViewer.types.ts"
+		],
+		"symbols": [
+			"AskDesignViewer",
+			"AskDesignViewer.thumb",
+			"AskDesignViewerProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AskDesignViewer.canvas",
+				"type": "DesignCanvasData",
+				"required": true,
+				"description": "The canvas title and ordered artboards at the resolved revision."
+			},
+			{
+				"name": "AskDesignViewer.votes",
+				"type": "Map<number, boolean>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "The optional map of one-based screen numbers to thumbs-up or thumbs-down votes. Omit it for a read-only preview."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AskDesignViewer",
+				"type": "markup",
+				"description": "Screen controls and the current artboard in a sandboxed frame, or the recorded artboard problem."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "AskDesignViewer.thumb",
+				"inputs": [
+					{
+						"name": "AskDesignViewer.thumb.up",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether to show the thumb pointing up."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AskDesignViewer.thumb",
+						"type": "markup",
+						"description": "The icon for the screen vote button."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.planning-collaboration-design-canvas-sandboxed-artboard",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-fit-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/planning-collaboration/AskDesignViewer.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/planning-collaboration/AskDesignViewer.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

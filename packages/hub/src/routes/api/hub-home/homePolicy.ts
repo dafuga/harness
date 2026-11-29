@@ -5,9 +5,12 @@ import type {
 	HomeReminder,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
+import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { browseHomeDocument, uploadHomeDocument } from './homeDocumentPolicy';
+import { browseHomeDesign } from './homeDesignPolicy';
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
@@ -26,6 +29,7 @@ const root = '/api/hub-home';
 const chat = root + '/chat';
 const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
+const designPath = root + '/design';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
@@ -59,11 +63,19 @@ async function dispatchHome(
 	request: Request,
 	url: URL,
 	deps: HomeDeps,
-	owner: { actor: { id: string }; kind: string; resource: string }
+	owner: { actor: Actor; kind: string; resource: string }
 ) {
 	const actor = owner.actor.id;
-	if (owner.kind === 'native' && owner.resource === 'projects')
-		return await nativeHome(request, url, deps, actor);
+	const native = owner.kind === 'native' && owner.resource === 'projects';
+	if (
+		url.pathname === designPath &&
+		request.method === 'GET' &&
+		(native || owner.kind === 'browser')
+	) {
+		const found = await browseHomeDesign(url, deps, owner.actor);
+		return json(found.body, found.status);
+	}
+	if (native) return await nativeHome(request, url, deps, actor);
 	if (owner.kind === 'browser') return await browserHome(request, url, deps, actor);
 	return json({ error: 'not-found' }, 404);
 }
@@ -156,7 +168,9 @@ async function browserAgents(
 
 async function postChat(request: Request, deps: HomeDeps, actor: string) {
 	if (!deps.db || !deps.bucket) return json({ error: 'unavailable' }, 503);
-	const message = chatInput.parse(JSON.parse(await readOverviewText(request, 8192)));
+	const message = chatInput.parse(
+		JSON.parse(await readOverviewText(request, 8192 + reviewScreenshotMax))
+	);
 	const snapshot = await readPublishedHome(deps.bucket, actor, deps.now);
 	if (!snapshot || !matchesHome(message, snapshot))
 		return json({ id: message.id, status: 'refused' });

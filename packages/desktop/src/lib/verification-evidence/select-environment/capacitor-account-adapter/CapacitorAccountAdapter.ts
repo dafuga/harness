@@ -103,6 +103,8 @@ export class CapacitorAccountAdapter {
 		const shared = browserBridge(browserApiOf((call) => this.send(call)));
 		const bridge: DesktopBridge = {
 			...shared,
+			homeAskDesign: async ({ id }) =>
+				json(await this.send({ method: 'GET', path: '/api/hub-home/design', query: { id } })),
 			onCacheStatus: (listener) => {
 				this.listeners.add(listener);
 				return () => this.listeners.delete(listener);

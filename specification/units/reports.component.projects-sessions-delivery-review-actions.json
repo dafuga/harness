@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-delivery-review-actions",
+	"uid": "u_gajnvwx5u6",
+	"kind": "component",
+	"title": "DeliveryReviewActions",
+	"responsibility": "Records approval or per-screen votes and collects change requests with an optional marked-up screenshot.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.modal",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-input-file",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-textarea"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/DeliveryReviewActions.svelte",
+			"packages/reports/src/components/projects-sessions/DeliveryReviewActions.types.ts"
+		],
+		"symbols": [
+			"DeliveryReviewActions",
+			"DeliveryReviewActionsProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DeliveryReviewActions.busy",
+				"type": "boolean",
+				"required": true,
+				"description": "Disables submission while the current Tracker answer is in flight."
+			},
+			{
+				"name": "DeliveryReviewActions.votes",
+				"type": "Map<number, boolean>",
+				"required": true,
+				"description": "The current per-screen votes by one-based screen number."
+			},
+			{
+				"name": "DeliveryReviewActions.feedback",
+				"type": "string | null",
+				"required": true,
+				"description": "The current Tracker answer status, or null while no answer is in flight."
+			},
+			{
+				"name": "DeliveryReviewActions.onapprove",
+				"type": "() => void",
+				"required": true,
+				"description": "Runs when the owner approves the whole deliverable."
+			},
+			{
+				"name": "DeliveryReviewActions.onsubmit",
+				"type": "(answer: string, screenshot?: string) => void",
+				"required": true,
+				"description": "Receives the signed-in owner’s text answer and optional size-bounded JPEG data URL."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DeliveryReviewActions",
+				"type": "markup",
+				"description": "An approval control, screen vote submission when votes exist, and a request dialog with a comment and optional screenshot."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input-file",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/DeliveryReviewActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/DeliveryReviewActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

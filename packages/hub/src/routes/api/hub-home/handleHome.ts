@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
 import { overviewSessions } from '../tracker-overview/trackerOverviewPolicy';
 import { outgoingGateway } from '../../(projects-sessions)/api/outgoing-drafts/outgoingGateway';
+import { hubRuntime } from '../[...path]/hubRuntime';
 import { serveHubHome } from './homePolicy';
 
 export const handleHome: RequestHandler = ({ request, platform }) => {
@@ -15,6 +16,8 @@ export const handleHome: RequestHandler = ({ request, platform }) => {
 		bucket: config.CACHE,
 		db: config.DB,
 		accounts: config.ACCOUNT_SYNC ?? null,
-		now: Date.now()
+		now: Date.now(),
+		loadDesign: (actor, repo, commit, name) =>
+			hubRuntime(config).connect().projection.attachedCanvas(actor, repo, commit, name)
 	});
 };

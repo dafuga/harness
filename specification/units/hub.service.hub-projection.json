@@ -19,6 +19,7 @@
 			"HubProjectionService.artifact",
 			"HubProjectionService.snapshot",
 			"HubProjectionService.designs",
+			"HubProjectionService.attachedCanvas",
 			"HubProjectionService.registry",
 			"HubProjectionService.entity",
 			"HubProjectionService.history",
@@ -163,6 +164,26 @@
 			{
 				"name": "HubProjectionService.designs.query",
 				"type": "DesignCanvasQuery",
+				"required": true
+			},
+			{
+				"name": "HubProjectionService.attachedCanvas.actor",
+				"type": "Actor",
+				"required": true
+			},
+			{
+				"name": "HubProjectionService.attachedCanvas.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubProjectionService.attachedCanvas.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubProjectionService.attachedCanvas.name",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1113,6 +1134,39 @@
 				"outputs": [
 					{
 						"name": "HubProjectionService.designs",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubProjectionService.attachedCanvas",
+				"inputs": [
+					{
+						"name": "HubProjectionService.attachedCanvas.actor",
+						"type": "Actor",
+						"required": true
+					},
+					{
+						"name": "HubProjectionService.attachedCanvas.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubProjectionService.attachedCanvas.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubProjectionService.attachedCanvas.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubProjectionService.attachedCanvas",
 						"type": "unknown"
 					}
 				],
