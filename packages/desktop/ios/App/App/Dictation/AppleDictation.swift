@@ -8,10 +8,18 @@ final class AppleDictation {
     typealias Update = (_ kind: String, _ value: String?) -> Void
 
     private let engine = AVAudioEngine()
+    private var recognizer: SFSpeechRecognizer?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var update: Update?
     private var session = UUID()
+    #if os(iOS)
+    private var previousAudio: (
+        category: AVAudioSession.Category,
+        mode: AVAudioSession.Mode,
+        options: AVAudioSession.CategoryOptions
+    )?
+    #endif
 
     func start(language: String, update: @escaping Update) {
         stop()
@@ -41,12 +49,13 @@ final class AppleDictation {
             engine.inputNode.removeTap(onBus: 0)
             request?.endAudio()
             request = nil
-        #if os(iOS)
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        #endif
         }
         task?.cancel()
         task = nil
+        recognizer = nil
+    #if os(iOS)
+        restoreAudioSession()
+    #endif
         update = nil
     }
 
@@ -67,21 +76,20 @@ final class AppleDictation {
         do {
         #if os(iOS)
             let audio = AVAudioSession.sharedInstance()
+            previousAudio = (audio.category, audio.mode, audio.categoryOptions)
             try audio.setCategory(.record, mode: .measurement, options: [])
             try audio.setActive(true)
         #endif
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
-            #if os(iOS)
-                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            #endif
                 finish("The microphone is unavailable.")
                 return
             }
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.requiresOnDeviceRecognition = true
             request.shouldReportPartialResults = true
+            self.recognizer = recognizer
             self.request = request
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 request.append(buffer)
@@ -103,6 +111,16 @@ final class AppleDictation {
             finish("Could not start dictation. Check microphone access.")
         }
     }
+
+    #if os(iOS)
+    private func restoreAudioSession() {
+        guard let previousAudio else { return }
+        self.previousAudio = nil
+        let audio = AVAudioSession.sharedInstance()
+        try? audio.setActive(false, options: .notifyOthersOnDeactivation)
+        try? audio.setCategory(previousAudio.category, mode: previousAudio.mode, options: previousAudio.options)
+    }
+    #endif
 
     private func finish(_ message: String? = nil) {
         let listener = update
