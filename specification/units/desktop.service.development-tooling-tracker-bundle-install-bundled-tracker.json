@@ -13,11 +13,7 @@
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.ts",
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.types.ts"
 		],
-		"symbols": [
-			"installBundledTracker",
-			"trackerSessionLinks",
-			"ReleaseLink"
-		]
+		"symbols": ["installBundledTracker", "trackerSessionLinks", "ReleaseLink"]
 	},
 	"contract": {
 		"origin": "declared",

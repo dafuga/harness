@@ -1,3 +1,4 @@
+// @harness-uid u_tqudg6lphc
 import { spawn } from 'node:child_process';
 import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';

@@ -41,6 +41,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>HarnessSourceRevision</key>
+	<string>$(HARNESS_SOURCE_REVISION)</string>
 	<key>HarnessHubOrigin</key>
 	<string>$(HARNESS_HUB_ORIGIN)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

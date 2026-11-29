@@ -1,3 +1,4 @@
+// @harness-uid u_o7wjd42x5c
 import { readFile, realpath } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
