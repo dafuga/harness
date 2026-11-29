@@ -1,8 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { expect } from 'vitest';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
+import { TrackerLocalApiService } from '../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
+import { sendWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos';
+import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import type { TrackerWatchdogPort } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.types';
 import { watchCosDelivery } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery';
 import type { TrackerWatchdogAlert } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types';
 
@@ -46,10 +51,11 @@ export async function cosDeliveryFixture(
 		store: TrackerPersistenceService;
 		items: TrackerItemReadRepository;
 	}) => void | Promise<void>,
-	node = 'fixture-hub'
+	node = 'fixture-hub',
+	now = () => noon
 ) {
 	const database = new DatabaseSync(':memory:');
-	const store = new TrackerPersistenceService(database, node, { now: () => noon });
+	const store = new TrackerPersistenceService(database, node, { now });
 	const items = new TrackerItemReadRepository(database);
 	try {
 		await prove({ store, items });
@@ -119,4 +125,72 @@ export function readCosPrompts(root: string): string[] {
 		.split('\n')
 		.map((line) => JSON.parse(line).text)
 		.filter((text): text is string => typeof text === 'string');
+}
+
+export function composerAlertQueue() {
+	return recordedDependencyQueue()
+		.slice(0, 3)
+		.map((alert, index) => ({
+			...alert,
+			kind: 'alert',
+			item_id: `alert${index}0000`,
+			reason: [
+				'FYI the fixture finished. '.repeat(16),
+				'Need your call on the fixture gate, please choose A for today or B for tomorrow. '.repeat(
+					6
+				),
+				'Please decide on the fixture handoff. '.repeat(9)
+			][index],
+			slots: 'Busy slots. '.repeat(140)
+		}));
+}
+
+export async function confirmDraftRechecked(
+	store: TrackerPersistenceService,
+	driver: TrackerWatchdogPort,
+	root: string,
+	at: number
+) {
+	const reason = 'CoS: confirm primary readback for the 0.1.5 tarball.';
+	const queued = {
+		...recordedDependencyQueue()[0],
+		id: 'readback',
+		item_id: '584ex6',
+		at,
+		reason,
+		identity: reason
+	};
+	const pane = () => JSON.parse(readFileSync(join(root, 'state'), 'utf8'));
+	const entered = pane().enters;
+	const signal = AbortSignal.timeout(6000);
+	await sendWatchdogAlerts(store, driver, () => (pane().draft ? [] : [queued]), signal);
+	expect(readCosPrompts(root).at(-1)).toContain(reason);
+	expect(pane(), '584ex6 became stale during paste, before Enter').toMatchObject({
+		draft: '',
+		enters: entered
+	});
+}
+
+export async function confirmRepeatedAlertKeepsAge(
+	store: TrackerPersistenceService,
+	itemId: string
+) {
+	const raisedAt = noon - 130 * minute;
+	let now = raisedAt;
+	const api = new TrackerLocalApiService(store, new TrackerItemReadRepository(store.database), {
+		now: () => now
+	});
+	const text = 'Monitor still waiting for primary readback.';
+	const alert = () =>
+		api.handle(
+			new Request(`http://tracker.local/items/${itemId}/alert`, {
+				method: 'POST',
+				body: JSON.stringify({ text })
+			})
+		);
+	expect((await alert()).status).toBe(200);
+	now = noon;
+	expect((await alert()).status).toBe(200);
+	const stored = Object.values(readWatchdogAlerts(store)).find(({ reason }) => reason === text);
+	expect(stored?.at, 'retries cannot renew an expired CoS alert').toBe(raisedAt);
 }

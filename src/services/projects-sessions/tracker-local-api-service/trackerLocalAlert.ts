@@ -13,7 +13,6 @@ import { trackerResponse } from './trackerLocalResponse';
 import type { TrackerAlertDependencies } from './trackerLocalAlert.types';
 
 const maxMessage = 2000;
-const hour = 60 * 60_000;
 
 export function isTrackerAlert(request: Request, parts: string[]): boolean {
 	const [root, , verb] = parts;
@@ -60,21 +59,24 @@ function trackerAlertItem(
 	const itemId = knownItem(items, target);
 	const { kind, message } = alertMessage(text, body.refused);
 	const reason = itemId ? message : `to "${target.slice(0, 40)}" (no such item): ${message}`;
+	const key = `${itemId ?? 'unknown'}:${kind}:${channel(reason)}`;
+	const receipt = { item_id: itemId ?? null, target, kind };
 	pruneOldAlerts(store, now);
+	// Repeated monitor reports keep their original timestamp, including entries from older installs.
+	if (readWatchdogAlerts(store)[key]?.reason === reason) return receipt;
 	recordWatchdogAlert(
 		store,
 		{
 			itemId: itemId ?? 'unknown',
-			key: `${itemId ?? 'unknown'}:${kind}:${channel(reason)}`,
+			key,
 			kind,
 			reason,
-			// An identical repeat is recorded once an hour, so a recurring outage is raised again.
-			identity: `${Math.floor(now / hour)}:${reason}`,
+			identity: reason,
 			localOnly: store.chiefReview || !itemId
 		},
 		now
 	);
-	return { item_id: itemId ?? null, target, kind };
+	return receipt;
 }
 
 function alertMessage(text: string, refusal: unknown) {

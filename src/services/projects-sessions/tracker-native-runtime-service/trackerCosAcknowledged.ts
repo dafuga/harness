@@ -83,6 +83,7 @@ function itemChange(
 ) {
 	if (row.deleted) return 'item-deleted';
 	if (kind === 'answer-delivery') {
+		if (closed.has(row.status)) return 'item-closed';
 		if (!pendingAnswers(store, id).some(({ generation }) => generation === identity))
 			return 'answer-delivered-or-replaced';
 	} else if (at < acknowledgedAt(row, isChiefReviewAlert(kind))) return 'item-changed';

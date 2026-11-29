@@ -2,9 +2,11 @@
 	"name": "zhr8pr-fresh-alerts",
 	"goal": "A CoS watchdog send uses current item and condition state, drops and records stale alerts, labels age, and delivers each condition once after backlog or restart.",
 	"createdAt": "2026-11-29T21:12:39.618Z",
-	"updatedAt": "2026-11-29T21:19:46.832Z",
+	"updatedAt": "2026-11-29T21:27:07.144Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -32,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T21:27:01.737Z",
+			"evidence": "0e95f19ae6 revalidates item, run, answer and deadline state after receipt recovery and at tmux submission, stamps age, records dropped receipts and deduplicates stable conditions."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T21:27:07.144Z",
+			"evidence": "Exact clean-snapshot green 0e95f19ae6 passed the unchanged red command and assertion set using the same frozen shell environment."
 		},
 		{
 			"id": "siblings",

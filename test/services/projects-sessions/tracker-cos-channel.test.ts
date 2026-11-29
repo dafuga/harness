@@ -18,6 +18,8 @@ import { trackerWatchdogPort } from '../../../src/services/projects-sessions/tra
 import { claudePaneFixture } from '../../support/claudePaneFixture';
 import {
 	alarmAsks,
+	composerAlertQueue,
+	confirmDraftRechecked,
 	cosDeliveryFixture,
 	minute,
 	readCosPrompts,
@@ -36,21 +38,7 @@ test(
 				const executable = join(root, 'tmux-fixture');
 				writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
 				writeFileSync(join(root, 'mode'), 'window-80x24');
-				const queue = recordedDependencyQueue()
-					.slice(0, 3)
-					.map((alert, index) => ({
-						...alert,
-						kind: 'alert',
-						item_id: `alert${index}0000`,
-						reason: [
-							'FYI the fixture finished. '.repeat(16),
-							'Need your call on the fixture gate, please choose A for today or B for tomorrow. '.repeat(
-								6
-							),
-							'Please decide on the fixture handoff. '.repeat(9)
-						][index],
-						slots: 'Busy slots. '.repeat(140)
-					}));
+				const queue = composerAlertQueue();
 				const started = performance.now();
 				let clock = Date.UTC(2026, 10, 27, 15);
 				const date = vi
@@ -81,6 +69,8 @@ test(
 					expect(prompts[0]).not.toContain('FYI');
 					expect(prompts[1]).not.toContain('FYI');
 					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toHaveLength(3);
+					clock += 31 * minute;
+					await confirmDraftRechecked(store, driver, root, clock);
 				} finally {
 					date.mockRestore();
 				}
