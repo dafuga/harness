@@ -9,11 +9,16 @@ import { EvidenceTreeAdapter } from '../../src/adapters/verification-evidence/Ev
 import { expectSiblingProof } from './sibling-bug-sweep/exerciseSiblingCli';
 import { readRegression } from '../../src/utils/regressionHistory';
 
+const buildInputs = ['package.json', 'playwright.config.ts'];
+
+function packageManifest(value: number) {
+	return JSON.stringify({ scripts: { check: 'bun proof.ts' }, value });
+}
+
 export async function prepareRepair(root: string, template: string): Promise<void> {
-	await writeFile(
-		join(root, 'package.json'),
-		JSON.stringify({ scripts: { check: 'bun proof.ts' } })
-	);
+	await writeFile(join(root, 'package.json'), packageManifest(1));
+	await writeFile(join(root, 'playwright.config.ts'), 'export const offset = 0;');
+	await writeFile(join(root, 'vite.config.ts'), 'export default {};');
 	await writeFile(join(root, 'source.ts'), 'export const value = 1;');
 	await writeFile(
 		join(root, 'proof.ts'),
@@ -30,20 +35,36 @@ export async function prepareRepair(root: string, template: string): Promise<voi
 	);
 	const old = await runHarness(['loop', 'evaluate', 'repair', '--json'], root);
 	expect(JSON.parse(old.stdout).passed).toBe(true);
-	await writeFile(join(root, 'proof.ts'), captureScript);
+	const regression =
+		template === 'regression-prevention'
+			? captureScript.replace(
+					"import { value } from './source';",
+					"import manifest from './package.json'; import { offset } from './playwright.config'; const value = manifest.value + offset;"
+				)
+			: captureScript;
+	await writeFile(join(root, 'proof.ts'), regression);
 	await commitRepair(root, 'fix: commit the failing selected-value test');
 }
 
-export async function exerciseRepair(root: string, steps: { id: string }[]): Promise<void> {
+export async function exerciseRepair(
+	root: string,
+	steps: { id: string }[],
+	scoped: boolean
+): Promise<void> {
 	const frozen = await readFile(join(root, 'proof.ts'), 'utf8');
 	for (const step of steps.filter((item) => item.id !== 'verify')) {
 		const next = await runHarness(['loop', 'next', 'repair', '--json'], root);
 		expect(JSON.parse(next.stdout).step.id).toBe(step.id);
 		if (step.id === 'red' || step.id === 'green') {
-			await phaseProof(root, step.id, frozen);
+			await phaseProof(root, step.id, frozen, scoped);
 		}
 		if (step.id === 'implement') {
-			await writeFile(join(root, 'source.ts'), 'export const value = 3;');
+			if (scoped) {
+				await writeFile(join(root, 'package.json'), packageManifest(2));
+				await writeFile(join(root, 'playwright.config.ts'), 'export const offset = 1;');
+			} else {
+				await writeFile(join(root, 'source.ts'), 'export const value = 3;');
+			}
 			await commitRepair(root, 'fix: persist the selected value');
 		}
 		if (step.id === 'siblings') {
@@ -61,9 +82,9 @@ async function rejected(root: string, flags: string[], reason: string): Promise<
 	expect(result.stderr).toContain(reason);
 }
 
-async function rejectChangedTest(root: string, frozen: string): Promise<void> {
-	await writeFile(join(root, 'proof.ts'), `${frozen}\n// The regression was changed.\n`);
-	await runCommand(['git', 'add', 'proof.ts'], root);
+async function rejectChangedInput(root: string, path: string, frozen: string): Promise<void> {
+	await writeFile(join(root, path), `${frozen}\n// The regression was changed.\n`);
+	await runCommand(['git', 'add', path], root);
 	const tree = (await runCommand(['git', 'write-tree'], root)).stdout.trim();
 	const bad = await runCommand(
 		[
@@ -81,8 +102,8 @@ async function rejectChangedTest(root: string, frozen: string): Promise<void> {
 		],
 		root
 	);
-	await writeFile(join(root, 'proof.ts'), frozen);
-	await runCommand(['git', 'reset', '-q', 'HEAD', '--', 'proof.ts'], root);
+	await writeFile(join(root, path), frozen);
+	await runCommand(['git', 'reset', '-q', 'HEAD', '--', path], root);
 	await rejected(root, ['--phase', 'green', '--commit', bad.stdout.trim()], 'unchanged');
 }
 async function commitRepair(root: string, message: string): Promise<void> {
@@ -108,7 +129,12 @@ export async function expectPendingVerification(root: string): Promise<void> {
 	expect(JSON.parse(next.stdout).evaluator.command).toBe('bun run check');
 }
 
-async function phaseProof(root: string, phase: string, frozen: string): Promise<void> {
+async function phaseProof(
+	root: string,
+	phase: string,
+	frozen: string,
+	scoped: boolean
+): Promise<void> {
 	if (phase === 'red') await rejectMissingProof(root);
 	const result = await runHarness(['loop', 'evaluate', 'repair', '--json'], root, false);
 	expect(JSON.parse(result.stdout).passed).toBe(phase === 'green');
@@ -118,7 +144,21 @@ async function phaseProof(root: string, phase: string, frozen: string): Promise<
 		phase === 'red'
 			? ['--test', 'proof.ts', '--command', 'bun proof.ts', '--assertion', '1 !== 3']
 			: [];
-	if (phase === 'green') await rejectChangedTest(root, frozen);
+	if (scoped && phase === 'red') {
+		await rejected(
+			root,
+			['--phase', phase, ...flags, '--fix-input', 'proof.ts'],
+			'runner configuration'
+		);
+		flags.push('--fix-input', ...buildInputs);
+	}
+	if (phase === 'green') {
+		await rejectChangedInput(root, 'proof.ts', frozen);
+		if (scoped) {
+			await rejectChangedInput(root, 'vite.config.ts', 'export default {};');
+			await rejected(root, ['--phase', phase, '--fix-input', ...buildInputs], 'same');
+		}
+	}
 	const recorded = await runHarness(
 		['loop', 'record', 'repair', '--phase', phase, ...flags, '--json'],
 		root
@@ -140,6 +180,7 @@ async function phaseProof(root: string, phase: string, frozen: string): Promise<
 		])
 	);
 	const saved = JSON.parse(recorded.stdout);
+	if (scoped) expect(saved.fixInputs).toEqual(buildInputs);
 	expect(
 		saved.captures ?? [],
 		'focused screenshots survive the committed checkpoint'
