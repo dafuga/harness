@@ -2,7 +2,7 @@
 	"name": "tracker-stale-running-ggax0r",
 	"goal": "Reconcile an owned Tracker run within minutes when its tmux session and provider are both gone, and admit the pending Codex relaunch without duplicating live work.",
 	"createdAt": "2026-11-29T20:04:44.144Z",
-	"updatedAt": "2026-11-29T20:10:23.940Z",
+	"updatedAt": "2026-11-29T20:15:15.734Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,17 +41,23 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:12:24.149Z",
+			"evidence": "The same committed test and command passed in the isolated Harness checkpoint at 53cdbff843. Mixed live/dead panes stay live, all dead are lost, unreadable stays unknown, and the absent session is lost."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:14:51.004Z",
+			"evidence": "siblings-e12a4a08-54fd-45e6-9024-ab4d9fde4d30.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:15:15.734Z",
+			"evidence": "MB2 local verification passed 14 tests across 7 launcher, scheduler and watchdog files at one worker. Scoped lint and formatting passed. A disposable tmux server confirmed that a retained pane reports dead while its ownership marker remains. There is no UI change. Exact affected shared checks are tracked separately for landing."
 		}
 	],
 	"evaluators": [
