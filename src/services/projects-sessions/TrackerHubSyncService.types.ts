@@ -74,6 +74,7 @@ export interface TrackerHubOptions {
 	landing?: (input: unknown, node: string) => LandingDecision;
 	claimAreas?: (input: unknown, node: string) => AreaDecision;
 	auth: TrackerSyncAuthService;
+	nodeAuth?: ReadonlyMap<string, TrackerSyncAuthService>;
 	outgoingDrafts?: TrackerOutgoingDraftService;
 	outgoingOwnerAuth?: TrackerSyncAuthService;
 	store: TrackerHubStore;

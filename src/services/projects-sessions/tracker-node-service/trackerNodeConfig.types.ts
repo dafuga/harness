@@ -36,11 +36,12 @@ interface TrackerNodeConfigFields {
 export interface TrackerUpstream {
 	url: string;
 	accessFile?: string;
+	nodeScoped?: boolean;
 }
 
 export type TrackerNodeConfig = TrackerNodeConfigFields &
 	(
-		| { role: 'hub'; syncPort: number }
+		| { role: 'hub'; syncPort: number; nodeSyncSecretFiles?: Record<string, string> }
 		| {
 				role: 'spoke';
 				upstream: TrackerUpstream;

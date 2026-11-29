@@ -26,10 +26,14 @@ test('held or unfenced configuration launches no host workers', () =>
 	measureWorkload(unit, 'foreground-host-effect-fence', () =>
 		withTempDir('hnt-hold-', (root) => {
 			const fixture = hostFixture(root);
-			const held = fixture.load({ mode: 'held' });
+			const nodeSecret = join(root, 'nuc-secret');
+			writeFileSync(nodeSecret, 'synthetic-node-scoped-key-for-dcnuc3', { mode: 0o600 });
+			const held = fixture.load({ mode: 'held' }, false, { dcnuc3: nodeSecret });
 			const db = new DatabaseSync(':memory:');
 			try {
-				const runtime = new TrackerNativeRuntimeService(db, trackerNodeRuntime(held));
+				const options = trackerNodeRuntime(held);
+				expect([...options.syncResponder!.nodeAuth!.keys()]).toEqual(['dcnuc3']);
+				const runtime = new TrackerNativeRuntimeService(db, options);
 				expect(runtime.scheduler).toBeUndefined();
 				expect(runtime.notifications).toBeUndefined();
 				expect(runtime.adapter).toBeUndefined();
@@ -166,28 +170,28 @@ function hostFixture(root: string) {
 			}
 		}
 	};
-	const load = (hostEffects: object, fenceEffects = false) => {
+	const load = (hostEffects: object, fenceEffects = false, nodeSyncSecretFiles?: object) => {
 		const { version, node, role, database, apiPort, syncPort } = config;
-		writeFileSync(
-			config.legacyFenceFile,
-			JSON.stringify({
-				version,
-				node,
-				role,
-				database,
-				apiPort,
-				syncPort,
-				checkpoint: 'fixture-fence',
-				legacyAutostart: 'disabled',
-				...(fenceEffects && { hostEffects: true })
-			}),
-			{ mode: 0o600 }
-		);
+		writePrivateFixture(config.legacyFenceFile, {
+			version,
+			node,
+			role,
+			database,
+			apiPort,
+			syncPort,
+			checkpoint: 'fixture-fence',
+			legacyAutostart: 'disabled',
+			...(fenceEffects && { hostEffects: true })
+		});
 		const path = join(root, 'node.json');
-		writeFileSync(path, JSON.stringify({ ...config, hostEffects }), { mode: 0o600 });
+		writePrivateFixture(path, { ...config, hostEffects, nodeSyncSecretFiles });
 		return loadTrackerNodeConfig(path);
 	};
 	return { effects, load, trace };
+}
+
+function writePrivateFixture(path: string, fields: object): void {
+	writeFileSync(path, JSON.stringify(fields), { mode: 0o600 });
 }
 
 const fixtureDriver = `

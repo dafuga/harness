@@ -1,0 +1,47 @@
+{
+	"name": "nuc-node-sync-z1b58g",
+	"goal": "Prove a separately provisioned Tracker credential is accepted for its assigned node, rejects cross-node identity and journal writes, and preserves legacy fleet sync.",
+	"createdAt": "2026-11-29T15:56:33.410Z",
+	"updatedAt": "2026-11-29T16:05:21.784Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:57:20.971Z",
+			"evidence": "Use synthetic HMAC credentials in existing sync integration tests. Prove legacy compatibility, dedicated identity, atomic journal write rejection, and signed spoke replay. Live evidence requires one enrolled NUC and a real module job. Synthetic sync has no provider costs. The live provider job uses the approved subscription device flow once."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:05:18.372Z",
+			"evidence": "Hub selects private verifiers by canonical configured node and refuses foreign journal authorship; a scoped spoke preserves its local queue without replaying a foreign origin."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:05:21.784Z",
+			"evidence": "Two original assertions failed before implementation (shared key accepted for a reserved label and two origins replayed for a scoped link). After repair, 32 focused tests passed across seven files, including config loading and legacy sync."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
