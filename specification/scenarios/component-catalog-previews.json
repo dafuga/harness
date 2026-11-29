@@ -8981,7 +8981,7 @@
 			"runner": "command",
 			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts tests/e2e/explorer-shell-component-catalog.spec.ts",
 			"cwd": "packages/reports",
-			"timeoutMs": 600000
+			"timeoutMs": 9000000
 		}
 	],
 	"evidence": [

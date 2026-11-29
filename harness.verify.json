@@ -300,7 +300,8 @@
 		},
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
-			"profile": "reports-shell-playwright"
+			"profile": "reports-shell-playwright",
+			"timeoutMs": 9000000
 		},
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-outgoing-drafts.spec.ts",

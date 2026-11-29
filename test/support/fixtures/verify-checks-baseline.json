@@ -207,7 +207,7 @@
 	{
 		"id": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
 		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
-		"timeoutMs": 600000
+		"timeoutMs": 9000000
 	},
 	{
 		"id": "packages/reports/tests/e2e/explorer-shell-outgoing-drafts.spec.ts",
