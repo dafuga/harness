@@ -220,7 +220,9 @@ test('a lost computer is an explicit read-only cached view, and a disconnect lea
 	expect((await made(page, 'native.request')).length).toBeGreaterThan(before);
 	await page.getByRole('button', { name: 'Close conversation', exact: true }).click();
 	await status.getByRole('button', { name: 'Disconnect', exact: true }).click();
-	await expect(computer(page).getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
-	await expect(page.getByText(/Alpha/)).toHaveCount(0);
 	await expect(page).toHaveURL(/\/$/);
+	await expect(board(page)).toBeVisible();
+	await expect(page.getByText(/Alpha/)).toHaveCount(0);
+	const connection = await openConnection(page);
+	await expect(connection.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 });
