@@ -38,9 +38,9 @@ const launchRules = [
 	'Extract and inspect frames that show the requested flow. In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.',
 	'',
 	'## Keep context small',
-	'A new session already holds about 45,000 of its 150,000 tokens, and every tool result stays in context.',
+	'The watchdog acts at 150,000 active tokens. Large tool results accumulate quickly.',
 	'Start from this brief; `tracker show <id>` adds a bounded view. Do not print or read back a whole item history, `--json` dump or earlier session transcript; filter for the fields you need.',
-	'Find lines with `rg -n` before reading, read large files in ranges, filter or tail command output, and aim to keep each tool result under 8,000 characters.'
+	'Find lines with `rg -n` before reading, read large files in ranges, and filter or tail command output. Read one Tracker notes page at a time so the result fits in context.'
 ].join('\n');
 
 export function formatTrackerHostBrief(
