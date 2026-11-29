@@ -108,3 +108,17 @@
 	display: grid;
 	gap: var(--hx-space-8);
 }
+@media (width > 700px) {
+	.hh-home .hb-column {
+		block-size: clamp(22rem, 55dvh, 40rem);
+	}
+	.hh-home .hb-column-head {
+		flex: none;
+	}
+	.hh-home .hb-cards {
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
+		scrollbar-gutter: stable;
+	}
+}

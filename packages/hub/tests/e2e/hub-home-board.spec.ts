@@ -54,7 +54,7 @@ for (const scheme of ['light', 'dark'] as const) {
 			await expect(segments.filter({ hasText: name })).toHaveAttribute('aria-pressed', 'true');
 			await expect(column(page, name)).toBeVisible();
 			await expect(page.locator('.hb-column').filter({ visible: true })).toHaveCount(1);
-			await expect(titles(page, name)).toHaveCount(Math.min(total, 5));
+			await expect(titles(page, name)).toHaveCount(total);
 			await noSidewaysScroll(page, 390);
 		}
 		const lightness = await backgroundLightness(page);
@@ -139,16 +139,39 @@ test('the project filter and the search narrow every column', async ({ page }) =
 	await expect(counts).toHaveText(['1', '7', '2', '1', '1 this week']);
 });
 
-test('a long column ends with Show N more', async ({ page }) => {
-	await boardHome(page, 'desktop');
-	await expect(titles(page, 'To do')).toHaveCount(5);
-	const more = column(page, 'To do').getByRole('button', { name: 'Show 2 more', exact: true });
-	await more.click();
-	await expect(titles(page, 'To do')).toHaveCount(7);
-	await expect(more).toHaveCount(0);
-	await expect(column(page, 'To do')).toContainText('Queued #12');
-	await expect(column(page, 'To do')).toContainText('Due passed');
-});
+for (const size of ['desktop', 'tablet', 'phone'] as const)
+	test(`a long column reveals every card by scrolling (${size})`, async ({ page }) => {
+		await boardHome(page, size === 'phone' ? 'phone' : 'desktop', 'dark', { extraTasks: 11 });
+		if (size === 'tablet') await page.setViewportSize({ width: 920, height: 800 });
+		await showColumn(page, 'To do');
+		const todo = column(page, 'To do');
+		const list = todo.getByRole('list', { name: 'To do tasks' });
+		const cards = titles(page, 'To do');
+		await expect(cards).toHaveCount(18);
+		await expect(todo.getByRole('button', { name: /^Show .*more$/ })).toHaveCount(0);
+		if (size === 'tablet') await list.scrollIntoViewIfNeeded();
+		const heading = todo.getByRole('heading', { name: 'To do' });
+		const before = size !== 'phone' ? await heading.boundingBox() : null;
+		const pageTop = await page.evaluate(() => window.scrollY);
+		await captureNeedsYou(page, `board-scroll-${size}-top`);
+		if (size !== 'phone') {
+			await list.press('End');
+			await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		}
+		await cards.last().scrollIntoViewIfNeeded();
+		await expect(cards.last()).toBeInViewport();
+		if (size !== 'phone') {
+			expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			expect(await heading.boundingBox()).toEqual(before);
+			await expect(todo.locator('.hb-column-head .hb-count')).toHaveText('18');
+		} else {
+			expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+			expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(pageTop);
+		}
+		await expect(todo).toContainText('Queued #12');
+		await expect(todo).toContainText('Due passed');
+		await captureNeedsYou(page, `board-scroll-${size}-last`);
+	});
 
 for (const size of ['desktop', 'phone'] as const)
 	test(`a card opens its pull request and notes, then gets focus back (${size})`, async ({

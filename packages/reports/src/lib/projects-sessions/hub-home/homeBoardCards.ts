@@ -7,8 +7,8 @@ import type * as Board from './homeBoard.types';
 import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
-/** Cards sent for one project in one column; the counts still include every item. */
-export const homeBoardCardsPerProject = 15;
+/** Upper bound accepted by the linked Home payload. Counts include every eligible item. */
+const homeBoardCardLimit = 8000;
 const pullLink = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g;
 const priorities = ['urgent', 'normal', 'low'] as const;
 
@@ -88,7 +88,7 @@ export function buildHomeBoard(works: HomeBoardWork[], now: number): HomeBoard {
 		.map(boardCard)
 		.sort(compareHomeBoardCards);
 	const counts = new Map<string, HomeBoardCount>();
-	const cards = all.filter((card) => {
+	for (const card of all) {
 		const count = counts.get(card.project) ?? {
 			project: card.project,
 			todo: 0,
@@ -97,7 +97,7 @@ export function buildHomeBoard(works: HomeBoardWork[], now: number): HomeBoard {
 			done: 0
 		};
 		counts.set(card.project, count);
-		return ++count[card.column] <= homeBoardCardsPerProject;
-	});
-	return { cards, counts: [...counts.values()] };
+		count[card.column] += 1;
+	}
+	return { cards: all.slice(0, homeBoardCardLimit), counts: [...counts.values()] };
 }

@@ -26,7 +26,7 @@
 	align-items: start;
 	gap: var(--hx-space-24);
 }
-.hh-home .hh-reminders-column {
+.hh-home :is(.hh-reminders-column, .hh-reminders-scroll) {
 	display: grid;
 	gap: var(--hx-space-8);
 	min-width: 0;
@@ -99,10 +99,13 @@
 .hh-home .hh-reminder-status {
 	grid-column: 1 / -1;
 }
-/* With the column gap this matches the row padding, so the button does not crowd the last row. */
-.hh-home .hh-reminders-more {
-	justify-self: start;
-	margin-top: var(--hx-space-4);
+@media (width > 700px) {
+	.hh-home .hh-reminders-scroll {
+		max-block-size: 20rem;
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
+		scrollbar-gutter: stable;
+	}
 }
 @media (max-width: 560px) {
 	.hh-home .hh-reminder {

@@ -10,7 +10,11 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
  */
 test.setTimeout(60000);
 
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+const sizes = {
+	desktop: { width: 1440, height: 900 },
+	tablet: { width: 920, height: 800 },
+	phone: { width: 390, height: 844 }
+};
 const armed = (hours: number) => new Date(homeClock + hours * 3_600_000).toISOString();
 const titles = [
 	'Water the sample plant',
@@ -60,7 +64,7 @@ async function shot(page: Page, name: string) {
 const gaps = (boxes: { x: number; y: number; width: number; height: number }[]) =>
 	boxes.slice(1).map((box, index) => box.x - boxes[index].x - boxes[index].width);
 
-for (const size of ['desktop', 'phone'] as const) {
+for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	for (const scheme of ['dark', 'light'] as const) {
 		test(`Upcoming reminders list Work and Personal with done and snooze (${size}, ${scheme})`, async ({
 			page
@@ -81,7 +85,8 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(jobs.getByRole('listitem')).toHaveCount(3);
 			await expect(jobs.getByRole('listitem').first()).toContainText(/Overdue · /);
 			const rows = mine.getByRole('listitem');
-			await expect(rows).toHaveCount(5);
+			await expect(rows).toHaveCount(7);
+			await expect(mine.locator('.hh-reminders-count')).toHaveText('7');
 			await expect(rows.first()).toContainText(/Overdue · /);
 			await expect(rows.first()).toContainText('Weekly');
 			const link = mine.getByRole('link', { name: 'https://example.com/rooms' });
@@ -116,8 +121,13 @@ for (const size of ['desktop', 'phone'] as const) {
 				{ kind: 'reminder-done', itemId: 'reminder-1', armed: personal[1].at }
 			]);
 			await shot(page, `${size}-${scheme}-saved`);
-			await mine.getByRole('button', { name: 'Show all 7' }).click();
-			await expect(rows).toHaveCount(7);
+			await expect(mine.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
+			const scroll = mine.getByRole('group', { name: 'Personal reminders' });
+			await rows.last().scrollIntoViewIfNeeded();
+			await expect(rows.last()).toBeInViewport();
+			const offset = await scroll.evaluate((element) => element.scrollTop);
+			if (size !== 'phone') expect(offset).toBeGreaterThan(0);
+			else expect(offset).toBe(0);
 			await expect(rows.filter({ hasText: snacks.title })).toContainText(/Due \w{3} \d/);
 			await shot(page, `${size}-${scheme}-all`);
 		});

@@ -98,6 +98,15 @@ test('rejects duplicate and malformed inputs without changing the journal', asyn
 	const malformed = await request(`/items/${id}`, 'PATCH', '{');
 	expect(malformed.status).toBe(400);
 	expect(await malformed.json()).toEqual({ error: 'invalid JSON body' });
+	const longTitle = { title: 'a'.repeat(71) };
+	const rejectedAdd = await request('/items', 'POST', longTitle);
+	const rejectedRename = await request(`/items/${id}`, 'PATCH', longTitle);
+	for (const response of [rejectedAdd, rejectedRename]) {
+		expect(response.status).toBe(400);
+		expect(await response.json()).toEqual({
+			error: 'title must be 70 characters or fewer. Put details in the notes.'
+		});
+	}
 	expect((await request(`/items/${id}/launch`, 'POST')).status).toBe(404);
 	expect(store.maxSeq()).toBe(1);
 });
