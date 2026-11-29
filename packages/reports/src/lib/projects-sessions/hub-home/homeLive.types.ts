@@ -8,6 +8,7 @@ import type {
 	IncludedTrackerItem,
 	TrackerRunRecord
 } from '../project-overview/projectOverviewTracker.types';
+import type { HostConcurrency } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
@@ -80,6 +81,7 @@ export interface HomeComputerSession {
 export interface HomeComputer extends OverviewMachine {
 	agentCount?: number;
 	reasons?: string[];
+	concurrency?: HostConcurrency;
 	resources?: HomeComputerResources;
 	sessions?: HomeComputerSession[];
 }

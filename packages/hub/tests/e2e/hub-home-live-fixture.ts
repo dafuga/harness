@@ -183,6 +183,10 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	await expect(detail).toContainText('3.5 load / 10 cores');
 	await expect(detail).toContainText('6.5 estimated free cores');
 	await expect(detail).toContainText('45.5 GB free');
+	await expect(detail.getByText('Agent workers', { exact: true })).toBeVisible();
+	await expect(detail.getByText('24 running / 24 target', { exact: true })).toBeVisible();
+	await expect(detail.getByText('Local checks', { exact: true })).toBeVisible();
+	await expect(detail.getByText('3 running / 0 target', { exact: true })).toBeVisible();
 	await expect(detail).toContainText(/CPU 42% \/ 80% ·\s+RAM\s+61% \/ 75% target/);
 	for (const title of titles) await expect(detail.getByText(title)).toBeVisible();
 	await page.keyboard.press('Escape');

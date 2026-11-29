@@ -1,5 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync } from 'node:fs';
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
+import type { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
 import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerProviderHold } from './trackerProviderHolds';
@@ -25,31 +27,39 @@ export function trackerHostAdmission(
 		adapter,
 		routeFor,
 		hostResources,
+		concurrency,
 		now = Date.now
 	}: {
 		config: TrackerHostLaunchConfig;
 		adapter?: TrackerHostAdapterConfig;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
+		concurrency?: HostConcurrencyService;
 		now?: () => number;
 	}
 ): TrackerDispatchPolicy['admit'] {
 	const cap = trackerHostSessionCap(store.node, config);
 	const hostHold = trackerHostResourceAdmission(store, config, {
 		resources: hostResources,
+		adaptive: Boolean(concurrency),
 		occupied: () => occupiedHostRuns(store)
 	});
-	return (item, intent, rung) => {
+	return (item, intent, rung, reserve) => {
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route.platform))
 			return 'no approved Tracker repository or platform for this node';
-		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
+		if (!concurrency && occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
 		const unavailable = rung && providerAdmissionHold(store, rung.cli, now());
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
 		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
-		return adapterDue ? adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk }) : null;
+		const disk = adapterDue && adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk });
+		if (disk) return disk;
+		if (!concurrency) return null;
+		const capacity = concurrency.launcher(occupiedHostSlots(store), reserve);
+		if (capacity.admitted || capacity.freeSlots) return null;
+		return capacity.reason ? trackerResourceHoldPrefix + capacity.reason : trackerHostCapacityHold;
 	};
 }
 

@@ -2,6 +2,7 @@
 import {
 	mib,
 	resourcePriorities,
+	moduleTaskCheckLabel,
 	scopedVerificationLabel,
 	type ResourceConfig,
 	type ResourceJob,
@@ -61,8 +62,10 @@ export function resourcePolicy(
 	const scopedOnly =
 		pressure !== null && !resourcePressure({ ...sample, memoryPressure: 'normal' }, config, now);
 	if (pressure && !scopedOnly) return { granted: [], reason: pressure };
-	const admitted = scopedOnly ? scopedJobs(jobs) : jobs;
-	if (admitted.length === 0) return { granted: [], reason: pressure };
+	const checks = checksWithoutModelTurns(jobs);
+	const admitted = limitModuleChecks(scopedOnly ? scopedJobs(checks) : checks, sample);
+	if (admitted.length === 0)
+		return { granted: [], reason: pressure ?? 'Waiting for module check CPU capacity' };
 	const ids = new Set(admitted.map((job) => job.id));
 	const roots = admitted.filter(
 		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))
@@ -172,4 +175,40 @@ function scopedJobs(jobs: ResourceJob[]): ResourceJob[] {
 	const scoped = (job: ResourceJob | undefined): boolean =>
 		!!job && (job.label === scopedVerificationLabel || scoped(byId.get(job.parentId ?? '')));
 	return jobs.filter((job) => scoped(job));
+}
+
+/** Keep two cores for the host and one more for release checks or deploy work. */
+export function moduleCheckTarget(cores: number, cpuAvailable: number): number {
+	const reserve = Math.min(3, Math.max(0, Math.floor(cores) - 1));
+	return Math.max(0, Math.min(Math.floor(cores) - reserve, Math.floor(cpuAvailable) - reserve));
+}
+
+function limitModuleChecks(jobs: ResourceJob[], sample: ResourceSnapshot) {
+	const isModuleCheck = (job: ResourceJob) => !job.parentId && job.label === moduleTaskCheckLabel;
+	const running = jobs.filter((job) => job.state === 'running' && isModuleCheck(job));
+	const target = moduleCheckTarget(sample.usableCores, sample.cpuAvailableCores);
+	let memory = sample.memoryAvailableBytes - sample.memoryTotalBytes * 0.15;
+	for (const job of running) memory -= job.memoryMiB * mib;
+	const queued = jobs
+		.filter((job) => job.state === 'queued' && isModuleCheck(job))
+		.sort(queueOrder);
+	const eligible = new Set<string>();
+	for (const job of queued) {
+		if (running.length + eligible.size >= target || job.memoryMiB * mib > memory) break;
+		eligible.add(job.id);
+		memory -= job.memoryMiB * mib;
+	}
+	return jobs.filter(
+		(job) => !isModuleCheck(job) || job.state === 'running' || eligible.has(job.id)
+	);
+}
+
+/** Model turns already hold an adaptive worker lease. Their nested commands consume check slots. */
+function checksWithoutModelTurns(jobs: ResourceJob[]) {
+	const modelTurns = new Set(jobs.filter(({ modelTurn }) => modelTurn).map(({ id }) => id));
+	return jobs
+		.filter(({ modelTurn }) => !modelTurn)
+		.map((job) =>
+			job.parentId && modelTurns.has(job.parentId) ? { ...job, parentId: undefined } : job
+		);
 }

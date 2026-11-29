@@ -1,6 +1,6 @@
 import type { PlanLaunch } from './placeTrackerAutoLaunch.types';
 // @harness-uid u_jey45slspx
-import { trackerDesktopLaunchHost, trackerLaunchPlacement } from './trackerLaunchPlacement';
+import { trackerPinnedLaunchHost, trackerLaunchPlacement } from './trackerLaunchPlacement';
 import type { TrackerFleetView } from './trackerLaunchPlacement.types';
 
 /**
@@ -14,7 +14,11 @@ export function placeTrackerAutoLaunch(plan: PlanLaunch, view: TrackerFleetView)
 			.toLowerCase();
 		if (requested && requested !== 'auto') return plan(fields, current, source);
 		const placed = automaticLaunchTarget(fields, current, view);
-		return plan(placed ? { ...fields, computer: placed } : fields, current, source);
+		if (!placed) return plan(fields, current, source);
+		const planned = plan({ ...fields, computer: placed.node }, current, source);
+		if (!placed.why) return planned;
+		const note = `auto-launch: assigned to ${placed.node} (${placed.why})`;
+		return { ...planned, 'note+': [planned['note+'], note].filter(Boolean).join('\n') };
 	};
 }
 
@@ -22,12 +26,14 @@ function automaticLaunchTarget(
 	fields: Parameters<PlanLaunch>[0],
 	current: Parameters<PlanLaunch>[1],
 	view: TrackerFleetView
-) {
+): { node: string; why?: string } | undefined {
 	const queued = current?.auto ? (current.launch_target ?? current.computer) : undefined;
-	if (queued !== undefined && queued !== null) return queued;
+	if (queued !== undefined && queued !== null) return { node: queued };
 	const item = launchSubject({ ...current, ...fields });
 	if (item.repo) return undefined;
-	return trackerDesktopLaunchHost(item) ?? trackerLaunchPlacement(item, view)?.node;
+	const placed = trackerLaunchPlacement(item, view);
+	const pinned = trackerPinnedLaunchHost(item);
+	return placed ?? (pinned ? { node: pinned } : undefined);
 }
 
 function launchSubject(fields: Parameters<PlanLaunch>[0]) {

@@ -13,8 +13,17 @@ export async function preflightClaim(
 	root: string,
 	repository: ModuleTaskRepository,
 	worker: string,
-	options: { modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }
-): Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[] }> {
+	options: {
+		modules: string[];
+		allowTaskChecks?: boolean;
+		claudeOnly?: boolean;
+		tryAdmission?: () => (() => void) | null;
+	}
+): Promise<{
+	claim?: { value: ModuleTask | null; commit?: string };
+	blocked: string[];
+	release?: () => void;
+}> {
 	const { modules, allowTaskChecks, claudeOnly } = options;
 	const workspace = await workspacePreflight(root);
 	if (workspace.length) return { blocked: workspace };
@@ -33,13 +42,25 @@ export async function preflightClaim(
 		if (problems.length) blocked.set(task.id, problems);
 		else runnable.add(task.id);
 	}
-	const owner = await repository.owner();
-	// A task queued after the preflight read waits for the next poll's preflight.
-	const claim = await repository.update((current) =>
-		claimedTask(current, worker, modules, { owner, runnable })
+	const busy = new Set(
+		queue.tasks.filter(({ status }) => status === 'running').map(({ module }) => module.id)
 	);
-	return {
-		claim,
-		blocked: [...blocked].map(([task, problems]) => `${task}: ${problems.join(' ')}`)
-	};
+	const problems = [...blocked].map(([task, reasons]) => `${task}: ${reasons.join(' ')}`);
+	if (!queue.tasks.some((task) => runnable.has(task.id) && !busy.has(task.module.id)))
+		return { blocked: problems };
+	const release = options.tryAdmission?.();
+	if (release === null) return { blocked: ['Waiting for adaptive host worker capacity.'] };
+	try {
+		const owner = await repository.owner();
+		// A task queued after the preflight read waits for the next poll's preflight.
+		const claim = await repository.update((current) =>
+			claimedTask(current, worker, modules, { owner, runnable })
+		);
+		if (claim.value) return { claim, blocked: problems, release };
+	} catch (error) {
+		release?.();
+		throw error;
+	}
+	release?.();
+	return { blocked: problems };
 }

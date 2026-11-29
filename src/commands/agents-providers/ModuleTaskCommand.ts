@@ -1,6 +1,8 @@
 // @harness-uid u_gop636dbcf
 import { readFile } from 'node:fs/promises';
-import { setTimeout } from 'node:timers/promises';
+import { HostConcurrencyService } from '../../services/execution-runtimes/HostConcurrencyService';
+import { sampleHostAdmission } from '../../services/execution-runtimes/host-concurrency-service/sampleHostAdmission';
+import { watchModuleTasks } from '../../services/agents-providers/module-task-worker-service/watchModuleTasks';
 import { type Command, Option } from 'commander';
 import { ModuleTaskService } from '../../services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../services/agents-providers/ModuleTaskWorkerService';
@@ -109,7 +111,7 @@ export class ModuleTaskCommand {
 			.option('--tracker <id>', 'Record worker context handoffs on this Tracker item.')
 			.option('--modules <ids>')
 			.option('--once')
-			.option('--watch')
+			.option('--watch', 'Run an adaptive pool of matching module tasks.')
 			.option('--allow-task-checks', 'Run task-declared commands on the host for a trusted queue.')
 			.option('--json')
 			.description(
@@ -135,25 +137,25 @@ async function worker(flags: WorkerFlags): Promise<void> {
 		stop = () => controller.abort(new TaskWorkerInterruptedError('Task worker interrupted.'));
 	process.once('SIGINT', stop);
 	process.once('SIGTERM', stop);
+	const concurrency = new HostConcurrencyService({ sample: sampleHostAdmission });
 	try {
 		const service = new ModuleTaskWorkerService(undefined, undefined, tracker, {
-			allowTaskChecks: flags.allowTaskChecks
+			allowTaskChecks: flags.allowTaskChecks,
+			tryAdmission: () => concurrency.tryModule()
 		});
-		do {
-			const result = await service.once(
-				flags.worker,
-				flags.modules
-					?.split(',')
-					.map((x) => x.trim())
-					.filter(Boolean),
-				controller.signal
-			);
+		const modules = flags.modules
+			?.split(',')
+			.map((id) => id.trim())
+			.filter(Boolean);
+		const once = async () => {
+			const result = await service.once(flags.worker, modules, controller.signal);
 			print(result);
 			setWorkerExit(result.status, flags.watch === true);
-			if (!flags.watch || controller.signal.aborted) break;
-			await setTimeout(5000, undefined, { signal: controller.signal }).catch(() => {});
-		} while (!controller.signal.aborted);
+		};
+		if (flags.watch) await watchModuleTasks(once, controller);
+		else await once();
 	} finally {
+		concurrency.close();
 		process.off('SIGINT', stop);
 		process.off('SIGTERM', stop);
 	}

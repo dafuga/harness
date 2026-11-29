@@ -5,6 +5,7 @@ import type { taskWorkspace } from './taskWorkspace';
 
 export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
+	tryAdmission?: () => (() => void) | null;
 	/** Whether auto tasks must stay on Claude; defaults to the local Tracker's preference. */
 	preference?: ProviderPreferenceReader;
 }

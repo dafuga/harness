@@ -56,7 +56,6 @@ export function trackerHostWatchdog(
 			...(options.dispatchAlerts?.() ?? [])
 		]
 	});
-	const alerts = cos.alerts;
 	const pollSessions = watchHostSessions(
 		{ store, items, driver },
 		{ ...options, readItems, roots: config.transcriptRoots }
@@ -64,7 +63,7 @@ export function trackerHostWatchdog(
 	const deliverMessages = trackerHubMessageDelivery({ store, driver, now });
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
 	return {
-		alerts,
+		alerts: cos.alerts,
 		acknowledge: cos.acknowledge,
 		chiefOfStaff,
 		inspect: inspectHostWatchdog({ store, items, driver }, { ...options, readItems }),
@@ -111,7 +110,9 @@ export function configuredHostWatchdog(
 		automaticEnabled,
 		dispatchAlerts: role === 'hub' ? () => staleDispatchAlerts(runtime) : undefined,
 		idleWork,
-		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null
+		slotCap: () =>
+			runtime.scheduler?.runnerStatus().capacity?.sessionTarget ??
+			(launch && 'driver' in launch ? trackerHostSessionCap(store.node, launch) : null)
 	});
 }
 
@@ -177,7 +178,7 @@ function inspectHostWatchdog(
 		readItems: () => readonly TrackerItem[];
 		now: () => number;
 		automaticEnabled?(): boolean;
-		slotCap?: number | null;
+		slotCap?: number | null | (() => number | null);
 	}
 ) {
 	return async (id: string | null, signal: AbortSignal) => {
@@ -187,7 +188,10 @@ function inspectHostWatchdog(
 		const snapshot = watchdogSnapshot(store, rows, panes, now());
 		const automaticHold = watchdogLaunchHold(automaticEnabled);
 		const itemId = id ? items.resolve(id).id : undefined;
-		const slots = readTrackerSlotState(store, panes, { now: snapshot.now, cap: slotCap });
+		const slots = readTrackerSlotState(store, panes, {
+			now: snapshot.now,
+			cap: typeof slotCap === 'function' ? slotCap() : slotCap
+		});
 		return {
 			computer: store.node,
 			available: true,

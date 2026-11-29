@@ -27,13 +27,14 @@ export function trackerHostResourceAdmission(
 	config: TrackerHostLaunchConfig,
 	{
 		resources,
-		occupied
-	}: { resources?: TrackerHostResources; occupied: () => TrackerOccupiedRun[] }
+		occupied,
+		adaptive
+	}: { resources?: TrackerHostResources; occupied: () => TrackerOccupiedRun[]; adaptive: boolean }
 ) {
 	const budget = config.nonHarborSessionLimit;
 	return (item: TrackerDispatchItem, route: TrackerHostTarget): string | null => {
 		const project = (item.project ?? item.agent)?.trim().toLowerCase();
-		if (budget && trackerBudgetNode(store.node) && project !== trackerHomeProject) {
+		if (!adaptive && budget && trackerBudgetNode(store.node) && project !== trackerHomeProject) {
 			if (budgetedRuns(store, occupied()) >= budget)
 				return `${trackerResourceHoldPrefix}${budget}/${budget} non-Harbor sessions running`;
 		}
@@ -41,9 +42,10 @@ export function trackerHostResourceAdmission(
 		const hold = trackerHostResourceHold(resources, {
 			node: store.node,
 			paths: [homedir(), ...launchPaths(config, route)],
-			limits: config
+			limits: config,
+			adaptive
 		});
-		if (hold) return hold;
+		if (hold || adaptive) return hold;
 		return trackerHostRamSlots(store.node, resources) < 1
 			? `${trackerResourceHoldPrefix}RAM available above the ${trackerMacSessionMemoryReservePercent}% reserve is under 1 GiB`
 			: null;

@@ -14,7 +14,8 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
-	trackerUtilizationSchema
+	trackerUtilizationSchema,
+	hostConcurrencySchema
 } from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
@@ -137,7 +138,8 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 		...(includeHomeFields && {
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
-			resources: machineResources(row)
+			resources: machineResources(row),
+			concurrency: hostConcurrencySchema.safeParse(row.concurrency).data
 		})
 	};
 }

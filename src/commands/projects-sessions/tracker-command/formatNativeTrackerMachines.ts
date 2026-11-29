@@ -35,6 +35,13 @@ function formatMachine(row: Summary): string {
 			`  agents: ${agents.claude} Claude, ${agents.codex} Codex, ${agents.test_runners} test runner(s), ${agents.browsers} browser(s); sampled ${row.age_s}s ago`
 		);
 	}
+	if (row.concurrency) {
+		const { sessions, checks, reason } = row.concurrency;
+		lines.push(
+			`  agent workers: ${sessions.current}/${sessions.target} target; local checks: ${checks.current}/${checks.target} target`
+		);
+		if (reason) lines.push(`  - worker admissions paused: ${reason}`);
+	}
 	for (const reason of row.reasons) lines.push(`  - ${reason}`);
 	return lines.join('\n');
 }

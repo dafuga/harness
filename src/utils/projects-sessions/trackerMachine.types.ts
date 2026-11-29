@@ -1,4 +1,6 @@
 // @harness-uid u_q5ilh2avzz
+import type { HostConcurrency } from '../../core/execution-runtimes/hostConcurrency';
+
 export type TrackerAgentKind = 'claude' | 'codex' | 'test-runner' | 'browser';
 
 /** One agent session, or a test runner or browser outside any session. */
@@ -37,6 +39,7 @@ export interface TrackerResourceSample {
 	};
 	swap: { total_mb: number; used_mb: number };
 	disks: TrackerDiskSample[];
+	concurrency?: HostConcurrency;
 	agents: { claude: number; codex: number; test_runners: number; browsers: number };
 	top_cpu: TrackerProcessGroup[];
 	top_rss: TrackerProcessGroup[];

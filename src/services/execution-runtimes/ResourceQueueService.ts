@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { clearInterval, setInterval } from 'node:timers';
 import {
 	resourceRequestSchema,
+	moduleTaskCheckLabel,
 	type ResourceContext,
 	type ResourceRequest,
 	type ResourceSnapshot
@@ -73,18 +74,27 @@ export class ResourceQueueService {
 		env: Record<string, string | undefined>
 	): Promise<string> {
 		const inherited = env.HARNESS_RESOURCE_LEASE;
-		if (inherited) await this.parent(inherited, request);
-		const owner = new ProcessIdentityAdapter().find(process.pid);
-		if (!owner.startedAt) throw new ResourceQueueError('Cannot establish resource request owner');
+		const own = new ProcessIdentityAdapter().find(process.pid);
+		const parent = inherited
+			? await this.parent(inherited, request, own.exists === undefined)
+			: undefined;
+		const owner = own.startedAt ? { pid: process.pid, startedAt: own.startedAt } : undefined;
+		const delegating =
+			parent?.modelTurn || (!!this.env.TRACKER_RUN_ID && request.label === 'Managed work');
+		const identity =
+			owner ??
+			(parent?.modelTurn ? { pid: parent.ownerPid, startedAt: parent.ownerStarted } : undefined);
+		if (!identity) throw new ResourceQueueError('Cannot establish resource request owner');
 		if (this.queue.all().length >= 512) throw new ResourceQueueError('Resource queue is full');
 		const id = randomUUID(),
 			now = Date.now();
 		this.queue.add({
 			...request,
+			...(delegating && { label: moduleTaskCheckLabel, priority: 'coding' as const }),
 			parentId: inherited === '' ? undefined : inherited,
 			id,
-			ownerPid: process.pid,
-			ownerStarted: owner.startedAt,
+			ownerPid: identity.pid,
+			ownerStarted: identity.startedAt,
 			state: 'queued',
 			createdAt: now,
 			heartbeatAt: now,
@@ -117,11 +127,12 @@ export class ResourceQueueService {
 		this.queue.close();
 	}
 
-	private async parent(id: string, request: ResourceRequest): Promise<void> {
+	private async parent(id: string, request: ResourceRequest, sandboxed: boolean) {
 		const parent = this.queue.all().find((job) => job.id === id && job.state === 'running');
-		if (!parent || !(await resourceIdentity(parent)))
+		if (!parent || (!(sandboxed && parent.modelTurn) && !(await resourceIdentity(parent))))
 			throw new ResourceQueueError('Invalid inherited resource lease');
 		if (request.cpus > parent.cpus || request.memoryMiB > parent.memoryMiB)
 			throw new ResourceQueueError('Nested work exceeds its parent resource reservation');
+		return parent;
 	}
 }

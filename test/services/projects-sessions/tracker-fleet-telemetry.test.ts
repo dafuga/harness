@@ -204,8 +204,8 @@ test('--computer auto picks the computer whose launcher maps the project', async
 
 test.each([
 	['Update a README', 1, 19, peerNode],
-	['Update a README', 10, 1, null],
-	['Run the full build', 1, 19, null],
+	['Update a README', 10, 1, peerNode],
+	['Run the full build', 1, 19, hubNode],
 	['Run the full build', 0, 19, peerNode],
 	['Open Chrome to inspect a page', 0, 19, null]
 ])(
@@ -213,6 +213,12 @@ test.each([
 	async (title, primarySlots, peerSlots, target) => {
 		const shown = await assignUnnamedLaunch(title, primarySlots, peerSlots);
 		expect(shown).toMatchObject({ computer: target, launch_target: target });
-		if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-launch: assigned to ${target}`);
+		if (target) {
+			const profile = title.startsWith('Run') ? 'CPU-heavy' : 'memory-heavy';
+			expect(shown.notes_log.at(-1).text).toContain(
+				`auto-launch: assigned to ${target} (${profile}`
+			);
+			expect(shown.notes_log.at(-1).text).toMatch(/needs [\d.]+ cores and [\d.]+ GB RAM/);
+		}
 	}
 );

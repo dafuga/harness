@@ -6,10 +6,10 @@ import { checkCommit, checkGit, checkRepository } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { installCheckDependencies } from './checkPlanning';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
-import { unitShard, unitTestCommand } from './checkUnitWorkers';
+import { unitTestCommand } from './checkUnitWorkers';
 import type { CheckSnapshot } from './checkExecution.types';
 
-async function primaryShard(signal: AbortSignal): Promise<number> {
+async function primaryUnit(signal: AbortSignal): Promise<number> {
 	const [commit, tree] = process.argv.slice(2);
 	const directory = process.cwd();
 	if (
@@ -45,7 +45,7 @@ async function primaryShard(signal: AbortSignal): Promise<number> {
 			);
 		});
 	} catch (error) {
-		console.error(error instanceof Error ? error.message : 'Primary unit shard unavailable.');
+		console.error(error instanceof Error ? error.message : 'Primary unit check unavailable.');
 		return signal.aborted ? 130 : 75;
 	} finally {
 		resources.close();
@@ -64,11 +64,12 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 		console.log(`${check.id} ${result.status}. Primary log: ${result.log.path}`);
 		if (result.status !== 'passed') return 75;
 	}
-	const result = await runCheck(
-		snapshot,
-		unitShard({ id: 'test:unit', command: unitTestCommand, timeoutMs: 3_600_000 }, 2)
-	);
-	console.log(`test:unit shard 2/2 ${result.status}. Primary log: ${result.log.path}`);
+	const result = await runCheck(snapshot, {
+		id: 'test:unit',
+		command: unitTestCommand,
+		timeoutMs: 3_600_000
+	});
+	console.log(`test:unit ${result.status}. Primary log: ${result.log.path}`);
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	return result.status === 'passed' ? 0 : result.status === 'timeout' ? 124 : 66;
 }
@@ -79,7 +80,7 @@ if (import.meta.main) {
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
 	try {
 		if (getPriority() < 10) setPriority(10);
-		process.exitCode = await primaryShard(abort.signal);
+		process.exitCode = await primaryUnit(abort.signal);
 	} finally {
 		for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.off(signal, stop);
 	}

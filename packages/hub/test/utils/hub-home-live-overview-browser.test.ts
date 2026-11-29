@@ -73,6 +73,11 @@ function expectComputerDetails(
 ) {
 	expect(machine).toMatchObject({
 		agentCount: 2,
+		concurrency: {
+			sessions: { current: 24, target: 24 },
+			checks: { current: 3, target: 0 },
+			reason: 'memory pressure is critical'
+		},
 		reasons: ['memory pressure is critical'],
 		resources: {
 			ramAvailableMB: 12288,
