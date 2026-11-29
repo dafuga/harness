@@ -1,6 +1,7 @@
 import { assertModuleProject } from './support/moduleScenario';
+import { assertRegisteredAtomRerun } from './support/project-template/atoms';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -82,20 +83,6 @@ test('CLI scaffolds and checks an app project with routes', async () => {
 
 	await rm(root, { recursive: true, force: true });
 }, 180_000);
-
-async function assertRegisteredAtomRerun(project: string) {
-	const button = join(project, 'src/components/atoms/HtmlButton.svelte');
-	const canonical = await readFile(button, 'utf8');
-	const registered = `<!-- @harness-uid u_abcdefghij -->\n${canonical}`;
-	try {
-		await writeFile(button, registered);
-		await runHarness(['generate', 'elements'], project);
-		await runHarness(['generate', 'elements', '--force'], project);
-		expect(await readFile(button, 'utf8')).toBe(registered);
-	} finally {
-		await writeFile(button, canonical);
-	}
-}
 
 test('CLI reports edge errors cleanly', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-cli-errors-'));
