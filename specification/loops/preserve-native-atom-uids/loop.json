@@ -2,7 +2,7 @@
 	"name": "preserve-native-atom-uids",
 	"goal": "Regenerating native HTML and SVG atoms preserves existing UIDs and installs missing atoms.",
 	"createdAt": "2026-11-29T02:50:51.195Z",
-	"updatedAt": "2026-11-29T02:57:13.095Z",
+	"updatedAt": "2026-11-29T03:03:09.743Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T03:03:09.743Z",
+			"evidence": "siblings-ddeba705-92fa-4f54-b261-20cbf90977ae.json"
 		},
 		{
 			"id": "verify",
