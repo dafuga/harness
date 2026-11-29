@@ -28,6 +28,7 @@ export async function loadSide(
 	const verification = await tree.read(verifyConfigFile).catch(() => undefined);
 	return {
 		writing: writingHeld(verification),
+		verificationConfig: verification,
 		revision: tree.revision,
 		config: loaded.config,
 		entries: await tree.list(),

@@ -11,6 +11,10 @@ import {
 } from '../../../core/development-tooling/unitsConfig';
 import { classifyPath } from '../../../utils/accounts-access/classify-path/classifyPath';
 import type { TreeChange } from '../../../utils/reports-media/treeChanges';
+import {
+	verifyConfigFile,
+	verifyConfigSchema
+} from '../../../core/verification-evidence/verifyTypes';
 
 /** Turns changed paths into kernel seeds, never dropping a path it cannot classify. */
 export function impactSeeds(changes: TreeChange[], sides: Sides): ImpactSeeds {
@@ -36,6 +40,11 @@ function addSelection(
 ): void {
 	const { path, status } = change;
 	result.seeds.push(...seedsFor(path, sides));
+	const tests = status === 'modified' ? changedCheckTests(path, sides) : undefined;
+	if (tests) {
+		result.seeds.push(...tests);
+		return;
+	}
 	const importers =
 		path === unitsConfigFile && status === 'modified' ? referenceOnlySources(sides) : undefined;
 	if (importers) {
@@ -48,6 +57,42 @@ function addSelection(
 	}
 	const reason = expansionReason(classification);
 	if (reason) result.expansions.push({ node: `file:${path}`, reason, detail: path });
+}
+
+/** Per-file recipes affect their registered tests. All shared settings keep global scope. */
+function changedCheckTests(path: string, { base, head }: Sides): string[] | undefined {
+	if (path !== verifyConfigFile) return undefined;
+	const before = checkRecipes(base.verificationConfig);
+	const after = checkRecipes(head.verificationConfig);
+	if (!before || !after || !isDeepStrictEqual(before.shared, after.shared)) return undefined;
+	const paths = new Set([...before.recipes.keys(), ...after.recipes.keys()]);
+	const tests = [...paths]
+		.filter((path) => !isDeepStrictEqual(before.recipes.get(path), after.recipes.get(path)))
+		.map((path) => `file:${path}`);
+	const registered = new Set(
+		[...base.graph.nodes, ...head.graph.nodes]
+			.filter(({ kind }) => kind === 'test')
+			.map(({ id }) => id)
+	);
+	return tests.every((test) => registered.has(test)) ? tests : undefined;
+}
+
+function checkRecipes(content: string | undefined) {
+	if (!content) return undefined;
+	try {
+		const { checks, ...shared } = verifyConfigSchema.parse(JSON.parse(content));
+		const recipes = new Map(
+			checks.map(({ path, command, timeoutMs, fullOnly }) => [
+				path,
+				{ command, timeoutMs, fullOnly }
+			])
+		);
+		return recipes.size === checks.length
+			? { recipes, shared: { ...shared, profiles: {} } }
+			: undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /** Only bindings have a bounded impact: their importers are seeds in both dependency graphs. */
