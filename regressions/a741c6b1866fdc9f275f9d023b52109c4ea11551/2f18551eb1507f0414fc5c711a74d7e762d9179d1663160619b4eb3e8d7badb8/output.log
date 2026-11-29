@@ -1,0 +1,101 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-i0dQ1G/source
+
+ ❯ test/services/projects-sessions/tracker-chief-review-queue.test.ts (6 tests | 2 failed) 161ms
+   ✓ migrates legacy flags, plumbing and blockers and preserves the receipt across replicas 37ms
+   × Daniel’s replicated answer clears the earlier launch hold in one batch 14ms
+     → expected [ { …(7) } ] to deeply equal []
+   × Daniel’s replicated answer clears the earlier launch hold answer first 9ms
+     → expected [ { …(7) } ] to deeply equal []
+   ✓ holds requests from Daniel and Chief of Staff overnight, then publishes once 8ms
+   ✓ keeps automated Tracker health and backup asks exclusive to Chief of Staff 11ms
+   ✓ keeps the chosen option from a private review out of public item reads 8ms
+ ❯ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts (2 tests | 1 failed) 4339ms
+   ✓ a provider updated after the launcher was built runs in the next session  3244ms
+   × trusts only the private Codex worktree and rejects a directory-trust screen 1088ms
+     → expected { Object (status, session) } to match object { status: 'rejected', …(1) }
+(8 matching properties omitted from actual)
+ ❯ test/adapters/projects-sessions/tracker-tmux.test.ts (2 tests | 1 failed) 13016ms
+   ✓ rechecks the idle pane and sends literal keys only to its unchanged socket identity  8084ms
+   × submits a collapsed Codex paste after two dropped Enter keys 4928ms
+     → expected 'busy' to be 'delivered' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-chief-review-queue.test.ts > Daniel’s replicated answer clears the earlier launch hold in one batch
+ FAIL  test/services/projects-sessions/tracker-chief-review-queue.test.ts > Daniel’s replicated answer clears the earlier launch hold answer first
+AssertionError: expected [ { …(7) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "at": 1795694400000,
++     "host": "hub",
++     "id": "chief-review:answered01:001795694400000-000000-spoke",
++     "identity": "001795694400000-000000-spoke",
++     "item_id": "answered01",
++     "kind": "chief-review",
++     "reason": "Awaiting your review. Read with tracker review answered01 --by \"Chief of Staff\". Then answer it, or release it to Daniel.",
++   },
++ ]
+
+ ❯ test/services/projects-sessions/tracker-chief-review-queue.test.ts:119:41
+    117|   const items = new TrackerItemReadRepository(hubDatabase);
+    118|   expect(items.getStored(itemId)).toMatchObject({ resolved: true, need…
+    119|   expect(trackerChiefReviewAlerts(hub)).toEqual([]);
+       |                                         ^
+    120|   const api = new TrackerLocalApiService(hub, items, {
+    121|    now,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts > trusts only the private Codex worktree and rejects a directory-trust screen
+AssertionError: expected { Object (status, session) } to match object { status: 'rejected', …(1) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "codex-startup-prompt",
+-   "status": "rejected",
++   "status": "started",
+  }
+
+ ❯ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts:55:50
+     53|    writeFileSync(screen, 'Trust this directory?\n\n› 1. Trust and cont…
+     54|    const inPlace = { ...launchInput(root, 2, 'def123abc4'), worktree: …
+     55|    expect(await launcher.start(inPlace, signal)).toMatchObject({
+       |                                                  ^
+     56|     status: 'rejected',
+     57|     reason: 'codex-startup-prompt'
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-tmux.test.ts > submits a collapsed Codex paste after two dropped Enter keys
+AssertionError: expected 'busy' to be 'delivered' // Object.is equality
+
+Expected: "delivered"
+Received: "busy"
+
+ ❯ test/adapters/projects-sessions/tracker-tmux.test.ts:32:75
+     30|   const [pane] = await tmux.scan(signal);
+     31|   const message = 'Tracker delivery: ' + 'x'.repeat(987);
+     32|   expect(await tmux.submitNudge({ pane, cli: 'codex', message }, signa…
+       |                                                                           ^
+     33|   const events = JSON.parse(readFileSync(join(root, 'events.json'), 'u…
+     34|   expect(events).toHaveLength(4);
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 6 passed (10)
+   Start at  23:44:25
+   Duration  17.78s (transform 702ms, setup 511ms, collect 927ms, tests 17.52s, environment 0ms, prepare 108ms)
+
