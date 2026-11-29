@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-plan-tracker-ignore-expiry",
+	"title": "function.projects-sessions-plan-tracker-ignore-expiry examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-plan-tracker-ignore-expiry"],
+	"builds": [],
+	"states": [
+		{
+			"id": "unignores-an-item-whose-ignore-time-has-passed",
+			"title": "Unignores an item whose ignore time has passed",
+			"coverage": "required"
+		},
+		{
+			"id": "leaves-an-item-whose-ignore-has-not-ended",
+			"title": "Leaves an item whose ignore has not ended",
+			"coverage": "required"
+		},
+		{
+			"id": "ends-a-date-only-ignore-at-midnight-in-the-clock-time-zone",
+			"title": "Ends a date-only ignore at midnight in the clock time zone",
+			"coverage": "required"
+		},
+		{
+			"id": "restores-the-status-from-before-the-ignore",
+			"title": "Restores the status from before the ignore",
+			"coverage": "required"
+		},
+		{
+			"id": "raises-the-needs-daniel-flag-again-for-an-unresolved-question",
+			"title": "Raises the needs-Daniel flag again for an unresolved question",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-a-bad-stored-status-a-recurring-next-step-or-an-unknown-zone",
+			"title": "Rejects a bad stored status, a recurring next step or an unknown zone",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-plan-tracker-ignore-expiry.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"unignores-an-item-whose-ignore-time-has-passed",
+				"leaves-an-item-whose-ignore-has-not-ended",
+				"ends-a-date-only-ignore-at-midnight-in-the-clock-time-zone",
+				"restores-the-status-from-before-the-ignore",
+				"raises-the-needs-daniel-flag-again-for-an-unresolved-question",
+				"rejects-a-bad-stored-status-a-recurring-next-step-or-an-unknown-zone"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"unignores-an-item-whose-ignore-time-has-passed",
+				"leaves-an-item-whose-ignore-has-not-ended",
+				"ends-a-date-only-ignore-at-midnight-in-the-clock-time-zone",
+				"restores-the-status-from-before-the-ignore",
+				"raises-the-needs-daniel-flag-again-for-an-unresolved-question",
+				"rejects-a-bad-stored-status-a-recurring-next-step-or-an-unknown-zone"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"unignores-an-item-whose-ignore-time-has-passed",
+				"leaves-an-item-whose-ignore-has-not-ended",
+				"ends-a-date-only-ignore-at-midnight-in-the-clock-time-zone",
+				"restores-the-status-from-before-the-ignore",
+				"raises-the-needs-daniel-flag-again-for-an-unresolved-question",
+				"rejects-a-bad-stored-status-a-recurring-next-step-or-an-unknown-zone"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
