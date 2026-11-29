@@ -26,18 +26,12 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte"
-		],
-		"symbols": [
-			"HubHomeNeedsYou"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte"],
+		"symbols": ["HubHomeNeedsYou"]
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [
-			"reports.component.explorer-ui-explorer-kit-pill"
-		],
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubHomeNeedsYou.asks",
@@ -156,11 +150,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-linkified-text",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
 			"via": "import",
 			"origin": "derived"
 		},

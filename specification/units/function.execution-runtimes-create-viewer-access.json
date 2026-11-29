@@ -73,7 +73,7 @@
 				"outputs": [
 					{
 						"name": "createViewerAccess",
-						"type": "(assertion: string) => Promise<number | undefined>",
+						"type": "(assertion: string)",
 						"description": "Returns the viewer cutoff as Unix milliseconds or undefined when verification or authorization fails."
 					}
 				],

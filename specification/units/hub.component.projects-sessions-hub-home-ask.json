@@ -20,14 +20,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"
-		],
-		"symbols": [
-			"HubHomeAsk",
-			"HubHomeAsk.choices",
-			"HubHomeAsk.answers"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"],
+		"symbols": ["HubHomeAsk", "HubHomeAsk.choices", "HubHomeAsk.answers"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -74,6 +68,7 @@
 				"name": "HubHomeAsk.viewerUrl",
 				"type": "string",
 				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Canonical protected viewer address. The item detail shows a named action that opens it in a new tab."
 			}
 		],
