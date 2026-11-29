@@ -125,3 +125,6 @@ desktop device session and operations services; the earlier `homeChat` reviews r
 The shared landing guard retains `8b2697e504` for outgoing-draft operations across Mac and iPhone, and
 `2718024c41` for the unit registry's missing-identifier guidance. The original relocation definitions
 and previous reviews remain in the pack.
+
+The selected-check planner review retains `908703dab8` for scenario deduplication that preserves
+standalone unit checks in Lite when their scenario is deferred.

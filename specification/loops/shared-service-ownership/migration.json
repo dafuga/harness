@@ -3494,15 +3494,21 @@
 			"unit": "function.verify-plan",
 			"from": "src/services/verification-service/verifyPlan.ts",
 			"to": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
-			"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
+			"definition": "d10d61aeb7dbce32b8f641528b1059f6f0eacd72b980743876b6aaf9f67f3043",
 			"relocationDefinition": "cc38e30b15727c2dd750d0ae3d269be515091dd8d0f675c442f1f6ffbaa9acdf",
 			"review": {
-				"commit": "28a1d24cacec44c0b2dc88871be3a6e42fc6f8d3",
+				"commit": "908703dab8e08a1548877df48e012db2fe6f9a96",
 				"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
-				"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
-				"reason": "Carry declared host resource requirements into verification while preserving Lite selection."
+				"definition": "d10d61aeb7dbce32b8f641528b1059f6f0eacd72b980743876b6aaf9f67f3043",
+				"reason": "Deduplicate a standalone unit check when a runnable scenario covers it while keeping the check when Lite defers the scenario."
 			},
 			"previousReviews": [
+				{
+					"commit": "28a1d24cacec44c0b2dc88871be3a6e42fc6f8d3",
+					"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
+					"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
+					"reason": "Carry declared host resource requirements into verification while preserving Lite selection."
+				},
 				{
 					"commit": "aeb3dc02ff4edff5678b323b877ff5dfcfc99111",
 					"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",

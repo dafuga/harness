@@ -7002,6 +7002,13 @@
 			"definition": "dcdc2f4ec158cc2d5b63edf5d2bcc1e9b2c448d7f7bb87146a343da51be3b9ec",
 			"commit": "9a1b35a0eba44b448206721925ba345a78f659e5",
 			"reason": "Uses active registry ownership to classify API companion source and retains broad verification when no owner or dependent check covers a change."
+		},
+		{
+			"unit": "function.verify-plan",
+			"name": "verifyPlan",
+			"commit": "908703dab8e08a1548877df48e012db2fe6f9a96",
+			"reason": "Skips a standalone unit check only when an executable scenario already covers it, preserving unit execution when Lite defers the scenario.",
+			"definition": "b7feae0dc3b8682ae48369c430b6752fe09797c131e65e8858bc89aa76eb6b96"
 		}
 	],
 	"retiredOwners": [
