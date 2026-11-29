@@ -4,10 +4,13 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { TrackerBundleHost, TrackerBundleOutcome } from './TrackerBundleService.types';
 import { installBundledTracker } from './installBundledTracker';
+import { isTrackerRevision } from './trackerRevisionFloor';
+import { trackerLabel } from './trackerBundleLayout';
+import { TrackerBundleError } from './TrackerBundleError';
 
 /** Runs programs for real, never through a shell, and reports their exit status. */
 export function systemTrackerHost(): TrackerBundleHost {
-	return {
+	const host: TrackerBundleHost = {
 		uid: process.getuid?.() ?? 0,
 		sleep: (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
 		run: (file, args, env) =>
@@ -23,6 +26,15 @@ export function systemTrackerHost(): TrackerBundleHost {
 				);
 			})
 	};
+	host.activeExecutable = async () => {
+		const result = await host.run('/bin/launchctl', ['print', `gui/${host.uid}/${trackerLabel}`]);
+		if (result.status === 113) return null;
+		const executable = /^\s*program = (.+)$/m.exec(result.stdout)?.[1]?.trim();
+		if (result.status !== 0 || !executable)
+			throw new TrackerBundleError('Could not read the loaded Tracker launch program.');
+		return executable;
+	};
+	return host;
 }
 
 /**
@@ -37,7 +49,13 @@ export async function startBundledTracker(
 ): Promise<TrackerBundleOutcome> {
 	const manifest = JSON.parse(await readFile(join(appPath, 'package.json'), 'utf8'));
 	const revision: unknown = manifest.revision;
-	if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision))
-		return { status: 'not-bundled' };
-	return installBundledTracker({ app: resolve(appPath, '../../..'), revision, home, host });
+	if (!isTrackerRevision(revision)) return { status: 'not-bundled' };
+	const ancestors: unknown = manifest.trackerAncestors;
+	return installBundledTracker({
+		app: resolve(appPath, '../../..'),
+		revision,
+		ancestors: Array.isArray(ancestors) ? ancestors.filter(isTrackerRevision) : [],
+		home,
+		host
+	});
 }

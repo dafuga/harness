@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.service.development-tooling-tracker-bundle-native-activation-lock",
+	"kind": "service",
+	"title": "nativeActivationLock",
+	"responsibility": "Holds a stable macOS kernel lock while one installer activates a device.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/services/development-tooling/tracker-bundle/nativeActivationLock.ts"
+		],
+		"symbols": [
+			"withNativeActivationLock"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "withNativeActivationLock.file",
+				"type": "string",
+				"required": true,
+				"description": "Absolute file path for the lock or receipt used by this operation."
+			},
+			{
+				"name": "withNativeActivationLock.work",
+				"type": "(descriptor: number) => Promise<T>",
+				"required": true,
+				"description": "Activation callback invoked with the acquired lock descriptor."
+			},
+			{
+				"name": "withNativeActivationLock.wait",
+				"type": "number",
+				"required": false,
+				"default": 0,
+				"description": "Maximum seconds to wait for an occupied device lock."
+			}
+		],
+		"outputs": [
+			{
+				"name": "withNativeActivationLock",
+				"type": "Promise<T | null>",
+				"description": "Callback result, or null when another process owns the lock."
+			}
+		],
+		"errors": [
+			{
+				"name": "TrackerBundleError",
+				"type": "thrown",
+				"description": "The operation refuses conflicting, unreadable or invalid activation state, or propagates a failed system operation."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "withNativeActivationLock",
+				"inputs": [
+					{
+						"name": "withNativeActivationLock.file",
+						"type": "string",
+						"required": true,
+						"description": "Absolute file path for the lock or receipt used by this operation."
+					},
+					{
+						"name": "withNativeActivationLock.work",
+						"type": "(descriptor: number) => Promise<T>",
+						"required": true,
+						"description": "Activation callback invoked with the acquired lock descriptor."
+					},
+					{
+						"name": "withNativeActivationLock.wait",
+						"type": "number",
+						"required": false,
+						"default": 0,
+						"description": "Maximum seconds to wait for an occupied device lock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withNativeActivationLock",
+						"type": "Promise<T | null>",
+						"description": "Callback result, or null when another process owns the lock."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerBundleError",
+						"type": "thrown",
+						"description": "The operation refuses conflicting, unreadable or invalid activation state, or propagates a failed system operation."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/services/development-tooling/tracker-bundle/nativeActivationLock.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/services/development-tooling/tracker-bundle/nativeActivationLock.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
