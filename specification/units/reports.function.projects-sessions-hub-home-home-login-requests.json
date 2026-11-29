@@ -23,6 +23,12 @@
 				"name": "homeLoginRequests.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "homeLoginRequests.itemOnly",
+				"type": "boolean",
+				"required": false,
+				"default": true
 			}
 		],
 		"outputs": [
@@ -46,6 +52,12 @@
 						"name": "homeLoginRequests.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "homeLoginRequests.itemOnly",
+						"type": "boolean",
+						"required": false,
+						"default": true
 					}
 				],
 				"outputs": [
