@@ -25,7 +25,7 @@ const unreadNotices = {
 	},
 	phone: {
 		reading: 'Asking your Mac for its tasks…',
-		failed: 'Your Mac did not answer, so the board is empty. Open Harness on your Mac.'
+		failed: 'No tasks received. Open Connection in the account menu to check your Mac.'
 	}
 };
 

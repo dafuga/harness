@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import type { Item } from './ui-agent-creation-fixture.types';
 import type { Page } from '@playwright/test';
 import { projectFixture } from './ui-project-fixture';
@@ -89,5 +90,7 @@ export async function creationFixture(page: Page) {
 	await page.exposeFunction('__creation', completion);
 	await page.goto('/');
 	await page.evaluate(installCreation);
-	await page.getByRole('button', { name: 'Open Alpha', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open Alpha', exact: true })
+		.click();
 }

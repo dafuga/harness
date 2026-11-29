@@ -60,7 +60,7 @@
 			{#if !error}<hx-p role="alert">Sign-in is unavailable for this build.</hx-p>{/if}
 			<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
 		{:else}
-			<hx-p role="status">Checking sign-in…</hx-p>
+			<hx-p role="status">Loading Harness…</hx-p>
 		{/if}
 		{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 	</hx-section>

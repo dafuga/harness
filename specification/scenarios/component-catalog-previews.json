@@ -66,7 +66,6 @@
 		"desktop.component.plan-badge",
 		"desktop.component.prior-image",
 		"desktop.component.project-agent",
-		"desktop.component.project-gate",
 		"desktop.component.project-switcher",
 		"desktop.component.projects-sessions-desktop-home",
 		"desktop.component.recorded-preview",
@@ -1624,42 +1623,6 @@
 			"title": "Long agents roster: A deterministic long roster scrolls within the component while task and module labels remain readable and navigation stays usable.",
 			"coverage": "required",
 			"units": ["desktop.component.project-agent"]
-		},
-		{
-			"id": "desktop-component-project-gate",
-			"title": "Project gate",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
-		},
-		{
-			"id": "desktop-component-project-gate-available",
-			"title": "Project gate: available",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
-		},
-		{
-			"id": "desktop-component-project-gate-busy",
-			"title": "Project gate: busy",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
-		},
-		{
-			"id": "desktop-component-project-gate-recent",
-			"title": "Project gate: recent",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
-		},
-		{
-			"id": "desktop-component-project-gate-remote-empty",
-			"title": "Project gate: remote-empty",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
-		},
-		{
-			"id": "desktop-component-project-gate-remote-projects",
-			"title": "Project gate: remote-projects",
-			"coverage": "required",
-			"units": ["desktop.component.project-gate"]
 		},
 		{
 			"id": "desktop-component-project-switcher",
@@ -9039,12 +9002,6 @@
 				"desktop-component-plan-badge",
 				"desktop-component-prior-image",
 				"desktop-component-project-agent",
-				"desktop-component-project-gate",
-				"desktop-component-project-gate-available",
-				"desktop-component-project-gate-busy",
-				"desktop-component-project-gate-recent",
-				"desktop-component-project-gate-remote-empty",
-				"desktop-component-project-gate-remote-projects",
 				"desktop-component-project-switcher",
 				"desktop-component-project-switcher-open",
 				"desktop-component-project-switcher-shared",

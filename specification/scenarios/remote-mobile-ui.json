@@ -7,7 +7,7 @@
 		"desktop.adapter.capacitor-bridge",
 		"desktop.adapter.capacitor-environment",
 		"desktop.adapter.electron-environment",
-		"desktop.component.project-gate",
+		"desktop.component.projects-sessions-desktop-home",
 		"desktop.component.project-switcher",
 		"desktop.component.remote-approval",
 		"desktop.component.remote-connection",

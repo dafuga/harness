@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { fakeProject } from './ui-workspace-fixture';
 
@@ -11,7 +12,9 @@ async function openPlannedPage(page: Page) {
 	await page.setViewportSize(phone);
 	await fakeProject(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await page.getByRole('link', { name: 'Open Activity' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
 }

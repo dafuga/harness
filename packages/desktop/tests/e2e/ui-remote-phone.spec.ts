@@ -1,6 +1,6 @@
 import type { Call, Phone } from './ui-remote-phone.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { captured, remoteEvidence } from './remote-evidence';
+import { captured, coldStartNative, remoteEvidence } from './remote-evidence';
 import { openHomeProjects } from './support/homeProjects';
 import { alpha, deviceName, hostName, remotePhoneFixture } from './ui-remote-phone-fixture';
 const made = async (page: Page, op: string) =>
@@ -11,14 +11,15 @@ const made = async (page: Page, op: string) =>
 const announce = (page: Page, state: string) =>
 	page.evaluate((value) => (window as unknown as Phone).__remotePhone.set(value), state);
 const computer = (page: Page) => page.getByRole('region', { name: 'Computer connection' });
-const projects = (page: Page) => page.getByRole('button', { name: /^Open / });
+const projects = (page: Page) => page.getByRole('button', { name: /^Open (?:Alpha|Beta|Gamma)$/ });
 const message = (page: Page) => page.getByRole('textbox', { name: 'Message', exact: true });
 const fits = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const board = (page: Page) => page.locator('.hb-board');
 /** On the board, the connection to the computer sits in one dialog behind the account menu. */
 async function openConnection(page: Page) {
-	await page.getByRole('button', { name: 'Account', exact: true }).click();
+	const account = page.getByRole('button', { name: 'Account', exact: true });
+	if ((await account.getAttribute('aria-expanded')) !== 'true') await account.click();
 	await page.getByRole('button', { name: 'Connection', exact: true }).click();
 	return page.getByRole('dialog', { name: 'Connection', exact: true });
 }
@@ -28,9 +29,13 @@ test('the signed-in iPhone shows both Macs without a scanner, code, or address',
 	page
 }, testInfo) => {
 	await remotePhoneFixture(page);
-	await page.goto('/');
-	const panel = computer(page);
-	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor');
+	await coldStartNative(page, testInfo, 'iphone');
+	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor', {
+		timeout: 30_000
+	});
+	await expect(board(page)).toBeVisible();
+	await expect(computer(page)).toHaveCount(0);
+	const panel = (await openConnection(page)).getByRole('region', { name: 'Computer connection' });
 	await expect(panel.getByRole('button', { name: `Connect to ${hostName}` })).toBeVisible();
 	await expect(panel.getByRole('button', { name: 'Connect to Studio Mac' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-start');
@@ -46,6 +51,7 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 }, testInfo) => {
 	await remotePhoneFixture(page);
 	await page.goto('/');
+	const connection = await openConnection(page);
 	const panel = computer(page);
 	await expect(panel.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-account-discovery');
@@ -59,7 +65,6 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	expect(await made(page, 'native.connectAccountComputer')).toHaveLength(1);
 	await announce(page, 'online');
 	await expect(board(page)).toBeVisible();
-	const connection = await openConnection(page);
 	await expect(
 		connection.getByRole('heading', { name: `Connected to ${hostName}`, exact: true })
 	).toBeVisible();
@@ -72,6 +77,10 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toHaveCount(0);
 	expect(await fits(page)).toBe(true);
 	await announce(page, 'revoked');
+	await expect(projects(page)).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await openConnection(page);
 	await expect(panel.getByText(/access was removed on the computer/)).toBeVisible();
 	await expect(projects(page)).toHaveCount(0);
 	await remoteEvidence(page, testInfo, 'phone-revoked');
@@ -81,9 +90,7 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await panel.getByRole('button', { name: 'Connect to Studio Mac', exact: true }).click();
 	await announce(page, 'online');
 	await expect(board(page)).toBeVisible();
-	await expect(
-		(await openConnection(page)).getByRole('heading', { name: 'Connected to Studio Mac' })
-	).toBeVisible();
+	await expect(connection.getByRole('heading', { name: 'Connected to Studio Mac' })).toBeVisible();
 });
 
 for (const width of [320, 390]) {
@@ -213,7 +220,9 @@ test('a lost computer is an explicit read-only cached view, and a disconnect lea
 	expect((await made(page, 'native.request')).length).toBeGreaterThan(before);
 	await page.getByRole('button', { name: 'Close conversation', exact: true }).click();
 	await status.getByRole('button', { name: 'Disconnect', exact: true }).click();
-	await expect(computer(page).getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
-	await expect(page.getByText(/Alpha/)).toHaveCount(0);
 	await expect(page).toHaveURL(/\/$/);
+	await expect(board(page)).toBeVisible();
+	await expect(page.getByText(/Alpha/)).toHaveCount(0);
+	const connection = await openConnection(page);
+	await expect(connection.getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 });

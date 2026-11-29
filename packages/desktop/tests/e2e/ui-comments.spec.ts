@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import type { Call } from './ui-comments.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import {
@@ -76,7 +77,9 @@ test('a shared project acknowledges the collaboration commit and offers no agent
 }) => {
 	await projectFixture(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open Gamma', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open Gamma', exact: true })
+		.click();
 	await expect(page.getByRole('heading', { name: 'Gamma activity', exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: /New page/ })).toHaveCount(0);
 	await page.getByRole('link', { name: /Open Gamma activity/ }).click();

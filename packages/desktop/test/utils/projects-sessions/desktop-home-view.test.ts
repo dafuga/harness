@@ -65,6 +65,6 @@ test('the board reads this computer as its one source, and says when it did not 
 	expect(
 		boardNotice(desktopHomeView(null, idleWorkspace, { settled: true, now: 0, surface: 'phone' }))
 	).toEqual({
-		text: 'Your Mac did not answer, so the board is empty. Open Harness on your Mac.'
+		text: 'No tasks received. Open Connection in the account menu to check your Mac.'
 	});
 });

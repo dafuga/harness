@@ -20,7 +20,7 @@ function unitSource(id: string): string {
 }
 const surfaces = [
 	unitSource('desktop.component.nav-bar'),
-	unitSource('desktop.component.project-gate'),
+	unitSource('hub.component.projects-sessions-hub-home-header'),
 	unitSource('hub.component.hub-frame'),
 	unitSource('reports.component.harness-harness-navbar'),
 	unitSource('reports.component.harness-harness-header')

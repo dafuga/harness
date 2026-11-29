@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import type { Call } from './ui-projects.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { alpha, beta, earlier, projectFixture, tip } from './ui-project-fixture';
@@ -12,7 +13,9 @@ const scoped = (made: Call[]) =>
 async function openAlpha(page: Page) {
 	await projectFixture(page);
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open Alpha', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open Alpha', exact: true })
+		.click();
 	await expect(page).toHaveURL(new RegExp(`/projects/${alpha}/harness/branch/feat%2Falpha/pages$`));
 }
 

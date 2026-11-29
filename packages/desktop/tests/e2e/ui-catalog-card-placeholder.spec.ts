@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import type { Shown } from './ui-catalog-card-placeholder.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { listedProject, pictured } from './ui-catalog-listing-fixture';
@@ -34,7 +35,9 @@ test('a card without a screenshot is at most 260px tall at 1440', async ({ page 
 	await withoutScreenshot(page, bare);
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Open project', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('button', { name: 'Open project', exact: true })
+		.click();
 	await expect(page.getByRole('heading', { name: 'Pages', exact: true, level: 1 })).toBeVisible();
 	await expect(cards(page).first()).toBeVisible();
 	const card = cardOf(page, bare);

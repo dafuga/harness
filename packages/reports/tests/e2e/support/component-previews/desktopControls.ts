@@ -135,14 +135,6 @@ export const desktopControls: Record<string, DesktopCase> = {
 		title: 'Previous activity design'
 	}),
 	'desktop.component.project-agent': (d) => ({ workspace: d.workspace, open: true }),
-	'desktop.component.project-gate': () => ({
-		available: false,
-		local: true,
-		busy: false,
-		open: noop,
-		projects: [],
-		choose: noop
-	}),
 	'desktop.component.project-switcher': (d) => ({ workspace: d.workspace }),
 	'desktop.component.recorded-preview': (d) => ({
 		workspace: d.workspace,
