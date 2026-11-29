@@ -1,0 +1,78 @@
+// @harness-uid u_sbz3zzk4fx
+import { randomUUID } from 'node:crypto';
+import { unlinkSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { ExpectedCliError } from '../../src/core/errors';
+import type { ResourceContext } from '../../src/core/execution-runtimes/resourceTypes';
+import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
+import type { CheckSnapshot } from './checkExecution.types';
+import { runUnitAcrossHosts } from './checkPrimaryDispatch';
+import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
+import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './checkUnitWorkers';
+import type { SharedCheck } from './sharedCheck.types';
+
+export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
+	const { resources, env, signal } = snapshot;
+	const preferred = isRootUnitCheck(check) ? await preferredUnitWorkers(resources, env) : 1;
+	let started = false;
+	const reserve = (workers: number, waitTimeoutMs?: number) =>
+		resources.run(
+			{
+				label: 'Shared Harness checks',
+				priority: 'agent-test',
+				cpus: workers,
+				memoryMiB: 2048 * workers
+			},
+			async (context) => {
+				started = true;
+				await snapshot.beforeStart();
+				return await runUnitAcrossHosts(snapshot, check, (shard) =>
+					invokeCheck(snapshot, context, shard, workers)
+				);
+			},
+			{ signal, env, waitTimeoutMs }
+		);
+	try {
+		return await reserve(preferred, preferred > 1 ? 3_000 : snapshot.waitTimeoutMs);
+	} catch (error) {
+		signal.throwIfAborted();
+		if (started || preferred === 1) throw error;
+		return await reserve(1, snapshot.waitTimeoutMs);
+	}
+}
+
+export async function invokeCheck(
+	snapshot: CheckSnapshot,
+	context: ResourceContext,
+	check: SharedCheck,
+	workers: number
+) {
+	const cwd = resolve(snapshot.directory, check.cwd ?? '.');
+	const rel = relative(snapshot.directory, cwd);
+	if (rel === '..' || rel.startsWith('../'))
+		throw new ExpectedCliError('Check working directory escapes its snapshot.');
+	const config =
+		check.command[0] === 'tsc-files'
+			? checkTypeConfig(snapshot.directory, cwd, check.command.slice(1))
+			: undefined;
+	const args = config
+		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
+		: unitWorkerArguments(check, workers);
+	const env = checkEnvironment(context.env);
+	if (isRootUnitCheck(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	try {
+		return await runIsolated({
+			command: '/usr/bin/nice',
+			args: backgroundArguments(args),
+			cwd,
+			env,
+			signal: snapshot.signal,
+			onSpawn: context.track,
+			timeoutMs: check.timeoutMs ?? 600_000,
+			log: join(snapshot.queue.home, 'logs', `${randomUUID()}.log`),
+			maxLogBytes: 2 * 1024 * 1024
+		});
+	} finally {
+		if (config) unlinkSync(config);
+	}
+}

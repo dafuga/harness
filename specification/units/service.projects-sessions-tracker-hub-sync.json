@@ -19,6 +19,7 @@
 			"src/services/projects-sessions/tracker-hub-sync/hubHttp.ts",
 			"src/services/projects-sessions/tracker-hub-sync/hubRoutes.ts",
 			"src/services/projects-sessions/tracker-hub-sync/readJournalPage.ts",
+			"src/services/projects-sessions/tracker-hub-sync/serveSyncedDraft.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.types.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
@@ -51,6 +52,7 @@
 			"recordFleetTelemetry",
 			"parseBody",
 			"readJournalPage",
+			"serveSyncedDraft",
 			"areaClaim",
 			"areaDecision",
 			"areaIntersects",
@@ -111,6 +113,11 @@
 				"name": "readTrackerHubBody.request",
 				"type": "TrackerHubRequest",
 				"required": true
+			},
+			{
+				"name": "readTrackerHubBody.maximum",
+				"type": "number",
+				"required": false
 			},
 			{
 				"name": "trackerHubResponse.status",
@@ -196,6 +203,26 @@
 			{
 				"name": "readJournalPage.signal",
 				"type": "AbortSignal | undefined",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.service",
+				"type": "TrackerOutgoingDraftService",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.method",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.peer",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -347,6 +374,11 @@
 						"name": "readTrackerHubBody.request",
 						"type": "TrackerHubRequest",
 						"required": true
+					},
+					{
+						"name": "readTrackerHubBody.maximum",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -533,6 +565,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "serveSyncedDraft",
+				"inputs": [
+					{
+						"name": "serveSyncedDraft.service",
+						"type": "TrackerOutgoingDraftService",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.method",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.peer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveSyncedDraft",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "areaIntersects",
 				"inputs": [
 					{
@@ -664,6 +729,11 @@
 	"dependencies": [
 		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

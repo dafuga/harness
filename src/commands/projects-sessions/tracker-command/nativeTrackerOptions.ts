@@ -106,6 +106,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['show', { 'notes-page': text }],
 	['stage', {}],
 	['artifact', { 'merge-links': flag }],
+	['draft', {}],
 	[
 		'list',
 		{

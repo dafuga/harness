@@ -37,7 +37,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 	position: fixed;
 	right: var(--hx-space-32);
 	bottom: var(--hx-space-16);
-	z-index: 40;
+	z-index: var(--hx-layer-popover);
 }
 .hh-home .hd-launch {
 	display: flex;
@@ -89,7 +89,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 .hh-home dialog.hd-panel[open] {
 	position: fixed;
 	inset: auto var(--hx-space-32) var(--hx-space-16) auto;
-	z-index: 40;
+	z-index: var(--hx-layer-popover);
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
@@ -105,7 +105,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 	background: var(--hx-color-surface);
 	color: var(--hx-color-text);
 	box-shadow: var(--hx-shadow-overlay);
-	animation: hd-rise 180ms ease-out;
+	animation: hd-rise var(--hx-motion-rise) var(--hx-motion-ease-out);
 }
 @keyframes hd-rise {
 	from {

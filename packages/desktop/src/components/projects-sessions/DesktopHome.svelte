@@ -56,7 +56,11 @@
 			send: workspace.bridge?.homeChat,
 			inbox: workspace.bridge?.trackerInbox
 		}));
-	if (!homeCosChat()) provideHomeCosChat(() => void source.sync());
+	if (!homeCosChat())
+		provideHomeCosChat(
+			() => void source.sync(),
+			() => workspace.bridge?.homeOutgoing
+		);
 	if (!shared) setContext(hubSpecDocumentKey, source.loadDocument);
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string>();
