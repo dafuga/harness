@@ -179,6 +179,30 @@ and recovers the gate before opening either socket. On SIGTERM it drains work,
 disposes the form, and closes both endpoints. After an unclean exit the same
 driver must recover and dispose restored private views before reads resume.
 
+### Paired viewer configuration
+
+Set the driver's `viewer` field for a reviewed form entered in stock Chrome.
+Supply the Access host and verifier, its independent approved-device store,
+the chosen device's cookie digest, the noVNC assets and an executor-only
+screen pipe. Pin the loopback viewer port in the service and in its protected
+ingress rule. The driver prepares the form with an abort signal after reviewed
+operations drain. Use the separate profile's verified result check after
+screen revocation and form disposal. A failed verification keeps reads paused
+and allows the paired device to start a fresh request.
+
+The viewer broker sends the configured Tracker executable a structured flag
+on the pinned item. Its question includes the HTTPS viewer root as a
+standalone link. The link contains no paired cookie, Access assertion or
+request identifier. The viewer requires both fresh Access identity and the
+pinned approved device before serving its screen or accepting Done. Done only
+completes the request shown on that page. The broker closes and drains the
+screen connections before asking the driver to dispose of the form.
+
+Keep the existing X viewer and its pairing store in service during staged
+qualification. Install a protected route for the dedicated executor before
+switching any Tracker link to it. Verify the route using synthetic values and
+the installed agent identity before entering account or payment information.
+
 ## Activation windows and rollback
 
 Propose a supervised MB2 window after qualification. Pause admissions for MB2

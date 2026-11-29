@@ -9,7 +9,9 @@ import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserViewerService } from '../../../src/services/execution-runtimes/PrivateBrowserViewerService';
-import { createPrivateViewer } from '../../../src/workflows/accounts-access/serve-credential-broker/createPrivateViewer';
+import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
+import { agentRequest } from '../../support/credential-vault/broker';
+import { FakePhone } from '../../support/credential-vault/phone';
 import { createTempDirectory } from '../../support/temporary';
 
 const host = 'private-viewer.example.test';
@@ -17,52 +19,99 @@ const origin = `https://${host}`;
 const deviceId = 'vault-approver';
 const proof = { host, 'cf-access-jwt-assertion': 'synthetic-access-assertion' };
 
-test('a protected request files a Tracker flag with the public entry URL only', async () => {
-	const root = await createTempDirectory('private-viewer-flag-');
-	const executable = join(root, 'tracker');
-	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
-	const devices = new ViewerDeviceRepository(join(root, 'pairing'));
-	const { token } = enroll(devices);
-	const gate = new PrivateBrowserGateService({
-		revokeInput: async () => undefined,
-		disposeForm: async () => undefined,
-		verifyResult: async () => true
-	});
-	const viewer = createPrivateViewer(
-		{
-			port: 0,
-			assets: root,
-			pairedDevice: createHash('sha256').update(token).digest('hex'),
-			remote: { host, devices, authorize: async () => undefined },
-			tracker: { executable, item: 'fixture1' },
-			pipe: () => {
-				throw new Error('No screen before device input');
-			},
-			prepare: async () => {
-				expect(await gate.read(async () => 'unsafe')).toBeUndefined();
-			}
-		},
-		gate,
-		deviceId
-	);
+test('the broker agent route files a Tracker flag and waits for paired Done', async () => {
+	const root = await createTempDirectory('private-viewer-flag-', '/tmp');
+	const fixture = await brokerWithViewer(root);
 	try {
-		await gate.recover();
-		const receipt = await gate.request(deviceId, viewer.prepare);
-		expect(await viewer.show(receipt!.requestId)).toBe(true);
-		const args = await readFile(`${executable}.args`, 'utf8');
+		const [accepted, receipt] = await agentRequest(fixture.agentSocket, '/private-entry');
+		expect(accepted).toBe(202);
+		const { requestId } = receipt as { requestId: string };
+		await expectAgentReadPaused(fixture.agentSocket);
+		const args = await readFile(fixture.args, 'utf8');
 		expect(args.split('\n').slice(0, 3)).toEqual([
 			'flag',
 			'fixture1',
 			`Open the private browser to enter the requested information and tap Done. ${origin}/`
 		]);
-		expect(args).not.toContain(receipt!.requestId);
-		expect(args).not.toContain(token);
+		expect(args).not.toContain(requestId);
+		expect(args).not.toContain(fixture.token);
+		const { viewerPort } = fixture.broker;
+		const done = await http(
+			viewerPort!,
+			`/private/${requestId}/done`,
+			{ ...proof, origin, cookie: fixture.cookie },
+			'POST'
+		);
+		expect(done.status).toBe(204);
+		expect(await agentRequest(fixture.agentSocket, '/read')).toEqual([
+			200,
+			{ result: 'reviewed result' }
+		]);
 	} finally {
-		await gate.close();
-		await viewer.service.close();
+		await fixture.broker.close();
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+async function brokerWithViewer(root: string) {
+	const executable = join(root, 'tracker');
+	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
+	const devices = new ViewerDeviceRepository(join(root, 'pairing'));
+	const { token, cookie } = enroll(devices);
+	const phone = new FakePhone();
+	const trust = join(root, 'trust');
+	await writeFile(
+		trust,
+		JSON.stringify({
+			devices: [{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }]
+		})
+	);
+	const agentSocket = join(root, 'agent.sock');
+	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
+	const broker = await serveCredentialBroker({
+		socket: join(root, 'vault', 'broker.sock'),
+		state: root,
+		trust,
+		origin,
+		privateBrowserExecutor: {
+			agent: {
+				socketPath: agentSocket,
+				agentUid,
+				deviceId: phone.deviceId,
+				peerUid: () => agentUid,
+				reviewedRead: async () => 'reviewed result'
+			},
+			cleanup: {
+				revokeInput: async () => undefined,
+				disposeForm: async () => undefined,
+				verifyResult: async () => true
+			},
+			reviewedField: () => undefined,
+			submitField: async () => undefined,
+			viewer: {
+				port: 0,
+				assets: root,
+				pairedDevice: createHash('sha256').update(token).digest('hex'),
+				remote: {
+					host,
+					devices,
+					authorize: async (assertion) =>
+						assertion === proof['cf-access-jwt-assertion'] ? Date.now() + 10_000 : undefined
+				},
+				tracker: { executable, item: 'fixture1' },
+				pipe: () => {
+					throw new Error('No screen was requested');
+				},
+				prepare: () => expectAgentReadPaused(agentSocket)
+			}
+		}
+	});
+	return { broker, agentSocket, args: `${executable}.args`, token, cookie };
+}
+
+async function expectAgentReadPaused(socket: string): Promise<void> {
+	expect((await agentRequest(socket, '/read'))[0]).toBe(409);
+}
 
 test('the paired viewer completes only the active private request and its screen closes before disposal', async () => {
 	const root = await createTempDirectory('private-viewer-');

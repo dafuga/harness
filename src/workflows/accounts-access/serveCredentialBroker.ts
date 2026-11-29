@@ -36,7 +36,7 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 		privateBrowser: privateBrowser?.delivery,
 		socketPath: options.socket
 	});
-	await listen(server, privateBrowser);
+	const viewerPort = await listen(server, privateBrowser);
 	const timer = setInterval(
 		() => keeper.sweep().forEach((plan) => options.onTeardown?.(plan)),
 		1_000
@@ -45,6 +45,7 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	let closing: Promise<void> | undefined;
 	return {
 		socket: options.socket,
+		viewerPort,
 		close: () => {
 			clearInterval(timer);
 			return (closing ??= close(server, privateBrowser));
@@ -94,8 +95,10 @@ async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowser
 		throw error;
 	}
 	try {
-		if (runtime?.viewer) await runtime.viewer.service.listen(runtime.viewer.port);
+		const viewerPort =
+			runtime?.viewer && (await runtime.viewer.service.listen(runtime.viewer.port));
 		await runtime?.agent.listen();
+		return viewerPort;
 	} catch (error) {
 		await close(server, runtime);
 		throw error;

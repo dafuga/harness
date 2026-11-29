@@ -112,7 +112,7 @@ export class CredentialCommand {
 				onTeardown: print
 			});
 			const stopped = new Promise<void>((done) => process.once('SIGTERM', done));
-			print({ listening: served.socket });
+			print({ listening: served.socket, viewerPort: served.viewerPort });
 			await stopped;
 			await served.close();
 		} finally {
