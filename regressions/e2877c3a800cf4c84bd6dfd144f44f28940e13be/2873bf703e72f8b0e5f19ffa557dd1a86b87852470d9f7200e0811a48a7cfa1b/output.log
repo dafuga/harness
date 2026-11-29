@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-jybvUh/source
+
+ ❯ test/services/projects-sessions/tracker-cos-channel.test.ts (7 tests | 1 failed) 1793ms
+   × CoS gets decision previews ahead of FYIs within the 80x24 composer 1716ms
+     → expected [ Array(1) ] to have a length of 3 but got 1
+   ✓ Claude transcript receipts prevent another send when tmux misses acceptance 9ms
+   ✓ a watchdog idle ping goes to the Chief of Staff channel only 16ms
+   ✓ a watchdog alert never replaces an open Daniel decision 7ms
+   ✓ a flag addressed to Chief of Staff never asks Daniel: daniel-primary-mbp: Sess 13ms
+   ✓ a flag addressed to Chief of Staff never asks Daniel: CoS: please publish the  9ms
+   ✓ a flag addressed to Chief of Staff never asks Daniel: Chief of Staff: which co 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-cos-channel.test.ts > CoS gets decision previews ahead of FYIs within the 80x24 composer
+AssertionError: expected [ Array(1) ] to have a length of 3 but got 1
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ test/services/projects-sessions/tracker-cos-channel.test.ts:73:22
+     71|      }
+     72|      const prompts = readCosPrompts(root);
+     73|      expect(prompts).toHaveLength(3);
+       |                      ^
+     74|      expect(
+     75|       Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)))
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ cosDeliveryFixture test/support/trackerCosDeliveryFixture.ts:55:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  00:14:25
+   Duration  6.44s (transform 660ms, setup 152ms, collect 823ms, tests 1.79s, environment 0ms, prepare 32ms)
+
