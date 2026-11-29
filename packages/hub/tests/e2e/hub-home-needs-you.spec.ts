@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import { captureNeedsYou } from './hub-home-capture';
@@ -110,12 +110,40 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	});
 }
 
-test('a tapped choice in the chat is sent as that option', async ({ page }) => {
+/** Hold the next Home read across a reload without delaying sign-in. */
+async function holdHome(page: Page) {
+	let release = () => {};
+	const waiting = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/api/hub-home', async (route) => {
+		await waiting;
+		await route.fallback();
+	});
+	return release;
+}
+
+test('a tapped choice is checked against live Home after restoring a cached ask', async ({
+	page
+}) => {
 	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const release = await holdHome(page);
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await showColumn(page, 'Blocked');
+	const marker = page.getByRole('status', { name: 'Home data freshness' });
+	await captureNeedsYou(page, 'hub-home-cached');
+	await expect(marker).toHaveText('Updating…');
 	await talk(page, 'harbor');
-	await widget(page)
-		.getByRole('button', { name: /Hold harbor/ })
-		.click();
+	const choice = widget(page).getByRole('button', { name: /Hold harbor/ });
+	await choice.click();
+	expect(fixture.sent).toHaveLength(0);
+	const harbor = fixture.snapshot.agents.find(({ id }) => id === 'harbor')!;
+	harbor.question = 'Review harbor again?';
+	release();
+	await expect(rowOf(page, 'harbor')).toContainText('Review harbor again?');
+	await expect(marker).toBeEmpty();
+	expect(fixture.sent).toHaveLength(0);
+	await page.keyboard.press('Escape');
+	await talk(page, 'harbor');
+	await choice.click();
 	await expect.poll(() => fixture.sent.length).toBe(1);
 	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
 });

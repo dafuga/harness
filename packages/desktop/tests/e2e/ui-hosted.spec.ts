@@ -79,11 +79,19 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toHaveCount(0);
 });
 
-test('signed-in Home lists personal reminders and Needs you leaves them out', async ({ page }) => {
+test('signed-in Home restores its reminders while it waits for Tracker', async ({ page }) => {
 	await hostedFixture(page);
 	await page.goto('/');
 	const reminders = page.getByRole('region', { name: 'Reminders', exact: true });
 	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
+	await page.evaluate(() => sessionStorage.setItem('fixtureHoldHome', 'yes'));
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	const marker = page.getByRole('status', { name: 'Home data freshness' });
+	await captureSignedInHome(page, 'cached');
+	await expect(marker).toHaveText('Updating…');
+	await expect(reminders).toContainText('Water the sample plant');
+	await page.evaluate(() => sessionStorage.removeItem('fixtureHoldHome'));
+	await expect(marker).toBeEmpty();
 	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(reminders).toHaveCount(0);

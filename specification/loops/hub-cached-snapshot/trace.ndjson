@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-29T11:35:34.442Z","name":"hub-cached-snapshot","goal":"Prove Hub Home restores the correct signed-in account snapshot on web and Mac while a refresh is pending, clears it on sign-out and rechecks Needs You before any write.","template":"feature","templateLineage":["feature"]}

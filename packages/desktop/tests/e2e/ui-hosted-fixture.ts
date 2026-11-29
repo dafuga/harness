@@ -13,7 +13,8 @@ function installConnection(input: HostedConnectionFixture) {
 	const state = sessionStorage.getItem('fixtureHostedState') ?? initial;
 	const hosted = { state, polls: 0, google: false };
 	const listed = host.harness.listProjects as () => Promise<{ kind: string }[]>;
-	const actor = { id: 'google:ada', name: 'Ada Example', email: 'ada@example.invalid' };
+	const id = sessionStorage.getItem('fixtureActor') ?? 'google:ada';
+	const actor = { id, name: 'Ada Example', email: 'ada@example.invalid' };
 	const status = () => ({
 		configured: true,
 		state: hosted.state,
@@ -32,7 +33,11 @@ function installConnection(input: HostedConnectionFixture) {
 			const includeShared = !hubUnavailable && hosted.state === 'signed-in';
 			return (await listed()).filter((item) => item.kind !== 'shared' || includeShared);
 		},
-		homeSnapshot: async () => home,
+		homeSnapshot: async () => {
+			while (sessionStorage.getItem('fixtureHoldHome') === 'yes')
+				await new Promise((resolve) => setTimeout(resolve, 50));
+			return home;
+		},
 		trackerInbox: {
 			overview: async () => tracker,
 			writes: async () => ({ freshness: 'current', value: [] })
@@ -183,7 +188,7 @@ export async function captureHostedSignIn(page: Page) {
 	});
 }
 
-export async function captureSignedInHome(page: Page) {
+export async function captureSignedInHome(page: Page, state = 'signed-in') {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	for (const [name, width, height] of [
 		['desktop', 1440, 900],
@@ -195,7 +200,7 @@ export async function captureSignedInHome(page: Page) {
 		await page.screenshot({
 			fullPage: true,
 			animations: 'disabled',
-			path: `${process.env.HEADLESS_RUN_ARTIFACTS ?? '/tmp'}/signed-in-home-${process.env.SCREENSHOT_LABEL}-${name}.png`
+			path: `${process.env.HEADLESS_RUN_ARTIFACTS ?? '/tmp'}/${state}-home-${process.env.SCREENSHOT_LABEL}-${name}.png`
 		});
 	}
 	await page.setViewportSize({ width: 1440, height: 900 });
