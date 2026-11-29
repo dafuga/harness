@@ -9,7 +9,8 @@ import {
 	primary,
 	sampleId,
 	sampleToken,
-	started
+	started,
+	verifyAdmissionAfterProviderSwitch
 } from '../../support/trackerDispatcherFixture';
 
 test('due intent uses a local-zone date, holds future or ineligible work and keeps the scheduled selection', async () => {
@@ -55,10 +56,12 @@ test('due intent uses a local-zone date, holds future or ineligible work and kee
 		expect(item.notes).toBe('Synthetic scope for model classification.');
 		return defaultPick(item);
 	};
-	expect(await service.request(sampleId, due)).toMatchObject({
+	const requested = await service.request(sampleId, due);
+	expect(requested).toMatchObject({
 		status: 'requested',
 		intent: { source: 'due', target: primary, scheduledPick: { rung: { id: 'haiku' } } }
 	});
+	verifyAdmissionAfterProviderSwitch(fixture, requested);
 	expect(runs()).toEqual([]);
 	policy.pickModel = () => ({ error: 'changed ladder from preview' });
 	expect(started(await service.claim(sampleId, sampleToken)).selection).toEqual({

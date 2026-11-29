@@ -2,6 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { onTestFinished } from 'vitest';
 import { expect } from '../verificationExpect';
 import { TrackerDispatcherService } from '../../src/services/agents-providers/TrackerDispatcherService';
+import { automaticQueueHold } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerQueueAdmission';
+import { redirectTrackerRung } from '../../src/utils/agents-providers/redirectTrackerRung';
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
@@ -20,6 +22,20 @@ export const primary = 'daniel-primary-mbp';
 export const secondary = 'harbor-mbp-2';
 export const sampleId = 'fixture-item';
 export const sampleToken = 'fixture-token';
+
+export function verifyAdmissionAfterProviderSwitch(
+	{ item, policy }: ReturnType<typeof dispatcherFixture>,
+	request: TrackerDispatchResult
+) {
+	if (request.status !== 'requested') throw new Error('Expected a due launch request');
+	const admission: TrackerDispatchPolicy = {
+		...policy,
+		redirectPick: (task, prior) => redirectTrackerRung(task, prior, { codexOnly: true }),
+		admit: (_task, _intent, rung) => (rung?.cli === 'claude' ? 'claude quota exhausted' : null)
+	};
+	const { intent } = request;
+	expect(automaticQueueHold(item(), { policy: admission, intent, now: policy.now() })).toBeNull();
+}
 const firstPick = {
 	id: 'haiku',
 	cli: 'claude',
