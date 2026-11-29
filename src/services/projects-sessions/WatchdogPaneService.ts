@@ -28,11 +28,6 @@ export function watchdogManualPrefix(name: string): string | undefined {
 const alertMenus = [
 	...codexStartupMenus,
 	{
-		cli: 'codex',
-		kind: 'sign-in',
-		patterns: [/Choose how you want to use Codex\./, /Press enter to continue$/i]
-	},
-	{
 		cli: 'claude',
 		kind: 'sign-in',
 		patterns: [/^\s*Select login method:/m, /Claude account with subscription|Anthropic Console/i]
@@ -54,11 +49,6 @@ const alertMenus = [
 			/Yes, I accept/i,
 			/No, exit/i
 		]
-	},
-	{
-		cli: 'codex',
-		kind: 'hook trust',
-		patterns: [/Review hooks/i, /Trust all and continue/i, /Continue without trusting/i]
 	},
 	{
 		cli: 'claude',
@@ -92,9 +82,19 @@ function readyScreen(pane: WatchdogPane): string | null {
 	return pane.ready && pane.readable && pane.live ? pane.screen : null;
 }
 
+function starterCursor(x: number, y: number): boolean {
+	return x === 2 && Number.isInteger(y) && y >= 1;
+}
+
+function idleClaudeComposer(lines: string[], plain: string[], y: number): boolean {
+	return claudeComposer(plain, y) && !promptHasDraft(lines[y] ?? '', plain[y] ?? '');
+}
+
 export class WatchdogPaneService {
 	/** Undefined means the capture was unavailable. Null means no startup dialog was present. */
-	startupPrompt(pane: WatchdogPane): StartupDialog | null | undefined {
+	startupPrompt(
+		pane: Pick<WatchdogPane, 'live' | 'readable' | 'screen' | 'ready' | 'attached' | 'cwd'>
+	): StartupDialog | null | undefined {
 		if (!pane.live || !pane.readable || pane.screen === null) return undefined;
 		const visible = pane.screen.replace(paneControls, '').trim();
 		// A startup menu copied into the transcript above a composer is inert.
@@ -115,18 +115,13 @@ export class WatchdogPaneService {
 	idlePrompt(pane: WatchdogPane): WatchdogCli | null {
 		const { x, y } = pane;
 		const screen = readyScreen(pane);
-		if (screen === null || x !== 2 || !Number.isInteger(y) || y < 1 || this.startupPrompt(pane))
-			return null;
+		if (screen === null || !starterCursor(x, y) || this.startupPrompt(pane)) return null;
 		const lines = screen.split('\n');
 		const plain = lines.map((line) => line.replace(paneControls, ''));
-		if (
-			busyPane.test(plain.slice(Math.max(0, y - 5)).join('\n')) ||
-			promptHasDraft(lines[y] ?? '', plain[y] ?? '')
-		)
-			return null;
+		if (busyPane.test(plain.slice(Math.max(0, y - 5)).join('\n'))) return null;
 		const codex = codexComposer(lines, y);
 		if (codex?.row === y && !codex.draft) return 'codex';
-		return claudeComposer(plain, y) ? 'claude' : null;
+		return idleClaudeComposer(lines, plain, y) ? 'claude' : null;
 	}
 
 	hasIdleCodexDraft(pane: WatchdogPane): boolean {

@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import type { TrackerWorkerClient } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedSessionName, trackerManagedToken } from './trackerManagedLaunchReceipt';
-import type { TrackerManagedReceipt } from './trackerManagedHostLauncher.types';
+import { trustedCodexWorktree } from './trackerManagedProviderCommands';
+import type {
+	TrackerManagedCommand,
+	TrackerManagedReceipt
+} from './trackerManagedHostLauncher.types';
 import { managedBrief, workerScript } from './trackerManagedWorkerProcess';
 import { trackerClaudeAquaSocket } from './trackerTmuxPane';
 import { prepareTrackerWorkingDirectory } from './trackerManagedWorkingDirectory';
@@ -23,25 +27,24 @@ export function reserveLaunchDirectory(path: string): boolean {
 }
 
 export async function prepareManagedLaunch(
-	{ directory, script, briefPath }: { directory: string; script: string; briefPath: string },
+	{
+		directory,
+		script,
+		briefPath,
+		command
+	}: {
+		directory: string;
+		script: string;
+		briefPath: string;
+		command: TrackerManagedCommand;
+	},
 	input: TrackerHostStartRequest,
 	client: TrackerWorkerClient,
 	signal: AbortSignal
 ) {
 	const worktree = await prepareTrackerWorkingDirectory(directory, input, signal);
 	if (typeof worktree !== 'string') return worktree;
-	const claude = input.backend === 'native' && input.selection.provider === 'claude';
-	const receipt: TrackerManagedReceipt = {
-		node: input.node,
-		key: input.key,
-		itemId: input.itemId,
-		runId: input.runId,
-		token: trackerManagedToken(input.node, input.key),
-		tmux: managedSessionName(input.itemId, input.runId),
-		issuedAt: Date.now(),
-		...(claude && { checkClaudeStartup: true }),
-		...(claude && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
-	};
+	const receipt = prepareLaunchReceipt(input);
 	const detached = worktree === join(directory, 'worktree');
 	if (!detached)
 		writeFileSync(join(directory, 'working-directory'), worktree, { mode: 0o600, flag: 'wx' });
@@ -55,9 +58,28 @@ export async function prepareManagedLaunch(
 	return {
 		receipt,
 		worktree,
+		command:
+			receipt.checkCodexStartup && detached ? trustedCodexWorktree(command, worktree) : command,
 		clientPath: trackerWorkerClient(directory, client),
 		guestAuthFile:
 			input.backend === 'docker' ? trackerGuestAuthFile(directory, receipt, client) : undefined
+	};
+}
+
+function prepareLaunchReceipt(input: TrackerHostStartRequest): TrackerManagedReceipt {
+	const codex = input.backend === 'native' && input.selection.provider === 'codex';
+	const claude = input.backend === 'native' && input.selection.provider === 'claude';
+	return {
+		node: input.node,
+		key: input.key,
+		itemId: input.itemId,
+		runId: input.runId,
+		token: trackerManagedToken(input.node, input.key),
+		tmux: managedSessionName(input.itemId, input.runId),
+		issuedAt: Date.now(),
+		...(claude && { checkClaudeStartup: true }),
+		...(codex && { checkCodexStartup: true }),
+		...(claude && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
 	};
 }
 

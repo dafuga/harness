@@ -145,7 +145,8 @@ async function submitAnswer(
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
-	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return;
+	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude'))
+		return undefined;
 	const result = await driver
 		.deliver?.(
 			{

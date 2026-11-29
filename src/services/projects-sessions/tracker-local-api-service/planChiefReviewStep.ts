@@ -42,7 +42,7 @@ function answerPlan(
 		context
 	);
 	const fields: TrackerItemFields = { ...plan.fields, chief_review: null };
-	if (reviewer !== 'chief') return { ...plan, fields };
+	if (reviewer !== 'chief') return { ...plan, fields: { ...fields, chief_answer: null } };
 	// A Chief of Staff answer goes to the session. It is not written into notes Daniel reads.
 	delete fields['note+'];
 	if (hasPublishedAsk(item)) return { ...plan, fields: besidePublishedAsk(verb, fields, review) };

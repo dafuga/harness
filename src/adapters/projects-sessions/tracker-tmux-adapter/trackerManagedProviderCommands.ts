@@ -160,3 +160,14 @@ export async function trackerClaudeAuthProblem(
 	}
 	return 'claude-auth-unverified';
 }
+
+/** Pass exact trust to this invocation after the launcher has created its own detached worktree. */
+export function trustedCodexWorktree(command: TrackerManagedCommand, worktree: string) {
+	const [executable, ...args] = command.argv;
+	const path = realpathSync(worktree);
+	if (/[\p{Cc}]/u.test(path)) throw new TypeError('Unsupported Codex worktree path');
+	return {
+		...command,
+		argv: [executable, '-c', `projects={${JSON.stringify(path)}={trust_level="trusted"}}`, ...args]
+	};
+}

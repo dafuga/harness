@@ -36,8 +36,8 @@
 			"WatchdogScan",
 			"paneControls",
 			"busyPane",
+			"codexWorking",
 			"codexComposer",
-			"codexSubmittedPrompt",
 			"claudeComposer",
 			"promptHasDraft",
 			"codexStartupMenus",
@@ -54,7 +54,7 @@
 			},
 			{
 				"name": "WatchdogPaneService.startupPrompt.pane",
-				"type": "WatchdogPane",
+				"type": "Pick<WatchdogPane, 'live' | 'readable' | 'screen' | 'ready' | 'attached' | 'cwd'>",
 				"required": true
 			},
 			{
@@ -121,18 +121,6 @@
 			},
 			{
 				"name": "codexComposer.cursor",
-				"type": "number",
-				"required": true,
-				"description": "Zero-based terminal row of the cursor."
-			},
-			{
-				"name": "codexSubmittedPrompt.lines",
-				"type": "readonly string[]",
-				"required": true,
-				"description": "Visible tmux lines containing the transcript and composer."
-			},
-			{
-				"name": "codexSubmittedPrompt.cursor",
 				"type": "number",
 				"required": true,
 				"description": "Zero-based terminal row of the cursor."
@@ -225,7 +213,7 @@
 				"inputs": [
 					{
 						"name": "WatchdogPaneService.startupPrompt.pane",
-						"type": "WatchdogPane",
+						"type": "Pick<WatchdogPane, 'live' | 'readable' | 'screen' | 'ready' | 'attached' | 'cwd'>",
 						"required": true
 					}
 				],
@@ -400,32 +388,6 @@
 						"name": "codexComposer",
 						"type": "{ row: number; draft: string } | undefined",
 						"description": "Composer row and visible draft text, or undefined when the cursor is outside a recognized composer."
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "codexSubmittedPrompt",
-				"inputs": [
-					{
-						"name": "codexSubmittedPrompt.lines",
-						"type": "readonly string[]",
-						"required": true,
-						"description": "Visible tmux lines containing the transcript and composer."
-					},
-					{
-						"name": "codexSubmittedPrompt.cursor",
-						"type": "number",
-						"required": true,
-						"description": "Zero-based terminal row of the cursor."
-					}
-				],
-				"outputs": [
-					{
-						"name": "codexSubmittedPrompt",
-						"type": "string",
-						"description": "Latest visible Codex prompt above an empty composer, or an empty string without evidence."
 					}
 				],
 				"errors": [],

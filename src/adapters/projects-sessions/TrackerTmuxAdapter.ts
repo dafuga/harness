@@ -1,6 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
 import type { WatchdogPane } from '../../services/projects-sessions/WatchdogPaneService.types';
-import { TrackerHostProcessError } from './tracker-host-process-adapter/TrackerHostProcessError';
 import { WatchdogPaneService } from '../../services/projects-sessions/WatchdogPaneService';
 import { paneBackgroundWork } from '../../services/projects-sessions/watchdog-pane-service/paneBackgroundWork';
 import type {
@@ -16,9 +15,8 @@ import {
 } from './tracker-host-process-adapter/trackerHostCommand';
 import {
 	matchesTrackerTmuxPane,
-	trackerPaneFormat,
 	trackerSessionName,
-	trackerTmuxPane,
+	trackerTmuxKeys,
 	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
@@ -29,12 +27,15 @@ import {
 	killUnchangedPane
 } from './tracker-tmux-adapter/trackerTmuxClose';
 import {
-	sendTrackerTmuxNudge,
-	trackerTmuxCwd
+	guardTrackerPaneKeys,
+	sendTrackerTmuxNudge
 } from './tracker-tmux-adapter/verifyTrackerTmuxSubmission';
 
-const noServer =
-	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
+import {
+	captureTrackerTmuxPane,
+	listTrackerTmuxPanes,
+	trackerTmuxDraftSettled
+} from './tracker-tmux-adapter/trackerTmuxCapture';
 const unsafeInput = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const decisions = new WatchdogPaneService();
 const shouldReadCwd = (names: RegExp, { pane }: TrackerTmuxPane) =>
@@ -132,44 +133,35 @@ export class TrackerTmuxAdapter {
 		);
 	}
 
-	private async layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
-		const layouts = [];
-		for (const [index, socket] of this.sockets.entries()) {
-			const result = await this.command(
-				socket,
-				['list-panes', '-a', '-F', trackerPaneFormat],
-				signal
-			);
-			if (result.code !== 0 && noServer.test(result.stderr)) continue;
-			if (result.code !== 0)
-				throw new TrackerHostProcessError('Tracker tmux pane inventory failed');
-			for (const raw of result.stdout.trimEnd().split('\n')) {
-				const layout = trackerTmuxPane(raw, { socket, primarySocket: index === 0, names });
-				if (layout) layouts.push(layout);
-			}
-		}
-		return layouts;
+	/** Recover one detached, unchanged Codex draft without typing any text. */
+	async recoverIdleDraft(pane: WatchdogPane, signal: AbortSignal): Promise<boolean> {
+		const layout = (await this.layouts(signal, trackerSessionName)).find(
+			({ pane: current }) => current.name === pane.name && matchesTrackerTmuxPane(current, pane)
+		);
+		if (!layout || layout.pane.attached) return false;
+		const current = await this.capture(layout, signal);
+		if (current.pane.screen !== pane.screen || !decisions.hasIdleCodexDraft(current.pane))
+			return false;
+		const command = (args: string[]) => this.command(current.socket, args, signal);
+		if (
+			!(await guardTrackerPaneKeys(current.id, current.raw, trackerTmuxKeys(current.id), command))
+		)
+			return false;
+		return trackerTmuxDraftSettled(current, command, signal);
 	}
 
-	private async capture(
-		layout: TrackerTmuxPane,
-		signal: AbortSignal,
-		withCwd = false
-	): Promise<TrackerTmuxPane> {
-		const { socket, id, raw, pane } = layout;
-		if (!pane.readable) return layout;
-		const screen = await this.command(socket, ['capture-pane', '-ep', '-t', id], signal);
-		if (screen.code !== 0 || screen.stdout.length > 64_000) return layout;
-		const identity = await this.command(
-			socket,
-			['display-message', '-p', '-t', id, trackerPaneFormat],
-			signal
+	private layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
+		return listTrackerTmuxPanes(this.sockets, names, (socket, args) =>
+			this.command(socket, args, signal)
 		);
-		if (identity.code !== 0 || identity.stdout.trimEnd() !== raw) return layout;
-		const cwd = withCwd
-			? await trackerTmuxCwd(id, (args) => this.command(socket, args, signal))
-			: undefined;
-		return { ...layout, pane: { ...pane, screen: screen.stdout, cwd } };
+	}
+
+	private capture(layout: TrackerTmuxPane, signal: AbortSignal, withCwd = false) {
+		return captureTrackerTmuxPane(
+			layout,
+			(args) => this.command(layout.socket, args, signal),
+			withCwd
+		);
 	}
 
 	private command(socket: string, args: string[], signal: AbortSignal) {

@@ -5,6 +5,7 @@ const faint = new RegExp('^' + escape + '\\[(?:2|2;[0-9;]+)m');
 export const busyPane =
 	/\b(?:esc to (?:interrupt|cancel)|ctrl\+c to interrupt|queued messages?|waiting for (?:approval|permission)|usage limit|out of credits|credit balance is too low)\b/i;
 const footer = /^\s*(?:[\w.:-]+(?: [\w-]+)? · (?:~\/|\/)|\d+%\s+(?:context )?left\b)/;
+export const codexWorking = /^\s*(?:[•◦·]\s*)?(?:Working|Thinking)\b.*\besc to interrupt\b/imu;
 const codexPrompt = /^›(?:\s|$)/u;
 const continuation = /^\s{2,}\S/u;
 
@@ -14,32 +15,28 @@ export function codexComposer(
 ): { row: number; draft: string } | undefined {
 	if (!Number.isInteger(cursor) || cursor < 1 || cursor >= lines.length) return undefined;
 	const plain = lines.map((line) => line.replace(paneControls, ''));
-	let row = cursor;
-	while (row > 0 && continuation.test(plain[row])) row--;
+	const row = composerStart(plain, cursor);
 	if (!codexPrompt.test(plain[row])) return undefined;
-	let end = row + 1;
-	while (continuation.test(plain[end] ?? '') && !footer.test(plain[end])) end++;
-	if (
-		cursor >= end ||
-		plain[end]?.trim() ||
-		!plain.slice(end + 1).some((line) => footer.test(line))
-	)
-		return undefined;
-	const filled =
-		promptHasDraft(lines[row], plain[row]) || (plain[row].trim() === '›' && end > row + 1);
-	const draft = filled ? promptText(plain, row, end) : '';
-	return { row, draft };
+	const end = composerEnd(plain, row);
+	if (!hasComposerFooter(plain, Math.max(cursor + 1, end))) return undefined;
+	const filled = promptHasDraft(lines[row], plain[row]) || end > row + 1;
+	return { row, draft: filled ? promptText(plain, row, end) : '' };
 }
 
-export function codexSubmittedPrompt(lines: readonly string[], cursor: number): string {
-	const composer = codexComposer(lines, cursor);
-	if (!composer || composer.draft) return '';
-	const plain = lines.slice(0, composer.row).map((line) => line.replace(paneControls, ''));
-	const row = plain.findLastIndex((line) => codexPrompt.test(line));
-	if (row < 0) return '';
+function composerStart(lines: readonly string[], cursor: number): number {
+	let row = cursor;
+	while (row > 0 && (!lines[row].trim() || continuation.test(lines[row]))) row--;
+	return row;
+}
+
+function composerEnd(lines: readonly string[], row: number): number {
 	let end = row + 1;
-	while (end < plain.length && continuation.test(plain[end])) end++;
-	return promptText(plain, row, end);
+	while (continuation.test(lines[end] ?? '') && !footer.test(lines[end])) end++;
+	return end;
+}
+
+function hasComposerFooter(lines: readonly string[], end: number): boolean {
+	return !lines[end]?.trim() && lines.slice(end + 1).some((line) => footer.test(line));
 }
 
 function promptText(lines: readonly string[], start: number, end: number): string {

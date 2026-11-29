@@ -11,7 +11,7 @@ import type {
 } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import {
 	checkTrackerManagedReceipt,
-	confirmManagedClaudeStartup,
+	confirmManagedProviderStartup,
 	trackerManagedEvidence,
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
@@ -94,7 +94,7 @@ async function startManagedSession(
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
 		const plan = await prepareManagedLaunch(
-			{ directory: runDirectory, script, briefPath },
+			{ directory: runDirectory, script, briefPath, command },
 			input,
 			client,
 			signal
@@ -104,7 +104,7 @@ async function startManagedSession(
 		refusal = await launchTmux(
 			{ ...target, windowName: input.sessionName },
 			plan.receipt,
-			{ ...plan, script, command, cpuBudget: input.cpuBudget },
+			{ ...plan, script, cpuBudget: input.cpuBudget },
 			signal
 		);
 	}
@@ -169,8 +169,8 @@ async function inspectManagedSession(
 		signal
 	);
 	const session = trackerManagedEvidence(path, record, presence);
-	return session && record.checkClaudeStartup
-		? confirmManagedClaudeStartup(
+	return session && (record.checkClaudeStartup || record.checkCodexStartup)
+		? confirmManagedProviderStartup(
 				{ path, receipt: record, tmux, socket, live: presence === 'live' },
 				session,
 				signal

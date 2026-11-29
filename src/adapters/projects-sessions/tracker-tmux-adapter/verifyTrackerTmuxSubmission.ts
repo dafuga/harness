@@ -4,7 +4,7 @@ import { submitClaudeTrackerDraft } from './submitClaudeTrackerDraft';
 import { trackerPaneFormat, trackerTmuxKeys } from './trackerTmuxPane';
 import {
 	codexComposer,
-	codexSubmittedPrompt,
+	codexWorking,
 	paneControls
 } from '../../../services/projects-sessions/watchdog-pane-service/codexPaneComposer';
 import type {
@@ -13,56 +13,88 @@ import type {
 	TrackerTmuxPane
 } from '../TrackerTmuxAdapter.types';
 
-const codexWorking = /^\s*(?:[•◦·]\s*)?(?:Working|Thinking)\b.*\besc to interrupt\b/imu;
 const claudeWorking = /^\s*[^\w\s]+\s*[^\n]*(?:esc to interrupt|ctrl\+c to interrupt)\b/imu;
+
+type CodexDraftEffects = {
+	capture: () => Promise<TrackerTmuxPane | undefined>;
+	submit: (draft: TrackerTmuxPane) => Promise<boolean>;
+};
 
 async function submitCodexTrackerDraft(
 	message: string,
 	before: TrackerTmuxPane,
-	effects: {
-		capture: () => Promise<TrackerTmuxPane | undefined>;
-		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
-	},
+	effects: CodexDraftEffects,
 	signal: AbortSignal
 ): Promise<TrackerTmuxNudgeResult> {
-	const matches = (text: string | undefined) => matchesVisiblePrompt(text, message.trim());
-	const previous = before.pane.screen ?? '';
-	const baseline = {
-		submitted: matches(codexSubmittedPrompt(previous.split('\n'), before.pane.y)),
-		working: isWorking(before.pane.y, previous.replace(paneControls, ''), 'codex')
-	};
-	let firstEnter = -1;
-	let lastEnter = -1;
-	for (let poll = 0; poll <= 4 || (lastEnter >= 0 && poll <= lastEnter + 4); poll++) {
-		await delay(poll === 0 ? 1000 : 250, undefined, { signal });
-		const current = await effects.capture();
-		if (!current) return 'busy';
-		const { screen, y } = current.pane;
-		if (screen === null) continue;
-		const lines = screen.split('\n');
-		const ours = matches(codexComposer(lines, y)?.draft);
-		if (!ours && firstEnter >= 0 && confirmsCodexSubmission(screen, y, baseline, matches))
-			return 'delivered';
-		if (!ours) continue;
-		if (lastEnter !== firstEnter && poll === lastEnter + 4) return 'unsubmitted';
-		if (firstEnter === -1 || (firstEnter === lastEnter && poll >= firstEnter + 4)) {
-			if (!(await effects.submit(current))) return 'busy';
-			if (firstEnter === -1) firstEnter = poll;
-			lastEnter = poll;
-		}
+	const expected = message.trim();
+	const marker = `[Pasted Content ${Array.from(message).length} chars]`;
+	const workingBefore = isWorking(
+		before.pane.y,
+		before.pane.screen?.replace(paneControls, '') ?? '',
+		'codex'
+	);
+	await delay(1000, undefined, { signal });
+	const observe = (sent: boolean) =>
+		observeCodexDraft(
+			effects.capture,
+			{ expected, marker, canConfirm: sent && !workingBefore, sent },
+			signal
+		);
+	let state = await observe(false);
+	for (let attempt = 0; attempt < 3 && state !== 'delivered' && state; attempt++) {
+		if (!(await effects.submit(state))) return 'unsubmitted';
+		state = await observe(true);
 	}
-	return 'busy';
+	return state === 'delivered' ? 'delivered' : 'unsubmitted';
 }
 
-function confirmsCodexSubmission(
-	screen: string,
-	y: number,
-	baseline: { submitted: boolean; working: boolean },
-	matches: (text: string) => boolean
-) {
+interface CodexDraftObservation {
+	expected: string;
+	marker: string;
+	canConfirm: boolean;
+	sent: boolean;
+}
+
+async function observeCodexDraft(
+	capture: CodexDraftEffects['capture'],
+	observation: CodexDraftObservation,
+	signal: AbortSignal
+): Promise<TrackerTmuxPane | 'delivered' | undefined> {
+	let draft: TrackerTmuxPane | undefined;
+	for (let poll = 0; poll <= 4; poll++) {
+		if (observation.sent || poll > 0) await delay(250, undefined, { signal });
+		const current = await capture();
+		if (!current) return undefined;
+		const state = codexPaneState(current.pane, observation);
+		if (state === 'delivered') return state;
+		draft = state === 'draft' ? current : undefined;
+		if (draft && !observation.sent) return draft;
+	}
+	return draft;
+}
+
+function codexPaneState(
+	pane: TrackerTmuxPane['pane'],
+	{ expected, marker, canConfirm, sent }: CodexDraftObservation
+): 'draft' | 'delivered' | undefined {
+	const text = codexComposer(pane.screen?.split('\n') ?? [], pane.y)?.draft;
+	if (text?.trim() === marker || matchesVisiblePrompt(text, expected)) return 'draft';
+	return sent && codexAccepted(pane, text, canConfirm) ? 'delivered' : undefined;
+}
+
+export function codexAccepted(
+	{ screen, y }: TrackerTmuxPane['pane'],
+	draft: string | undefined,
+	canConfirm: boolean
+): boolean {
 	return (
-		(!baseline.working && isWorking(y, screen.replace(paneControls, ''), 'codex')) ||
-		(!baseline.submitted && matches(codexSubmittedPrompt(screen.split('\n'), y)))
+		draft === '' ||
+		Boolean(
+			draft === undefined &&
+			canConfirm &&
+			screen &&
+			isWorking(y, screen.replace(paneControls, ''), 'codex')
+		)
 	);
 }
 
@@ -96,17 +128,8 @@ export async function sendTrackerTmuxNudge(
 	signal: AbortSignal
 ): Promise<TrackerTmuxNudgeResult> {
 	const { id, raw } = before;
-	const send = async (layout: string, keys: string) => {
-		const result = await effects.command([
-			'if-shell',
-			'-F',
-			'-t',
-			id,
-			`#{==:${trackerPaneFormat},${layout}}`,
-			keys
-		]);
-		return result.code === 0 && result.stdout.trim() === 'tracker-watchdog-sent';
-	};
+	const send = (layout: string, keys: string) =>
+		guardTrackerPaneKeys(id, layout, keys, effects.command);
 	const claude = input.cli === 'claude';
 	if (!(await send(raw, trackerTmuxKeys(id, input.message)))) return 'busy';
 	const submit = (draft: TrackerTmuxPane) => send(draft.raw, trackerTmuxKeys(id));
@@ -117,6 +140,23 @@ export async function sendTrackerTmuxNudge(
 	return (await submitClaudeTrackerDraft(input.message, { capture, submit, working }, signal))
 		? 'delivered'
 		: 'busy';
+}
+
+export async function guardTrackerPaneKeys(
+	id: string,
+	layout: string,
+	keys: string,
+	command: (args: string[]) => Promise<{ code: number; stdout: string }>
+): Promise<boolean> {
+	const result = await command([
+		'if-shell',
+		'-F',
+		'-t',
+		id,
+		`#{==:${trackerPaneFormat},${layout}}`,
+		keys
+	]);
+	return result.code === 0 && result.stdout.trim() === 'tracker-watchdog-sent';
 }
 
 export async function trackerTmuxCwd(

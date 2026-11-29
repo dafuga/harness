@@ -6,7 +6,7 @@ import type {
 	TrackerWorkerClient
 } from './nativeTrackerHostEffects.types';
 import type {
-	ClaudeStartupFailure,
+	ProviderStartupFailure,
 	TrackerHostLaunchPort,
 	TrackerHostSession,
 	TrackerHostTarget
@@ -148,18 +148,21 @@ export function trackerHostStartupEvent(
 		: { type: 'session', session };
 }
 
-function startupReason(failure?: ClaudeStartupFailure, detail?: string) {
+function startupReason(failure?: ProviderStartupFailure, detail?: string) {
 	const reason = failure
-		? claudeStartupMessage[failure]
+		? providerStartupMessage[failure]
 		: 'Tracker host declined the reserved launch';
 	return detail ? `${reason} (${detail})` : reason;
 }
 
-const claudeStartupMessage: Record<ClaudeStartupFailure, string> = {
+const providerStartupMessage: Record<ProviderStartupFailure, string> = {
 	'claude-sign-in': 'Sign in to Claude Code on the target host before relaunching.',
 	'claude-auth-unverified': 'Claude Code authentication could not be verified on the target host.',
 	'claude-onboarding': 'Complete Claude Code onboarding on the target host before relaunching.',
 	'claude-trust':
 		'Trust this project folder in Claude Code on the target host (run claude once in the repository and accept the trust prompt) before relaunching.',
-	'claude-not-ready': 'Claude Code did not reach its composer on the target host.'
+	'claude-not-ready': 'Claude Code did not reach its composer on the target host.',
+	'codex-startup-prompt':
+		'Codex stopped at a startup prompt on the target host. Chief of Staff, check the host profile before relaunching.',
+	'codex-not-ready': 'Codex did not reach its composer on the target host.'
 };
