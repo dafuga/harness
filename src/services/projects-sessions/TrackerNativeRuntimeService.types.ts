@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import type { NativeAgentChannelOptions } from './tracker-native-runtime-service/composeAgentChannels';
+import type { NativeAgentChannelOptions } from './tracker-native-runtime-service/composeAgentChannels.types';
 import type { TrackerBackupOptions } from './TrackerBackupService.types';
 import type {
 	TrackerDispatchPolicy,

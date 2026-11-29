@@ -6,12 +6,22 @@ export function draftId(id: string): string {
 	return `${id.slice(0, 8)}-${id.slice(8, 12)}-8${id.slice(13, 16)}-8${id.slice(17, 20)}-${id.slice(20, 32)}`;
 }
 
-export function replyMessage(reply: AgentChannelReply): PlatformMessage {
+export function replyMessage(
+	reply: Pick<AgentChannelReply, 'message' | 'originMessageId'>
+): PlatformMessage {
 	const { message, originMessageId } = reply;
 	return {
 		channelId: message.to[0],
-		text: message.body,
+		text: message.channel === 'slack' ? slackReplyText(message.body) : message.body,
 		threadId: message.thread?.id,
 		...(message.channel === 'telegram' && { replyToMessageId: originMessageId })
 	};
+}
+
+function slackReplyText(text: string): string {
+	// Escape Slack's control characters so generated text cannot trigger Slack mentions.
+	return text.replace(/[&<>]/gu, (character) => {
+		if (character === '&') return '&amp;';
+		return character === '<' ? '&lt;' : '&gt;';
+	});
 }

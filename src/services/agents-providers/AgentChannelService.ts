@@ -14,13 +14,19 @@ export class AgentChannelService {
 	constructor(private readonly options: AgentChannelOptions) {}
 
 	async receive(source: AgentChannelSource, event: PlatformEvent): Promise<void> {
-		const binding = await this.options.findBinding({ ...source, channelId: event.channelId });
+		const { platform, installationId } = source;
+		const binding = await this.options.findBinding({
+			platform,
+			installationId,
+			channelId: event.channelId
+		});
 		if (!matchingChannel(binding, source, event) || !event.text.trim()) return;
 		const threadId =
 			source.platform === 'slack' ? (event.threadId ?? event.messageId) : event.threadId;
-		const key = [source.platform, source.installationId];
+		const key = [platform, installationId];
 		await this.options.enqueue({
-			...source,
+			platform,
+			installationId,
 			id: hash([...key, event.id]),
 			bindingId: binding.id,
 			bindingRevision: binding.revision,

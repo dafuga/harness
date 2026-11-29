@@ -102,3 +102,21 @@ not expose tokens, internal IDs, or unapproved rooms to the browser.
    request path. Keep that URL out of app diagnostics, artifacts and model context.
 3. Integrate Hub setup with the current Agents surface and reuse the existing Send
    card. Verify the complete mock path, then qualify the approved live bindings.
+
+## Native configuration for development
+
+Set `HARNESS_TRACKER_AGENT_CHANNEL_BINDING` to the absolute path of a private
+configuration file owned by the Tracker service user. The file holds installation
+and room metadata, agent IDs and a Tracker item per agent. Each live installation also needs controlled Vault
+drivers and a private audit path. A live agent driver receives a single JSON
+object on stdin with `id`, `conversationId` and the chat `text`, with no tool or
+credential arguments. The driver returns a JSON object with a `text` field and
+must honor the stable turn ID for retries. Keep provider access in the Vault
+drivers and expose only the selected agent's chat capability in its runner.
+
+On the native mock path, set `HARNESS_AGENT_CHANNEL_MOCK=1` with development
+settings and synthetic rooms. Leave all real drivers unset. The test configuration
+in `test/services/projects-sessions/tracker-agent-channel-config.test.ts` shows the
+minimum metadata. It produces a deterministic inbound message and an editable
+Tracker draft. Use a disposable Tracker database and task. Fixture refreshes
+replace the sample room and event content with sanitized captures when available.

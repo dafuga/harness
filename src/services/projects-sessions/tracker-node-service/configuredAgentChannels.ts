@@ -1,0 +1,56 @@
+import type { NativeAgentChannelOptions } from '../tracker-native-runtime-service/composeAgentChannels.types';
+import { readPrivateJson } from './trackerNodeConfig';
+import type { TrackerNodeConfig } from './trackerNodeConfig.types';
+import { agentChannelConfig } from './agent-channel-bindings/agentChannelConfig';
+import type { AgentChannelSource } from '../../agents-providers/AgentChannelService.types';
+import { fixtureAgentChannelPorts } from './agent-channel-bindings/fixtureAgentChannelPorts';
+import { liveAgentChannelPorts } from './agent-channel-bindings/liveAgentChannelPorts';
+
+export function configuredAgentChannels(
+	node: Pick<TrackerNodeConfig, 'role' | 'hostEffects'>,
+	path: string | undefined
+): NativeAgentChannelOptions | undefined {
+	if (!path || node.role !== 'hub' || node.hostEffects?.mode === 'held') return undefined;
+	return parseAgentChannelSettings(readPrivateJson(path));
+}
+
+export function parseAgentChannelSettings(
+	value: unknown,
+	log: (message: string) => void = console.log
+): NativeAgentChannelOptions {
+	const config = agentChannelConfig.parse(value);
+	const agents = uniqueMap(config.agents, ({ id }) => id);
+	const installations = uniqueMap(config.installations, scope);
+	const bindings = uniqueMap(config.bindings, (binding) => room(binding));
+	uniqueMap(config.bindings, ({ id }) => id);
+	for (const binding of bindings.values()) {
+		if (!agents.has(binding.agentId) || !installations.has(scope(binding)))
+			throw new TypeError('Agent channel binding refers to an unavailable agent or installation');
+	}
+	return {
+		environment: config.environment,
+		findBinding: async (query) => bindings.get(room(query)),
+		itemForAgent: async (agentId) => {
+			const agent = agents.get(agentId);
+			if (!agent) throw new Error('Tracker task binding unavailable');
+			return agent.itemId;
+		},
+		log,
+		live: () => liveAgentChannelPorts(config),
+		fixtures: () => fixtureAgentChannelPorts(config)
+	};
+}
+
+function room(entry: AgentChannelSource & { channelId: string }): string {
+	return JSON.stringify([entry.platform, entry.installationId, entry.channelId]);
+}
+
+function scope(entry: AgentChannelSource): string {
+	return JSON.stringify([entry.platform, entry.installationId]);
+}
+
+function uniqueMap<T>(entries: T[], key: (entry: T) => string): ReadonlyMap<string, T> {
+	const values = new Map(entries.map((entry) => [key(entry), entry]));
+	if (values.size !== entries.length) throw new TypeError('Duplicate agent channel binding');
+	return values;
+}

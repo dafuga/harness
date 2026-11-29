@@ -1,3 +1,4 @@
+import { replyMessage } from './agentChannelReply';
 import type {
 	TrackerChannelReplyOrigin,
 	TrackerOutgoingMessage
@@ -36,17 +37,17 @@ export function sendTrackerAgentChannelDraft(
 	ports: Pick<AgentChannelHostPorts, 'adapter'> & Pick<AgentChannelHostOptions, 'findBinding'>
 ): TrackerOutgoingSender {
 	return async (message) => {
-		const { channelReply: origin, channel: platform, to, body, thread } = message;
+		const { channelReply: origin, channel: platform, to } = message;
 		if (!origin || (platform !== 'slack' && platform !== 'telegram')) return { kind: 'failed' };
 		const source = { platform, installationId: origin.installationId } as const;
 		const binding = await ports.findBinding({ ...source, channelId: to[0] });
 		if (!binding || !sameChannelBinding(binding, origin, message)) return { kind: 'failed' };
-		const result = await ports.adapter(source).send({
-			channelId: binding.channelId,
-			text: body,
-			threadId: thread?.id,
-			...(platform === 'telegram' && { replyToMessageId: origin.providerMessageId })
-		});
+		const result = await ports.adapter(source).send(
+			replyMessage({
+				message,
+				originMessageId: origin.providerMessageId
+			})
+		);
 		if (result.status === 'sent')
 			return { kind: 'sent', receipt: { reference: result.receipt.messageId } };
 		return { kind: result.status === 'unknown' ? 'unconfirmed' : 'failed' };

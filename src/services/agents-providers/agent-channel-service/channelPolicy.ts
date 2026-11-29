@@ -1,3 +1,4 @@
+import { zonedWallClock } from '../../../helpers/attention-timing/zonedWallClock';
 import type { PlatformEvent } from '../../../core/agents-providers/platformAdapter.types';
 import type {
 	AgentChannelBinding,
@@ -26,14 +27,8 @@ export function channelIsQuiet(quiet: AgentChannelQuietHours | undefined, at: nu
 		return true;
 	if (start === end) return true;
 	try {
-		const parts = new Intl.DateTimeFormat('en-GB', {
-			timeZone,
-			hourCycle: 'h23',
-			hour: '2-digit',
-			minute: '2-digit'
-		}).formatToParts(at);
-		const hour = Number(parts.find(({ type }) => type === 'hour')?.value);
-		const minute = hour * 60 + Number(parts.find(({ type }) => type === 'minute')?.value);
+		const local = zonedWallClock(at, timeZone);
+		const minute = local.hour * 60 + local.minute;
 		return start < end ? minute >= start && minute < end : minute >= start || minute < end;
 	} catch {
 		return true;

@@ -31,10 +31,10 @@ class TelegramAgentChannelTest(unittest.TestCase):
     def test_rejects_other_rooms_and_wire_fields_before_contacting_provider(self):
         call = Mock()
         for params in ({'chat_id': -555}, {'reply_parameters': {'message_id': 9, 'chat_id': -555}}):
-            with self.assertRaises(DriverError):
-                execute({'method': 'sendMessage', 'body': {
-                    'chat_id': -124, 'text': 'Fixture', **params,
-                }}, BINDING, 'fixture', call)
+            packet = {'method': 'sendMessage', 'body': {
+                'chat_id': -124, 'text': 'Fixture', **params,
+            }}
+            self.assertRaises(DriverError, execute, packet, BINDING, 'fixture', call)
         call.assert_not_called()
 
     def test_verifies_bot_before_sending_and_returns_only_delivery_coordinates(self):

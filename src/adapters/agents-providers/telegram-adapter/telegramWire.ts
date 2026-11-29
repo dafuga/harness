@@ -15,7 +15,6 @@ export const telegramPosted = z.object({ chat: group, message_id: positive });
 export const telegramUpdates = z
 	.array(z.object({ update_id: z.int().nonnegative(), message: z.unknown().optional() }))
 	.max(100);
-export type TelegramUpdate = z.infer<typeof telegramUpdates>[number];
 
 const incoming = z.object({
 	from: author,
@@ -46,7 +45,7 @@ export const telegramBinding = z.object({
 });
 
 export function telegramEvent(
-	update: TelegramUpdate,
+	update: z.infer<typeof telegramUpdates>[number],
 	bot: { botId: string; botUsername: string }
 ): PlatformEvent | undefined {
 	const parsed = incoming.safeParse(update.message);

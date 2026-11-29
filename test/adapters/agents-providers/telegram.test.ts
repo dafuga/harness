@@ -85,3 +85,37 @@ describe('TelegramAdapter', () => {
 		).resolves.toMatchObject({ status: 'unknown', code: 'delivery-unknown' });
 	});
 });
+
+it('keeps an addressed reply unconfirmed when durable intake fails', async () => {
+	const addressed = {
+		...message,
+		text: 'One follow-up',
+		entities: [],
+		reply_to_message: { from: bot }
+	};
+	const fixture = setup([{ update_id: 7, message: addressed }]);
+	const error = vi.fn(async () => {
+		throw new Error('private storage unavailable');
+	});
+	await expect(fixture.adapter.subscribe(error, new AbortController().signal)).rejects.toThrow(
+		'Telegram subscription unavailable'
+	);
+
+	const stop = new AbortController();
+	const accept = vi.fn(async () => stop.abort());
+	await fixture.adapter.subscribe(accept, stop.signal);
+	expect(accept).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			id: '7',
+			text: 'One follow-up',
+			threadId: '12'
+		}),
+		stop.signal
+	);
+	expect(
+		fixture.call.mock.calls.filter(([method]) => method === 'getUpdates').map(([, body]) => body)
+	).toEqual([
+		{ offset: 0, timeout: 25, allowed_updates: ['message'] },
+		{ offset: 0, timeout: 25, allowed_updates: ['message'] }
+	]);
+});
