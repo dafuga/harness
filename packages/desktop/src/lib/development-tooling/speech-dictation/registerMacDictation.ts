@@ -23,7 +23,7 @@ export function registerMacDictation(currentWindow: () => BrowserWindow | undefi
 		if (
 			!window.isFocused() ||
 			typeof language !== 'string' ||
-			!/^[a-z0-9-]{1,80}$/i.test(language)
+			!/^[a-z][a-z0-9-]{0,79}$/i.test(language)
 		) {
 			event.reply(dictationUpdate, id, {
 				kind: 'ended',
