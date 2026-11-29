@@ -37,3 +37,7 @@ A session registers one request with its Tracker item, provider, originating com
 The requesting session runs the provider readback in the same CLI profile. Tracker then removes the approval action and appends a credential-free completion note to the item's event stream. A browser dismissal does not confirm the attempt. Expiry removes the prompt in both surfaces without creating a confirmed event.
 
 The first live proof is the npm CLI sign-in for 584ex6, followed by Claude Code, Codex and GitHub on dcnuc3. npm's documented web login URL is scoped to npmjs.com and its one-time CLI challenge path. Readback uses npm whoami against the public npm registry in the requesting profile. This approval is for sign-in. Publication remains a separate action in the release item.
+
+## Global login indicator
+
+The authenticated layouts on web, Mac and iPhone show a login-needed dot in the top-right status indicators while an unexpired approval is waiting. Its accessible label includes the pending count. Tapping it opens a list of the same requests and Approve login actions, including requests that were started directly from Computers. Opening or dismissing the list never settles a request. The current layout supplies a shared status group so the navigation work in yfgpgq can place the dot beside the other indicators.

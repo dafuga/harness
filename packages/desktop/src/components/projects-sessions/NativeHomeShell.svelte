@@ -3,6 +3,8 @@
 <!-- @harness-uid u_vs2bxxn7ix -->
 <script lang="ts">
 	import { getContext, onMount, setContext, untrack, type Snippet } from 'svelte';
+	import HubLoginIndicator from '$reports/components/projects-sessions/hub-home/HubLoginIndicator.svelte';
+	import { provideHomeDeviceLogin } from '$reports/components/projects-sessions/hub-home/hubHomeDeviceLoginContext';
 	import HubDock from '$reports/components/projects-sessions/hub-home/HubDock.svelte';
 	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
@@ -33,6 +35,7 @@
 		() => runtime.trackerHome?.outgoing ?? runtime.bridge?.homeOutgoing
 	);
 	setContext(hubSpecDocumentKey, source.loadDocument);
+	provideHomeDeviceLogin(source.startDeviceLogin, source.openDeviceLogin);
 	const agents = $derived(source.home ? listedHomeSnapshot(source.home) : null);
 
 	onMount(() => {
@@ -47,6 +50,7 @@
 	});
 </script>
 
+<HubLoginIndicator live={source.home?.liveOverview} />
 {@render children()}
 {#if agents}
 	<hx-div class="home-scheme">

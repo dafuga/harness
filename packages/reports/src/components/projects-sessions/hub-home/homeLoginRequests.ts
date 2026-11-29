@@ -9,10 +9,16 @@ export interface HomeLoginRequest {
 	request: WaitingDeviceSignIn;
 }
 
-export function homeLoginRequests(live: HomeLiveOverview | undefined, now: number) {
+export function homeLoginRequests(
+	live: HomeLiveOverview | undefined,
+	now: number,
+	itemOnly = true
+) {
 	return (live?.machines ?? []).flatMap(({ name: node, signIns }) =>
 		(signIns ?? []).flatMap((request) =>
-			request.state === 'waiting' && request.itemId && Date.parse(request.expiresAt) > now
+			request.state === 'waiting' &&
+			(!itemOnly || request.itemId) &&
+			Date.parse(request.expiresAt) > now
 				? [{ node, request }]
 				: []
 		)

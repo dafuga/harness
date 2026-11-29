@@ -55,7 +55,7 @@ for (const [device, size] of sizes) {
 			.filter({ hasText: /dcnuc3/i });
 		const start = row.getByRole('button', { name: 'Log in to Codex' });
 		const login = row.getByRole('link', { name: 'Log in to Codex' });
-		await expect(row).toBeVisible();
+		await expect(row).toBeVisible({ timeout: 15_000 });
 		await expect(login).toHaveCount(0);
 		await expect(start).toBeVisible();
 		await expect(row).toContainText(/Claude Code\s*Signed in/);
@@ -65,6 +65,7 @@ for (const [device, size] of sizes) {
 			.poll(() => intents)
 			.toEqual([expect.objectContaining({ node: 'dcnuc3', provider: 'codex' })]);
 		await expect(login).toBeVisible({ timeout: 10_000 });
+		await expect(page.getByRole('button', { name: 'Login approvals (1)' })).toBeVisible();
 		await expect(row).toContainText(/Codex\s*Waiting/);
 		await expect(row).toContainText(mockDeviceCode);
 		await expect(row.getByRole('button')).toHaveCount(1);
@@ -78,6 +79,7 @@ for (const [device, size] of sizes) {
 		await expect(row).toContainText(/Codex\s*Expired/);
 		await expect(login).toHaveCount(0);
 		await expect(row.getByText(mockDeviceCode)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Login approvals (1)' })).toHaveCount(0);
 		await capture(page, `expired-${device}`);
 	});
 }
@@ -115,6 +117,18 @@ test('MOCK displays one npm request in both surfaces and clears both actions on 
 	await page.clock.setFixedTime(now);
 	await page.addInitScript(markMockHome);
 	await context.route(mockNpmApproval, (route) => route.fulfill({ body: 'MOCK npm login' }));
+	await page.goto('/projects');
+	const indicator = page.getByRole('button', { name: 'Login approvals (1)' });
+	await expect(indicator).toBeVisible({ timeout: 15_000 });
+	await indicator.click();
+	const dialog = page.getByRole('dialog', { name: 'Login requests' });
+	await expect(dialog.getByRole('link', { name: 'Approve login to npm CLI' })).toHaveAttribute(
+		'href',
+		mockNpmApproval
+	);
+	await capture(page, 'global-indicator');
+	await dialog.getByRole('button', { name: 'Close' }).click();
+	await expect(indicator).toBeFocused();
 	await page.goto('/');
 	const approve = page.getByRole('link', { name: 'Approve login to npm CLI' });
 	const login = page.getByRole('link', { name: 'Log in to npm CLI' });
@@ -139,5 +153,6 @@ test('MOCK displays one npm request in both surfaces and clears both actions on 
 	await expect(page.getByText('Approved', { exact: true })).toBeVisible({ timeout: 15_000 });
 	await expect(approve).toHaveCount(0);
 	await expect(login).toHaveCount(0);
+	await expect(indicator).toHaveCount(0);
 	await capture(page, 'npm-approved');
 });

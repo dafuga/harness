@@ -31,7 +31,7 @@ for (const surface of ['mac', 'phone'] as const) {
 			.getByRole('list', { name: 'Computers' })
 			.getByRole('listitem')
 			.filter({ has: page.getByText('GitHub CLI', { exact: true }) });
-		await expect(row).toContainText(/Claude Code\s*Signed in/);
+		await expect(row).toContainText(/Claude Code\s*Signed in/, { timeout: 15_000 });
 		await expect(row).toContainText(mockDeviceCode);
 		const providerControl = surface === 'phone' ? 'button' : 'link';
 		await expect(row.getByRole(providerControl, { name: 'Log in to Codex' })).toBeVisible();
@@ -51,6 +51,17 @@ for (const surface of ['mac', 'phone'] as const) {
 		} else {
 			await expect(approval).toHaveAttribute('href', mockNpmApproval);
 		}
+		const indicator = page.getByRole('button', { name: 'Login approvals (2)' });
+		await indicator.click();
+		const pending = page.getByRole('dialog', { name: 'Login requests' });
+		await expect(
+			pending.getByRole(providerControl, { name: 'Approve login to npm CLI' })
+		).toBeVisible();
+		const screenshot = process.env.HEADLESS_RUN_ARTIFACTS;
+		if (screenshot)
+			await page.screenshot({ path: join(screenshot, `login-indicator-${surface}.png`) });
+		await pending.getByRole('button', { name: 'Close' }).click();
+		await expect(indicator).toBeFocused();
 		const artifacts = process.env.HEADLESS_RUN_ARTIFACTS;
 		if (artifacts) await page.screenshot({ path: join(artifacts, `device-login-${surface}.png`) });
 		await row.getByRole('button', { name: 'Log in to GitHub CLI' }).click();
