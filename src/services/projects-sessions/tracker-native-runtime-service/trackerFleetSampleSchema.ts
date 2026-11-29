@@ -7,6 +7,7 @@ export const trackerRunnerSample = z.object({
 	enabled: z.boolean().nullish(),
 	last_tick_at: z.string().nullish(),
 	last_error: z.string().nullish(),
+	recovery_failed_at: z.iso.datetime().nullish(),
 	waiting_on: z.string().nullish(),
 	active: z.int().nonnegative().nullish(),
 	automatic_enabled: z.boolean().optional(),

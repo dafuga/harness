@@ -34,12 +34,12 @@ async function serveLanes(
 	{ failures, waits, signal }: TrackerDispatchLaneContext
 ) {
 	const claim = (candidate: TrackerDispatchCandidate) =>
-		failures.isolate({ id: candidate.id, token: candidate.auto ?? '', waits, signal }, () =>
-			queue.claim(candidate, signal)
+		failures.isolate({ id: candidate.id, token: candidate.auto ?? '', waits, signal }, (lifetime) =>
+			queue.claim(candidate, lifetime)
 		);
 	const retry = (run: TrackerRunReceipt) =>
-		failures.isolate({ id: run.item_id, token: run.auto_token, waits, signal }, () =>
-			queue.retry(run, signal)
+		failures.isolate({ id: run.item_id, token: run.auto_token, waits, signal }, (lifetime) =>
+			queue.retry(run, lifetime)
 		);
 	const urgent = (candidate: TrackerDispatchCandidate) => candidate.priority === 'urgent';
 	const automatic = candidates.filter((candidate) => !explicitCandidate(candidate));

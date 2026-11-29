@@ -2,6 +2,7 @@
 import { randomInt } from 'node:crypto';
 import { tryAcquireTrackerSqliteLease } from '../../adapters/projects-sessions/TrackerAdapterLeaseAdapter';
 import { TrackerSupervisorService } from './TrackerSupervisorService';
+import { superviseTrackerDispatch } from './trackerDispatchFailures';
 import { openSqlite } from '../../adapters/development-tooling/openSqlite';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
@@ -64,9 +65,10 @@ async function startRehearsal(
 		);
 		database = openSqlite(databasePath);
 		runtime = new TrackerNativeRuntimeService(database, options);
-		supervisor = new TrackerSupervisorService(runtime, {
-			now: () => Date.parse(health.started_at)
-		});
+		supervisor = new TrackerSupervisorService(
+			runtime,
+			superviseTrackerDispatch(runtime.scheduler, { now: () => Date.parse(health.started_at) })
+		);
 		workers = supervisor.run(controller.signal);
 		return {
 			port: server.port,

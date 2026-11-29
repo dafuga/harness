@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerManagedInspection } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.types';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { watchTrackerQuota } from './trackerProviderHolds';
@@ -51,32 +52,29 @@ export async function trackerHostInventory(
 	await watchTrackerQuota(store, { tmux, runs, now }, signal);
 	signal.throwIfAborted();
 	if (tmux) await closeFinishedTrackerSessions(store, { tmux, panes, node, now }, signal);
-	const active = tmux ? await withPaneActivity(sessions, { tmux, panes, now }, signal) : sessions;
+	const active = [];
+	for (const session of sessions) {
+		signal.throwIfAborted();
+		active.push(tmux ? await withPaneActivity(session, { tmux, panes, now }, signal) : session);
+	}
 	return { sessions: [...active, ...direct], panes, windows };
 }
 
 /** The launcher's receipt has no activity time; its own pane does. */
-async function withPaneActivity(
-	sessions: readonly TrackerHostSession[],
+export async function withPaneActivity(
+	session: TrackerHostSession,
 	{ tmux, panes, now }: { tmux: TrackerTmuxAdapter; panes: readonly WatchdogPane[]; now: number },
 	signal: AbortSignal
-): Promise<TrackerHostSession[]> {
-	const observed = [];
-	for (const session of sessions) {
-		signal.throwIfAborted();
-		const pane = panes.find(
-			({ name, live, runnerSocket }) => live && runnerSocket && name === session.tmux
-		);
-		if (!pane || session.state !== 'live') {
-			observed.push(session);
-			continue;
-		}
-		const working =
-			now - pane.activity >= quietPane && paneBackgroundWork(await tmux.captured(pane, signal));
-		const activityAt = Math.max(session.activityAt ?? 0, working ? now : pane.activity);
-		observed.push({ ...session, activityAt });
-	}
-	return observed;
+): Promise<TrackerHostSession> {
+	if (session.state !== 'live') return session;
+	const pane = panes.find(
+		({ name, live, runnerSocket }) => live && runnerSocket && name === session.tmux
+	);
+	if (!pane) return session;
+	const working =
+		now - pane.activity >= quietPane && paneBackgroundWork(await tmux.captured(pane, signal));
+	const activityAt = Math.max(session.activityAt ?? 0, working ? now : pane.activity);
+	return { ...session, activityAt };
 }
 
 export function hasManualTrackerPane(panes: readonly WatchdogPane[], itemId: string) {
@@ -125,4 +123,48 @@ export function retiredTrackerSession(
 					)
 					.get(legacyRunId, tmux ?? null, itemId, itemId)
 	);
+}
+
+export function activeTrackerSessionKeys(
+	store: TrackerPersistenceService,
+	sessions: readonly TrackerHostSession[],
+	itemId: string
+): string[] {
+	return sessions
+		.filter(
+			(session) =>
+				!session.legacyRunId &&
+				session.itemId === itemId &&
+				session.state === 'live' &&
+				!retiredTrackerSession(store, session)
+		)
+		.map(({ key }) => key);
+}
+
+export function enrichAttemptInventory(
+	{
+		inspectRun,
+		node,
+		tmux,
+		now
+	}: {
+		inspectRun?: TrackerManagedInspection['inspectRun'];
+		node: string;
+		tmux?: TrackerTmuxAdapter;
+		now: () => number;
+	},
+	inventory: () => { panes: readonly WatchdogPane[]; sessions: TrackerHostSession[] }
+) {
+	return async (run: TrackerRunReceipt, key: string, signal: AbortSignal) => {
+		if (!inspectRun || run.host_session_id) return;
+		const session = await inspectRun(node, key, signal);
+		signal.throwIfAborted();
+		if (!session) return;
+		const { panes, sessions } = inventory();
+		const reading = tmux
+			? await withPaneActivity(session, { tmux, panes, now: now() }, signal)
+			: session;
+		signal.throwIfAborted();
+		sessions.push(reading);
+	};
 }

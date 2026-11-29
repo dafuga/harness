@@ -1,5 +1,5 @@
 // @harness-uid u_ucbos7kmyv
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
@@ -19,30 +19,39 @@ export function controlledTrackerExecutable(path: string): string {
 	return executable;
 }
 
-export function runTrackerHostCommand(
+export async function runTrackerHostCommand(
 	executable: string,
 	args: string[],
 	signal: AbortSignal,
 	options: { input?: string; environment?: Record<string, string>; maxBuffer?: number } = {}
 ): Promise<{ stdout: string; stderr: string; code: number }> {
 	signal.throwIfAborted();
+	const child = spawn(executable, args, {
+		env: { PATH: '/usr/bin:/bin', LANG: 'C', TZ: 'UTC', ...options.environment },
+		cwd: '/',
+		stdio: 'pipe'
+	});
+	return settleHostCommand(child, signal, options);
+}
+
+function settleHostCommand(
+	child: ChildProcessWithoutNullStreams,
+	signal: AbortSignal,
+	{ input, maxBuffer }: { input?: string; maxBuffer?: number }
+): Promise<{ stdout: string; stderr: string; code: number }> {
 	return new Promise((resolve, reject) => {
-		const child = spawn(executable, args, {
-			env: { PATH: '/usr/bin:/bin', LANG: 'C', TZ: 'UTC', ...options.environment },
-			cwd: '/',
-			stdio: 'pipe'
-		});
-		const limit = options.maxBuffer ?? 4 * 1024 * 1024;
+		const limit = maxBuffer ?? 4 * 1024 * 1024;
 		const stdout = captureHostOutput(child.stdout, limit, interrupt);
 		const stderr = captureHostOutput(child.stderr, limit, interrupt);
 		let drainDeadline: ReturnType<typeof setTimeout> | undefined;
 		let settled = false;
 		let exited = false;
-		const deadline = setTimeout(interrupt, 30_000);
+		const deadline = setTimeout(() => interrupt('30-second host command deadline expired'), 30_000);
+		const cancel = () => interrupt('host command cancelled');
 
 		function finish(code: number | null) {
 			if (settled) return;
-			if (code === null) interrupt();
+			if (code === null) interrupt('host command exited on a signal');
 			else {
 				cleanup();
 				resolve({ code, stdout: stdout(), stderr: stderr() });
@@ -52,28 +61,33 @@ export function runTrackerHostCommand(
 			settled = true;
 			clearTimeout(deadline);
 			clearTimeout(drainDeadline);
-			signal.removeEventListener('abort', interrupt);
+			signal.removeEventListener('abort', cancel);
 		}
-		function interrupt() {
+		function interrupt(reason: string) {
 			if (settled) return;
 			cleanup();
-			reject(new TrackerHostProcessError('Tracker host command did not complete'));
+			reject(hostCommandFailure(reason));
 			if (!exited) child.kill('SIGKILL');
 			child.stdin?.destroy();
 			child.stdout?.destroy();
 			child.stderr?.destroy();
 		}
 
-		child.on('error', interrupt);
+		child.on('error', () => interrupt('host process error'));
 		child.once('close', finish);
 		child.once('exit', (code) => {
 			exited = true;
-			if (!settled) drainDeadline = drainAfterExit(child, () => finish(code), interrupt);
+			if (!settled)
+				drainDeadline = drainAfterExit(
+					child,
+					() => finish(code),
+					() => interrupt('host command pipes remained open after exit')
+				);
 		});
-		signal.addEventListener('abort', interrupt, { once: true });
-		child.stdin?.on('error', interrupt);
-		if (signal.aborted) interrupt();
-		else child.stdin?.end(options.input);
+		signal.addEventListener('abort', cancel, { once: true });
+		child.stdin?.on('error', () => interrupt('host stdin error'));
+		if (signal.aborted) cancel();
+		else child.stdin?.end(input);
 	});
 }
 
@@ -89,14 +103,24 @@ function drainAfterExit(
 	}, 250);
 }
 
-function captureHostOutput(stream: Readable | null, limit: number, interrupt: () => void) {
+function captureHostOutput(
+	stream: Readable | null,
+	limit: number,
+	interrupt: (reason: string) => void
+) {
 	const chunks: Buffer[] = [];
 	let bytes = 0;
 	stream?.on('data', (chunk: Buffer) => {
 		bytes += chunk.length;
-		if (bytes > limit) interrupt();
+		if (bytes > limit) interrupt('host command output exceeded its limit');
 		else chunks.push(chunk);
 	});
-	stream?.on('error', interrupt);
+	stream?.on('error', () => interrupt('host command output stream error'));
 	return () => Buffer.concat(chunks, bytes).toString('utf8');
+}
+
+function hostCommandFailure(reason: string) {
+	return new TrackerHostProcessError('Tracker host command did not complete', {
+		cause: new Error(reason)
+	});
 }
