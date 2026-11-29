@@ -4,7 +4,7 @@ import { ladderFrom } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import { pickTrackerModel, trackerSelectionContext } from './pickTrackerModel';
 import type { TrackerRetryOptions, TrackerRetryRun } from './pickTrackerModel.types';
-import { nextRouteRung, pinnedRunItem } from './preferredClaudeRoute';
+import { nextRouteRung } from './preferredClaudeRoute';
 import { trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerModelRoute } from './trackerModelRoute';
@@ -20,7 +20,8 @@ export function retryTrackerModel(
 	const context = trackerSelectionContext(item, options);
 	const explicit = trackerExplicitModel(item, ladder, context.kind);
 	if (explicit) return explicit.rung;
-	if (run.pinned) return pickTrackerModel(pinnedRunItem(item, run, options), options).rung;
+	// Only the item's current pin binds a retry. The failed attempt's own model never does.
+	if (item.model) return pickTrackerModel(item, options).rung;
 	const next = nextRouteRung(trackerModelRoute(item, ladder, context), run);
 	if (trackerTaskType(item) === 'computer-use') return next;
 	const escalation = trackerEscalation(options.evidence, {

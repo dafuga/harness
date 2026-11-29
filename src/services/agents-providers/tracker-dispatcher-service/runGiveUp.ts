@@ -15,7 +15,9 @@ export function retryRung(
 ) {
 	if (run.attempt > (policy.maxRetries ?? 1) || run.cli === 'none') return null;
 	if (!startup) return policy.retryModel(item, run);
-	return { id: run.rung, cli: run.cli, model: run.model, effort: run.effort, pinned: run.pinned };
+	// A failed startup says nothing about the model, so it takes the current pick without climbing.
+	const pick = policy.pickModel(item);
+	return 'error' in pick ? null : pick.rung;
 }
 
 export function giveUp(

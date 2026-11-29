@@ -33,3 +33,21 @@ export function runnerReport(at: number, projects: string[], freeSlots = 2) {
 		}
 	};
 }
+
+// A fleet reading with enough swap growth to overload while macOS reports warning pressure.
+export const fleetSwapPressure = {
+	ram: {
+		total_mb: 36_864,
+		used_mb: 31_883,
+		available_mb: 4_981,
+		available_pct: 13.5,
+		pressure: 'warn',
+		pressure_free_pct: 27
+	},
+	swap: { total_mb: 22_528, used_mb: 21_617 }
+} satisfies Partial<TrackerResourceSample>;
+
+export const fleetSwapRecovery = {
+	...fleetSwapPressure,
+	ram: { ...fleetSwapPressure.ram, pressure: 'normal', pressure_free_pct: 62 }
+} satisfies Partial<TrackerResourceSample>;

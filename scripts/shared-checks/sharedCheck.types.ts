@@ -43,10 +43,11 @@ export interface CheckObservation {
 	source: 'executed' | 'local-cache' | 'shared-cache' | 'github-ci';
 	ms?: number;
 	log?: string;
+	shardLogs?: string[];
 }
 
 export interface CheckResult {
-	status: 'passed' | 'failed' | 'blocked';
+	status: 'passed' | 'failed' | 'blocked' | 'cancelled';
 	mode?: CheckPlan['mode'];
 	base?: string;
 	testedCommit?: string;
@@ -59,9 +60,20 @@ export interface CheckResult {
 }
 
 export interface CheckWorkerDependencies {
-	run: (tree: CandidateTree, release: boolean) => Promise<Omit<CheckResult, 'batch'>>;
+	run: (
+		tree: CandidateTree,
+		release: boolean,
+		signal: AbortSignal
+	) => Promise<Omit<CheckResult, 'batch'>>;
 	note: (item: string, text: string) => Promise<void>;
 	signal: AbortSignal;
+}
+
+export interface CheckBatch {
+	base: string;
+	deps: CheckWorkerDependencies;
+	results: Map<string, CheckResult>;
+	trees: Map<string, Omit<CheckResult, 'batch'>>;
 }
 
 export interface CheckLeaseTarget {
