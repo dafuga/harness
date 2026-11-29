@@ -73,9 +73,9 @@ export class VaultDeviceRepository {
 	}
 
 	/** Verifies a V1 proof for a device route such as the queue read. */
-	authenticate(path: string, proof: VaultProof): void {
+	authenticate(path: string, proof: VaultProof, scope?: 'required'): void {
 		const { key } = this.approver(proof.deviceId);
-		this.consume(proof, path);
+		this.consume(proof, path, scope);
 		this.verifyProof(key, path, proof);
 	}
 
@@ -92,13 +92,13 @@ export class VaultDeviceRepository {
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();
 	}
 
-	private consume(proof: VaultProof, path: string): void {
+	private consume(proof: VaultProof, path: string, scope?: 'required'): void {
 		const challenge = this.challenges.get(proof.nonce);
 		this.challenges.delete(proof.nonce);
 		if (
 			challenge?.device !== proof.deviceId ||
 			challenge.expiresAt <= this.now() ||
-			(challenge.path !== undefined && challenge.path !== path)
+			((scope === 'required' || challenge.path !== undefined) && challenge.path !== path)
 		) {
 			this.refuse();
 		}

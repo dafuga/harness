@@ -20,7 +20,7 @@ export function createPrivateViewer(
 		port < 0 ||
 		port > 65535 ||
 		typeof prepare !== 'function' ||
-		!/^[a-f0-9]{64}$/u.test(pairedDevice)
+		(pairedDevice !== 'vault' && !/^[a-f0-9]{64}$/u.test(pairedDevice))
 	) {
 		throw new ExpectedCliError(
 			'Private viewer requires a port, paired device and reviewed preparation.'
@@ -32,6 +32,13 @@ export function createPrivateViewer(
 		service,
 		port,
 		prepare,
+		grant:
+			pairedDevice === 'vault'
+				? {
+						deviceId,
+						approve: (code: string) => remote.devices.approve(code, 'exclusive')
+					}
+				: undefined,
 		show: async (requestId: string) => {
 			if (!service.show(requestId)) return false;
 			await notice();

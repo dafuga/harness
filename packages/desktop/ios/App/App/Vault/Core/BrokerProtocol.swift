@@ -9,6 +9,7 @@ public enum BrokerError: LocalizedError {
     case invalidCredential
     case expired
     case privateEntryUnavailable
+    case viewerPairingUnavailable
     case transport
     case routeProtected
     case serverUnreachable
@@ -37,6 +38,7 @@ public enum BrokerPath: String, Sendable {
     case privateBrowserChallenge = "/v1/private-browser/challenge"
     case privateBrowserOffer = "/v1/private-browser/offer"
     case privateBrowserSubmit = "/v1/private-browser/submit"
+    case privateBrowserViewerGrant = "/v1/private-browser/viewer-grant"
 }
 
 /// The broker origin and device identity that every signed request is bound to.
@@ -51,6 +53,10 @@ public struct BrokerSigner: Sendable {
 }
 
 public enum BrokerProtocol {
+    static func validViewerCode(_ value: String) -> Bool {
+        value.utf8.count == 6 && value.utf8.allSatisfy { (48...57).contains($0) }
+    }
+
     public static func validDeviceID(_ value: String) -> Bool {
         value.range(of: #"\A[a-z][a-z0-9-]{0,47}\z"#, options: .regularExpression) != nil
     }

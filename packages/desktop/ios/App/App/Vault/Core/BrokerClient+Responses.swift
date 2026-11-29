@@ -19,6 +19,10 @@ extension BrokerClient {
         enum Status: String, Decodable { case completed, unavailable }
         let status: Status
     }
+    struct ViewerGrantReply: Decodable {
+        enum Status: String, Decodable { case approved, unavailable }
+        let status: Status
+    }
 }
 
 /// The reviewed scope shown in the native form. The recipient key must match its fingerprint.

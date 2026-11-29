@@ -10,6 +10,7 @@ protocol DeviceBroker {
     func decide(_ decision: BrokerClient.Decision, sign: BrokerClient.Sign) async throws
     func decideVaultAdd(_ decision: VaultAddDecision, sign: BrokerClient.Sign) async throws -> VaultAddDelivery?
     func privateBrowserOffer(sign: BrokerClient.Sign) async throws -> PrivateBrowserOffer?
+    func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool
     func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
     ) async throws -> Bool

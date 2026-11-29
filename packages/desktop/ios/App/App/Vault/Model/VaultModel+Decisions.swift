@@ -79,6 +79,27 @@ extension VaultModel {
         }
     }
 
+    func approveBrowserViewer(code: String, at connection: BrokerConnection) async -> Bool {
+        await perform(at: connection) {
+            let configuration = connection.configuration
+            guard isCurrent(connection), configuration.role == .approver,
+                  BrokerProtocol.validViewerCode(code) else { throw BrokerError.invalidRequest }
+            let context = try await authenticate("Approve this private browser viewer")
+            defer { context.invalidate() }
+            guard !Task.isCancelled else { throw LAError(.appCancel) }
+            guard isCurrent(connection), connection.configuration == configuration else { throw BrokerError.expired }
+            do {
+                guard try await client(for: connection).approveBrowserViewer(code: code, sign: signer(for: connection)) else {
+                    throw BrokerError.viewerPairingUnavailable
+                }
+            } catch BrokerError.http(404) {
+                throw BrokerError.viewerPairingUnavailable
+            } catch where Task.isCancelled {
+                throw LAError(.appCancel)
+            }
+        }
+    }
+
     /// Everything that can be checked before the biometric prompt.
     private func checkedLogin(for release: VaultRelease, answer: RequestAnswer) throws -> EntryLabel? {
         guard answer.approved else { return nil }

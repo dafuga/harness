@@ -41,6 +41,11 @@
 				"required": false
 			},
 			{
+				"name": "sendPairingPage.pairing",
+				"type": "ViewerAdmission['pairing']",
+				"required": false
+			},
+			{
 				"name": "sendViewerPairing.response",
 				"type": "ServerResponse",
 				"required": true
@@ -135,6 +140,11 @@
 					{
 						"name": "sendPairingPage.cookie",
 						"type": "string",
+						"required": false
+					},
+					{
+						"name": "sendPairingPage.pairing",
+						"type": "ViewerAdmission['pairing']",
 						"required": false
 					}
 				],

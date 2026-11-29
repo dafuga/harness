@@ -24,6 +24,7 @@ export interface PrivateBrowserPhoneOffer extends PrivateBrowserFieldScope {
 export interface PrivateBrowserPhoneConfig {
 	gate: PrivateBrowserGateService;
 	devices: VaultDeviceRepository;
+	viewerGrant?: { deviceId: string; approve(code: string): boolean };
 	now?: () => number;
 	/**
 	 * Recheck the reviewed tab, origin, fields and action before submitting.

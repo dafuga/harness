@@ -76,6 +76,7 @@ async function preparePrivateBrowser(
 	const delivery = new PrivateBrowserPhoneService({
 		devices,
 		gate,
+		viewerGrant: viewer?.grant,
 		submitField: options.submitField
 	});
 	const agent = new PrivateBrowserAgentAdapter({

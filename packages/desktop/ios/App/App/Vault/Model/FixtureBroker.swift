@@ -45,6 +45,10 @@ final class FixtureBroker: DeviceBroker {
         privateOffer
     }
 
+    func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool {
+        code == "123456"
+    }
+
     func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
     ) async throws -> Bool {

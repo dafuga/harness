@@ -139,6 +139,9 @@ function privateRoutes(delivery: PrivateBrowserPhoneService): Record<string, Rou
 		})),
 		[privateBrowserPhonePaths.submit]: route(vaultProof, async (proof) => ({
 			status: (await delivery.submit(proof)) ? 'completed' : 'unavailable'
+		})),
+		[privateBrowserPhonePaths.viewerGrant]: route(vaultProof, (proof) => ({
+			status: delivery.grantViewer(proof) ? 'approved' : 'unavailable'
 		}))
 	};
 }
