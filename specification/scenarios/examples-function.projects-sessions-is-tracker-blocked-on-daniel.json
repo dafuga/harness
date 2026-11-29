@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-is-tracker-blocked-on-daniel",
+	"title": "function.projects-sessions-is-tracker-blocked-on-daniel examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-is-tracker-blocked-on-daniel"],
+	"builds": [],
+	"states": [
+		{
+			"id": "is-true-when-the-reason-waits-on-daniel",
+			"title": "Is true when the reason waits on Daniel",
+			"coverage": "required"
+		},
+		{
+			"id": "is-true-when-the-reason-names-a-step-for-daniel",
+			"title": "Is true when the reason names a step for Daniel",
+			"coverage": "required"
+		},
+		{
+			"id": "is-true-for-password-system-settings-and-dashboard-steps",
+			"title": "Is true for password, System Settings and dashboard steps",
+			"coverage": "required"
+		},
+		{
+			"id": "is-false-for-an-empty-reason-or-one-not-waiting-on-daniel",
+			"title": "Is false for an empty reason or one not waiting on Daniel",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-past-approvals-and-statements-that-nothing-is-needed",
+			"title": "Ignores past approvals and statements that nothing is needed",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-a-later-step-that-asks-daniel-but-not-a-separate-wait",
+			"title": "Ignores a later step that asks Daniel but not a separate wait",
+			"coverage": "required"
+		},
+		{
+			"id": "counts-a-wait-only-within-120-characters-of-daniel",
+			"title": "Counts a wait only within 120 characters of Daniel",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-blocker-notes-on-daniel-and-chief-of-staff-notes-private",
+			"title": "Marks blocker notes on Daniel and Chief of Staff notes private",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-other-notes-public",
+			"title": "Keeps other notes public",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-is-tracker-blocked-on-daniel.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"is-true-when-the-reason-waits-on-daniel",
+				"is-true-when-the-reason-names-a-step-for-daniel",
+				"is-true-for-password-system-settings-and-dashboard-steps",
+				"is-false-for-an-empty-reason-or-one-not-waiting-on-daniel",
+				"ignores-past-approvals-and-statements-that-nothing-is-needed",
+				"ignores-a-later-step-that-asks-daniel-but-not-a-separate-wait",
+				"counts-a-wait-only-within-120-characters-of-daniel",
+				"marks-blocker-notes-on-daniel-and-chief-of-staff-notes-private",
+				"keeps-other-notes-public"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"is-true-when-the-reason-waits-on-daniel",
+				"is-true-when-the-reason-names-a-step-for-daniel",
+				"is-true-for-password-system-settings-and-dashboard-steps",
+				"is-false-for-an-empty-reason-or-one-not-waiting-on-daniel",
+				"ignores-past-approvals-and-statements-that-nothing-is-needed",
+				"ignores-a-later-step-that-asks-daniel-but-not-a-separate-wait",
+				"counts-a-wait-only-within-120-characters-of-daniel",
+				"marks-blocker-notes-on-daniel-and-chief-of-staff-notes-private",
+				"keeps-other-notes-public"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"is-true-when-the-reason-waits-on-daniel",
+				"is-true-when-the-reason-names-a-step-for-daniel",
+				"is-true-for-password-system-settings-and-dashboard-steps",
+				"is-false-for-an-empty-reason-or-one-not-waiting-on-daniel",
+				"ignores-past-approvals-and-statements-that-nothing-is-needed",
+				"ignores-a-later-step-that-asks-daniel-but-not-a-separate-wait",
+				"counts-a-wait-only-within-120-characters-of-daniel",
+				"marks-blocker-notes-on-daniel-and-chief-of-staff-notes-private",
+				"keeps-other-notes-public"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
