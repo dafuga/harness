@@ -28,7 +28,7 @@ const sourceKey = Symbol('hub-home-source');
 
 function liveSnapshot(state: Readings) {
 	const linked = state.live;
-	if (!linked || linked.unlisted || linked.answered < linked.linked) return null;
+	if (!linked || linked.unlisted || (linked.linked > 0 && !linked.snapshot)) return null;
 	const snapshot = linked.snapshot ?? homeSnapshot(state.home);
 	return snapshot?.overview.status === 'ready' && !snapshot.incomplete ? snapshot : null;
 }
