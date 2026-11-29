@@ -1,63 +1,25 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
-import {
-	buildHomeSnapshot,
-	noProviders
-} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
 import { cardPanel, column, needCards, openAsk, showColumn } from './hub-home-click-through';
-import { boardClock, boardSample, pullLink } from './hub-home-board-fixture';
-import { hubHomeFixture } from './hub-home-fixture';
+import { pullLink } from './hub-home-board-fixture';
+import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
 import { backgroundLightness } from './hosted-home';
-import { linkedComputersFixture } from './linked-computers-fixture';
 
 /** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 const columns = [
+	['Needs you', 1],
 	['To do', 7],
 	['In progress', 2],
-	['Blocked', 2],
+	['Waiting', 1],
 	['Done', 1]
 ] as const;
-
-async function boardHome(
-	page: Page,
-	size: keyof typeof sizes,
-	scheme: 'light' | 'dark' = 'dark',
-	older = false
-) {
-	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-	await hubHomeFixture(page, 'default');
-	await page.clock.setFixedTime(boardClock);
-	// Nothing is stored on the Hub: the board comes only from the linked Mac.
-	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { granted: false, snapshot: null } })
-	);
-	const sources = boardSample();
-	const liveOverview = buildHomeLiveOverview(sources, boardClock);
-	if (older) delete liveOverview.board;
-	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
-	const chats: unknown[] = [];
-	await linkedComputersFixture(page, answer, chats);
-	await page.goto('/');
-	// A phone starts on In progress, so the question's card is there but not yet shown.
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
-	return chats;
-}
-
-async function noSidewaysScroll(page: Page, width: number) {
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-		width
-	);
-}
 
 const titles = (page: Page, name: (typeof columns)[number][0]) =>
 	column(page, name).locator('.hb-open');
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`four columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
+	test(`five columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
 		await boardHome(page, 'desktop', scheme);
 		const boxes = [];
 		for (const [name, total] of columns) {
@@ -77,14 +39,15 @@ for (const scheme of ['light', 'dark'] as const) {
 		await noSidewaysScroll(page, 1440);
 	});
 
-	test(`an iPhone switches between the four columns (${scheme})`, async ({ page }) => {
+	test(`an iPhone switches between the five columns (${scheme})`, async ({ page }) => {
 		await boardHome(page, 'phone', scheme);
 		const picker = page.getByRole('group', { name: 'Show one column' });
 		const segments = picker.getByRole('button');
 		await expect(segments).toHaveText(
 			columns.map(([name, total]) => new RegExp(`^\\s*${total}[\\s\\S]*${name}`))
 		);
-		await expect(segments.nth(1)).toHaveAttribute('aria-pressed', 'true');
+		// An open question is what the phone opens on, and its segment is the first one.
+		await expect(segments.nth(0)).toHaveAttribute('aria-pressed', 'true');
 		for (const [name, total] of columns) {
 			await segments.filter({ hasText: name }).click();
 			await expect(segments.filter({ hasText: name })).toHaveAttribute('aria-pressed', 'true');
@@ -100,13 +63,12 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`a question leads Blocked and is answered in its side panel (${size})`, async ({ page }) => {
+	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
+		page
+	}) => {
 		const chats = await boardHome(page, size);
-		await showColumn(page, 'Blocked');
-		await expect(titles(page, 'Blocked')).toHaveText([
-			'Pick the seed catalogue layout',
-			'Connect the sample payment sandbox'
-		]);
+		await showColumn(page, 'Needs you');
+		await expect(titles(page, 'Needs you')).toHaveText(['Pick the seed catalogue layout']);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
@@ -139,14 +101,14 @@ test('the project filter and the search narrow every column', async ({ page }) =
 	]);
 	const counts = page.locator('.hb-column-head .hb-count');
 	await chips.getByRole('button', { name: /recipe-site/ }).click();
-	await expect(counts).toHaveText(['1', '1', '0', '1 this week']);
+	await expect(counts).toHaveText(['0', '1', '1', '0', '1 this week']);
 	await chips.getByRole('button', { name: /All projects/ }).click();
 	const search = page.getByRole('searchbox', { name: 'Search tasks' });
 	await search.fill('CATALOGUE');
-	await expect(counts).toHaveText(['0', '0', '1', '0 this week']);
+	await expect(counts).toHaveText(['1', '0', '0', '0', '0 this week']);
 	await expect(column(page, 'Done')).toContainText('No matching tasks');
 	await search.fill('');
-	await expect(counts).toHaveText(['7', '2', '2', '1 this week']);
+	await expect(counts).toHaveText(['1', '7', '2', '1', '1 this week']);
 });
 
 test('a long column ends with Show N more', async ({ page }) => {
@@ -188,7 +150,7 @@ for (const size of ['desktop', 'phone'] as const)
 	});
 
 test('an older Mac says which tasks the board leaves out', async ({ page }) => {
-	await boardHome(page, 'phone', 'dark', true);
+	await boardHome(page, 'phone', 'dark', { older: true });
 	await expect(page.getByRole('status').filter({ hasText: 'tasks in motion' })).toContainText(
 		/Done covers the last day.*Update Harness on your Mac/
 	);

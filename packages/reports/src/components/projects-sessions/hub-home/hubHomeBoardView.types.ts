@@ -1,12 +1,18 @@
 // @harness-uid u_ycw5bvew23
-import type {
-	HomeBoardCard,
-	HomeBoardColumn
-} from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
+import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
-/** A card with the open question it waits on, when it has one. */
-export type BoardViewCard = HomeBoardCard & { ask?: HomeOpenAsk };
+/**
+ * The columns Home draws. The Mac still sends one 'blocked' column; here it is split into the
+ * open questions only Daniel can answer and the work that waits on something else.
+ */
+export type BoardColumnId = 'needs' | 'todo' | 'progress' | 'waiting' | 'done';
+
+/** A card in its drawn column, with its open question when it has one. */
+export type BoardViewCard = Omit<HomeBoardCard, 'column'> & {
+	column: BoardColumnId;
+	ask?: HomeOpenAsk;
+};
 
 export interface BoardFilter {
 	/** Empty for every project. */
@@ -15,7 +21,7 @@ export interface BoardFilter {
 }
 
 export interface BoardViewColumn {
-	id: HomeBoardColumn;
+	id: BoardColumnId;
 	label: string;
 	cards: BoardViewCard[];
 	total: number;

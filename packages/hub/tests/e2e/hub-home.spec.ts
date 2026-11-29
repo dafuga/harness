@@ -61,7 +61,7 @@ for (const viewport of manifest.viewports) {
 				if (mode === 'loading') {
 					fixture.release();
 					await expect(asking(page)).toHaveCount(0);
-					await showColumn(page, 'Blocked');
+					await showColumn(page, 'Needs you');
 					await expect(needCards(page)).toHaveCount(1);
 				}
 			});
@@ -80,7 +80,7 @@ async function homeState(page: Page, mode: 'default' | 'busy' | 'empty' | 'loadi
 		await expect(page.locator('.hb-column').filter({ hasText: 'Nothing here' })).toHaveCount(4);
 		return;
 	}
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(mode === 'busy' ? 2 : 1);
 	await page.getByRole('button', { name: /^Agents,/ }).click();
 	const dock = page.locator('dialog.hd-panel');
