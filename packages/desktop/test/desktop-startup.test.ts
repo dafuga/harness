@@ -32,7 +32,9 @@ function browserWindow() {
 	return {
 		webContents: { on: window.contents.on, setWindowOpenHandler: vi.fn() },
 		on: window.own.on,
-		loadURL: vi.fn(async () => undefined)
+		loadURL: vi.fn(async () => undefined),
+		setBackgroundColor: vi.fn(),
+		show: vi.fn()
 	};
 }
 vi.mock('electron', () => ({
@@ -50,6 +52,7 @@ vi.mock('electron', () => ({
 	BrowserWindow: browserWindow,
 	dialog: { showMessageBoxSync: state.choose, showOpenDialog: vi.fn() },
 	ipcMain: { handle: vi.fn(), removeHandler: vi.fn() },
+	nativeTheme: { themeSource: 'system' },
 	powerMonitor: { on: vi.fn() },
 	protocol: { registerSchemesAsPrivileged: vi.fn(), handle: vi.fn() },
 	safeStorage: { isEncryptionAvailable: () => false },
