@@ -2,7 +2,7 @@
 	"name": "pbxsvb-ask-design",
 	"goal": "Open pinned design artboards inside the ask dialog and navigate them across web and native layouts",
 	"createdAt": "2026-11-29T23:20:57.304Z",
-	"updatedAt": "2026-11-29T23:23:35.969Z",
+	"updatedAt": "2026-11-29T23:26:35.924Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T23:26:35.924Z",
+			"evidence": "Committed View Design browser fixture reaches the dialog at all three widths and cannot find the Personal desktop heading in an inline iframe."
 		},
 		{
 			"id": "implement",

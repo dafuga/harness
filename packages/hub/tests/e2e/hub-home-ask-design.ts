@@ -44,5 +44,20 @@ export async function openAskDesign(page: Page) {
 	await modal.getByRole('button', { name: 'Next screen' }).click();
 	await expect(board.getByRole('heading', { name: 'Personal phone' })).toBeVisible();
 	await expect(modal.getByRole('button', { name: /Approve and start/ })).toBeVisible();
+	await modal.getByRole('region', { name: 'Artboard' }).evaluate((element) => {
+		for (const [type, clientX] of [
+			['touchstart', 30],
+			['touchend', 140]
+		] as const) {
+			const touch = new Touch({ identifier: 1, target: element, clientX, clientY: 80 });
+			element.dispatchEvent(
+				new TouchEvent(type, {
+					touches: type === 'touchstart' ? [touch] : [],
+					changedTouches: [touch]
+				})
+			);
+		}
+	});
+	await expect(board.getByRole('heading', { name: 'Personal desktop' })).toBeVisible();
 	return modal;
 }
