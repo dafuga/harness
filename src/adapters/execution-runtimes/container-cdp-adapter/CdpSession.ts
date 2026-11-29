@@ -9,7 +9,7 @@ import type { CdpPending } from './CdpSession.types';
 const callTimeoutMs = 30_000;
 
 /**
- * Sends page navigation and runtime evaluation commands without overriding browser behavior.
+ * Sends reviewed navigation, evaluation and target closure commands without overriding Chrome.
  */
 export class CdpSession implements ContainerPage {
 	private sequence = 0;
@@ -41,6 +41,10 @@ export class CdpSession implements ContainerPage {
 		const reply = (await this.call('Page.navigate', { url })) as { errorText?: string };
 		if (reply.errorText)
 			throw new ExpectedCliError(`The page did not load: ${reply.errorText.slice(0, 80)}`);
+	}
+
+	async closeTarget(targetId: string): Promise<void> {
+		await this.call('Target.closeTarget', { targetId });
 	}
 
 	async history(action: ContainerHistoryAction): Promise<void> {
