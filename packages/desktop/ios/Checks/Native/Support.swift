@@ -28,6 +28,14 @@ func wait(_ seconds: Double = 4, until condition: () -> Bool) -> Bool {
     return true
 }
 
+/// Waits until what was asked answers, a few seconds at most.
+func awaited<T>(_ ask: (@escaping (T) -> Void) -> Void) -> T? {
+    var result: T?
+    ask { result = $0 }
+    wait { result != nil }
+    return result
+}
+
 func temporary(_ name: String) -> URL {
     let base = FileManager.default.temporaryDirectory.appendingPathComponent("harness-native-checks", isDirectory: true)
     return base.appendingPathComponent("\(name)-\(UUID().uuidString)", isDirectory: true)
@@ -51,6 +59,19 @@ final class MemoryVault: RemoteVault {
     func save(_ record: RemoteRecord) throws { self.record = record }
     func wipe() {
         record = nil
+        wipes += 1
+    }
+}
+
+/// Where a check keeps an account session: memory only.
+final class MemoryAccountVault: HubAccountVault {
+    var credential: HubAccountCredential?
+    var wipes = 0
+    init(_ credential: HubAccountCredential? = nil) { self.credential = credential }
+    func load() -> HubAccountCredential? { credential }
+    func save(_ credential: HubAccountCredential) throws { self.credential = credential }
+    func wipe() {
+        credential = nil
         wipes += 1
     }
 }
