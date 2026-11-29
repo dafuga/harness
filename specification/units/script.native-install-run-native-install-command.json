@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install/runNativeInstallCommand.ts"
-		],
-		"symbols": [
-			"runNativeInstallCommand"
-		]
+		"source": ["scripts/native-install/runNativeInstallCommand.ts"],
+		"symbols": ["runNativeInstallCommand"]
 	},
 	"contract": {
 		"origin": "declared",

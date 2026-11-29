@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/native-install.ts"
-		],
+		"source": ["scripts/native-install.ts"],
 		"symbols": []
 	},
 	"contract": {
