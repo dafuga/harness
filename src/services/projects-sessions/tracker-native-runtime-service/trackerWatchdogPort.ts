@@ -47,14 +47,14 @@ export function trackerWatchdogPort(
 				await driver.request('watchdog-nudge', { node, ...input }, signal)
 			).sent;
 		},
-		async send(alerts, signal) {
+		async send(alerts, signal, queue) {
+			if (queue?.stillCurrent?.() === false) return false;
 			return watchdogEffectReceipt.parse(
 				await driver.request('watchdog-cos', { node, alerts }, signal)
 			).sent;
 		}
 	};
 }
-
 const minute = 60_000;
 /** One message per half hour, sooner while more alerts than one message holds are waiting. */
 const cosInterval = 30 * minute;
@@ -78,7 +78,6 @@ function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	}
 	return batch;
 }
-
 function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
 	const summary = cosSummary(alerts);
 	const slots = new Map(
@@ -91,7 +90,6 @@ function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
 	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
 	return fitCosPreview(summary, cosMessageLimit);
 }
-
 function plain(text: string) {
 	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
 }
@@ -125,13 +123,17 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
-			const sent = await tmux.nudge({ pane: panes[0], cli: 'claude', message }, signal);
+			const stillCurrent = () =>
+				cosSendWindowStart(Date.now()) !== null && queue?.stillCurrent?.() !== false;
+			const sent = await tmux.nudge(
+				{ pane: panes[0], cli: 'claude', message, stillCurrent },
+				signal
+			);
 			if (sent) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
 			return sent;
 		}
 	};
 }
-
 /** Decisions and outages cannot wait behind the routine cadence. */
 function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
@@ -145,6 +147,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 }
 
 function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
+	const now = Date.now();
 	const references = alerts.map(cosReceiptReference).join(',');
 	const prefix =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
@@ -154,7 +157,7 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 		alerts
 			.map(
 				(alert) =>
-					cosAlertPrefix(alert) +
+					`${cosAlertPrefix(alert)}(age ${Math.floor(Math.max(0, now - alert.at) / minute)}m) ` +
 					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
 			)
 			.join(rowSeparator)
@@ -184,7 +187,12 @@ function cosAlertPrefix({ item_id, kind, host }: TrackerWatchdogAlert, includeHo
 /** Only one pane of exactly that name, and only while its prompt is empty and waiting. */
 async function deliverToSession(
 	tmux: TrackerTmuxAdapter,
-	{ session, message, expected }: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
+	{
+		session,
+		message,
+		expected,
+		stillCurrent
+	}: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
 	signal: AbortSignal
 ): Promise<'delivered' | 'busy' | 'missing'> {
 	if (!/^[A-Za-z0-9._-]{1,100}$/.test(session)) return 'missing';
@@ -194,9 +202,10 @@ async function deliverToSession(
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
 	const cli = panes.idlePrompt(pane);
 	if (!cli || (expected && expected.cli !== cli)) return 'busy';
-	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
+	return (await tmux.nudge({ pane, cli, message, names, stillCurrent }, signal))
+		? 'delivered'
+		: 'busy';
 }
-
 function matchesAnswerPane(
 	pane: WatchdogPane,
 	expected: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0]['expected']

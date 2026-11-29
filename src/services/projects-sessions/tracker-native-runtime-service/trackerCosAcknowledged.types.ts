@@ -4,4 +4,8 @@ export interface TrackerAcknowledgementRow {
 	resolved: number | string | null;
 	answered_at: string | null;
 	clocks: string | null;
+	needs_daniel: number;
+	deleted: number;
+	priority: string | null;
+	chief_review: string | null;
 }

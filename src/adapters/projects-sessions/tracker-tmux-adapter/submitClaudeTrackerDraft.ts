@@ -25,6 +25,8 @@ export async function submitClaudeTrackerDraft(
 		capture: () => Promise<TrackerTmuxPane | undefined>;
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
+		discard: (draft: TrackerTmuxPane) => Promise<boolean>;
+		stillCurrent?: () => boolean;
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
@@ -37,12 +39,23 @@ export async function submitClaudeTrackerDraft(
 		if (!current) return false;
 		const composer = claudeComposer(current.pane, message);
 		if (enters && accepted(composer, () => effects.working(current.pane))) return true;
+		if (effects.stillCurrent?.() === false)
+			return discardStaleDraft(composer, current, effects.discard);
 		if (composer !== 'ours' || !enterDue(enters, enteredAt)) continue;
 		// A pane that changed since this capture refuses the key; the next poll looks again.
 		if (!(await effects.submit(current))) continue;
 		enters++;
 		enteredAt = Date.now();
 	}
+	return false;
+}
+
+async function discardStaleDraft(
+	composer: ClaudeComposer,
+	draft: TrackerTmuxPane,
+	discard: (draft: TrackerTmuxPane) => Promise<boolean>
+): Promise<false> {
+	if (composer === 'ours') await discard(draft);
 	return false;
 }
 

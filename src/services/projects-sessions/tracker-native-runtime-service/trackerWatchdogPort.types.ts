@@ -27,7 +27,7 @@ export interface TrackerWatchdogPort {
 	send(
 		alerts: readonly TrackerWatchdogAlert[],
 		signal: AbortSignal,
-		queue?: { backlog: boolean }
+		queue?: { backlog: boolean; stillCurrent?: () => boolean }
 	): Promise<boolean>;
 	/** Type one message into the named session's idle prompt and confirm it was submitted. */
 	deliver?(
@@ -35,6 +35,7 @@ export interface TrackerWatchdogPort {
 			session: string;
 			message: string;
 			expected?: { startedAt: number; cli: WatchdogCli; key?: string };
+			stillCurrent?: () => boolean;
 		},
 		signal: AbortSignal
 	): Promise<'delivered' | 'busy' | 'missing'>;

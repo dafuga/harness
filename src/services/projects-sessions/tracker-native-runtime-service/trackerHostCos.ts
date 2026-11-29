@@ -13,19 +13,18 @@ const batchSize = 8;
 /** Inbox alerts live for a week, so forgetting a receipt sooner would send its alert again. */
 const rememberedReceipts = 5000;
 
-/** Alerts with no receipt for this queue ID or this CoS message's text. */
+/** Find one unsent alert per item and condition, across queue IDs and hosts. */
 export function unsentCosAlerts(
 	store: TrackerPersistenceService,
 	alerts: readonly TrackerWatchdogAlert[]
 ) {
 	const sent = sentIds(store);
-	const seen = new Set(
-		alerts.filter(({ id }) => sent.has(id)).map((alert) => messageReceiptKey(alert))
-	);
+	const seen = new Set(alerts.filter(({ id }) => sent.has(id)).map(conditionReceiptKey));
 	return alerts.filter((alert) => {
-		const key = messageReceiptKey(alert);
-		if (!key) return !sent.has(alert.id);
-		if (seen.has(key) || store.getMeta(key) !== null) return false;
+		const key = conditionReceiptKey(alert);
+		const legacy = messageReceiptKey(alert);
+		if (seen.has(key) || store.getMeta(key) !== null || (legacy && store.getMeta(legacy) !== null))
+			return false;
 		seen.add(key);
 		return true;
 	});
@@ -34,16 +33,35 @@ export function unsentCosAlerts(
 export async function sendWatchdogAlerts(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	alerts: readonly TrackerWatchdogAlert[],
+	source: readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[]),
 	signal: AbortSignal
 ): Promise<void> {
+	const readAlerts = typeof source === 'function' ? source : () => source;
+	const alerts = readAlerts();
 	const unsent = unsentCosAlerts(store, alerts).sort(
 		(a, b) => alertRank(a) - alertRank(b) || a.at - b.at
 	);
 	const batch = driver.selectBatch?.(unsent) ?? unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
-	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length }))) return;
+	const stillCurrent = () => {
+		const key = (alert: TrackerWatchdogAlert) => `${alert.id}:${conditionReceiptKey(alert)}`;
+		const current = new Set(unsentCosAlerts(store, readAlerts()).map(key));
+		return batch.every((alert) => current.has(key(alert)));
+	};
+	if (!stillCurrent()) return;
+	const attemptedAt = Date.now();
+	if (!(await driver.send(batch, signal, { backlog: unsent.length > batch.length, stillCurrent })))
+		return;
 	recordCosReceipts(store, batch, alerts);
+	const receipts = batch.map((alert) => ({
+		ref: cosReceiptReference(alert),
+		item: alert.item_id,
+		kind: alert.kind,
+		ageMs: Math.max(0, attemptedAt - alert.at)
+	}));
+	process.stderr.write(
+		`${JSON.stringify({ event: 'tracker-cos-alert-delivered', at: attemptedAt, receipts })}\n`
+	);
 }
 
 export function recordCosReceipts(
@@ -58,6 +76,7 @@ export function recordCosReceipts(
 	const receipts: Record<string, string> = {};
 	for (const alert of alerts) {
 		sent.add(alert.id);
+		receipts[conditionReceiptKey(alert)] = '1';
 		const key = messageReceiptKey(alert);
 		if (key) receipts[key] = '1';
 	}
@@ -65,6 +84,14 @@ export function recordCosReceipts(
 		...receipts,
 		watchdog_cos_sent: JSON.stringify([...sent].slice(-rememberedReceipts))
 	});
+}
+
+export function conditionReceiptKey(alert: TrackerWatchdogAlert): string {
+	const { item_id, kind, identity, reason } = alert;
+	const manual = trackerCosInboxKinds.has(kind);
+	const condition = manual ? reason.trim().replace(/\s+/g, ' ') : identity;
+	const digest = createHash('sha256').update(`${kind}\0${condition}`).digest('hex');
+	return `watchdog_cos_condition:${item_id}:${digest}`;
 }
 
 export function cosReceiptReference(alert: TrackerWatchdogAlert): string {
