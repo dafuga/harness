@@ -7009,6 +7009,13 @@
 			"commit": "908703dab8e08a1548877df48e012db2fe6f9a96",
 			"reason": "Skips a standalone unit check only when an executable scenario already covers it, preserving unit execution when Lite defers the scenario.",
 			"definition": "b7feae0dc3b8682ae48369c430b6752fe09797c131e65e8858bc89aa76eb6b96"
+		},
+		{
+			"unit": "function.scan-imports",
+			"name": "scanImports",
+			"commit": "26fb6da6444de08c1899848712604063bc8c30fd",
+			"definition": "8ce6e488b7982c900be3136155862854f9979c39fef48286e2a90f5c17393642",
+			"reason": "Exclude import.meta expressions from module declarations so filesystem arguments do not widen dependency checks."
 		}
 	],
 	"retiredOwners": [

@@ -55,7 +55,7 @@
 				"name": "scanImports.code",
 				"type": "string",
 				"required": true,
-				"description": "Source text whose references are selected by language. TypeScript scans imports, reexports, relative new URL references, import()/require() calls, and recognized fetch calls; Svelte scans script blocks and recognized <hx-...> atoms, CSS scans quoted @import, and other returns an empty array.",
+				"description": "TypeScript scans import and reexport declarations, relative file URLs, import()/require() calls, and recognized fetch calls. Relative file paths joined to import.meta can contribute file references. Directory-only arguments contribute no reference. Svelte scans script blocks and recognized <hx-...> atoms. CSS scans quoted @import. Other languages return an empty array.",
 				"examples": [
 					"import type { User } from './models/user';\nfetch('/api/users');",
 					"@import url('./theme.css');"
@@ -169,7 +169,7 @@
 						"name": "scanImports.code",
 						"type": "string",
 						"required": true,
-						"description": "Source text whose references are selected by language. TypeScript scans imports, reexports, relative new URL references, import()/require() calls, and recognized fetch calls; Svelte scans script blocks and recognized <hx-...> atoms, CSS scans quoted @import, and other returns an empty array.",
+						"description": "TypeScript scans import and reexport declarations, relative file URLs, import()/require() calls, and recognized fetch calls. Relative file paths joined to import.meta can contribute file references. Directory-only arguments contribute no reference. Svelte scans script blocks and recognized <hx-...> atoms. CSS scans quoted @import. Other languages return an empty array.",
 						"examples": [
 							"import type { User } from './models/user';\nfetch('/api/users');",
 							"@import url('./theme.css');"
