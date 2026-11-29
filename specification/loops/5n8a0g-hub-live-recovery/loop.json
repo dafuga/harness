@@ -2,7 +2,7 @@
 	"name": "5n8a0g-hub-live-recovery",
 	"goal": "A visible Hub tab resumes encrypted Home reads after Tracker restarts, showing a fresh as-of time and real available provider quota.",
 	"createdAt": "2026-11-29T19:21:44.108Z",
-	"updatedAt": "2026-11-29T20:01:12.989Z",
+	"updatedAt": "2026-11-29T20:07:32.334Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,12 +41,16 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:05:05.020Z",
+			"evidence": "Harness clean-snapshot checkpoints paired at 5ad6c9a07d and 2a0ae1e13c. Identical focused Vitest command and pinned environment: two intended failures became 11 passing tests."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-29T20:07:32.334Z",
+			"evidence": "siblings-90e43c66-4c0f-4838-9514-e7273c897210.json"
 		},
 		{
 			"id": "verify",
