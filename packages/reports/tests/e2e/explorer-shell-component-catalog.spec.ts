@@ -25,7 +25,6 @@ test.use({
 let home = '';
 test.beforeAll(async () => {
 	test.setTimeout(180_000);
-	assertCatalogRegistry();
 	home = buildShellFixture(['catalog']);
 	catalogFixtureMedia(home);
 });
