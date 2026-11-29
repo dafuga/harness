@@ -26,6 +26,7 @@ import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
+import { proveTrackerAgentCommands } from './support/trackerAgentCli';
 
 test('foreground hub and spoke converge over signed loopback and route compatibility commands and notifications', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -139,6 +140,11 @@ test(
 );
 
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
+test(
+	'the native CLI persists local agent registrations and delivers completions',
+	proveTrackerAgentCommands,
+	45_000
+);
 
 async function verifyCompetingOwners(
 	root: string,
