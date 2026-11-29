@@ -44,10 +44,8 @@ test('bot routes and per-event unrouted rules reach the webhook', async () => {
 
 	const f = notificationFixture({ options: { webhook: options?.webhook } });
 	await f.service.tick();
-	for (const [id, agent] of [
-		['routed', 'codex'],
-		['unrouted', null]
-	] as const) {
+	const wakes = { routed: 'codex', unrouted: null };
+	for (const [id, agent] of Object.entries(wakes)) {
 		f.rows.set(id, fixtureItem(id, { agent, every: '0 23 * * *', occurrence: 'current' }));
 		f.service.enqueue({
 			kind: 'recurring_due',
