@@ -27,7 +27,7 @@ export async function armGitHubResult(tab, origin, consume) {
 	await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
 	await tab.send('Network.setBypassServiceWorker', { bypass: true });
 	await tab.send('Fetch.enable', {
-		patterns: ['Document', 'XHR', 'Fetch'].map((resourceType) => ({ resourceType }))
+		patterns: [{ urlPattern: '*', requestStage: 'Request' }]
 	});
 	return async () => {
 		const timed = Promise.withResolvers();
@@ -165,7 +165,7 @@ function readIssuanceField(html) {
 	template.innerHTML = html;
 	const matches = new Set();
 	for (const field of template.content.querySelectorAll(
-		'#new-oauth-token,.new-token-value,clipboard-copy[value],output'
+		'#new-oauth-token,.new-token-value,.new-token-value clipboard-copy[value]'
 	)) {
 		const value = field.getAttribute('value') ?? field.textContent.trim();
 		if (/^github_pat_[A-Za-z0-9_]{40,117}$/.test(value)) matches.add(value);
