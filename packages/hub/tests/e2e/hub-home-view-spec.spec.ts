@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { talk } from './hub-home-click-through';
+import { design, mockAskDesign, openAskDesign } from './hub-home-ask-design';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /**
@@ -10,7 +11,11 @@ import { hubHomeFixture } from './hub-home-fixture';
  */
 test.setTimeout(90000);
 
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+const sizes = {
+	desktop: { width: 1440, height: 900 },
+	tablet: { width: 820, height: 1180 },
+	phone: { width: 390, height: 844 }
+};
 const sample = [
 	'# Notes service',
 	'## Parts',
@@ -80,7 +85,7 @@ async function chatWithSpec(page: Page, size: keyof typeof sizes) {
 			agentId: 'notes',
 			agentName: 'notes',
 			title: 'Notes service spec',
-			attachments: [attachment],
+			attachments: [attachment, design],
 			since: notes.since
 		}
 	];
@@ -154,5 +159,17 @@ for (const size of ['desktop', 'phone'] as const) {
 		await expect(modal).toBeHidden();
 		await expect.poll(() => fixture.sent.length).toBe(1);
 		expect(fixture.sent[0]).toMatchObject({ agentId: 'notes', kind: 'answer', option: 3 });
+	});
+}
+
+for (const size of ['desktop', 'tablet', 'phone'] as const) {
+	test(`View design reads the pinned canvas beside the answer choices (${size})`, async ({
+		page
+	}) => {
+		const requests = await mockAskDesign(page);
+		await chatWithSpec(page, size);
+		await openAskDesign(page);
+		expect(requests).toEqual([design.id]);
+		await shot(page, `hub-view-design-${size}`);
 	});
 }
