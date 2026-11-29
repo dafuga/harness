@@ -1,0 +1,57 @@
+{
+	"schemaVersion": 1,
+	"revision": "91afca04e508c3a91cead424c3f15035cd3fdf26",
+	"bugClass": {
+		"id": "atom-installer-uid-loss",
+		"title": "Atom installers discard stable UIDs on overwrite",
+		"cause": "Atom installer overwrite paths lose existing stable UIDs when calling `atomicComponentFiles` directly or delegating those plans to `writePlannedFiles`, despite having access to `nativeAtomSource` or `atomLibrary` data.",
+		"criteria": "Classify when an atom installation overwrite uses `atomicComponentFiles` directly or passes its plan through `writePlannedFiles` and the resulting files discard previously installed stable UIDs. Either path qualifies independently. Do not classify ordinary writes or unrelated scaffolds.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "atomicComponentFiles",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "writePlannedFiles",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "nativeAtomSource",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "atomLibrary",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "@harness-uid",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"atomiccomponentfiles",
+			"writeplannedfiles",
+			"nativeatomsource",
+			"atomlibrary"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -1
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			}
+		]
+	}
+}
