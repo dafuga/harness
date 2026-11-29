@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-export const chromePath =
+const chromePath =
 	process.env.VAULT_CANARY_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const pythonPath = process.env.VAULT_CANARY_PYTHON || '/opt/homebrew/bin/python3';
 export const formPath = '/settings/personal-access-tokens/new';
@@ -46,7 +47,7 @@ export const currentForm = `<!doctype html><form method="post" action="${resultP
 <input type="hidden" name="integration[default_permissions][contents]" value="none">
 ${form.slice(form.indexOf('<input id="privacy"')).replace('name="privacy"', 'name="user_programmatic_access[description]"')}`;
 
-export async function debugPort(profile) {
+async function debugPort(profile) {
 	for (let attempt = 0; attempt < 45; attempt++) {
 		const port = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
 		if (/^\d+\n/.test(port)) return Number.parseInt(port, 10);
@@ -75,4 +76,33 @@ sys.exit(sink.deliver(sys.stdin.buffer, print))`;
 	for await (const chunk of child.stdout) output += chunk;
 	const [code] = await done;
 	return code === 0 ? output.trim() : 'canary sink failed';
+}
+
+export async function startCanaryBrowser() {
+	const profile = await mkdtemp(join(tmpdir(), 'vault-github-canary-'));
+	const browser = spawn(
+		chromePath,
+		[
+			'--headless=new',
+			...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+			'--no-first-run',
+			'--no-default-browser-check',
+			'--disable-background-networking',
+			'--remote-debugging-port=0',
+			'--remote-debugging-address=127.0.0.1',
+			'--proxy-server=http://127.0.0.1:9',
+			`--user-data-dir=${profile}`,
+			'about:blank'
+		],
+		{ stdio: 'ignore' }
+	);
+	const stopped = once(browser, 'exit');
+	return {
+		port: () => debugPort(profile),
+		async close() {
+			browser.kill();
+			await stopped;
+			await rm(profile, { recursive: true, force: true });
+		}
+	};
 }

@@ -1,49 +1,27 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openPrivateTab } from './github_issues_browser.mjs';
 import { captureGitHubToken } from './github_issues_token_capture.mjs';
 
 import {
-	chromePath,
 	currentForm,
-	debugPort,
 	dummy,
 	dummySink,
 	form,
 	formPath,
 	masked,
-	resultPath
+	resultPath,
+	startCanaryBrowser
 } from './github_issues_token_capture.fixture.mjs';
 
 test(
 	'masked dummy GitHub creation goes through a private pipe and rejects scope drift',
 	{ timeout: 45_000 },
 	async () => {
-		const profile = await mkdtemp(join(tmpdir(), 'vault-github-canary-'));
-		const browser = spawn(
-			chromePath,
-			[
-				'--headless=new',
-				...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
-				'--no-first-run',
-				'--no-default-browser-check',
-				'--disable-background-networking',
-				'--remote-debugging-port=0',
-				'--remote-debugging-address=127.0.0.1',
-				'--proxy-server=http://127.0.0.1:9',
-				`--user-data-dir=${profile}`,
-				'about:blank'
-			],
-			{ stdio: 'ignore' }
-		);
-		const stopped = once(browser, 'exit');
+		const browser = await startCanaryBrowser();
 		const seen = [];
 		const resultRequests = [];
 		let resultMode = 'success';
@@ -97,7 +75,7 @@ test(
 			server.listen(0, '127.0.0.1');
 			await once(server, 'listening');
 			const origin = `http://127.0.0.1:${server.address().port}`;
-			const port = await debugPort(profile);
+			const port = await browser.port();
 			const maskedTransfer = (requireCurrentForm) =>
 				withTab(port, async (tab) => {
 					const outcome = await captureGitHubToken(
@@ -219,9 +197,7 @@ test(
 			assert.deepEqual(seen, Array(6).fill('true'));
 		} finally {
 			server.close();
-			browser.kill();
-			await stopped;
-			await rm(profile, { recursive: true, force: true });
+			await browser.close();
 		}
 	}
 );
