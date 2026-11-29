@@ -1,0 +1,124 @@
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] (node:325847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:325960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:325843) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] (node:325843) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:326099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (desktop) (7.7s)
+(node:326234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (tablet) (6.2s)
+(node:326381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (phone) (6.2s)
+
+
+  1) tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (desktop) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+
+
+       at hub-home-ask-design.ts:40
+
+      38 | 	const modal = page.getByRole('dialog', { name: 'Design canvas', exact: true });
+      39 | 	const board = modal.frameLocator('iframe');
+    > 40 | 	await expect(board.getByRole('heading', { name: 'Personal desktop' })).toBeVisible();
+         | 	                                                                       ^
+      41 | 	await expect(modal.locator('iframe')).toHaveAttribute('sandbox', '');
+      42 | 	await modal.getByRole('button', { name: 'Zoom in' }).click();
+      43 | 	await expect(modal.getByRole('button', { name: 'Fit screen' })).toBeEnabled();
+        at openAskDesign (/tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-ask-design.ts:40:73)
+        at /tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-view-spec.spec.ts:171:3
+
+    Error Context: test-results/hub-home-view-spec-View-de-67cac-the-answer-choices-desktop-/error-context.md
+
+  2) tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (tablet) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+
+
+       at hub-home-ask-design.ts:40
+
+      38 | 	const modal = page.getByRole('dialog', { name: 'Design canvas', exact: true });
+      39 | 	const board = modal.frameLocator('iframe');
+    > 40 | 	await expect(board.getByRole('heading', { name: 'Personal desktop' })).toBeVisible();
+         | 	                                                                       ^
+      41 | 	await expect(modal.locator('iframe')).toHaveAttribute('sandbox', '');
+      42 | 	await modal.getByRole('button', { name: 'Zoom in' }).click();
+      43 | 	await expect(modal.getByRole('button', { name: 'Fit screen' })).toBeEnabled();
+        at openAskDesign (/tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-ask-design.ts:40:73)
+        at /tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-view-spec.spec.ts:171:3
+
+    Error Context: test-results/hub-home-view-spec-View-de-0b5cb--the-answer-choices-tablet-/error-context.md
+
+  3) tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (phone) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Design canvas', exact: true }).locator('iframe').contentFrame().getByRole('heading', { name: 'Personal desktop' })
+
+
+       at hub-home-ask-design.ts:40
+
+      38 | 	const modal = page.getByRole('dialog', { name: 'Design canvas', exact: true });
+      39 | 	const board = modal.frameLocator('iframe');
+    > 40 | 	await expect(board.getByRole('heading', { name: 'Personal desktop' })).toBeVisible();
+         | 	                                                                       ^
+      41 | 	await expect(modal.locator('iframe')).toHaveAttribute('sandbox', '');
+      42 | 	await modal.getByRole('button', { name: 'Zoom in' }).click();
+      43 | 	await expect(modal.getByRole('button', { name: 'Fit screen' })).toBeEnabled();
+        at openAskDesign (/tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-ask-design.ts:40:73)
+        at /tmp/harness-snapshot-BWpa7T/source/packages/hub/tests/e2e/hub-home-view-spec.spec.ts:171:3
+
+    Error Context: test-results/hub-home-view-spec-View-de-f8861-e-the-answer-choices-phone-/error-context.md
+
+  3 failed
+    tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (desktop) 
+    tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (tablet) 
+    tests/e2e/hub-home-view-spec.spec.ts:166:2 › View design reads the pinned canvas beside the answer choices (phone) 
