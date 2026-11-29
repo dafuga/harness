@@ -3,6 +3,7 @@ import type { SqliteDatabase, SqliteStatement } from '../../core/development-too
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
+import { readUrgentTrackerWorkstreams } from './tracker-item-read-repository/readUrgentTrackerWorkstreams';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import {
 	buildTrackerBriefDigest,
@@ -112,7 +113,7 @@ export class TrackerItemReadRepository {
 				)`
 			)
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
-		return buildTrackerDigest(rows, nowMs, timeZone, {
+		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
 			projects: readTrackerProjectStatuses(
 				this.database,
@@ -120,6 +121,8 @@ export class TrackerItemReadRepository {
 				nowMs
 			)
 		});
+		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
+		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
 	}
 
 	/** Build the compact brief digest: project counts, in-progress and flagged items only. */
