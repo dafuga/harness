@@ -89,8 +89,7 @@ extension VaultModel {
             guard !Task.isCancelled else { throw LAError(.appCancel) }
             guard isCurrent(connection), connection.configuration == configuration else { throw BrokerError.expired }
             do {
-                let api = try client(for: connection)
-                guard try await api.approveBrowserViewer(code: code, sign: signer(for: connection)) else {
+                guard try await client(for: connection).approveBrowserViewer(code: code, sign: signer(for: connection)) else {
                     throw BrokerError.viewerPairingUnavailable
                 }
             } catch BrokerError.http(404) {
