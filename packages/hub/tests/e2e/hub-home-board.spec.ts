@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { cardPanel, column, needCards, openAsk, showColumn } from './hub-home-click-through';
+import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { pullLink } from './hub-home-board-fixture';
 import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+import { captureNeedsYou } from './hub-home-capture';
 import { backgroundLightness } from './hosted-home';
 
 /** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
@@ -72,7 +73,23 @@ for (const size of ['desktop', 'phone'] as const)
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
-		const panel = await openAsk(page, 'garden-app');
+		await captureNeedsYou(page, `board-${size}`);
+		await expect(card.getByRole('button'), 'One answer target per card').toHaveCount(1);
+		const trigger = card.getByRole('button', { name: 'Answer Pick the seed catalogue layout' });
+		const panel = cardPanel(page);
+		await card.click({ position: { x: 4, y: 4 } });
+		await expect(panel).toBeVisible();
+		await captureNeedsYou(page, `answer-panel-${size}`);
+		await panel.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(trigger).toBeFocused();
+		for (const key of ['Enter', 'Space']) {
+			await trigger.press(key);
+			await expect(panel).toBeVisible();
+			await panel.getByRole('button', { name: 'Close', exact: true }).click();
+			await expect(trigger).toBeFocused();
+		}
+		await card.locator('.hb-line').click();
+		await expect(panel).toBeVisible();
 		const bounds = (await panel.boundingBox())!;
 		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);
 		expect(Math.round(bounds.height)).toBe(sizes[size].height);
