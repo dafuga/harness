@@ -68,8 +68,7 @@ export async function checkContainerViewer(
 		await gate.close().catch(() => undefined);
 		await rm(directory, { recursive: true, force: true });
 	}
-	await errors.finish();
-	return 'Back, Forward, Reload, Home and URL acted on the popup';
+	return errors.finish().then(() => 'Back, Forward, Reload, Home and URL acted on the popup');
 }
 
 async function pairViewer(viewer: Page, devices: ViewerDeviceRepository, port: number) {
