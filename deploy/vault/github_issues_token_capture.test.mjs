@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { openPrivateTab } from './github_issues_browser.mjs';
+import { captureGitHubToken } from './github_issues_token_capture.mjs';
+
+const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const formPath = '/settings/personal-access-tokens/new';
+const resultPath = '/settings/personal-access-tokens';
+const dummy = 'github_pat_' + 'canary_'.repeat(10);
+
+const masked = `getComputedStyle(document.documentElement).opacity === '0' &&
+	document.documentElement.getAttribute('aria-hidden') === 'true' &&
+	getComputedStyle(document.body).visibility === 'hidden'`;
+
+const form = `<!doctype html><form method="post" action="${resultPath}">
+<label>Token name <input value="buildflexity-slack-qa-github-issues"></label>
+<button type="button" aria-label="Resource owner">dafuga</button>
+<label><input type="radio" checked> Only select repositories</label>
+<label for="expiry">Expiration</label><select id="expiry"><option>90 days</option></select>
+<p>Selected 1 repository.</p><div><span aria-label="dafuga/buildflexity">buildflexity</span>
+<button type="button" aria-label="Remove buildflexity"></button></div>
+<button type="button">Repositories (2)</button><button type="button">Account (0)</button>
+<section><h3>Issues</h3><button type="button" aria-label="Remove Issues"></button>
+<button type="button">Access: Read and write</button></section>
+<section><h3>Metadata</h3><button type="button">Access: Read-only</button></section>
+<input id="privacy" type="hidden" name="privacy">
+<button type="button" data-target="fgpat-confirmation-dialog.button"
+	onclick="document.querySelector('dialog').showModal()">Generate token</button>
+<dialog><button type="submit" onclick="document.querySelector('#privacy').value = String(${masked})">Generate token</button></dialog>
+</form>`;
+
+test(
+	'masked dummy GitHub creation goes through a private pipe and rejects scope drift',
+	{ timeout: 45_000 },
+	async () => {
+		const profile = await mkdtemp(join(tmpdir(), 'vault-github-canary-'));
+		const browser = spawn(
+			chromePath,
+			[
+				'--headless=new',
+				'--no-first-run',
+				'--no-default-browser-check',
+				'--disable-background-networking',
+				'--remote-debugging-port=0',
+				'--remote-debugging-address=127.0.0.1',
+				'--proxy-server=http://127.0.0.1:9',
+				`--user-data-dir=${profile}`,
+				'about:blank'
+			],
+			{ stdio: 'ignore' }
+		);
+		const stopped = once(browser, 'exit');
+		const seen = [];
+		let html = form.replace(' value="buildflexity-slack-qa-github-issues"', '');
+		const server = createServer(async (request, response) => {
+			response.setHeader('Content-Type', 'text/html');
+			if (request.method === 'GET' && request.url === formPath) return response.end(html);
+			if (request.method === 'POST' && request.url === resultPath) {
+				let body = '';
+				for await (const chunk of request) body += chunk;
+				seen.push(new URLSearchParams(body).get('privacy'));
+				await sleep(1_000);
+				return response.end(`<!doctype html><code id="new-oauth-token">${dummy}</code>
+				<script>
+					window.maskedAtResult = Boolean(${masked});
+					document.documentElement.removeAttribute('style');
+					document.documentElement.removeAttribute('aria-hidden');
+					document.adoptedStyleSheets = [];
+					queueMicrotask(() => { window.restoredMask = Boolean(${masked}); });
+				</script>`);
+			}
+			response.writeHead(404).end();
+		});
+		try {
+			server.listen(0, '127.0.0.1');
+			await once(server, 'listening');
+			const origin = `http://127.0.0.1:${server.address().port}`;
+			const port = await debugPort(profile);
+			assert.equal(
+				await withTab(port, async (tab) => {
+					const outcome = await captureGitHubToken(
+						tab,
+						origin,
+						async (credential) => {
+							const { result } = await tab.send('Runtime.evaluate', {
+								expression: 'window.maskedAtResult === true && window.restoredMask === true',
+								returnByValue: true
+							});
+							const receipt = await dummySink(credential);
+							return result.value === true && receipt === 'stored; GitHub API HTTP 200'
+								? 'dummy stored'
+								: 'dummy failed';
+						},
+						{ prepare: true }
+					);
+
+					return outcome;
+				}),
+				'dummy stored'
+			);
+			assert.deepEqual(seen, ['true']);
+
+			for (const [before, after] of [
+				['Selected 1 repository.', 'Selected 2 repositories.'],
+				['dafuga/buildflexity', 'another/buildflexity'],
+				['>dafuga</button>', '>another</button>'],
+				['>90 days<', '>180 days<'],
+				['Access: Read and write', 'Access: Read-only'],
+				['Access: Read-only</button></section>', 'Access: Read and write</button></section>'],
+				['<h3>Issues</h3>', '<h3>Contents</h3>']
+			]) {
+				html = form.replace(before, after);
+				assert.notEqual(html, form);
+				assert.equal(
+					await withTab(port, (tab) =>
+						captureGitHubToken(tab, origin, async () => 'unexpected credential')
+					),
+					'scope unconfirmed'
+				);
+			}
+			assert.deepEqual(seen, ['true']);
+		} finally {
+			server.close();
+			browser.kill();
+			await stopped;
+			await rm(profile, { recursive: true, force: true });
+		}
+	}
+);
+
+async function withTab(port, operation) {
+	const tab = await openPrivateTab(port);
+	try {
+		return await operation(tab);
+	} finally {
+		assert.equal(await tab.close(), true);
+	}
+}
+
+async function debugPort(profile) {
+	for (let attempt = 0; attempt < 45; attempt++) {
+		const port = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
+		if (/^\d+\n/.test(port)) return Number.parseInt(port, 10);
+		await sleep(200);
+	}
+	throw new Error('Canary Chrome failed to start');
+}
+
+async function dummySink(credential) {
+	const script = `import sys
+import github_issues_token_store as sink
+
+def verify(received):
+    return 200 if received == b'github_pat_' + b'canary_' * 10 else 401
+
+sink.github_status = verify
+sink.store_token = lambda received: None
+sys.exit(sink.deliver(sys.stdin.buffer, print))`;
+	const child = spawn('/opt/homebrew/bin/python3', ['-B', '-c', script], {
+		cwd: fileURLToPath(new URL('.', import.meta.url)),
+		stdio: ['pipe', 'pipe', 'ignore']
+	});
+	const done = once(child, 'exit');
+	child.stdin.end(credential);
+	let output = '';
+	for await (const chunk of child.stdout) output += chunk;
+	const [code] = await done;
+	return code === 0 ? output.trim() : 'canary sink failed';
+}
