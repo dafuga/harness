@@ -1,0 +1,75 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-mock-xfeed",
+	"kind": "service",
+	"title": "mockXFeed",
+	"responsibility": "Owns the mockXFeed service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/mockXFeed.ts"],
+		"symbols": ["mockXFeed"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mockXFeed.source",
+				"type": "XFeedSource",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "mockXFeed",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mockXFeed",
+				"inputs": [
+					{
+						"name": "mockXFeed.source",
+						"type": "XFeedSource",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockXFeed",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/mockXFeed.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/mockXFeed.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

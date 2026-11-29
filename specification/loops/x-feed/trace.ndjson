@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-11-29T23:20:28.301Z","name":"x-feed","goal":"Prove a private, read-only X feed is available to authorized agents and the Hub, with deterministic mock reads and gated live verification.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T23:25:34.860Z","loop":"x-feed","step":"spec","evidence":"specification/features/planned/x-feed.md"}
+{"event":"step.completed","timestamp":"2026-11-29T23:25:35.696Z","loop":"x-feed","step":"implement","evidence":"Development-only agent broker tool and Hub route share the existing X post parser."}

@@ -1,0 +1,189 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-xfeed",
+	"uid": "u_yjorl3yung",
+	"kind": "service",
+	"title": "XFeedService",
+	"responsibility": "Owns the XFeedService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/XFeedService.ts"],
+		"symbols": [
+			"xFeedToolName",
+			"XFeedService",
+			"XFeedService.constructor",
+			"XFeedService.read",
+			"XFeedService.agentTool",
+			"xFeedSource"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "XFeedService.constructor.options",
+				"type": "{ development: boolean; mock: boolean }",
+				"required": true
+			},
+			{
+				"name": "XFeedService.read.source",
+				"type": "XFeedSource",
+				"required": true
+			},
+			{
+				"name": "XFeedService.read.assertCurrent",
+				"type": "() => void",
+				"required": false
+			},
+			{
+				"name": "xFeedSource.input",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "xFeedToolName",
+				"type": "unknown"
+			},
+			{
+				"name": "XFeedService.read",
+				"type": "Promise<XFeedSnapshot>"
+			},
+			{
+				"name": "XFeedService.agentTool",
+				"type": "AgentToolDefinition"
+			},
+			{
+				"name": "xFeedSource",
+				"type": "XFeedSource | undefined"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "XFeedService.read",
+				"inputs": [
+					{
+						"name": "XFeedService.read.source",
+						"type": "XFeedSource",
+						"required": true
+					},
+					{
+						"name": "XFeedService.read.assertCurrent",
+						"type": "() => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "XFeedService.read",
+						"type": "Promise<XFeedSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "XFeedService.agentTool",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "XFeedService.agentTool",
+						"type": "AgentToolDefinition"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "xFeedSource",
+				"inputs": [
+					{
+						"name": "xFeedSource.input",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "xFeedSource",
+						"type": "XFeedSource | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "XFeedService.constructor",
+				"inputs": [
+					{
+						"name": "XFeedService.constructor.options",
+						"type": "{ development: boolean; mock: boolean }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "XFeedService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-agent-tool-safety",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-reader-service-parse-xposts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/XFeedService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/XFeedService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

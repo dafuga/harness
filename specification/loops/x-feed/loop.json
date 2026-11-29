@@ -1,0 +1,43 @@
+{
+	"name": "x-feed",
+	"goal": "Prove a private, read-only X feed is available to authorized agents and the Hub, with deterministic mock reads and gated live verification.",
+	"createdAt": "2026-11-29T23:20:28.301Z",
+	"updatedAt": "2026-11-29T23:25:35.696Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:25:34.860Z",
+			"evidence": "specification/features/planned/x-feed.md"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:25:35.696Z",
+			"evidence": "Development-only agent broker tool and Hub route share the existing X post parser."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
