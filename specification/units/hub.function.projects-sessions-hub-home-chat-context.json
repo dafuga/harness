@@ -19,7 +19,8 @@
 			{
 				"name": "askChoiceKey.ask",
 				"type": "HomeOpenAsk",
-				"required": true
+				"required": true,
+				"description": "Open question whose decision and available choices are compared across refreshes."
 			},
 			{
 				"name": "askKey.ask",
@@ -60,17 +61,19 @@
 					{
 						"name": "askChoiceKey.ask",
 						"type": "HomeOpenAsk",
-						"required": true
+						"required": true,
+						"description": "Open question whose decision and available choices are compared across refreshes."
 					}
 				],
 				"outputs": [
 					{
 						"name": "askChoiceKey",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "JSON string that stays stable when the same choices are reordered."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "askKey",
