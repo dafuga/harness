@@ -10,7 +10,10 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { homeSnapshotCache, homeSnapshotFreshness } from '$reports/utils/projects-sessions/homeSnapshotCache';
+import {
+	homeSnapshotCache,
+	homeSnapshotFreshness
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';

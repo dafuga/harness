@@ -6,7 +6,10 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { homeShowsDecision } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
-import { homeSnapshotCache, homeSnapshotFreshness } from '$reports/utils/projects-sessions/homeSnapshotCache';
+import {
+	homeSnapshotCache,
+	homeSnapshotFreshness
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { DesktopBridge } from '../../../models/development-tooling/DesktopBridge.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */

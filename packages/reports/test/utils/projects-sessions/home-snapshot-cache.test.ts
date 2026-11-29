@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { homeSnapshotCache, homeSnapshotFreshness } from '../../../src/utils/projects-sessions/homeSnapshotCache';
+import {
+	homeSnapshotCache,
+	homeSnapshotFreshness
+} from '../../../src/utils/projects-sessions/homeSnapshotCache';
 import type { OwnerHomeSnapshot } from '../../../src/lib/projects-sessions/hub-home/hubHome.types';
 
 afterEach(() => vi.unstubAllGlobals());
