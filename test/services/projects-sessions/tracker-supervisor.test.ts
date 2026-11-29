@@ -4,6 +4,7 @@ import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { superviseTrackerDispatch } from '../../../src/services/projects-sessions/trackerDispatchFailures';
 import { staleDispatchAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
@@ -69,33 +70,32 @@ async function proveWorkerLifecycle() {
 }
 
 async function proveDispatchRecovery() {
-	vi.useFakeTimers();
-	vi.setSystemTime(now());
+	vi.useFakeTimers({ now: now() });
 	const database = new DatabaseSync(':memory:');
 	const runtime = configuredSpoke(database, () => Date.now());
 	const scheduler = runtime.scheduler!;
 	const abort = new AbortController();
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-	// Keep all attempts failing through the first restart, then restore the worker.
-	const tick = vi.spyOn(scheduler, 'tick').mockRejectedValue(new Error('host fixture unavailable'));
-	const service = new TrackerSupervisorService(runtime, { intervalMs: 5_000 });
-	const running = service.run(abort.signal);
+	const tick = vi
+		.spyOn(scheduler, 'tick')
+		.mockImplementationOnce((lifetime) => once(lifetime, 'abort').then(() => undefined))
+		.mockRejectedValue(new Error('host fixture unavailable'));
+	const options = superviseTrackerDispatch(scheduler, { intervalMs: 5_000 });
+	const running = new TrackerSupervisorService(runtime, options).run(abort.signal);
+	const attempts = () => staleDispatchAlerts({ store: runtime.store, scheduler, now: runtime.now });
 	try {
 		await vi.advanceTimersByTimeAsync(179_000);
-		expect(staleDispatchAlerts(runtime)).toEqual([]);
+		expect(attempts()).toEqual([]);
 		await vi.advanceTimersByTimeAsync(1_000);
+		expect.soft(tick.mock.calls[0][0].aborted).toBe(true);
 		expect.soft(log).toHaveBeenCalledWith(expect.stringContaining('restarting dispatch worker'));
-		expect
-			.soft(staleDispatchAlerts(runtime))
-			.toMatchObject([{ host: primary, kind: 'stale-dispatch-heartbeat' }]);
+		expect.soft(attempts()).toMatchObject([{ host: primary, kind: 'stale-dispatch-heartbeat' }]);
 		await vi.advanceTimersByTimeAsync(30_000);
-		expect
-			.soft(log.mock.calls.filter(([line]) => String(line).includes('restarting dispatch worker')))
-			.toHaveLength(1);
+		expect.soft(log).toHaveBeenCalledTimes(1);
 		tick.mockRestore();
 		await vi.advanceTimersByTimeAsync(5_000);
 		expect(scheduler.runnerStatus().last_tick_at).not.toBeNull();
-		expect(staleDispatchAlerts(runtime)).toEqual([]);
+		expect(attempts()).toEqual([]);
 	} finally {
 		abort.abort();
 		await running;
