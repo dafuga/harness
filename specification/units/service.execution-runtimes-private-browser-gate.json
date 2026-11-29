@@ -28,6 +28,7 @@
 			"PrivateBrowserPhase",
 			"PrivateBrowserCleanup",
 			"PrivateBrowserRequest",
+			"PrivateBrowserPreparation",
 			"PrivateBrowserReceipt"
 		]
 	},
@@ -48,6 +49,11 @@
 				"name": "PrivateBrowserGateService.request.deviceId",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "PrivateBrowserGateService.request.prepare",
+				"type": "PrivateBrowserPreparation",
+				"required": false
 			},
 			{
 				"name": "PrivateBrowserGateService.permitsInput.requestId",
@@ -113,7 +119,7 @@
 			},
 			{
 				"name": "PrivateBrowserGateService.request",
-				"type": "Promise<{ requestId: string } | undefined>"
+				"type": "unknown"
 			},
 			{
 				"name": "PrivateBrowserGateService.permitsInput",
@@ -208,12 +214,17 @@
 						"name": "PrivateBrowserGateService.request.deviceId",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "PrivateBrowserGateService.request.prepare",
+						"type": "PrivateBrowserPreparation",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "PrivateBrowserGateService.request",
-						"type": "Promise<{ requestId: string } | undefined>"
+						"type": "unknown"
 					}
 				],
 				"errors": [],

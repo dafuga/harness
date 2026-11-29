@@ -12,6 +12,7 @@ import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerSe
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
 import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
 import type {
 	CredentialBrokerOptions,
 	PrivateBrowserExecutorOptions,
@@ -35,7 +36,7 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 		privateBrowser: privateBrowser?.delivery,
 		socketPath: options.socket
 	});
-	await listen(server, privateBrowser);
+	const viewerPort = await listen(server, privateBrowser);
 	const timer = setInterval(
 		() => keeper.sweep().forEach((plan) => options.onTeardown?.(plan)),
 		1_000
@@ -44,6 +45,7 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	let closing: Promise<void> | undefined;
 	return {
 		socket: options.socket,
+		viewerPort,
 		close: () => {
 			clearInterval(timer);
 			return (closing ??= close(server, privateBrowser));
@@ -59,7 +61,15 @@ async function preparePrivateBrowser(
 	if (!trusted.some(({ id, role }) => id === options.agent.deviceId && role === 'approver')) {
 		throw new ExpectedCliError('The private browser executor requires an enrolled approver.');
 	}
-	const gate = new PrivateBrowserGateService(options.cleanup);
+	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
+		...options.cleanup,
+		revokeInput: async () => {
+			await viewer?.service.revoke();
+			await options.cleanup.revokeInput();
+		}
+	});
+	const viewer =
+		options.viewer && createPrivateViewer(options.viewer, gate, options.agent.deviceId);
 	if (!(await gate.recover())) {
 		throw new ExpectedCliError('The private browser executor could not confirm browser recovery.');
 	}
@@ -71,9 +81,10 @@ async function preparePrivateBrowser(
 	const agent = new PrivateBrowserAgentAdapter({
 		...options.agent,
 		gate,
-		nativeEntry: { delivery, reviewedField: options.reviewedField }
+		nativeEntry: { delivery, reviewedField: options.reviewedField },
+		viewerEntry: viewer
 	});
-	return { gate, delivery, agent };
+	return { gate, delivery, agent, viewer };
 }
 
 async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserRuntime) {
@@ -84,7 +95,10 @@ async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowser
 		throw error;
 	}
 	try {
+		const viewerPort =
+			runtime?.viewer && (await runtime.viewer.service.listen(runtime.viewer.port));
 		await runtime?.agent.listen();
+		return viewerPort;
 	} catch (error) {
 		await close(server, runtime);
 		throw error;
@@ -92,16 +106,18 @@ async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowser
 }
 
 async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserRuntime) {
-	const [disposed, agent, vault] = await Promise.allSettled([
+	const [disposed, agent, vault, viewer] = await Promise.allSettled([
 		runtime?.gate.close(),
 		runtime?.agent.close(),
-		server.close()
+		server.close(),
+		runtime?.viewer?.service.close()
 	]);
 	if (disposed.status === 'rejected' || disposed.value === false) {
 		throw new ExpectedCliError('The private browser executor could not confirm browser disposal.');
 	}
 	if (agent.status === 'rejected') throw agent.reason;
 	if (vault.status === 'rejected') throw vault.reason;
+	if (viewer.status === 'rejected') throw viewer.reason;
 }
 
 export type { CredentialBrokerOptions } from './serveCredentialBroker.types';

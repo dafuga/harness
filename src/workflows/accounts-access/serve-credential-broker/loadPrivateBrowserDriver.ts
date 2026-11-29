@@ -21,7 +21,8 @@ export async function loadPrivateBrowserDriver(
 	const { agentUid, executorUid } = executorRoles(uid);
 	const driver = await readDriver(path, agentUid);
 	const peer = loadPeer(driver.peerBinary, agentUid);
-	const { agentSocket, deviceId, reviewedRead, cleanup, reviewedField, submitField } = driver;
+	const { agentSocket, deviceId, reviewedRead, cleanup, reviewedField, submitField, viewer } =
+		driver;
 	validateAgentSocket(agentSocket, brokerSocket, executorUid);
 	const release = lockExecutor(agentSocket);
 	try {
@@ -37,7 +38,8 @@ export async function loadPrivateBrowserDriver(
 				},
 				cleanup,
 				reviewedField,
-				submitField
+				submitField,
+				viewer
 			},
 			release
 		};

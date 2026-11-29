@@ -23,6 +23,11 @@
 				"name": "bridgeScreen.screen",
 				"type": "Duplex",
 				"required": true
+			},
+			{
+				"name": "bridgeScreen.admitted",
+				"type": "() => boolean",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -46,6 +51,11 @@
 						"name": "bridgeScreen.screen",
 						"type": "Duplex",
 						"required": true
+					},
+					{
+						"name": "bridgeScreen.admitted",
+						"type": "() => boolean",
+						"required": false
 					}
 				],
 				"outputs": [

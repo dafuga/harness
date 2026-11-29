@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type {
 	PrivateBrowserCleanup,
 	PrivateBrowserPhase,
+	PrivateBrowserPreparation,
 	PrivateBrowserReceipt,
 	PrivateBrowserRequest
 } from './PrivateBrowserGateService.types';
@@ -54,16 +55,16 @@ export class PrivateBrowserGateService {
 		return this.status() === 'ready' && !control.signal.aborted ? result : undefined;
 	}
 
-	async request(deviceId: string): Promise<{ requestId: string } | undefined> {
+	async request(deviceId: string, prepare?: PrivateBrowserPreparation) {
 		if (this.phase !== 'ready' || !deviceId) return undefined;
 		this.phase = 'draining';
-		const window = openWindow(deviceId, this.reads.values(), (id) => void this.cancel(id));
+		const window = openWindow(deviceId, this.reads.values(), (id) => void this.cancel(id), prepare);
 		const { requestId } = window;
 		this.active = window;
 		for (const read of this.reads.keys()) read.abort();
-		await window.drained;
+		const prepared = await window.drained;
 		if (this.phase !== 'draining' || this.active !== window) return undefined;
-		if (performance.now() >= window.expiresAt) {
+		if (!prepared || performance.now() >= window.expiresAt) {
 			await this.cancel(requestId);
 			return undefined;
 		}
@@ -148,27 +149,48 @@ function stopBrowserOperations(
 	reads: ReadonlyMap<AbortController, Promise<unknown>>,
 	window: PrivateBrowserRequest | undefined
 ) {
-	if (window) clearTimeout(window.expiry);
+	if (window) {
+		clearTimeout(window.expiry);
+		window.preparation.abort();
+	}
 	for (const read of reads.keys()) read.abort();
 	window?.native?.controller.abort();
-	return Promise.allSettled([...reads.values(), window?.native?.drained]);
+	return Promise.allSettled([...reads.values(), window?.drained, window?.native?.drained]);
 }
 
 function openWindow(
 	deviceId: string,
 	reads: Iterable<Promise<unknown>>,
-	expire: (requestId: string) => void
+	expire: (requestId: string) => void,
+	prepare?: PrivateBrowserPreparation
 ): PrivateBrowserRequest {
 	const requestId = randomUUID();
 	const expiry = setTimeout(() => expire(requestId), privateWindowMs);
+	const preparation = new AbortController();
 	expiry.unref();
 	return {
 		requestId,
 		deviceId,
 		expiresAt: performance.now() + privateWindowMs,
 		expiry,
-		drained: Promise.allSettled(reads)
+		preparation,
+		drained: prepareWindow(reads, preparation.signal, prepare)
 	};
+}
+
+async function prepareWindow(
+	reads: Iterable<Promise<unknown>>,
+	signal: AbortSignal,
+	prepare?: PrivateBrowserPreparation
+): Promise<boolean> {
+	await Promise.allSettled(reads);
+	try {
+		signal.throwIfAborted();
+		await prepare?.(signal);
+		return !signal.aborted;
+	} catch {
+		return false;
+	}
 }
 
 async function dispose(

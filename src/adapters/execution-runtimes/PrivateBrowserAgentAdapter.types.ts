@@ -3,6 +3,7 @@ import type { Socket } from 'node:net';
 import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserFieldScope } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
+import type { PrivateBrowserPreparation } from '../../services/execution-runtimes/PrivateBrowserGateService.types';
 
 export interface PrivateBrowserAgentAdapterConfig {
 	/** Absolute path in a directory the executor can write and the agent can only traverse. */
@@ -17,6 +18,10 @@ export interface PrivateBrowserAgentAdapterConfig {
 		delivery: PrivateBrowserPhoneService;
 		/** The executor's reviewed scope for the observed tab, evaluated after reads drain. */
 		reviewedField(): PrivateBrowserFieldScope | undefined;
+	};
+	viewerEntry?: {
+		prepare: PrivateBrowserPreparation;
+		show(requestId: string): Promise<boolean>;
 	};
 	/** One reviewed operation returning only approved output. It must drain its browser work. */
 	reviewedRead(signal: AbortSignal): Promise<unknown>;

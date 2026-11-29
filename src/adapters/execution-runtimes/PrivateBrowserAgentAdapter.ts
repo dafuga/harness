@@ -84,12 +84,20 @@ export class PrivateBrowserAgentAdapter {
 	}
 
 	private async requestPrivateEntry(): Promise<{ requestId: string } | undefined> {
-		const { gate, deviceId, nativeEntry } = this.config;
-		const receipt = await gate.request(deviceId);
+		const { gate, deviceId, nativeEntry, viewerEntry } = this.config;
+		const receipt = await gate.request(deviceId, viewerEntry?.prepare);
 		if (!receipt) return undefined;
 		try {
-			const scope = nativeEntry.reviewedField();
-			if (scope && nativeEntry.delivery.offer(receipt.requestId, deviceId, scope)) return receipt;
+			if (viewerEntry) {
+				if (
+					(await viewerEntry.show(receipt.requestId)) &&
+					gate.permitsInput(receipt.requestId, deviceId)
+				)
+					return receipt;
+			} else {
+				const scope = nativeEntry.reviewedField();
+				if (scope && nativeEntry.delivery.offer(receipt.requestId, deviceId, scope)) return receipt;
+			}
 		} catch {
 			// The reviewed field may have disappeared. Dispose of the private window before replying.
 		}
