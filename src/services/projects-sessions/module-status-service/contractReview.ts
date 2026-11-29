@@ -8,7 +8,10 @@ export function passedContractReview(value: unknown): boolean {
 		);
 	}
 	if (!value || typeof value !== 'object') return false;
-	const review = value as Record<string, unknown>;
+	return passedReviewRecord(value as Record<string, unknown>);
+}
+
+function passedReviewRecord(review: Record<string, unknown>): boolean {
 	const date = review.reviewed_at ?? review.date ?? review.reviewedAt;
 	return (
 		typeof review.reviewer === 'string' &&

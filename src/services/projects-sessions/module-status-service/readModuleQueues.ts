@@ -11,6 +11,8 @@ interface Queue {
 	tasks: ModuleTask[];
 }
 
+type RecentBuilds = Map<string, { device: string | null; at: number }>;
+
 export async function readModuleQueues(
 	source: ModuleSource & { root: string },
 	plan: ModulePlan,
@@ -29,7 +31,23 @@ export async function readModuleQueues(
 		queues,
 		readings.filter((reading) => reading.status === 'rejected').length
 	);
-	const recent = new Map<string, { device: string | null; at: number }>();
+	const evidence = collectQueueProgress(queues, plan, now, progress);
+	if (evidence.length) {
+		const ancestry = new Set(
+			(await new GitAdapter(source.root).run(['rev-list', main])).split('\n')
+		);
+		for (const { commit, id } of evidence) if (ancestry.has(commit)) progress.landed.add(id);
+	}
+	return progress;
+}
+
+function collectQueueProgress(
+	queues: Queue[],
+	plan: ModulePlan,
+	now: number,
+	progress: ModuleQueueProgress
+) {
+	const recent: RecentBuilds = new Map();
 	const seen = new Set<string>();
 	const evidence: Array<{ commit: string; id: string }> = [];
 	// Newer commits win for a task observed in multiple replicated queues.
@@ -48,27 +66,31 @@ export async function readModuleQueues(
 				continue;
 			}
 			recordTask(progress, id, task);
-			const accepted =
-				task.status === 'accepted' && task.reviews.find((review) => review.verdict === 'accepted');
-			if (accepted && accepted.evidence) evidence.push({ commit: accepted.evidence.commit, id });
-			const at = Date.parse(task.result?.finishedAt ?? '');
-			if (
-				successfulTask(task) &&
-				at > now - 3_600_000 &&
-				at <= now &&
-				at > (recent.get(id)?.at ?? 0)
-			)
-				recent.set(id, { device, at });
+			const commit = acceptedEvidence(task);
+			if (commit) evidence.push({ commit, id });
+			recordRecentBuild(recent, { id, device }, task, now);
 		}
 	}
 	progress.lastHour = deviceRates(queues, recent);
-	if (evidence.length) {
-		const ancestry = new Set(
-			(await new GitAdapter(source.root).run(['rev-list', main])).split('\n')
-		);
-		for (const { commit, id } of evidence) if (ancestry.has(commit)) progress.landed.add(id);
-	}
-	return progress;
+	return evidence;
+}
+
+function acceptedEvidence(task: ModuleTask) {
+	if (task.status !== 'accepted') return undefined;
+	return task.reviews.find((review) => review.verdict === 'accepted')?.evidence?.commit;
+}
+
+function recordRecentBuild(
+	recent: RecentBuilds,
+	{ id, device }: { id: string; device: string | null },
+	task: ModuleTask,
+	now: number
+) {
+	const finishedAt = task.result?.finishedAt;
+	if (!finishedAt || !successfulTask(task)) return;
+	const at = Date.parse(finishedAt);
+	if (at > now - 3_600_000 && at <= now && at > (recent.get(id)?.at ?? 0))
+		recent.set(id, { device, at });
 }
 
 function emptyProgress(queues: Queue[], unavailable: number): ModuleQueueProgress {
@@ -121,7 +143,7 @@ function recordTask(progress: ModuleQueueProgress, id: string, task: ModuleTask)
 	if (task.status === 'running') progress.running.add(id);
 }
 
-function deviceRates(queues: Queue[], recent: Map<string, { device: string | null }>) {
+function deviceRates(queues: Queue[], recent: RecentBuilds) {
 	const counts = new Map<string | null, number>();
 	for (const { device } of queues) if (device) counts.set(device, 0);
 	for (const { device } of recent.values()) counts.set(device, (counts.get(device) ?? 0) + 1);

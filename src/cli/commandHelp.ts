@@ -134,13 +134,7 @@ export const commandHelp = [
 		term: 'deploy [options] [project] [environment]',
 		aliases: []
 	},
-	{
-		name: 'modules',
-		signature: 'modules',
-		description: 'Inspect fleet module progress.',
-		term: 'modules',
-		aliases: []
-	},
+	plainHelp('modules', 'Inspect fleet module progress.'),
 	{
 		name: 'module',
 		signature: 'module',

@@ -33,15 +33,15 @@ export class ModuleStatusService {
 	}
 
 	private source(project: ModuleProject): ResolvedSource {
-		const options = this.sources[project];
+		const options = this.sources[project] ?? {};
 		const prefix = project === 'harness' ? 'HARNESS_MODULE_STATUS' : 'HARBOR_MODULE_STATUS';
 		return {
 			root:
-				options?.root ??
+				options.root ??
 				process.env[`${prefix}_ROOT`] ??
 				join(homedir(), 'projects', project === 'harness' ? 'harness' : 'harbor-app'),
-			planRef: options?.planRef ?? process.env[`${prefix}_PLAN_REF`],
-			queues: options?.queues ?? process.env[`${prefix}_QUEUES`]?.split(delimiter).filter(Boolean)
+			planRef: options.planRef ?? process.env[`${prefix}_PLAN_REF`],
+			queues: options.queues ?? process.env[`${prefix}_QUEUES`]?.split(delimiter).filter(Boolean)
 		};
 	}
 }
@@ -110,6 +110,8 @@ function summarize(
 	);
 	const hasQueue = queue.revisions.length > 0;
 	const hourly = queue.lastHour.reduce((sum, device) => sum + device.built, 0);
+	let etaHours = hourly > 0 ? eligible.length / hourly : null;
+	if (eligible.length === 0 && plan.unscoped === 0) etaHours = 0;
 	return {
 		project,
 		main,
@@ -130,12 +132,7 @@ function summarize(
 			running: queueCount(queue.running, hasQueue, built)
 		},
 		lastHour: queue.lastHour,
-		etaHours:
-			eligible.length === 0 && plan.unscoped === 0
-				? 0
-				: hourly > 0
-					? eligible.length / hourly
-					: null,
+		etaHours,
 		queueRevisions: queue.revisions,
 		queuesUnavailable: queue.unavailable,
 		unmatchedJobs: queue.unmatched
