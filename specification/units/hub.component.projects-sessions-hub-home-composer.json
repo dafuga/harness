@@ -37,9 +37,7 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [
-			"reports.component.select"
-		],
+		"primitives": ["reports.component.select"],
 		"inputs": [
 			{
 				"name": "HubHomeComposer.agents",

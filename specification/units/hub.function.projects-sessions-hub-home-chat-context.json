@@ -11,11 +11,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts"
 		],
-		"symbols": [
-			"askKey",
-			"provideHomeCosChat",
-			"homeCosChat"
-		]
+		"symbols": ["askKey", "provideHomeCosChat", "homeCosChat"]
 	},
 	"contract": {
 		"origin": "declared",

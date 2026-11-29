@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts"
-		],
-		"symbols": [
-			"HubHomeSource",
-			"provideHubHomeSource",
-			"hubHomeSource"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts"],
+		"symbols": ["HubHomeSource", "provideHubHomeSource", "hubHomeSource"]
 	},
 	"contract": {
 		"origin": "declared",

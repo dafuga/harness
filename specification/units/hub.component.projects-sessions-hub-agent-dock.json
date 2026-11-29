@@ -9,17 +9,11 @@
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-div"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-div"]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/HubAgentDock.svelte"
-		],
-		"symbols": [
-			"HubAgentDock"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/HubAgentDock.svelte"],
+		"symbols": ["HubAgentDock"]
 	},
 	"contract": {
 		"origin": "declared",

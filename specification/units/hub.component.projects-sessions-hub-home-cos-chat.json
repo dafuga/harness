@@ -28,18 +28,12 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeCosChat.svelte"
-		],
-		"symbols": [
-			"HubHomeCosChat"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeCosChat.svelte"],
+		"symbols": ["HubHomeCosChat"]
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [
-			"reports.component.explorer-ui-explorer-kit-pill"
-		],
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubHomeCosChat.agent",
