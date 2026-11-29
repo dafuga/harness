@@ -44,6 +44,7 @@ test('a Vitest run-level error alongside a timed-out test is a genuine failure',
 	];
 	expect(onlyVitestTimeouts(files, [])).toBe(true);
 	expect(onlyVitestTimeouts(files, [{ message: 'Unhandled rejection' }])).toBe(false);
+	expect(onlyVitestTimeouts(files, [{ message: 'Test timed out in 5000ms.' }])).toBe(false);
 	expect(onlyVitestTimeouts([{ result: { state: 'fail' } }], [])).toBe(false);
 	expect(onlyVitestTimeouts([], [])).toBe(false);
 });

@@ -9,8 +9,8 @@ const timeoutReporter = fileURLToPath(new URL('./checkTimeoutReporter.ts', impor
 
 export function scaledCheckTimeout(
 	base: number,
-	load = loadavg()[0] ?? 0,
-	cores = availableParallelism()
+	load: number = loadavg()[0] ?? 0,
+	cores: number = availableParallelism()
 ): number {
 	const ratio = Number.isFinite(load) && cores > 0 ? load / cores : 0;
 	return Math.ceil(base * (1 + Math.max(0, Math.min(1, ratio - 0.5))));

@@ -14,10 +14,8 @@ export function onlyVitestTimeouts(
 	files: ReportTask[],
 	errors: Array<{ message?: string }>
 ): boolean {
-	const failures = [
-		...errors.map((error) => error.message ?? ''),
-		...files.flatMap(failedMessages)
-	];
+	if (errors.length) return false;
+	const failures = files.flatMap(failedMessages);
 	return (
 		failures.length > 0 &&
 		failures.every((message) => /^(?:Test|Hook) timed out in \d+\s*ms\b/.test(message))
