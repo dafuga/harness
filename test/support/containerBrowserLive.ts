@@ -73,14 +73,8 @@ async function readSavingPolicies(page: ContainerPage) {
 			...Array.from(root.querySelectorAll('*'))
 				.flatMap(element => element.shadowRoot ? find(element.shadowRoot, selector) : [])
 		];
-		let rows = find(document, 'policy-row');
-		for (let attempt = 0; attempt < 60 && !rows.length; attempt++) {
-			await new Promise(resolve => setTimeout(resolve, 100));
-			rows = find(document, 'policy-row');
-		}
-		if (!rows.length) throw new Error('Chromium did not render the policy table.');
 		const names = ['PasswordManagerEnabled', 'AutofillSettings'];
-		return rows.flatMap(row => {
+		const policies = () => find(document, 'policy-row').flatMap(row => {
 			const content = row.shadowRoot ?? row;
 			const name = row.policy?.name;
 			if (!names.includes(name) || row.hidden) return [];
@@ -91,7 +85,14 @@ async function readSavingPolicies(page: ContainerPage) {
 				level: content.querySelector('.level')?.textContent.trim(),
 				status: content.querySelector('.messages')?.textContent.trim()
 			}];
-		}).sort((left, right) => left.name.localeCompare(right.name));
+		});
+		let present = policies();
+		const deadline = performance.now() + 8_000;
+		while (present.length < names.length && performance.now() < deadline) {
+			await new Promise(resolve => setTimeout(resolve, 100));
+			present = policies();
+		}
+		return present.sort((left, right) => left.name.localeCompare(right.name));
 	})()`);
 }
 
