@@ -82,7 +82,7 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 test('signed-in Home restores its reminders while it waits for Tracker', async ({ page }) => {
 	await hostedFixture(page);
 	await page.goto('/');
-	const reminders = page.getByRole('region', { name: 'Reminders', exact: true });
+	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
 	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
 	await page.evaluate(() => sessionStorage.setItem('fixtureHoldHome', 'yes'));
 	await page.reload({ waitUntil: 'domcontentloaded' });
