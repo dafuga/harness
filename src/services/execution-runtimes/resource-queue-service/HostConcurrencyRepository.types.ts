@@ -1,3 +1,4 @@
+// @harness-uid u_n3chscdtuq
 export interface HostAdmissionSample {
 	cores: number;
 	load: number;

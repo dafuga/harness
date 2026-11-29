@@ -24,24 +24,11 @@ export async function preflightClaim(
 	blocked: string[];
 	release?: () => void;
 }> {
-	const { modules, allowTaskChecks, claudeOnly } = options;
+	const { modules } = options;
 	const workspace = await workspacePreflight(root);
 	if (workspace.length) return { blocked: workspace };
-	const cooldowns = await readCooldowns(root);
 	const queue = (await repository.read()).data;
-	const blocked = new Map<string, string[]>();
-	const runnable = new Set<string>();
-	for (const task of queue.tasks.filter((item) => claimable(item, worker, modules))) {
-		const problems = await taskBlockers(task, cooldowns, { claudeOnly });
-		if (task.check && !allowTaskChecks)
-			problems.push(
-				'This task declares a host check. Use --allow-task-checks for a trusted queue.'
-			);
-		if (task.check && task.platform === 'linux')
-			problems.push('Host checks with session repair require a native provider task.');
-		if (problems.length) blocked.set(task.id, problems);
-		else runnable.add(task.id);
-	}
+	const { blocked, runnable } = await assessQueuedTasks(root, queue.tasks, worker, options);
 	const busy = new Set(
 		queue.tasks.filter(({ status }) => status === 'running').map(({ module }) => module.id)
 	);
@@ -63,4 +50,31 @@ export async function preflightClaim(
 	}
 	release?.();
 	return { blocked: problems };
+}
+
+async function assessQueuedTasks(
+	root: string,
+	tasks: readonly ModuleTask[],
+	worker: string,
+	{
+		modules,
+		allowTaskChecks,
+		claudeOnly
+	}: { modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }
+) {
+	const cooldowns = await readCooldowns(root);
+	const blocked = new Map<string, string[]>();
+	const runnable = new Set<string>();
+	for (const task of tasks.filter((item) => claimable(item, worker, modules))) {
+		const problems = await taskBlockers(task, cooldowns, { claudeOnly });
+		if (task.check && !allowTaskChecks)
+			problems.push(
+				'This task declares a host check. Use --allow-task-checks for a trusted queue.'
+			);
+		if (task.check && task.platform === 'linux')
+			problems.push('Host checks with session repair require a native provider task.');
+		if (problems.length) blocked.set(task.id, problems);
+		else runnable.add(task.id);
+	}
+	return { blocked, runnable };
 }

@@ -1,3 +1,4 @@
+// @harness-uid u_dzpgq2okz4
 import { sampleHostAdmission } from './sampleHostAdmission';
 import { HostConcurrencyService } from '../HostConcurrencyService';
 import { ResourceQueueRepository } from '../resource-queue-service/ResourceQueueRepository';
@@ -41,13 +42,14 @@ function checkCounts({ cores, cpu_busy_pct, ram }: TrackerResourceSample) {
 		const snapshot = queue.snapshot();
 		const config = resourceConfig();
 		const fresh = snapshot && Date.now() - snapshot.sampledAt < config.staleSampleMs;
-		const target = fresh
-			? resourcePressure(snapshot, config)
-				? 0
-				: moduleCheckTarget(snapshot.usableCores, snapshot.cpuAvailableCores)
-			: ram.pressure === 'normal' && cpu_busy_pct !== null
-				? moduleCheckTarget(cores, cores * (1 - cpu_busy_pct / 100))
-				: 0;
+		let target = 0;
+		if (fresh) {
+			if (!resourcePressure(snapshot, config)) {
+				target = moduleCheckTarget(snapshot.usableCores, snapshot.cpuAvailableCores);
+			}
+		} else if (ram.pressure === 'normal' && cpu_busy_pct !== null) {
+			target = moduleCheckTarget(cores, cores * (1 - cpu_busy_pct / 100));
+		}
 		return { current, target };
 	} finally {
 		queue.close();

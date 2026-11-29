@@ -1,3 +1,4 @@
+// @harness-uid u_rzwbowd472
 import { randomUUID } from 'node:crypto';
 import type {
 	ResourceContext,
@@ -12,7 +13,7 @@ import { ResourceQueueRepository } from '../resource-queue-service/ResourceQueue
 /** Give an already admitted model turn a parent identity for nested local shell checks. */
 export async function withModuleModelTurn<T>(
 	run: (context: ResourceContext) => Promise<T>,
-	home = resourceHome()
+	home: string = resourceHome()
 ): Promise<T> {
 	const { startedAt } = new ProcessIdentityAdapter().find(process.pid);
 	if (!startedAt) throw new ResourceQueueError('Cannot establish model turn owner');

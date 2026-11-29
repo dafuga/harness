@@ -121,7 +121,8 @@ function runPrimaryUnit(snapshot: CheckSnapshot, check: SharedCheck) {
 	});
 }
 
-export function primaryUnitBootstrap({ commit, tree }: CandidateTree): string {
+export function primaryUnitBootstrap(candidate: CandidateTree): string {
+	const { commit, tree } = candidate;
 	if (![commit, tree].every((value) => /^[0-9a-f]{40}$/.test(value))) return 'exit 75';
 	return [
 		'export PATH="$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"',

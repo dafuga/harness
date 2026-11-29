@@ -16,7 +16,8 @@
 			"resourcePressure",
 			"memoryReserve",
 			"impossibleRequest",
-			"resourcePolicy"
+			"resourcePolicy",
+			"moduleCheckTarget"
 		]
 	},
 	"contract": {
@@ -93,6 +94,18 @@
 				"type": "number",
 				"required": false,
 				"description": "Current epoch time in milliseconds for telemetry freshness, queue ordering or lease expiry."
+			},
+			{
+				"name": "moduleCheckTarget.cores",
+				"type": "number",
+				"required": true,
+				"description": "Number of logical or quota-limited cores available to this host."
+			},
+			{
+				"name": "moduleCheckTarget.cpuAvailable",
+				"type": "number",
+				"required": true,
+				"description": "Measured currently available capacity, in cores."
 			}
 		],
 		"outputs": [
@@ -243,6 +256,32 @@
 						"name": "resourcePolicy",
 						"type": "{ granted: string[]; reason: string | null; }",
 						"description": "IDs admitted by priority and bounded parent pools, plus the public waiting reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "moduleCheckTarget",
+				"inputs": [
+					{
+						"name": "moduleCheckTarget.cores",
+						"type": "number",
+						"required": true,
+						"description": "Number of logical or quota-limited cores available to this host."
+					},
+					{
+						"name": "moduleCheckTarget.cpuAvailable",
+						"type": "number",
+						"required": true,
+						"description": "Measured currently available capacity, in cores."
+					}
+				],
+				"outputs": [
+					{
+						"name": "moduleCheckTarget",
+						"type": "number",
+						"description": "Maximum simultaneous ordinary local checks after accounting for the host and release reserve."
 					}
 				],
 				"errors": [],

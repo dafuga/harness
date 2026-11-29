@@ -65,7 +65,18 @@ export function resourcePolicy(
 	const checks = checksWithoutModelTurns(jobs);
 	const admitted = limitModuleChecks(scopedOnly ? scopedJobs(checks) : checks, sample);
 	if (admitted.length === 0)
-		return { granted: [], reason: pressure ?? 'Waiting for module check CPU capacity' };
+		return {
+			granted: [],
+			reason: pressure ?? (checks.length ? 'Waiting for module check CPU capacity' : null)
+		};
+	return grantEligibleChecks(admitted, sample, config);
+}
+
+function grantEligibleChecks(
+	admitted: ResourceJob[],
+	sample: ResourceSnapshot,
+	config: ResourceConfig
+) {
 	const ids = new Set(admitted.map((job) => job.id));
 	const roots = admitted.filter(
 		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))

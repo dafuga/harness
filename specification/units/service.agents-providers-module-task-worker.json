@@ -20,7 +20,8 @@
 			"src/services/agents-providers/module-task-worker-service/taskClaim.ts",
 			"src/services/agents-providers/module-task-worker-service/taskClaim.types.ts",
 			"src/services/agents-providers/module-task-worker-service/taskDispatch.types.ts",
-			"src/services/agents-providers/module-task-worker-service/taskPreflight.ts"
+			"src/services/agents-providers/module-task-worker-service/taskPreflight.ts",
+			"src/services/agents-providers/module-task-worker-service/watchModuleTasks.ts"
 		],
 		"symbols": [
 			"ModuleTaskWorkerService",
@@ -52,7 +53,8 @@
 			"TaskDispatch",
 			"CheckedTask",
 			"workspacePreflight",
-			"taskBlockers"
+			"taskBlockers",
+			"watchModuleTasks"
 		]
 	},
 	"contract": {
@@ -154,7 +156,7 @@
 			},
 			{
 				"name": "preflightClaim.options",
-				"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
+				"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean; tryAdmission?: () => (() => void) | null; }",
 				"required": true
 			},
 			{
@@ -694,6 +696,18 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "watchModuleTasks.once",
+				"type": "() => Promise<void>",
+				"required": true,
+				"description": "Asynchronous attempt to claim and execute one matching module or report a held or empty queue."
+			},
+			{
+				"name": "watchModuleTasks.controller",
+				"type": "AbortController",
+				"required": true,
+				"description": "Controller used to stop polling and cancel outstanding work after an interrupt or a fatal polling error."
 			}
 		],
 		"outputs": [
@@ -1045,14 +1059,14 @@
 					},
 					{
 						"name": "preflightClaim.options",
-						"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
+						"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean; tryAdmission?: () => (() => void) | null; }",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "preflightClaim",
-						"type": "Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[] }>"
+						"type": "Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[]; release?: ()"
 					}
 				],
 				"errors": [],
@@ -1849,6 +1863,38 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchModuleTasks",
+				"inputs": [
+					{
+						"name": "watchModuleTasks.once",
+						"type": "() => Promise<void>",
+						"required": true,
+						"description": "Asynchronous attempt to claim and execute one matching module or report a held or empty queue."
+					},
+					{
+						"name": "watchModuleTasks.controller",
+						"type": "AbortController",
+						"required": true,
+						"description": "Controller used to stop polling and cancel outstanding work after an interrupt or a fatal polling error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchModuleTasks",
+						"type": "unknown",
+						"description": "Settles after polling stops and outstanding work has settled."
+					}
+				],
+				"errors": [
+					{
+						"name": "Polling error",
+						"type": "thrown",
+						"description": "An unexpected attempt failure stops polling and propagates after the outstanding attempts settle."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -1968,6 +2014,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.resource-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"
@@ -1989,6 +2040,11 @@
 		},
 		{
 			"unit": "service.agents-providers-module-task-worker-service-task-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.resource-queue",
 			"via": "import",
 			"origin": "derived"
 		}

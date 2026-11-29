@@ -1,3 +1,4 @@
+// @harness-uid u_n4alnymclf
 import { z } from 'zod';
 
 const counters = z.object({ current: z.int().nonnegative(), target: z.int().nonnegative() });

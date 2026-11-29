@@ -27,7 +27,13 @@
 		"operations": [],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.execution-runtimes-host-concurrency",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/repositories/projects-sessions/tracker-machine-repository/trackerResourceSample.ts",

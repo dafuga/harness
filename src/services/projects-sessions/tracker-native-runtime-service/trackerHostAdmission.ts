@@ -53,14 +53,23 @@ export function trackerHostAdmission(
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
-		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
-		const disk = adapterDue && adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk });
-		if (disk) return disk;
-		if (!concurrency) return null;
-		const capacity = concurrency.launcher(occupiedHostSlots(store), reserve);
-		if (capacity.admitted || capacity.freeSlots) return null;
-		return capacity.reason ? trackerResourceHoldPrefix + capacity.reason : trackerHostCapacityHold;
+		const dueDisk = adapterDueDisk(item.adapterDueOwner, store.node, adapter);
+		return (
+			dueDiskHold(intent.source, { config, route, dueDisk }) ??
+			adaptiveCapacityHold(concurrency, store, reserve)
+		);
 	};
+}
+
+function adaptiveCapacityHold(
+	concurrency: HostConcurrencyService | undefined,
+	store: TrackerPersistenceService,
+	reserve?: boolean
+) {
+	if (!concurrency) return null;
+	const capacity = concurrency.launcher(occupiedHostSlots(store), reserve);
+	if (capacity.admitted || capacity.freeSlots) return null;
+	return capacity.reason ? trackerResourceHoldPrefix + capacity.reason : trackerHostCapacityHold;
 }
 
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
@@ -132,16 +141,27 @@ function configuredLane(config: TrackerHostLaunchConfig, platform: 'linux' | 'ma
 	);
 }
 
-function adapterDueDiskHold({
-	config,
-	route,
-	dueDisk
-}: {
-	config: TrackerHostLaunchConfig;
-	route: TrackerHostTarget;
-	dueDisk: TrackerHostAdapterConfig['dueDisk'];
-}) {
-	if (!dueDisk) return null;
+function adapterDueDisk(
+	owner: string | null | undefined,
+	node: string,
+	adapter?: TrackerHostAdapterConfig
+) {
+	return owner === node ? adapter?.dueDisk : undefined;
+}
+
+function dueDiskHold(
+	source: string,
+	{
+		config,
+		route,
+		dueDisk
+	}: {
+		config: TrackerHostLaunchConfig;
+		route: TrackerHostTarget;
+		dueDisk: TrackerHostAdapterConfig['dueDisk'];
+	}
+) {
+	if (source !== 'due' || !dueDisk) return null;
 	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
 	if (repoHold || 'driver' in config) return repoHold;
 	return trackerAdapterDiskHold(config.managed.stateDirectory, dueDisk);

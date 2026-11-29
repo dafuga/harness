@@ -6,6 +6,7 @@ import {
 	resourceRequestSchema,
 	moduleTaskCheckLabel,
 	type ResourceContext,
+	type ResourceJob,
 	type ResourceRequest,
 	type ResourceSnapshot
 } from '../../core/execution-runtimes/resourceTypes';
@@ -78,13 +79,8 @@ export class ResourceQueueService {
 		const parent = inherited
 			? await this.parent(inherited, request, own.exists === undefined)
 			: undefined;
-		const owner = own.startedAt ? { pid: process.pid, startedAt: own.startedAt } : undefined;
-		const delegating =
-			parent?.modelTurn || (!!this.env.TRACKER_RUN_ID && request.label === 'Managed work');
-		const identity =
-			owner ??
-			(parent?.modelTurn ? { pid: parent.ownerPid, startedAt: parent.ownerStarted } : undefined);
-		if (!identity) throw new ResourceQueueError('Cannot establish resource request owner');
+		const identity = queueRequestOwner(own.startedAt, parent);
+		const delegating = delegatedCheck(parent?.modelTurn, this.env.TRACKER_RUN_ID, request.label);
 		if (this.queue.all().length >= 512) throw new ResourceQueueError('Resource queue is full');
 		const id = randomUUID(),
 			now = Date.now();
@@ -135,4 +131,18 @@ export class ResourceQueueService {
 			throw new ResourceQueueError('Nested work exceeds its parent resource reservation');
 		return parent;
 	}
+}
+
+function queueRequestOwner(startedAt: string | null, parent: ResourceJob | undefined) {
+	if (startedAt) return { pid: process.pid, startedAt };
+	if (parent?.modelTurn) return { pid: parent.ownerPid, startedAt: parent.ownerStarted };
+	throw new ResourceQueueError('Cannot establish resource request owner');
+}
+
+function delegatedCheck(
+	modelTurn: true | undefined,
+	trackerRun: string | undefined,
+	label: string
+) {
+	return modelTurn ?? (Boolean(trackerRun) && label === 'Managed work');
 }

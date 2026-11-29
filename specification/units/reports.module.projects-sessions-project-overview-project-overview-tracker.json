@@ -94,6 +94,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.execution-runtimes-host-concurrency",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
 			"via": "import",
 			"origin": "derived"

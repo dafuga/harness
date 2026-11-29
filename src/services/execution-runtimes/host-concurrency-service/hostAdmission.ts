@@ -1,3 +1,4 @@
+// @harness-uid u_la7glsomd3
 import type {
 	HostAdmissionSample,
 	HostConcurrencyState
@@ -23,11 +24,7 @@ function capacityAt(
 	now: number,
 	sampleHost: () => HostAdmissionSample
 ) {
-	if (state.sampledAt !== undefined && now < state.sampledAt) {
-		delete state.sampledAt;
-		delete state.lastAdmission;
-		delete state.overloadSince;
-	}
+	resetClockIfNeeded(state, now);
 	let reason = state.reason;
 	if (!state.sample || now - (state.sampledAt ?? -Infinity) >= hostAdmissionInterval) {
 		const sample = sampleHost();
@@ -69,4 +66,12 @@ function admissionTarget(
 	if (reason) return current;
 	if (sample.load < 1.5 * sample.cores) return current + 1;
 	return Math.min(current + 1, Math.max(current, previous));
+}
+
+function resetClockIfNeeded(state: HostConcurrencyState, now: number) {
+	if (state.sampledAt !== undefined && now < state.sampledAt) {
+		delete state.sampledAt;
+		delete state.lastAdmission;
+		delete state.overloadSince;
+	}
 }

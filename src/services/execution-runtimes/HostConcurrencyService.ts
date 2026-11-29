@@ -1,6 +1,6 @@
 // @harness-uid u_cyppg6fotj
 import { randomUUID } from 'node:crypto';
-import { setInterval } from 'node:timers';
+import { clearInterval, setInterval } from 'node:timers';
 import { ProcessIdentityAdapter } from '../agents-providers/agent-activity-service/ProcessIdentityAdapter';
 import { resourceHome } from '../../utils/execution-runtimes/resourceConfig';
 import { hostAdmissionInterval, readHostAdmission } from './host-concurrency-service/hostAdmission';

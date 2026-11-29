@@ -12,7 +12,6 @@ import type {
 	TrackerPlacementCandidate,
 	TrackerPlacementRequest,
 	TrackerResourceSample,
-	TrackerWorkKind,
 	TrackerWorkDemand
 } from './trackerMachine.types';
 
@@ -31,12 +30,7 @@ export function placeTrackerWork(
 		cores: needsCores ?? estimatedCores[kind],
 		ramGB: needsRamGB ?? trackerWorkRamGB[kind]
 	};
-	const preferred =
-		request.agentSession || kind === 'codex' || kind === 'claude'
-			? 'harbor-mbp-2'
-			: kind === 'build'
-				? 'daniel-primary-mbp'
-				: undefined;
+	const preferred = preferredHost(request);
 	const ranked = rows
 		.filter(({ node }) => !exclude.includes(node))
 		.map((row) => candidate(row, demand, request))
@@ -54,6 +48,12 @@ export function placeTrackerWork(
 		recommended: best?.node ?? null,
 		ranked
 	};
+}
+
+function preferredHost(request: TrackerPlacementRequest): string | undefined {
+	if (isAgentSession(request)) return 'harbor-mbp-2';
+	if (request.kind === 'build') return 'daniel-primary-mbp';
+	return undefined;
 }
 
 function candidate(
@@ -147,7 +147,7 @@ function fitHolds(
 	const holds: string[] = [];
 	if (agentSession ? trackerSessionOverload(row) : row.status === 'overloaded')
 		holds.push(`overloaded: ${row.reasons.join('; ')}`);
-	if (!(agentSession && slots !== undefined && sample.concurrency) && free.ramGB < demand.ramGB)
+	if (lacksPlacementMemory(sample, { agentSession, slots }, free.ramGB - demand.ramGB))
 		holds.push('insufficient RAM below the utilisation target');
 	if (!agentSession && free.cores < demand.cores)
 		holds.push('insufficient free cores below the utilisation target');
@@ -155,6 +155,15 @@ function fitHolds(
 		holds.push('shared box is already busy');
 	if (slots === 0) holds.push('no available launcher session slot');
 	return holds;
+}
+
+function lacksPlacementMemory(
+	sample: TrackerResourceSample,
+	{ agentSession, slots }: { agentSession: boolean; slots?: number },
+	margin: number
+): boolean {
+	if (sample.concurrency && agentSession && slots !== undefined) return false;
+	return margin < 0;
 }
 
 function matchScore(

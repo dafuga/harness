@@ -1,3 +1,4 @@
+// @harness-uid u_exv22l5zbg
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { availableParallelism, loadavg, totalmem } from 'node:os';
@@ -13,7 +14,7 @@ import type { HostAdmissionSample } from '../resource-queue-service/HostConcurre
 const mib = 1024 ** 2;
 
 export function sampleHostAdmission(): HostAdmissionSample {
-	const cpu = { cores: availableParallelism(), load: loadavg()[0]! };
+	const cpu = { cores: availableParallelism(), load: loadavg()[0] };
 	try {
 		if (process.platform === 'darwin') return { ...cpu, ...macAdmissionMemory() };
 		if (process.platform === 'linux') {

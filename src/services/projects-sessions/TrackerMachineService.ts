@@ -149,16 +149,16 @@ export class TrackerMachineService {
 }
 
 function peerMachineHold(row: TrackerMachineRow): string | null {
-	if (!row?.sample) return null;
+	if (!row.sample) return null;
 	if ((row.age_s ?? Infinity) * 1000 > grantSampleAge) return 'no fresh machine sample';
 	const overload = trackerSessionOverload(row);
 	if (overload) return `${row.node} is overloaded: ${overload}`;
-	if (row.sample.concurrency?.reason) return row.sample.concurrency.reason;
-	if (
-		!row.sample.concurrency &&
-		trackerMacRole(row.role) &&
-		trackerMacReportedRamSlots(row.sample.ram) < 1
-	)
+	if (row.sample.concurrency) return row.sample.concurrency.reason ?? null;
+	return legacyRamHold(row, row.sample.ram);
+}
+
+function legacyRamHold(row: TrackerMachineRow, ram: TrackerResourceSample['ram']) {
+	if (trackerMacRole(row.role) && trackerMacReportedRamSlots(ram) < 1)
 		return `${row.node} has insufficient RAM for a new session`;
 	return null;
 }
