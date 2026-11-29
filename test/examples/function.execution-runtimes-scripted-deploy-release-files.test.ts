@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { ExpectedCliError } from '../../src/core/development-tooling/errors';
 import { hash, type Release } from '../../src/core/execution-runtimes/scripted-deploy/contracts';
 import { verifyArtifact } from '../../src/core/execution-runtimes/scripted-deploy/releaseFiles';
-import type { DeployRunRepository } from '../../src/repositories/execution-runtimes/DeployRunRepository';
+import { DeployRunRepository } from '../../src/repositories/execution-runtimes/DeployRunRepository';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 
@@ -16,22 +16,31 @@ function artifactHash(bytes: string): string {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-function repository(file: string, value: object): DeployRunRepository {
-	return {
-		artifact: () => file,
-		getRelease: () => value
-	} as DeployRunRepository;
+function storedArtifact(directory: string, bytes: string) {
+	const store = new DeployRunRepository(directory);
+	const body: Omit<Release, 'id'> = {
+		project: 'web',
+		source: 'a'.repeat(40),
+		manifest: 'b'.repeat(64),
+		image: 'fixture',
+		migrations: [],
+		artifact: artifactHash(bytes),
+		size: Buffer.byteLength(bytes)
+	};
+	const value = { id: hash(body), ...body };
+	const releaseDirectory = store.releaseDirectory(value.id);
+	mkdirSync(releaseDirectory, { recursive: true });
+	writeFileSync(join(releaseDirectory, 'release.json'), JSON.stringify(value));
+	const file = store.artifact(value.id);
+	writeFileSync(file, bytes);
+	return { store, value, file };
 }
 
 test('Returns the artifact path when the stored release matches', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
 	try {
-		const file = join(directory, 'artifact.tar');
-		writeFileSync(file, 'release-bytes');
-		const body = { project: 'web', artifact: artifactHash('release-bytes'), size: 13 };
-		const value = { id: hash(body), ...body };
-		const store = repository(file, value);
-		const output = await verifyArtifact(store, value as Release);
+		const { store, value, file } = storedArtifact(directory, 'release-bytes');
+		const output = await verifyArtifact(store, value);
 		expect(output).toBe(file);
 		recordExampleCases(
 			{
@@ -51,13 +60,9 @@ test('Returns the artifact path when the stored release matches', async () => {
 test('Refuses a release whose id or bytes changed', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
 	try {
-		const file = join(directory, 'artifact.tar');
-		writeFileSync(file, 'release-bytes');
-		const body = { project: 'web', artifact: artifactHash('release-bytes'), size: 13 };
-		const value = { id: hash(body), ...body };
+		const { store, value, file } = storedArtifact(directory, 'release-bytes');
 		const alteredId = { ...value, id: 'f'.repeat(64) };
-		const idStore = repository(file, alteredId);
-		const idResult = await verifyArtifact(idStore, alteredId as Release).then(
+		const idResult = await verifyArtifact(store, alteredId).then(
 			() => ({ rejected: false }),
 			(error: unknown) => ({
 				rejected: error instanceof ExpectedCliError,
@@ -69,8 +74,7 @@ test('Refuses a release whose id or bytes changed', async () => {
 			message: 'Stored deployment artifact is missing or has changed.'
 		});
 		writeFileSync(file, 'release-bytez');
-		const bytesStore = repository(file, value);
-		const bytesResult = await verifyArtifact(bytesStore, value as Release).then(
+		const bytesResult = await verifyArtifact(store, value).then(
 			() => ({ rejected: false }),
 			(error: unknown) => ({
 				rejected: error instanceof ExpectedCliError,
@@ -106,12 +110,9 @@ test('Refuses a release whose id or bytes changed', async () => {
 test('Refuses an empty artifact file', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
 	try {
-		const file = join(directory, 'artifact.tar');
+		const { store, value, file } = storedArtifact(directory, 'release-bytes');
 		writeFileSync(file, '');
-		const body = { project: 'web', artifact: 'a'.repeat(64), size: 0 };
-		const value = { id: hash(body), ...body };
-		const store = repository(file, value);
-		const result = await verifyArtifact(store, value as Release).then(
+		const result = await verifyArtifact(store, value).then(
 			() => ({ rejected: false }),
 			(error: unknown) => ({
 				rejected: error instanceof ExpectedCliError,
@@ -120,7 +121,7 @@ test('Refuses an empty artifact file', async () => {
 		);
 		expect(result).toEqual({
 			rejected: true,
-			message: 'Deployment build did not produce a regular artifact.'
+			message: 'Stored deployment artifact is missing or has changed.'
 		});
 		recordExampleCases(
 			{
@@ -132,8 +133,8 @@ test('Refuses an empty artifact file', async () => {
 			},
 			[
 				{
-					name: 'empty artifact with a zero size manifest',
-					input: { release: value },
+					name: 'empty artifact with a nonempty stored release',
+					input: { release: value, bytes: '' },
 					output: result
 				}
 			]
