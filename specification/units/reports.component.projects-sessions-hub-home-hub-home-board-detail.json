@@ -25,7 +25,9 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte"
 		],
-		"symbols": ["HubHomeBoardDetail"]
+		"symbols": [
+			"HubHomeBoardDetail"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -145,6 +147,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-waiting",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -21,7 +21,8 @@
 			"askChatAgents",
 			"agentOpenAsks",
 			"withListedAsk",
-			"waitAge"
+			"waitAge",
+			"browserViewerUrl"
 		]
 	},
 	"contract": {
@@ -86,6 +87,12 @@
 				"name": "waitAge.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "browserViewerUrl.question",
+				"type": "string",
+				"required": false,
+				"description": "Tracker question text to inspect for the standalone canonical viewer address."
 			}
 		],
 		"outputs": [
@@ -120,6 +127,11 @@
 			{
 				"name": "waitAge",
 				"type": "unknown"
+			},
+			{
+				"name": "browserViewerUrl",
+				"type": "string | undefined",
+				"description": "The canonical protected browser viewer address when the ask includes it, or undefined."
 			}
 		],
 		"errors": [],
@@ -288,6 +300,26 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "browserViewerUrl",
+				"inputs": [
+					{
+						"name": "browserViewerUrl.question",
+						"type": "string",
+						"required": false,
+						"description": "Tracker question text to inspect for the standalone canonical viewer address."
+					}
+				],
+				"outputs": [
+					{
+						"name": "browserViewerUrl",
+						"type": "string | undefined",
+						"description": "The canonical protected browser viewer address when the ask includes it, or undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		],
 		"initialization": []
