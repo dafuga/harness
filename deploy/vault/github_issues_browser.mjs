@@ -36,13 +36,14 @@ export async function openPrivateTab(port = 9333) {
 	)
 		throw new Error();
 	const socket = new WebSocket(socketUrl);
-	const send = await connect(socket);
+	const { send, listen } = await connect(socket);
 	let targetId;
 	try {
 		({ targetId } = await send('Target.createTarget', { url: 'about:blank', background: true }));
 		const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
 		return {
 			send: (method, params) => send(method, params, sessionId),
+			listen: (method, handler) => listen(sessionId, method, handler),
 			async close() {
 				try {
 					const { success } = await send('Target.closeTarget', { targetId });
@@ -83,11 +84,13 @@ async function connect(socket) {
 	}
 	let sequence = 0;
 	const pending = new Map();
+	const events = new Map();
 	socket.onmessage = ({ data }) => {
 		const response = JSON.parse(data);
 		pending.get(response.id)?.(response);
+		events.get(response.sessionId + ':' + response.method)?.(response.params);
 	};
-	return (method, params, sessionId) =>
+	const send = (method, params, sessionId) =>
 		new Promise((resolve, reject) => {
 			const id = ++sequence;
 			const timeout = setTimeout(() => {
@@ -102,4 +105,10 @@ async function connect(socket) {
 			});
 			socket.send(JSON.stringify({ id, method, params, sessionId }));
 		});
+	return {
+		send,
+		listen(sessionId, method, handler) {
+			events.set(sessionId + ':' + method, handler);
+		}
+	};
 }

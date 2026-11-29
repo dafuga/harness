@@ -5,6 +5,7 @@ import { installPrivacyMask, openPrivateTab } from './github_issues_browser.mjs'
 import { githubTokenPage } from './github_issues_token_dom.mjs';
 import { prepareGitHubToken } from './github_issues_token_prepare.mjs';
 import { prepareCurrentGitHubForm } from './github_issues_token_prepare_current.mjs';
+import { armGitHubResult } from './github_issues_token_result.mjs';
 
 const formPath = '/settings/personal-access-tokens/new';
 const resultPath = '/settings/personal-access-tokens';
@@ -47,10 +48,12 @@ export async function captureGitHubToken(tab, origin, consume, options) {
 		status = 'confirmation unavailable; check provider state before retrying';
 		const readyToSubmit = await waitFor(() => run(tab, 'confirm', formPath, scope), 20);
 		if (readyToSubmit !== 'confirmation verified') return status;
+		const result = scope.requireCurrentForm ? await armGitHubResult(tab, origin, consume) : null;
 		// A lost CDP response can leave issuance uncertain. Never retry this call.
 		const submitted = await run(tab, 'submit', formPath, scope);
 		if (submitted !== 'submission attempted') return status;
 		status = 'credential capture unconfirmed; check provider state before retrying';
+		if (result) return (await result()) || status;
 		const credential = await waitFor(() => run(tab, 'capture', resultPath, scope), 50);
 		if (credential) return await consume(credential);
 		return status;
