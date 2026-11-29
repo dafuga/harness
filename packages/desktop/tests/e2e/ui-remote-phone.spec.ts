@@ -18,7 +18,8 @@ const fits = (page: Page) =>
 const board = (page: Page) => page.locator('.hb-board');
 /** On the board, the connection to the computer sits in one dialog behind the account menu. */
 async function openConnection(page: Page) {
-	await page.getByRole('button', { name: 'Account', exact: true }).click();
+	const account = page.getByRole('button', { name: 'Account', exact: true });
+	if ((await account.getAttribute('aria-expanded')) !== 'true') await account.click();
 	await page.getByRole('button', { name: 'Connection', exact: true }).click();
 	return page.getByRole('dialog', { name: 'Connection', exact: true });
 }
