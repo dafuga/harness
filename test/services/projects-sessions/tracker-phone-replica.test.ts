@@ -1,6 +1,5 @@
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
-import { measureWorkload } from '../../support/measureWorkload';
 
 import { hub, updatedAt } from './trackerPhoneFixture';
 
