@@ -3,15 +3,13 @@ import { trackerItemError } from '../../utils/projects-sessions/trackerItemError
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import { automaticEnabled } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
-import {
-	reconcileManagedRuns,
-	reconcileLegacyRuns,
-	schedulerWaits
-} from './trackerDispatchObservations';
+import { pollTrackerDispatch, schedulerWaits } from './trackerDispatchObservations';
 import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
-import { TrackerDispatchQueue } from './trackerDispatchQueue';
-import { TrackerDispatchFailures } from './trackerDispatchFailures';
-import { serveQueue } from './trackerDispatchLanes';
+import {
+	boundedDispatch,
+	dispatchHeartbeat,
+	TrackerDispatchFailures
+} from './trackerDispatchFailures';
 import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 
 const tickTimeout = 120_000;
@@ -22,9 +20,12 @@ export class TrackerDispatchSchedulerService {
 	private currentTick?: Promise<void>;
 	private stopping = false;
 	private readonly waits = new Map<string, { token: string; reason: string }>();
-	private lastTickAt: string | null = null;
 	private lastError: string | null = null;
-	private readonly failures = new TrackerDispatchFailures((line) => console.error(line));
+	readonly heartbeat = dispatchHeartbeat(() => (this.options.policy?.now ?? Date.now)());
+	private readonly failures = new TrackerDispatchFailures(
+		(line) => console.error(line),
+		() => this.closeInterruptedWrite()
+	);
 	constructor(
 		private readonly repository: TrackerDispatchRepository,
 		private readonly dispatcher: TrackerDispatcherService,
@@ -46,13 +47,17 @@ export class TrackerDispatchSchedulerService {
 
 	runnerStatus(limit = 100) {
 		return {
-			enabled: this.options.policy?.enabled !== false,
-			last_tick_at: this.lastTickAt,
+			enabled: this.enabled(),
+			...this.heartbeat.status(),
 			automatic_enabled: this.options.policy ? automaticEnabled(this.options.policy) : true,
-			capacity: this.lastTickAt ? (this.options.runner.capacity?.() ?? null) : null,
+			capacity: this.heartbeat.completed() ? (this.options.runner.capacity?.() ?? null) : null,
 			last_error: this.lastError,
 			...schedulerWaits(this.waits, limit)
 		};
+	}
+
+	enabled() {
+		return this.options.policy?.enabled !== false;
 	}
 
 	async stop(reference: string, signal: AbortSignal) {
@@ -79,87 +84,38 @@ export class TrackerDispatchSchedulerService {
 
 	async tick(signal: AbortSignal): Promise<void> {
 		if (signal.aborted || this.stopping || this.currentTick) return;
-		const watchdog = dispatchWatchdog(signal, (lifetime) => this.poll(lifetime));
-		this.currentTick = watchdog.poll;
+		const context = {
+			repository: this.repository,
+			dispatcher: this.dispatcher,
+			options: this.options,
+			waits: this.waits,
+			failures: this.failures
+		};
+		const watchdog = boundedDispatch(signal, (lifetime) => pollTrackerDispatch(context, lifetime), {
+			ms: tickTimeout,
+			message: tickTimeoutMessage
+		});
+		this.currentTick = watchdog.completed;
 		try {
 			await this.currentTick;
 		} catch (failure) {
-			if (watchdog.timedOut()) throw this.recordTimeout(failure);
-			if (!signal.aborted) this.lastError = `dispatch tick failed: ${trackerFailureCause(failure)}`;
+			if (watchdog.timedOut()) this.lastError = tickTimeoutMessage;
+			else if (!signal.aborted)
+				this.lastError = `dispatch tick failed: ${trackerFailureCause(failure)}`;
 			throw failure;
 		} finally {
 			try {
-				if (this.repository.rollbackInterruptedWrite())
-					console.error('tracker: rolled back an open SQLite transaction after dispatch');
+				this.closeInterruptedWrite();
 			} finally {
 				this.currentTick = undefined;
 			}
 		}
-	}
-
-	private recordTimeout(failure: unknown) {
-		const item = this.failures.timedOut();
-		this.lastError = tickTimeoutMessage;
-		if (item) console.error(`tracker: ${tickTimeoutMessage} while dispatching item ${item}`);
-		return failure;
-	}
-
-	private async poll(signal: AbortSignal): Promise<void> {
-		this.waits.clear();
-		await this.options.runner.refresh?.(signal, this.repository.managedRuns());
-		signal.throwIfAborted();
-		await reconcileLegacyRuns(this.repository, this.options.runner, signal);
-		signal.throwIfAborted();
-		const queued = await reconcileManagedRuns(
-			{
-				repository: this.repository,
-				dispatcher: this.dispatcher,
-				options: this.options,
-				waits: this.waits,
-				failures: this.failures
-			},
-			signal
-		);
-		await creditHumanRedos(this.repository, this.dispatcher, signal);
-		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(
-			this.repository,
-			this.dispatcher,
-			this.options,
-			this.waits
-		);
-		const candidates = this.repository.candidates();
-		const lanes = { failures: this.failures, waits: this.waits, signal };
-		await serveQueue(queue, { candidates, queued }, lanes);
-		signal.throwIfAborted();
-		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
+		this.heartbeat.beat();
 		this.lastError = null;
 	}
-}
 
-async function creditHumanRedos(
-	repository: TrackerDispatchRepository,
-	dispatcher: TrackerDispatcherService,
-	signal: AbortSignal
-) {
-	for (const [itemId, runIds] of repository.humanRedoCandidates()) {
-		signal.throwIfAborted();
-		await dispatcher.creditHumanRedo(itemId, runIds);
+	private closeInterruptedWrite() {
+		if (this.repository.rollbackInterruptedWrite())
+			console.error('tracker: rolled back an open SQLite transaction after dispatch');
 	}
-}
-
-function dispatchWatchdog(signal: AbortSignal, poll: (signal: AbortSignal) => Promise<void>) {
-	const deadline = new AbortController();
-	const lifetime = AbortSignal.any([signal, deadline.signal]);
-	const timer = setTimeout(() => deadline.abort(new Error(tickTimeoutMessage)), tickTimeout);
-	let cancel!: () => void;
-	const aborted = new Promise<never>((_, reject) => {
-		cancel = () => reject(lifetime.reason);
-		lifetime.addEventListener('abort', cancel, { once: true });
-	});
-	const completed = Promise.race([poll(lifetime), aborted]).finally(() => {
-		clearTimeout(timer);
-		lifetime.removeEventListener('abort', cancel);
-	});
-	return { poll: completed, timedOut: () => deadline.signal.aborted };
 }

@@ -37,7 +37,14 @@ function queue(admit: (id: string) => string | null, runner: Partial<TrackerDisp
 		policy,
 		runner: { start, observe: async () => undefined, ...runner }
 	});
-	return { repo, scheduler, start, log: vi.spyOn(console, 'error').mockImplementation(() => {}) };
+	return {
+		database,
+		store,
+		repo,
+		scheduler,
+		start,
+		log: vi.spyOn(console, 'error').mockImplementation(() => {})
+	};
 }
 
 test('a launch that throws is named, logged once, and does not block the launch behind it', async () => {
@@ -73,23 +80,46 @@ test('a run the host cannot observe leaves the rest of the tick working', async 
 	expect(repo.readSnapshot(good).runs).toMatchObject([{ state: 'running' }]);
 });
 
-test('a launch that hangs the tick is tried after the others on the next tick', async () => {
-	let hang = true;
-	const { scheduler, start, log } = queue(() => null);
-	const launched = start.getMockImplementation()!;
-	start.mockImplementation((...input) =>
-		hang && input[0].run.item_id === bad ? new Promise(() => {}) : launched(...input)
+test('a stale running attempt with a stuck host cannot hold the next launch or journal write', async () => {
+	let replay = false;
+	const host = Promise.withResolvers<undefined>();
+	let staleSignal: AbortSignal | undefined;
+	const { database, store, repo, scheduler, start, log } = queue(
+		(id) => (id === good && !replay ? 'fixture waiting' : null),
+		{
+			observe: async (run, _key, lifetime) => {
+				if (!replay || run.item_id !== bad) return undefined;
+				staleSignal = lifetime;
+				database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
+				return host.promise;
+			}
+		}
 	);
-	vi.useFakeTimers();
-	const hung = scheduler.tick(signal).catch((error: Error) => error.message);
-	await vi.advanceTimersByTimeAsync(120_000);
-	expect(await hung).toBe('dispatch tick timed out');
-	expect(log).toHaveBeenCalledWith(
-		`tracker: dispatch tick timed out while dispatching item ${bad}`
-	);
-	hang = false;
-	await scheduler.tick(signal);
-	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
+	try {
+		await scheduler.tick(signal);
+		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
+		replay = true;
+		vi.useFakeTimers();
+		const tick = scheduler.tick(signal).catch((error: Error) => error);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect.soft(await Promise.race([tick, Promise.resolve('tick pending')])).toBeUndefined();
+		expect.soft(staleSignal?.aborted).toBe(true);
+		expect.soft(database.isTransaction).toBe(false);
+		expect
+			.soft(start.mock.calls.map(([reservation]) => reservation.run.item_id))
+			.toEqual([bad, good]);
+		expect.soft(scheduler.runnerStatus().waiting[bad]).toMatch(/timed out/);
+		expect.soft(log).toHaveBeenCalledWith(expect.stringContaining(`item ${bad} failed`));
+		await vi.advanceTimersByTimeAsync(60_000);
+		store.appendLocal({ itemId: good, fields: { 'note+': 'Journal stays writable' } });
+		host.resolve(undefined);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(repo.readSnapshot(bad).item?.title).toBe('Fixture');
+		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
+	} finally {
+		host.resolve(undefined);
+		database.close();
+	}
 });
 
 test('a tick that fails as a whole reports why', async () => {

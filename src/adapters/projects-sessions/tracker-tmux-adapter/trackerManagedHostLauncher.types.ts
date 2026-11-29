@@ -3,9 +3,18 @@ import type {
 	TrackerManagedLaunchConfig,
 	TrackerWorkerClient
 } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
+import type { TrackerHostSession } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type { trackerClaudeAquaSocket } from './trackerTmuxPane';
 
 export type TrackerManagedPresence = 'live' | 'absent' | 'unknown';
+
+export interface TrackerManagedInspection {
+	inspectRun(
+		node: string,
+		key: string,
+		signal: AbortSignal
+	): Promise<TrackerHostSession | undefined>;
+}
 
 export interface TrackerManagedReceipt {
 	node: string;

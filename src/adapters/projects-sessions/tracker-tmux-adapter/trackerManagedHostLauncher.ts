@@ -16,6 +16,7 @@ import {
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
 import type {
+	TrackerManagedInspection,
 	TrackerManagedLauncherOptions,
 	TrackerManagedStartBindings
 } from './trackerManagedHostLauncher.types';
@@ -40,7 +41,7 @@ import {
 export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,
 	options: TrackerManagedLauncherOptions
-): TrackerHostLaunchPort {
+): TrackerHostLaunchPort & TrackerManagedInspection {
 	const { client, platform = process.platform, transcriptRoots = [] } = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
@@ -55,6 +56,8 @@ export function trackerManagedHostLauncher(
 		),
 		inspect: ({ node, keys }, signal) =>
 			inspectManagedSessions({ directory, tmux, node, keys }, signal),
+		inspectRun: (node, key, signal) =>
+			inspectManagedSession({ directory, tmux, node, key }, signal),
 		verify: trackerManagedVerification(directory),
 		stop: (run, signal) => stopManagedRun({ directory, tmux }, run, signal),
 		confirmNeverStarted: (run, signal) =>

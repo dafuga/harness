@@ -5,6 +5,7 @@ import { tryAcquireTrackerSqliteLease } from '../../adapters/projects-sessions/T
 import { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
 import type { TrackerNodeOwner, TrackerNodeOwnership } from './TrackerNodeService.types';
 import { TrackerSupervisorService } from './TrackerSupervisorService';
+import { superviseTrackerDispatch } from './trackerDispatchFailures';
 import {
 	trackerSyncPort,
 	verifyTrackerDatabasePath,
@@ -36,12 +37,15 @@ export class TrackerNodeService {
 			const ports = await bindTrackerNode(config, owner, checkpoint);
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
-			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
-				onError: (name, error) =>
-					console.error(
-						`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
-					)
-			});
+			owner.supervisor = new TrackerSupervisorService(
+				owner.runtime,
+				superviseTrackerDispatch(owner.runtime.scheduler, {
+					onError: (name, error) =>
+						console.error(
+							`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
+						)
+				})
+			);
 			owner.workers = owner.supervisor.run(owner.lifetime);
 			return {
 				node: config.node,

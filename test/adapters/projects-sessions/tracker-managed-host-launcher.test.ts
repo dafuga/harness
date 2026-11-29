@@ -15,7 +15,10 @@ import {
 	verifyClaudeRefusals,
 	verifyUnusableWorktree
 } from '../../support/trackerClaudeStartupFixture';
-import { verifyNativeInvocations } from '../../support/trackerNativeInvocationAssertions';
+import {
+	verifyNativeInvocations,
+	verifyIsolatedInspection
+} from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -82,6 +85,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		{ key: docker.key, state: 'exited', exitCode: 0 },
 		{ key: native.key, state: 'exited', exitCode: 0 }
 	]);
+	await verifyIsolatedInspection(restarted, managed.tmux, [docker, native]);
 	await restarted.start(docker, signal);
 	verifyWorkerInvocations(paths.profiles);
 	await verifyNativeLinux(

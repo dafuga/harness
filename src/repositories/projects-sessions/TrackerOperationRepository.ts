@@ -207,14 +207,19 @@ function persistReceipt(persist: (() => void) | undefined): void {
 }
 
 function trackerWrite<T>(database: SqliteDatabase, write: () => T): T {
-	database.exec('BEGIN IMMEDIATE');
+	const wasOpen = database.inTransaction ?? database.isTransaction ?? false;
+	let began = false;
+	let committed = false;
 	try {
+		database.exec('BEGIN IMMEDIATE');
+		began = true;
 		const result = write();
 		database.exec('COMMIT');
+		committed = true;
 		return result;
-	} catch (error) {
-		database.exec('ROLLBACK');
-		throw error;
+	} finally {
+		const open = database.inTransaction ?? database.isTransaction ?? began;
+		if (!committed && !wasOpen && open) database.exec('ROLLBACK');
 	}
 }
 

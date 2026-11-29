@@ -7,9 +7,10 @@ import {
 	trackerLegacySession
 } from './trackerLegacyExitReceipt';
 import {
+	activeTrackerSessionKeys,
 	hasManualTrackerPane,
-	retiredTrackerSession,
-	trackerHostInventory
+	trackerHostInventory,
+	enrichAttemptInventory
 } from './trackerHostInventory';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
@@ -31,6 +32,7 @@ import type {
 	TrackerHostRunnerOptions,
 	TrackerHostSession
 } from './trackerHostLaunch.types';
+import type { TrackerManagedInspection } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.types';
 import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
@@ -52,60 +54,47 @@ export function trackerHostRunner(
 	routeFor: TrackerHostRoute,
 	options: TrackerHostRunnerOptions = {}
 ) {
-	const { tmux, legacyRunDirectory, now = Date.now, automaticEnabled } = options;
+	const { tmux, legacyRunDirectory, now = Date.now } = options;
 	const items = new TrackerItemReadRepository(store.database, now);
 	const node = canonicalNode(store.node, {});
 	let inventory = emptyHostInventory();
 	const legacySession = legacySessionReader(legacyRunDirectory, () => inventory.sessions);
 	const report = trackerHostReport({ store, driver, routeFor, now }, options.verifyCommand);
 	const host = { store, driver, tmux, node };
+	const inspectRun = (driver as TrackerHostLaunchPort & Partial<TrackerManagedInspection>)
+		.inspectRun;
+	const enrich = enrichAttemptInventory({ inspectRun, node, tmux, now }, () => inventory);
 	return {
 		runner: {
 			async refresh(signal: AbortSignal, runs: readonly TrackerRunReceipt[]) {
 				report.retain(runs);
-				const refreshed = await refreshTrackerHostInventory({ ...host, runs, now: now() }, signal);
+				const keys = inspectRun ? [] : runs.map(attemptKey);
+				const refreshed = await trackerHostInventory({ ...host, keys, runs, now: now() }, signal);
 				signal.throwIfAborted();
 				inventory = refreshed;
 			},
-			async start(reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) {
-				const item = items.getStored(reservation.run.item_id);
-				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
-					return automaticLaunchBlocked;
-				const result = await launchApprovedItem(
-					{ driver, node, routeFor, store },
-					{ item, reservation, instructions },
-					signal
-				);
-				signal.throwIfAborted();
-				if (result?.type === 'session')
-					inventory.sessions.push({ ...result.session, itemId: item.id });
-				return withLaunchOrigin(result, routeFor(item), item);
-			},
+			start: startHostAttempt(
+				{ driver, node, routeFor, store },
+				{ ...options, now, items },
+				() => inventory.sessions
+			),
 			legacySession,
 			confirmLegacyNeverStarted: legacyTrackerStartupProbe(
 				driver,
 				tmux && legacyRunDirectory,
 				() => inventory.panes
 			),
-			observe: (run: TrackerRunReceipt, key: string, signal: AbortSignal) =>
-				report(
-					recordedHostEvent(run, { key, ...inventory, items, store, legacySession }),
-					run,
-					signal
-				),
+			async observe(run: TrackerRunReceipt, key: string, signal: AbortSignal) {
+				await enrich(run, key, signal);
+				const evidence = recordedHostEvent(run, { key, ...inventory, items, store, legacySession });
+				return report(evidence, run, signal);
+			},
 			overdue: (run: TrackerRunReceipt, reason: string) =>
 				recordOverdueAlert(store, run, { reason, at: now() }),
 			...optionalHostControls(driver)
 		},
 		sessions: (itemId: string) => itemSessions({ store, items, ...inventory }, itemId)
 	};
-}
-
-function refreshTrackerHostInventory(
-	input: Omit<Parameters<typeof trackerHostInventory>[0], 'keys'>,
-	signal: AbortSignal
-) {
-	return trackerHostInventory({ ...input, keys: input.runs.map(attemptKey) }, signal);
 }
 
 function emptyHostInventory() {
@@ -149,20 +138,23 @@ function legacySessionReader(
 	return (run: TrackerRunReceipt) => exit?.(run) ?? trackerLegacySession(run, sessions());
 }
 
-function activeTrackerSessionKeys(
-	store: TrackerPersistenceService,
-	sessions: readonly TrackerHostSession[],
-	itemId: string
-): string[] {
-	return sessions
-		.filter(
-			(session) =>
-				!session.legacyRunId &&
-				session.itemId === itemId &&
-				session.state === 'live' &&
-				!retiredTrackerSession(store, session)
-		)
-		.map(({ key }) => key);
+function startHostAttempt(
+	host: TrackerHostLaunchContext,
+	{
+		items,
+		...options
+	}: { now: () => number; automaticEnabled?: () => boolean; items: TrackerItemReadRepository },
+	sessions: () => TrackerHostSession[]
+) {
+	return async (reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) => {
+		const item = items.getStored(reservation.run.item_id);
+		if (automaticHostHold(host.store, item, reservation.run, options))
+			return automaticLaunchBlocked;
+		const result = await launchApprovedItem(host, { item, reservation, instructions }, signal);
+		signal.throwIfAborted();
+		if (result?.type === 'session') sessions().push({ ...result.session, itemId: item.id });
+		return withLaunchOrigin(result, host.routeFor(item), item);
+	};
 }
 
 async function launchApprovedItem(

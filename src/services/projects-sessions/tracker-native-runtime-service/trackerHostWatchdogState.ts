@@ -16,6 +16,7 @@ import type { TrackerHandoffAttempt } from './trackerWatchdogContext.types';
 import { heldTrackerProviders } from './trackerProviderHolds';
 import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
+import { dispatchHeartbeatGrace } from '../trackerDispatchFailures';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 
 export function watchdogItem(item: TrackerItem): WatchdogItem {
@@ -145,8 +146,6 @@ export function activeWatchdogItem(
 	return undefined;
 }
 
-const dispatchHeartbeatGrace = 3 * 60_000;
-
 /** One stable alert identity per computer and missed heartbeat, until the launcher recovers. */
 export function staleDispatchAlerts(
 	runtime: Pick<TrackerNativeRuntimeService, 'store' | 'scheduler' | 'fleetSamples' | 'now'>
@@ -156,23 +155,54 @@ export function staleDispatchAlerts(
 		const report = trackerMachineSample.safeParse(sample).data;
 		return report && report.node !== store.node ? [report] : [];
 	});
-	const local = { node: store.node, runner: scheduler?.runnerStatus() };
 	const checkedAt = now();
-	return [...reports, local].flatMap(({ node, runner }) => {
+	const local = { node: store.node, runner: scheduler?.runnerStatus() };
+	return [...reports, local].flatMap((report) => {
+		const { node, runner } = report;
 		if (!runner?.enabled || !/^[a-z0-9][a-z0-9._-]*$/i.test(node)) return [];
-		const lastTick = Date.parse(runner.last_tick_at ?? '');
-		const at = lastTick + dispatchHeartbeatGrace;
-		if (!(checkedAt > at)) return [];
+		const failure = dispatchHeartbeatFailure(
+			runner,
+			checkedAt,
+			'at' in report ? report.at : undefined
+		);
+		if (!failure) return [];
+		const { at, identity, reason } = failure;
 		return [
 			{
 				id: `${node}:${staleDispatchHeartbeatKind}:${at}`,
 				item_id: 'scheduler',
 				host: node,
 				kind: staleDispatchHeartbeatKind,
-				identity: String(lastTick),
-				reason: `Tracker launch scheduler last completed a tick at ${new Date(lastTick).toISOString()}. Check the dispatch worker and host commands on this computer.`,
+				identity,
+				reason,
 				at
 			}
 		];
 	});
+}
+
+function dispatchHeartbeatFailure(
+	runner: { last_tick_at?: string | null; recovery_failed_at?: string | null },
+	now: number,
+	sampleAt: string | undefined
+) {
+	const failedAt = Date.parse(runner.recovery_failed_at ?? '');
+	if (Number.isFinite(failedAt))
+		return {
+			at: failedAt,
+			identity: String(failedAt),
+			reason: 'Tracker restarted the dispatch worker, but it still could not complete a tick.'
+		};
+	const reportingRecovery = runner.recovery_failed_at !== undefined;
+	const disconnected =
+		sampleAt !== undefined && now > Date.parse(sampleAt) + dispatchHeartbeatGrace;
+	if (reportingRecovery && !disconnected) return undefined;
+	const lastTick = Date.parse(runner.last_tick_at ?? '');
+	const at = lastTick + dispatchHeartbeatGrace;
+	if (!(now > at)) return undefined;
+	return {
+		at,
+		identity: String(lastTick),
+		reason: `Tracker launch scheduler last completed a tick at ${new Date(lastTick).toISOString()}. Check the dispatch worker and host commands on this computer.`
+	};
 }
