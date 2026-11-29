@@ -4,12 +4,13 @@
 	"uid": "u_b4uzqkb2i6",
 	"kind": "service",
 	"title": "ModuleTaskWorkerService",
-	"responsibility": "Check machine readiness before claiming queued module work, run each claim in an isolated worktree with quota-only fallback, and preserve its result for review.",
+	"responsibility": "Check machine readiness before claiming queued module work, run each claim in an isolated worktree with quota-only fallback that stays off Codex while the Tracker prefers Claude only, and preserve its result for review.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/services/agents-providers/ModuleTaskWorkerService.ts",
+			"src/services/agents-providers/module-task-worker-service/QuotaFallback.ts",
 			"src/services/agents-providers/module-task-worker-service/WorkerOutsideModuleError.ts",
 			"src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
 			"src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
@@ -18,12 +19,18 @@
 			"src/services/agents-providers/module-task-worker-service/taskCheckLoop.ts",
 			"src/services/agents-providers/module-task-worker-service/taskClaim.ts",
 			"src/services/agents-providers/module-task-worker-service/taskClaim.types.ts",
+			"src/services/agents-providers/module-task-worker-service/taskDispatch.types.ts",
 			"src/services/agents-providers/module-task-worker-service/taskPreflight.ts"
 		],
 		"symbols": [
 			"ModuleTaskWorkerService",
 			"ModuleTaskWorkerService.constructor",
 			"ModuleTaskWorkerService.once",
+			"ModuleTaskWorkerOptions",
+			"QuotaFallback",
+			"QuotaFallback.constructor",
+			"QuotaFallback.claudeOnly",
+			"QuotaFallback.after",
 			"WorkerOutsideModuleError",
 			"preflightClaim",
 			"defaultQuotaPauseMs",
@@ -40,6 +47,10 @@
 			"taskWrites",
 			"TaskClaimOptions",
 			"WorkerOutsideModuleError",
+			"ModuleTaskWorkerOptions",
+			"ProviderRejection",
+			"TaskDispatch",
+			"CheckedTask",
 			"workspacePreflight",
 			"taskBlockers"
 		]
@@ -66,9 +77,10 @@
 				"required": false
 			},
 			{
-				"name": "ModuleTaskWorkerService.constructor.allowTaskChecks",
-				"type": "boolean",
-				"required": false
+				"name": "ModuleTaskWorkerService.constructor.options",
+				"type": "ModuleTaskWorkerOptions",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "ModuleTaskWorkerService.once.worker",
@@ -96,6 +108,36 @@
 				"description": "Abort signal given to the runner as TaskRunInput.signal; the quota fallback checks it with throwIfAborted() before dispatching again. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
 			},
 			{
+				"name": "QuotaFallback.constructor.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "QuotaFallback.constructor.preference",
+				"type": "ProviderPreferenceReader",
+				"required": true
+			},
+			{
+				"name": "QuotaFallback.constructor.claudeOnlyUntil",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "QuotaFallback.after.error",
+				"type": "ProviderRejection",
+				"required": true
+			},
+			{
+				"name": "QuotaFallback.after.provider",
+				"type": "TaskSelection['provider']",
+				"required": true
+			},
+			{
+				"name": "QuotaFallback.after.retry",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "preflightClaim.root",
 				"type": "string",
 				"required": true
@@ -112,7 +154,7 @@
 			},
 			{
 				"name": "preflightClaim.options",
-				"type": "{ modules: string[]; allowTaskChecks?: boolean }",
+				"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
 				"required": true
 			},
 			{
@@ -646,6 +688,12 @@
 				"name": "taskBlockers.path",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "taskBlockers.claudeOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
@@ -938,6 +986,46 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "QuotaFallback.claudeOnly",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "QuotaFallback.claudeOnly",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "QuotaFallback.after",
+				"inputs": [
+					{
+						"name": "QuotaFallback.after.error",
+						"type": "ProviderRejection",
+						"required": true
+					},
+					{
+						"name": "QuotaFallback.after.provider",
+						"type": "TaskSelection['provider']",
+						"required": true
+					},
+					{
+						"name": "QuotaFallback.after.retry",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "QuotaFallback.after",
+						"type": "Promise<TaskSelection | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "preflightClaim",
 				"inputs": [
 					{
@@ -957,7 +1045,7 @@
 					},
 					{
 						"name": "preflightClaim.options",
-						"type": "{ modules: string[]; allowTaskChecks?: boolean }",
+						"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
 						"required": true
 					}
 				],
@@ -1745,6 +1833,12 @@
 						"name": "taskBlockers.path",
 						"type": "string",
 						"required": false
+					},
+					{
+						"name": "taskBlockers.claudeOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -1780,9 +1874,10 @@
 						"required": false
 					},
 					{
-						"name": "ModuleTaskWorkerService.constructor.allowTaskChecks",
-						"type": "boolean",
-						"required": false
+						"name": "ModuleTaskWorkerService.constructor.options",
+						"type": "ModuleTaskWorkerOptions",
+						"required": false,
+						"default": {}
 					}
 				],
 				"outputs": [
@@ -1800,6 +1895,34 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "QuotaFallback.constructor",
+				"inputs": [
+					{
+						"name": "QuotaFallback.constructor.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "QuotaFallback.constructor.preference",
+						"type": "ProviderPreferenceReader",
+						"required": true
+					},
+					{
+						"name": "QuotaFallback.constructor.claudeOnlyUntil",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "QuotaFallback.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
@@ -1815,12 +1938,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.agents-providers-tracker-provider-preference",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.execution-runtimes-bounded-command",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
 			"via": "import",
 			"origin": "derived"
 		},
