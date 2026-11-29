@@ -10,7 +10,7 @@ import { ViewerDeviceRepository } from '../../../src/repositories/execution-runt
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserViewerService } from '../../../src/services/execution-runtimes/PrivateBrowserViewerService';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
-import { agentRequest } from '../../support/credential-vault/broker';
+import { agentRequest, verifyFixtureViewerGrant } from '../../support/credential-vault/broker';
 import { FakePhone } from '../../support/credential-vault/phone';
 import { createTempDirectory } from '../../support/temporary';
 
@@ -35,11 +35,11 @@ test('the broker agent route files a Tracker flag and waits for paired Done', as
 		]);
 		expect(args).not.toContain(requestId);
 		expect(args).not.toContain(fixture.token);
-		const { viewerPort } = fixture.broker;
+		await verifyFixtureViewerGrant(fixture.broker.socket, fixture.phone, origin, fixture.code);
 		const done = await http(
-			viewerPort!,
+			fixture.broker.viewerPort!,
 			`/private/${requestId}/done`,
-			{ ...proof, origin, cookie: fixture.cookie },
+			{ ...proof, origin, cookie: `__Host-harness_viewer=${fixture.token}` },
 			'POST'
 		);
 		expect(done.status).toBe(204);
@@ -57,7 +57,7 @@ async function brokerWithViewer(root: string) {
 	const executable = join(root, 'tracker');
 	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
 	const devices = new ViewerDeviceRepository(join(root, 'pairing'));
-	const { token, cookie } = enroll(devices);
+	const pairing = devices.request();
 	const phone = new FakePhone();
 	const trust = join(root, 'trust');
 	await writeFile(
@@ -81,17 +81,13 @@ async function brokerWithViewer(root: string) {
 				peerUid: () => agentUid,
 				reviewedRead: async () => 'reviewed result'
 			},
-			cleanup: {
-				revokeInput: async () => undefined,
-				disposeForm: async () => undefined,
-				verifyResult: async () => true
-			},
+			cleanup: viewerCleanup,
 			reviewedField: () => undefined,
 			submitField: async () => undefined,
 			viewer: {
 				port: 0,
 				assets: root,
-				pairedDevice: createHash('sha256').update(token).digest('hex'),
+				pairedDevice: 'vault',
 				remote: {
 					host,
 					devices,
@@ -106,8 +102,14 @@ async function brokerWithViewer(root: string) {
 			}
 		}
 	});
-	return { broker, agentSocket, args: `${executable}.args`, token, cookie };
+	return { broker, agentSocket, args: `${executable}.args`, phone, ...pairing };
 }
+
+const viewerCleanup = {
+	revokeInput: async () => undefined,
+	disposeForm: async () => undefined,
+	verifyResult: async () => true
+};
 
 async function expectAgentReadPaused(socket: string): Promise<void> {
 	expect((await agentRequest(socket, '/read'))[0]).toBe(409);
