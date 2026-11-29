@@ -9,20 +9,55 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/module-relay.ts", "scripts/module-relay.types.ts"],
-		"symbols": ["RemoteRelay", "RelayTarget"]
+		"symbols": ["runModuleRelay", "RemoteRelay", "RelayTarget"]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
-		"outputs": [],
+		"inputs": [
+			{
+				"name": "runModuleRelay.args",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runModuleRelay",
+				"type": "unknown"
+			}
+		],
 		"errors": [
 			{
 				"name": "ModuleRelayError",
 				"type": "thrown"
 			}
 		],
-		"errorStatus": "found",
-		"operations": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runModuleRelay",
+				"inputs": [
+					{
+						"name": "runModuleRelay.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runModuleRelay",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [

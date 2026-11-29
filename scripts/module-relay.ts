@@ -23,7 +23,7 @@ const usage = [
 	'Use bun scripts/module-relay.ts <operation> <arguments>.'
 ].join('\n');
 
-async function run(args: string[]) {
+export async function runModuleRelay(args: string[]) {
 	const [operation, root, identity, ...options] = args;
 	if (!operation || operation === '--help') return usage;
 	if (!root || !identity) throw new ModuleRelayError(usage);
@@ -97,7 +97,7 @@ async function nuc(
 }
 
 if (import.meta.main)
-	run(process.argv.slice(2)).then(console.log, (error: unknown) => {
+	runModuleRelay(process.argv.slice(2)).then(console.log, (error: unknown) => {
 		console.error(error instanceof Error ? error.message : 'Module relay failed.');
 		process.exitCode = 1;
 	});
