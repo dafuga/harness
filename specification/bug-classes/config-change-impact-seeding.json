@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"revision": "6879d3afe4f629fe290ee0f877de248a86864805",
+	"bugClass": {
+		"id": "config-change-impact-seeding",
+		"title": "Reference config changes expand impact globally or miss consumers",
+		"cause": "Impact planning treats a reference-binding edit as a global configuration change, or narrows verification without seeding the affected importers.",
+		"criteria": "A site exhibits this cause when impact or dependency analysis either expands a declarative reference-binding-only config edit to all files, or narrows config changes without adding the changed references' direct importers as graph seeds. Each behavior independently qualifies; unrelated config edits must retain conservative global fallback.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "global-change",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "unclassified-change",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "config.references",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "expansions.push",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "changedImporters",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "graphSeeds",
+				"weight": 4
+			}
+		],
+		"contextTerms": [
+			"compileroptions",
+			"paths",
+			"baseurl",
+			"references",
+			"importers",
+			"aliases",
+			"dependents",
+			"graph",
+			"config"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -3
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}
