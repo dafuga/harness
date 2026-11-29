@@ -62,6 +62,7 @@
 			"reviewIncomingAdds",
 			"loadTrackerNodeConfig",
 			"trackerSyncPort",
+			"readTrackerSyncAuth",
 			"verifyTrackerLegacyFence",
 			"verifyTrackerDatabasePath",
 			"readPrivateText",
@@ -243,6 +244,16 @@
 			{
 				"name": "trackerSyncPort.config",
 				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
+				"name": "readTrackerSyncAuth.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
+				"name": "readTrackerSyncAuth.secret",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -440,6 +451,10 @@
 			{
 				"name": "trackerSyncPort",
 				"type": "number | undefined"
+			},
+			{
+				"name": "readTrackerSyncAuth",
+				"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
 			},
 			{
 				"name": "verifyTrackerLegacyFence",
@@ -872,6 +887,34 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "readTrackerSyncAuth",
+				"inputs": [
+					{
+						"name": "readTrackerSyncAuth.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					},
+					{
+						"name": "readTrackerSyncAuth.secret",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerSyncAuth",
+						"type": "Pick<TrackerHubOptions, 'auth' | 'nodeAuth' | 'outgoingOwnerAuth'>"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "verifyTrackerLegacyFence",
@@ -1374,6 +1417,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-dispatch-scheduler",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
 			"via": "import",
 			"origin": "derived"
 		},

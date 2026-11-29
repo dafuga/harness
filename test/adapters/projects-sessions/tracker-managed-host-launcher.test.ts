@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type { trackerManagedHostLauncher as createLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
+import { trackerRouteBackend } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort';
 import {
 	fixtureDockerImage as image,
 	managedFixtureBindings
@@ -82,10 +84,21 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	]);
 	await restarted.start(docker, signal);
 	verifyWorkerInvocations(paths.profiles);
-	expect(
-		await trackerManagedHostLauncher(managed, { client, platform: 'linux' }).start(native, signal)
-	).toEqual({
-		status: 'rejected'
+	await verifyNativeLinux(
+		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
+		native
+	);
+}
+
+async function verifyNativeLinux(
+	linux: ReturnType<typeof createLauncher>,
+	native: ReturnType<typeof launchInput>
+) {
+	expect(await linux.start(native, signal)).toEqual({ status: 'rejected' });
+	const nuc = { ...native, platform: 'linux' as const, node: 'dcnuc3' };
+	expect(await linux.start(nuc, signal)).toMatchObject({
+		status: 'started',
+		session: { key: nuc.key, state: 'exited', exitCode: 0 }
 	});
 }
 
@@ -111,21 +124,25 @@ function loadManagedFixture(
 			database: join(root, 'fixture-db'),
 			legacyFenceFile: join(root, 'fence'),
 			syncSecretFile: join(root, 'secret'),
-			hostEffects: { mode: 'active', checkpoint: 'fixture', launch: { managed, repositories: {} } }
+			hostEffects: {
+				mode: 'active',
+				checkpoint: 'fixture',
+				launch: {
+					managed,
+					repositories: { Harness: { repo: root, platform: 'linux', nativeBackend: true } }
+				}
+			}
 		}),
 		{ mode: 0o600 }
 	);
 	const effects = loadTrackerNodeConfig(path).hostEffects;
 	if (effects?.mode !== 'active' || !effects.launch || !('managed' in effects.launch))
 		throw new TypeError('Invalid managed fixture');
+	expect(trackerRouteBackend(effects.launch.repositories.Harness)).toBe('native');
 	return effects.launch.managed;
 }
 
-function launchInput(
-	repo: string,
-	runId: number,
-	backend: 'native' | 'docker'
-): TrackerHostStartRequest {
+function launchInput(repo: string, runId: number, backend: 'native' | 'docker') {
 	const itemId = ['abc123def4', 'def123abc4'][runId - 1];
 	const brief =
 		'# Fixture\n' +
@@ -142,7 +159,7 @@ function launchInput(
 		platform: backend === 'docker' ? 'linux' : 'macos',
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
-	};
+	} satisfies TrackerHostStartRequest;
 }
 
 function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindings>['profiles']) {

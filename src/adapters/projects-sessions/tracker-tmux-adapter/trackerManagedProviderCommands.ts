@@ -72,11 +72,11 @@ export function trackerManagedProviderCommand(
 				'--model',
 				selection.model,
 				'--intelligence',
-				selection.intelligence || 'medium'
+				selection.intelligence ?? 'medium'
 			]
 		};
-	if (platform !== 'macos' || backend !== 'native' || host !== 'darwin' || !native)
-		return undefined;
+	const nativeHost = platform === 'macos' ? 'darwin' : 'linux';
+	if (backend !== 'native' || host !== nativeHost || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {

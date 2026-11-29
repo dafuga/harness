@@ -137,7 +137,8 @@ function expectConnectedFleet(
 				computers: [
 					{ computer: primary, state: 'polling', active_runs: 0 },
 					{ computer: secondary, state: 'polling', last_tick_at: timestamp, active_runs: 2 },
-					{ computer: 'grok-box', state: 'offline', active_runs: null }
+					{ computer: 'grok-box', state: 'offline', active_runs: null },
+					{ computer: 'dcnuc3', state: 'offline', active_runs: null }
 				]
 			}
 		});

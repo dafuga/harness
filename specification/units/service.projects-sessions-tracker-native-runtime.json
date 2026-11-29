@@ -301,6 +301,7 @@
 			"withTrackerRunUsage",
 			"trackerItemStatus",
 			"startTrackerHost",
+			"trackerRouteBackend",
 			"trackerHostStartupEvent",
 			"claudeStartupFailure",
 			"hostSession",
@@ -1548,6 +1549,11 @@
 			{
 				"name": "startTrackerHost.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerRouteBackend.route",
+				"type": "TrackerHostTarget",
 				"required": true
 			},
 			{
@@ -5354,6 +5360,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRouteBackend",
+				"inputs": [
+					{
+						"name": "trackerRouteBackend.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRouteBackend",
+						"type": "'native' | 'docker'"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerHostStartupEvent",

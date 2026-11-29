@@ -76,7 +76,7 @@
 				"name": "TrackerHubSyncService.constructor.options",
 				"type": "TrackerHubOptions",
 				"required": true,
-				"description": "Provides the TrackerHMAC verifier and journal. Optional collaborators provide machine and run stores, due policy, due grants and the observation clock."
+				"description": "Provides the shared TrackerHMAC verifier and journal, with optional per-node verifiers that override the shared verifier for named nodes. Other collaborators provide telemetry, due policy and the clock."
 			},
 			{
 				"name": "TrackerHubSyncService.handle.request",
@@ -143,6 +143,12 @@
 				"name": "receiveJournalPush.review",
 				"type": "TrackerHubOptions['reviewIncomingAdds']",
 				"required": false
+			},
+			{
+				"name": "receiveJournalPush.scopedNode",
+				"type": "string",
+				"required": false,
+				"description": "Authenticated node whose identity must match the batch and every operation clock."
 			},
 			{
 				"name": "grantDuePermission.options",
@@ -255,7 +261,7 @@
 			{
 				"name": "TrackerHubSyncService.handle",
 				"type": "Promise<Response>",
-				"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 404, 413 or 500."
+				"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 403, 404, 413 or 500. A scoped push returns 403 if its batch contains an operation from another node."
 			},
 			{
 				"name": "TrackerHubSyncService.peers",
@@ -314,7 +320,7 @@
 					{
 						"name": "TrackerHubSyncService.handle",
 						"type": "Promise<Response>",
-						"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 404, 413 or 500."
+						"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 403, 404, 413 or 500. A scoped push returns 403 if its batch contains an operation from another node."
 					}
 				],
 				"errors": [
@@ -435,6 +441,12 @@
 						"name": "receiveJournalPush.review",
 						"type": "TrackerHubOptions['reviewIncomingAdds']",
 						"required": false
+					},
+					{
+						"name": "receiveJournalPush.scopedNode",
+						"type": "string",
+						"required": false,
+						"description": "Authenticated node whose identity must match the batch and every operation clock."
 					}
 				],
 				"outputs": [
@@ -670,7 +682,7 @@
 						"name": "TrackerHubSyncService.constructor.options",
 						"type": "TrackerHubOptions",
 						"required": true,
-						"description": "Provides the TrackerHMAC verifier and journal. Optional collaborators provide machine and run stores, due policy, due grants and the observation clock."
+						"description": "Provides the shared TrackerHMAC verifier and journal, with optional per-node verifiers that override the shared verifier for named nodes. Other collaborators provide telemetry, due policy and the clock."
 					}
 				],
 				"outputs": [
