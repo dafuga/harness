@@ -34,7 +34,7 @@ export function urgentWorkstreamAlerts(
 			kind,
 			host: store.node,
 			identity: episode.id,
-			reason: `${report.title}. ${describeUrgentWorkstream(report)}`
+			reason: `Urgent workstream stalled. ${describeUrgentWorkstream(report)}`
 		};
 	});
 	const next = JSON.stringify(episodes);

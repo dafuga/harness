@@ -63,7 +63,7 @@ function recordLiveActivity(
 ) {
 	if (event?.type !== 'monitor' || event.session !== 'live' || run.started_at == null) return;
 	const { activityAt } = event;
-	if (activityAt === undefined || activityAt <= run.started_at || activityAt > now) return;
+	if (activityAt === undefined || activityAt < run.started_at || activityAt > now) return;
 	database
 		.prepare(
 			`UPDATE runs SET activity_at = ?, observed_at = ?

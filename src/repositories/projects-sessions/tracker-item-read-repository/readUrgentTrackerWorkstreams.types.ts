@@ -29,3 +29,11 @@ export type WorkstreamStepState = TrackerWorkstreamStep & {
 	completed?: TrackerWorkstreamEvidence;
 	blocker?: { id: string; at: number; reason: string };
 };
+
+export type WorkstreamHistory = {
+	status: string | null;
+	evidence: TrackerWorkstreamEvidence[];
+	seen: Set<string>;
+	blockedAt?: number;
+	completed?: TrackerWorkstreamEvidence;
+};

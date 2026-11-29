@@ -151,6 +151,19 @@ operator verifies the stopped database and chooses a rollback.
   `suggestions`; an empty list turns them off. Setting `webhook` also starts
   the hub's recurring scheduler.
 
+- **Urgent workstreams.** Set the parent to urgent, assign its coordinating owner,
+  and use `tracker update ID --workstream JSON`. The JSON takes `review_at`
+  and an ordered `dependencies` array. Each step has a full Tracker `id` and
+  an `action`. An intentional defer carries a `defer` with `reason` and
+  `review_at`. Set `optional` for a defer that does not gate the required steps.
+  Use `tracker update DEPENDENCY --workstream-evidence TEXT` after verifying
+  progress. The digest and watchdog use journaled evidence and confirmed run
+  activity. At two hours without progress on the next required dependency, or
+  when an intentional defer is due for review, the watchdog queues an
+  operational alert for Chief of Staff. The digest carries the blocker,
+  owners and next action, last evidence, and review times. Update the workstream
+  when a hold is reviewed or its dependencies change.
+
 - **Watchdog.** Configure `watchdog.tmux` on each fenced node to run a
   local health scan every ten minutes. Tracker reports missing sessions,
   startup pickers, stranded launches, orphan panes, and panes left after

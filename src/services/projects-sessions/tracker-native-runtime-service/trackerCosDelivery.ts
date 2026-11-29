@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerCosSafetyNotice } from './trackerCosDelivery.types';
@@ -18,6 +19,7 @@ const emergencies = [
 
 /** @pure Prod-down and security asks wait 10 minutes for Chief of Staff instead of 30. */
 export function chiefReviewEmergency(kind: string, reason: string): boolean {
+	if (kind === urgentWorkstreamAlertKind) return false;
 	return (
 		kind === 'chief-review-emergency' ||
 		kind.startsWith('credential exposure') ||
