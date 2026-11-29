@@ -18,6 +18,7 @@
 			"scripts/shared-checks/checkGit.ts",
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
+			"scripts/shared-checks/checkImpactScope.ts",
 			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
@@ -30,6 +31,7 @@
 			"scripts/shared-checks/checkTimeoutReporter.types.ts",
 			"scripts/shared-checks/checkTimeouts.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
+			"scripts/shared-checks/checkVisualSelection.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
@@ -68,6 +70,7 @@
 			"GitHubRun",
 			"GitHubReceipt",
 			"GitHubCheckProof",
+			"scopeCheckImpact",
 			"runCheck",
 			"retryCheckTimeout",
 			"runCheckAttempt",
@@ -119,6 +122,8 @@
 			"unitShard",
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
+			"needsVisualScope",
+			"scopeVisualChecks",
 			"workCheckQueue",
 			"reportCompleted",
 			"CheckPriority",
@@ -331,6 +336,16 @@
 			{
 				"name": "githubCheckProof.plan",
 				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "scopeCheckImpact.base",
+				"type": "RevisionSide",
+				"required": true
+			},
+			{
+				"name": "scopeCheckImpact.head",
+				"type": "RevisionSide",
 				"required": true
 			},
 			{
@@ -714,6 +729,31 @@
 			{
 				"name": "unitWorkerBudget.ceiling",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "needsVisualScope.impact",
+				"type": "Pick<ImpactReport, 'changed'>",
+				"required": true
+			},
+			{
+				"name": "needsVisualScope.scenarios",
+				"type": "ScenarioManifest[]",
+				"required": true
+			},
+			{
+				"name": "scopeVisualChecks.scenarios",
+				"type": "ScenarioManifest[]",
+				"required": true
+			},
+			{
+				"name": "scopeVisualChecks.tests",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "scopeVisualChecks.known",
+				"type": "Pick<ImpactReport, 'scenarios' | 'tests'>",
 				"required": true
 			},
 			{
@@ -1280,6 +1320,29 @@
 					{
 						"name": "githubCheckProof",
 						"type": "GitHubCheckProof | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scopeCheckImpact",
+				"inputs": [
+					{
+						"name": "scopeCheckImpact.base",
+						"type": "RevisionSide",
+						"required": true
+					},
+					{
+						"name": "scopeCheckImpact.head",
+						"type": "RevisionSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopeCheckImpact",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -2211,6 +2274,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "needsVisualScope",
+				"inputs": [
+					{
+						"name": "needsVisualScope.impact",
+						"type": "Pick<ImpactReport, 'changed'>",
+						"required": true
+					},
+					{
+						"name": "needsVisualScope.scenarios",
+						"type": "ScenarioManifest[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "needsVisualScope",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scopeVisualChecks",
+				"inputs": [
+					{
+						"name": "scopeVisualChecks.scenarios",
+						"type": "ScenarioManifest[]",
+						"required": true
+					},
+					{
+						"name": "scopeVisualChecks.tests",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "scopeVisualChecks.known",
+						"type": "Pick<ImpactReport, 'scenarios' | 'tests'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopeVisualChecks",
+						"type": "ScenarioManifest[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "workCheckQueue",
 				"inputs": [
 					{
@@ -2328,6 +2442,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.impact-seeds",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.impact-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-machine-types",
 			"via": "import",
 			"origin": "derived"
@@ -2349,6 +2473,26 @@
 		},
 		{
 			"unit": "function.run-isolated",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.source-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.tree-changes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.units-config",
 			"via": "import",
 			"origin": "derived"
 		},
