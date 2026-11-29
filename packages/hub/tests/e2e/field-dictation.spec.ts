@@ -4,6 +4,7 @@ import { hostedFixture } from './hosted-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 
 const capture = process.env.HARNESS_DICTATION_CAPTURE === '1';
+test.use({ video: capture ? { mode: 'on', size: { width: 390, height: 900 } } : 'off' });
 
 async function mockSpeech(page: Page) {
 	await page.addInitScript(() => {
@@ -63,10 +64,7 @@ function emitSpeech(
 
 for (const width of [390, 834, 1440]) {
 	test.describe(`dictation at ${width}px`, () => {
-		test.use({
-			viewport: { width, height: 900 },
-			video: capture && width === 390 ? { mode: 'on', size: { width, height: 900 } } : 'off'
-		});
+		test.use({ viewport: { width, height: 900 } });
 		test(`chat dictation preserves the draft and never submits at ${width}px`, async ({
 			page
 		}, info) => {
