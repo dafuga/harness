@@ -1,0 +1,61 @@
+{
+	"name": "tracker-stale-running-ggax0r",
+	"goal": "Reconcile an owned Tracker run within minutes when its tmux session and provider are both gone, and admit the pending Codex relaunch without duplicating live work.",
+	"createdAt": "2026-11-29T20:04:44.144Z",
+	"updatedAt": "2026-11-29T20:08:01.036Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:07:59.343Z",
+			"evidence": "MB2 #254 blocked the pinned Codex request while marked running. The installed scheduler subsequently recorded it abandoned. Reproduced the ownership marker surviving a provider exit in a retained tmux pane."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:08:01.036Z",
+			"evidence": "The managed launcher provider fixture covered startup evidence and exit sentinels, but did not make a previously running attempt lose its provider and tmux pane without an exit sentinel. Extend it to cover live, retained-dead, absent and unreadable pane evidence."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
