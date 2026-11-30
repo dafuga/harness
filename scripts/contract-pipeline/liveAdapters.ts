@@ -69,7 +69,7 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 			'--max-budget-usd',
 			String(request.budget),
 			'--json-schema',
-			JSON.stringify(z.toJSONSchema(request.schema, { io: 'input' }))
+			JSON.stringify(z.toJSONSchema(request.schema, { io: 'input', target: 'draft-07' }))
 		],
 		{
 			provider: 'claude',
