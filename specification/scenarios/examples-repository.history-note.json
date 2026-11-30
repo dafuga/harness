@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-repository.history-note",
+	"title": "repository.history-note examples",
+	"kind": "headless",
+	"units": ["repository.history-note"],
+	"builds": [],
+	"states": [
+		{
+			"id": "text-returns-note-or-empty-string",
+			"title": "text returns the raw note of a commit, or an empty string when git has none",
+			"coverage": "required"
+		},
+		{
+			"id": "read-current-notes-reports-foreign-and-broken-lines",
+			"title": "read without a notes revision parses the current note and reports lines that are invalid or for another commit",
+			"coverage": "required"
+		},
+		{
+			"id": "read-at-a-notes-commit-uses-its-tree",
+			"title": "read with a notes revision reads the blob that commit holds for the commit, null holds nothing and a short hash is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "append-adds-new-lines-on-a-private-ref-and-moves-the-notes",
+			"title": "append writes the merged note on a private pending ref and moves the notes ref only if it is unchanged, returning true",
+			"coverage": "required"
+		},
+		{
+			"id": "append-creates-the-notes-ref-when-none-exists",
+			"title": "append starts the notes ref from the all-zero id when there are no notes yet",
+			"coverage": "required"
+		},
+		{
+			"id": "append-with-nothing-new-returns-false",
+			"title": "append returns false and writes nothing when every line is already in the note",
+			"coverage": "required"
+		},
+		{
+			"id": "append-retries-when-the-notes-moved-and-gives-up-after-20-attempts",
+			"title": "append retries when the notes ref moved, and fails with an expected error after 20 attempts",
+			"coverage": "required"
+		},
+		{
+			"id": "merge-unions-another-notes-ref-through-the-private-ref",
+			"title": "merge runs git notes merge with cat_sort_uniq on the private ref and reports whether the notes moved",
+			"coverage": "required"
+		},
+		{
+			"id": "all-reads-every-noted-commit",
+			"title": "all lists the noted commits and reads each note with one batched cat-file",
+			"coverage": "required"
+		},
+		{
+			"id": "verifications-keeps-only-verification-entries-for-their-commit",
+			"title": "verifications returns the valid verification entries of each note and skips other kinds, foreign commits and broken lines, 64 blobs at a time",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/repository.history-note.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"text-returns-note-or-empty-string",
+				"read-current-notes-reports-foreign-and-broken-lines",
+				"read-at-a-notes-commit-uses-its-tree",
+				"append-adds-new-lines-on-a-private-ref-and-moves-the-notes",
+				"append-creates-the-notes-ref-when-none-exists",
+				"append-with-nothing-new-returns-false",
+				"append-retries-when-the-notes-moved-and-gives-up-after-20-attempts",
+				"merge-unions-another-notes-ref-through-the-private-ref",
+				"all-reads-every-noted-commit",
+				"verifications-keeps-only-verification-entries-for-their-commit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"text-returns-note-or-empty-string",
+				"read-current-notes-reports-foreign-and-broken-lines",
+				"read-at-a-notes-commit-uses-its-tree",
+				"append-adds-new-lines-on-a-private-ref-and-moves-the-notes",
+				"append-creates-the-notes-ref-when-none-exists",
+				"append-with-nothing-new-returns-false",
+				"append-retries-when-the-notes-moved-and-gives-up-after-20-attempts",
+				"merge-unions-another-notes-ref-through-the-private-ref",
+				"all-reads-every-noted-commit",
+				"verifications-keeps-only-verification-entries-for-their-commit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"text-returns-note-or-empty-string",
+				"read-current-notes-reports-foreign-and-broken-lines",
+				"read-at-a-notes-commit-uses-its-tree",
+				"append-adds-new-lines-on-a-private-ref-and-moves-the-notes",
+				"append-creates-the-notes-ref-when-none-exists",
+				"append-with-nothing-new-returns-false",
+				"append-retries-when-the-notes-moved-and-gives-up-after-20-attempts",
+				"merge-unions-another-notes-ref-through-the-private-ref",
+				"all-reads-every-noted-commit",
+				"verifications-keeps-only-verification-entries-for-their-commit"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
