@@ -35,7 +35,7 @@ test('idlePrompt rejects typed text, busy output, other cursors and unsafe captu
 	expect(captures.map((capture) => service.idlePrompt(capture))).toEqual(captures.map(() => null));
 	const gemini =
 		'Antigravity CLI\n──────────────\n> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)\n──────────────\n? for shortcuts   auto · Gemini 4 Neon · medium';
-	const active = pane({ currentCommand: 'agy', screen: gemini });
+	const active = pane({ currentCommand: 'bash', screen: gemini });
 	expect(service.deliveryPrompt(active)).toBe('gemini');
 	for (const screen of [
 		gemini.replace(/> Auto mode:.*\n/, '> draft text\n'),
