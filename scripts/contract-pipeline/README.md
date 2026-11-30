@@ -4,25 +4,32 @@ Run from the root of a Harness checkout with Claude Code already signed in and a
 
 ```sh
 mkdir -p .cache/harness
+cat > .cache/harness/placement-verification.json <<'JSON'
+{
+  "function.execution-runtimes-score-resource-host": ["test/utils/execution-runtimes/score-resource-host.test.ts"],
+  "function.execution-runtimes-rank-resource-placement": ["test/utils/execution-runtimes/rank-resource-placement.test.ts"]
+}
+JSON
 bun scripts/contract-pipeline.ts \
   --item h12bs4rq87 \
   --feature placement-contracts \
   --goal 'Refresh placement scoring and ranking contracts without changing behavior' \
   --out .cache/harness/placement-contracts \
   --budget-usd 4 --parallel 3 \
+  --verification-map .cache/harness/placement-verification.json \
   function.execution-runtimes-score-resource-host \
   function.execution-runtimes-rank-resource-placement
 ```
 
-The planner runs once before any owner or writer. The script validates the map against registered units, file ownership and dependency edges. Internal cycles and duplicate normalized responsibilities stop the run. Out-of-scope dependencies stay anchored to their registered units. Include both ends of a connection when you want typed shape checks across it.
+The planner runs once before any owner or writer. The script validates the map against registered units, file ownership and dependency edges. Internal cycles and duplicate normalized responsibilities stop the run. External dependencies come from the pinned registry. Include both ends of a connection to check its types. Pass `--from-scratch` to omit prior contracts from the writer prompts.
 
-Owners publish named shapes before writing begins. The script delivers requests, owner shapes, and consumer responses through `tracker alert --peer` on your item. The named module identities route the corresponding messages to the author sessions. Writers run in parallel up to `--parallel` (8 by default), subject to local Harness resource admission. Claude sessions have no workspace tools.
+Owners publish named shapes before writing begins. The script passes those shapes to their consumers and records each handoff in the run receipt. Proposed shape changes and planner decisions also reach the coordinating Tracker run through `tracker alert --peer`. Owners and writers run in disjoint batches of up to 13 units with up to `--parallel` concurrent calls (8 by default). Harness resource admission applies to each call. Claude sessions have no workspace tools.
 
 Each draft is checked for its sections, exact connection shapes, named states and example references, descriptions, duplicates and size. The writer gets one correction attempt with the exact error. A consumer can ask for a different shape. The planner arbitrates one round of requests, affected owners republish approved shapes, and writers reconcile against the revised shapes. Every contract is checked again before the set locks. Opus independently checks a stable sample of 10%, rounded up to at least one, as drafts pass. Planning, shaping, writing and arbitration use Sonnet 5.5.
 
-The new output directory contains the pinned commit, module map, published shapes, checked drafts and `events.ndjson`. Events include peer messages, checks, timings, reported models and API-equivalent costs. The budget is split across the maximum possible calls and passed to Claude Code as a per-session API cap. The three-module smoke test targets one minute. The 100-module pilot targets ten minutes. The offline tests use injected model and Tracker adapters and make zero paid calls. Update those fixtures alongside changes to the structured responses.
+The new output directory contains the pinned commit, module map, published shapes, checked drafts and `events.ndjson`. Events include peer messages, timings, reported model IDs, provider token counts when available and API-equivalent costs. The budget is split across the maximum possible calls and passed to Claude Code as a per-session API cap. The offline tests use simulated model and Tracker responses and make zero paid calls.
 
-After a successful run, admit the locked tasks from the pinned source commit using the standard module queue. The generated inputs specify Haiku 5.5 medium.
+For builds with module completion checks, supply `--verification-map` with committed runnable tests for every selected unit. The paths are disjoint because each worker can edit its own verification files. After a successful run, admit the locked tasks from the pinned source commit using the standard module queue. The generated inputs specify Haiku 5.5 medium.
 
 ```sh
 out=.cache/harness/placement-contracts

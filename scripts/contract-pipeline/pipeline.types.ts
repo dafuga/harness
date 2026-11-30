@@ -30,6 +30,7 @@ export interface PipelineOptions {
 	feature: TaskFeature;
 	parallel: number;
 	budget: number;
+	verificationFiles?: Record<string, string[]>;
 	out: string;
 	signal: AbortSignal;
 }

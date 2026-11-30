@@ -120,10 +120,14 @@ it('gives the writer the unknown state error and keeps admission closed if the r
 it('batches disjoint fresh drafts and checks every module before locking', async () => {
 	scope.fromScratch = true;
 	options.parallel = 1;
+	options.verificationFiles = { [rank]: ['test/contract-pipeline.test.ts'] };
 	const fixture = mockPipeline('batch');
 	await runPipeline(scope, options, fixture.io);
 	expect(fixture.sessions.filter((label) => label.startsWith('start:write:'))).toHaveLength(1);
 	expect(await readdir(join(options.out, 'tasks'))).toHaveLength(3);
+	const input = JSON.parse(await readFile(join(options.out, 'tasks', 'mock.2.json'), 'utf8'));
+	expect(input.module).toBe(rank);
+	expect(input.verificationFiles).toEqual(options.verificationFiles[rank]);
 });
 
 function mockPipeline(mode: string) {

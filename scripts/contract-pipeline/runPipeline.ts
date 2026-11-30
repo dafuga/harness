@@ -88,13 +88,36 @@ function pipelineSession(
 	io: PipelineAdapters
 ): PipelineRun {
 	const started = performance.now();
-	const budget = callBudget(options.budget, scope.units.length);
 	const record = (event: object) =>
 		appendEvent(options.out, {
 			elapsedMs: Math.round(performance.now() - started),
 			...event
 		});
-	const call = async <T>(
+	const peer = async (from: string, to: string, boundary: string, message: string) => {
+		const line = `Contract ${options.feature.id}: ${from} → ${to} [${boundary}] ${message}`;
+		await io.peer(options.item, line, options.signal);
+		record({ event: 'peer', from, to, interface: boundary, message });
+		io.report(line);
+	};
+	return {
+		scope,
+		call: modelCaller(scope.units.length, options, io, record),
+		peer,
+		record,
+		parallel: options.parallel,
+		out: options.out,
+		schedule: pipelinePool(options.parallel)
+	};
+}
+
+function modelCaller(
+	units: number,
+	options: PipelineOptions,
+	io: PipelineAdapters,
+	record: PipelineRun['record']
+): PipelineRun['call'] {
+	const budget = callBudget(options.budget, units);
+	return async <T>(
 		stage: Stage,
 		schema: z.ZodType<T>,
 		prompt: string,
@@ -105,7 +128,7 @@ function pipelineSession(
 		const begin = performance.now();
 		record({ event: 'start', stage, unit, unitCount, model: expectedModel(stage) });
 		io.report(`${stage} ${unit ?? options.feature.id} · ${expectedModel(stage)}`);
-		const weight = stage === 'plan' || stage === 'arbitrate' ? scope.units.length : unitCount;
+		const weight = stage === 'plan' || stage === 'arbitrate' ? units : unitCount;
 		const result = await io.model({
 			stage,
 			schema,
@@ -120,27 +143,13 @@ function pipelineSession(
 			event: 'finish',
 			stage,
 			unit,
+			unitCount,
 			model: result.model,
 			costUsd: result.costUsd,
 			usage: result.usage,
 			durationMs: Math.round(performance.now() - begin)
 		});
 		return schema.parse(result.data);
-	};
-	const peer = async (from: string, to: string, boundary: string, message: string) => {
-		const line = `Contract ${options.feature.id}: ${from} → ${to} [${boundary}] ${message}`;
-		await io.peer(options.item, line, options.signal);
-		record({ event: 'peer', from, to, interface: boundary, message });
-		io.report(line);
-	};
-	return {
-		scope,
-		call,
-		peer,
-		record,
-		parallel: options.parallel,
-		out: options.out,
-		schedule: pipelinePool(options.parallel)
 	};
 }
 

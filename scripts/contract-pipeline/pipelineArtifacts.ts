@@ -13,7 +13,7 @@ import type {
 } from './pipeline.types';
 
 export async function beginArtifacts(
-	{ out, feature, item }: PipelineOptions,
+	{ out, feature, item, verificationFiles }: PipelineOptions,
 	scope: PipelineScope
 ) {
 	await mkdir(out, { mode: 0o700 });
@@ -23,6 +23,7 @@ export async function beginArtifacts(
 		item,
 		sourceCommit: scope.revision,
 		fromScratch: scope.fromScratch === true,
+		verificationFiles,
 		units: scope.units.map(({ id }) => id)
 	});
 }
@@ -51,7 +52,7 @@ export function appendEvent(out: string, event: object): void {
 }
 
 export async function publishTasks(
-	{ out, feature }: PipelineOptions,
+	{ out, feature, verificationFiles }: PipelineOptions,
 	modules: PlannedModule[],
 	drafts: Draft[]
 ): Promise<void> {
@@ -65,6 +66,7 @@ export async function publishTasks(
 			title: 'Implement ' + unit.id,
 			module: unit.id,
 			moduleGoal: unit.responsibility,
+			verificationFiles: verificationFiles?.[unit.id],
 			wantedContract: draft.contract,
 			instructions: implementationInstructions(unit, draft),
 			model: 'claude-haiku-5-5',
