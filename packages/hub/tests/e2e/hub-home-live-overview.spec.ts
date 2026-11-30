@@ -15,6 +15,7 @@ import {
 	taskCard
 } from './hub-home-live-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { openTasks } from './hub-workspace-fixture';
 const expect = baseExpect.configure({ timeout: 20000 });
 test.setTimeout(90000);
 for (const [device, width, height] of [
@@ -37,6 +38,7 @@ for (const [device, width, height] of [
 		const requests = await productionHome(page, answer);
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		const navigation = await page.goto('/');
+		await openTasks(page);
 
 		const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
 		await expect(page.getByRole('button', { name: /Sessions/ }).first()).toContainText(
@@ -95,6 +97,7 @@ test('a paragraph-long title stays compact and opens full details on a phone', a
 	await productionHome(page, await macAnswer(tracker));
 	await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 	await page.goto('/');
+	await openTasks(page);
 	await page.getByRole('searchbox', { name: 'Search tasks' }).fill('A long recorded title');
 	const trigger = column(page, 'In progress').getByRole('button', {
 		name: item.title,
@@ -130,6 +133,7 @@ test('a change on the Mac shows within one turn, also while change notices are c
 	// The shared Home fixture freezes the date. This case needs time to advance with the timer.
 	await page.clock.setSystemTime(Date.parse(tracker.recordedAt));
 	await page.goto('/');
+	await openTasks(page);
 	const before = liveTitles(
 		tracker,
 		(answer.openAsks ?? []).map((ask) => ask.itemId)
@@ -173,6 +177,7 @@ test('a change on the Mac shows within one turn, also while change notices are c
 test('with no computer linked the board says so and shows no tasks', async ({ page }) => {
 	await productionHome(page);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.getByRole('status').filter({ hasText: 'Connect your Mac' })).toBeVisible();
 	await expect(page.locator('.hb-card')).toHaveCount(0);
 });
@@ -186,6 +191,7 @@ test('a linked Mac that is off is reported as not answering', async ({ page }) =
 	);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
+	await openTasks(page);
 
 	await expect(page.getByRole('status', { name: 'System alerts' })).toContainText(
 		'No linked computer answered'
@@ -202,6 +208,7 @@ test('a Mac app without the overview is asked to update instead of showing a par
 	const { liveOverview: _newer, ...older } = await macAnswer(recordedTracker());
 	await productionHome(page, older);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Update Harness on your Mac' })
 	).toBeVisible();
