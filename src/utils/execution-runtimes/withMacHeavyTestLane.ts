@@ -25,7 +25,7 @@ const shellExclusion = /(^|\s)--exclude(?:=|[ \t]+)(?:"[^"\n]*"|'[^'\n]*'|[^\s;&
 
 export function isHeavyTestCommand(args: readonly string[]): boolean {
 	if (args[0] === 'bun' && args[1] === 'scripts/run-checks.ts') return true;
-	if (args[0] === 'sh' && args[1] === '-c') {
+	if ((args[0] === 'sh' || args[0] === '/bin/sh') && args[1] === '-c') {
 		const script = args[2] ?? '';
 		return heavyRunner.test(script) || vitestE2e.test(script.replace(shellExclusion, '$1'));
 	}
