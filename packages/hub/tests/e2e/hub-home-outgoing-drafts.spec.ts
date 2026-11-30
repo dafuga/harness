@@ -3,9 +3,11 @@ import type {
 	HomeOutgoingAction,
 	HomeOutgoingDraft
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
-import { captureNeedsYou } from './hub-home-capture';
+import { captureChannelFrame, captureNeedsYou, recordChannelWalkthrough } from './hub-home-capture';
 import { hubHomeFixture } from './hub-home-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
+
+if (process.env.HARNESS_AGENT_CHANNEL_VIDEO === '1') test.use({ video: 'on' });
 
 const id = '77ecc6dd-7d69-4c9c-9981-2804ecc6f93c';
 const receipt = 'https://mail.example.test/receipt';
@@ -163,6 +165,7 @@ for (const [size, width, height] of [
 	['phone', 390, 844]
 ] as const) {
 	test(`Hub Agents manages private channel assignments at ${size} width`, async ({ page }) => {
+		if (process.env.HARNESS_AGENT_CHANNEL_VIDEO === '1') test.setTimeout(90_000);
 		await page.setViewportSize({ width, height });
 		await chooseTheme(page, size === 'desktop' ? 'dark' : 'light');
 		await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -183,19 +186,21 @@ for (const [size, width, height] of [
 		const dialog = page.getByRole('dialog', { name: 'Add to channel' });
 		await expect(dialog.getByText('MOCK', { exact: true })).toBeVisible();
 		await expect(dialog.getByText('Team updates', { exact: true })).toBeVisible();
+		await captureChannelFrame(page, `agent-channels-existing-${size}`);
 		await dialog.getByRole('combobox', { name: 'Platform' }).selectOption('messenger');
 		await expect(dialog.getByText(/Personal groups are unavailable/)).toBeVisible();
 		await dialog.getByRole('combobox', { name: 'Platform' }).selectOption('slack');
 		await dialog.getByRole('combobox', { name: 'Workspace' }).selectOption('Harness Dev');
 		await dialog.getByRole('combobox', { name: 'Channel' }).selectOption('release');
-		await captureNeedsYou(page, `agent-channels-setup-${size}`);
+		await captureChannelFrame(page, `agent-channels-setup-${size}`);
 		await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
 		await expect(dialog.getByText('Connected to Release review.')).toBeVisible();
-		await captureNeedsYou(page, `agent-channels-saved-${size}`);
+		await captureChannelFrame(page, `agent-channels-saved-${size}`);
 		await dialog.getByRole('button', { name: 'Disconnect Release review' }).click();
 		await expect(dialog.getByText('Disconnected from Release review.')).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(dialog).toBeHidden();
 		await expect(action).toBeFocused();
+		await recordChannelWalkthrough(page);
 	});
 }
