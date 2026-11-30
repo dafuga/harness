@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-prqTo1/source
+
+ ✓ test/utils/execution-runtimes/with-mac-heavy-test-lane.test.ts (3 tests | 2 skipped) 7ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  16:51:29
+   Duration  8.16s (transform 275ms, setup 326ms, collect 78ms, tests 7ms, environment 0ms, prepare 64ms)
+
