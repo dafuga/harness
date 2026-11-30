@@ -75,12 +75,29 @@ describe('Lists in the Hub shell', () => {
 		};
 		const html = strip(render(HubPagesShell, { props: props as never }).body);
 		const sidebar = html.match(/<nav class="hs-sidebar"[\s\S]*?<\/nav>/)?.[0] ?? '';
-		expect(text(sidebar)).toContain('Reminders 3 Lists Agents');
+		const labels = (navigation: string) =>
+			[...navigation.matchAll(/<(?:button|summary)\b[^>]*aria-label="([^"]+)"/g)].map(
+				([, label]) => label
+			);
+		expect(labels(sidebar).slice(2, 5)).toEqual(['Reminders', 'Lists', 'Agents']);
 		const tabbar = html.match(/<nav class="hs-tabbar"[\s\S]*?<\/nav>/)?.[0] ?? '';
-		// Five tabs, then the More sheet, whose first row is Lists.
-		expect(text(tabbar)).toBe(
-			'Home Tasks Reminders 3 Agents More Lists Projects Scheduled Plans Settings'
-		);
+		expect(labels(tabbar)).toEqual([
+			'Home',
+			'Tasks',
+			'Reminders',
+			'Agents',
+			'More',
+			'Lists',
+			'Projects',
+			'Scheduled',
+			'Plans',
+			'Settings'
+		]);
+		for (const navigation of [sidebar, tabbar]) {
+			const lists = navigation.match(/<button[^>]*data-page="lists"[^>]*>[\s\S]*?<\/button>/);
+			expect(lists?.[0]).toContain('<svg');
+			expect(lists?.[0]).not.toContain('hs-badge');
+		}
 	});
 
 	test('the Lists page carries the Work, Personal and Both switch', () => {
