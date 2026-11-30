@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-30T16:46:07.940Z","name":"xrvxyr-unit-lane-classification","goal":"Keep standard unit checks out of the Mac heavy test lanes while direct E2E and full checks still reserve a lane.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T16:46:21.984Z","loop":"xrvxyr-unit-lane-classification","step":"spec","evidence":"The root test:unit shell command reserves a Mac test lane because its exclusion glob contains .e2e.test.; it should use only ordinary resource admission."}
