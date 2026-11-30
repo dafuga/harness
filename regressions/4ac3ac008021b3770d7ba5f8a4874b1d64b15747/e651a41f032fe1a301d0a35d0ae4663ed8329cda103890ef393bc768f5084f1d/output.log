@@ -1,0 +1,84 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-g8UQ7D/source
+
+ ❯ test/services/projects-sessions/tracker-session-health.test.ts (5 tests | 1 failed) 91ms
+   ✓ holds recovery for a late live pane and reports a stranded launch and an orphan 23ms
+   ✓ reconciles old 'timed_out' receipts only after their local or peer sessions disappear 14ms
+   ✓ reconciles old 'abandoned' receipts only after their local or peer sessions disappear 11ms
+   ✓ reconciles old 'blocked' receipts only after their local or peer sessions disappear 10ms
+   × records retry progress and alerts only after the shared recovery budget fails 18ms
+     → expected '{"abc123def4:missing":{"id":"harbor-m…' to be null
+     → expected [ 'missing' ] to deeply equal []
+     → expected [ 'missing' ] to deeply equal []
+     → expected [ 'missing', 'recovery-failed' ] to deeply equal [ 'recovery-failed' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-session-health.test.ts > records retry progress and alerts only after the shared recovery budget fails
+AssertionError: expected '{"abc123def4:missing":{"id":"harbor-m…' to be null
+
+- Expected: 
+null
+
++ Received: 
+"{\"abc123def4:missing\":{\"id\":\"harbor-mbp-2:abc123def4:missing:1800000000000\",\"item_id\":\"abc123def4\",\"kind\":\"missing\",\"host\":\"harbor-mbp-2\",\"session\":null,\"reason\":\"In-progress item has no live run or session. Tracker is waiting for a free host session slot.\",\"identity\":\"1:1800000000000\",\"at\":1800000000000}}"
+
+ ❯ verifyRecoveryRetryAlerts test/support/trackerSessionRecoveryFixture.ts:51:49
+     49|   seedEndedReceipt(database, { itemId, now, outcome: 'failed', reason:…
+     50|   await tick();
+     51|   expect.soft(store.getMeta('watchdog_alerts')).toBeNull();
+       |                                                 ^
+     52|   for (const attempt of [1, 2, 3]) {
+     53|    at += 120_000;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-session-health.test.ts > records retry progress and alerts only after the shared recovery budget fails
+ FAIL  test/services/projects-sessions/tracker-session-health.test.ts > records retry progress and alerts only after the shared recovery budget fails
+AssertionError: expected [ 'missing' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "missing",
++ ]
+
+ ❯ verifyRecoveryRetryAlerts test/support/trackerSessionRecoveryFixture.ts:59:48
+     57|     JSON.parse(store.getMeta('watchdog_alerts') ?? '{}') as Record<str…
+     58|    );
+     59|    expect.soft(alerts.map(({ kind }) => kind)).toEqual(attempt === 3 ?…
+       |                                                ^
+     60|   }
+     61|   expect(items.getStored(itemId).notes_log.map(({ text }) => text)).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-session-health.test.ts > records retry progress and alerts only after the shared recovery budget fails
+AssertionError: expected [ 'missing', 'recovery-failed' ] to deeply equal [ 'recovery-failed' ]
+
+- Expected
++ Received
+
+  [
++   "missing",
+    "recovery-failed",
+  ]
+
+ ❯ verifyRecoveryRetryAlerts test/support/trackerSessionRecoveryFixture.ts:59:48
+     57|     JSON.parse(store.getMeta('watchdog_alerts') ?? '{}') as Record<str…
+     58|    );
+     59|    expect.soft(alerts.map(({ kind }) => kind)).toEqual(attempt === 3 ?…
+       |                                                ^
+     60|   }
+     61|   expect(items.getStored(itemId).notes_log.map(({ text }) => text)).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  22:26:15
+   Duration  4.32s (transform 527ms, setup 136ms, collect 639ms, tests 91ms, environment 0ms, prepare 29ms)
+
