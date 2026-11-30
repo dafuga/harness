@@ -107,6 +107,11 @@ test('rejects invalid inputs and journals shortened add and update titles', asyn
 		title: 'Replace the fixture panel',
 		notes_log: [{ text: 'Original title: ' + title }]
 	});
+	const retried = await request('/items', 'POST', { title });
+	expect(await retried.json()).toMatchObject({
+		code: 'open_duplicate',
+		matches: [{ id: item.id }]
+	});
 	const rename = 'Inspect every connection before restarting the synthetic ventilation controller';
 	const renamed = await request(`/items/${item.id}`, 'PATCH', {
 		title: rename,

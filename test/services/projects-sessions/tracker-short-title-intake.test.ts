@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { TrackerAdapterRepository } from '../../../src/repositories/projects-sessions/TrackerAdapterRepository';
+import { reviewIncomingAdds } from '../../../src/services/projects-sessions/tracker-node-service/trackerDuplicateAdd';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { adapterFixture, adapterIssue, adapterSourceId } from '../../support/trackerAdapterFixture';
 
 const longTitle =
@@ -46,6 +48,26 @@ test('intake still links an item whose issue reference was shortened away', asyn
 		expect(new TrackerAdapterRepository(database).candidates()).toMatchObject([
 			{ id: 'manual-17', title: 'Bench the valve' }
 		]);
+	} finally {
+		database.close();
+	}
+});
+
+test('goals that only shorten to the same title are not reported as duplicates', () => {
+	const { database, feed, store } = adapterFixture();
+	try {
+		const add = (itemId: string, title: string) =>
+			store.appendLocal({
+				itemId,
+				fields: { title, project: 'fixture', status: 'open', created_at: itemId }
+			});
+		add('first', longTitle);
+		add('other', 'Replace the leaking fixture valve, then repaint every pipe in the pump room');
+		reviewIncomingAdds(store, ['other'], () => feed.now);
+		expect(Object.keys(readWatchdogAlerts(store))).toEqual([]);
+		add('repeat', longTitle);
+		reviewIncomingAdds(store, ['repeat'], () => feed.now);
+		expect(Object.keys(readWatchdogAlerts(store))).toEqual(['duplicate-fleet:repeat']);
 	} finally {
 		database.close();
 	}
