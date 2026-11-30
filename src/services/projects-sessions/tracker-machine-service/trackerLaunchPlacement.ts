@@ -11,14 +11,25 @@ import {
 } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
-import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
+import type {
+	TrackerPlacementCandidate,
+	TrackerWorkKind
+} from '../../../utils/projects-sessions/trackerMachine.types';
+import { trackerMacRole } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
+import {
+	trackerClaudePreferredSince,
+	trackerClaudePreferredUntil
+} from '../tracker-native-runtime-service/trackerProviderPreference';
 
 const runnerAge = 120_000;
+const nucNode = 'dcnuc3';
 const lightKinds = new Set(['docs', 'chore', 'triage']);
 const browserWork = /\b(browser|playwright|e2e)\b/i;
 const buildWork = /^(?:please\s+)?(?:run|start|execute)\b[^\n.!?]*\b(?:builds?|tests?|suites?)\b/i;
 const desktopChrome = /\b(?:chrome|chromium|cdp)\b/i;
+const nucUnsupportedWork =
+	/\b(?:macos|mac\s+os|darwin|xcode|ios|iphone|ipad|simulator|launchctl|launchd|keychain|testflight|safari|colima|daniel-primary-mbp|primary\s+mac|automation[- ]chrome|automation[- ]signin|signed[- ]in\s+browser|logged[- ]in\s+browser|browser\s+(?:login|session|sign[- ]?in)|shared\s+preview)\b|\/Users\/|127\.0\.0\.1:(?:5690|9222|9333|47840)/i;
 
 /** Desktop computer-use requires the primary Mac's browser and session. */
 export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undefined {
@@ -43,14 +54,14 @@ export function trackerLaunchPlacement(
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	if (!project) return undefined;
+	const cli = pickedCli(item, view);
+	if (!cli) return undefined;
 	const sessionSlots = launcherNodes(
 		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
+		{ project, onlyNode: trackerDesktopLaunchHost(item), allowNuc: nucEligible(item, cli) },
 		reserved
 	);
 	if (!sessionSlots.size) return undefined;
-	const cli = pickedCli(item, view.now());
-	if (!cli) return undefined;
 	const work = workShape(item, cli);
 	const placement = view.machines.place({
 		kind: work.kind,
@@ -58,7 +69,7 @@ export function trackerLaunchPlacement(
 		sessionSlots,
 		agentSession: !work.heavy
 	});
-	const best = placement.ranked.find(({ fits }) => fits);
+	const best = preferredCandidate(placement.ranked);
 	if (!best) return undefined;
 	const reasons = best.reasons.slice(0, 2).join('; ');
 	return {
@@ -68,9 +79,57 @@ export function trackerLaunchPlacement(
 	};
 }
 
-function pickedCli(item: TrackerModelItem, now: number): string | undefined {
+function nucEligible(item: TrackerModelItem, cli: string): boolean {
+	return (cli === 'gemini' || cli === 'codex') && !trackerNucWorkHold(item);
+}
+
+export function trackerNucWorkRestricted(item: TrackerModelItem, route?: string): boolean {
+	const excluded = process.env.TRACKER_NUC_EXCLUDED_TERMS?.split(',')
+		.map((term) => term.trim().toLowerCase())
+		.filter(Boolean);
+	if (!excluded?.length || (item.project ?? item.agent)?.toLowerCase() !== 'harness') return true;
+	return [item.project, item.agent, route, ...nucBriefText(item)].some((text) => {
+		const normalized = text?.toLowerCase() ?? '';
+		return excluded.some((term) => normalized.includes(term));
+	});
+}
+
+export function trackerNucWorkHold(item: TrackerModelItem, route?: string): string | null {
+	if (trackerNucWorkRestricted(item, route))
+		return 'Work is outside the configured scope for dcnuc3';
+	const needsMac = nucBriefText(item).some((text) => nucUnsupportedWork.test(text ?? ''));
+	return item.sensitive || trackerDesktopLaunchHost(item) || needsMac
+		? 'Mac-bound or sensitive work is unavailable on dcnuc3'
+		: null;
+}
+
+function nucBriefText(item: TrackerModelItem) {
+	return [
+		item.title,
+		item.notes,
+		item.brief,
+		item.adapter_instructions,
+		...(item.notes_log?.map(({ text }) => text) ?? [])
+	];
+}
+
+function preferredCandidate(ranked: readonly TrackerPlacementCandidate[]) {
+	const fitting = ranked.filter(({ fits }) => fits);
+	return (
+		fitting.find(({ role, status }) => trackerMacRole(role) && status === 'ok') ??
+		fitting.find(({ node }) => node === nucNode) ??
+		fitting[0]
+	);
+}
+
+function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | undefined {
+	const now = view.now();
 	try {
-		return pickTrackerModel(item, { now }).rung.cli;
+		return pickTrackerModel(item, {
+			now,
+			claudePreferredUntil: trackerClaudePreferredUntil(view.machines.store, now),
+			claudePreferredSince: trackerClaudePreferredSince(view.machines.store, now)
+		}).rung.cli;
 	} catch {
 		return undefined;
 	}
@@ -78,7 +137,7 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	{ project, onlyNode, allowNuc }: { project: string; onlyNode?: string; allowNuc: boolean },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
@@ -88,7 +147,12 @@ function launcherNodes(
 			.samples()
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
-			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
+			.filter(
+				({ node, at, runner }) =>
+					fresh(at) &&
+					(!onlyNode || node === onlyNode) &&
+					(node !== nucNode || (allowNuc && runner.automatic_enabled === true))
+			)
 			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
 				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
 					return [];
@@ -130,5 +194,5 @@ function placementKind(work: {
 	if (work.browser) return 'browser-tests';
 	if (work.heavy) return 'build';
 	if (work.light) return 'general';
-	return work.cli === 'codex' ? 'codex' : 'claude';
+	return work.cli === 'claude' ? 'claude' : 'codex';
 }

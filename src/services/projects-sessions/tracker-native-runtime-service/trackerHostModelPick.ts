@@ -115,6 +115,7 @@ function hostSelection(
 }
 
 function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {
+	if (store.node === 'dcnuc3') return false;
 	return !!trackerProviderHold(store, 'codex', at) && !trackerProviderHold(store, 'claude', at);
 }
 

@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerHostResume } from './trackerCrashResume';
+import { trackerNucWorkRestricted } from '../tracker-machine-service/trackerLaunchPlacement';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import {
 	legacyTrackerStartupProbe,
@@ -181,6 +182,13 @@ async function launchApprovedItem(
 			reason: 'Tracker launch no longer has an approved execution directory'
 		};
 	const cpuBudget = trackerCpuBudget(node, item.project ?? item.agent);
+	const brief = formatTrackerHostBrief(item, instructions, {
+		launch: trackerLaunchContext(store, item, reservation.run, route),
+		recovery: reservation.run.launch_source === 'recovery',
+		cpuBudget
+	});
+	if (node === 'dcnuc3' && trackerNucWorkRestricted({ ...item, notes: brief }))
+		return { type: 'startup-failed', reason: 'Work is outside the configured scope for dcnuc3' };
 	return startTrackerHost(
 		driver,
 		{
@@ -190,11 +198,7 @@ async function launchApprovedItem(
 			cpuBudget,
 			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
-			brief: formatTrackerHostBrief(item, instructions, {
-				launch: trackerLaunchContext(store, item, reservation.run, route),
-				recovery: reservation.run.launch_source === 'recovery',
-				cpuBudget
-			})
+			brief
 		},
 		signal
 	);

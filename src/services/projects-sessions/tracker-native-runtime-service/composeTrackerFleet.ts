@@ -98,7 +98,7 @@ export function chooseTrackerFleetHost(
 		if (!held) return choice;
 		const alternate = trackerLaunchPlacement(item, {
 			...view,
-			samples: () => view.samples().filter((raw) => eligibleMac(raw, view, preferred))
+			samples: () => view.samples().filter((raw) => eligibleAlternate(raw, view, preferred))
 		});
 		return alternate
 			? { node: alternate.node, why: `${preferred} held (${held}); placed on ${alternate.node}` }
@@ -120,12 +120,12 @@ function portableMacPreference(
 	);
 }
 
-function eligibleMac(raw: unknown, { machines }: TrackerFleetView, preferred: string) {
+function eligibleAlternate(raw: unknown, { machines }: TrackerFleetView, preferred: string) {
 	const sample = trackerMachineSample.safeParse(raw).data;
 	return (
 		sample &&
 		sample.node !== preferred &&
-		isMac(sample.node) &&
+		(isMac(sample.node) || sample.node === 'dcnuc3') &&
 		sample.runner.automatic_enabled === true &&
 		!machines.peerStartHold(sample.node)
 	);

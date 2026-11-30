@@ -16,6 +16,7 @@ import type {
 	TrackerWorkKind,
 	TrackerWorkDemand
 } from './trackerMachine.types';
+import type { FitHoldInput } from './placeTrackerWork.types';
 
 export const trackerWorkRamGB: Record<TrackerWorkKind, number> = {
 	codex: 1.5,
@@ -110,12 +111,7 @@ function candidate(
 		placementCapacity(row, sample),
 		reserved?.get(node) ?? noWork
 	);
-	const holds = fitHolds(row, sample, {
-		demand,
-		free,
-		agentSession: isAgentSession(request),
-		slots
-	});
+	const holds = fitHolds(row, sample, { demand, free, request, slots });
 	const cpuHeavy = kind === 'browser-tests' || kind === 'build';
 	const score =
 		matchScore(demand, free, sample, { cpuHeavy, slots }) - (role === 'shared' ? 25 : 0);
@@ -171,28 +167,28 @@ function placementHeadroom(
 function fitHolds(
 	row: TrackerMachineRow,
 	sample: TrackerResourceSample,
-	{
-		demand,
-		free,
-		agentSession,
-		slots
-	}: {
-		demand: TrackerWorkDemand;
-		free: TrackerWorkDemand;
-		agentSession: boolean;
-		slots?: number;
-	}
+	{ demand, free, request, slots }: FitHoldInput
 ): string[] {
 	const holds: string[] = [];
+	const agentSession = isAgentSession(request);
 	const overload = agentSession ? trackerSessionOverload(row) : row.status === 'overloaded';
 	if (overload) holds.push(`overloaded: ${row.reasons.join('; ')}`);
+	const provider = providerHold(row.node, request.kind);
+	if (provider) holds.push(provider);
 	if (free.ramGB < demand.ramGB) holds.push('insufficient RAM below the utilisation target');
 	if (!agentSession && free.cores < demand.cores)
 		holds.push('insufficient free cores below the utilisation target');
-	if (row.role === 'shared' && (sample.load[1] ?? 0) > trackerBusyLoadPerCore * sample.cores)
-		holds.push('shared box is already busy');
+	if (sharedBusy(row, sample)) holds.push('shared box is already busy');
 	if (slots === 0) holds.push('no available launcher session slot');
 	return holds;
+}
+
+function providerHold(node: string, kind?: TrackerWorkKind): string | undefined {
+	return node === 'dcnuc3' && kind === 'claude' ? 'Claude is unavailable on dcnuc3' : undefined;
+}
+
+function sharedBusy(row: TrackerMachineRow, sample: TrackerResourceSample): boolean {
+	return row.role === 'shared' && (sample.load[1] ?? 0) > trackerBusyLoadPerCore * sample.cores;
 }
 
 function matchScore(
