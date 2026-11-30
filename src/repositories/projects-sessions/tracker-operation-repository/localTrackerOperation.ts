@@ -6,6 +6,20 @@ import type { TrackerLocalOperation, TrackerOperation } from '../TrackerOperatio
 const maxTitleCodePoints = 70;
 export const originalTitlePrefix = 'Original title: ';
 
+/**
+ * SQL for the full title behind an item's current title, for matching: shortening can drop the words
+ * that identify a job. The note journaled with that title shares its clock, so one key finds it.
+ */
+export function submittedTitleSql(item: string): string {
+	const start = originalTitlePrefix.length + 1;
+	const end = 'instr(n.text, char(10) || char(10))';
+	return `coalesce((SELECT substr(n.text, ${start},
+		CASE ${end} WHEN 0 THEN length(n.text) ELSE ${end} - ${start} END)
+		FROM item_notes n WHERE n.item_id = ${item}.id
+		AND n.hlc = json_extract(${item}.clocks, '$.title')
+		AND substr(n.text, 1, ${start - 1}) = '${originalTitlePrefix}'), ${item}.title)`;
+}
+
 export function localTrackerOperation(
 	database: SqliteDatabase,
 	request: TrackerLocalOperation,

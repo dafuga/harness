@@ -1,5 +1,5 @@
-import { originalTitlePrefix } from './tracker-operation-repository/localTrackerOperation';
 // @harness-uid u_eug7dfr5kp
+import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerAdapterCandidate,
@@ -10,11 +10,7 @@ import type {
 
 /** Tracker links and receipts, on the same connection as the item journal. */
 const candidateQuery = `
-	SELECT id, title, agent, project, kind, notes, adapter_instructions, (
-		SELECT json_extract(ops.fields, '$."note+"') FROM ops
-		WHERE ops.item_id = items.id AND json_extract(ops.fields, '$.title') IS NOT NULL
-		ORDER BY ops.hlc DESC, ops.op_id DESC LIMIT 1
-	) AS title_note
+	SELECT id, ${submittedTitleSql('items')} AS title, agent, project, kind, notes, adapter_instructions
 	FROM items WHERE deleted = 0 AND title IS NOT NULL ORDER BY created_at, id`;
 
 export class TrackerAdapterRepository {
@@ -110,13 +106,6 @@ export class TrackerAdapterRepository {
 
 	/** Issue references can be shortened out of a title, so intake matches the submitted one. */
 	candidates(): TrackerAdapterCandidate[] {
-		const rows = this.database.prepare(candidateQuery).all() as (TrackerAdapterCandidate & {
-			title_note: string | null;
-		})[];
-		return rows.map(({ title_note: note, ...item }) =>
-			note?.startsWith(originalTitlePrefix)
-				? { ...item, title: note.slice(originalTitlePrefix.length).split('\n\n', 1)[0] }
-				: item
-		);
+		return this.database.prepare(candidateQuery).all() as TrackerAdapterCandidate[];
 	}
 }

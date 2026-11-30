@@ -1,6 +1,7 @@
 // @harness-uid u_xba7ieg4je
 import type { SqliteDatabase, SqliteStatement } from '../../core/development-tooling/sqliteTypes';
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
+import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import { formatTrackerDigest } from './tracker-item-read-repository/formatTrackerDigest';
@@ -60,7 +61,7 @@ export class TrackerItemReadRepository {
 	candidates(): TrackerItemRow[] {
 		return this.database
 			.prepare(
-				`SELECT * FROM items WHERE ${visibleItems} AND
+				`SELECT *, ${submittedTitleSql('items')} AS submitted_title FROM items WHERE ${visibleItems} AND
 				 (status <> 'done' OR (next_step IS NOT NULL AND needs_daniel = 1 AND resolved = 0))`
 			)
 			.all() as TrackerItemRow[];
