@@ -40,7 +40,8 @@ export async function runTaskPipeline(
 	const quotaStopPercent = options.quotaStopPercent ?? DEFAULT_QUOTA_STOP_PERCENT;
 	const store = new PipelineStore(options.dbPath ?? defaultPipelineDbPath(root));
 	const adapters =
-		adaptersOverride ?? (mock ? createMockPipelineAdapters() : createLivePipelineAdapters(root));
+		adaptersOverride ??
+		(mock ? createMockPipelineAdapters() : createLivePipelineAdapters(root, options.runner));
 	try {
 		const run = store.createRun({
 			id: `pipe-${randomUUID().slice(0, 8)}`,

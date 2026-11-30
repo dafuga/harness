@@ -51,6 +51,7 @@ export class TaskPipelineCommand {
 				parsePercent,
 				DEFAULT_QUOTA_STOP_PERCENT
 			)
+			.option('--runner <mode>', 'Execution runner: local or tracker.', 'local')
 			.option('--mock', 'Use deterministic network-free mock adapters (forbidden in production).')
 			.option('--skip-review', 'Skip final one-shot integration review.')
 			.option('--json', 'Print JSON summary.')
@@ -77,10 +78,9 @@ export class TaskPipelineCommand {
 			.option('--db <file>', 'Path to SQLite checkpoint database.')
 			.option('--json', 'Print JSON summary.')
 			.description('Read durable pipeline state from SQLite.')
-			.action((flags: { run: string; db?: string }) => {
-				const summary = getPipelineStatus(process.cwd(), flags.run, flags.db);
-				console.log(JSON.stringify(summary, null, 2));
-			});
+			.action((flags: { run: string; db?: string }) =>
+				console.log(JSON.stringify(getPipelineStatus(process.cwd(), flags.run, flags.db), null, 2))
+			);
 	}
 
 	private async executeRun(flags: PipelineRunFlags): Promise<void> {
@@ -98,6 +98,7 @@ export class TaskPipelineCommand {
 					dbPath: flags.db,
 					maxConcurrency: flags.maxConcurrency,
 					quotaStopPercent: flags.quotaStop,
+					runner: flags.runner === 'tracker' ? 'tracker' : 'local',
 					mock: flags.mock,
 					skipIntegrationReview: flags.skipReview
 				},

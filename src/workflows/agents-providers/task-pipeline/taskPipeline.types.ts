@@ -196,6 +196,7 @@ export interface PipelineOptions {
 	readonly maxConcurrency?: number;
 	readonly quotaStopPercent?: number;
 	readonly mock?: boolean;
+	readonly runner?: 'local' | 'tracker';
 	readonly skipIntegrationReview?: boolean;
 }
 
@@ -210,5 +211,6 @@ export type {
 	QuotaGateDecision,
 	RecordAttemptInput,
 	TrackerPlaceCandidate,
-	TrackerPlaceResponse
+	TrackerPlaceResponse,
+	TrackerShowPayload
 } from './taskPipelineAdapters.types';
