@@ -11,6 +11,8 @@ afterEach(async () => {
 interface MockCdpOptions {
 	tabUrl: string;
 	domHostname: string;
+	debuggerUrl?: string;
+	redirectDiscovery?: boolean;
 	domOk?: boolean;
 	domReason?: string;
 	fieldCount?: number;
@@ -38,7 +40,11 @@ async function startMockCdp(options: MockCdpOptions) {
 	const server: Server = createServer((req, res) => {
 		const addr = server.address();
 		const port = typeof addr === 'object' && addr ? addr.port : 0;
-		if (req.url !== '/json/list') {
+		if (req.url === '/json/list' && options.redirectDiscovery) {
+			res.writeHead(302, { Location: '/redirected-targets' }).end();
+			return;
+		}
+		if (req.url !== '/json/list' && req.url !== '/redirected-targets') {
 			res.writeHead(404).end();
 			return;
 		}
@@ -48,7 +54,8 @@ async function startMockCdp(options: MockCdpOptions) {
 					id: 'page-1',
 					type: 'page',
 					url: options.tabUrl,
-					webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/page/page-1`
+					webSocketDebuggerUrl:
+						options.debuggerUrl ?? `ws://127.0.0.1:${port}/devtools/page/page-1`
 				}
 			])
 		);
@@ -116,7 +123,7 @@ test('preflights and fills password + confirm fields solely via Input.insertText
 	expect(cdp.evalExpressions.join('\n')).not.toContain(secret);
 });
 
-test('refuses non-password fields and mismatched origins', async () => {
+test('refuses unsafe debugging endpoints, non-password fields and mismatched origins', async () => {
 	const wrongHost = await startMockCdp({
 		tabUrl: 'https://x.com/signup',
 		domHostname: 'evil-x.com'
@@ -136,4 +143,26 @@ test('refuses non-password fields and mismatched origins', async () => {
 	await expect(
 		adapter.preflight({ browser: nonPassword.endpoint, site: 'x.com', fill: 'focused' })
 	).rejects.toThrow(/masked password field/u);
+
+	const browser = await startMockCdp({
+		tabUrl: 'https://x.com/signup',
+		domHostname: 'x.com'
+	});
+	const unexpectedEndpoint = await startMockCdp({
+		tabUrl: 'https://x.com/signup',
+		domHostname: 'x.com',
+		debuggerUrl: browser.endpoint.replace('http:', 'ws:') + '/devtools/page/page-1'
+	});
+	const redirectedDiscovery = await startMockCdp({
+		tabUrl: 'https://x.com/signup',
+		domHostname: 'x.com',
+		redirectDiscovery: true
+	});
+	await expect(
+		adapter.preflight({ browser: unexpectedEndpoint.endpoint, site: 'x.com', fill: 'focused' })
+	).rejects.toThrow(/must match the discovery endpoint/u);
+	await expect(
+		adapter.preflight({ browser: redirectedDiscovery.endpoint, site: 'x.com', fill: 'focused' })
+	).rejects.toThrow(/Could not list tabs/u);
+	expect(browser.evalExpressions).toEqual([]);
 });
