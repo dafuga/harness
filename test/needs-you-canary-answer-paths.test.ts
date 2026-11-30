@@ -41,27 +41,30 @@ describe('needs-you canary reads what each app really writes', () => {
 		canarySurfaces.filter((app) => app !== surface).map((app) => [surface, app] as const)
 	);
 
-	// The Hub web path is the shared Home writer, which the app surfaces also use.
-	const shared = ([surface, app]: readonly [CanarySurface, CanarySurface]) =>
-		app === 'web' && surface !== 'web';
-
-	test.each(crossed.filter((pair) => !shared(pair)))(
-		'fails a %s ask answered through the %s app',
-		async (surface, app) => {
-			const { outcome } = await judged(surface, app);
-			expect(outcome).toMatchObject({ state: 'failed' });
-		}
-	);
+	test.each(crossed)('fails a %s ask answered through the %s app', async (surface, app) => {
+		const { outcome } = await judged(surface, app);
+		expect(outcome.state).toBe('failed');
+	});
 });
 
 describe('needs-you canary and the shared Home writer', () => {
-	test.each(['mac', 'iphone'] as const)(
-		'cannot confirm the device of a %s ask answered on an app Home screen',
+	test.each(canarySurfaces)(
+		'passes a %s Home tap only when the stored source matches',
 		async (surface) => {
-			const { item, outcome } = await judged(surface, surface, tapAppHome);
-			expect(item.answered_by).toBe('Daniel via Hub');
-			expect(outcome.state).toBe('unconfirmed');
-			expect(outcome.detail).toContain('cannot name the device');
+			const home =
+				(origin: CanarySurface): typeof tapThrough.web =>
+				(tracker, id, ask, option) =>
+					tapAppHome(tracker, id, ask, { option, origin });
+			const { item, outcome } = await judged(surface, surface, home(surface));
+			expect(item).toMatchObject({
+				answered_by: 'Daniel via Hub',
+				answer_origin: surface
+			});
+			expect(outcome.state).toBe('passed');
+			for (const other of canarySurfaces.filter((origin) => origin !== surface)) {
+				const result = await judged(surface, other, home(other));
+				expect(result.outcome.state).toBe('failed');
+			}
 		}
 	);
 
@@ -74,7 +77,7 @@ describe('needs-you canary and the shared Home writer', () => {
 			byHand: true
 		});
 		const id = await raise(tracker, ask);
-		await tapAppHome(tracker, id, ask, 3);
+		await tapAppHome(tracker, id, ask, { option: 3, origin: surface });
 		const item = await tracker.read(`/items/${id}`);
 		expect(judgeAnswer(item, ask).state).toBe('failed');
 	});
