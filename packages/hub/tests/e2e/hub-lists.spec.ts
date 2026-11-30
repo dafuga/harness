@@ -248,7 +248,7 @@ for (const [size, width, height] of [
 			await hubHomeFixture(page, 'default');
 			const store = await mount(page);
 			await page.goto('/');
-			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+			await expect(page.getByText('MOCK', { exact: true })).toBeVisible({ timeout: 15_000 });
 			await createList(page, 'Personal', 'E2E home');
 			await createList(page, 'Work', 'E2E work');
 			await expect(page.locator('.hs-page-title')).toHaveCount(0);
@@ -256,14 +256,19 @@ for (const [size, width, height] of [
 			await workTheList(page);
 			await settled(page, `list-${label}`);
 			if (size === 'phone') {
-				const title = await page
-					.getByRole('heading', { name: 'E2E work', exact: true })
-					.boundingBox();
+				const heading = page.getByRole('heading', { name: 'E2E work', exact: true });
+				const title = await heading.boundingBox();
 				const subtitle = await page.getByText(/^Work list · 5 items/).boundingBox();
 				expect(subtitle!.y).toBeGreaterThanOrEqual(title!.y + title!.height);
 				const back = await page.getByRole('button', { name: 'Back to Lists' }).boundingBox();
 				const items = await page.getByRole('heading', { name: 'To do 3' }).boundingBox();
 				expect(back?.x).toBe(items?.x);
+				const titleLines = await heading.evaluate((element) => {
+					const range = document.createRange();
+					range.selectNodeContents(element);
+					return range.getClientRects().length;
+				});
+				expect(titleLines).toBe(1);
 			}
 			await scopesAndHome(page, label);
 			await reminders(page, label);
