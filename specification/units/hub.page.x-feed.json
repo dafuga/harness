@@ -19,7 +19,7 @@
 		"symbols": ["load", "actions", "+page"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "+page.props",
@@ -50,7 +50,9 @@
 					{
 						"name": "load.setHeaders",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "SvelteKit supplies the response header setter; the load only sets cache-control.",
+						"unknownReason": "SvelteKit supplies the response header setter; the load only sets cache-control."
 					}
 				],
 				"outputs": [
@@ -77,7 +79,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
 			"via": "import",
 			"origin": "derived"
 		},

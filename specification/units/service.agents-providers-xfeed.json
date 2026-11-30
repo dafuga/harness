@@ -11,6 +11,7 @@
 		"source": ["src/services/agents-providers/XFeedService.ts"],
 		"symbols": [
 			"xFeedToolName",
+			"xFeedSources",
 			"XFeedService",
 			"XFeedService.constructor",
 			"XFeedService.read",
@@ -19,7 +20,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "XFeedService.constructor.options",
@@ -39,7 +40,9 @@
 			{
 				"name": "xFeedSource.input",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"description": "Model-supplied tool input is checked at runtime and must name exactly one known source.",
+				"unknownReason": "Model-supplied tool input is checked at runtime and must name exactly one known source."
 			}
 		],
 		"outputs": [
@@ -62,8 +65,9 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown"
+				"name": "XFeedReadError",
+				"type": "thrown",
+				"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
 			}
 		],
 		"errorStatus": "unknown",
@@ -90,11 +94,12 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown"
+						"name": "XFeedReadError",
+						"type": "thrown",
+						"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "XFeedService.agentTool",
@@ -114,7 +119,9 @@
 					{
 						"name": "xFeedSource.input",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "Model-supplied tool input is checked at runtime and must name exactly one known source.",
+						"unknownReason": "Model-supplied tool input is checked at runtime and must name exactly one known source."
 					}
 				],
 				"outputs": [
@@ -145,11 +152,12 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown"
+						"name": "XFeedReadError",
+						"type": "thrown",
+						"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		]
 	},

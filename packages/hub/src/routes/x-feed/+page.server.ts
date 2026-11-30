@@ -6,7 +6,7 @@ import {
 	XFeedService,
 	xFeedSource
 } from '../../../../../src/services/agents-providers/XFeedService';
-import { xFeedMockCases } from '../../../../../src/services/agents-providers/x-feed-service/xFeed.types';
+import { xFeedMockCases } from '../../../../../src/services/agents-providers/x-feed-service/mockXFeed';
 import type { Actions, PageServerLoad } from './$types';
 
 function mockEnabled(): boolean {

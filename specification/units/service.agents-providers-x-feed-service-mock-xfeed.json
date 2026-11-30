@@ -9,10 +9,10 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/x-feed-service/mockXFeed.ts"],
-		"symbols": ["mockXFeed"]
+		"symbols": ["xFeedMockCases", "mockXFeed"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "mockXFeed.source",
@@ -34,8 +34,9 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown"
+				"name": "XFeedFixtureError",
+				"type": "thrown",
+				"description": "The selected failure fixture is unavailable or rate limited."
 			}
 		],
 		"errorStatus": "unknown",
@@ -63,11 +64,12 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown"
+						"name": "XFeedFixtureError",
+						"type": "thrown",
+						"description": "The selected failure fixture is unavailable or rate limited."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

@@ -12,6 +12,13 @@ const textBySource: Record<XFeedSource, readonly [string, string][]> = {
 	list: []
 };
 
+export const xFeedMockCases: readonly XFeedMockCase[] = [
+	'ok',
+	'unavailable',
+	'rate-limited',
+	'malformed'
+];
+
 /** Synthetic fixture using the existing X digest's browser reader response shape. */
 export function mockXFeed(source: XFeedSource, mockCase: XFeedMockCase = 'ok'): unknown[] | object {
 	if (mockCase === 'unavailable') throw new Error('X feed is unavailable.');

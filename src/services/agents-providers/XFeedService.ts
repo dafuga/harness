@@ -2,10 +2,16 @@
 import type { AgentToolDefinition } from './AgentToolSafetyService.types';
 import { mockXFeed } from './x-feed-service/mockXFeed';
 import { parseXPosts } from './x-feed-reader-service/parseXPosts';
-import { xFeedSources } from './x-feed-service/xFeed.types';
 import type { XFeedMockCase, XFeedSnapshot, XFeedSource } from './x-feed-service/xFeed.types';
 
 export const xFeedToolName = 'read_my_x_feed';
+export const xFeedSources: readonly XFeedSource[] = [
+	'following',
+	'forYou',
+	'mentions',
+	'bookmarks',
+	'list'
+];
 
 /** Development-only X feed reader and its broker definition. */
 export class XFeedService {

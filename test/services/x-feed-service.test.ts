@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { AgentToolSafetyService, XFeedService, xFeedToolName } from '../../src/lib/runtime';
-import { xFeedSources } from '../../src/services/agents-providers/x-feed-service/xFeed.types';
+import { xFeedSources } from '../../src/services/agents-providers/XFeedService';
 import { agentId, fixture } from './agents-providers/agent-tool-safety.fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
