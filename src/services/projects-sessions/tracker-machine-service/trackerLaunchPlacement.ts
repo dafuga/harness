@@ -80,7 +80,7 @@ export function trackerLaunchPlacement(
 }
 
 function nucEligible(item: TrackerModelItem, cli: string): boolean {
-	return (cli === 'gemini' || cli === 'codex') && !trackerNucWorkHold(item);
+	return (cli === 'gemini' || cli === 'codex' || cli === 'claude') && !trackerNucWorkHold(item);
 }
 
 export function trackerNucWorkRestricted(item: TrackerModelItem, route?: string): boolean {
