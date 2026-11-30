@@ -57,7 +57,7 @@ async function sendTrustKeys(pane: TrackerClaudeTrustPane, keys: string, signal:
 	writeFileSync(join(pane.directory, 'trust-confirmed'), '', { mode: 0o600, flag: 'wx' });
 	const { tmux, socket, name, token } = pane;
 	const detached = `#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_attached},0}}`;
-	const guard = keys === 'Enter' ? `#{&&:${detached},#{==:#{pane_current_command},agy}}` : detached;
+	const guard = keys === 'Enter' ? `#{&&:${detached},#{==:#{HARNESS_TRACKER_GEMINI},1}}` : detached;
 	const sent = await runTrackerHostCommand(
 		tmux,
 		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: ${keys}`],
