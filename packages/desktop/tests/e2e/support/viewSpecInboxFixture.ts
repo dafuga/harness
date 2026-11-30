@@ -13,7 +13,7 @@ import type { Tracker } from './viewSpecInboxFixture.types';
 export const specItem = 'fixturespec';
 
 /** A real in-memory Tracker with one flagged spec review. */
-export async function specTracker(markdown: string, title: string) {
+export async function specTracker(markdown: string, title: string, legacyTitle?: string) {
 	const database = new DatabaseSync(':memory:');
 	const now = () => Date.UTC(2026, 10, 21, 12);
 	const store = new TrackerPersistenceService(database, 'fixture-mac', { now });
@@ -22,6 +22,9 @@ export async function specTracker(markdown: string, title: string) {
 	const api = new TrackerLocalApiService(store, items, { now, runs });
 	const fields = { title: 'Fixture spec', project: 'Fixture', status: 'open' };
 	store.appendLocal({ itemId: specItem, fields });
+	// Model a stored item from before the journal began shortening titles.
+	if (legacyTitle)
+		database.prepare('UPDATE items SET title = ? WHERE id = ?').run(legacyTitle, specItem);
 	const fetcher = (async (input: string | URL, init?: RequestInit) =>
 		api.handle(new Request(String(input), init))) as typeof fetch;
 	const flagged = await fetcher(`http://127.0.0.1:7701/items/${specItem}/flag`, {

@@ -14,7 +14,7 @@ export async function boardHome(
 	page: Page,
 	size: keyof typeof sizes,
 	scheme: 'light' | 'dark' = 'dark',
-	{ older = false, questions = 0, extraTasks = 0 } = {}
+	{ older = false, questions = 0, extraTasks = 0, legacyAskTitle = '' } = {}
 ) {
 	await page.setViewportSize(sizes[size]);
 	await chooseTheme(page, scheme);
@@ -26,6 +26,7 @@ export async function boardHome(
 		route.fulfill({ json: { granted: false, snapshot: null } })
 	);
 	const sources = boardSample();
+	if (legacyAskTitle) sources.items.find(({ id }) => id === 'catalogue')!.title = legacyAskTitle;
 	sources.items.push(...extraQuestions(questions));
 	const template = sources.items[0];
 	for (let index = 1; index <= extraTasks; index++) {
