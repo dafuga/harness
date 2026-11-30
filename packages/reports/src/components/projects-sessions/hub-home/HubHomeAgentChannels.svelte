@@ -73,6 +73,7 @@
 		error = '';
 		try {
 			choices = await changeAgentChannel(agentId, room, connect);
+			installation = '';
 			roomId = '';
 			status = connect ? `Connected to ${room.name}.` : `Disconnected from ${room.name}.`;
 		} catch (cause) {
@@ -111,7 +112,7 @@
 						<hx-option value="telegram">Telegram</hx-option>
 						<hx-option value="messenger">Messenger</hx-option>
 					</Select>
-					{#if platform === 'slack' || platform === 'telegram'}
+					{#if installations.length}
 						{#key platform}
 							<Select
 								label={platform === 'slack' ? 'Workspace' : 'Bot'}
@@ -161,17 +162,19 @@
 				<hx-ul class="po-items">
 					{#each connected as room (room.id)}
 						<hx-li class="po-item">
-							<hx-div class="po-item-text">
-								<hx-span class="po-item-title">{room.name}</hx-span>
-								<hx-span class="po-item-meta">{room.installation}</hx-span>
+							<hx-div class="po-item-open">
+								<hx-div class="po-item-text">
+									<hx-span class="po-item-title">{room.name}</hx-span>
+									<hx-span class="po-item-meta">{room.installation}</hx-span>
+								</hx-div>
+								<hx-button
+									class="po-action"
+									type="button"
+									disabled={busy}
+									aria-label={`Disconnect ${room.name}`}
+									onclick={() => update(room, false)}>Disconnect</hx-button
+								>
 							</hx-div>
-							<hx-button
-								class="po-action"
-								type="button"
-								disabled={busy}
-								aria-label={`Disconnect ${room.name}`}
-								onclick={() => update(room, false)}>Disconnect</hx-button
-							>
 						</hx-li>
 					{/each}
 				</hx-ul>

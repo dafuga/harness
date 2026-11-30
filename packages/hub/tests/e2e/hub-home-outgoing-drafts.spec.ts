@@ -195,6 +195,7 @@ for (const [size, width, height] of [
 		await captureChannelFrame(page, `agent-channels-setup-${size}`);
 		await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
 		await expect(dialog.getByRole('status')).toContainText('Connected to Release review.');
+		await expect(dialog.getByRole('combobox', { name: 'Workspace' })).toHaveCount(0);
 		await captureChannelFrame(page, `agent-channels-saved-${size}`);
 		await dialog.getByRole('button', { name: 'Disconnect Release review' }).click();
 		await expect(dialog.getByRole('status')).toContainText('Disconnected from Release review.');
