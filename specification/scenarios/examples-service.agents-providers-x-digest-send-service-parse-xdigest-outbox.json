@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-x-digest-send-service-parse-xdigest-outbox",
+	"title": "service.agents-providers-x-digest-send-service-parse-xdigest-outbox examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-x-digest-send-service-parse-xdigest-outbox"],
+	"builds": [],
+	"states": [
+		{
+			"id": "accepts-messages",
+			"title": "A same-day file with messages is returned",
+			"coverage": "required"
+		},
+		{
+			"id": "accepts-blocked",
+			"title": "A same-day blocked file is returned",
+			"coverage": "required"
+		},
+		{
+			"id": "wrong-day-rejected",
+			"title": "A file for another day is rejected",
+			"coverage": "required"
+		},
+		{
+			"id": "bounds-rejected",
+			"title": "Out-of-bounds messages are rejected",
+			"coverage": "required"
+		},
+		{
+			"id": "extra-or-bad-shape-rejected",
+			"title": "Extra keys such as a destination and bad shapes are rejected",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-x-digest-send-service-parse-xdigest-outbox.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"accepts-messages",
+				"accepts-blocked",
+				"wrong-day-rejected",
+				"bounds-rejected",
+				"extra-or-bad-shape-rejected"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"accepts-messages",
+				"accepts-blocked",
+				"wrong-day-rejected",
+				"bounds-rejected",
+				"extra-or-bad-shape-rejected"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"accepts-messages",
+				"accepts-blocked",
+				"wrong-day-rejected",
+				"bounds-rejected",
+				"extra-or-bad-shape-rejected"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
