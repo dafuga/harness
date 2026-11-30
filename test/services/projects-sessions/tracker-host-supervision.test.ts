@@ -113,6 +113,8 @@ test('systemd gets a restarting service and a persistent 4-hourly health timer',
 		const unit = readFileSync(join(units, 'harness-tracker.service'), 'utf8');
 		expect(unit).toContain('ExecStart="/opt/harness bin/harness" "tracker" "serve"');
 		expect(unit).toContain('Restart=always');
+		// Agent tmux sessions run inside this unit; a restart must end only the service itself.
+		expect(unit).toMatch(/^KillMode=process$/mu);
 		const timer = readFileSync(join(units, 'harness-tracker-health.timer'), 'utf8');
 		expect(timer).toContain('OnCalendar=*-*-* 04:00:00 Europe/Lisbon');
 		expect(timer).toContain('OnActiveSec=5min');

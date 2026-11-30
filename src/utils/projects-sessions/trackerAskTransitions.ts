@@ -47,12 +47,7 @@ function clearedChoice(item: TrackerItemSnapshot): TrackerItemInput {
 	return item.answer_option ? { answer_option: null } : {};
 }
 
-/** Answer an ask by tapping one of its options, or with free text ("Other"). */
-function trackerAnswerItem(
-	item: TrackerItemSnapshot,
-	body: TrackerItemInput,
-	context: TrackerItemMutationContext
-): TrackerItemChange {
+function assertDeliveryReviewAnswer(item: TrackerItemSnapshot, body: TrackerItemInput): void {
 	const review = deliveryReviewKind(item.question);
 	if (
 		body.review_question !== undefined &&
@@ -64,6 +59,15 @@ function trackerAnswerItem(
 		);
 	if (review && body.option === 2)
 		throw trackerItemError('Include a comment when requesting changes', 409);
+}
+
+/** Answer an ask by tapping one of its options, or with free text ("Other"). */
+function trackerAnswerItem(
+	item: TrackerItemSnapshot,
+	body: TrackerItemInput,
+	context: TrackerItemMutationContext
+): TrackerItemChange {
+	assertDeliveryReviewAnswer(item, body);
 	if (body.option === undefined) return answerWithText(item, body, context);
 	if (body.review_screenshot)
 		throw trackerItemError('A screenshot goes with a written request for changes');
