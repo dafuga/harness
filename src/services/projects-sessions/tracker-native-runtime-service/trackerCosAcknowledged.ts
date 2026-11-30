@@ -72,11 +72,11 @@ function conditionChanged(
 	if (request === undefined) return 'review-changed';
 	if (now >= scheduledAlertDeadline(request, at)) return 'time-window-passed';
 	if (!row) return undefined;
-	if (supersededByBlockedRun(store, alert, row)) return 'run-finished-blocked';
+	if (supersededByFinishedRun(store, alert, row)) return 'run-superseded';
 	return itemChange(store, alert, row) ?? supersedingActivity(store, alert);
 }
 
-function supersededByBlockedRun(
+function supersededByFinishedRun(
 	store: TrackerPersistenceService,
 	alert: TrackerWatchdogAlert,
 	row: TrackerAcknowledgementRow
@@ -84,7 +84,6 @@ function supersededByBlockedRun(
 	const { kind, reason, host, item_id, at } = alert;
 	if (
 		kind !== 'alert' ||
-		row.status !== 'blocked' ||
 		row.needs_daniel ||
 		row.chief_review ||
 		isCosQuestion(alert) ||
@@ -96,11 +95,12 @@ function supersededByBlockedRun(
 		({ node, state, outcome, started_at, ended_at }) =>
 			node === host &&
 			state === 'finished' &&
-			outcome === 'blocked' &&
 			started_at != null &&
 			started_at <= at &&
 			ended_at != null &&
-			at < ended_at
+			at < ended_at &&
+			(outcome === 'blocked' ||
+				runs.some(({ started_at: next }) => next != null && next >= ended_at))
 	);
 }
 
