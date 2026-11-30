@@ -1,0 +1,168 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-hQ87I4
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 5 tests using 1 worker
+FFFFF
+
+  1) tests/e2e/hub-home-quota.spec.ts:143:2 › weekly quota leads the compact readings at 1440px ────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' })
+    Timeout: 5000ms
+    Expected pattern: /^Claude\s+Weekly 41% left\s+5-hour 62% left$/
+    Received string:  "Claude
+    Current week (all models)
+    41% left · Resets Tue 10:39 · in 2d 12h
+    5-hour: 62% left, resets 10:39"
+
+    Call log:
+      - Expect "toHaveText" getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' })
+        13 × locator resolved to <span class="hb-meter">…</span>
+           - unexpected value "Claude
+    Current week (all models)
+    41% left · Resets Tue 10:39 · in 2d 12h
+    5-hour: 62% left, resets 10:39"
+
+
+      34 | /** The words a person can see: a phone and a wide screen show different ones. */
+      35 | const reads = (page: Page, provider: 'Claude' | 'Codex', words: RegExp) =>
+    > 36 | 	expect(meter(page, provider)).toHaveText(words, { useInnerText: true });
+         | 	                              ^
+      37 |
+      38 | async function openDialog(page: Page) {
+      39 | 	await strip(page).click();
+        at reads (/workspace/packages/hub/tests/e2e/hub-home-quota.spec.ts:36:32)
+        at /workspace/packages/hub/tests/e2e/hub-home-quota.spec.ts:150:9
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-quota-weekly-quot-9ac3a--compact-readings-at-1440px/error-context.md
+
+  2) tests/e2e/hub-home-quota.spec.ts:143:2 › weekly quota leads the compact readings at 390px ─────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' })
+    Timeout: 5000ms
+    Expected pattern: /^Claude\s+Weekly 41% left\s+5-hour 62% left$/
+    Received string:  "Claude
+    Current week (all models)
+    41% left · Resets Tue 10:39 · in 2d 12h
+    5-hour: 62% left, resets 10:39"
+
+    Call log:
+      - Expect "toHaveText" getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Quota details' }).locator('.hb-meter').filter({ hasText: 'Claude' })
+        13 × locator resolved to <span class="hb-meter">…</span>
+           - unexpected value "Claude
+    Current week (all models)
+    41% left · Resets Tue 10:39 · in 2d 12h
+    5-hour: 62% left, resets 10:39"
+
+
+      34 | /** The words a person can see: a phone and a wide screen show different ones. */
+      35 | const reads = (page: Page, provider: 'Claude' | 'Codex', words: RegExp) =>
+    > 36 | 	expect(meter(page, provider)).toHaveText(words, { useInnerText: true });
+         | 	                              ^
+      37 |
+      38 | async function openDialog(page: Page) {
+      39 | 	await strip(page).click();
+        at reads (/workspace/packages/hub/tests/e2e/hub-home-quota.spec.ts:36:32)
+        at /workspace/packages/hub/tests/e2e/hub-home-quota.spec.ts:150:9
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-quota-weekly-quot-ec5fe-e-compact-readings-at-390px/error-context.md
+
+  3) tests/e2e/hub-home-usage.spec.ts:13:2 › desktop: Home shows model usage for the last hour and 24 hours 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+        14 × locator resolved to <ul class="hh-usage-list" aria-label="By model">…</ul>
+           - unexpected value "visible"
+
+
+      35 | 			await section.screenshot({ path: test.info().outputPath(`usage-summary-${device}.png`) });
+      36 | 		}
+    > 37 | 		await expect(models).toBeHidden();
+         | 		                     ^
+      38 | 		await breakdown.click();
+      39 | 		await expect(models.getByRole('listitem')).toHaveCount(2, { timeout: 20000 });
+      40 | 		await expect(models.getByRole('listitem').first()).toContainText('Claude Opus');
+        at /workspace/packages/hub/tests/e2e/hub-home-usage.spec.ts:37:24
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-usage-desktop-Hom-add51--the-last-hour-and-24-hours/error-context.md
+
+  4) tests/e2e/hub-home-usage.spec.ts:13:2 › tablet: Home shows model usage for the last hour and 24 hours 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+        14 × locator resolved to <ul class="hh-usage-list" aria-label="By model">…</ul>
+           - unexpected value "visible"
+
+
+      35 | 			await section.screenshot({ path: test.info().outputPath(`usage-summary-${device}.png`) });
+      36 | 		}
+    > 37 | 		await expect(models).toBeHidden();
+         | 		                     ^
+      38 | 		await breakdown.click();
+      39 | 		await expect(models.getByRole('listitem')).toHaveCount(2, { timeout: 20000 });
+      40 | 		await expect(models.getByRole('listitem').first()).toContainText('Claude Opus');
+        at /workspace/packages/hub/tests/e2e/hub-home-usage.spec.ts:37:24
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-usage-tablet-Home-10e8c--the-last-hour-and-24-hours/error-context.md
+
+  5) tests/e2e/hub-home-usage.spec.ts:13:2 › phone: Home shows model usage for the last hour and 24 hours 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Model usage' }).getByRole('list', { name: 'By model' })
+        14 × locator resolved to <ul class="hh-usage-list" aria-label="By model">…</ul>
+           - unexpected value "visible"
+
+
+      35 | 			await section.screenshot({ path: test.info().outputPath(`usage-summary-${device}.png`) });
+      36 | 		}
+    > 37 | 		await expect(models).toBeHidden();
+         | 		                     ^
+      38 | 		await breakdown.click();
+      39 | 		await expect(models.getByRole('listitem')).toHaveCount(2, { timeout: 20000 });
+      40 | 		await expect(models.getByRole('listitem').first()).toContainText('Claude Opus');
+        at /workspace/packages/hub/tests/e2e/hub-home-usage.spec.ts:37:24
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-usage-phone-Home--ffc42--the-last-hour-and-24-hours/error-context.md
+
+  5 failed
+    tests/e2e/hub-home-quota.spec.ts:143:2 › weekly quota leads the compact readings at 1440px ─────
+    tests/e2e/hub-home-quota.spec.ts:143:2 › weekly quota leads the compact readings at 390px ──────
+    tests/e2e/hub-home-usage.spec.ts:13:2 › desktop: Home shows model usage for the last hour and 24 hours 
+    tests/e2e/hub-home-usage.spec.ts:13:2 › tablet: Home shows model usage for the last hour and 24 hours 
+    tests/e2e/hub-home-usage.spec.ts:13:2 › phone: Home shows model usage for the last hour and 24 hours 
