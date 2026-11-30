@@ -20,11 +20,16 @@ scripted check to run after it is deployed:
   pressing that option on the "Blocked - needs you" row. A row without option buttons fails.
 - A surface named in `--tap` is answered by Daniel by hand. This is the only way for the Mac app
   and the iPhone.
-- A surface passes only when the Tracker then reads back its own app's `answered_by`, with
+- A surface passes only when the Tracker then reads back the `answered_by` that proves it, with
   `answer_option` and `answer` equal to the named option, on an ask that was unanswered when the
-  surface was reached. `answered_by` is `Daniel via Hub` for Hub web, `daniel` for the Mac app and
-  `Daniel` for the iPhone. `test/needs-you-canary-answer-paths.test.ts` reads each from that app's
-  write code, so a change there fails the test.
+  surface was reached. That is `Daniel via Hub` for Hub web, `daniel` for the Mac app's Needs you
+  page and `Daniel` for the iPhone's replica intent. `test/needs-you-canary-answer-paths.test.ts`
+  reads each from that app's write code, so a change there fails the test.
+- The Home screens of the Mac and iPhone apps answer through the linked Mac and also record
+  `Daniel via Hub`. A right option read that way on a Mac or iPhone ask is `unconfirmed`: it is not
+  a failed answer, and it does not pass, because a tap in Hub web or on the other device reads the
+  same. The release stays held. A wrong option or any other actor fails. Until answers record the
+  answering device (q84bd0), a person has to confirm which app sent an unconfirmed answer.
 - `answered_by` names the write path, not the device or the person's hands. A Hub tap in a phone
   browser reads as Hub web, and `daniel` is also what `tracker answer` writes without `--by`, so the
   Mac result also rests on the instruction.
