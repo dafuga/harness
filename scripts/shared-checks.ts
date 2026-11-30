@@ -120,14 +120,18 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 		exact: values.exact
 	};
 	pinCandidate(request);
+	let id: string;
 	try {
-		queue.add(request, values.supersede);
+		id = queue.add(request, values.supersede);
 	} catch (error) {
 		unpinCandidate(request);
 		throw error;
 	}
-	console.error(`Queued shared check ${request.id} for ${request.commit}.`);
-	return request;
+	if (id !== request.id) unpinCandidate(request);
+	console.error(
+		`${id === request.id ? 'Queued' : 'Resuming'} shared check ${id} for ${request.commit}.`
+	);
+	return { ...request, id };
 }
 
 function checkPriority(value: string): CheckRequest['priority'] {
