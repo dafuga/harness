@@ -8,10 +8,7 @@ import {
 	readFollowUpFixtureItems
 } from '../../support/trackerAdapterFixture';
 
-test(
-	'poll reconciles all open tracked GitHub issues and routes missing items to CoS',
-	proveTrackedGithubReconciliation
-);
+test('poll routes missing items to CoS', proveTrackedGithubReconciliation);
 
 test('poll dry-run deduplicates explicit backfill without moving the source cursor', async () => {
 	const { database, feed, readIssues, readTimeline, service, store } = adapterFixture({
