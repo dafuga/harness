@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { taskInputSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { loadScope } from '../scripts/contract-pipeline/loadScope';
 import { runPipeline } from '../scripts/contract-pipeline/runPipeline';
@@ -59,70 +59,64 @@ afterEach(async () => {
 	await rm(tmp, { recursive: true, force: true });
 });
 
-describe('scripted contract pipeline (MOCK provider and Tracker)', () => {
-	it('publishes the owner shape first, runs parallel writers and checks each draft before locking', async () => {
-		const fixture = mockPipeline('repair');
-		await runPipeline(scope, options, fixture.io);
-		expect(fixture.sessions.filter((label) => label === 'start:plan')).toHaveLength(1);
-		expect(fixture.peak()).toBe(2);
-		expect(fixture.sessions.indexOf('end:shape:' + score)).toBeLessThan(
-			fixture.sessions.indexOf('start:write:' + rank)
-		);
-		expect(fixture.sessions.filter((label) => label.startsWith('start:spot-check:'))).toHaveLength(
-			1
-		);
-		expect(fixture.peer.mock.calls.map(([, message]) => message)).toEqual([
-			expect.stringContaining(`${rank} → ${score} [${shape.name}]`),
-			expect.stringContaining(`${score} → ${rank} [${shape.name}] Published`),
-			expect.stringContaining(`${rank} → ${score} [${shape.name}] Accepted`)
-		]);
-		const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
-		expect(events).toContain('uses must match this owner-published connection');
-		expect(events.match(/"event":"checker-passed"/g)).toHaveLength(3);
-		const output = join(options.out, 'tasks');
-		const tasks = await Promise.all(
-			(await readdir(output)).map(async (name) =>
-				taskInputSchema.parse(JSON.parse(await readFile(join(output, name), 'utf8')))
-			)
-		);
-		expect(tasks.map(({ module }) => module).sort()).toEqual([clock, rank, score].sort());
-		expect(tasks.every(({ model }) => model === 'claude-haiku-5-5')).toBe(true);
-		expect(tasks.find(({ module }) => module === rank)?.instructions).toContain(shape.returns);
-	});
+it('publishes the owner shape first, runs parallel writers and checks each draft before locking', async () => {
+	const fixture = mockPipeline('repair');
+	await runPipeline(scope, options, fixture.io);
+	expect(fixture.sessions.filter((label) => label === 'start:plan')).toHaveLength(1);
+	expect(fixture.peak()).toBe(2);
+	expect(fixture.sessions.indexOf('end:shape:' + score)).toBeLessThan(
+		fixture.sessions.indexOf('start:write:' + rank)
+	);
+	expect(fixture.sessions.filter((label) => label.startsWith('start:spot-check:'))).toHaveLength(1);
+	expect(fixture.peer.mock.calls.map(([, message]) => message)).toEqual([
+		expect.stringContaining(`${rank} → ${score} [${shape.name}]`),
+		expect.stringContaining(`${score} → ${rank} [${shape.name}] Published`),
+		expect.stringContaining(`${rank} → ${score} [${shape.name}] Accepted`)
+	]);
+	const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
+	expect(events).toContain('uses must match this owner-published connection');
+	expect(events.match(/"event":"checker-passed"/g)).toHaveLength(3);
+	const output = join(options.out, 'tasks');
+	const tasks = await Promise.all(
+		(await readdir(output)).map(async (name) =>
+			taskInputSchema.parse(JSON.parse(await readFile(join(output, name), 'utf8')))
+		)
+	);
+	expect(tasks.map(({ module }) => module).sort()).toEqual([clock, rank, score].sort());
+	expect(tasks.every(({ model }) => model === 'claude-haiku-5-5')).toBe(true);
+	expect(tasks.find(({ module }) => module === rank)?.instructions).toContain(shape.returns);
+});
 
-	it('arbitrates a request and permits only the owner to republish before locking the new shape', async () => {
-		const fixture = mockPipeline('change');
-		await runPipeline(scope, options, fixture.io);
-		expect(fixture.sessions.filter((label) => label === 'start:arbitrate')).toHaveLength(1);
-		expect(fixture.sessions.filter((label) => label === 'start:shape:' + score)).toHaveLength(2);
-		expect(fixture.sessions.filter((label) => label === 'start:shape:' + rank)).toHaveLength(0);
-		const published = JSON.parse(await readFile(join(options.out, 'connections.2.json'), 'utf8'));
-		expect(published).toEqual({ [score]: [changed] });
-		const messages = fixture.peer.mock.calls.map(([, message]) => message).join('\n');
-		expect(messages).toContain('Change requested');
-		expect(messages).toContain('planner → ' + score);
-		expect(messages).toContain('Published ' + JSON.stringify(changed));
-	});
+it('arbitrates a request and permits only the owner to republish before locking the new shape', async () => {
+	const fixture = mockPipeline('change');
+	await runPipeline(scope, options, fixture.io);
+	expect(fixture.sessions.filter((label) => label === 'start:arbitrate')).toHaveLength(1);
+	expect(fixture.sessions.filter((label) => label === 'start:shape:' + score)).toHaveLength(2);
+	expect(fixture.sessions.filter((label) => label === 'start:shape:' + rank)).toHaveLength(0);
+	const published = JSON.parse(await readFile(join(options.out, 'connections.2.json'), 'utf8'));
+	expect(published).toEqual({ [score]: [changed] });
+	const messages = fixture.peer.mock.calls.map(([, message]) => message).join('\n');
+	expect(messages).toContain('Change requested');
+	expect(messages).toContain('planner → ' + score);
+	expect(messages).toContain('Published ' + JSON.stringify(changed));
+});
 
-	it('rejects a plan gap before any downstream paid call or peer message', async () => {
-		map.modules.pop();
-		const fixture = mockPipeline('pass');
-		await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow('Module map omits');
-		expect(fixture.sessions).toEqual(['start:plan', 'end:plan']);
-		expect(fixture.peer).not.toHaveBeenCalled();
-	});
+it('rejects a plan gap before any downstream paid call or peer message', async () => {
+	map.modules.pop();
+	const fixture = mockPipeline('pass');
+	await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow('Module map omits');
+	expect(fixture.sessions).toEqual(['start:plan', 'end:plan']);
+	expect(fixture.peer).not.toHaveBeenCalled();
+});
 
-	it('gives the writer the unknown state error and keeps admission closed if the repair fails', async () => {
-		const fixture = mockPipeline('missing-state');
-		await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow(
-			'references unknown state'
-		);
-		expect(fixture.sessions.filter((label) => label === 'start:write:' + rank)).toHaveLength(2);
-		expect(await readdir(options.out)).toEqual(
-			expect.arrayContaining(['module-map.json', 'events.ndjson'])
-		);
-		expect(await readdir(options.out)).not.toContain('tasks');
-	});
+it('gives the writer the unknown state error and keeps admission closed if the repair fails', async () => {
+	const fixture = mockPipeline('missing-state');
+	await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow('references unknown state');
+	expect(fixture.sessions.filter((label) => label === 'start:write:' + rank)).toHaveLength(2);
+	expect(await readdir(options.out)).toEqual(
+		expect.arrayContaining(['module-map.json', 'events.ndjson'])
+	);
+	expect(await readdir(options.out)).not.toContain('tasks');
 });
 
 function mockPipeline(mode: string) {
@@ -162,18 +156,14 @@ function response(stage: string, mode: string, prompt: string) {
 	const feedback = '\nCorrect this exact checker error: ';
 	const [source, error] = prompt.split(feedback);
 	const { work } = JSON.parse(source.split('Evidence (JSON):\n')[1]) as { work: WriterWork };
-	return draft(work, mode, error);
+	if (error) expect(error).toContain(mode === 'repair' ? shape.returns : '"missing"');
+	return draft(work, work.unit.id === rank ? mode : 'pass', error);
 }
 
 function draft(work: WriterWork, mode: string, error?: string) {
-	const use =
-		work.unit.id === rank && mode === 'repair' && !error
-			? [{ owner: score, shape: changed }]
-			: work.uses;
-	if (error && mode === 'repair') expect(error).toContain(shape.returns);
-	if (error && mode === 'missing-state') expect(error).toContain('"missing"');
-	const rankWantsChange = work.unit.id === rank && mode === 'change' && work.canRequestChanges;
-	const badState = work.unit.id === rank && mode === 'missing-state';
+	const use = mode === 'repair' && !error ? [{ owner: score, shape: changed }] : work.uses;
+	const rankWantsChange = mode === 'change' && work.canRequestChanges;
+	const badState = mode === 'missing-state';
 	return {
 		contract: {
 			responsibility: work.unit.responsibility,
