@@ -12,9 +12,11 @@ export function attachHubNavHints(shell: HTMLElement, showHint: ShowNavHint) {
 	const listeners = new AbortController();
 	const { signal } = listeners;
 	let leaveTimer: ReturnType<typeof setTimeout>;
+	let pinned = false;
 	const cancelLeave = () => clearTimeout(leaveTimer);
-	const show = (control: HTMLElement | null) => {
+	const show = (control: HTMLElement | null, touch = false) => {
 		cancelLeave();
+		pinned = touch;
 		showHint(control);
 	};
 	const leave = () => {
@@ -22,14 +24,14 @@ export function attachHubNavHints(shell: HTMLElement, showHint: ShowNavHint) {
 		leaveTimer = setTimeout(() => show(null), 150);
 	};
 	const hover = (event: PointerEvent) => {
-		if (event.pointerType === 'touch') return;
+		if (pinned || event.pointerType === 'touch') return;
 		if (event.target instanceof Element && event.target.closest('[data-hs-nav-hint]'))
 			cancelLeave();
 		const control = navControl(event.target);
 		if (control) show(control);
 	};
 	const depart = (event: PointerEvent) => {
-		if (event.pointerType === 'touch') return;
+		if (pinned || event.pointerType === 'touch') return;
 		const control = navControl(event.target);
 		if (
 			control &&
@@ -40,8 +42,11 @@ export function attachHubNavHints(shell: HTMLElement, showHint: ShowNavHint) {
 	};
 	shell.addEventListener('pointerover', hover, { signal });
 	shell.addEventListener('pointerout', depart, { signal });
-	attachKeyboardHints(shell, show, signal);
-	const cancelHold = attachTouchHold(shell, show, signal);
+	const showFocused = (control: HTMLElement | null) => {
+		if (!pinned) show(control);
+	};
+	attachKeyboardHints(shell, showFocused, () => show(null), signal);
+	const cancelHold = attachTouchHold(shell, (control) => show(control, Boolean(control)), signal);
 	return {
 		destroy() {
 			listeners.abort();
@@ -51,7 +56,12 @@ export function attachHubNavHints(shell: HTMLElement, showHint: ShowNavHint) {
 	};
 }
 
-function attachKeyboardHints(shell: HTMLElement, show: ShowNavHint, signal: AbortSignal) {
+function attachKeyboardHints(
+	shell: HTMLElement,
+	show: ShowNavHint,
+	close: () => void,
+	signal: AbortSignal
+) {
 	const focus = (event: FocusEvent) => {
 		const control = navControl(event.target);
 		if (control?.matches(':focus-visible')) show(control);
@@ -60,7 +70,7 @@ function attachKeyboardHints(shell: HTMLElement, show: ShowNavHint, signal: Abor
 		if (navControl(event.target)) show(null);
 	};
 	const dismiss = (event: KeyboardEvent) => {
-		if (event.key === 'Escape') show(null);
+		if (event.key === 'Escape') close();
 	};
 	shell.addEventListener('focusin', focus, { signal });
 	shell.addEventListener('focusout', blur, { signal });

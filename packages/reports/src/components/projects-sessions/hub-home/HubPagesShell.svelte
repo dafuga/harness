@@ -75,6 +75,7 @@
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
 	const scoped = $derived(SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
+	const badgeId = $props.id();
 	let hintControl = $state<HTMLElement | null>(null);
 	let hintBubble = $state<HTMLSpanElement>();
 	$effect(() => {
@@ -114,7 +115,7 @@
 		class="hs-nav-item"
 		data-page={page.id}
 		aria-label={page.label}
-		aria-description={badge ? `${badge} ${page.id === 'tasks' ? 'need you' : 'due'}` : undefined}
+		aria-describedby={badge ? `${badgeId}-${page.id}` : undefined}
 		aria-current={activePage === page.id ? 'page' : undefined}
 		onclick={(event: Event) => navigate(page.id, event)}
 	>
@@ -128,7 +129,7 @@
 		class="hs-nav-item"
 		data-action="vault"
 		aria-label="Vault"
-		aria-description={vaultPending ? `${vaultPending} pending` : undefined}
+		aria-describedby={vaultPending ? `${badgeId}-vault` : undefined}
 		onclick={openVault}>{@render navMark('shield', vaultPending)}</hx-button
 	>
 {/snippet}
@@ -154,10 +155,12 @@
 					>
 				{/if}
 				{#if alerts.needsYou > 0}
-					<hx-span class="hs-alert" data-kind="needs-you">{alerts.needsYou} need you</hx-span>
+					<hx-span class="hs-alert" data-kind="needs-you" id={`${badgeId}-tasks`}
+						>{alerts.needsYou} need you</hx-span
+					>
 				{/if}
 				{#if alerts.remindersDue > 0}
-					<hx-span class="hs-alert" data-kind="reminders"
+					<hx-span class="hs-alert" data-kind="reminders" id={`${badgeId}-reminders`}
 						>{alerts.remindersDue} reminders due</hx-span
 					>
 				{/if}
@@ -195,9 +198,8 @@
 					class="hs-nav-item"
 					aria-label="More"
 					data-current={morePages.some(({ id }) => id === activePage) || undefined}
-					aria-description={onOpenVault && vaultPending
-						? `${vaultPending} Vault requests pending`
-						: undefined}>{@render navMark('more', onOpenVault ? vaultPending : 0)}</hx-summary
+					aria-describedby={onOpenVault && vaultPending ? `${badgeId}-vault` : undefined}
+					>{@render navMark('more', onOpenVault ? vaultPending : 0)}</hx-summary
 				>
 				<hx-div class="hs-more-list">
 					{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
@@ -205,6 +207,9 @@
 				</hx-div>
 			</hx-details>
 		</hx-nav>
+	{/if}
+	{#if onOpenVault && vaultPending}
+		<hx-span hidden id={`${badgeId}-vault`}>{vaultPending} Vault requests pending</hx-span>
 	{/if}
 	{#if hintControl}
 		<hx-span class="hx-tip hs-nav-hint" data-hs-nav-hint role="tooltip" bind:this={hintBubble}
