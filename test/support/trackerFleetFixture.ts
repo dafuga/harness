@@ -20,7 +20,6 @@ export const hubNode = 'daniel-primary-mbp';
 export const peerNode = 'harbor-mbp-2';
 export const minute = 60_000;
 export const signal = new AbortController().signal;
-
 /** A hub and a spoke that report the readings each test sets, over the signed sync wire. */
 export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 	const clock = { at: Date.parse('2026-11-26T12:00:00Z') };

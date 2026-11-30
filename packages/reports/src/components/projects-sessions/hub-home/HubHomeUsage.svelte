@@ -61,9 +61,6 @@
 				>Share is an estimate: tokens weighted by API list price, not the provider's own quota
 				count. Antigravity use is not counted.</hx-p
 			>
-			{#if usage[selected].consumerListTruncated}
-				<hx-p>A computer had too many sessions to list, so the top list may miss some.</hx-p>
-			{/if}
 			{#each hubUsageCoverage(usage.coverage) as line (line)}
 				<hx-p>{line}</hx-p>
 			{/each}

@@ -34,6 +34,6 @@ export async function readQuotaTranscript(
 	}
 }
 
-export function missingQuotaPath(error: NodeJS.ErrnoException) {
+export function missingQuotaPath(error: Error & { code?: string }) {
 	return error.code === 'ENOENT';
 }

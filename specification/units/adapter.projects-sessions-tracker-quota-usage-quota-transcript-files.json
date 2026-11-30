@@ -42,7 +42,7 @@
 			},
 			{
 				"name": "missingQuotaPath.error",
-				"type": "NodeJS.ErrnoException",
+				"type": "Error & { code?: string }",
 				"required": true
 			}
 		],
@@ -130,7 +130,7 @@
 				"inputs": [
 					{
 						"name": "missingQuotaPath.error",
-						"type": "NodeJS.ErrnoException",
+						"type": "Error & { code?: string }",
 						"required": true
 					}
 				],

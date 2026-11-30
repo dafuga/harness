@@ -15,12 +15,13 @@ const models = z.enum([
 	'Claude Haiku',
 	'Codex Sol',
 	'Codex Terra',
+	'Codex Luna',
 	'Gemini',
 	'Other models'
 ]);
 const window = z.object({
 	consumerListTruncated: z.literal(true).optional(),
-	models: total.extend({ model: models }).array().max(8),
+	models: total.extend({ model: models }).array().max(9),
 	consumers: total.extend({ session, itemId: session.optional() }).array().max(250)
 });
 

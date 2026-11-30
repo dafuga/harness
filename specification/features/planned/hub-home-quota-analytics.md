@@ -10,3 +10,6 @@ Tracker item c0nxdqvtqw.
 - Read Gemini CLI transcript counters when present. Antigravity run coverage remains unknown until its transcript or status-line token shape is verified against an authorized session. A quota balance, launch count or guessed usage cannot fill a token window.
 
 API weights for Codex Sol, Codex Terra, and supported Gemini models use the published standard text-token rates. Claude uses the rates specified in the task. Missing price weights are counted separately.
+
+- Codex Luna is listed by name with no price share because no verified list price is recorded. Other unpriced models are grouped as Other models.
+- Home shows the Model usage section below the board only when a linked computer (or the Mac itself) sends usage reports. The stored Hub copy never holds them.

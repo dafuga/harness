@@ -25,6 +25,8 @@ const modelFamilies = [
 	[/^claude(?:-\d+)?-haiku(?:-|$)/i, 'Claude Haiku'],
 	[/^gpt-[\d.]+-sol(?:-|$)/i, 'Codex Sol'],
 	[/^gpt-[\d.]+-terra(?:-|$)/i, 'Codex Terra'],
+	// Listed by name; no verified list price is recorded, so it gets no share.
+	[/^gpt-[\d.]+-luna(?:-|$)/i, 'Codex Luna'],
 	[/^gemini-/i, 'Gemini']
 ] as const;
 

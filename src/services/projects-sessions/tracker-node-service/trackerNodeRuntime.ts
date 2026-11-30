@@ -54,8 +54,7 @@ export function trackerNodeRuntime(
 		ladderConfig,
 		automaticEnabled: trackerAutomaticSetting(config),
 		machineSampler: new TrackerMachineSamplerAdapter(config.node, configuredTmux(config)),
-		// A held rehearsal node reports nothing about this computer's model use.
-		quotaUsage: hostEffectsHeld ? undefined : localTrackerQuotaUsage,
+		quotaUsage: localTrackerQuotaUsage,
 		syncResponder: configuredSyncResponder(config, secret),
 		outgoingProvider: configuredOutgoingProvider(config, {
 			gmail: process.env.HARNESS_TRACKER_OUTGOING_GMAIL_BINDING,

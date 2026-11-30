@@ -35,7 +35,8 @@ export function composeTrackerFleet(
 		machines,
 		fleet,
 		scheduler,
-		quotaUsage: options.quotaUsage?.(runs, options)
+		// A held rehearsal node reports nothing about this computer's model use.
+		quotaUsage: options.hostEffectsHeld ? undefined : options.quotaUsage?.(runs, options)
 	});
 	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
 	return {
