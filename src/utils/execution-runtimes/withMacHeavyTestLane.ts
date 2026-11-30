@@ -25,16 +25,16 @@ const shellExclusion = /(^|\s)--exclude(?:=|[ \t]+)(?:"[^"\n]*"|'[^'\n]*'|[^\s;&
 
 export function isHeavyTestCommand(args: readonly string[]): boolean {
 	if (args[0] === 'bun' && args[1] === 'scripts/run-checks.ts') return true;
-	if ((args[0] === 'sh' || args[0] === '/bin/sh') && args[1] === '-c') {
-		const script = args[2] ?? '';
-		return heavyRunner.test(script) || vitestE2e.test(script.replace(shellExclusion, '$1'));
-	}
-	if (heavyRunner.test(args.join(' '))) return true;
-	const filters = args.filter(
-		(arg, index) =>
-			arg !== '--exclude' && !arg.startsWith('--exclude=') && args[index - 1] !== '--exclude'
-	);
-	return vitestE2e.test(filters.join(' '));
+	const shell = (args[0] === 'sh' || args[0] === '/bin/sh') && args[1] === '-c';
+	const command = shell
+		? (args[2] ?? '').replace(shellExclusion, '$1')
+		: args
+				.filter(
+					(arg, index) =>
+						arg !== '--exclude' && !arg.startsWith('--exclude=') && args[index - 1] !== '--exclude'
+				)
+				.join(' ');
+	return heavyRunner.test(command) || vitestE2e.test(command);
 }
 
 /** Apply the same lane budget across worktrees and resource homes for the OS account. */
