@@ -1,0 +1,218 @@
+/* Shared coordinator assembly styles for HubPersonalWorkspace (PR 632). */
+.hp-section {
+	display: grid;
+	gap: var(--hx-space-12, 12px);
+}
+
+.hp-section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12, 12px);
+	flex-wrap: wrap;
+}
+
+.hp-section-title {
+	font-size: var(--hx-type-size-lg, 1rem);
+	font-weight: 600;
+	color: var(--hx-color-text);
+}
+
+.hp-section-meta {
+	font-size: var(--hx-type-size-sm, 0.875rem);
+	color: var(--hx-color-text-muted);
+}
+
+.hp-primary-btn {
+	min-height: 44px;
+	padding: 0 var(--hx-space-16, 16px);
+	border-radius: var(--hx-radius-md, 8px);
+	border: 1px solid var(--home-accent, var(--hx-color-primary));
+	background: var(--home-accent, var(--hx-color-primary));
+	color: var(--hx-color-on-primary, #14120e);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.hp-secondary-btn {
+	min-height: 44px;
+	padding: 0 var(--hx-space-12, 12px);
+	border-radius: var(--hx-radius-md, 8px);
+	border: 1px solid var(--hx-color-border);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	cursor: pointer;
+}
+
+.hp-agent-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: var(--hx-space-12, 12px);
+}
+
+.hp-agent-item {
+	display: grid;
+	gap: var(--hx-space-8, 8px);
+}
+
+.hp-reply-list {
+	display: grid;
+	gap: var(--hx-space-12, 12px);
+}
+
+.hp-chat-overlay {
+	position: fixed;
+	right: var(--hx-space-24, 24px);
+	bottom: var(--hx-space-24, 24px);
+	width: min(440px, calc(100vw - 32px));
+	max-height: min(78vh, 680px);
+	z-index: 60;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: var(--hx-radius-lg, 14px);
+	box-shadow: var(--hx-shadow-overlay, 0 18px 40px rgba(0, 0, 0, 0.22));
+	overflow: hidden;
+}
+
+.hp-chat-head {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-12, 12px);
+	padding: var(--hx-space-12, 12px) var(--hx-space-16, 16px);
+	border-bottom: 1px solid var(--hx-color-border);
+}
+
+.hp-chat-avatar {
+	width: 36px;
+	height: 36px;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	background: var(--hx-color-surface-raised, var(--hx-color-background));
+	border: 1px solid var(--hx-color-border);
+}
+
+.hp-chat-who {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 2px;
+}
+
+.hp-chat-name {
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.hp-chat-sub,
+.hp-chat-time,
+.hp-chat-empty {
+	font-size: 0.8rem;
+	color: var(--hx-color-text-muted);
+}
+
+.hp-chat-meta-btn,
+.hp-chat-close {
+	min-height: 44px;
+	min-width: 44px;
+	padding: 0 var(--hx-space-12, 12px);
+	border-radius: var(--hx-radius-md, 8px);
+	border: 1px solid var(--hx-color-border);
+	background: transparent;
+	color: var(--hx-color-text);
+	cursor: pointer;
+}
+
+.hp-chat-thread {
+	padding: var(--hx-space-16, 16px);
+	overflow-y: auto;
+	display: grid;
+	gap: var(--hx-space-12, 12px);
+	align-content: start;
+}
+
+.hp-chat-bubble {
+	padding: var(--hx-space-12, 12px);
+	border-radius: var(--hx-radius-md, 10px);
+	background: var(--hx-color-background);
+	border: 1px solid var(--hx-color-border);
+	display: grid;
+	gap: var(--hx-space-8, 8px);
+}
+
+.hp-chat-bubble[data-from='you'] {
+	justify-self: end;
+	background: color-mix(in srgb, var(--home-accent, var(--hx-color-primary)) 14%, transparent);
+}
+
+.hp-chat-compose {
+	display: flex;
+	gap: var(--hx-space-8, 8px);
+	padding: var(--hx-space-12, 12px);
+	border-top: 1px solid var(--hx-color-border);
+}
+
+.hp-chat-input {
+	flex: 1;
+	min-height: 44px;
+	padding: 0 var(--hx-space-12, 12px);
+	border-radius: var(--hx-radius-md, 8px);
+	border: 1px solid var(--hx-color-border);
+	background: var(--hx-color-background);
+}
+
+.hp-chat-send {
+	min-height: 44px;
+	padding: 0 var(--hx-space-16, 16px);
+	border-radius: var(--hx-radius-md, 8px);
+	border: none;
+	background: var(--home-accent, var(--hx-color-primary));
+	color: var(--hx-color-on-primary, #fff);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.hp-reply-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 55;
+	display: flex;
+	justify-content: flex-end;
+	background: rgba(0, 0, 0, 0.35);
+}
+
+.hp-reply-drawer-sheet {
+	width: min(520px, 100vw);
+	height: 100dvh;
+	overflow-y: auto;
+	background: var(--hx-color-surface);
+	border-left: 1px solid var(--hx-color-border);
+	padding: var(--hx-space-24, 24px);
+	box-shadow: var(--hx-shadow-overlay, 0 18px 40px rgba(0, 0, 0, 0.22));
+}
+
+/* Hide legacy floating topbar nav & dock pill when the PR 632 HubPagesShell is active. */
+.hh-home:has(.hs-shell) .hb-nav,
+.hh-home:has(.hs-shell) ~ .hd-launch,
+.home-scheme:has(.hs-shell) .hd-launch {
+	display: none;
+}
+
+@media (max-width: 640px) {
+	.hp-chat-overlay {
+		inset: 0;
+		width: 100%;
+		max-height: 100dvh;
+		border-radius: 0;
+		border: none;
+	}
+
+	.hp-reply-drawer-sheet {
+		width: 100vw;
+		padding: var(--hx-space-16, 16px);
+	}
+}
