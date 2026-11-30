@@ -31,6 +31,14 @@ export function expectedModel(stage: Stage): string {
 	return stage === 'spot-check' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
 }
 
+export function matchesModel(reported: string | undefined, expected: string): boolean {
+	return (
+		reported === expected ||
+		(reported?.startsWith(expected + '-') === true &&
+			/^\d{8}$/.test(reported.slice(expected.length + 1)))
+	);
+}
+
 export function liveAdapters(cwd: string): PipelineAdapters {
 	return {
 		model: (request) => askClaude(cwd, request),
@@ -101,11 +109,16 @@ function readClaudeResult(stdout: string, model: string, code: number): ModelRes
 		throw new Error(
 			'Claude did not produce a structured result (' + failureReason(code, result) + ').'
 		);
-	if (init?.model !== model || Object.keys(result.modelUsage ?? {}).some((used) => used !== model))
+	const reported = init?.model;
+	if (
+		!reported ||
+		!matchesModel(reported, model) ||
+		Object.keys(result.modelUsage ?? {}).some((used) => !matchesModel(used, model))
+	)
 		throw new Error('Claude ran a different model.');
 	if (result.total_cost_usd === undefined) throw new Error('Claude did not report session cost.');
 	return {
-		model,
+		model: reported,
 		costUsd: result.total_cost_usd,
 		data: result.structured_output,
 		usage: result.usage

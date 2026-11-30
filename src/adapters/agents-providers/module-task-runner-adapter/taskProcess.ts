@@ -14,6 +14,7 @@ import {
 	managedProviderDockerResources
 } from '../ManagedProviderDockerAdapter';
 import { resourceWork } from '../../../utils/execution-runtimes/resourceWork';
+import { resourcePriority } from '../../../core/execution-runtimes/resourceTypes';
 import type { ResourceContext } from '../../../core/execution-runtimes/resourceTypes';
 import { ProviderRequestGate } from './ProviderRequestGate';
 import { guardedProviderCommand } from './provider-request-gate/providerDestination';
@@ -33,7 +34,7 @@ export async function taskProcess(
 	);
 	return resourceWork(
 		{
-			priority: 'coding',
+			priority: resourcePriority.catch('coding').parse(process.env.HARNESS_RESOURCE_PRIORITY),
 			label: 'Module task CLI',
 			cpus: parsePositiveNumberEnvironmentValue(
 				process.env.HARNESS_TASK_CPUS,

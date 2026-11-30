@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { arbitrateChanges } from './arbitrateChanges';
 import { checkDraft, uniqueNames } from './checkDraft';
 import { draftContracts, spotCount } from './draftPhase';
-import { expectedModel } from './liveAdapters';
+import { expectedModel, matchesModel } from './liveAdapters';
 import { moduleMapSchema } from './pipelineSchemas';
 import { planPrompt } from './modelPrompts';
 import { connectionUses, incomingBoundaries } from './peerHandoffs';
@@ -114,7 +114,8 @@ function pipelineSession(
 			budget: budget * weight,
 			signal: options.signal
 		});
-		if (result.model !== expectedModel(stage)) throw new Error('Unexpected model for ' + stage);
+		if (!matchesModel(result.model, expectedModel(stage)))
+			throw new Error('Unexpected model for ' + stage);
 		record({
 			event: 'finish',
 			stage,
