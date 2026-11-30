@@ -4,8 +4,8 @@
 	"uid": "u_mapg2fnmdv",
 	"kind": "component",
 	"title": "XfeedPanel",
-	"responsibility": "Owns the XfeedPanel Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Lets the user choose a mock X feed and shows its posts or the current read status.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -27,30 +27,34 @@
 		"symbols": ["XfeedPanel"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "XfeedPanel.mock",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Enables the mock feed controls and the MOCK badge. When false, the panel shows an unavailable message."
 			},
 			{
 				"name": "XfeedPanel.snapshot",
 				"type": "XFeedSnapshot",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Feed source and posts returned by the latest successful read. An omitted snapshot leaves the results area empty."
 			},
 			{
 				"name": "XfeedPanel.error",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Read error to show instead of the snapshot once the request finishes. An empty or omitted message does not show an alert."
 			}
 		],
 		"outputs": [
 			{
 				"name": "XfeedPanel",
-				"type": "markup"
+				"type": "markup",
+				"description": "An X feed panel with mock source buttons and a pending, error, empty or results state, or an unavailable notice when mock mode is off."
 			}
 		],
 		"errors": [],

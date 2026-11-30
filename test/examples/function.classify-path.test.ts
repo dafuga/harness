@@ -8,7 +8,8 @@ const config = {
 	schemaVersion: 1,
 	workspaces: [
 		{ name: '', root: '.' },
-		{ name: 'web', root: 'packages/web' }
+		{ name: 'web', root: 'packages/web' },
+		{ name: 'hub', root: 'packages/hub' }
 	],
 	tests: ['test/', 'tests/'],
 	global: ['packages/shared/tokens.css'],
@@ -21,6 +22,9 @@ function summarize(result: PathClass): PathClass {
 }
 
 test('Classifies paths by workspace and repository rules', () => {
+	const homeHelpers = ['homePolicy.ts', 'homeStore.ts'].map(
+		(file) => `packages/hub/src/routes/api/hub-home/${file}`
+	);
 	const inputs = [
 		'src/utils/development-tooling/classify-path/classifyPath.ts',
 		'packages/web/src/lib/format.ts',
@@ -30,7 +34,8 @@ test('Classifies paths by workspace and repository rules', () => {
 		'specification/units/example.json',
 		'specification/bug-classes/missing-import.json',
 		'packages/web/src/routes/api/cart/payload.ts',
-		'packages/web/src/routes/api/cart/arbitrary.txt'
+		'packages/web/src/routes/api/cart/arbitrary.txt',
+		...homeHelpers
 	];
 	const outputs = inputs.map((path) => summarize(classifyPath(path, config)));
 	expect(outputs.map((result) => result.classification)).toEqual([
@@ -42,8 +47,18 @@ test('Classifies paths by workspace and repository rules', () => {
 		'registry',
 		'registry',
 		'source',
-		'other'
+		'other',
+		'source',
+		'source'
 	]);
+	expect(outputs.slice(-homeHelpers.length)).toEqual(
+		homeHelpers.map((path) => ({
+			classification: 'source',
+			workspace: 'hub',
+			workspaceRoot: 'packages/hub',
+			relative: path.slice('packages/hub/'.length)
+		}))
+	);
 	const cases = inputs.map((path, index) => ({
 		name: path,
 		input: { path, config },

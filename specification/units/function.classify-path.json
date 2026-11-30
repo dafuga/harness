@@ -84,7 +84,7 @@
 			{
 				"name": "classifyPath",
 				"type": "PathClass",
-				"description": "The classification of the path ('registry', 'ignored', 'global', 'test', 'source' or 'other'), its owning workspace name and root, and its path relative to that root (the whole path when the root is '.'). Ownership goes to the deepest nested workspace whose root plus '/' is a prefix of the path, otherwise to the '.' workspace or an unnamed '.' root when none is configured; the checks run in the order registry, ignored, global, test and source, and identity (id, kind and name) is set exactly when the classification is 'source'.",
+				"description": "The classification of the path ('registry', 'ignored', 'global', 'test', 'source' or 'other'), its owning workspace name and root, and its path relative to that root (the whole path when the root is '.'). Ownership goes to the deepest nested workspace whose root plus '/' is a prefix of the path, otherwise to the '.' workspace or an unnamed '.' root when none is configured; the checks run in the order registry, ignored, global, test and source, and conventional source paths carry a unit identity (id, kind and name). Route-local script and Svelte files take part in the source graph even when they have no unit identity.",
 				"examples": [
 					{
 						"classification": "source",
@@ -182,7 +182,7 @@
 					{
 						"name": "classifyPath",
 						"type": "PathClass",
-						"description": "The classification of the path ('registry', 'ignored', 'global', 'test', 'source' or 'other'), its owning workspace name and root, and its path relative to that root (the whole path when the root is '.'). Ownership goes to the deepest nested workspace whose root plus '/' is a prefix of the path, otherwise to the '.' workspace or an unnamed '.' root when none is configured; the checks run in the order registry, ignored, global, test and source, and identity (id, kind and name) is set exactly when the classification is 'source'.",
+						"description": "The classification of the path ('registry', 'ignored', 'global', 'test', 'source' or 'other'), its owning workspace name and root, and its path relative to that root (the whole path when the root is '.'). Ownership goes to the deepest nested workspace whose root plus '/' is a prefix of the path, otherwise to the '.' workspace or an unnamed '.' root when none is configured; the checks run in the order registry, ignored, global, test and source, and conventional source paths carry a unit identity (id, kind and name). Route-local script and Svelte files take part in the source graph even when they have no unit identity.",
 						"examples": [
 							{
 								"classification": "source",
