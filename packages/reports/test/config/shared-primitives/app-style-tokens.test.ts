@@ -1,17 +1,36 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import postcss from 'postcss';
 import { appStyleTokensConfig as config } from '../../../src/configs/shared-primitives/appStyleTokensConfig';
 import { responsiveThresholds, styleTokenViolations } from './styleTokenAudit';
 
 const root = resolve(import.meta.dirname, '../../../../..');
+// Keep explicit source links for the shared Personal workspace styles. The impact
+// planner can follow these reads while the directory scan also covers new files.
+const personalStyles = [
+	new URL('../../../src/lib/styles/hub-home/personal-agents.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-calendar.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-replies.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-send-chess.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-shell-responsive.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-shell-scope.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-shell.css', import.meta.url),
+	new URL('../../../src/lib/styles/hub-home/personal-workspace.css', import.meta.url)
+];
+
 function sources(directory: string): string[] {
 	return readdirSync(join(root, directory), { withFileTypes: true }).flatMap((entry) => {
 		const path = `${directory}/${entry.name}`;
 		if (entry.isDirectory()) return sources(path);
 		return /\.(?:css|svelte)$/.test(path) ? [path] : [];
 	});
+}
+
+function appSources(): string[] {
+	const explicitPaths = personalStyles.map((url) => relative(root, fileURLToPath(url)));
+	return [...new Set([...config.roots.flatMap(sources), ...explicitPaths])];
 }
 
 test.each([
@@ -69,9 +88,9 @@ test('literal inline component colors use the same admission rule', () => {
 });
 
 test('all Harness component design values use the shared token catalog', () => {
-	const violations = config.roots
-		.flatMap(sources)
-		.flatMap((path) => styleTokenViolations(readFileSync(join(root, path), 'utf8'), path));
+	const violations = appSources().flatMap((path) =>
+		styleTokenViolations(readFileSync(join(root, path), 'utf8'), path)
+	);
 	expect(violations, 'Undocumented design values remain outside the shared token catalog').toEqual(
 		[]
 	);
@@ -83,7 +102,7 @@ test('all public app token references are declared in the canonical catalog', ()
 	postcss.parse(readFileSync(join(root, config.tokenFile), 'utf8')).walkDecls((declaration) => {
 		if (declaration.prop.startsWith('--hx-')) declared.add(declaration.prop);
 	});
-	const unknown = config.roots.flatMap(sources).flatMap((path) => {
+	const unknown = appSources().flatMap((path) => {
 		const source = readFileSync(join(root, path), 'utf8');
 		return [...source.matchAll(/var\(\s*(--hx-[\w-]+)/g)]
 			.filter((match) => !declared.has(match[1]))
@@ -98,7 +117,7 @@ test('every responsive media and container threshold is documented in Styles', (
 			/--hx-breakpoint-[\w-]+:\s*(\d+)px/g
 		)
 	].map((match) => Number(match[1]));
-	const missing = config.roots.flatMap(sources).flatMap((path) =>
+	const missing = appSources().flatMap((path) =>
 		responsiveThresholds(readFileSync(join(root, path), 'utf8'), path)
 			.filter((width) => !declared.some((known) => Math.abs(width - known) <= 1))
 			.map((width) => `${path}: ${width}px`)
