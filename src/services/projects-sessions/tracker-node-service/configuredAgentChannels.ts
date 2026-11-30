@@ -1,3 +1,4 @@
+import type { AgentChannelConfig } from './agent-channel-bindings/agentChannelConfig.types';
 import type { NativeAgentChannelOptions } from '../tracker-native-runtime-service/composeAgentChannels.types';
 import { readPrivateJson } from './trackerNodeConfig';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
@@ -24,11 +25,12 @@ export function parseAgentChannelSettings(
 	const bindings = uniqueMap(config.bindings, (binding) => room(binding));
 	uniqueMap(config.bindings, ({ id }) => id);
 	for (const binding of bindings.values()) {
-		if (!agents.has(binding.agentId) || !installations.has(scope(binding)))
+		if (!validRoomAgents(binding, agents) || !installations.has(scope(binding)))
 			throw new TypeError('Agent channel binding refers to an unavailable agent or installation');
 	}
 	return {
 		environment: config.environment,
+		rooms: [...bindings.values()].map(publicRoom),
 		findBinding: async (query) => bindings.get(room(query)),
 		itemForAgent: async (agentId) => {
 			const agent = agents.get(agentId);
@@ -53,4 +55,25 @@ function uniqueMap<T>(entries: T[], key: (entry: T) => string): ReadonlyMap<stri
 	const values = new Map(entries.map((entry) => [key(entry), entry]));
 	if (values.size !== entries.length) throw new TypeError('Duplicate agent channel binding');
 	return values;
+}
+
+function publicRoom(binding: AgentChannelConfig['bindings'][number]) {
+	const { name, installationLabel, eligibleAgentIds, initiallyConnected, ...privateBinding } =
+		binding;
+	return {
+		binding: privateBinding,
+		name: name ?? 'Configured room',
+		installation:
+			installationLabel ?? (binding.platform === 'slack' ? 'Slack workspace' : 'Telegram bot'),
+		agentIds: eligibleAgentIds ?? [binding.agentId],
+		initiallyConnected
+	};
+}
+
+function validRoomAgents(
+	binding: AgentChannelConfig['bindings'][number],
+	agents: ReadonlyMap<string, unknown>
+) {
+	const ids = binding.eligibleAgentIds ?? [binding.agentId];
+	return ids.includes(binding.agentId) && ids.every((id) => agents.has(id));
 }

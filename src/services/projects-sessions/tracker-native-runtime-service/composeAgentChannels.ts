@@ -1,3 +1,4 @@
+import { agentChannelManagement } from './agent-channel-management/agentChannelManagement';
 import { AgentChannelRepository } from '../../../repositories/agents-providers/AgentChannelRepository';
 import { AgentChannelHostService } from '../../agents-providers/AgentChannelHostService';
 import { trackerAgentChannelDraft } from '../../agents-providers/agent-channel-host-service/trackerAgentChannelDraft';
@@ -12,6 +13,9 @@ export function composeAgentChannels(
 ) {
 	if (options.role !== 'hub') return {};
 	const config = options.hostEffectsHeld ? undefined : options.agentChannels;
+	const mock = process.env.HARNESS_AGENT_CHANNEL_MOCK;
+	const management =
+		config?.rooms && agentChannelManagement(store.database, config.rooms, mock === '1');
 	let channels: AgentChannelHostService | undefined;
 	const service = new TrackerOutgoingDraftService(store, {
 		now: options.now,
@@ -25,12 +29,13 @@ export function composeAgentChannels(
 		channels = new AgentChannelHostService({
 			...config,
 			environment: process.env.NODE_ENV === 'production' ? 'production' : config.environment,
-			mock: process.env.HARNESS_AGENT_CHANNEL_MOCK,
+			mock,
+			findBinding: management ? async (scope) => management.binding(scope) : config.findBinding,
 			now: options.now ?? Date.now,
 			repository: new AgentChannelRepository(store.database),
 			live: () => ({ ...config.live(), publishDraft }),
 			fixtures: () => ({ ...config.fixtures(), publishDraft })
 		});
 	}
-	return { service, channels };
+	return { service, channels, management };
 }

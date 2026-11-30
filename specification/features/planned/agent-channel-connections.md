@@ -120,3 +120,9 @@ in `test/services/projects-sessions/tracker-agent-channel-config.test.ts` shows 
 minimum metadata. It produces a deterministic inbound message and an editable
 Tracker draft. Use a disposable Tracker database and task. Fixture refreshes
 replace the sample room and event content with sanitized captures when available.
+
+Each preapproved room can carry a safe `name` and `installationLabel` for the
+Hub picker. Set `initiallyConnected` to false if the owner will choose the first
+assignment in Hub. `eligibleAgentIds` limits which configured agents can be chosen.
+It defaults to the room's configured agent. Hub saves assignments in the native
+Tracker journal and rechecks the current assignment before sending older drafts.

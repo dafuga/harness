@@ -40,6 +40,10 @@ const telegram = z.strictObject({
 	driver: path.optional()
 });
 const sharedBinding = {
+	name: z.string().trim().min(1).max(100).optional(),
+	installationLabel: z.string().trim().min(1).max(100).optional(),
+	eligibleAgentIds: z.array(key).min(1).max(100).optional(),
+	initiallyConnected: z.boolean().default(true),
 	id: key,
 	revision: z.int().positive(),
 	installationId: key,

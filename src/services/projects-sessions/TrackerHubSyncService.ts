@@ -65,7 +65,8 @@ export class TrackerHubSyncService {
 	): Response | Promise<Response> {
 		const { method, pathAndQuery, headers } = request;
 		const now = this.#options.now?.() ?? Date.now();
-		if (pathAndQuery === outgoingDraftOwnerPath) return this.ownerRoute(request, body, now);
+		if (pathAndQuery === outgoingDraftOwnerPath)
+			return ownerRoute(this.#options, request, body, now);
 		const authorization = headers.get('authorization') ?? undefined;
 		const label = headers.get('x-tracker-node') ?? '';
 		const peer = label === '' ? '?' : label;
@@ -79,13 +80,6 @@ export class TrackerHubSyncService {
 
 	private authForNode(peer: string) {
 		return this.#options.nodeAuth?.get(peer) ?? this.#options.auth;
-	}
-
-	private ownerRoute(request: TrackerHubRequest, body: string, now: number) {
-		const { outgoingDrafts: service, outgoingOwnerAuth: auth } = this.#options;
-		return service && auth
-			? outgoingDraftOwnerApi({ service, auth }, request, body, now)
-			: trackerHubResponse(404, { error: 'not found' });
 	}
 
 	private fleetRoute(request: TrackerHubRequest, body: string, peer: string) {
@@ -140,6 +134,22 @@ export class TrackerHubSyncService {
 			nodeAuth?.has(peer) ? peer : undefined
 		);
 	}
+}
+
+function ownerRoute(
+	options: TrackerHubOptions,
+	request: TrackerHubRequest,
+	body: string,
+	now: number
+) {
+	const {
+		outgoingDrafts: service,
+		outgoingOwnerAuth: auth,
+		agentChannelManagement: channels
+	} = options;
+	return service && auth
+		? outgoingDraftOwnerApi({ service, auth, channels }, request, body, now)
+		: trackerHubResponse(404, { error: 'not found' });
 }
 
 function coordinateHubRequest(

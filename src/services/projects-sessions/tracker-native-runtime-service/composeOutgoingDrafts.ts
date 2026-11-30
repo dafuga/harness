@@ -15,7 +15,7 @@ export function composeOutgoingDrafts(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions
 ) {
-	const { service, channels } = composeAgentChannels(store, options);
+	const { service, channels, management } = composeAgentChannels(store, options);
 	const link = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
 	const route = async (request: Request) => {
 		const url = new URL(request.url);
@@ -32,7 +32,7 @@ export function composeOutgoingDrafts(
 			return trackerFailureResponse(error);
 		}
 	};
-	return { service, route, channels };
+	return { service, route, channels, management };
 }
 
 async function relayDraftRequest(

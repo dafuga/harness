@@ -1,3 +1,5 @@
+import type { AgentChannelManagement } from '../tracker-native-runtime-service/agent-channel-management/agentChannelManagement.types';
+import { agentChannelOwnerRequest } from '../tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest';
 // @harness-uid u_4usb4rrlje
 import { z } from 'zod';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
@@ -22,7 +24,15 @@ const action = z.discriminatedUnion('action', [
 
 /** The owner grant is distinct from the fleet key and works only for this exact owner route. */
 export async function outgoingDraftOwnerApi(
-	{ service, auth }: { service: TrackerOutgoingDraftService; auth: TrackerSyncAuthService },
+	{
+		service,
+		auth,
+		channels
+	}: {
+		service: TrackerOutgoingDraftService;
+		auth: TrackerSyncAuthService;
+		channels?: AgentChannelManagement;
+	},
 	request: TrackerHubRequest,
 	body: string,
 	now: number
@@ -43,7 +53,11 @@ export async function outgoingDraftOwnerApi(
 		if (method !== 'POST')
 			return Response.json({ error: 'method not allowed' }, { status: 405, headers });
 		request.signal?.throwIfAborted();
-		return Response.json(await applyOwnerAction(service, parseAction(body)), { headers });
+		const input = parseJson(body);
+		const management = agentChannelOwnerRequest(input, channels);
+		return Response.json(management ?? (await applyOwnerAction(service, parseAction(input))), {
+			headers
+		});
 	} catch (error) {
 		const response = trackerFailureResponse(error);
 		response.headers.set('cache-control', 'private, no-store');
@@ -65,12 +79,17 @@ function applyOwnerAction(service: TrackerOutgoingDraftService, input: z.infer<t
 	}
 }
 
-function parseAction(body: string) {
+function parseJson(body: string): unknown {
 	try {
-		const parsed = action.safeParse(JSON.parse(body));
-		if (parsed.success) return parsed.data;
+		return JSON.parse(body) as unknown;
 	} catch {
 		// Report malformed JSON without including draft text.
 	}
 	throw trackerItemError('invalid draft action');
+}
+
+function parseAction(input: unknown) {
+	const parsed = action.safeParse(input);
+	if (!parsed.success) throw trackerItemError('invalid draft action');
+	return parsed.data;
 }

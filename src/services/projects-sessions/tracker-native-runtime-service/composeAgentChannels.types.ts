@@ -1,3 +1,4 @@
+import type { AgentChannelRoom } from './agent-channel-management/agentChannelManagement.types';
 import type {
 	AgentChannelHostOptions,
 	AgentChannelHostPorts
@@ -8,6 +9,7 @@ export interface NativeAgentChannelOptions extends Pick<
 	AgentChannelHostOptions,
 	'environment' | 'findBinding' | 'log'
 > {
+	rooms?: readonly AgentChannelRoom[];
 	live(): Ports;
 	fixtures(): Ports;
 	itemForAgent(agentId: string): Promise<string>;
