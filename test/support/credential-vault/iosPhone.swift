@@ -23,7 +23,7 @@ private struct Command: Decodable {
     func proof(sign: VaultApprovalCrypto.Sign) throws -> VaultDeviceProof {
         if let privateRequest {
             guard let path = BrokerPath(rawValue: privateRequest.path),
-                  path == .privateBrowserChallenge || path == .privateBrowserOffer else {
+                  path == .challenge || path == .privateBrowserChallenge || path == .privateBrowserOffer else {
                 throw BrokerError.invalidRequest
             }
             return try privateProof(path, payload: BrokerProtocol.decode(privateRequest.payload), sign: sign)
@@ -64,7 +64,24 @@ private struct Command: Decodable {
     }
 }
 
+private struct PairCommand: Decodable {
+    let scan: String
+    let deviceId: String
+
+    @MainActor
+    func submission(signingKey: P256.Signing.PublicKey) throws -> PairingSubmission {
+        let exchange = try PairingExchange(offer: PairingOffer(scan: scan))
+        return try exchange.seal(PairingEnrollment(
+            deviceId: deviceId,
+            signingKey: RemoteCoding.base64url(signingKey.x963Representation),
+            importKey: RemoteCoding.base64url(P256.KeyAgreement.PrivateKey().publicKey.x963Representation),
+            recoveryKey: RemoteCoding.base64url(P256.KeyAgreement.PrivateKey().publicKey.x963Representation)
+        ))
+    }
+}
+
 @main
+@MainActor
 enum TestPhone {
     static func main() {
         if CommandLine.arguments.count == 2 {
@@ -74,6 +91,10 @@ enum TestPhone {
         send(["signingKey": RemoteCoding.base64url(key.publicKey.x963Representation)])
         while let line = readLine() {
             do {
+                if let pairing = try? JSONDecoder().decode(PairCommand.self, from: Data(line.utf8)) {
+                    send(try pairing.submission(signingKey: key.publicKey))
+                    continue
+                }
                 let command = try JSONDecoder().decode(Command.self, from: Data(line.utf8))
                 let proof = try command.proof { try key.signature(for: $0).rawRepresentation }
                 send(proof)

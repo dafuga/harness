@@ -1,8 +1,5 @@
-import { execFileSync, spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
 import { beforeAll, expect, test } from 'vitest';
 import { VaultDeviceRepository } from '../src/repositories/accounts-access/VaultDeviceRepository';
 import { VaultBrokerService } from '../src/services/accounts-access/VaultBrokerService';
@@ -20,11 +17,11 @@ import {
 	sessionRequest,
 	vaultBroker
 } from './support/credential-vault/broker';
+import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
 import type { NativeVaultTestRun } from './credential-vault-ios.e2e.test.types';
 
 const deviceId = 'synthetic-native-iphone';
-const ios = 'packages/desktop/ios/App/App';
 const refused = { error: 'Native Vault refused the request.' };
 let binary: string;
 beforeAll(() => {
@@ -68,49 +65,6 @@ test.skipIf(process.platform !== 'darwin')(
 	'Harness iOS opens the standalone broker’s legacy add fixture and refuses changed envelopes',
 	() => void execFileSync(binary, ['test/support/credential-vault/legacy-vault-add-vector.json'])
 );
-
-function compileNativePhone(binary: string): string {
-	const core = `${ios}/Vault/Core`;
-	const vaultSources = readdirSync(core).filter((file) => file.endsWith('.swift'));
-	const swiftArguments = [
-		'swiftc',
-		`${ios}/Remote/RemoteCoding.swift`,
-		`${ios}/Vault/VaultApprovalRequest.swift`,
-		`${ios}/Vault/VaultApprovalCrypto.swift`,
-		`${ios}/Vault/VaultLegacyAdd.swift`,
-		...vaultSources.map((file) => join(core, file)),
-		'test/support/credential-vault/iosPhone.swift',
-		'test/support/credential-vault/iosLegacyAdd.swift',
-		'-o',
-		binary
-	];
-	execFileSync('xcrun', swiftArguments, { timeout: 60_000 });
-	return binary;
-}
-
-function nativePhone(binary: string) {
-	const child = spawn(binary, [], { stdio: ['pipe', 'pipe', 'ignore'] });
-	const closed = once(child, 'close');
-	const lines = createInterface({ input: child.stdout });
-	const iterator = lines[Symbol.asyncIterator]();
-	async function read<T>(): Promise<T> {
-		const line = await iterator.next();
-		if (line.done) throw new Error('The synthetic native phone ended early.');
-		return JSON.parse(line.value) as T;
-	}
-	return {
-		read,
-		write<T>(body: unknown): Promise<T> {
-			child.stdin.write(JSON.stringify(body) + '\n');
-			return read<T>();
-		},
-		async close(): Promise<void> {
-			child.stdin.end();
-			await closed;
-			lines.close();
-		}
-	};
-}
 
 async function verifyDecision(
 	run: NativeVaultTestRun,
