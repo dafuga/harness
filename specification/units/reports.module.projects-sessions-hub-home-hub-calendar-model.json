@@ -8,10 +8,7 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
-			"packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts"
-		],
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts"],
 		"symbols": [
 			"lisbonParts",
 			"todayIso",
@@ -23,19 +20,7 @@
 			"shiftMonth",
 			"shiftWeek",
 			"buildCalendarMonth",
-			"buildCalendarWeek",
-			"HubScope",
-			"HubCalendarArea",
-			"HubCalendarKind",
-			"HubCalendarEntry",
-			"HubCalendarItem",
-			"HubCalendarCell",
-			"HubCalendarMonthModel",
-			"HubCalendarDay",
-			"HubCalendarWeekModel",
-			"HubCalendarOptions",
-			"HubCalendarWeekOptions",
-			"NewReminderInput"
+			"buildCalendarWeek"
 		]
 	},
 	"contract": {
@@ -417,7 +402,13 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
