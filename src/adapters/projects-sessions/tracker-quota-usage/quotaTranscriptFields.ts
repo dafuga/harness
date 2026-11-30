@@ -28,5 +28,7 @@ export function quotaSession(provider: string, value: string) {
 
 export function quotaAttempt(cwd: QuotaJsonValue) {
 	if (typeof cwd !== 'string') return undefined;
-	return /(?:^|[/\\-])attempts[/\\-]([a-f0-9]{64})(?:[/\\-]worktree)(?:[/\\-]|$)/.exec(cwd)?.[1];
+	return /(?:^|[/\\-])attempts[/\\-]([a-f0-9]{64})(?:[/\\-](?:worktree|brief\.md))(?:[/\\-\s"']|$)/.exec(
+		cwd
+	)?.[1];
 }

@@ -11,7 +11,8 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 
-const contextLimit = 150_000;
+export const trackerContextLimit = 80_000;
+export const trackerHardContextLimit = 120_000;
 const panes = new WatchdogPaneService();
 
 /** The session over the context limit, or part way through a handoff, and the item it works on. */
@@ -26,18 +27,19 @@ export function handoffTarget(
 	if (!handoffEligible(row)) return undefined;
 	const requested =
 		checkpointStart(row, pane, run, scan.host) || Number(store.getMeta(handoffKey(pane)));
-	if ((pane.contextTokens ?? 0) <= contextLimit && !requested) return undefined;
+	if ((pane.contextTokens ?? 0) <= trackerContextLimit && !requested) return undefined;
 	const cli = run?.cli ?? paneProvider(pane);
 	return { pane, id: row.id, requested, runId: run?.id, cli };
 }
 
 /** An absent reading is unknown, not low: most scans do not sample the transcript. */
 export function belowContextLimit({ contextTokens }: WatchdogPane) {
-	return contextTokens !== undefined && contextTokens <= contextLimit;
+	return contextTokens !== undefined && contextTokens <= trackerContextLimit;
 }
 
 function paneProvider(pane: WatchdogPane) {
 	if (pane.model?.startsWith('claude-')) return 'claude';
+	if (pane.model?.startsWith('gemini-')) return 'gemini';
 	return panes.idlePrompt(pane) ?? undefined;
 }
 

@@ -17,7 +17,8 @@ export async function quotaTranscriptFiles(root: string, depth = 0): Promise<str
 async function transcriptEntry(root: string, depth: number, entry: Dirent): Promise<string[]> {
 	const path = join(root, entry.name);
 	if (entry.isDirectory() && depth < 4) return quotaTranscriptFiles(path, depth + 1);
-	if (entry.isFile() && /\.jsonl$/.test(entry.name)) return [path];
+	if (entry.isFile() && /\.jsonl$/.test(entry.name) && entry.name !== 'transcript_full.jsonl')
+		return [path];
 	return [];
 }
 
