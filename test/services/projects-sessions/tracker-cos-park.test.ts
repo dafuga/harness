@@ -76,3 +76,21 @@ test('Chief of Staff can park a blocked item without next_step and it leaves the
 	now = Date.parse(parkedBody.parked_until) + 60_000;
 	expect(await (await request('/items?status=blocked')).json()).toMatchObject([{ id: created.id }]);
 });
+
+test('waiting-on-infra next_step does not set needs_daniel or create a Daniel question', async () => {
+	const created = await (
+		await request('/items', 'POST', { title: 'Resume box check', agent: 'harness' })
+	).json();
+	const updated = await request(
+		`/items/${created.id}`,
+		'PATCH',
+		{ next_step: 'Resume once grok-box is reachable again (1mtpc4); recheck 15 Dec' },
+		'Chief of Staff'
+	);
+	expect(updated.status).toBe(200);
+	const body = await updated.json();
+	expect(body.next_step).toBe('Resume once grok-box is reachable again (1mtpc4); recheck 15 Dec');
+	expect(body.needs_daniel).toBe(false);
+	expect(body.question).toBeNull();
+	expect(await (await request('/items?flagged=1')).json()).toEqual([]);
+});
