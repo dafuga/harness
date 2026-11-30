@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { runCanary } from '../scripts/needs-you-canary/runCanary';
 import { isTrackerCosMessage } from '../src/utils/projects-sessions/isTrackerPing';
+import { trackerAskOptions } from '../src/utils/projects-sessions/trackerAskOptions';
 import { canaryHub, canaryOptions, canaryTracker } from './support/needsYouCanaryWorld';
 import type { CanaryWorld } from './support/needsYouCanaryWorld.types';
 
@@ -99,6 +100,22 @@ describe('needs-you release canary failures', () => {
 		);
 		expect(states(report)).toEqual({ web: 'passed', mac: 'failed', iphone: 'failed' });
 		expect(report.passed).toBe(false);
+	});
+
+	test('holds the release on right answers that name no device', async () => {
+		const { world, release, item } = setup();
+		const report = await runCanary(
+			canaryOptions(world, { release, taps: everyHand }, (question) => {
+				const marker = /\[canary-[a-z0-9-]+\]/.exec(question)![0];
+				world.tap(marker, 'Canary B', 'Daniel via Hub');
+			})
+		);
+		expect(states(report)).toEqual({ web: 'passed', mac: 'unconfirmed', iphone: 'unconfirmed' });
+		expect(report.passed).toBe(false);
+		expect(item().status).toBe('blocked');
+		expect(item().blocked_reason).toBe('needs-you canary: mac unconfirmed, iphone unconfirmed');
+		const choices = trackerAskOptions(item().options as string);
+		expect(choices.find((choice) => choice.recommended)?.label).toBe('Keep the release blocked');
 	});
 });
 
