@@ -1,0 +1,306 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+	"kind": "component",
+	"title": "HubListDueDialog",
+	"responsibility": "Edit a list due date and reminder in Lisbon time and optionally update Home tracking.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubListDueDialog.svelte"
+		],
+		"symbols": [
+			"HubListDueDialog",
+			"DueForm",
+			"REMINDER_CHOICES",
+			"lisbonWallToIso",
+			"buildDue",
+			"dueFormFrom",
+			"formatDueLabel"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListDueDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the dialog is shown."
+			},
+			{
+				"name": "HubListDueDialog.listName",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable name of the list whose due date is being edited."
+			},
+			{
+				"name": "HubListDueDialog.initialDue",
+				"type": "HubListDue | null",
+				"required": true,
+				"description": "Existing due date and reminder, or null when unset."
+			},
+			{
+				"name": "HubListDueDialog.showOnHome",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the current list appears on Home."
+			},
+			{
+				"name": "HubListDueDialog.showHomeToggle",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the dialog offers an editable Home tracking control."
+			},
+			{
+				"name": "HubListDueDialog.onSave",
+				"type": "(payload: { due: HubListDue | null; showOnHome?: boolean }) => Promise<void> | void",
+				"required": true,
+				"description": "Saves the selected due date, reminder, and optional Home tracking setting."
+			},
+			{
+				"name": "HubListDueDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Closes the dialog."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListDueDialog",
+				"type": "markup",
+				"description": "Edit a list due date and reminder in Lisbon time and optionally update Home tracking."
+			},
+			{
+				"name": "REMINDER_CHOICES",
+				"type": "readonly { preset: HubListReminderPreset; label: string }[]",
+				"description": "Supported reminder presets and their display labels."
+			},
+			{
+				"name": "lisbonWallToIso",
+				"type": "string",
+				"description": "Absolute ISO instant corresponding to the Lisbon wall-clock value."
+			},
+			{
+				"name": "buildDue",
+				"type": "HubListDue | null",
+				"description": "Computed due date and reminder, or null if the form values are invalid."
+			},
+			{
+				"name": "dueFormFrom",
+				"type": "DueForm",
+				"description": "Form values populated from the existing schedule or the default morning time."
+			},
+			{
+				"name": "formatDueLabel",
+				"type": "string",
+				"description": "Readable date and time to display for the selected due date."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "lisbonWallToIso",
+				"inputs": [
+					{
+						"name": "lisbonWallToIso.date",
+						"type": "string",
+						"required": true,
+						"description": "Lisbon calendar date in YYYY-MM-DD format."
+					},
+					{
+						"name": "lisbonWallToIso.time",
+						"type": "string",
+						"required": true,
+						"description": "Lisbon wall-clock time in HH:MM format."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lisbonWallToIso",
+						"type": "string",
+						"description": "Absolute ISO instant corresponding to the Lisbon wall-clock value."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildDue",
+				"inputs": [
+					{
+						"name": "buildDue.date",
+						"type": "string",
+						"required": true,
+						"description": "Lisbon calendar date in YYYY-MM-DD format."
+					},
+					{
+						"name": "buildDue.time",
+						"type": "string",
+						"required": true,
+						"description": "Lisbon wall-clock time in HH:MM format."
+					},
+					{
+						"name": "buildDue.reminder",
+						"type": "HubListReminderPreset",
+						"required": true,
+						"description": "Preset for computing the reminder instant from the due date."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDue",
+						"type": "HubListDue | null",
+						"description": "Computed due date and reminder, or null if the form values are invalid."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dueFormFrom",
+				"inputs": [
+					{
+						"name": "dueFormFrom.initialDue",
+						"type": "HubListDue | null",
+						"required": true,
+						"description": "Existing due date and reminder, or null when unset."
+					},
+					{
+						"name": "dueFormFrom.showOnHome",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the current list appears on Home."
+					},
+					{
+						"name": "dueFormFrom.nowMs",
+						"type": "number",
+						"required": false,
+						"description": "Current time in Unix milliseconds for due dates and recent activity."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dueFormFrom",
+						"type": "DueForm",
+						"description": "Form values populated from the existing schedule or the default morning time."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatDueLabel",
+				"inputs": [
+					{
+						"name": "formatDueLabel.due",
+						"type": "HubListDue",
+						"required": true,
+						"description": "Current due date and reminder, or null when unset."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDueLabel",
+						"type": "string",
+						"description": "Readable date and time to display for the selected due date."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListDueDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListDueDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+	"kind": "component",
+	"title": "HubListDetailSidebar",
+	"responsibility": "Show a list’s Home tracking, due date, and allowed agents and route changes through the list editor.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-aside",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-small",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte"
+		],
+		"symbols": [
+			"HubListDetailSidebar"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListDetailSidebar.list",
+				"type": "HubList",
+				"required": true,
+				"description": "List record displayed or edited by this view."
+			},
+			{
+				"name": "HubListDetailSidebar.agents",
+				"type": "readonly HubListAgentOption[]",
+				"required": true,
+				"description": "Agents available to be assigned given the selected list scope."
+			},
+			{
+				"name": "HubListDetailSidebar.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for due dates and recent activity."
+			},
+			{
+				"name": "HubListDetailSidebar.offline",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the displayed snapshot is read-only while disconnected."
+			},
+			{
+				"name": "HubListDetailSidebar.onToggleHome",
+				"type": "(showOnHome: boolean) => Promise<void> | void",
+				"required": true,
+				"description": "Updates whether this list appears on Home."
+			},
+			{
+				"name": "HubListDetailSidebar.onOpenDueDialog",
+				"type": "() => void",
+				"required": true,
+				"description": "Opens the editor for the date and reminder."
+			},
+			{
+				"name": "HubListDetailSidebar.onUpdateAgents",
+				"type": "(agentIds: string[]) => Promise<void> | void",
+				"required": true,
+				"description": "Persists the updated list of allowed agent identifiers."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListDetailSidebar",
+				"type": "markup",
+				"description": "Show a list’s Home tracking, due date, and allowed agents and route changes through the list editor."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-aside",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-small",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-list-detail-helpers",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-lists-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-lists-dialogs",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

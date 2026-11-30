@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-lists-client",
+	"uid": "u_hm4xclsvgq",
+	"kind": "function",
+	"title": "hubListsClient",
+	"responsibility": "Keep the Hub Lists view in sync with its owner’s REST snapshot, including revision checks, offline cache, and account refresh events.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/projects-sessions/hubListsClient.svelte.ts"
+		],
+		"symbols": [
+			"createHubListsClient"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createHubListsClient.options",
+				"type": "HubListsClientOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional fetch, cache, and account refresh dependencies for the Hub client."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createHubListsClient",
+				"type": "HubListsClient",
+				"description": "Reactive Lists state and operations for the Hub renderer."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createHubListsClient",
+				"inputs": [
+					{
+						"name": "createHubListsClient.options",
+						"type": "HubListsClientOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional fetch, cache, and account refresh dependencies for the Hub client."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createHubListsClient",
+						"type": "HubListsClient",
+						"description": "Reactive Lists state and operations for the Hub renderer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-lists-client-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists-actions",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/hubListsClient.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/hubListsClient.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

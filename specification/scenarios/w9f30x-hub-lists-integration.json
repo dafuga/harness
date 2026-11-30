@@ -3,7 +3,7 @@
 	"id": "w9f30x-hub-lists-integration",
 	"title": "Lists integrated into the Hub shell, Home, Reminders and Chat",
 	"kind": "headless",
-	"units": ["reports.component.projects-sessions-hub-home-lists-integration"],
+	"units": ["reports.component.projects-sessions-hub-home-hub-lists-section"],
 	"builds": [],
 	"states": [
 		{

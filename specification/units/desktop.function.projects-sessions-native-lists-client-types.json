@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.function.projects-sessions-native-lists-client-types",
+	"uid": "u_nlcltyp2ab",
+	"kind": "function",
+	"title": "nativeListsClient",
+	"responsibility": "Define the owner-session source, client state, and cache options used by the native Lists view.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/utils/projects-sessions/nativeListsClient.types.ts"
+		],
+		"symbols": [
+			"HomeListsSource",
+			"NativeListsClient",
+			"NativeListsOptions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/utils/projects-sessions/nativeListsClient.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/utils/projects-sessions/nativeListsClient.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

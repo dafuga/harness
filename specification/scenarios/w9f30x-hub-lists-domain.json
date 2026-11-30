@@ -3,7 +3,12 @@
 	"id": "w9f30x-hub-lists-domain",
 	"title": "Hub Lists Share-Ready Domain Types, Projections, Action Factory & Pure Reducer",
 	"kind": "headless",
-	"units": ["reports.function.projects-sessions-hub-home-hub-lists-domain"],
+	"units": [
+		"reports.module.projects-sessions-hub-home-hub-lists",
+		"reports.module.projects-sessions-hub-home-hub-lists-actions",
+		"reports.module.projects-sessions-hub-home-hub-lists-item-reducer",
+		"reports.module.projects-sessions-hub-home-hub-lists-reducer"
+	],
 	"builds": [],
 	"states": [
 		{

@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-lists-mock-fixtures",
+	"uid": "u_hl52fixtur",
+	"kind": "module",
+	"title": "listsMockFixtures",
+	"responsibility": "Build a deterministic Lists snapshot for an owner from the fixed mock clock.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/projects-sessions/listsMockFixtures.ts"
+		],
+		"symbols": [
+			"LISTS_MOCK_NOW_ISO",
+			"createListsMockFixture"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createListsMockFixture.ownerId",
+				"type": "string",
+				"required": false,
+				"default": "owner",
+				"description": "Owner identifier that selects one isolated snapshot."
+			}
+		],
+		"outputs": [
+			{
+				"name": "LISTS_MOCK_NOW_ISO",
+				"type": "unknown",
+				"description": "Fixed instant used for reproducible mock snapshots."
+			},
+			{
+				"name": "createListsMockFixture",
+				"type": "HubListsSnapshot",
+				"description": "Seeded snapshot with representative work, personal, and agent lists."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createListsMockFixture",
+				"inputs": [
+					{
+						"name": "createListsMockFixture.ownerId",
+						"type": "string",
+						"required": false,
+						"default": "owner",
+						"description": "Owner identifier that selects one isolated snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createListsMockFixture",
+						"type": "HubListsSnapshot",
+						"description": "Seeded snapshot with representative work, personal, and agent lists."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/listsMockFixtures.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/listsMockFixtures.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
