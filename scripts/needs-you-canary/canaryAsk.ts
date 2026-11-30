@@ -7,21 +7,15 @@ export const surfaceNames: Record<CanarySurface, string> = {
 	iphone: 'the iPhone'
 };
 
-/**
- * What proves each surface as `answered_by`: Hub web through the linked Mac, the Mac app's Needs you
- * page (which names no one, as the CLI does too) and the iPhone's intent.
- */
+/** Home keeps the actor name used by existing Tracker consumers. */
+export const homeAnswerer = 'Daniel via Hub';
+
+/** Actor names recorded by the web Home, Mac Needs you page and iPhone replica intent. */
 export const surfaceAnswerers: Record<CanarySurface, string> = {
-	web: 'Daniel via Hub',
+	web: homeAnswerer,
 	mac: 'daniel',
 	iphone: 'Daniel'
 };
-
-/**
- * The Home screens of the Mac and iPhone apps record the same as Hub web, because all three answer
- * through the linked Mac. A right answer read this way is real but names no device.
- */
-export const homeAnswerer = surfaceAnswerers.web;
 
 const labels = ['Canary A', 'Canary B', 'Canary C'];
 const effect = 'Test answer only. Nothing deploys or changes.';
