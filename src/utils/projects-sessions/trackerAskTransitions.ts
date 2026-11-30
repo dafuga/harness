@@ -3,7 +3,7 @@
 import { chosenTrackerAskOption } from './trackerAskOptions';
 import { trackerItemError } from './trackerItemError';
 import { storedTrackerAttachments } from './storedTrackerAttachments';
-import { trackerResolveItem } from './trackerItemInput';
+import { trackerResolveItem } from './trackerResolveItem';
 import type {
 	TrackerItemChange,
 	TrackerItemMutationContext,

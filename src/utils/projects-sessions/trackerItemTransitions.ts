@@ -17,14 +17,14 @@ import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
-import { trackerOpenDecision } from './trackerOpenDecision';
+import { trackerOpenDecision } from '../../helpers/projects-sessions/trackerOpenDecision';
 import {
 	guardTrackerDuplicate,
 	trackerMoveOn,
 	trackerNextStepFields,
-	trackerParkNextStep,
-	trackerResolveItem
+	trackerParkNextStep
 } from './trackerItemInput';
+import { trackerResolveItem } from './trackerResolveItem';
 import { finishTrackerOccurrence, finishTrackerReminder } from './finishTrackerOccurrence';
 const start = { status: 'in_progress' };
 
