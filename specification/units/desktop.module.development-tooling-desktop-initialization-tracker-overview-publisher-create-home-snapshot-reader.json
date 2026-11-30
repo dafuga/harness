@@ -26,6 +26,12 @@
 				"name": "createHomeSnapshotReader.sources",
 				"type": "QuotaSource[]",
 				"required": false
+			},
+			{
+				"name": "createHomeSnapshotReader.readCollected",
+				"type": "() => HomeSubscription[]",
+				"required": false,
+				"description": "Supplies the background quota to the linked Home snapshot."
 			}
 		],
 		"outputs": [
@@ -51,6 +57,12 @@
 						"name": "createHomeSnapshotReader.sources",
 						"type": "QuotaSource[]",
 						"required": false
+					},
+					{
+						"name": "createHomeSnapshotReader.readCollected",
+						"type": "() => HomeSubscription[]",
+						"required": false,
+						"description": "Supplies the background quota to the linked Home snapshot."
 					}
 				],
 				"outputs": [

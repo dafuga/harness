@@ -8,7 +8,7 @@ import type {
 	HomeOpenAsk,
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { count, quotaProvidersFor, staleReading } from './hubHomePresentation';
+import { count, creditsLabel, quotaProvidersFor, staleReading } from './hubHomePresentation';
 import { quotaWindows } from './hubQuotaWindows';
 import { askedCards } from './hubHomeBoardAsks';
 import type {
@@ -179,7 +179,8 @@ export function boardComputer(machine: HomeComputer) {
 export function boardQuota(quota: HomeSubscription[], now: number) {
 	return quotaProvidersFor(quota).map((provider) => {
 		const own = quota.find((entry) => entry.provider === provider);
-		const limits = own && !staleReading(own.readAt, now) ? own.limits : [];
-		return { provider, ...quotaWindows(provider, limits) };
+		const reading = own && !staleReading(own.readAt, now) ? own : undefined;
+		const credits = reading?.credits ? creditsLabel(reading.credits) : undefined;
+		return { provider, ...quotaWindows(provider, reading?.limits ?? []), credits };
 	});
 }

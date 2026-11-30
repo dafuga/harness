@@ -20,6 +20,11 @@
 				"name": "startQuotaRefresh.sources",
 				"type": "QuotaSource[]",
 				"required": false
+			},
+			{
+				"name": "startQuotaRefresh.onReadings",
+				"type": "(readings: HomeSubscription[]) => void",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -53,6 +58,11 @@
 					{
 						"name": "startQuotaRefresh.sources",
 						"type": "QuotaSource[]",
+						"required": false
+					},
+					{
+						"name": "startQuotaRefresh.onReadings",
+						"type": "(readings: HomeSubscription[]) => void",
 						"required": false
 					}
 				],

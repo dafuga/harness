@@ -12,10 +12,11 @@
 		"uses": [
 			"reports.component.projects-sessions-hub-home-hub-home-usage-list",
 			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-details",
 			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-summary"
 		]
 	},
 	"owns": {
@@ -51,11 +52,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.function.projects-sessions-hub-quota-pills",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage-list",
 			"via": "import",
 			"origin": "derived"
@@ -66,12 +62,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"unit": "reports.component.shared-primitives-atoms-html-details",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -82,6 +78,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-summary",
 			"via": "import",
 			"origin": "derived"
 		},

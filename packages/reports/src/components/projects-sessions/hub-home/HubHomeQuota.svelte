@@ -28,18 +28,26 @@
 		<hx-button type="button" class="po-action" onclick={reload}>Check for readings</hx-button>
 	</EmptyState>
 {:else}
-	<hx-div class="hh-q-panels">
+	<hx-div class="hh-q-compact">
 		{#each quota as subscription (subscription.id)}
-			<HubQuotaSubscription {subscription} {now} detailed {reload} />
+			<HubQuotaSubscription {subscription} {now} />
 		{/each}
-		<hx-div class="po-empty hh-empty hh-q-add">
-			<hx-p
-				><hx-strong class="hh-q-add-title">Add a subscription</hx-strong> Another provider account appears
-				once a Mac signed in to it reports its usage.</hx-p
-			>
-			<hx-button type="button" class="po-action" onclick={reload}>Check for readings</hx-button>
-		</hx-div>
 	</hx-div>
+	<hx-details class="hh-q-details">
+		<hx-summary>Subscription details</hx-summary>
+		<hx-div class="hh-q-panels">
+			{#each quota as subscription (subscription.id)}
+				<HubQuotaSubscription {subscription} {now} detailed {reload} />
+			{/each}
+			<hx-div class="po-empty hh-empty hh-q-add">
+				<hx-p
+					><hx-strong class="hh-q-add-title">Add a subscription</hx-strong> Another provider account appears
+					once a Mac signed in to it reports its usage.</hx-p
+				>
+				<hx-button type="button" class="po-action" onclick={reload}>Check for readings</hx-button>
+			</hx-div>
+		</hx-div>
+	</hx-details>
 	{#each missingQuotaProviders(quota) as provider (provider)}
 		<hx-p class="po-sessions">{provider} quota is unknown.</hx-p>
 	{/each}

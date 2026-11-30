@@ -25,6 +25,11 @@ export function quotaWindows(provider: HomeSubscription['provider'], limits: Hom
 	return { main, short, others: limits.filter((limit) => limit !== found && limit !== short) };
 }
 
+/** Use the short weekly label for the whole-account Claude window. */
+export function compactMainLabel(limit: HomeLimit) {
+	return limit.id === 'weekly' || limit.label === claudeWeekly ? 'Weekly' : limit.label;
+}
+
 function shortReset(time: string | null, now: number) {
 	if (!time) return 'reset time unknown';
 	return Date.parse(time) <= now ? 'reset due' : `resets ${runTime(time)}`;

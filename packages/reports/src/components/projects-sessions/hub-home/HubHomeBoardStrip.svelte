@@ -7,9 +7,9 @@
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardComputer, boardQuota, boardSessions } from './hubHomeBoardView';
 	import { boardComputerName } from './hubHomeBoardText';
-	import { quotaReset, warningFor, warningLabel } from './hubHomePresentation';
+	import { warningFor, warningLabel } from './hubHomePresentation';
 	import { shortNames } from './hubQuotaPills';
-	import { shortLine } from './hubQuotaWindows';
+	import { compactMainLabel } from './hubQuotaWindows';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
 	import type {
@@ -47,13 +47,6 @@
 		void tick().then(() => target?.focus());
 	}
 </script>
-
-<!-- A narrow quota column wraps only after a comma or a dot, never inside "91% left". -->
-{#snippet phrases(line: string)}
-	{#each line.split(/(?<=[,·]) /) as phrase, index (index)}{index ? ' ' : ''}<hx-span
-			class="hb-phrase">{phrase}</hx-span
-		>{/each}
-{/snippet}
 
 <hx-section class="hb-strip" aria-label="Overall numbers">
 	<hx-button type="button" class="hb-stat" onclick={() => showColumn('progress')}>
@@ -114,35 +107,26 @@
 		aria-label="Quota details"
 		onclick={() => open('quota')}
 	>
-		<hx-span class="hb-label hb-wide">Quota</hx-span>
 		<hx-span class="hb-meters">
-			{#each quota as { provider, main, short } (provider)}
-				{@const name = shortNames[provider]}
-				{@const word = main && warningFor(main.left) ? warningLabel(main) : null}
-				<hx-span class="hb-meter" data-low={(main && main.left <= 20) || undefined}>
-					<hx-span class="hb-meter-head"
-						><hx-strong>{name}</hx-strong>
-						<hx-span>{main?.label}</hx-span></hx-span
-					>
+			{#each quota as { provider, main, short, credits } (provider)}
+				<hx-span class="hb-meter">
+					<hx-strong>{shortNames[provider]}</hx-strong>
 					{#if main}
-						<hx-span class="hb-bar" aria-hidden="true"
-							><hx-span style:width={`${main.left}%`}></hx-span></hx-span
-						>
-						<hx-span class="hb-sub"
-							>{@render phrases(
-								`${word ? `${word} · ` : ''}${main.left}% left · ${quotaReset(main.resetsAt, view.now, true)}`
-							)}</hx-span
+						<hx-span
+							class="hb-quota-main"
+							data-level={warningFor(main.left) ?? undefined}
+							title={warningFor(main.left) ? warningLabel(main) : undefined}
+							>{compactMainLabel(main)} <hx-strong>{main.left}%</hx-strong> left</hx-span
 						>
 					{:else}
-						<hx-span class="hb-sub"
-							>{name} {short ? 'weekly usage unknown' : 'usage unknown'}</hx-span
-						>
+						<hx-span class="hb-sub">{short ? 'Weekly unknown' : 'Usage unknown'}</hx-span>
 					{/if}
 					{#if short}
 						<hx-span class="hb-sub hb-short" data-level={warningFor(short.left) ?? undefined}
-							>{@render phrases(shortLine(short, view.now))}</hx-span
+							>5-hour {short.left}% left</hx-span
 						>
 					{/if}
+					{#if credits}<hx-span class="hb-sub">{credits} credits</hx-span>{/if}
 				</hx-span>
 			{:else}
 				<hx-span class="hb-sub">{view.quota === null ? 'Reading usage…' : 'No readings'}</hx-span>

@@ -28,10 +28,17 @@ for (const [device, width, height, theme] of [
 
 		const section = page.getByRole('region', { name: 'Model usage' });
 		const models = section.getByRole('list', { name: 'By model' });
+		const breakdown = section.getByText('Usage breakdown', { exact: true });
+		if (process.env.TAKE_SCREENSHOT === 'true') {
+			await section.scrollIntoViewIfNeeded();
+			await page.evaluate(() => document.fonts.ready);
+			await section.screenshot({ path: test.info().outputPath(`usage-summary-${device}.png`) });
+		}
+		await expect(models).toBeHidden();
+		await breakdown.click();
 		await expect(models.getByRole('listitem')).toHaveCount(2, { timeout: 20000 });
 		await expect(models.getByRole('listitem').first()).toContainText('Claude Opus');
 		await expect(models.getByRole('listitem').first()).toContainText('75%');
-		await expect(section).toContainText(/Now: Claude.+Codex/);
 		const toggle = await section.getByRole('button', { name: 'Last hour' }).boundingBox();
 		expect(toggle!.height).toBeGreaterThanOrEqual(44);
 		await expect(section).toContainText('Counted: daniel-primary-mbp, harbor-mbp-2.');

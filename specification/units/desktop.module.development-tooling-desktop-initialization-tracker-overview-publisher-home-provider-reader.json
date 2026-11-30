@@ -26,6 +26,11 @@
 				"type": "QuotaSource[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "createHomeProviderReader.readCollected",
+				"type": "() => HomeSubscription[]",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -50,6 +55,11 @@
 						"type": "QuotaSource[]",
 						"required": false,
 						"default": []
+					},
+					{
+						"name": "createHomeProviderReader.readCollected",
+						"type": "() => HomeSubscription[]",
+						"required": false
 					}
 				],
 				"outputs": [

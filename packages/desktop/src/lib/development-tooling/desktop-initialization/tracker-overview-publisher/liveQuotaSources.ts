@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { createClaudeQuotaSource } from './claudeQuotaSource';
 import { createCodexQuotaSource } from './codexQuotaSource';
 import type { QuotaSource } from './codexQuotaSource.types';
@@ -30,14 +31,24 @@ export function liveQuotaSources(): QuotaSource[] {
 }
 
 /** Tracker placement needs a reading under ten minutes old, even when nobody has Home open. */
-export function startQuotaRefresh(sources: QuotaSource[] = liveQuotaSources()): () => void {
+export function startQuotaRefresh(
+	sources: QuotaSource[] = liveQuotaSources(),
+	onReadings?: (readings: HomeSubscription[]) => void
+): () => void {
 	const busy = new Set<QuotaSource>();
+	const latest = new Map<string, HomeSubscription>();
 	const read = async (source: QuotaSource) => {
 		if (busy.has(source)) return;
 		busy.add(source);
-		await source(Date.now())
-			.catch(() => null)
-			.finally(() => busy.delete(source));
+		try {
+			const reading = await source(Date.now()).catch(() => null);
+			if (reading && onReadings) {
+				latest.set(reading.id, reading);
+				onReadings([...latest.values()]);
+			}
+		} finally {
+			busy.delete(source);
+		}
 	};
 	const refresh = () => sources.forEach((source) => void read(source));
 	refresh();

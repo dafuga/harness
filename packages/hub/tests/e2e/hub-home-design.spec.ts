@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { column, headerButton } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
+import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
 
 /** Design details of the header dialogs that the screenshot matrix does not assert. */
 test.setTimeout(60000);
@@ -9,7 +10,9 @@ async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, mode);
+	await liveWorkspaceFixture(page);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return fixture;
 }
@@ -55,9 +58,10 @@ test('an empty Home explains itself and offers one next step', async ({ page }) 
 
 test('quota warnings and dialog summaries follow the design', async ({ page }) => {
 	await home(page, 'default');
-	await expect(page.getByRole('button', { name: 'Quota details' })).toContainText('Low · 18% left');
+	await expect(page.getByRole('button', { name: 'Quota details' })).toContainText('18% left');
 	const quota = await openDialog(page, 'Quota');
 	await expect(quota.getByText('2 subscriptions · 1 running low', { exact: true })).toBeVisible();
+	await quota.getByText('Subscription details', { exact: true }).click();
 	const claude = quota.getByRole('region', { name: 'Claude Code' });
 	await expect(claude.getByText('OK', { exact: true })).toBeVisible();
 	const [pill, head] = await Promise.all([
@@ -91,6 +95,7 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 test('an almost-out limit gets one callout with what, how much and the reset', async ({ page }) => {
 	await home(page, 'busy');
 	const dialog = await openDialog(page, 'Quota');
+	await dialog.getByText('Subscription details', { exact: true }).click();
 	const callout = dialog.locator('.hh-q-callout').filter({ hasText: '3% left' });
 	await expect(callout).toHaveCount(1);
 	await expect(callout).toContainText('Almost out');

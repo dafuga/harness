@@ -38,8 +38,7 @@
 			"HubHomeCards.empty",
 			"HubHomeCards.lead",
 			"HubHomeCards.trailing",
-			"HubHomeCards.footer",
-			"HubHomeCards.badge"
+			"HubHomeCards.footer"
 		]
 	},
 	"contract": {
@@ -151,18 +150,6 @@
 				"outputs": [
 					{
 						"name": "HubHomeCards.footer",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "HubHomeCards.badge",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "HubHomeCards.badge",
 						"type": "markup"
 					}
 				],

@@ -42,11 +42,15 @@ function withLive(external: HomeProviderReadings, live: HomeSubscription[]): Hom
  * Reads the owner file and, when given, live sources such as the Codex CLI. A source that fails
  * keeps its last good reading, which the Hub treats as unknown once it is an hour old.
  */
-export function createHomeProviderReader(file?: string, sources: QuotaSource[] = []) {
+export function createHomeProviderReader(
+	file?: string,
+	sources: QuotaSource[] = [],
+	readCollected?: () => HomeSubscription[]
+) {
 	let lastRead = -Infinity;
 	let cached: HomeProviderReadings = noProviders;
 	const last = new Map<QuotaSource, HomeSubscription>();
-	return async (now: number): Promise<HomeProviderReadings> => {
+	const read = async (now: number): Promise<HomeProviderReadings> => {
 		if (now - lastRead < every) return cached;
 		lastRead = now;
 		const [external] = await Promise.all([
@@ -59,4 +63,5 @@ export function createHomeProviderReader(file?: string, sources: QuotaSource[] =
 		cached = withLive(external, [...last.values()]);
 		return cached;
 	};
+	return async (now: number) => withLive(await read(now), readCollected?.() ?? []);
 }

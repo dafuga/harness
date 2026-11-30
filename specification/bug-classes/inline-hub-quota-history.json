@@ -1,0 +1,125 @@
+{
+	"schemaVersion": 1,
+	"revision": "a26d012c316f9c01d34328cf34397367e8d29a58",
+	"bugClass": {
+		"id": "inline-hub-quota-history",
+		"title": "Duplicate quota analytics rendered inline on Home",
+		"cause": "A default Home surface duplicates a Hub quota implementation by rendering account history, quota resets, or model analytics inline instead of keeping that content in its intended quota view.",
+		"criteria": "Classify another site when runtime code renders quota reset/history/model analytics within its default Home surface using a duplicate quota subscription or Home-specific usage/pill components or selectors. Any one of those inline content mechanisms qualifies independently; generic quota or usage displays alone do not.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "HubQuotaSubscription",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "HubHomeUsageList",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "HubHomeQuotaPills",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": ".hh-q-history",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hh-q-panels",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hh-usage-columns",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hb-quota",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<HubHomeUsageList",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<HubHomeQuotaPills",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<HubQuotaSubscription",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"hub",
+			"home",
+			"quota",
+			"history",
+			"usage",
+			"analytics"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": ".svelte",
+				"weight": 3
+			},
+			{
+				"contains": "src/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -4
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	}
+}
