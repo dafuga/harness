@@ -20,9 +20,11 @@ import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
 	TrackerHostRouteItem,
+	TrackerHostRunnerOptions,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import { configuredTrackerProviderHold } from './trackerProviderHolds';
+import { spokeNucPermit } from './trackerHubPermits';
 import { trackerHostRunner } from './trackerHostRunner';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
@@ -41,9 +43,10 @@ export function trackerHostLaunch(
 		now?: () => number;
 		ladderConfig?: TrackerLadderConfig;
 		hostResources?: TrackerHostResources;
+		nucPermit?: TrackerHostRunnerOptions['nucPermit'];
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
-	const { adapter } = effects;
+	const { adapter, nucPermit } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
@@ -56,6 +59,7 @@ export function trackerHostLaunch(
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
 	const host = trackerHostRunner(store, driver, routeFor, {
+		nucPermit,
 		tmux,
 		legacyRunDirectory: config.legacyRunDirectory,
 		verifyCommand: (run) =>
@@ -201,10 +205,11 @@ export function configuredHostDispatch(
 	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, watchdog, adapter, workerClient } = effects ?? {};
-	const { now, automaticEnabled, ladderConfig } = settings;
+	const { now, automaticEnabled, ladderConfig, links } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {
 				workerClient,
+				nucPermit: spokeNucPermit(store, links),
 				hostResources: effects?.hostResources,
 				automaticEnabled,
 				transcriptRoots: watchdog?.transcriptRoots,

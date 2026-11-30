@@ -16,6 +16,7 @@ import {
 	grantDuePermission,
 	parseBody,
 	recordFleetTelemetry,
+	grantNucPermission,
 	receiveJournalPush
 } from './tracker-hub-sync/hubRoutes';
 import { readJournalPage } from './tracker-hub-sync/readJournalPage';
@@ -70,15 +71,19 @@ export class TrackerHubSyncService {
 		const label = headers.get('x-tracker-node') ?? '';
 		const peer = label === '' ? '?' : label;
 		const auth = this.authForNode(peer);
-		if (!auth.verify({ method, pathAndQuery, body }, authorization, now)) {
+		if (!auth?.verify({ method, pathAndQuery, body }, authorization, now)) {
 			return trackerHubResponse(401, { error: 'unauthorized' });
 		}
 		this.#seen.set(peer, new Date(now).toISOString());
-		return this.fleetRoute(request, body, peer) ?? this.route(request, body, peer);
+		return (
+			this.fleetRoute(request, body, peer) ??
+			routeHubRequest(this.#options, this.#polls, request, { body, peer })
+		);
 	}
 
 	private authForNode(peer: string) {
-		return this.#options.nodeAuth?.get(peer) ?? this.#options.auth;
+		const dedicated = this.#options.nodeAuth?.get(peer);
+		return peer === 'dcnuc3' ? dedicated : (dedicated ?? this.#options.auth);
 	}
 
 	private ownerRoute(request: TrackerHubRequest, body: string, now: number) {
@@ -90,56 +95,54 @@ export class TrackerHubSyncService {
 
 	private fleetRoute(request: TrackerHubRequest, body: string, peer: string) {
 		const service = this.#options.outgoingDrafts;
-		if (service && request.pathAndQuery === outgoingDraftSyncPath)
+		if (peer !== 'dcnuc3' && service && request.pathAndQuery === outgoingDraftSyncPath)
 			return serveSyncedDraft(service, request.method, body, peer);
 		return undefined;
 	}
+}
 
-	private route(
-		request: TrackerHubRequest,
-		body: string,
-		peer: string
-	): Response | Promise<Response> {
-		const { method, pathAndQuery, signal } = request;
-		const queryStart = pathAndQuery.indexOf('?');
-		const path = queryStart < 0 ? pathAndQuery : pathAndQuery.slice(0, queryStart);
-		const store = this.#options.store;
-		switch (`${method} ${path}`) {
-			case 'POST /sync/push':
-				return this.receivePush(body, peer);
-			case 'GET /sync/pull':
-				return readJournalPage(
-					this.#options,
-					this.#polls,
-					new URLSearchParams(queryStart < 0 ? '' : pathAndQuery.slice(queryStart)),
-					signal
-				);
-			case 'GET /sync/health':
-				return trackerHubResponse(200, {
-					ok: true,
-					hub: store.node,
-					db_id: store.dbId,
-					max: store.maxSeq()
-				});
-			case 'POST /sync/permit-automatic':
-			case 'POST /sync/permit-due':
-				return grantDuePermission(this.#options, body, peer, path.endsWith('automatic'));
-			case 'POST /sync/machine':
-				return recordFleetTelemetry(this.#options, body, peer);
-			default:
-				return coordinateHubRequest(this.#options, { method, path, body, peer });
-		}
+function routeHubRequest(
+	options: TrackerHubOptions,
+	polls: TrackerHubPolls,
+	{ method, pathAndQuery, signal }: TrackerHubRequest,
+	{ body, peer }: { body: string; peer: string }
+): Response | Promise<Response> {
+	const [path] = pathAndQuery.split('?', 1);
+	switch (`${method} ${path}`) {
+		case 'POST /sync/push':
+			return receiveJournalPush(
+				options.store,
+				body,
+				options.reviewIncomingAdds,
+				scopedSender(options, peer)
+			);
+		case 'GET /sync/pull':
+			return readJournalPage(options, polls, {
+				query: new URLSearchParams(pathAndQuery.slice(path.length)),
+				signal,
+				peer
+			});
+		case 'GET /sync/health':
+			return trackerHubResponse(200, {
+				ok: true,
+				hub: options.store.node,
+				db_id: options.store.dbId,
+				max: options.store.maxSeq()
+			});
+		case 'POST /sync/permit-nuc':
+			return grantNucPermission(options, body, peer);
+		case 'POST /sync/permit-automatic':
+		case 'POST /sync/permit-due':
+			return grantDuePermission(options, body, peer, path === '/sync/permit-automatic');
+		case 'POST /sync/machine':
+			return recordFleetTelemetry(options, body, peer);
+		default:
+			return coordinateHubRequest(options, { method, path, body, peer });
 	}
+}
 
-	private receivePush(body: string, peer: string): Response {
-		const { store, reviewIncomingAdds, nodeAuth } = this.#options;
-		return receiveJournalPush(
-			store,
-			body,
-			reviewIncomingAdds,
-			nodeAuth?.has(peer) ? peer : undefined
-		);
-	}
+function scopedSender({ nodeAuth }: TrackerHubOptions, peer: string) {
+	return nodeAuth?.has(peer) ? peer : undefined;
 }
 
 function coordinateHubRequest(

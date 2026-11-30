@@ -29,7 +29,7 @@ test('Linux Claude launches use the launch account home when sudo supplied a roo
 				...launchInput('/fixture', 1, 'abc123def4'),
 				node: 'dcnuc3',
 				platform: 'linux',
-				selection: { provider: 'claude', model: 'haiku' }
+				selection: { provider: 'claude', model: 'haiku', intelligence: 'low' }
 			},
 			'/fixture/brief.md',
 			'linux'

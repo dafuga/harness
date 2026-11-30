@@ -1,5 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
+import { trackerFleetMachineStore } from '../../../src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
 import type { TrackerWireValue } from '../../../src/services/projects-sessions/TrackerHubSyncService.types';
@@ -42,11 +44,21 @@ function nucReport(nodes: ReturnType<typeof fleet>, freeSlots = 6) {
 }
 
 function nucFleet(extra?: Parameters<typeof fleet>[0]) {
-	const nodes = fleet(extra);
+	const secret = 'synthetic dedicated overflow fixture key';
+	const nodes = fleet({
+		...extra,
+		syncResponder: {
+			auth: new TrackerSyncAuthService(fixtureSecret),
+			nodeAuth: new Map([['dcnuc3', new TrackerSyncAuthService(secret)]]),
+			now: Date.now,
+			machines: trackerFleetMachineStore()
+		}
+	});
 	const nucDb = new DatabaseSync(':memory:');
 	const nucClient = new TrackerSpokeSyncService({
 		store: new TrackerPersistenceService(nucDb, 'dcnuc3', { now: () => nodes.clock.at }),
-		secret: fixtureSecret,
+		secret,
+		nodeScoped: true,
 		transport: wire(nodes.hub.sync!)
 	});
 	const add = async (title: string, ...args: string[]) =>

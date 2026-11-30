@@ -83,19 +83,34 @@ function nucEligible(item: TrackerModelItem, cli: string): boolean {
 	return (cli === 'gemini' || cli === 'codex' || cli === 'claude') && !trackerNucWorkHold(item);
 }
 
-export function trackerNucWorkRestricted(item: TrackerModelItem, route?: string): boolean {
-	const excluded = process.env.TRACKER_NUC_EXCLUDED_TERMS?.split(',')
-		.map((term) => term.trim().toLowerCase())
-		.filter(Boolean);
-	if (!excluded?.length || (item.project ?? item.agent)?.toLowerCase() !== 'harness') return true;
+export function trackerNucExcludedTerms(): readonly string[] {
+	return (
+		process.env.TRACKER_NUC_EXCLUDED_TERMS?.split(',')
+			.map((term) => term.trim().toLowerCase())
+			.filter(Boolean) ?? []
+	);
+}
+
+export function trackerNucWorkRestricted(
+	item: TrackerModelItem,
+	route?: string,
+	scopedJournal = false
+): boolean {
+	if ((item.project ?? item.agent)?.toLowerCase() !== 'harness') return true;
+	const excluded = trackerNucExcludedTerms();
+	if (!excluded.length) return !scopedJournal;
 	return [item.project, item.agent, route, ...nucBriefText(item)].some((text) => {
 		const normalized = text?.toLowerCase() ?? '';
 		return excluded.some((term) => normalized.includes(term));
 	});
 }
 
-export function trackerNucWorkHold(item: TrackerModelItem, route?: string): string | null {
-	if (trackerNucWorkRestricted(item, route))
+export function trackerNucWorkHold(
+	item: TrackerModelItem,
+	route?: string,
+	scopedJournal = false
+): string | null {
+	if (trackerNucWorkRestricted(item, route, scopedJournal))
 		return 'Work is outside the configured scope for dcnuc3';
 	const needsMac = nucBriefText(item).some((text) => nucUnsupportedWork.test(text ?? ''));
 	return item.sensitive || trackerDesktopLaunchHost(item) || needsMac

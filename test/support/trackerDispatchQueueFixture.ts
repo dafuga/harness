@@ -165,6 +165,7 @@ export function configuredIntakePair(
 		},
 		syncResponder: {
 			auth: new TrackerSyncAuthService(fixtureSecret),
+			now: Date.now,
 			machines: trackerFleetMachineStore()
 		}
 	});

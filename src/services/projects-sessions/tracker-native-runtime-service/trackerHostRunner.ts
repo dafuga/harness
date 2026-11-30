@@ -73,7 +73,7 @@ export function trackerHostRunner(
 				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
 					return automaticLaunchBlocked;
 				const result = await launchApprovedItem(
-					{ driver, node, routeFor, store },
+					{ driver, node, routeFor, store, nucPermit: options.nucPermit },
 					{ item, reservation, instructions },
 					signal
 				);
@@ -167,7 +167,7 @@ function activeTrackerSessionKeys(
 }
 
 async function launchApprovedItem(
-	{ driver, node, routeFor, store }: TrackerHostLaunchContext,
+	{ driver, node, routeFor, store, nucPermit }: TrackerHostLaunchContext,
 	{
 		item,
 		reservation,
@@ -187,7 +187,12 @@ async function launchApprovedItem(
 		recovery: reservation.run.launch_source === 'recovery',
 		cpuBudget
 	});
-	if (node === 'dcnuc3' && trackerNucWorkRestricted({ ...item, notes: brief }))
+	const { run } = reservation;
+	if (
+		node === 'dcnuc3' &&
+		(trackerNucWorkRestricted({ ...item, notes: brief }, undefined, !!nucPermit) ||
+			(nucPermit && !(await nucPermit(item.id, run.auto_token, signal))))
+	)
 		return { type: 'startup-failed', reason: 'Work is outside the configured scope for dcnuc3' };
 	return startTrackerHost(
 		driver,

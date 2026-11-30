@@ -42,6 +42,7 @@ export type TrackerHubPayload =
 			db_id: string;
 			hub: string;
 			due_policy?: unknown;
+			journal_scope?: 'harness';
 	  }
 	| { ok: true; hub: string; db_id: string; max: number }
 	| { allowed: boolean }
@@ -75,6 +76,7 @@ export interface TrackerHubOptions {
 	claimAreas?: (input: unknown, node: string) => AreaDecision;
 	auth: TrackerSyncAuthService;
 	nodeAuth?: ReadonlyMap<string, TrackerSyncAuthService>;
+	allowNucItem?(id: string, token?: string): boolean;
 	outgoingDrafts?: TrackerOutgoingDraftService;
 	outgoingOwnerAuth?: TrackerSyncAuthService;
 	store: TrackerHubStore;
