@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-due",
+	"title": "service.projects-sessions-tracker-health-service-tracker-health-due examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-health-service-tracker-health-due"],
+	"builds": [],
+	"states": [
+		{
+			"id": "due-window",
+			"title": "Returns unsent failures and those sent a day or more ago",
+			"coverage": "required"
+		},
+		{
+			"id": "channels",
+			"title": "Each channel is tracked separately and zero counts as sent",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-tracker-health-due.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["due-window", "channels"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["due-window", "channels"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["due-window", "channels"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

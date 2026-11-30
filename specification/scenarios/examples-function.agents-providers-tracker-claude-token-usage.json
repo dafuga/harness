@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-tracker-claude-token-usage",
+	"title": "function.agents-providers-tracker-claude-token-usage examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-tracker-claude-token-usage"],
+	"builds": [],
+	"states": [
+		{
+			"id": "totals-and-cost",
+			"title": "Totals tokens and prices them at the rung rates",
+			"coverage": "required"
+		},
+		{
+			"id": "last-line-per-id",
+			"title": "A repeated message id counts once using the last line",
+			"coverage": "required"
+		},
+		{
+			"id": "no-messages",
+			"title": "Returns undefined when there are no usable messages",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-counts",
+			"title": "Non-positive or non-integer counts become zero",
+			"coverage": "required"
+		},
+		{
+			"id": "dated-model",
+			"title": "A dated release is priced as its rung",
+			"coverage": "required"
+		},
+		{
+			"id": "unpriced-model-null",
+			"title": "Any unpriced model with tokens makes cost null while tokens still total",
+			"coverage": "required"
+		},
+		{
+			"id": "zero-usage-unpriced",
+			"title": "A zero-token message from an unknown model does not clear cost",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-json",
+			"title": "A malformed non-empty line throws",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-tracker-claude-token-usage.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"totals-and-cost",
+				"last-line-per-id",
+				"no-messages",
+				"invalid-counts",
+				"dated-model",
+				"unpriced-model-null",
+				"zero-usage-unpriced",
+				"bad-json"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"totals-and-cost",
+				"last-line-per-id",
+				"no-messages",
+				"invalid-counts",
+				"dated-model",
+				"unpriced-model-null",
+				"zero-usage-unpriced",
+				"bad-json"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"totals-and-cost",
+				"last-line-per-id",
+				"no-messages",
+				"invalid-counts",
+				"dated-model",
+				"unpriced-model-null",
+				"zero-usage-unpriced",
+				"bad-json"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

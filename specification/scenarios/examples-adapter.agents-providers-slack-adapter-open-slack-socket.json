@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.agents-providers-slack-adapter-open-slack-socket",
+	"title": "adapter.agents-providers-slack-adapter-open-slack-socket examples",
+	"kind": "headless",
+	"units": ["adapter.agents-providers-slack-adapter-open-slack-socket"],
+	"builds": [],
+	"states": [
+		{
+			"id": "connect-options",
+			"title": "The socket opens without redirects and with bounded frames",
+			"coverage": "required"
+		},
+		{
+			"id": "ack-writes-envelope",
+			"title": "ack writes the envelope id and settles with the write callback",
+			"coverage": "required"
+		},
+		{
+			"id": "idle-timeout-refreshed",
+			"title": "90 seconds of silence terminates the socket; activity refreshes the timer",
+			"coverage": "required"
+		},
+		{
+			"id": "abort-terminates",
+			"title": "Aborting the signal terminates the socket, including an already aborted signal",
+			"coverage": "required"
+		},
+		{
+			"id": "close-cleans-up",
+			"title": "close destroys the stream, clears the idle timer and detaches the abort listener",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.agents-providers-slack-adapter-open-slack-socket.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"connect-options",
+				"ack-writes-envelope",
+				"idle-timeout-refreshed",
+				"abort-terminates",
+				"close-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"connect-options",
+				"ack-writes-envelope",
+				"idle-timeout-refreshed",
+				"abort-terminates",
+				"close-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"connect-options",
+				"ack-writes-envelope",
+				"idle-timeout-refreshed",
+				"abort-terminates",
+				"close-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

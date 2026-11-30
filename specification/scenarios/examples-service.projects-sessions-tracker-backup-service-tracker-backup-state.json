@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-backup-service-tracker-backup-state",
+	"title": "service.projects-sessions-tracker-backup-service-tracker-backup-state examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-backup-service-tracker-backup-state"],
+	"builds": [],
+	"states": [
+		{
+			"id": "missing-or-damaged",
+			"title": "Missing or non-JSON state reads as all null",
+			"coverage": "required"
+		},
+		{
+			"id": "other-errors",
+			"title": "Wrong shapes and other read errors are rethrown",
+			"coverage": "required"
+		},
+		{
+			"id": "write-merge",
+			"title": "Write merges changes, persists privately and returns the state",
+			"coverage": "required"
+		},
+		{
+			"id": "file-error-none",
+			"title": "No recorded file or a matching file is no error",
+			"coverage": "required"
+		},
+		{
+			"id": "file-error-missing",
+			"title": "Reports a missing backup file",
+			"coverage": "required"
+		},
+		{
+			"id": "file-error-size",
+			"title": "Reports a size mismatch",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-backup-service-tracker-backup-state.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"missing-or-damaged",
+				"other-errors",
+				"write-merge",
+				"file-error-none",
+				"file-error-missing",
+				"file-error-size"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"missing-or-damaged",
+				"other-errors",
+				"write-merge",
+				"file-error-none",
+				"file-error-missing",
+				"file-error-size"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"missing-or-damaged",
+				"other-errors",
+				"write-merge",
+				"file-error-none",
+				"file-error-missing",
+				"file-error-size"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

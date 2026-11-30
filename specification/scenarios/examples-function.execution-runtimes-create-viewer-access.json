@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-create-viewer-access",
+	"title": "function.execution-runtimes-create-viewer-access examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-create-viewer-access"],
+	"builds": [],
+	"states": [
+		{
+			"id": "expiry-from-token",
+			"title": "A short token disconnects at its own expiry",
+			"coverage": "required"
+		},
+		{
+			"id": "capped-session",
+			"title": "A long token is capped at fifteen minutes from issue",
+			"coverage": "required"
+		},
+		{
+			"id": "wrong-identity",
+			"title": "Wrong email or non-application type is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "wrong-claims",
+			"title": "Wrong audience or issuer, expired or too old tokens are refused",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-signature",
+			"title": "Malformed or tampered tokens resolve undefined, never throw",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-create-viewer-access.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"expiry-from-token",
+				"capped-session",
+				"wrong-identity",
+				"wrong-claims",
+				"bad-signature"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"expiry-from-token",
+				"capped-session",
+				"wrong-identity",
+				"wrong-claims",
+				"bad-signature"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"expiry-from-token",
+				"capped-session",
+				"wrong-identity",
+				"wrong-claims",
+				"bad-signature"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

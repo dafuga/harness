@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.agents-providers-github-app-adapter-github-app-jwt",
+	"title": "adapter.agents-providers-github-app-adapter-github-app-jwt examples",
+	"kind": "headless",
+	"units": ["adapter.agents-providers-github-app-adapter-github-app-jwt"],
+	"builds": [],
+	"states": [
+		{
+			"id": "header-and-claims",
+			"title": "The JWT carries the RS256 header and backdated claims",
+			"coverage": "required"
+		},
+		{
+			"id": "signature-verifies",
+			"title": "The signature verifies against the public key",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-key-throws",
+			"title": "An unreadable private key throws",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.agents-providers-github-app-adapter-github-app-jwt.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["header-and-claims", "signature-verifies", "invalid-key-throws"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["header-and-claims", "signature-verifies", "invalid-key-throws"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["header-and-claims", "signature-verifies", "invalid-key-throws"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

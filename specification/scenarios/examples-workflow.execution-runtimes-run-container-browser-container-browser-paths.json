@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-workflow.execution-runtimes-run-container-browser-container-browser-paths",
+	"title": "workflow.execution-runtimes-run-container-browser-container-browser-paths examples",
+	"kind": "headless",
+	"units": ["workflow.execution-runtimes-run-container-browser-container-browser-paths"],
+	"builds": [],
+	"states": [
+		{
+			"id": "walks-up",
+			"title": "Sources are found from a nested directory",
+			"coverage": "required"
+		},
+		{
+			"id": "needs-both",
+			"title": "Both the Dockerfile and seccomp profile are required",
+			"coverage": "required"
+		},
+		{
+			"id": "state-default",
+			"title": "The state directory defaults under the home directory",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/workflow.execution-runtimes-run-container-browser-container-browser-paths.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["walks-up", "needs-both", "state-default"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["walks-up", "needs-both", "state-default"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["walks-up", "needs-both", "state-default"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

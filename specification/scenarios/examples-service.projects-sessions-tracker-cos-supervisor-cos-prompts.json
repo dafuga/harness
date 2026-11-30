@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-cos-supervisor-cos-prompts",
+	"title": "service.projects-sessions-tracker-cos-supervisor-cos-prompts examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-cos-supervisor-cos-prompts"],
+	"builds": [],
+	"states": [
+		{
+			"id": "chief",
+			"title": "Chief of Staff prompts for resume and fresh",
+			"coverage": "required"
+		},
+		{
+			"id": "test-session",
+			"title": "Test session prompts forbid acting as Chief of Staff",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-cos-supervisor-cos-prompts.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["chief", "test-session"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["chief", "test-session"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["chief", "test-session"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

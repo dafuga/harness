@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.planning-collaboration-design-canvas-service-load-chromium",
+	"title": "service.planning-collaboration-design-canvas-service-load-chromium examples",
+	"kind": "headless",
+	"units": ["service.planning-collaboration-design-canvas-service-load-chromium"],
+	"builds": [],
+	"states": [
+		{
+			"id": "project-first",
+			"title": "Uses Playwright resolved from the project root",
+			"coverage": "required"
+		},
+		{
+			"id": "name-order-default-export",
+			"title": "Falls through unresolvable names and reads default.chromium",
+			"coverage": "required"
+		},
+		{
+			"id": "cli-fallback",
+			"title": "Falls back to the install beside the CLI",
+			"coverage": "required"
+		},
+		{
+			"id": "cache-skipped-and-error",
+			"title": "Ignores Bun download-cache hits and fails when nothing else exists",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.planning-collaboration-design-canvas-service-load-chromium.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"project-first",
+				"name-order-default-export",
+				"cli-fallback",
+				"cache-skipped-and-error"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"project-first",
+				"name-order-default-export",
+				"cli-fallback",
+				"cache-skipped-and-error"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"project-first",
+				"name-order-default-export",
+				"cli-fallback",
+				"cache-skipped-and-error"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
