@@ -34,19 +34,24 @@ test('a revoked device is not answered with the Home view', async () => {
 	expect(home).not.toHaveBeenCalled();
 }, 30000);
 
-test('an account device answers an open ask through this computer, once per request', async () => {
-	const home = vi.fn(async () => snapshot);
-	const homeChat = vi.fn(async (input: unknown) => ({
-		id: (input as { id: string }).id,
-		status: 'sent' as const
-	}));
-	const s = await setup(false, false, home, homeChat);
-	const phone = s.phone();
-	expect((await phone.attach()).methods).toContain('homeChat');
-	const message = { id: '1', itemId: 'item', kind: 'answer', option: 1 };
-	expect(await phone.client.request('homeChat', message)).toEqual({ id: '1', status: 'sent' });
-	expect(homeChat).toHaveBeenCalledExactlyOnceWith(message);
-}, 30000);
+test.each(['ios', 'web', 'test'])(
+	'an approved %s device answers an open ask with its stored platform',
+	async (platform) => {
+		const home = vi.fn(async () => snapshot);
+		const homeChat = vi.fn(async (input: unknown) => ({
+			id: (input as { id: string }).id,
+			status: 'sent' as const
+		}));
+		const s = await setup(false, false, home, homeChat);
+		s.records.get(s.deviceId)!.platform = platform;
+		const phone = s.phone();
+		expect((await phone.attach()).methods).toContain('homeChat');
+		const message = { id: '1', itemId: 'item', kind: 'answer', option: 1, answer_origin: 'mac' };
+		expect(await phone.client.request('homeChat', message)).toEqual({ id: '1', status: 'sent' });
+		expect(homeChat).toHaveBeenCalledExactlyOnceWith(message, platform);
+	},
+	30000
+);
 
 test('a computer without the Home writer offers no homeChat', async () => {
 	const s = await setup(false, false, async () => snapshot);
