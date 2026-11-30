@@ -1,0 +1,153 @@
+{
+	"schemaVersion": 1,
+	"revision": "51d118d528cb6d57d5107afc40e59bdaf44d12e8",
+	"bugClass": {
+		"id": "unsupported-runtime-api",
+		"title": "Unsupported runtime API in compiled deployment",
+		"cause": "Shipped code calls a runtime API that is absent from the deployed runtime or runtime version, causing that code path to throw. Tests run under a different runtime and therefore do not expose the incompatibility.",
+		"criteria": "Classify another site when production or compiled code invokes an API not provided by its actual runtime/version. This applies whether the unsupported call occurs in transcript or other I/O paths. Supporting tests under a different runtime are evidence of a coverage mismatch, not a requirement for the cause.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "FileHandle.readLines",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "FileHandle.readLines",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "readLines",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "bun:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "Bun.version",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "process.versions.node",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["bun", "filehandle", "readlines"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10357,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "e7c6290efa4c41f67372",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedClaudeUsage.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readLines",
+					"weight": 2
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 4,
+			"evidence": "Lines 63–70 call `file.readLines()` on a Node `FileHandle` opened from the transcript path. The trigger is processing a file that passes the regular-file, owner, and `transcriptBytes` size checks; no Bun-only guard or fallback is shown. This confirms the unsupported-runtime mechanism at this site; no separate runtime-incident evidence is provided."
+		},
+		{
+			"id": "f9a8966521cafc8b6179",
+			"path": "scripts/shared-checks/checkCache.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Bun.version",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Line 21 reads `Bun.version` while building a shared-check cache key. The excerpt does not establish that this code ships in a runtime lacking Bun or show its invocation path, so incompatibility is not established."
+		},
+		{
+			"id": "ec0535d732d21b1fa192",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
+			"line": 74,
+			"lastLine": 80,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readLines",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 62–83 open the transcript and read bounded byte ranges with `file.read()`, then split the buffer into lines. The matched `readLines` name is the local helper defined at lines 87–95; there is no `FileHandle.readLines()` call."
+		},
+		{
+			"id": "78a07c8b0df5f8900e01",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readLines",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 76–95 invoke the local `readLines` helper, which uses `file.read()` on a bounded buffer. The apparent match is not the unsupported `FileHandle.readLines` API."
+		},
+		{
+			"id": "8e18475f6bf84b272936",
+			"path": "src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "process.versions.node",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 86–91 use `process.versions.bun` to label the profile workload and fall back to `process.versions.node`. This is runtime detection, not a call to an absent API."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/unsupported-runtime-api.json"
+}

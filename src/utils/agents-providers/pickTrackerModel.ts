@@ -29,9 +29,9 @@ import type {
 	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
-import { climbedStep, trackerEscalation } from './trackerEscalation';
+import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
-import { trackerModelRoute } from './trackerModelRoute';
+import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
@@ -51,6 +51,8 @@ export function trackerSelectionContext(
 		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
+		geminiPlacement: options.geminiPlacement,
+		geminiClaudeFallback: options.geminiClaudeFallback,
 		table: options.taskTable
 	};
 }
@@ -67,6 +69,8 @@ export function pickTrackerModel(
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
+	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	if (hold) throw new RangeError(hold);
 	return { ...selection, taskType };
 }
 
@@ -103,14 +107,25 @@ function automaticSelection(
 ) {
 	const { kind, size, claude, preferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
+	if (plan.why === 'Gemini automatic placement') {
+		return {
+			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
+			kind,
+			reason: plan.why
+		};
+	}
 	const learned = preferred ? { index: 0, why: [] } : adjustByHistory(plan.steps, history, cfg);
 	const climbed = climbedStep(plan.steps, evidence);
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
-	const escalation =
-		trackerTaskType(item) === 'computer-use'
-			? undefined
-			: trackerEscalation(evidence, { ladder, cfg, claudeOnly: claude });
+	const type = trackerTaskType(item);
+	const escalation = ['computer-use', 'deploy'].includes(type)
+		? undefined
+		: trackerEscalation(evidence, {
+				ladder,
+				cfg: type === 'hard' ? cfg : undefined,
+				claudeOnly: claude
+			});
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];
@@ -123,8 +138,12 @@ function automaticSelection(
 	};
 }
 
-function routeNotes({ why }: ClaudeRoute, { claude, preferred }: SelectionContext) {
+function routeNotes(
+	{ why }: ClaudeRoute,
+	{ claude, preferred, geminiClaudeFallback }: SelectionContext
+) {
 	if (preferred) return [why, claudePreferenceNote(preferred)];
+	if (geminiClaudeFallback) return [why, 'Claude fallback while Gemini and Codex are unavailable'];
 	return [why, claude ? resetWindowNote : ''];
 }
 

@@ -1,0 +1,227 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+	"uid": "u_ppypctuk2e",
+	"kind": "adapter",
+	"title": "quotaTranscriptFields",
+	"responsibility": "Owns the quotaTranscriptFields integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFields.ts",
+			"src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFields.types.ts"
+		],
+		"symbols": [
+			"quotaObject",
+			"quotaLine",
+			"quotaTimestamp",
+			"quotaCount",
+			"quotaSession",
+			"quotaAttempt",
+			"QuotaJsonValue",
+			"QuotaJsonRow"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "quotaObject.value",
+				"type": "QuotaJsonValue",
+				"required": true
+			},
+			{
+				"name": "quotaLine.line",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "quotaTimestamp.value",
+				"type": "QuotaJsonValue",
+				"required": true
+			},
+			{
+				"name": "quotaCount.value",
+				"type": "QuotaJsonValue",
+				"required": true
+			},
+			{
+				"name": "quotaSession.provider",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "quotaSession.value",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "quotaAttempt.cwd",
+				"type": "QuotaJsonValue",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "quotaObject",
+				"type": "QuotaJsonRow"
+			},
+			{
+				"name": "quotaLine",
+				"type": "QuotaJsonRow"
+			},
+			{
+				"name": "quotaTimestamp",
+				"type": "number"
+			},
+			{
+				"name": "quotaCount",
+				"type": "number"
+			},
+			{
+				"name": "quotaSession",
+				"type": "unknown"
+			},
+			{
+				"name": "quotaAttempt",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "quotaObject",
+				"inputs": [
+					{
+						"name": "quotaObject.value",
+						"type": "QuotaJsonValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaObject",
+						"type": "QuotaJsonRow"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quotaLine",
+				"inputs": [
+					{
+						"name": "quotaLine.line",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaLine",
+						"type": "QuotaJsonRow"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quotaTimestamp",
+				"inputs": [
+					{
+						"name": "quotaTimestamp.value",
+						"type": "QuotaJsonValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaTimestamp",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quotaCount",
+				"inputs": [
+					{
+						"name": "quotaCount.value",
+						"type": "QuotaJsonValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaCount",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quotaSession",
+				"inputs": [
+					{
+						"name": "quotaSession.provider",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "quotaSession.value",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaSession",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quotaAttempt",
+				"inputs": [
+					{
+						"name": "quotaAttempt.cwd",
+						"type": "QuotaJsonValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaAttempt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFields.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFields.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

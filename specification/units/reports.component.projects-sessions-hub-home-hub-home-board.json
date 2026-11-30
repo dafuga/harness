@@ -15,6 +15,7 @@
 			"reports.component.projects-sessions-hub-home-hub-home-board-cards",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
 			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"reports.component.projects-sessions-hub-home-hub-home-usage",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -104,6 +105,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage",
 			"via": "import",
 			"origin": "derived"
 		},

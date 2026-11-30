@@ -104,6 +104,7 @@ function trackerHome(home: OwnerHomeSnapshot | null, settled: boolean, now: numb
 		projectDirectory: home.projectDirectory ?? [],
 		trackerConnected: overview.status === 'ready',
 		quotaConnected: Array.isArray(providers.quota),
-		providerPreference: home.providerPreference
+		providerPreference: home.providerPreference,
+		quotaUsage: home.quotaUsage
 	};
 }

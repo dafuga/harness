@@ -83,6 +83,7 @@
 		trackerConnected: overview?.status === 'ready',
 		quotaConnected: Array.isArray(snapshot?.providers.quota),
 		providerPreference: snapshot?.providerPreference,
+		quotaUsage: snapshot?.quotaUsage,
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);

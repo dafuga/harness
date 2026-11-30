@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
+	"uid": "u_564zswye2f",
+	"kind": "service",
+	"title": "trackerQuotaReading",
+	"responsibility": "Reads a fresh private quota percentage from the local publisher for Tracker placement.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts"
+		],
+		"symbols": ["trackerQuotaRemaining"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerQuotaRemaining.provider",
+				"type": "TrackerProvider",
+				"required": true,
+				"description": "Provider whose local snapshot should be read."
+			},
+			{
+				"name": "trackerQuotaRemaining.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds for the freshness check."
+			},
+			{
+				"name": "trackerQuotaRemaining.directory",
+				"type": "string",
+				"required": false,
+				"description": "Local quota directory. Defaults to the current user's Harness quota cache."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerQuotaRemaining",
+				"type": "number | null",
+				"description": "Remaining percentage from a fresh private snapshot, or null when no valid snapshot is available."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerQuotaRemaining",
+				"inputs": [
+					{
+						"name": "trackerQuotaRemaining.provider",
+						"type": "TrackerProvider",
+						"required": true,
+						"description": "Provider whose local snapshot should be read."
+					},
+					{
+						"name": "trackerQuotaRemaining.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds for the freshness check."
+					},
+					{
+						"name": "trackerQuotaRemaining.directory",
+						"type": "string",
+						"required": false,
+						"description": "Local quota directory. Defaults to the current user's Harness quota cache."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerQuotaRemaining",
+						"type": "number | null",
+						"description": "Remaining percentage from a fresh private snapshot, or null when no valid snapshot is available."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

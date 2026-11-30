@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-quota-usage-schema",
+	"uid": "u_ygm7bi6m2p",
+	"kind": "function",
+	"title": "trackerQuotaUsageSchema",
+	"responsibility": "Validates the numeric usage summaries one computer sends and the list the Home page receives, rejecting free text.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/trackerQuotaUsageSchema.ts"],
+		"symbols": ["trackerQuotaUsageSchema", "trackerFleetQuotaUsage"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "trackerQuotaUsageSchema",
+				"type": "unknown",
+				"description": "Schema of one computer's usage reading."
+			},
+			{
+				"name": "trackerFleetQuotaUsage",
+				"type": "unknown",
+				"description": "Schema of the list of readings, one entry per computer report."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerQuotaUsageSchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerQuotaUsageSchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

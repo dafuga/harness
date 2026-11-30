@@ -1,9 +1,7 @@
 // @harness-uid u_3jxqtek5x2
 import type { WatchdogCli, WatchdogScan } from './WatchdogPaneService.types';
 
-export interface IdleScan extends WatchdogScan {
-	quotaHolds?: readonly WatchdogCli[];
-}
+export type IdleScan = WatchdogScan;
 
 export interface IdleDecision {
 	id: string;

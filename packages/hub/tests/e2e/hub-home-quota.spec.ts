@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { waitForHubStatus } from './hosted-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /** The quota a person reads at a glance: the stats strip and the dialog, down to nothing left. */
@@ -14,13 +15,13 @@ async function home(page: Page, width: number) {
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
-	await page.goto('/');
+	await Promise.all([waitForHubStatus(page, '/api/hub-home', 200), page.goto('/')]);
 	await expect(strip(page)).toContainText('64%');
 	return fixture;
 }
 
 const strip = (page: Page) => page.getByRole('button', { name: 'Quota details' });
-const meter = (page: Page, provider: 'Claude' | 'Codex') =>
+const meter = (page: Page, provider: 'Claude' | 'Codex' | 'Gemini') =>
 	strip(page).locator('.hb-meter').filter({ hasText: provider });
 /** The words a person can see: a phone and a wide screen show different ones. */
 const reads = (page: Page, provider: 'Claude' | 'Codex', words: RegExp) =>
@@ -60,6 +61,48 @@ async function twoSubscriptions(page: Page, codexLeft: number, width = 1440) {
 	await expect(strip(page)).toContainText('41%');
 	return fixture;
 }
+
+for (const width of [1440, 768, 390])
+	test(`Antigravity shows both quota groups at ${width}px`, async ({ page }) => {
+		const fixture = await twoSubscriptions(page, 98, width);
+		const quota = fixture.snapshot.providers.quota!;
+		const resetsAt = '2026-11-24T10:39:00.000Z';
+		quota.push({
+			...quota[0],
+			id: 'gemini',
+			provider: 'gemini',
+			plan: 'Google AI Ultra (MOCK)',
+			account: null,
+			history: [],
+			agents: [],
+			limits: [
+				{ id: 'weekly', label: 'Weekly · Gemini', left: 99.99, resetsAt },
+				{ id: 'session', label: '5-hour · Gemini', left: 99.98, resetsAt },
+				{ id: 'weekly-claude-gpt', label: 'Weekly · Claude and GPT', left: 100, resetsAt: null },
+				{ id: 'session-claude-gpt', label: '5-hour · Claude and GPT', left: 100, resetsAt: null }
+			]
+		});
+		await page.reload();
+		await expect(meter(page, 'Gemini')).toContainText('99.99%');
+		const box = await meter(page, 'Gemini').boundingBox();
+		expect(box!.x).toBeGreaterThanOrEqual(0);
+		expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+		await page.evaluate(() => document.fonts.ready);
+		await capture(page, `quota-strip-gemini-${width}`);
+		const card = (await openDialog(page)).getByRole('region', { name: 'Google Antigravity' });
+		await expect(card.getByText('Google AI Ultra (MOCK)', { exact: false })).toBeVisible();
+		await expect(card.getByRole('meter', { name: 'Weekly · Gemini remaining' })).toHaveAttribute(
+			'aria-valuenow',
+			'99.99'
+		);
+		await expect(card.locator('.hh-q-short')).toContainText('99.98%');
+		for (const window of ['Weekly', '5-hour'])
+			await expect(
+				card.getByRole('meter', { name: `${window} · Claude and GPT remaining` })
+			).toHaveAttribute('aria-valuenow', '100');
+		await card.scrollIntoViewIfNeeded();
+		await capture(page, `quota-dialog-gemini-${width}`);
+	});
 
 for (const width of [1440, 390])
 	test(`the strip shows both subscriptions and an empty one is out of quota at ${width}px`, async ({

@@ -108,6 +108,10 @@ function trackerCapacityRunner(
 ) {
 	return {
 		...host.runner,
+		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
+			await hostResources?.refresh?.();
+			await host.runner.refresh(...tick);
+		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
 			projects: adapterProjectCapacity(config, repositories)
