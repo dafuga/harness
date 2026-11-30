@@ -7,8 +7,8 @@ import type {
 	WatchdogPane,
 	WatchdogRun
 } from './WatchdogPaneService.types';
-
 import { codexStartupMenus } from './watchdog-pane-service/codexStartupMenus';
+import { geminiPaneComposer } from './watchdog-pane-service/geminiPaneComposer';
 
 const escape = '\u001b';
 const controls = new RegExp(escape + '\\[[0-9;:]*m', 'g');
@@ -156,6 +156,11 @@ export class WatchdogPaneService {
 		)
 			return null;
 		return composerProvider(plain, y);
+	}
+
+	deliveryPrompt(pane: WatchdogPane): WatchdogCli | 'gemini' | null {
+		if (pane.currentCommand === 'agy') return geminiPaneComposer(pane, controls, busy);
+		return this.idlePrompt(pane);
 	}
 
 	isManual(pane: WatchdogPane): boolean {
