@@ -73,12 +73,21 @@ it.each(['claude-sonnet-5-5', 'claude-sonnet-5-5-20261101'])(
 	'sends a supported Claude schema and records the reported model %s',
 	async (model) => {
 		finish(model);
-		expect(await requestPlan()).toEqual({ data: draft, model, costUsd: 0, usage });
+		expect(await requestPlan()).toEqual({
+			data: draft,
+			model,
+			costUsd: 0,
+			usage,
+			sessionId: undefined
+		});
 		const [argv, input] = vi.mocked(taskProcess).mock.lastCall!;
 		const schema = JSON.parse(argv[argv.indexOf('--json-schema') + 1]);
 		expect(schema.$schema).toBe('http://json-schema.org/draft-07/schema#');
 		expect(schema.properties.modules.items.properties.id.pattern).toBeTruthy();
 		expect(input.model).toBe('claude-sonnet-5-5');
+		expect(JSON.parse(argv[argv.indexOf('--settings') + 1]).env).toEqual({
+			DISABLE_PROMPT_CACHING: '1'
+		});
 	}
 );
 
@@ -175,3 +184,35 @@ it('admits locked work before finish and retries a provider exit in the same poo
 		await fixture.dispose();
 	}
 }, 12_000);
+
+it('resumes the targeted Sonnet writer session with the same warmed system prefix', async () => {
+	const model = 'claude-sonnet-5-5';
+	const session = '1a32e749-c2bd-4f7c-b731-90bbd86b9112';
+	vi.mocked(taskProcess).mockResolvedValue({
+		code: 0,
+		stdout: [
+			{ type: 'system', subtype: 'init', model, session_id: session },
+			{ type: 'result', total_cost_usd: 0, structured_output: draft, session_id: session }
+		]
+			.map((row) => JSON.stringify(row))
+			.join('\n')
+	});
+	await liveAdapters(process.cwd()).model({
+		stage: 'self-review',
+		prompt: 'MOCK verify your earlier draft',
+		resume: session,
+		sharedPromptFile: '/mock/frozen-prefix.txt',
+		schema: moduleMapSchema,
+		effort: 'low',
+		budget: 1,
+		signal: new AbortController().signal
+	});
+	const [argv, input] = vi.mocked(taskProcess).mock.lastCall!;
+	expect(argv[argv.indexOf('--system-prompt-file') + 1]).toBe('/mock/frozen-prefix.txt');
+	expect(argv[argv.indexOf('--resume') + 1]).toBe(session);
+	expect(argv).not.toContain('--no-session-persistence');
+	expect(JSON.parse(argv[argv.indexOf('--settings') + 1]).env).toEqual({
+		CLAUDE_CODE_PROMPT_CACHE_TTL: '5m'
+	});
+	expect(input.prompt).toBe('MOCK verify your earlier draft');
+});

@@ -11,11 +11,18 @@ import { pipelinePool } from './pipelinePool';
 import type { CompactBuildOptions, CompactPool } from './pipeline.types';
 
 export function compactPool(options: CompactBuildOptions): CompactPool {
-	const workers = pipelinePool(options.parallel);
-	const claims = pipelinePool(Math.min(options.parallel, 8));
+	const width = Math.min(options.parallel, 10);
+	const workers = pipelinePool(width);
+	const claims = pipelinePool(Math.min(width, 4));
 	const queue = new ModuleTaskService(options.root);
 	let serial = 0;
 	return (task) => {
+		if (!serial)
+			appendEvent(options.out, {
+				event: 'build-pool',
+				requested: options.parallel,
+				activeLimit: width
+			});
 		const worker = 'compact-' + ++serial;
 		return workers(() => buildWithRetry(task, worker, options, claims, queue), false);
 	};

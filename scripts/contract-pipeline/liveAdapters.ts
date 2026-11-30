@@ -9,6 +9,7 @@ const exec = promisify(execFile);
 const tokenCount = z.number().int().nonnegative();
 const claudeEvent = z.object({
 	type: z.string(),
+	session_id: z.uuid().optional(),
 	subtype: z.string().optional(),
 	model: z.string().optional(),
 	is_error: z.boolean().optional(),
@@ -20,7 +21,13 @@ const claudeEvent = z.object({
 			input_tokens: tokenCount,
 			output_tokens: tokenCount,
 			cache_creation_input_tokens: tokenCount.optional(),
-			cache_read_input_tokens: tokenCount.optional()
+			cache_read_input_tokens: tokenCount.optional(),
+			cache_creation: z
+				.object({
+					ephemeral_5m_input_tokens: tokenCount.optional(),
+					ephemeral_1h_input_tokens: tokenCount.optional()
+				})
+				.optional()
 		})
 		.optional(),
 	result: z.string().optional(),
@@ -29,7 +36,7 @@ const claudeEvent = z.object({
 
 export function expectedModel(stage: Stage): string {
 	if (stage === 'build') return 'claude-haiku-5-5';
-	return stage === 'spot-check' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
+	return stage === 'audit' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
 }
 
 export function matchesModel(reported: string | undefined, expected: string): boolean {
@@ -60,7 +67,7 @@ export function liveAdapters(cwd: string): PipelineAdapters {
 
 async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResult> {
 	const model = expectedModel(request.stage);
-	const intelligence = 'medium';
+	const intelligence = request.effort ?? 'medium';
 	const response = await taskProcess(
 		[
 			'claude',
@@ -72,16 +79,20 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 			model,
 			'--effort',
 			intelligence,
-			'--no-session-persistence',
+			...sessionFlags(request),
 			'--strict-mcp-config',
 			'--tools',
 			'',
 			'--setting-sources',
 			'',
 			'--settings',
-			'{"disableAllHooks":true,"autoMemoryEnabled":false}',
-			'--system-prompt',
-			'You are a Harness contract specialist. Return only the requested structured result.',
+			sessionSettings(request),
+			...(request.sharedPromptFile
+				? ['--system-prompt-file', request.sharedPromptFile]
+				: [
+						'--system-prompt',
+						'You are a Harness contract specialist. Return only the requested structured result.'
+					]),
 			'--max-turns',
 			'3',
 			'--max-budget-usd',
@@ -99,7 +110,23 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 		}
 	);
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
-	return readClaudeResult(response.stdout, model, response.code);
+	const result = readClaudeResult(response.stdout, model, response.code);
+	if (request.resume && result.sessionId !== request.resume)
+		throw new Error('Claude Code did not resume the requested Sonnet session.');
+	return result;
+}
+
+function sessionFlags(request: ModelRequest): string[] {
+	if (request.stage === 'write') return [];
+	if (request.stage === 'self-review' && request.resume) return ['--resume', request.resume];
+	return ['--no-session-persistence'];
+}
+
+function sessionSettings(request: ModelRequest): string {
+	const env: Record<string, string> = request.sharedPromptFile
+		? { CLAUDE_CODE_PROMPT_CACHE_TTL: '5m' }
+		: { DISABLE_PROMPT_CACHING: '1' };
+	return JSON.stringify({ disableAllHooks: true, autoMemoryEnabled: false, env });
 }
 
 function readClaudeResult(stdout: string, model: string, code: number): ModelResult {
@@ -122,6 +149,7 @@ function readClaudeResult(stdout: string, model: string, code: number): ModelRes
 		model: reported,
 		costUsd: result.total_cost_usd,
 		data: result.structured_output,
+		sessionId: result.session_id ?? init.session_id,
 		usage: result.usage
 	};
 }

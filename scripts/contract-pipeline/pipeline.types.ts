@@ -19,7 +19,9 @@ export type ModuleMap = z.infer<typeof moduleMapSchema>;
 export type PlannedModule = ModuleMap['modules'][number];
 export type Boundary = PlannedModule['dependencies'][number];
 export type Draft = z.infer<typeof contractDraftSchema>;
-export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'spot-check' | 'build';
+export type WriterEffort = 'low' | 'medium';
+
+export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'self-review' | 'audit' | 'build';
 
 export interface PipelineScope {
 	revision: string;
@@ -34,6 +36,8 @@ export interface PipelineOptions {
 	feature: TaskFeature;
 	parallel: number;
 	budget: number;
+	writerEffort?: WriterEffort;
+	compareWriterEffort?: boolean;
 	verificationFiles?: Record<string, string[]>;
 	out: string;
 	signal: AbortSignal;
@@ -44,6 +48,9 @@ export interface ModelRequest {
 	unit?: string;
 	prompt: string;
 	schema: z.ZodType;
+	sharedPromptFile?: string;
+	effort?: WriterEffort;
+	resume?: string;
 	budget: number;
 	signal: AbortSignal;
 }
@@ -52,11 +59,13 @@ export interface ModelResult {
 	data: unknown;
 	model: string;
 	costUsd: number;
+	sessionId?: string;
 	usage?: {
 		input_tokens: number;
 		output_tokens: number;
 		cache_creation_input_tokens?: number;
 		cache_read_input_tokens?: number;
+		cache_creation?: { ephemeral_5m_input_tokens?: number; ephemeral_1h_input_tokens?: number };
 	};
 }
 
@@ -86,6 +95,8 @@ export interface OwnerWork {
 
 export interface PipelineRun {
 	scope: PipelineScope;
+	setSharedPrompt(file: string): void;
+	writerEffort(index: number): WriterEffort;
 	out: string;
 	parallel: number;
 	call: <T>(
@@ -93,7 +104,7 @@ export interface PipelineRun {
 		schema: z.ZodType<T>,
 		prompt: string,
 		unit?: string,
-		unitCount?: number
+		call?: ModelCallOptions
 	) => Promise<T>;
 	peer: (from: string, to: string, boundary: string, message: string) => Promise<void>;
 	record: (event: object) => void;
@@ -102,6 +113,7 @@ export interface PipelineRun {
 }
 
 export interface WriterWork {
+	effort?: WriterEffort;
 	unit: PlannedModule;
 	provides: Shape[];
 	uses: Connection[];
@@ -128,4 +140,23 @@ export type CompactPool = (task: ModuleTask) => Promise<string>;
 export interface StreamingBuild {
 	locked(task: ModuleTaskInput): void;
 	finish(): Promise<void>;
+}
+
+export interface PipelineCostEvent {
+	event: string;
+	stage?: Stage;
+	costUsd?: number;
+}
+
+export interface PipelineStageCost {
+	calls: number;
+	metered: number;
+	costUsd: number;
+}
+
+export interface ModelCallOptions {
+	unitCount?: number;
+	effort?: WriterEffort;
+	resume?: string;
+	onSession?: (sessionId: string | undefined) => void;
 }

@@ -1,5 +1,6 @@
 // @harness-uid u_h2cj5iwl23
 import { readFile } from 'node:fs/promises';
+import { writePipelineCosts } from './pipelineCosts';
 import { resolve } from 'node:path';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import { compactPool } from './compactPool';
@@ -24,6 +25,9 @@ export async function runCompactBuildCommand(
 			process.exitCode = 1;
 	} finally {
 		process.removeListener('SIGTERM', cancel);
+		await writePipelineCosts(out).catch(() =>
+			console.error('Unable to write pipeline cost receipts.')
+		);
 		process.removeListener('SIGINT', cancel);
 	}
 }

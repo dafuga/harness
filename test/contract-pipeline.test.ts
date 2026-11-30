@@ -74,15 +74,21 @@ it('publishes the owner shape first, runs parallel writers and checks each draft
 	expect(fixture.sessions.indexOf('end:shape:' + score)).toBeLessThan(
 		fixture.sessions.indexOf('start:write:' + rank)
 	);
-	const reviews = fixture.sessions.filter((label) => label.startsWith('start:spot-check:'));
-	expect(new Set(reviews).size).toBe(1);
-	expect(reviews).toHaveLength(2);
+
+	const writes = fixture.sessions.filter((label) => label.startsWith('start:write:'));
+	const reviews = fixture.sessions.filter((label) => label.startsWith('start:self-review:'));
+	expect(reviews.map((label) => label.replace('self-review', 'write')).sort()).toEqual(
+		writes.sort()
+	);
+	expect(new Set(fixture.sharedPrefixes)).toEqual(
+		new Set([join(options.out, 'contract-prefix.1.txt')])
+	);
+	expect(await readFile(fixture.sharedPrefixes[0], 'utf8')).toContain(shape.name);
 	expect(fixture.peer).not.toHaveBeenCalled();
 	const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
 	expect(events).toContain('"event":"connection-requested","from":"' + rank + '","to":"' + score);
 	expect(events).toContain('"event":"connection-published","from":"' + score + '","to":"' + rank);
 	expect(events).toContain('uses must match this owner-published connection');
-	expect(events).toContain('MOCK clarify the result.');
 	expect(events.match(/"event":"checker-passed"/g)).toHaveLength(3);
 	const output = join(options.out, 'tasks');
 	const tasks = await Promise.all(
@@ -143,25 +149,31 @@ it('batches disjoint fresh drafts and checks every module before locking', async
 function mockPipeline(mode: string) {
 	let active = 0;
 	let peak = 0;
-	let reviews = 0;
+	const draftsBySession = new Map<string, string>();
 	const sessions: string[] = [];
+	const sharedPrefixes: string[] = [];
 	const peer = vi.fn<PipelineAdapters['peer']>().mockResolvedValue();
 	const io: PipelineAdapters = {
 		peer,
 		report: () => undefined,
-		async model({ stage, unit, prompt }) {
+		async model({ stage, unit, prompt, sharedPromptFile, resume }) {
+			if (sharedPromptFile) sharedPrefixes.push(sharedPromptFile);
 			const label = unit ? stage + ':' + unit : stage;
 			sessions.push('start:' + label);
 			peak = Math.max(peak, ++active);
 			try {
 				if (stage === 'write') await setTimeout(unit === clock ? 60 : 10);
+				const sessionId = stage === 'write' ? 'mock-' + sessions.length : resume;
+				if (stage === 'write') draftsBySession.set(sessionId!, prompt);
+				if (stage === 'self-review') expect(draftsBySession.has(sessionId!)).toBe(true);
+				let supplied = stage === 'self-review' ? draftsBySession.get(sessionId!)! : prompt;
+				if (stage === 'self-review' && mode === 'repair' && prompt.includes('uses must match'))
+					supplied += '\nCorrect this exact checker error: ' + shape.returns;
 				return {
-					data:
-						stage === 'spot-check' && mode === 'repair' && ++reviews === 1
-							? { approved: false, reason: 'MOCK clarify the result.' }
-							: response(stage, mode, prompt),
+					data: response(stage === 'self-review' ? 'write' : stage, mode, supplied),
 					costUsd: 0,
-					model: stage === 'spot-check' ? 'claude-opus-5-5' : 'claude-sonnet-5-5'
+					sessionId,
+					model: 'claude-sonnet-5-5'
 				};
 			} finally {
 				sessions.push('end:' + label);
@@ -169,7 +181,7 @@ function mockPipeline(mode: string) {
 			}
 		}
 	};
-	return { io, peer, sessions, peak: () => peak };
+	return { io, peer, sessions, sharedPrefixes, peak: () => peak };
 }
 
 function response(stage: string, mode: string, prompt: string) {
@@ -177,7 +189,6 @@ function response(stage: string, mode: string, prompt: string) {
 	if (stage === 'arbitrate')
 		return { decisions: [{ request: 0, approved: true, reason: 'MOCK approved need.' }] };
 	if (stage === 'shape') return { shapes: [prompt.includes('"approved":[]') ? shape : changed] };
-	if (stage === 'spot-check') return { approved: true, reason: 'MOCK review verdict' };
 	const feedback = '\nCorrect this exact checker error: ';
 	const [source, error] = prompt.split(feedback);
 	if (mode === 'batch') {

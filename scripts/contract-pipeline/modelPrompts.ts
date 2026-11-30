@@ -4,6 +4,8 @@ import type {
 	Draft,
 	IncomingBoundary,
 	OwnerWork,
+	PlannedModule,
+	PublishedShapes,
 	PipelineScope,
 	Shape,
 	WriterWork
@@ -84,8 +86,26 @@ const writerInstructions = [
 	'Describe concrete inputs, outputs, defaults, errors, state descriptions, rules and example test arrange/assert steps. Every state needs a test.',
 	'Copy provides and uses exactly, including ordered parameters and events. Include no extra connections.',
 	'To ask an owner to change a shape, keep the current shape in uses and add a request with the same connection name, proposed shape and reason. Use [] unless a change is needed and the work allows requests.',
-	'Apply any planner decisions. Do not invent a missing capability or use placeholder descriptions.'
+	'Apply any planner decisions. Do not invent a missing capability or use placeholder descriptions.',
+	'Check every exported entry, early return, default, exception, callback and fallback against the source. State their exact preconditions and results.',
+	'Ground optionality, returned fields, size limits, issue statuses and authentication routes in their actual branches. Distinguish thrown errors from returned failure states.',
+	'Verify hold, retry, resume, cancellation, recovery, empty, missing and no-op branches when present. Distinguish a latest record that is complete from the latest completed record.',
+	'Give each observable state an example that actually exercises it. Bind the test to a real call, fixture, concrete edge and assertion.',
+	'Match every owner-provided type byte for byte. Verify each named state is referenced and every example references a declared state before returning.'
 ];
+
+export function sharedContractPrefix(modules: PlannedModule[], shapes: PublishedShapes): string {
+	return (
+		prompt(
+			[
+				'You are a Harness contract specialist. Return only the requested structured result.',
+				'Apply the assigned author or review role to the requested units only. Use the published map and shapes as fixed evidence.',
+				...writerInstructions
+			],
+			{ map: modules, shapes: Object.fromEntries(shapes) }
+		) + '\n__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__\n'
+	);
+}
 
 function writerEvidence(scope: PipelineScope, work: WriterWork) {
 	const { unit } = work;
@@ -112,14 +132,14 @@ export function arbitrationPrompt(goal: string, requests: ChangeRequest[], shape
 	);
 }
 
-export function spotCheckPrompt(writerInput: string, draft: Draft): string {
+export function writerSelfReviewPrompt(findings: Array<{ unit: string; reason: string }>): string {
 	return prompt(
 		[
-			'Spot-check this contract independently. Look for subtle omissions and incompatible assumptions.',
-			'Reject source inaccuracies, unclear descriptions, unmet goals, missing behavior and inconsistent peer boundaries.',
-			'Judge against the writer evidence. Return a specific reason for approval or rejection.'
+			'Independently recheck your previous draft(s) against the pinned source, shared rules, exact map and owner shapes.',
+			'Walk each exported entry and observable branch. Resolve all checker findings and any other inaccuracies you find.',
+			'Return the complete revised structured draft set for the same assigned modules, including drafts that need no edits.'
 		],
-		{ writerInput, draft }
+		{ checkerFindings: findings }
 	);
 }
 

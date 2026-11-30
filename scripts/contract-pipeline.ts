@@ -1,14 +1,16 @@
 // @harness-uid u_h2cj5iwl23
+import { writePipelineCosts } from './contract-pipeline/pipelineCosts';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { featureSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { liveAdapters } from './contract-pipeline/liveAdapters';
 import { loadScope, loadVerificationFiles } from './contract-pipeline/loadScope';
+import type { WriterEffort } from './contract-pipeline/pipeline.types';
 import { streamBuild } from './contract-pipeline/streamBuild';
 import { runPipeline } from './contract-pipeline/runPipeline';
 
 const usage =
-	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] <unit-id>...';
+	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] [--writer-effort low|medium] [--compare-writer-effort] <unit-id>...';
 
 function pipelineArguments(argv: string[]) {
 	const { values, positionals } = parseArgs({
@@ -24,6 +26,8 @@ function pipelineArguments(argv: string[]) {
 			'from-scratch': { type: 'boolean' },
 			'verification-map': { type: 'string' },
 			'build-workers': { type: 'string' },
+			'writer-effort': { type: 'string', default: 'medium' },
+			'compare-writer-effort': { type: 'boolean' },
 			help: { type: 'boolean' }
 		}
 	});
@@ -51,6 +55,9 @@ function pipelineArguments(argv: string[]) {
 			!values['verification-map'])
 	)
 		throw new Error('--build-workers requires 1–100 workers and --verification-map.');
+	const writerEffort = values['writer-effort'];
+	if (writerEffort !== 'low' && writerEffort !== 'medium')
+		throw new Error('--writer-effort must be low or medium.');
 	const feature = featureSchema.parse({ id: values.feature, goal: values.goal, tldr: values.goal });
 	if (feature.id.length > 146) throw new Error('--feature must be at most 146 characters.');
 	return {
@@ -61,6 +68,7 @@ function pipelineArguments(argv: string[]) {
 		parallel,
 		feature,
 		buildWorkers,
+		writerEffort: writerEffort as WriterEffort,
 		out: resolve(values.out)
 	};
 }
@@ -70,7 +78,8 @@ export async function runContractPipelineCommand(
 ): Promise<void> {
 	const args = pipelineArguments(argv);
 	if (!args) return console.log(usage);
-	const { values, positionals, item, budget, parallel, feature, buildWorkers, out } = args;
+	const { values, positionals, item, budget, parallel, feature, buildWorkers, writerEffort, out } =
+		args;
 	const controller = new AbortController();
 	const stop = () => controller.abort(new Error('Contract pipeline interrupted.'));
 	process.once('SIGINT', stop);
@@ -93,11 +102,20 @@ export async function runContractPipelineCommand(
 		try {
 			await runPipeline(
 				{ ...scope, fromScratch: values['from-scratch'] },
-				{ out, item, feature, parallel, budget, verificationFiles, signal },
+				{
+					out,
+					item,
+					feature,
+					parallel,
+					budget,
+					verificationFiles,
+					signal,
+					writerEffort,
+					compareWriterEffort: values['compare-writer-effort']
+				},
 				{ ...liveAdapters(cwd), locked: stream?.locked }
 			);
 		} catch (error) {
-			controller.abort(error);
 			if (stream) await stream.finish().catch(() => undefined);
 			throw error;
 		}
@@ -106,6 +124,9 @@ export async function runContractPipelineCommand(
 	} finally {
 		process.removeListener('SIGINT', stop);
 		process.removeListener('SIGTERM', stop);
+		await writePipelineCosts(out).catch(() =>
+			console.error('Unable to write pipeline cost receipts.')
+		);
 	}
 }
 
