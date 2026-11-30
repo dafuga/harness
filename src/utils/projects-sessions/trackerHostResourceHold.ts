@@ -44,6 +44,8 @@ export function trackerHostResourceHold(
 function pressureHold(resources: TrackerHostResources, { node }: TrackerHostResourceRequest) {
 	if (macNodes.has(node)) return macPressureHold(resources);
 	const [, sustained] = resources.load();
+	if (node === 'dcnuc3' && sustained >= Math.min(8, resources.cores()))
+		return `NUC CPU at capacity (5-min load ${sustained.toFixed(2)})`;
 	const limits = node === sharedNode ? busyShared : overloaded;
 	const ceiling = limits.loadPerCore * resources.cores();
 	if (sustained > ceiling)

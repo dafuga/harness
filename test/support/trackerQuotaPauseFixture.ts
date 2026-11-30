@@ -7,7 +7,7 @@ import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import type { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 
-export const quotaNode = 'daniel-primary-mbp';
+export const quotaNode = 'dcnuc3';
 export const quotaClock = Date.parse('2026-11-25T12:00:00Z');
 
 /** A launcher with a synthetic host driver and a tmux whose pane text the test controls. */
@@ -38,7 +38,7 @@ export function quotaHost(root: string, launch: { codexPausedUntil?: string } = 
 					project: 'Harness',
 					auto: id,
 					launch_source: 'manual',
-					'note+': 'auto-launch requested on mac',
+					'note+': `auto-launch requested on ${quotaNode}`,
 					computer: quotaNode,
 					launch_target: quotaNode,
 					...fields

@@ -1,4 +1,7 @@
 import { expect, test } from 'vitest';
+import { assignTrackerLaunches } from '../../../src/services/projects-sessions/tracker-machine-service/assignTrackerLaunches';
+import { trackerLaunchPlacement } from '../../../src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement';
+import { fleet, fleetReport, peerNode } from '../../support/trackerFleetFixture';
 import {
 	placeTrackerWork,
 	trackerObservedDemand
@@ -159,4 +162,49 @@ test('never recommends an overloaded or offline computer', () => {
 	);
 	expect(placeTrackerWork([offline, busy], { kind: 'browser-tests' }).recommended).toBeNull();
 	expect(placement.ranked.at(-1)).toMatchObject({ node: 'harbor-mbp-2', score: null });
+});
+
+test('previews only the eligible project hosts and waits when the NUC is full', () => {
+	const nodes = fleet();
+	try {
+		const nuc = fleetReport(nodes, 'dcnuc3', ['harness', 'harbor'], 8);
+		nuc.resources = resourceSample(nodes.clock.at, {
+			cores: 8,
+			ram: { total_mb: 63_488, used_mb: 4096, available_mb: 59_392, available_pct: 94 }
+		});
+		const mac = fleetReport(nodes, peerNode, ['harness', 'harbor']);
+		nodes.hub.machines.ingest([nuc, mac]);
+		const view = {
+			machines: nodes.hub.machines,
+			now: () => nodes.clock.at,
+			samples: () => [nuc, mac]
+		};
+		const module = { agent: 'Harness', task_type: 'module-job', title: 'Run module worker' };
+		expect(trackerLaunchPlacement(module, view)).toMatchObject({ node: 'dcnuc3' });
+		expect(trackerLaunchPlacement({ agent: 'harbor' }, view)).toMatchObject({ node: peerNode });
+		nuc.runner.capacity.freeSlots = 0;
+		expect(trackerLaunchPlacement(module, view)).toBeUndefined();
+		nodes.hub.store.appendLocal({
+			itemId: 'old-target',
+			fields: {
+				...module,
+				kind: 'task',
+				status: 'open',
+				auto: 'pending-token',
+				computer: peerNode,
+				launch_target: peerNode
+			}
+		});
+		assignTrackerLaunches(view);
+		expect(
+			nodes.hub.store.database
+				.prepare("SELECT auto, launch_target FROM items WHERE id = 'old-target'")
+				.get()
+		).toEqual({
+			auto: 'pending-token',
+			launch_target: 'dcnuc3'
+		});
+	} finally {
+		nodes.close();
+	}
 });

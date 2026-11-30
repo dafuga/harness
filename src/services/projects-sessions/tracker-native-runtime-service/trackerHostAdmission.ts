@@ -59,6 +59,7 @@ export function trackerHostAdmission(
 }
 
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
+	if (node === 'dcnuc3') return Math.min(config.maxConcurrent ?? 8, 8);
 	return config.maxConcurrent ?? (trackerMacRole(trackerMachineRole(node)) ? 20 : 2);
 }
 

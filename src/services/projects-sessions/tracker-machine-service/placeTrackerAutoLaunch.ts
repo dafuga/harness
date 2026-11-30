@@ -1,38 +1,52 @@
 import type { PlanLaunch } from './placeTrackerAutoLaunch.types';
 // @harness-uid u_jey45slspx
-import { trackerDesktopLaunchHost, trackerLaunchPlacement } from './trackerLaunchPlacement';
+import {
+	trackerDesktopLaunchHost,
+	trackerHarnessLaunchHost,
+	trackerLaunchHostAllowed,
+	trackerLaunchPlacement
+} from './trackerLaunchPlacement';
 import type { TrackerFleetView } from './trackerLaunchPlacement.types';
+import {
+	canonicalNode,
+	trackerFleetNodes
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 
 /**
- * Place requests with no computer preference before planning the launch. An existing queue
- * keeps its target. Desktop work queues on the primary Mac even when its slots are busy.
+ * Apply fleet placement to new requests. An existing launch preserves its identity and target.
  */
 export function placeTrackerAutoLaunch(plan: PlanLaunch, view: TrackerFleetView): PlanLaunch {
 	return (fields, current, source) => {
-		const requested = String(fields.computer ?? current?.computer ?? 'auto')
-			.trim()
-			.toLowerCase();
-		if (requested && requested !== 'auto') return plan(fields, current, source);
-		const placed = automaticLaunchTarget(fields, current, view);
-		return plan(placed ? { ...fields, computer: placed } : fields, current, source);
+		const item = launchSubject({ ...current, ...fields });
+		const requested = canonicalNode(item.computer ?? 'auto', {});
+		const fleet = trackerFleetNodes.includes(view.machines.store.node);
+		if (current?.auto && (current.status === 'open' || current.status === 'in_progress'))
+			return plan(fields, current, source);
+		if (requested && requested !== 'auto' && (!fleet || trackerLaunchHostAllowed(item, requested)))
+			return plan(fields, current, source);
+		const placed = automaticLaunchTarget(item, view);
+		return plan(
+			placed || fleet ? { ...fields, computer: placed ?? 'auto' } : fields,
+			current,
+			source
+		);
 	};
 }
 
-function automaticLaunchTarget(
-	fields: Parameters<PlanLaunch>[0],
-	current: Parameters<PlanLaunch>[1],
-	view: TrackerFleetView
-) {
-	const queued = current?.auto ? (current.launch_target ?? current.computer) : undefined;
-	if (queued !== undefined && queued !== null) return queued;
-	const item = launchSubject({ ...current, ...fields });
-	if (item.repo) return undefined;
+function automaticLaunchTarget(item: ReturnType<typeof launchSubject>, view: TrackerFleetView) {
+	const harness =
+		trackerFleetNodes.includes(view.machines.store.node) && trackerHarnessLaunchHost(item);
+	if (harness) return harness;
+	if (item.repo) {
+		const node = view.machines.store.node;
+		return trackerLaunchHostAllowed(item, node) ? node : undefined;
+	}
 	return trackerDesktopLaunchHost(item) ?? trackerLaunchPlacement(item, view)?.node;
 }
 
 function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 	const text = (value: unknown) => (typeof value === 'string' ? value : null);
-	const { title, notes, project, agent, model, repo, sensitive } = fields;
+	const { title, notes, project, agent, model, repo, computer, sensitive } = fields;
 	return {
 		title: text(title),
 		notes: text(notes),
@@ -40,6 +54,7 @@ function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 		agent: text(agent),
 		model: text(model),
 		repo: text(repo),
+		computer: text(computer),
 		sensitive: Boolean(sensitive)
 	};
 }

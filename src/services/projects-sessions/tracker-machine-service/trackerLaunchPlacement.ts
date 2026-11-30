@@ -1,6 +1,7 @@
 import type {
 	TrackerPlacedLaunch,
 	TrackerFleetView,
+	TrackerLaunchSubject,
 	TrackerPlacementReservation
 } from './trackerLaunchPlacement.types';
 // @harness-uid u_5hr7siszzq
@@ -13,7 +14,15 @@ import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerMod
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
+import {
+	canonicalNode,
+	trackerFleetNodes
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 
+const harnessNode = 'dcnuc3';
+const primaryMac = 'daniel-primary-mbp';
+const macNodes = new Set([primaryMac, 'harbor-mbp-2']);
+const nativeOnly = /^(?:macos|ios)-only:/i;
 const runnerAge = 120_000;
 const lightKinds = new Set(['docs', 'chore', 'triage']);
 const browserWork = /\b(browser|playwright|e2e)\b/i;
@@ -26,8 +35,25 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
 		trackerTaskRoute(item) === 'computer-use' ||
 		desktopChrome.test(`${item.title ?? ''} ${item.notes ?? ''}`)
 	)
-		return 'daniel-primary-mbp';
+		return primaryMac;
 	return undefined;
+}
+
+/** Harness runs on the NUC unless the request explicitly sends a native-only step to a Mac. */
+export function trackerHarnessLaunchHost(item: TrackerLaunchSubject): string | undefined {
+	const projects = [item.project, item.agent, item.repo?.split(/[\\/]/).filter(Boolean).at(-1)];
+	if (!projects.some((name) => name?.trim().toLowerCase() === 'harness')) return undefined;
+	const requested = canonicalNode(item.computer ?? '', {});
+	return macNodes.has(requested) && nativeOnly.test(item.title?.trim() ?? '')
+		? requested
+		: harnessNode;
+}
+
+/** Apply the deployment's fleet policy while leaving independent Tracker installations portable. */
+export function trackerLaunchHostAllowed(item: TrackerLaunchSubject, node: string): boolean {
+	if (!trackerFleetNodes.includes(node)) return true;
+	const harness = trackerHarnessLaunchHost(item);
+	return harness ? node === harness : macNodes.has(node);
 }
 
 /**
@@ -36,18 +62,14 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
-	item: TrackerModelItem & { repo?: string | null },
+	item: TrackerLaunchSubject,
 	view: TrackerFleetView,
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
-	const project = (item.project ?? item.agent)?.toLowerCase();
+	const project = (item.project ?? item.agent)?.trim().toLowerCase();
 	if (!project) return undefined;
-	const sessionSlots = launcherNodes(
-		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
-		reserved
-	);
+	const sessionSlots = launcherNodes(view, { project, item }, reserved);
 	if (!sessionSlots.size) return undefined;
 	const cli = pickedCli(item, view.now());
 	if (!cli) return undefined;
@@ -56,7 +78,7 @@ export function trackerLaunchPlacement(
 		kind: work.kind,
 		reserved,
 		sessionSlots,
-		agentSession: !work.heavy
+		agentSession: !work.heavy && trackerHarnessLaunchHost(item) !== harnessNode
 	});
 	const best = placement.ranked.find(({ fits }) => fits);
 	if (!best) return undefined;
@@ -78,17 +100,24 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	{ project, item }: { project: string; item: TrackerLaunchSubject },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
+	const desktop = trackerHarnessLaunchHost(item) ? undefined : trackerDesktopLaunchHost(item);
+	const fleet = trackerFleetNodes.includes(view.machines.store.node);
 	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
 	return new Map(
 		view
 			.samples()
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
-			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
+			.filter(
+				({ node, at }) =>
+					fresh(at) &&
+					(!desktop || node === desktop) &&
+					(!fleet || (trackerFleetNodes.includes(node) && trackerLaunchHostAllowed(item, node)))
+			)
 			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
 				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
 					return [];

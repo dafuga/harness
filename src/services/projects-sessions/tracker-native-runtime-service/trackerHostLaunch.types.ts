@@ -29,6 +29,8 @@ export interface TrackerHostRouteItem {
 	project?: string | null;
 	agent?: string | null;
 	repo?: string | null;
+	computer?: string | null;
+	title?: string | null;
 }
 
 export type TrackerHostTarget = TrackerHostRepository | { workdir: string; platform: 'macos' };

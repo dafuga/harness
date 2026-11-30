@@ -211,7 +211,7 @@ function existingNativeLaunch(
 
 function launchTarget(input: string, node: string) {
 	const wanted = input.trim().toLowerCase();
-	if (wanted === 'auto' || !wanted) return node;
+	if (wanted === 'auto' || !wanted) return trackerFleetNodes.includes(node) ? 'auto' : node;
 	const target = canonicalNode(wanted, {});
 	if (target === node || trackerFleetNodes.includes(target)) return target;
 	throw trackerItemError('computer must be mac, mb2, box, auto, or this Tracker node');

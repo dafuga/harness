@@ -125,7 +125,7 @@ function resourceConfig(root: string, node: string, limits: object) {
 				launch: {
 					driver,
 					maxConcurrent: 8,
-					repositories: { Harbor: repository, Harness: repository },
+					repositories: { Harbor: repository, Harness: repository, Other: repository },
 					...limits
 				}
 			}

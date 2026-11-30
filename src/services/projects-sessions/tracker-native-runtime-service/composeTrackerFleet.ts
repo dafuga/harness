@@ -8,7 +8,12 @@ import type {
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
-import { trackerLaunchPlacement } from '../tracker-machine-service/trackerLaunchPlacement';
+import {
+	trackerHarnessLaunchHost,
+	trackerLaunchHostAllowed,
+	trackerLaunchPlacement
+} from '../tracker-machine-service/trackerLaunchPlacement';
+import { trackerFleetNodes } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { assignTrackerLaunches } from '../tracker-machine-service/assignTrackerLaunches';
 import { placeTrackerAutoLaunch } from '../tracker-machine-service/placeTrackerAutoLaunch';
 import type { TrackerFleetView } from '../tracker-machine-service/trackerLaunchPlacement.types';
@@ -90,6 +95,17 @@ export function chooseTrackerFleetHost(
 	return (item, scope) => {
 		const choice = policy.chooseHost(item, scope);
 		const preferred = scope.requestedNode;
+		const fleet = trackerFleetNodes.includes(policy.node);
+		const fixed = fleet && trackerHarnessLaunchHost(item);
+		if (fixed && fixed !== policy.node) return { node: fixed, why: 'Harness fleet placement' };
+		if (fixed) return policy.chooseHost(item, { ...scope, requestedNode: fixed });
+		if (fleet && !trackerLaunchHostAllowed(item, preferred ?? policy.node)) {
+			const alternate = trackerLaunchPlacement(item, view);
+			return {
+				node: alternate?.node ?? null,
+				why: alternate?.why ?? 'waiting for an eligible Mac'
+			};
+		}
 		if (!preferred || !portableMacPreference(item, scope.source, preferred)) return choice;
 		const held =
 			preferred === policy.node

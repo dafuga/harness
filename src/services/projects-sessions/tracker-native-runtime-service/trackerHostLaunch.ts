@@ -25,6 +25,7 @@ import type {
 import { configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
+import { trackerLaunchHostAllowed } from '../tracker-machine-service/trackerLaunchPlacement';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 
@@ -178,7 +179,8 @@ function approvedRoute(
 	node: string,
 	opsWorkdir?: string
 ): TrackerHostTarget | undefined {
-	const project = (item.project ?? item.agent)?.toLowerCase();
+	if (!trackerLaunchHostAllowed(item, node)) return undefined;
+	const project = (item.project ?? item.agent)?.trim().toLowerCase();
 	const route = project
 		? repositories.get(project)
 		: [...repositories.values()].find(({ repo }) => item.repo === repo);

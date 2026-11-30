@@ -4,8 +4,8 @@
 	"uid": "u_5hr7siszzq",
 	"kind": "service",
 	"title": "trackerLaunchPlacement",
-	"responsibility": "Owns the trackerLaunchPlacement service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Select an eligible Tracker launcher using project boundaries, explicit native-only requests, and reported capacity.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -14,48 +14,85 @@
 		],
 		"symbols": [
 			"trackerDesktopLaunchHost",
+			"trackerHarnessLaunchHost",
+			"trackerLaunchHostAllowed",
 			"trackerLaunchPlacement",
+			"TrackerLaunchSubject",
 			"TrackerPlacementReservation",
 			"TrackerPlacedLaunch",
 			"TrackerFleetView"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "trackerDesktopLaunchHost.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Task title and notes used to recognize desktop computer use."
+			},
+			{
+				"name": "trackerHarnessLaunchHost.item",
+				"type": "TrackerLaunchSubject",
+				"required": true,
+				"description": "Project, agent, repository path, title and requested computer used to identify Harness and explicit native-only work."
+			},
+			{
+				"name": "trackerLaunchHostAllowed.item",
+				"type": "TrackerLaunchSubject",
+				"required": true,
+				"description": "Project, agent, repository path, title and requested computer of the launch request."
+			},
+			{
+				"name": "trackerLaunchHostAllowed.node",
+				"type": "string",
+				"required": true,
+				"description": "Canonical computer name to check against the fleet policy."
 			},
 			{
 				"name": "trackerLaunchPlacement.item",
-				"type": "TrackerModelItem & { repo?: string | null }",
-				"required": true
+				"type": "TrackerLaunchSubject",
+				"required": true,
+				"description": "Launch subject with project, agent, native-only title and model selection information."
 			},
 			{
 				"name": "trackerLaunchPlacement.view",
 				"type": "TrackerFleetView",
-				"required": true
+				"required": true,
+				"description": "Registered machine readings, launcher telemetry and the clock used to check freshness."
 			},
 			{
 				"name": "trackerLaunchPlacement.reserved",
 				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
-				"required": false
+				"required": false,
+				"description": "Optional resource and session reservations for launches assigned in the current batch."
 			}
 		],
 		"outputs": [
 			{
 				"name": "trackerDesktopLaunchHost",
-				"type": "string | undefined"
+				"type": "string | undefined",
+				"description": "Primary Mac for desktop computer use, or undefined for other work."
+			},
+			{
+				"name": "trackerHarnessLaunchHost",
+				"type": "string | undefined",
+				"description": "NUC for Harness work, the explicitly requested Mac for a native-only Harness step, or undefined for other projects."
+			},
+			{
+				"name": "trackerLaunchHostAllowed",
+				"type": "boolean",
+				"description": "Whether the deployment permits the requested work on this computer."
 			},
 			{
 				"name": "trackerLaunchPlacement",
-				"type": "TrackerPlacedLaunch | undefined"
+				"type": "TrackerPlacedLaunch | undefined",
+				"description": "Best eligible launcher with its placement reason and estimated demand, or undefined when none fits or a local checkout is required."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "trackerDesktopLaunchHost",
@@ -63,45 +100,97 @@
 					{
 						"name": "trackerDesktopLaunchHost.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Task title and notes used to recognize desktop computer use."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerDesktopLaunchHost",
-						"type": "string | undefined"
+						"type": "string | undefined",
+						"description": "Primary Mac for desktop computer use, or undefined for other work."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerHarnessLaunchHost",
+				"inputs": [
+					{
+						"name": "trackerHarnessLaunchHost.item",
+						"type": "TrackerLaunchSubject",
+						"required": true,
+						"description": "Project, agent, repository path, title and requested computer used to identify Harness and explicit native-only work."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHarnessLaunchHost",
+						"type": "string | undefined",
+						"description": "NUC for Harness work, the explicitly requested Mac for a native-only Harness step, or undefined for other projects."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerLaunchHostAllowed",
+				"inputs": [
+					{
+						"name": "trackerLaunchHostAllowed.item",
+						"type": "TrackerLaunchSubject",
+						"required": true,
+						"description": "Project, agent, repository path, title and requested computer of the launch request."
+					},
+					{
+						"name": "trackerLaunchHostAllowed.node",
+						"type": "string",
+						"required": true,
+						"description": "Canonical computer name to check against the fleet policy."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchHostAllowed",
+						"type": "boolean",
+						"description": "Whether the deployment permits the requested work on this computer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerLaunchPlacement",
 				"inputs": [
 					{
 						"name": "trackerLaunchPlacement.item",
-						"type": "TrackerModelItem & { repo?: string | null }",
-						"required": true
+						"type": "TrackerLaunchSubject",
+						"required": true,
+						"description": "Launch subject with project, agent, native-only title and model selection information."
 					},
 					{
 						"name": "trackerLaunchPlacement.view",
 						"type": "TrackerFleetView",
-						"required": true
+						"required": true,
+						"description": "Registered machine readings, launcher telemetry and the clock used to check freshness."
 					},
 					{
 						"name": "trackerLaunchPlacement.reserved",
 						"type": "ReadonlyMap<string, TrackerPlacementReservation>",
-						"required": false
+						"required": false,
+						"description": "Optional resource and session reservations for launches assigned in the current batch."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerLaunchPlacement",
-						"type": "TrackerPlacedLaunch | undefined"
+						"type": "TrackerPlacedLaunch | undefined",
+						"description": "Best eligible launcher with its placement reason and estimated demand, or undefined when none fits or a local checkout is required."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -119,6 +208,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-machine-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-tracker-dispatcher",
 			"via": "import",
 			"origin": "derived"
 		},
