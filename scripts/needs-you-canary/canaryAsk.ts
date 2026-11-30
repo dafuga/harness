@@ -8,14 +8,20 @@ export const surfaceNames: Record<CanarySurface, string> = {
 };
 
 /**
- * What each app's own answer write records as `answered_by`: Hub web through the linked Mac, the Mac
- * app's Needs you page (which names no one, as the CLI does too) and the iPhone's intent.
+ * What proves each surface as `answered_by`: Hub web through the linked Mac, the Mac app's Needs you
+ * page (which names no one, as the CLI does too) and the iPhone's intent.
  */
 export const surfaceAnswerers: Record<CanarySurface, string> = {
 	web: 'Daniel via Hub',
 	mac: 'daniel',
 	iphone: 'Daniel'
 };
+
+/**
+ * The Home screens of the Mac and iPhone apps record the same as Hub web, because all three answer
+ * through the linked Mac. A right answer read this way is real but names no device.
+ */
+export const homeAnswerer = surfaceAnswerers.web;
 
 const labels = ['Canary A', 'Canary B', 'Canary C'];
 const effect = 'Test answer only. Nothing deploys or changes.';
