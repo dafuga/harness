@@ -36,6 +36,9 @@ function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 	return {
 		title: text(title),
 		notes: text(notes),
+		adapter_instructions: text(fields.adapter_instructions),
+		explicit_model: text(fields.explicit_model),
+		task_type: text(fields.task_type),
 		project: text(project),
 		agent: text(agent),
 		model: text(model),

@@ -6,6 +6,7 @@ import type {
 	TrackerDispatchPolicy
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { trackerNucWorkHold } from '../tracker-machine-service/trackerLaunchPlacement';
 import { trackerProviderHold } from './trackerProviderHolds';
 import type {
 	TrackerHostAdapterConfig,
@@ -58,8 +59,18 @@ export function trackerHostAdmission(
 	};
 }
 
+function nucAdmissionHold(item: TrackerDispatchItem, route: TrackerHostTarget) {
+	const repo = 'workdir' in route ? route.workdir : route.repo;
+	return (
+		trackerNucWorkHold(item, repo) ??
+		(route.platform === 'macos' ? 'Mac-bound or sensitive work is unavailable on dcnuc3' : null)
+	);
+}
+
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
-	return config.maxConcurrent ?? (trackerMacRole(trackerMachineRole(node)) ? 20 : 2);
+	if (config.maxConcurrent !== undefined) return config.maxConcurrent;
+	if (trackerMacRole(trackerMachineRole(node))) return 20;
+	return node === 'dcnuc3' ? 6 : 2;
 }
 
 export function freeHostSessionSlots(
@@ -81,9 +92,12 @@ function providerAdmissionHold(
 		item
 	}: { config: TrackerHostLaunchConfig; route: TrackerHostTarget; item: TrackerDispatchItem }
 ) {
+	const nucHold = store.node === 'dcnuc3' && nucAdmissionHold(item, route);
+	if (nucHold) return nucHold;
 	if (!cli) return null;
 	if (cli === 'gemini')
 		return geminiAdmissionHold(config, route, item) ?? trackerProviderHold(store, cli, now);
+	if (cli === 'claude' && store.node === 'dcnuc3') return 'Claude is unavailable on dcnuc3';
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
 }
