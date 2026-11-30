@@ -1,0 +1,172 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-personal-agents-projection",
+	"uid": "u_4bbc5zjzxl",
+	"kind": "function",
+	"title": "hubPersonalAgentsProjection",
+	"responsibility": "Owns the hubPersonalAgentsProjection shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts"
+		],
+		"symbols": ["mergedAgentSummaries", "buildAgentDetail", "defaultChannelOptions"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mergedAgentSummaries.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "mergedAgentSummaries.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "buildAgentDetail.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildAgentDetail.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "buildAgentDetail.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "defaultChannelOptions.joined",
+				"type": "readonly string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "mergedAgentSummaries",
+				"type": "PersonalAgentSummary[]"
+			},
+			{
+				"name": "buildAgentDetail",
+				"type": "PersonalAgentDetail | null"
+			},
+			{
+				"name": "defaultChannelOptions",
+				"type": "AvailableChannelOption[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mergedAgentSummaries",
+				"inputs": [
+					{
+						"name": "mergedAgentSummaries.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "mergedAgentSummaries.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergedAgentSummaries",
+						"type": "PersonalAgentSummary[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildAgentDetail",
+				"inputs": [
+					{
+						"name": "buildAgentDetail.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildAgentDetail.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "buildAgentDetail.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildAgentDetail",
+						"type": "PersonalAgentDetail | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultChannelOptions",
+				"inputs": [
+					{
+						"name": "defaultChannelOptions.joined",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultChannelOptions",
+						"type": "AvailableChannelOption[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

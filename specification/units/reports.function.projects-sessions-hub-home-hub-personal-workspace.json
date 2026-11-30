@@ -1,0 +1,331 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+	"uid": "u_6gputhxcuc",
+	"kind": "function",
+	"title": "hubPersonalWorkspace",
+	"responsibility": "Owns the hubPersonalWorkspace shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts"
+		],
+		"symbols": [
+			"buildAgentDetail",
+			"defaultChannelOptions",
+			"mergedAgentSummaries",
+			"toOutgoingDraft",
+			"listsNow",
+			"buildGlobalAlerts",
+			"buildDashboardTiles",
+			"mergedCalendarEntries",
+			"buildReplyPairs",
+			"PersonalWorkspaceAgent",
+			"PersonalWorkspaceDraftHistory",
+			"PersonalWorkspaceDraft",
+			"PersonalWorkspaceReplyTask",
+			"PersonalWorkspaceReminder",
+			"PersonalWorkspaceCalendarItem",
+			"PersonalWorkspaceChess",
+			"PersonalChatMessage",
+			"PersonalWorkspaceSnapshot",
+			"PersonalWorkspaceLists",
+			"ListChatCommand",
+			"PersonalWorkspaceActions",
+			"PairedReplyItem"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "toOutgoingDraft.draft",
+				"type": "PersonalWorkspaceDraft",
+				"required": true
+			},
+			{
+				"name": "listsNow.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "listsNow.lists",
+				"type": "HubListsSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "buildGlobalAlerts.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "buildGlobalAlerts.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "buildGlobalAlerts.lists",
+				"type": "HubListsSnapshot | null",
+				"required": false,
+				"default": null
+			},
+			{
+				"name": "buildDashboardTiles.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "buildDashboardTiles.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "mergedCalendarEntries.view",
+				"type": "HomeView",
+				"required": true
+			},
+			{
+				"name": "mergedCalendarEntries.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "mergedCalendarEntries.lists",
+				"type": "HubListsSnapshot | null",
+				"required": false,
+				"default": null
+			},
+			{
+				"name": "buildReplyPairs.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "toOutgoingDraft",
+				"type": "HomeOutgoingDraft"
+			},
+			{
+				"name": "listsNow",
+				"type": "number"
+			},
+			{
+				"name": "buildGlobalAlerts",
+				"type": "HubGlobalAlerts"
+			},
+			{
+				"name": "buildDashboardTiles",
+				"type": "HubDashboardTile[]"
+			},
+			{
+				"name": "mergedCalendarEntries",
+				"type": "HubCalendarEntry[]"
+			},
+			{
+				"name": "buildReplyPairs",
+				"type": "Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "toOutgoingDraft",
+				"inputs": [
+					{
+						"name": "toOutgoingDraft.draft",
+						"type": "PersonalWorkspaceDraft",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toOutgoingDraft",
+						"type": "HomeOutgoingDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listsNow",
+				"inputs": [
+					{
+						"name": "listsNow.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "listsNow.lists",
+						"type": "HubListsSnapshot | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listsNow",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildGlobalAlerts",
+				"inputs": [
+					{
+						"name": "buildGlobalAlerts.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "buildGlobalAlerts.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					},
+					{
+						"name": "buildGlobalAlerts.lists",
+						"type": "HubListsSnapshot | null",
+						"required": false,
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildGlobalAlerts",
+						"type": "HubGlobalAlerts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildDashboardTiles",
+				"inputs": [
+					{
+						"name": "buildDashboardTiles.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "buildDashboardTiles.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDashboardTiles",
+						"type": "HubDashboardTile[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergedCalendarEntries",
+				"inputs": [
+					{
+						"name": "mergedCalendarEntries.view",
+						"type": "HomeView",
+						"required": true
+					},
+					{
+						"name": "mergedCalendarEntries.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					},
+					{
+						"name": "mergedCalendarEntries.lists",
+						"type": "HubListsSnapshot | null",
+						"required": false,
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergedCalendarEntries",
+						"type": "HubCalendarEntry[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildReplyPairs",
+				"inputs": [
+					{
+						"name": "buildReplyPairs.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildReplyPairs",
+						"type": "Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-agents-projection",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
