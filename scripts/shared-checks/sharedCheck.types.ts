@@ -31,8 +31,9 @@ export interface SharedCheck {
 }
 
 export interface CheckPlan {
-	mode: 'focused' | 'release' | 'unknown';
+	mode: 'focused' | 'release' | 'unknown' | 'invalid';
 	checks: SharedCheck[];
+	importsChecked?: true;
 	reason?: string;
 	setup?: SharedCheck[];
 }
