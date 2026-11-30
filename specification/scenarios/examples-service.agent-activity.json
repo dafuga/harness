@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agent-activity",
+	"title": "service.agent-activity examples",
+	"kind": "headless",
+	"units": ["service.agent-activity"],
+	"builds": [],
+	"states": [
+		{
+			"id": "register-stores-statement-and-first-heartbeat",
+			"title": "Register validates the statement, saves it and returns the stored agent",
+			"coverage": "required"
+		},
+		{
+			"id": "register-refuses-bad-statements",
+			"title": "Register refuses a missing label, a bad id, a bad ttl or a process that is not running",
+			"coverage": "required"
+		},
+		{
+			"id": "register-records-the-named-process",
+			"title": "A live named process is stored with when it started",
+			"coverage": "required"
+		},
+		{
+			"id": "register-forgets-agents-silent-for-a-week",
+			"title": "Registering removes this checkout agents that said nothing for more than seven days",
+			"coverage": "required"
+		},
+		{
+			"id": "heartbeat-replaces-stated-fields-only",
+			"title": "A heartbeat updates task, loop and units when stated and keeps the rest",
+			"coverage": "required"
+		},
+		{
+			"id": "heartbeat-and-finish-refuse-unknown-or-ended-agents",
+			"title": "Unknown ids and ended agents are refused by heartbeat and finish",
+			"coverage": "required"
+		},
+		{
+			"id": "finish-writes-the-end-record",
+			"title": "Finish stores a completed or failed end with a trimmed outcome",
+			"coverage": "required"
+		},
+		{
+			"id": "roster-never-used-without-registry",
+			"title": "A checkout nobody registered in reports never-used",
+			"coverage": "required"
+		},
+		{
+			"id": "roster-orders-working-first-and-describes-each-agent",
+			"title": "The roster lists working agents first with state, detail, expiry and unknown units",
+			"coverage": "required"
+		},
+		{
+			"id": "roster-hides-stopped-agents-after-a-day-and-counts-unreadable",
+			"title": "Agents that are not working are hidden after a day, damaged registrations are counted",
+			"coverage": "required"
+		},
+		{
+			"id": "roster-spans-all-checkouts-and-reports-gone-processes",
+			"title": "Agents from every checkout are listed, and a vanished process is gone",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agent-activity.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"register-stores-statement-and-first-heartbeat",
+				"register-refuses-bad-statements",
+				"register-records-the-named-process",
+				"register-forgets-agents-silent-for-a-week",
+				"heartbeat-replaces-stated-fields-only",
+				"heartbeat-and-finish-refuse-unknown-or-ended-agents",
+				"finish-writes-the-end-record",
+				"roster-never-used-without-registry",
+				"roster-orders-working-first-and-describes-each-agent",
+				"roster-hides-stopped-agents-after-a-day-and-counts-unreadable",
+				"roster-spans-all-checkouts-and-reports-gone-processes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"register-stores-statement-and-first-heartbeat",
+				"register-refuses-bad-statements",
+				"register-records-the-named-process",
+				"register-forgets-agents-silent-for-a-week",
+				"heartbeat-replaces-stated-fields-only",
+				"heartbeat-and-finish-refuse-unknown-or-ended-agents",
+				"finish-writes-the-end-record",
+				"roster-never-used-without-registry",
+				"roster-orders-working-first-and-describes-each-agent",
+				"roster-hides-stopped-agents-after-a-day-and-counts-unreadable",
+				"roster-spans-all-checkouts-and-reports-gone-processes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"register-stores-statement-and-first-heartbeat",
+				"register-refuses-bad-statements",
+				"register-records-the-named-process",
+				"register-forgets-agents-silent-for-a-week",
+				"heartbeat-replaces-stated-fields-only",
+				"heartbeat-and-finish-refuse-unknown-or-ended-agents",
+				"finish-writes-the-end-record",
+				"roster-never-used-without-registry",
+				"roster-orders-working-first-and-describes-each-agent",
+				"roster-hides-stopped-agents-after-a-day-and-counts-unreadable",
+				"roster-spans-all-checkouts-and-reports-gone-processes"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
