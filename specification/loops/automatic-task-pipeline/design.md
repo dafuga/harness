@@ -31,17 +31,18 @@ Replace long-running coordinator model sessions (which accumulate 5–20 MB of g
 
 ## What Stays Model-Driven (3 Short One-Shots Only)
 
-| One-shot | When called | Input (bounded) | Default model | Why model-driven |
-| --- | --- | --- | --- | --- |
-| 1. Feature split & contract writer | Start of a feature without `contracts.json` | Feature spec + design ref | Configurable (`whwnsb` winner: `claude-sonnet-5-5` or `gemini-4-hydrogen`) | Turning product specs into disjoint modules, types, invariants, and test contracts requires semantic design judgment. |
-| 2. Twice-failed module triage | Only after a module fails 2 worker attempts | Module contract + capped failure tails (<= 4 KB) | `claude-sonnet-5-5` | Distinguishing a contract bug/ambiguity from a worker implementation mistake requires diagnostic reasoning. |
-| 3. Final integration review | Once after all modules land and integration checks pass | Diff stat + contract list + check summary | `claude-sonnet-5-5` or `gemini-4-neon:medium` | Catching cross-module semantic wiring issues that isolated unit tests miss. |
+| One-shot                           | When called                                             | Input (bounded)                                  | Default model                                                                                                                                                                             | Why model-driven                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1. Feature split & contract writer | Start of a feature without `contracts.json`             | Feature spec + design ref                        | `claude-sonnet-5-5` writes ALL contracts; separate `claude-sonnet-5-5` session reviews; `claude-opus-5-5` spot-checks ~1 in 10 (`whwnsb` 30 Nov routing; Hydrogen retired from contracts) | Turning product specs into disjoint modules, types, invariants, and test contracts requires semantic design judgment. |
+| 2. Twice-failed module triage      | Only after a module fails 2 worker attempts             | Module contract + capped failure tails (<= 4 KB) | `claude-sonnet-5-5`                                                                                                                                                                       | Distinguishing a contract bug/ambiguity from a worker implementation mistake requires diagnostic reasoning.           |
+| 3. Final integration review        | Once after all modules land and integration checks pass | Diff stat + contract list + check summary        | `claude-sonnet-5-5` or `gemini-4-neon:medium`                                                                                                                                             | Catching cross-module semantic wiring issues that isolated unit tests miss.                                           |
 
 Each one-shot runs in a fresh, stateless invocation with a small purpose-built prompt — never a growing chat session.
 
 ## CLI Surface
 
 Registered under `harness task pipeline`:
+
 - `harness task pipeline run --plan <contracts.json> --tracker <id> [--branch <ref>] [--max-concurrency <n>] [--quota-stop <pct>] [--mock] [--json]`
 - `harness task pipeline status --run <id> [--db <path>] [--json]`
 - `harness task pipeline resume --run <id> [--db <path>] [--mock] [--json]`
