@@ -8,6 +8,7 @@ import {
 	trackerSlotFixture,
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
+import { verifyIdleContinuation } from '../../support/trackerIdleContinuation';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
@@ -203,22 +204,5 @@ test('closes a silent pane that never returns to its composer, but never a busy 
 		expect(hub.panes()).toEqual([]);
 	}));
 
-test('a session that goes quiet again after the check-in is finished and stays down', () =>
-	slotCase('idle-after-check-in', async (hub) => {
-		hub.queue('quiet00001');
-		await hub.advance(0);
-		await hub.request('/items/quiet00001/start');
-		hub.screen('auto-quiet0-r1', composer());
-		await hub.advance(11 * minute);
-		await hub.request('/items/quiet00001/note', {
-			text: 'watchdog nudge 1/1 sent to auto-quiet0-r1 on daniel-primary-mbp'
-		});
-		await hub.advance(minute);
-		hub.screen('auto-quiet0-r1', composer());
-		await hub.advance(14 * minute);
-		expect(hub.runs('quiet00001')).toEqual([running]);
-		await hub.advance(2 * minute);
-		for (let poll = 0; poll < 10; poll++) await hub.advance(2 * minute);
-		expect(hub.runs('quiet00001')).toEqual([finished('abandoned')]);
-		expect(hub.panes()).toEqual([]);
-	}));
+test('a managed session is nudged twice before the watchdog asks Chief of Staff', () =>
+	slotCase('idle-after-check-in', verifyIdleContinuation));

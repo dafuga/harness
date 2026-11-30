@@ -54,7 +54,8 @@ export async function verifyIdleWatchdogAlert(
 		needs_daniel: false,
 		question: null,
 		notes_log: [
-			{ text: expect.stringContaining('watchdog nudge 1/1') },
+			{ text: expect.stringContaining('watchdog nudge 1/2') },
+			{ text: expect.stringContaining('watchdog nudge 2/2') },
 			{ text: expect.stringContaining('watchdog idle') }
 		]
 	});

@@ -15,7 +15,7 @@ import {
 const service = new WatchdogIdleService();
 const input = { host, now, items: [item()], runs: [run()], panes: [pane()] } satisfies IdleScan;
 
-test('nudges once, then alerts, with a quota hold taking precedence', () => {
+test('nudges twice, then alerts, with a quota hold taking precedence', () => {
 	const initial = service.plan(input);
 	expect(initial).toEqual({
 		actions: [
@@ -31,9 +31,11 @@ test('nudges once, then alerts, with a quota hold taking precedence', () => {
 		],
 		abandonRunIds: []
 	});
-	const next = service.plan({ ...input, runs: [run({ idleNudges: 1 })] });
+	const second = service.plan({ ...input, runs: [run({ idleNudges: 1 })] });
+	const next = service.plan({ ...input, runs: [run({ idleNudges: 2 })] });
+	expect.soft(second.actions[0]?.action).toBe('nudge');
 	expect(next.actions[0]?.action).toBe('alert');
-	recordWatchdogOutcome('idle', { initial, next });
+	recordWatchdogOutcome('idle', { initial, second, next });
 	expect(service.plan({ ...input, quotaHolds: ['codex'] }).actions[0]).toMatchObject({
 		action: 'alert',
 		reason: `codex quota exhausted on ${host}`

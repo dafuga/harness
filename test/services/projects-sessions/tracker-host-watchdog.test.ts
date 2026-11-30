@@ -22,7 +22,7 @@ const stuckId = 'queued1234';
 const requestId = 'waiting123';
 const minute = 60_000;
 const firstPoll = 1_800_000_000_000;
-test('journals one idle nudge, escalates a stale pane and forwards its alert once to the primary CoS', () =>
+test('journals two idle nudges, escalates a stale pane and forwards its alert once to the primary CoS', () =>
 	measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
 		'host-watchdog-escalation',
@@ -61,26 +61,34 @@ async function proveWatchdog(root: string) {
 		await verifyLaunchWatchdogBoundary(runtime, signal, (elapsed) => {
 			clock += elapsed;
 		});
-		clock += 10 * minute;
+		clock += 11 * minute;
 		const restarted = create();
 		await restarted.watchdog!.tick(signal);
 		await restarted.watchdog!.tick(signal);
+		expect.soft(restarted.watchdog!.alerts()).toEqual([]);
+		clock += 11 * minute;
+		await restarted.watchdog!.tick(signal);
 		await verifyIdleWatchdogAlert(restarted, itemId, node);
-		const effects = readFileSync(trace, 'utf8')
-			.trim()
-			.split('\n')
-			.map((line) => JSON.parse(line));
-		expect(effects).toMatchObject([
-			{ operation: 'watchdog-nudge', itemId, pane: { key: 'synthetic-pane' } },
-			{ operation: 'watchdog-cos', alerts: [{ item_id: requestId, host: 'harbor-mbp-2' }] },
-			{ operation: 'watchdog-cos', alerts: [{ item_id: itemId, host: node }] }
-		]);
+		assertWatchdogEffects(trace);
 		await verifyStaleIdleAlert(restarted, root, itemId, () => {
 			clock += 10 * minute;
 		});
 	} finally {
 		db.close();
 	}
+}
+
+function assertWatchdogEffects(trace: string) {
+	const effects = readFileSync(trace, 'utf8')
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line));
+	expect(effects).toMatchObject([
+		{ operation: 'watchdog-nudge', itemId, pane: { key: 'synthetic-pane' } },
+		{ operation: 'watchdog-cos', alerts: [{ item_id: requestId, host: 'harbor-mbp-2' }] },
+		{ operation: 'watchdog-nudge', itemId, pane: { key: 'synthetic-pane' } },
+		{ operation: 'watchdog-cos', alerts: [{ item_id: itemId, host: node }] }
+	]);
 }
 
 async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string) {

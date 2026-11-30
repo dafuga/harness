@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "idle",
-			"title": "Nudges eligible panes once and escalates, while protecting other sessions.",
+			"title": "Nudges eligible panes twice before escalating, while protecting other sessions.",
 			"coverage": "required",
 			"units": ["service.projects-sessions-watchdog-idle"]
 		},

@@ -146,7 +146,7 @@ for (const provider of providers) {
 			expect(slotAlerts(hub).map(({ kind }) => kind)).toEqual(['finished-run-pane']);
 		}));
 
-	test(`${provider.cli}: a running run idle at its composer is flagged after 15 min`, () =>
+	test(`${provider.cli}: an idle slot for an open item is flagged without bypassing in-progress nudges`, () =>
 		slotCase(`idle-running-run-${provider.cli}`, async (hub) => {
 			await start(hub, provider);
 			hub.screen(pane, provider.idle);
@@ -154,10 +154,14 @@ for (const provider of providers) {
 			expect(slotAlerts(hub)).toEqual([]);
 			await hub.advance(2 * minute);
 			expect(hub.runs(item)).toEqual([{ state: 'running', outcome: null }]);
+			expect.soft(slotAlerts(hub)).toEqual([]);
+			hub.change(pane, { screen: provider.idle });
+			hub.runtime.store.appendLocal({ itemId: item, fields: { status: 'open' } });
+			await hub.advance(2 * minute);
 			const [first] = slotAlerts(hub);
 			expect(first).toMatchObject({ kind: 'idle-run', item_id: item });
-			expect(first.slots).toMatch(/^1\/1 launcher slots held: #1 leak00 idle at the composer 16m/);
-			for (const status of ['open', 'ignored', 'in_progress']) {
+			expect(first.slots).toMatch(/^1\/1 launcher slots held: #1 leak00 idle at the composer 18m/);
+			for (const status of ['open', 'ignored']) {
 				hub.runtime.store.appendLocal({ itemId: item, fields: { status } });
 				await hub.advance(2 * minute);
 				expect(slotAlerts(hub).map(({ id }) => id)).toEqual([first.id]);
@@ -167,6 +171,7 @@ for (const provider of providers) {
 			expect(report.held).toMatchObject([{ run: 1, item, state: 'running', session: pane }]);
 			expect(report.violations.map(({ kind }) => kind)).toEqual(['idle-run']);
 			// Attached, working and background sessions are not idle leaks.
+			hub.runtime.store.appendLocal({ itemId: item, fields: { status: 'open' } });
 			for (const fields of [
 				{ attached: true },
 				{ attached: false, screen: provider.background },
@@ -192,10 +197,17 @@ test('a run the launcher finishes in the same poll is never reported as idle', (
 test('the Chief of Staff message lists the held slots for each computer', () =>
 	slotCase('slot-summary-message', async (hub) => {
 		await start(hub, providers[0]);
+		hub.runtime.store.appendLocal({ itemId: item, fields: { status: 'open' } });
 		hub.screen(pane, composer());
 		await hub.advance(16 * minute);
 		const local = slotAlerts(hub);
-		const peer = { ...local[0], id: 'peer-alert', host: 'harbor-mbp-2', slots: '0/8 held' };
+		const peer = {
+			...local[0],
+			reason: 'Peer fixture alert',
+			id: 'peer-alert',
+			host: 'harbor-mbp-2',
+			slots: '0/8 held'
+		};
 		vi.useFakeTimers({ toFake: ['Date'], now: noon });
 		const port = trackerWatchdogPort({ tmux: hub.tmux, chiefOfStaff: true }, 'daniel-primary-mbp');
 		await sendWatchdogAlerts(

@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-11-30T22:07:31.696Z","name":"tracker-idle-resume","goal":"Verify two idle continuation attempts before escalation and deliver pending answers when their pane is ready.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T22:08:29.985Z","loop":"tracker-idle-resume","step":"spec","evidence":"Idle sessions need two guarded continuation attempts, with verified receipts and escalation if still idle."}
+{"event":"step.completed","timestamp":"2026-11-30T22:08:30.909Z","loop":"tracker-idle-resume","step":"coverage","evidence":"The standard planner, host and managed-run tests expected one nudge or used injected notes. They now exercise the real retry and escalation lifecycle."}
