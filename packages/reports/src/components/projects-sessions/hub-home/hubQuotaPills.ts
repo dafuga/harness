@@ -3,16 +3,25 @@ import type {
 	HomeLimit,
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { providerNames, staleReading, warningFor, warningLabel } from './hubHomePresentation';
+import {
+	providerNames,
+	quotaProvidersFor,
+	staleReading,
+	warningFor,
+	warningLabel
+} from './hubHomePresentation';
 import { resetClock } from './hubHomeTime';
 
-export const shortNames = { claude: 'Claude', codex: 'Codex' } as const;
+export const shortNames = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' } as const;
 const products = {
 	claude: 'Anthropic Claude Code subscription',
-	codex: 'OpenAI Codex subscription'
+	codex: 'OpenAI Codex subscription',
+	gemini: 'Google Antigravity subscription'
 } as const;
 
 function windowName(limit: HomeLimit) {
+	if (limit.id === 'session-claude-gpt') return '5h Claude and GPT';
+	if (limit.id === 'weekly' && limit.label === 'Weekly · Gemini') return 'weekly';
 	if (/^5-hour/i.test(limit.label)) return '5h';
 	return limit.label.charAt(0).toLowerCase() + limit.label.slice(1);
 }
@@ -33,7 +42,7 @@ function pillLimits(limits: HomeLimit[]) {
 		return windowName(limit) === '5h' ? 2 : 1;
 	};
 	return limits
-		.filter((limit) => !limit.id.startsWith('weekly-') || warningFor(limit.left))
+		.filter((limit) => !/^(weekly-|session-claude-gpt$)/.test(limit.id) || warningFor(limit.left))
 		.sort((a, b) => place(a) - place(b) || a.left - b.left);
 }
 
@@ -76,7 +85,7 @@ function readingPill(subscription: HomeSubscription, now: number) {
 
 /** One header pill per subscription, Claude first; a provider with no reading still has one. */
 export function quotaPills(subscriptions: HomeSubscription[], now: number) {
-	return (['claude', 'codex'] as const).flatMap((provider) => {
+	return quotaProvidersFor(subscriptions).flatMap((provider) => {
 		const own = subscriptions.filter((subscription) => subscription.provider === provider);
 		if (!own.length) return [unknownPill(`missing-${provider}`, provider)];
 		return own.map((subscription) => readingPill(subscription, now));

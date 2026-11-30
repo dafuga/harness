@@ -1,0 +1,100 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-mock-xfeed",
+	"uid": "u_yx45gclx3s",
+	"kind": "service",
+	"title": "mockXFeed",
+	"responsibility": "Owns the mockXFeed service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/mockXFeed.ts"],
+		"symbols": ["xFeedMockCases", "mockXFeed"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "mockXFeed.source",
+				"type": "XFeedSource",
+				"required": true
+			},
+			{
+				"name": "mockXFeed.mockCase",
+				"type": "XFeedMockCase",
+				"required": false,
+				"default": "ok"
+			}
+		],
+		"outputs": [
+			{
+				"name": "mockXFeed",
+				"type": "unknown[] | object"
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedFixtureError",
+				"type": "thrown",
+				"description": "The selected failure fixture is unavailable or rate limited."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mockXFeed",
+				"inputs": [
+					{
+						"name": "mockXFeed.source",
+						"type": "XFeedSource",
+						"required": true
+					},
+					{
+						"name": "mockXFeed.mockCase",
+						"type": "XFeedMockCase",
+						"required": false,
+						"default": "ok"
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockXFeed",
+						"type": "unknown[] | object"
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedFixtureError",
+						"type": "thrown",
+						"description": "The selected failure fixture is unavailable or rate limited."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/mockXFeed.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/mockXFeed.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

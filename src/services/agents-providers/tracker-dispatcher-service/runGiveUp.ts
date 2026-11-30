@@ -13,7 +13,10 @@ export function retryRung(
 	policy: TrackerDispatchPolicy,
 	startup = false
 ) {
-	if (run.attempt > (policy.maxRetries ?? 1) || run.cli === 'none') return null;
+	const geminiOverflow = !startup && !run.pinned && /^gemini-4-(?:hydrogen|neon)$/.test(run.model);
+	// Four efforts per model give ordinary Gemini work seven retries by default.
+	const limit = policy.maxRetries ?? (geminiOverflow ? 7 : 1);
+	if (run.attempt > limit || run.cli === 'none') return null;
 	if (!startup) return policy.retryModel(item, run);
 	// A failed startup says nothing about the model, so it takes the current pick without climbing.
 	const pick = policy.pickModel(item);

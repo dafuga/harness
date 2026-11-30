@@ -50,6 +50,11 @@
 				"name": "hubTelemetryTick.options",
 				"type": "TrackerNativeRuntimeOptions",
 				"required": true
+			},
+			{
+				"name": "hubTelemetryTick.quotaUsage",
+				"type": "TrackerTelemetryParts['quotaUsage']",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -115,6 +120,11 @@
 						"name": "hubTelemetryTick.options",
 						"type": "TrackerNativeRuntimeOptions",
 						"required": true
+					},
+					{
+						"name": "hubTelemetryTick.quotaUsage",
+						"type": "TrackerTelemetryParts['quotaUsage']",
+						"required": false
 					}
 				],
 				"outputs": [
