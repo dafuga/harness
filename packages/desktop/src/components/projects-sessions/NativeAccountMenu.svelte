@@ -22,8 +22,8 @@
 		{surface === 'mac' ? 'Linked devices' : 'Connection'}
 	</hx-button>
 {/if}
+<hx-a class="po-action" href={resolve('/tracker')}>Needs you inbox</hx-a>
 {#if surface === 'phone'}
-	<hx-a class="po-action" href={resolve('/tracker')}>Needs you inbox</hx-a>
 	<hx-a class="po-action" href={resolve('/tracker') + '?view=work'} data-sveltekit-reload
 		>Plans and schedule</hx-a
 	>
