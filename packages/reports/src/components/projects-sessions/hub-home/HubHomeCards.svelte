@@ -14,14 +14,7 @@
 		currentAgent,
 		initials,
 		overviewTone,
-		lowestLimit,
-		lowSummary,
-		missingQuotaProviders,
-		providerNames,
-		quotaReset,
-		staleReading,
-		warningFor,
-		warningLabel
+		missingQuotaProviders
 	} from './hubHomePresentation';
 	import HubHomePlannable from './HubHomePlannable.svelte';
 	import HubHomeProjectCard from './HubHomeProjectCard.svelte';
@@ -41,13 +34,6 @@
 	/** The chat opens in the Agents dialog on whoever needs you, as the old inline composer did. */
 	const recipient = $derived(currentAgent(view.agents ?? []));
 	const working = $derived(view.agents?.filter(isWorking).length ?? 0);
-	const warning = $derived(lowestLimit(view.quota ?? [], view.now));
-	const lows = $derived(
-		(view.quota ?? [])
-			.filter((subscription) => !staleReading(subscription.readAt, view.now))
-			.flatMap((subscription) => subscription.limits.filter((limit) => warningFor(limit.left)))
-	);
-	const level = $derived(warning ? warningFor(warning.limit.left) : null);
 	const sessions = $derived(
 		view.agents?.reduce((sum, agent) => sum + agentSessions(agent), 0) ?? 0
 	);
@@ -55,6 +41,7 @@
 		view.agents?.filter((agent) => !isWorking(agent) && agent.state !== 'needs-you').length ?? 0
 	);
 </script>
+
 {#snippet empty(text: string, action?: string, act?: () => void)}
 	<EmptyState as="div" className="po-empty hh-empty"
 		><hx-p>{text}</hx-p>
@@ -153,49 +140,14 @@
 						onclick={() => open('agents', recipient.id)}>Message an agent</hx-button
 					>{/if}{/snippet}
 		</HubHomeCard>
-		<HubHomeCard
-			section="quota"
-			total={view.quota?.length}
-			summary={view.quota === null
-				? 'Reading subscriptions…'
-				: !view.quotaConnected
-					? 'Unknown'
-					: warning
-						? `Tightest: ${providerNames[warning.subscription.provider]} ${warning.limit.label.toLowerCase()}, ${warning.limit.left}% left`
-						: count(view.quota.length, 'subscription')}
-			open={() => open('quota')}
-		>
-			{#snippet badge()}
-				{#if warning}
-					{@const tone = level === 'critical' ? 'blocked' : 'needs-you'}
-					<Pill tone={`hh-tone po-state po-${tone}`} state={tone}
-						><hx-span class="po-mark" aria-hidden="true"></hx-span>{lowSummary(lows)}</Pill
-					>
-				{/if}
-			{/snippet}
+		<HubHomeCard section="quota" open={() => open('quota')}>
 			{#if view.quota === null}
 				<HubHomeSkeleton rows={2} />
 			{:else if view.quota.length}
-				<hx-div class="hh-q-preview">
-					{#if warning && level === 'critical'}
-						<hx-div class="po-callout hh-q-callout" data-kind="blocked" data-level="critical">
-							<hx-div class="po-callout-head"
-								><hx-span class="po-callout-label">{warningLabel(warning.limit)}</hx-span><hx-span
-									class="po-callout-meta">{quotaReset(warning.limit.resetsAt, view.now)}</hx-span
-								></hx-div
-							>
-							<hx-p class="po-callout-text"
-								>{providerNames[warning.subscription.provider]}
-								{warning.limit.label.toLowerCase()}: {warning.limit.left}% left.</hx-p
-							>
-						</hx-div>
-					{/if}
-					{#each view.quota.slice(0, 2) as subscription (subscription.id)}
+				<hx-div class="hh-q-compact">
+					{#each view.quota as subscription (subscription.id)}
 						<HubQuotaSubscription {subscription} now={view.now} />
 					{/each}
-					{#if view.quota.length > 2}<hx-p class="po-more"
-							>{count(view.quota.length - 2, 'more subscription')}</hx-p
-						>{/if}
 				</hx-div>
 				{#each missingQuotaProviders(view.quota) as provider (provider)}
 					<hx-p class="po-sessions">{provider} quota is unknown.</hx-p>

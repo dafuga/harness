@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubQuotaWindows.ts"],
-		"symbols": ["quotaWindows", "shortLine"]
+		"symbols": ["quotaWindows", "compactMainLabel", "shortLine"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -25,6 +25,11 @@
 				"type": "HomeLimit[]",
 				"required": true,
 				"description": "The collected limits for that subscription."
+			},
+			{
+				"name": "compactMainLabel.limit",
+				"type": "HomeLimit",
+				"required": true
 			},
 			{
 				"name": "shortLine.limit",
@@ -79,6 +84,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "compactMainLabel",
+				"inputs": [
+					{
+						"name": "compactMainLabel.limit",
+						"type": "HomeLimit",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactMainLabel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "shortLine",

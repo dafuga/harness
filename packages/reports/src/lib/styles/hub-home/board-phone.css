@@ -46,10 +46,6 @@
 		grid-column: 1 / -1;
 		grid-row: 2;
 	}
-	.hh-home .hb-quota .hb-meters {
-		grid-template-columns: 1fr 1fr;
-		gap: var(--hx-space-8);
-	}
 	.hh-home .hb-computers {
 		grid-column: 1 / -1;
 		grid-row: 3;

@@ -25,7 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte"
 		],
-		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.phrases", "HubHomeBoardStrip.resource"]
+		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.resource"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -63,24 +63,6 @@
 		"operations": [],
 		"initialization": [],
 		"snippets": [
-			{
-				"name": "HubHomeBoardStrip.phrases",
-				"inputs": [
-					{
-						"name": "HubHomeBoardStrip.phrases.line",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "HubHomeBoardStrip.phrases",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
 			{
 				"name": "HubHomeBoardStrip.resource",
 				"inputs": [
