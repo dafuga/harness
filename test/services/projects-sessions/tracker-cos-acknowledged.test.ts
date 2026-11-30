@@ -9,8 +9,7 @@ import {
 	noon,
 	replayCosAlert
 } from '../../support/trackerCosDeliveryFixture';
-
-import { cosChannel as channel } from './watchdog-fixtures';
+import { cosChannel as channel, recordReplayRuns } from './watchdog-fixtures';
 
 const itemId = 'design0001';
 function raise(store: TrackerPersistenceService, reason: string, at: number, kind = 'alert') {
@@ -134,11 +133,7 @@ async function replayFinishedRunAlerts() {
 			status: 'blocked',
 			blocked_reason: 'Waiting for the linked release'
 		});
-		ensureTrackerRunSchema(store.database);
-		store.database.exec(`INSERT INTO runs
-			(item_id,rung,cli,model,state,outcome,queued_at,started_at,ended_at)
-			VALUES ('78ceb9','sol','codex','fixture','finished','blocked',
-				${noon - 14 * minute},${noon - 14 * minute},${noon})`);
+		recordReplayRuns(store);
 		const raiseForRun = (reason: string, at: number) =>
 			recordWatchdogAlert(
 				store,
@@ -153,9 +148,16 @@ async function replayFinishedRunAlerts() {
 		const cos = channel(store);
 		await cos.run(noon + 2 * minute);
 		expect.soft(cos.sent, 'finished run must retire superseded coordination').toEqual(expected);
+		change(noon + 3 * minute, { status: 'in_progress' });
+		raiseForRun('Earlier queue coordination', noon - minute);
+		raiseForRun('Earlier device pairing handoff', noon - 20 * minute);
+		raiseForRun('Current replacement run update', noon + 4 * minute);
 		const restarted = channel(store);
-		await restarted.run(noon + 3 * minute);
-		expect(restarted.sent, 'retired receipts stay quiet after restart').toEqual([]);
+		await restarted.run(noon + 5 * minute);
+		await restarted.run(noon + 6 * minute);
+		expect(restarted.sent, 'only the current run can send after restarting').toEqual([
+			'Current replacement run update'
+		]);
 	}, '78ceb9');
 }
 
