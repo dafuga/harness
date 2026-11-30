@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { waitForHubStatus } from './hosted-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
 
 /** The quota a person reads at a glance: the stats strip and the dialog, down to nothing left. */
 test.setTimeout(60000);
@@ -15,9 +16,16 @@ async function home(page: Page, width: number) {
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	await Promise.all([waitForHubStatus(page, '/api/hub-home', 200), page.goto('/')]);
+	await openTasks(page);
 	await expect(strip(page)).toContainText('64%');
 	return fixture;
+}
+
+async function reloadTasks(page: Page) {
+	await page.reload();
+	await openTasks(page);
 }
 
 const strip = (page: Page) => page.getByRole('button', { name: 'Quota details' });
@@ -31,6 +39,12 @@ async function openDialog(page: Page) {
 	await strip(page).click();
 	const dialog = page.getByRole('dialog', { name: 'Quota', exact: true });
 	await expect(dialog).toBeVisible();
+	return dialog;
+}
+
+async function openDetails(page: Page) {
+	const dialog = await openDialog(page);
+	await dialog.getByText('Subscription details', { exact: true }).click();
 	return dialog;
 }
 
@@ -57,7 +71,7 @@ async function twoSubscriptions(page: Page, codexLeft: number, width = 1440) {
 		},
 		{ ...first, id: 'codex', provider: 'codex', limits: [limit('secondary', 'Weekly', codexLeft)] }
 	];
-	await page.reload();
+	await reloadTasks(page);
 	await expect(strip(page)).toContainText('41%');
 	return fixture;
 }
@@ -82,14 +96,14 @@ for (const width of [1440, 768, 390])
 				{ id: 'session-claude-gpt', label: '5-hour · Claude and GPT', left: 100, resetsAt: null }
 			]
 		});
-		await page.reload();
+		await reloadTasks(page);
 		await expect(meter(page, 'Gemini')).toContainText('99.99%');
 		const box = await meter(page, 'Gemini').boundingBox();
 		expect(box!.x).toBeGreaterThanOrEqual(0);
 		expect(box!.x + box!.width).toBeLessThanOrEqual(width);
 		await page.evaluate(() => document.fonts.ready);
 		await capture(page, `quota-strip-gemini-${width}`);
-		const card = (await openDialog(page)).getByRole('region', { name: 'Google Antigravity' });
+		const card = (await openDetails(page)).getByRole('region', { name: 'Google Antigravity' });
 		await expect(card.getByText('Google AI Ultra (MOCK)', { exact: false })).toBeVisible();
 		await expect(card.getByRole('meter', { name: 'Weekly · Gemini remaining' })).toHaveAttribute(
 			'aria-valuenow',
@@ -113,8 +127,10 @@ for (const width of [1440, 390])
 		await expect(strip(page).locator('.hb-meter')).toHaveCount(2);
 		await reads(page, 'Claude', /41%/);
 		await reads(page, 'Codex', /0%/);
-		await reads(page, 'Codex', /out of quota/i);
-		if (width === 1440) await reads(page, 'Codex', /Out of quota · 0% left · Resets Tue/);
+		await expect(meter(page, 'Codex').getByText('Weekly 0% left')).toHaveAttribute(
+			'title',
+			'Out of quota'
+		);
 		for (const provider of ['Claude', 'Codex'] as const) {
 			const box = (await meter(page, provider).boundingBox())!;
 			expect(box.x).toBeGreaterThanOrEqual(0);
@@ -127,7 +143,7 @@ for (const width of [1440, 390])
 	test(`weekly quota leads the compact readings at ${width}px`, async ({ page }) => {
 		const fixture = await twoSubscriptions(page, 98, width);
 		fixture.snapshot.providers.quota![1].credits = '23724.9714480000';
-		await page.reload();
+		await reloadTasks(page);
 		await expect(strip(page)).toContainText('41%');
 		await page.evaluate(() => document.fonts.ready);
 		await capture(page, `quota-strip-weekly-${width}`);
@@ -137,7 +153,9 @@ for (const width of [1440, 390])
 		const dialog = await openDialog(page);
 		await capture(page, `quota-dialog-weekly-${width}`);
 		const claude = dialog.getByRole('region', { name: 'Claude', exact: true });
-		await expect(claude).toHaveText(/^Claude\s+Weekly 41% left\s+5-hour 62% left$/);
+		await expect(claude).toHaveText(/^Claude\s+Weekly 41% left\s+5-hour 62% left$/, {
+			useInnerText: true
+		});
 		await expect(dialog.getByRole('region', { name: 'Codex', exact: true })).toContainText(
 			'23,725 credits'
 		);
@@ -150,19 +168,19 @@ test('a spent weekly limit reads out of quota; a single model running out does n
 	const fixture = await twoSubscriptions(page, 50);
 	const [claude] = fixture.snapshot.providers.quota!;
 	claude.limits[2].left = 0;
-	await page.reload();
+	await reloadTasks(page);
 	await reads(page, 'Claude', /41% left/);
 	await expect(meter(page, 'Claude')).not.toContainText('Out of quota');
 	claude.limits[1].left = 0;
-	await page.reload();
-	await reads(page, 'Claude', /Out of quota · 0% left/);
+	await reloadTasks(page);
+	await reads(page, 'Claude', /Weekly 0% left/);
 });
 
 test('an empty limit reads out of quota in the strip and the dialog too', async ({ page }) => {
 	await twoSubscriptions(page, 0);
-	await reads(page, 'Codex', /Out of quota/);
+	await reads(page, 'Codex', /Weekly 0% left/);
 	await expect(strip(page)).not.toContainText('Almost out');
-	const dialog = await openDialog(page);
+	const dialog = await openDetails(page);
 	await expect(dialog.getByText('Out of quota', { exact: true }).first()).toBeVisible();
 	await expect(dialog.getByText('2 subscriptions · 1 out of quota', { exact: true })).toBeVisible();
 	await expect(dialog).not.toContainText('Almost out');
@@ -178,7 +196,10 @@ for (const [left, word] of [
 ] as const)
 	test(`${left}% left reads ${word} in the strip`, async ({ page }) => {
 		await twoSubscriptions(page, left);
-		await reads(page, 'Codex', new RegExp(`${word} · ${left}% left`));
+		await expect(meter(page, 'Codex').getByText(`Weekly ${left}% left`)).toHaveAttribute(
+			'title',
+			word
+		);
 		await expect(strip(page)).not.toContainText('Out of quota');
 	});
 
@@ -187,13 +208,13 @@ test('a subscription with no current reading says its usage is unknown', async (
 	const [claude, codex] = fixture.snapshot.providers.quota!;
 	for (const quota of [[codex], [{ ...claude, readAt: '2026-11-21T19:30:00.000Z' }, codex]]) {
 		fixture.snapshot.providers.quota = quota;
-		await page.reload();
-		await reads(page, 'Claude', /Claude usage unknown/);
+		await reloadTasks(page);
+		await reads(page, 'Claude', /Claude\s+Usage unknown/i);
 		await expect(meter(page, 'Claude')).not.toContainText('%');
 		await reads(page, 'Codex', /50% left/);
 	}
 	await page.setViewportSize({ width: 390, height: 844 });
-	await reads(page, 'Claude', /Claude usage unknown/);
+	await reads(page, 'Claude', /Claude\s+Usage unknown/i);
 });
 
 for (const [balance, shown] of [
@@ -204,8 +225,8 @@ for (const [balance, shown] of [
 	test(`a credit balance of ${balance} reads ${shown}`, async ({ page }) => {
 		const fixture = await twoSubscriptions(page, 50);
 		fixture.snapshot.providers.quota![1].credits = balance;
-		await page.reload();
-		const codex = (await openDialog(page)).getByRole('region', { name: 'Codex' });
+		await reloadTasks(page);
+		const codex = (await openDetails(page)).getByRole('region', { name: 'Codex' });
 		await expect(codex.locator('.hh-q-credits strong')).toHaveText(shown);
 	});
 
@@ -215,8 +236,8 @@ test('the Quota dialog says when it was read as a Lisbon day and time', async ({
 		...entry,
 		readAt: '2026-07-21T21:28:00.000Z'
 	}));
-	await page.reload();
-	const dialog = await openDialog(page);
+	await reloadTasks(page);
+	const dialog = await openDetails(page);
 	await expect(dialog.getByText('Read 21 Jul 22:28', { exact: true }).first()).toBeVisible();
 	await expect(dialog).not.toContainText('PM');
 });

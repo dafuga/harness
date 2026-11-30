@@ -109,6 +109,7 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 			await expect(dialog.getByText('Change history')).toBeVisible();
 		await capture(page, position, screen.id);
 		if (screen.id === 'quota' && (position[2] === 'default' || position[2] === 'busy')) {
+			await dialog.getByText('Subscription details', { exact: true }).click();
 			const history = dialog.locator('.hh-q-chart').first();
 			await expect(history.locator('.hh-q-history-col > span').first()).toBeVisible();
 			await expect(history.getByText('0%', { exact: true })).toBeVisible();
