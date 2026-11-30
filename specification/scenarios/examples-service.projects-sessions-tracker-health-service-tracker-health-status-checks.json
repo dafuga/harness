@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-status-checks",
+	"title": "service.projects-sessions-tracker-health-service-tracker-health-status-checks examples",
+	"kind": "headless",
+	"units": [
+		"service.projects-sessions-tracker-health-service-tracker-health-status-checks"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "spoke-connected-reports-hub-link-ok",
+			"title": "A spoke with a live hub link has one passing hub_link check",
+			"coverage": "required"
+		},
+		{
+			"id": "spoke-recent-pull-counts-as-linked",
+			"title": "A spoke not connected now is ok if it pulled within the last hour",
+			"coverage": "required"
+		},
+		{
+			"id": "spoke-stale-or-never-synced-fails",
+			"title": "A spoke with no recent pull fails with the last time shown",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-listener-ok-when-configured-and-port-opens",
+			"title": "A hub whose sync hub is configured and port accepts connections passes sync_listener",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-listener-fails-on-timeout-error-or-unconfigured",
+			"title": "A hub fails sync_listener when the port times out, errors, or the hub is not configured",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-peers-check-is-informational",
+			"title": "Peers seen in the last 24 hours are listed; none gives an info failure",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-appends-webhook-and-backup-checks-in-order",
+			"title": "A hub returns listener, peers, webhook (and paused) then backup checks",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-with-webhook-and-backup-off-reports-info-checks",
+			"title": "Disabled webhook and backups are informational",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-tracker-health-status-checks.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"spoke-connected-reports-hub-link-ok",
+				"spoke-recent-pull-counts-as-linked",
+				"spoke-stale-or-never-synced-fails",
+				"hub-listener-ok-when-configured-and-port-opens",
+				"hub-listener-fails-on-timeout-error-or-unconfigured",
+				"hub-peers-check-is-informational",
+				"hub-appends-webhook-and-backup-checks-in-order",
+				"hub-with-webhook-and-backup-off-reports-info-checks"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"spoke-connected-reports-hub-link-ok",
+				"spoke-recent-pull-counts-as-linked",
+				"spoke-stale-or-never-synced-fails",
+				"hub-listener-ok-when-configured-and-port-opens",
+				"hub-listener-fails-on-timeout-error-or-unconfigured",
+				"hub-peers-check-is-informational",
+				"hub-appends-webhook-and-backup-checks-in-order",
+				"hub-with-webhook-and-backup-off-reports-info-checks"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"spoke-connected-reports-hub-link-ok",
+				"spoke-recent-pull-counts-as-linked",
+				"spoke-stale-or-never-synced-fails",
+				"hub-listener-ok-when-configured-and-port-opens",
+				"hub-listener-fails-on-timeout-error-or-unconfigured",
+				"hub-peers-check-is-informational",
+				"hub-appends-webhook-and-backup-checks-in-order",
+				"hub-with-webhook-and-backup-off-reports-info-checks"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

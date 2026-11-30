@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.networking-security-tracker-sync-auth",
+	"title": "service.networking-security-tracker-sync-auth examples",
+	"kind": "headless",
+	"units": [
+		"service.networking-security-tracker-sync-auth"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "authorization-header-matches-pinned-legacy-signature",
+			"title": "Signs a request into the legacy TrackerHMAC header",
+			"coverage": "required"
+		},
+		{
+			"id": "body-is-part-of-the-signature-and-missing-body-equals-empty",
+			"title": "The body changes the signature, and no body means an empty body",
+			"coverage": "required"
+		},
+		{
+			"id": "header-uses-current-time-by-default",
+			"title": "Without a now argument the header carries the current clock time",
+			"coverage": "required"
+		},
+		{
+			"id": "verify-accepts-a-fresh-header-through-the-inclusive-window",
+			"title": "Accepts a valid header at the exact timestamp and at plus or minus five minutes",
+			"coverage": "required"
+		},
+		{
+			"id": "verify-rejects-timestamps-outside-the-window",
+			"title": "Rejects a header more than five minutes from now",
+			"coverage": "required"
+		},
+		{
+			"id": "verify-rejects-changed-request-or-other-key",
+			"title": "Rejects a different method, path, body or secret",
+			"coverage": "required"
+		},
+		{
+			"id": "verify-rejects-missing-or-malformed-headers",
+			"title": "Rejects absent, wrongly formatted or non-hex headers without throwing",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.networking-security-tracker-sync-auth.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"authorization-header-matches-pinned-legacy-signature",
+				"body-is-part-of-the-signature-and-missing-body-equals-empty",
+				"header-uses-current-time-by-default",
+				"verify-accepts-a-fresh-header-through-the-inclusive-window",
+				"verify-rejects-timestamps-outside-the-window",
+				"verify-rejects-changed-request-or-other-key",
+				"verify-rejects-missing-or-malformed-headers"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"authorization-header-matches-pinned-legacy-signature",
+				"body-is-part-of-the-signature-and-missing-body-equals-empty",
+				"header-uses-current-time-by-default",
+				"verify-accepts-a-fresh-header-through-the-inclusive-window",
+				"verify-rejects-timestamps-outside-the-window",
+				"verify-rejects-changed-request-or-other-key",
+				"verify-rejects-missing-or-malformed-headers"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"authorization-header-matches-pinned-legacy-signature",
+				"body-is-part-of-the-signature-and-missing-body-equals-empty",
+				"header-uses-current-time-by-default",
+				"verify-accepts-a-fresh-header-through-the-inclusive-window",
+				"verify-rejects-timestamps-outside-the-window",
+				"verify-rejects-changed-request-or-other-key",
+				"verify-rejects-missing-or-malformed-headers"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
