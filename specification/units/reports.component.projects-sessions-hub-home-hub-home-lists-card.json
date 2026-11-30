@@ -26,9 +26,7 @@
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeListsCard.svelte",
 			"packages/reports/src/lib/styles/hub-home/personal-lists-home.css"
 		],
-		"symbols": [
-			"HubHomeListsCard"
-		]
+		"symbols": ["HubHomeListsCard"]
 	},
 	"contract": {
 		"origin": "declared",

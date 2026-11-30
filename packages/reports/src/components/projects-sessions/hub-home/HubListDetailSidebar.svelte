@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<!-- @harness-uid u_hldetailsdbr1 -->
+<!-- @harness-uid u_aqg26s4xvi -->
 <script lang="ts">
 	import '../../../lib/styles/hub-home/personal-lists-card.css';
 	import '../../../lib/styles/hub-home/personal-lists-dialogs.css';

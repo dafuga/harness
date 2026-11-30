@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/hubListsActions.ts"
-		],
-		"symbols": [
-			"createHubListsActions"
-		]
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hubListsActions.ts"],
+		"symbols": ["createHubListsActions"]
 	},
 	"contract": {
 		"origin": "declared",

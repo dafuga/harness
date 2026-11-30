@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/lib/projects-sessions/HubListsStoreError.ts"
-		],
-		"symbols": [
-			"HubListsStoreError",
-			"HubListsStoreError.constructor",
-			"toHubListsStoreError"
-		]
+		"source": ["packages/hub/src/lib/projects-sessions/HubListsStoreError.ts"],
+		"symbols": ["HubListsStoreError", "HubListsStoreError.constructor", "toHubListsStoreError"]
 	},
 	"contract": {
 		"origin": "declared",

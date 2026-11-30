@@ -1,15 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.style.hub-home-personal-lists-detail",
+	"uid": "u_nrhwp7p5ex",
 	"kind": "style",
 	"title": "personal-lists-detail",
 	"responsibility": "Style open Lists, their responsive heading, item composer, completion sections, and undo notices.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/styles/hub-home/personal-lists-detail.css"
-		],
+		"source": ["packages/reports/src/lib/styles/hub-home/personal-lists-detail.css"],
 		"symbols": []
 	},
 	"contract": {

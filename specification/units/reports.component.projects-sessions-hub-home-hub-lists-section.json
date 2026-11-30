@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.component.projects-sessions-hub-home-hub-lists-section",
+	"uid": "u_5v5xfp5naf",
 	"kind": "component",
 	"title": "HubListsSection",
 	"responsibility": "Connect the Lists index, open list, and dialogs to the shared workspace store and selected scope.",
@@ -17,12 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte"
-		],
-		"symbols": [
-			"HubListsSection"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte"],
+		"symbols": ["HubListsSection"]
 	},
 	"contract": {
 		"origin": "declared",
