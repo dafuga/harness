@@ -1,0 +1,1678 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-pipeline",
+	"uid": "u_h2cj5iwl23",
+	"kind": "script",
+	"title": "contract-pipeline",
+	"responsibility": "Plans a registered module scope, validates Sonnet-authored contracts against owner-published connections and emits locked Haiku module tasks.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-pipeline.ts",
+			"scripts/contract-pipeline/arbitrateChanges.ts",
+			"scripts/contract-pipeline/checkDraft.ts",
+			"scripts/contract-pipeline/checkedCall.ts",
+			"scripts/contract-pipeline/draftPhase.ts",
+			"scripts/contract-pipeline/liveAdapters.ts",
+			"scripts/contract-pipeline/loadScope.ts",
+			"scripts/contract-pipeline/modelPrompts.ts",
+			"scripts/contract-pipeline/peerHandoffs.ts",
+			"scripts/contract-pipeline/pipeline.types.ts",
+			"scripts/contract-pipeline/pipelineArtifacts.ts",
+			"scripts/contract-pipeline/pipelinePool.ts",
+			"scripts/contract-pipeline/pipelineSchemas.ts",
+			"scripts/contract-pipeline/runPipeline.ts",
+			"scripts/contract-pipeline/shapePhase.ts",
+			"scripts/contract-pipeline/validateMap.ts"
+		],
+		"symbols": [
+			"arbitrateChanges",
+			"checkShapes",
+			"checkDraft",
+			"uniqueNames",
+			"checkedCall",
+			"completeJobs",
+			"draftContracts",
+			"spotCount",
+			"expectedModel",
+			"liveAdapters",
+			"loadScope",
+			"planPrompt",
+			"ownerPrompt",
+			"writerPrompt",
+			"arbitrationPrompt",
+			"spotCheckPrompt",
+			"incomingBoundaries",
+			"connectionUses",
+			"findShape",
+			"ModuleMap",
+			"PlannedModule",
+			"Boundary",
+			"Draft",
+			"Stage",
+			"PipelineScope",
+			"PipelineOptions",
+			"ModelRequest",
+			"ModelResult",
+			"PipelineAdapters",
+			"Shape",
+			"Connection",
+			"PublishedShapes",
+			"ChangeRequest",
+			"Decision",
+			"IncomingBoundary",
+			"PipelineRun",
+			"WriterWork",
+			"DraftPhase",
+			"beginArtifacts",
+			"saveDraft",
+			"saveShapes",
+			"saveMap",
+			"appendEvent",
+			"publishTasks",
+			"pipelinePool",
+			"moduleMapSchema",
+			"ownerShapesSchema",
+			"changeRequestSchema",
+			"contractDraftSchema",
+			"contractReviewSchema",
+			"arbitrationSchema",
+			"runPipeline",
+			"publishShapes",
+			"validateMap",
+			"normalizeResponsibility"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "arbitrateChanges.goal",
+				"type": "string",
+				"required": true,
+				"description": "The feature-level goal used to judge scope or requested changes."
+			},
+			{
+				"name": "arbitrateChanges.input",
+				"type": "{ requests: ChangeRequest[]; shapes: PublishedShapes; peers: Map<string, IncomingBoundary[]>; }",
+				"required": true,
+				"description": "Consumer requests, current published shapes and the map of incoming edges per owner."
+			},
+			{
+				"name": "arbitrateChanges.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+			},
+			{
+				"name": "checkShapes.owner",
+				"type": "string",
+				"required": true,
+				"description": "The unit identifier responsible for publishing the connection."
+			},
+			{
+				"name": "checkShapes.actual",
+				"type": "Shape[]",
+				"required": true,
+				"description": "The shapes returned by the owning writer."
+			},
+			{
+				"name": "checkShapes.expected",
+				"type": "string[]",
+				"required": true,
+				"description": "The distinct connection names that the owner must publish."
+			},
+			{
+				"name": "checkDraft.draft",
+				"type": "Draft",
+				"required": true,
+				"description": "The structured wanted contract, state and example declarations, and connection evidence."
+			},
+			{
+				"name": "checkDraft.work",
+				"type": "WriterWork",
+				"required": true,
+				"description": "The selected module and the published shapes and planner decisions it must honor."
+			},
+			{
+				"name": "uniqueNames.names",
+				"type": "string[]",
+				"required": true,
+				"description": "The names to check for repeated values."
+			},
+			{
+				"name": "uniqueNames.label",
+				"type": "string",
+				"required": true,
+				"description": "The role of the names as reported in a duplicate diagnostic."
+			},
+			{
+				"name": "checkedCall.request",
+				"type": "{ stage: Stage; unit: string; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+				"required": true,
+				"description": "The writer stage, target unit, source prompt, response schema and deterministic check."
+			},
+			{
+				"name": "checkedCall.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+			},
+			{
+				"name": "completeJobs.jobs",
+				"type": "Promise<T>[]",
+				"required": true,
+				"description": "Work promises that must all settle before returning or reporting a failure."
+			},
+			{
+				"name": "draftContracts.phase",
+				"type": "DraftPhase",
+				"required": true,
+				"description": "The current module list, published shapes and any arbitration decisions."
+			},
+			{
+				"name": "draftContracts.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+			},
+			{
+				"name": "spotCount.size",
+				"type": "number",
+				"required": true,
+				"description": "Number of modules in the selected scope."
+			},
+			{
+				"name": "expectedModel.stage",
+				"type": "Stage",
+				"required": true,
+				"description": "The pipeline role requesting a Claude session."
+			},
+			{
+				"name": "liveAdapters.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Project root for the provider process and Tracker alerts."
+			},
+			{
+				"name": "loadScope.root",
+				"type": "string",
+				"required": true,
+				"description": "The Git repository root with a clean committed registry."
+			},
+			{
+				"name": "loadScope.ids",
+				"type": "string[]",
+				"required": true,
+				"description": "The distinct active unit identifiers selected for the run."
+			},
+			{
+				"name": "planPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "planPrompt.goal",
+				"type": "string",
+				"required": true,
+				"description": "The feature-level goal used to judge scope or requested changes."
+			},
+			{
+				"name": "ownerPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "ownerPrompt.requests",
+				"type": "IncomingBoundary[]",
+				"required": true,
+				"description": "Requested connections or consumer change requests, supplied as evidence for this model role."
+			},
+			{
+				"name": "ownerPrompt.update",
+				"type": "{ approved: ChangeRequest[]; previous: Shape[] }",
+				"required": true,
+				"description": "Previously published shapes and approved changes that the owner must apply."
+			},
+			{
+				"name": "writerPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "writerPrompt.work",
+				"type": "WriterWork",
+				"required": true,
+				"description": "The selected module and the published shapes and planner decisions it must honor."
+			},
+			{
+				"name": "arbitrationPrompt.goal",
+				"type": "string",
+				"required": true,
+				"description": "The feature-level goal used to judge scope or requested changes."
+			},
+			{
+				"name": "arbitrationPrompt.requests",
+				"type": "ChangeRequest[]",
+				"required": true,
+				"description": "Requested connections or consumer change requests, supplied as evidence for this model role."
+			},
+			{
+				"name": "arbitrationPrompt.shapes",
+				"type": "Shape[][]",
+				"required": true,
+				"description": "Published connection definitions used to construct or verify this stage."
+			},
+			{
+				"name": "spotCheckPrompt.writerInput",
+				"type": "string",
+				"required": true,
+				"description": "The exact initial source and connection evidence supplied to the writer."
+			},
+			{
+				"name": "spotCheckPrompt.draft",
+				"type": "Draft",
+				"required": true,
+				"description": "The structured wanted contract, state and example declarations, and connection evidence."
+			},
+			{
+				"name": "incomingBoundaries.modules",
+				"type": "PlannedModule[]",
+				"required": true,
+				"description": "The ordered module entries admitted from the planner map."
+			},
+			{
+				"name": "connectionUses.unit",
+				"type": "PlannedModule",
+				"required": true,
+				"description": "The planned consumer module whose dependency edges are being resolved."
+			},
+			{
+				"name": "connectionUses.shapes",
+				"type": "PublishedShapes",
+				"required": true,
+				"description": "Published connection definitions used to construct or verify this stage."
+			},
+			{
+				"name": "findShape.shapes",
+				"type": "Shape[]",
+				"required": true,
+				"description": "Published connection definitions used to construct or verify this stage."
+			},
+			{
+				"name": "findShape.name",
+				"type": "string",
+				"required": true,
+				"description": "The published connection name to resolve."
+			},
+			{
+				"name": "beginArtifacts.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "beginArtifacts.feature",
+				"type": "TaskFeature",
+				"required": true,
+				"description": "The module task feature identifier, goal and summary."
+			},
+			{
+				"name": "beginArtifacts.item",
+				"type": "string",
+				"required": true,
+				"description": "The active Tracker item that receives peer messages."
+			},
+			{
+				"name": "beginArtifacts.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "saveDraft.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "saveDraft.id",
+				"type": "string",
+				"required": true,
+				"description": "The registered unit identifier used to name the draft artifact."
+			},
+			{
+				"name": "saveDraft.round",
+				"type": "number",
+				"required": true,
+				"description": "The authoring round, starting at one."
+			},
+			{
+				"name": "saveDraft.draft",
+				"type": "Draft",
+				"required": true,
+				"description": "The structured wanted contract, state and example declarations, and connection evidence."
+			},
+			{
+				"name": "saveShapes.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "saveShapes.round",
+				"type": "number",
+				"required": true,
+				"description": "The authoring round, starting at one."
+			},
+			{
+				"name": "saveShapes.shapes",
+				"type": "PublishedShapes",
+				"required": true,
+				"description": "Published connection definitions used to construct or verify this stage."
+			},
+			{
+				"name": "saveMap.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "saveMap.map",
+				"type": "ModuleMap",
+				"required": true,
+				"description": "The planner output naming the selected modules and their dependency connections."
+			},
+			{
+				"name": "saveMap.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "appendEvent.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "appendEvent.event",
+				"type": "object",
+				"required": true,
+				"description": "The timing, model, checker or peer event to append as one JSON record."
+			},
+			{
+				"name": "publishTasks.out",
+				"type": "string",
+				"required": true,
+				"description": "The private output directory of this pipeline run."
+			},
+			{
+				"name": "publishTasks.feature",
+				"type": "TaskFeature",
+				"required": true,
+				"description": "The module task feature identifier, goal and summary."
+			},
+			{
+				"name": "publishTasks.modules",
+				"type": "PlannedModule[]",
+				"required": true,
+				"description": "The ordered module entries admitted from the planner map."
+			},
+			{
+				"name": "publishTasks.drafts",
+				"type": "Draft[]",
+				"required": true,
+				"description": "The checked drafts in the same order as the admitted module entries."
+			},
+			{
+				"name": "pipelinePool.parallel",
+				"type": "number",
+				"required": true,
+				"description": "The maximum number of model jobs to schedule simultaneously."
+			},
+			{
+				"name": "runPipeline.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "runPipeline.options",
+				"type": "PipelineOptions",
+				"required": true,
+				"description": "The Tracker item, feature, output path, budget, concurrency and cancellation signal."
+			},
+			{
+				"name": "runPipeline.io",
+				"type": "PipelineAdapters",
+				"required": true,
+				"description": "The model, peer messaging and progress adapters for this run."
+			},
+			{
+				"name": "publishShapes.peers",
+				"type": "Map<string, IncomingBoundary[]>",
+				"required": true,
+				"description": "Incoming peer requests grouped by the unit that owns their connection."
+			},
+			{
+				"name": "publishShapes.changes",
+				"type": "ChangeRequest[]",
+				"required": true,
+				"description": "The approved consumer requests that their owners may apply."
+			},
+			{
+				"name": "publishShapes.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+			},
+			{
+				"name": "publishShapes.previous",
+				"type": "PublishedShapes",
+				"required": false,
+				"description": "Connection shapes published before an approved change. Defaults to an empty map."
+			},
+			{
+				"name": "validateMap.map",
+				"type": "ModuleMap",
+				"required": true,
+				"description": "The planner output naming the selected modules and their dependency connections."
+			},
+			{
+				"name": "validateMap.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected modules, pinned Git revision, source and external dependencies."
+			},
+			{
+				"name": "normalizeResponsibility.value",
+				"type": "string",
+				"required": true,
+				"description": "The responsibility label to normalize for duplicate detection."
+			}
+		],
+		"outputs": [
+			{
+				"name": "arbitrateChanges",
+				"type": "Promise<{ decisions: Decision[]; shapes: PublishedShapes }>",
+				"description": "The planner decisions and updated owner definitions after any approved changes are republished."
+			},
+			{
+				"name": "checkShapes",
+				"type": "void",
+				"description": "Returns after all expected shapes and their field names and size pass validation."
+			},
+			{
+				"name": "checkDraft",
+				"type": "void",
+				"description": "Returns after contract fields, exact connection copies, examples and requests pass validation."
+			},
+			{
+				"name": "uniqueNames",
+				"type": "void",
+				"description": "Returns when every supplied name occurs once."
+			},
+			{
+				"name": "checkedCall",
+				"type": "Promise<T>",
+				"description": "The successful parsed writer response after at most one checker-directed correction."
+			},
+			{
+				"name": "completeJobs",
+				"type": "Promise<T[]>",
+				"description": "The successful responses in submission order after all jobs settle."
+			},
+			{
+				"name": "draftContracts",
+				"type": "Promise<Draft[]>",
+				"description": "The checked drafts in plan order after the selected Opus spot checks pass."
+			},
+			{
+				"name": "spotCount",
+				"type": "number",
+				"description": "The number of spot checks, ten percent rounded up."
+			},
+			{
+				"name": "expectedModel",
+				"type": "string",
+				"description": "The exact Claude model identifier assigned to the stage."
+			},
+			{
+				"name": "liveAdapters",
+				"type": "PipelineAdapters",
+				"description": "The native Claude, Tracker peer alert and console output adapters."
+			},
+			{
+				"name": "loadScope",
+				"type": "Promise<PipelineScope>",
+				"description": "The registered scope with disjoint files and source bytes read at the pinned revision."
+			},
+			{
+				"name": "planPrompt",
+				"type": "string",
+				"description": "The instruction and bounded evidence sent to the single planner call."
+			},
+			{
+				"name": "ownerPrompt",
+				"type": "string",
+				"description": "The source and peer requirements for one owning writer to publish shapes."
+			},
+			{
+				"name": "writerPrompt",
+				"type": "string",
+				"description": "The writing instructions, current published shapes and owned source for one module."
+			},
+			{
+				"name": "arbitrationPrompt",
+				"type": "string",
+				"description": "The decision request containing the proposed changes, goal and published shapes."
+			},
+			{
+				"name": "spotCheckPrompt",
+				"type": "string",
+				"description": "The independent spot-check prompt with the draft and the author’s evidence."
+			},
+			{
+				"name": "incomingBoundaries",
+				"type": "Map<string, IncomingBoundary[]>",
+				"description": "Requests grouped by the selected owner for each internal connection."
+			},
+			{
+				"name": "connectionUses",
+				"type": "Connection[]",
+				"description": "The consumer’s internal connections with the exact current owner definitions."
+			},
+			{
+				"name": "findShape",
+				"type": "Shape",
+				"description": "The first published shape with the requested name."
+			},
+			{
+				"name": "beginArtifacts",
+				"type": "Promise<void>",
+				"description": "Resolves after creating the new run output directory and recording the feature and source revision."
+			},
+			{
+				"name": "saveDraft",
+				"type": "Promise<void>",
+				"description": "Resolves after storing the checked draft with its module and round in the filename."
+			},
+			{
+				"name": "saveShapes",
+				"type": "Promise<void>",
+				"description": "Resolves after storing the owner definitions at the given round."
+			},
+			{
+				"name": "saveMap",
+				"type": "Promise<void>",
+				"description": "Resolves after recording the validated map, source revision and owned file list."
+			},
+			{
+				"name": "appendEvent",
+				"type": "void",
+				"description": "Completes after appending one event to the run receipt."
+			},
+			{
+				"name": "publishTasks",
+				"type": "Promise<void>",
+				"description": "Resolves after validating all task inputs and publishing the complete task directory."
+			},
+			{
+				"name": "pipelinePool",
+				"type": "PipelineRun[\"schedule\"]",
+				"description": "A scheduler that limits simultaneous jobs and prefers ready spot checks."
+			},
+			{
+				"name": "moduleMapSchema",
+				"type": "Zod schema",
+				"description": "The structured planner response with module responsibilities and named dependencies."
+			},
+			{
+				"name": "ownerShapesSchema",
+				"type": "Zod schema",
+				"description": "The owner response with named shapes, ordered parameters, return types and events."
+			},
+			{
+				"name": "changeRequestSchema",
+				"type": "Zod schema",
+				"description": "The consumer’s proposed shape change and reason."
+			},
+			{
+				"name": "contractDraftSchema",
+				"type": "Zod schema",
+				"description": "The contract response with required connection, state, rule, example and request sections."
+			},
+			{
+				"name": "contractReviewSchema",
+				"type": "Zod schema",
+				"description": "The independent spot-check approval and its reason."
+			},
+			{
+				"name": "arbitrationSchema",
+				"type": "Zod schema",
+				"description": "The response listing indexed decisions for consumer change requests."
+			},
+			{
+				"name": "runPipeline",
+				"type": "Promise<void>",
+				"description": "Resolves after one planned scope, all checked drafts and the sampled Opus findings are complete and the task directory is published."
+			},
+			{
+				"name": "publishShapes",
+				"type": "Promise<PublishedShapes>",
+				"description": "The shape definitions keyed by their registered owner after Tracker delivery."
+			},
+			{
+				"name": "validateMap",
+				"type": "PlannedModule[]",
+				"description": "The admitted modules in dependency order, with duplicate, missing and cyclic entries rejected."
+			},
+			{
+				"name": "normalizeResponsibility",
+				"type": "string",
+				"description": "The lowercase label with punctuation replaced by spaces for duplicate detection."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract pipeline failure",
+				"type": "thrown",
+				"description": "The run fails on invalid scope or ownership, model or Tracker failure, unresolved checker errors, rejected Opus findings, interruption, or a failed artifact write."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "arbitrateChanges",
+				"inputs": [
+					{
+						"name": "arbitrateChanges.goal",
+						"type": "string",
+						"required": true,
+						"description": "The feature-level goal used to judge scope or requested changes."
+					},
+					{
+						"name": "arbitrateChanges.input",
+						"type": "{ requests: ChangeRequest[]; shapes: PublishedShapes; peers: Map<string, IncomingBoundary[]>; }",
+						"required": true,
+						"description": "Consumer requests, current published shapes and the map of incoming edges per owner."
+					},
+					{
+						"name": "arbitrateChanges.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "arbitrateChanges",
+						"type": "Promise<{ decisions: Decision[]; shapes: PublishedShapes }>",
+						"description": "The planner decisions and updated owner definitions after any approved changes are republished."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects missing, duplicate or conflicting planner decisions or failure to deliver or republish the result."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkShapes",
+				"inputs": [
+					{
+						"name": "checkShapes.owner",
+						"type": "string",
+						"required": true,
+						"description": "The unit identifier responsible for publishing the connection."
+					},
+					{
+						"name": "checkShapes.actual",
+						"type": "Shape[]",
+						"required": true,
+						"description": "The shapes returned by the owning writer."
+					},
+					{
+						"name": "checkShapes.expected",
+						"type": "string[]",
+						"required": true,
+						"description": "The distinct connection names that the owner must publish."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkShapes",
+						"type": "void",
+						"description": "Returns after all expected shapes and their field names and size pass validation."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws for missing or duplicate shapes, repeated parameter or event names, or oversized definitions."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkDraft",
+				"inputs": [
+					{
+						"name": "checkDraft.draft",
+						"type": "Draft",
+						"required": true,
+						"description": "The structured wanted contract, state and example declarations, and connection evidence."
+					},
+					{
+						"name": "checkDraft.work",
+						"type": "WriterWork",
+						"required": true,
+						"description": "The selected module and the published shapes and planner decisions it must honor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkDraft",
+						"type": "void",
+						"description": "Returns after contract fields, exact connection copies, examples and requests pass validation."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws a correction diagnostic for a contract that fails shape, section, cross-reference or size requirements."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "uniqueNames",
+				"inputs": [
+					{
+						"name": "uniqueNames.names",
+						"type": "string[]",
+						"required": true,
+						"description": "The names to check for repeated values."
+					},
+					{
+						"name": "uniqueNames.label",
+						"type": "string",
+						"required": true,
+						"description": "The role of the names as reported in a duplicate diagnostic."
+					}
+				],
+				"outputs": [
+					{
+						"name": "uniqueNames",
+						"type": "void",
+						"description": "Returns when every supplied name occurs once."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws when a name occurs more than once."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkedCall",
+				"inputs": [
+					{
+						"name": "checkedCall.request",
+						"type": "{ stage: Stage; unit: string; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+						"required": true,
+						"description": "The writer stage, target unit, source prompt, response schema and deterministic check."
+					},
+					{
+						"name": "checkedCall.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkedCall",
+						"type": "Promise<T>",
+						"description": "The successful parsed writer response after at most one checker-directed correction."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on model failure, schema failure or when the correction fails the checker."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "completeJobs",
+				"inputs": [
+					{
+						"name": "completeJobs.jobs",
+						"type": "Promise<T>[]",
+						"required": true,
+						"description": "Work promises that must all settle before returning or reporting a failure."
+					}
+				],
+				"outputs": [
+					{
+						"name": "completeJobs",
+						"type": "Promise<T[]>",
+						"description": "The successful responses in submission order after all jobs settle."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects with a job failure after every submitted job settles."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "draftContracts",
+				"inputs": [
+					{
+						"name": "draftContracts.phase",
+						"type": "DraftPhase",
+						"required": true,
+						"description": "The current module list, published shapes and any arbitration decisions."
+					},
+					{
+						"name": "draftContracts.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "draftContracts",
+						"type": "Promise<Draft[]>",
+						"description": "The checked drafts in plan order after the selected Opus spot checks pass."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on writer, checker, Tracker or spot-check failure after submitted jobs settle."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "spotCount",
+				"inputs": [
+					{
+						"name": "spotCount.size",
+						"type": "number",
+						"required": true,
+						"description": "Number of modules in the selected scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "spotCount",
+						"type": "number",
+						"description": "The number of spot checks, ten percent rounded up."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "expectedModel",
+				"inputs": [
+					{
+						"name": "expectedModel.stage",
+						"type": "Stage",
+						"required": true,
+						"description": "The pipeline role requesting a Claude session."
+					}
+				],
+				"outputs": [
+					{
+						"name": "expectedModel",
+						"type": "string",
+						"description": "The exact Claude model identifier assigned to the stage."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "liveAdapters",
+				"inputs": [
+					{
+						"name": "liveAdapters.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Project root for the provider process and Tracker alerts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveAdapters",
+						"type": "PipelineAdapters",
+						"description": "The native Claude, Tracker peer alert and console output adapters."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "loadScope",
+				"inputs": [
+					{
+						"name": "loadScope.root",
+						"type": "string",
+						"required": true,
+						"description": "The Git repository root with a clean committed registry."
+					},
+					{
+						"name": "loadScope.ids",
+						"type": "string[]",
+						"required": true,
+						"description": "The distinct active unit identifiers selected for the run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadScope",
+						"type": "Promise<PipelineScope>",
+						"description": "The registered scope with disjoint files and source bytes read at the pinned revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on missing Git or registry data, a dirty registry, missing units, overlapping files or source read errors."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planPrompt",
+				"inputs": [
+					{
+						"name": "planPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					},
+					{
+						"name": "planPrompt.goal",
+						"type": "string",
+						"required": true,
+						"description": "The feature-level goal used to judge scope or requested changes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planPrompt",
+						"type": "string",
+						"description": "The instruction and bounded evidence sent to the single planner call."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownerPrompt",
+				"inputs": [
+					{
+						"name": "ownerPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					},
+					{
+						"name": "ownerPrompt.requests",
+						"type": "IncomingBoundary[]",
+						"required": true,
+						"description": "Requested connections or consumer change requests, supplied as evidence for this model role."
+					},
+					{
+						"name": "ownerPrompt.update",
+						"type": "{ approved: ChangeRequest[]; previous: Shape[] }",
+						"required": true,
+						"description": "Previously published shapes and approved changes that the owner must apply."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownerPrompt",
+						"type": "string",
+						"description": "The source and peer requirements for one owning writer to publish shapes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writerPrompt",
+				"inputs": [
+					{
+						"name": "writerPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					},
+					{
+						"name": "writerPrompt.work",
+						"type": "WriterWork",
+						"required": true,
+						"description": "The selected module and the published shapes and planner decisions it must honor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writerPrompt",
+						"type": "string",
+						"description": "The writing instructions, current published shapes and owned source for one module."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "arbitrationPrompt",
+				"inputs": [
+					{
+						"name": "arbitrationPrompt.goal",
+						"type": "string",
+						"required": true,
+						"description": "The feature-level goal used to judge scope or requested changes."
+					},
+					{
+						"name": "arbitrationPrompt.requests",
+						"type": "ChangeRequest[]",
+						"required": true,
+						"description": "Requested connections or consumer change requests, supplied as evidence for this model role."
+					},
+					{
+						"name": "arbitrationPrompt.shapes",
+						"type": "Shape[][]",
+						"required": true,
+						"description": "Published connection definitions used to construct or verify this stage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "arbitrationPrompt",
+						"type": "string",
+						"description": "The decision request containing the proposed changes, goal and published shapes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "spotCheckPrompt",
+				"inputs": [
+					{
+						"name": "spotCheckPrompt.writerInput",
+						"type": "string",
+						"required": true,
+						"description": "The exact initial source and connection evidence supplied to the writer."
+					},
+					{
+						"name": "spotCheckPrompt.draft",
+						"type": "Draft",
+						"required": true,
+						"description": "The structured wanted contract, state and example declarations, and connection evidence."
+					}
+				],
+				"outputs": [
+					{
+						"name": "spotCheckPrompt",
+						"type": "string",
+						"description": "The independent spot-check prompt with the draft and the author’s evidence."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "incomingBoundaries",
+				"inputs": [
+					{
+						"name": "incomingBoundaries.modules",
+						"type": "PlannedModule[]",
+						"required": true,
+						"description": "The ordered module entries admitted from the planner map."
+					}
+				],
+				"outputs": [
+					{
+						"name": "incomingBoundaries",
+						"type": "Map<string, IncomingBoundary[]>",
+						"description": "Requests grouped by the selected owner for each internal connection."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "connectionUses",
+				"inputs": [
+					{
+						"name": "connectionUses.unit",
+						"type": "PlannedModule",
+						"required": true,
+						"description": "The planned consumer module whose dependency edges are being resolved."
+					},
+					{
+						"name": "connectionUses.shapes",
+						"type": "PublishedShapes",
+						"required": true,
+						"description": "Published connection definitions used to construct or verify this stage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "connectionUses",
+						"type": "Connection[]",
+						"description": "The consumer’s internal connections with the exact current owner definitions."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws if an internal dependency names a shape that its owner did not publish."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findShape",
+				"inputs": [
+					{
+						"name": "findShape.shapes",
+						"type": "Shape[]",
+						"required": true,
+						"description": "Published connection definitions used to construct or verify this stage."
+					},
+					{
+						"name": "findShape.name",
+						"type": "string",
+						"required": true,
+						"description": "The published connection name to resolve."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findShape",
+						"type": "Shape",
+						"description": "The first published shape with the requested name."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws if the requested shape is absent."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "beginArtifacts",
+				"inputs": [
+					{
+						"name": "beginArtifacts.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "beginArtifacts.feature",
+						"type": "TaskFeature",
+						"required": true,
+						"description": "The module task feature identifier, goal and summary."
+					},
+					{
+						"name": "beginArtifacts.item",
+						"type": "string",
+						"required": true,
+						"description": "The active Tracker item that receives peer messages."
+					},
+					{
+						"name": "beginArtifacts.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "beginArtifacts",
+						"type": "Promise<void>",
+						"description": "Resolves after creating the new run output directory and recording the feature and source revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects if the output directory exists or if creating or writing the artifacts fails."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "saveDraft",
+				"inputs": [
+					{
+						"name": "saveDraft.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "saveDraft.id",
+						"type": "string",
+						"required": true,
+						"description": "The registered unit identifier used to name the draft artifact."
+					},
+					{
+						"name": "saveDraft.round",
+						"type": "number",
+						"required": true,
+						"description": "The authoring round, starting at one."
+					},
+					{
+						"name": "saveDraft.draft",
+						"type": "Draft",
+						"required": true,
+						"description": "The structured wanted contract, state and example declarations, and connection evidence."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveDraft",
+						"type": "Promise<void>",
+						"description": "Resolves after storing the checked draft with its module and round in the filename."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects if the draft file cannot be created."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "saveShapes",
+				"inputs": [
+					{
+						"name": "saveShapes.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "saveShapes.round",
+						"type": "number",
+						"required": true,
+						"description": "The authoring round, starting at one."
+					},
+					{
+						"name": "saveShapes.shapes",
+						"type": "PublishedShapes",
+						"required": true,
+						"description": "Published connection definitions used to construct or verify this stage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveShapes",
+						"type": "Promise<void>",
+						"description": "Resolves after storing the owner definitions at the given round."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects if the shape artifact cannot be created."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "saveMap",
+				"inputs": [
+					{
+						"name": "saveMap.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "saveMap.map",
+						"type": "ModuleMap",
+						"required": true,
+						"description": "The planner output naming the selected modules and their dependency connections."
+					},
+					{
+						"name": "saveMap.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveMap",
+						"type": "Promise<void>",
+						"description": "Resolves after recording the validated map, source revision and owned file list."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects if the module map artifact cannot be created."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "appendEvent",
+				"inputs": [
+					{
+						"name": "appendEvent.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "appendEvent.event",
+						"type": "object",
+						"required": true,
+						"description": "The timing, model, checker or peer event to append as one JSON record."
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendEvent",
+						"type": "void",
+						"description": "Completes after appending one event to the run receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws if the receipt cannot be appended."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishTasks",
+				"inputs": [
+					{
+						"name": "publishTasks.out",
+						"type": "string",
+						"required": true,
+						"description": "The private output directory of this pipeline run."
+					},
+					{
+						"name": "publishTasks.feature",
+						"type": "TaskFeature",
+						"required": true,
+						"description": "The module task feature identifier, goal and summary."
+					},
+					{
+						"name": "publishTasks.modules",
+						"type": "PlannedModule[]",
+						"required": true,
+						"description": "The ordered module entries admitted from the planner map."
+					},
+					{
+						"name": "publishTasks.drafts",
+						"type": "Draft[]",
+						"required": true,
+						"description": "The checked drafts in the same order as the admitted module entries."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishTasks",
+						"type": "Promise<void>",
+						"description": "Resolves after validating all task inputs and publishing the complete task directory."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on task-schema or filesystem failures before publishing the complete task directory."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pipelinePool",
+				"inputs": [
+					{
+						"name": "pipelinePool.parallel",
+						"type": "number",
+						"required": true,
+						"description": "The maximum number of model jobs to schedule simultaneously."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pipelinePool",
+						"type": "PipelineRun[\"schedule\"]",
+						"description": "A scheduler that limits simultaneous jobs and prefers ready spot checks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runPipeline",
+				"inputs": [
+					{
+						"name": "runPipeline.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					},
+					{
+						"name": "runPipeline.options",
+						"type": "PipelineOptions",
+						"required": true,
+						"description": "The Tracker item, feature, output path, budget, concurrency and cancellation signal."
+					},
+					{
+						"name": "runPipeline.io",
+						"type": "PipelineAdapters",
+						"required": true,
+						"description": "The model, peer messaging and progress adapters for this run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runPipeline",
+						"type": "Promise<void>",
+						"description": "Resolves after one planned scope, all checked drafts and the sampled Opus findings are complete and the task directory is published."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on an invalid plan, model, peer delivery, checker, review, cancellation or output failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishShapes",
+				"inputs": [
+					{
+						"name": "publishShapes.peers",
+						"type": "Map<string, IncomingBoundary[]>",
+						"required": true,
+						"description": "Incoming peer requests grouped by the unit that owns their connection."
+					},
+					{
+						"name": "publishShapes.changes",
+						"type": "ChangeRequest[]",
+						"required": true,
+						"description": "The approved consumer requests that their owners may apply."
+					},
+					{
+						"name": "publishShapes.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+					},
+					{
+						"name": "publishShapes.previous",
+						"type": "PublishedShapes",
+						"required": false,
+						"description": "Connection shapes published before an approved change. Defaults to an empty map."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishShapes",
+						"type": "Promise<PublishedShapes>",
+						"description": "The shape definitions keyed by their registered owner after Tracker delivery."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects on a model, checker or peer delivery failure after the submitted owner jobs settle."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "validateMap",
+				"inputs": [
+					{
+						"name": "validateMap.map",
+						"type": "ModuleMap",
+						"required": true,
+						"description": "The planner output naming the selected modules and their dependency connections."
+					},
+					{
+						"name": "validateMap.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected modules, pinned Git revision, source and external dependencies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateMap",
+						"type": "PlannedModule[]",
+						"description": "The admitted modules in dependency order, with duplicate, missing and cyclic entries rejected."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws when the planner omitted or duplicated a unit or dependency, added an unknown one or introduced a cycle."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "normalizeResponsibility",
+				"inputs": [
+					{
+						"name": "normalizeResponsibility.value",
+						"type": "string",
+						"required": true,
+						"description": "The responsibility label to normalize for duplicate detection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeResponsibility",
+						"type": "string",
+						"description": "The lowercase label with punctuation replaced by spaces for duplicate detection."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-module-task-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-read-contract-catalog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-pipeline.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-pipeline.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

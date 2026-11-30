@@ -1,0 +1,45 @@
+{
+	"name": "contract-pipeline",
+	"goal": "Prove one coherent Sonnet map, disjoint parallel contract drafts with peer handoffs, streaming review and module-task-ready output",
+	"createdAt": "2026-11-30T20:45:25.571Z",
+	"updatedAt": "2026-11-30T20:58:50.257Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:46:04.079Z",
+			"evidence": "One validated map against registered scope; disjoint dependency-directed Sonnet writers, Tracker peer handoffs, independent Sonnet reviews and deterministic Opus sample; task-schema-compatible outputs"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:58:50.257Z",
+			"evidence": "One Sonnet plan, owner-first typed shape publication, parallel guarded Sonnet writers and arbitration, deterministic per-draft and set admission, Opus sample, and Haiku queue inputs."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
