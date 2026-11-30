@@ -2,3 +2,5 @@
 {"event":"step.completed","timestamp":"2026-11-30T22:08:29.985Z","loop":"tracker-idle-resume","step":"spec","evidence":"Idle sessions need two guarded continuation attempts, with verified receipts and escalation if still idle."}
 {"event":"step.completed","timestamp":"2026-11-30T22:08:30.909Z","loop":"tracker-idle-resume","step":"coverage","evidence":"The standard planner, host and managed-run tests expected one nudge or used injected notes. They now exercise the real retry and escalation lifecycle."}
 {"event":"step.completed","timestamp":"2026-11-30T22:36:54.035Z","loop":"tracker-idle-resume","step":"red","evidence":"The planner incorrectly escalated after its first idle attempt."}
+{"event":"step.completed","timestamp":"2026-11-30T22:37:13.851Z","loop":"tracker-idle-resume","step":"implement","evidence":"Verify guarded continuation key delivery and journal two attempts before idle escalation."}
+{"event":"step.completed","timestamp":"2026-11-30T22:37:34.999Z","loop":"tracker-idle-resume","step":"green","evidence":"The unchanged idle planner suite passed."}

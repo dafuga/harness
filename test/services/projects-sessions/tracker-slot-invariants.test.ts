@@ -201,19 +201,13 @@ test('the Chief of Staff message lists the held slots for each computer', () =>
 		hub.screen(pane, composer());
 		await hub.advance(16 * minute);
 		const local = slotAlerts(hub);
-		const peer = {
-			...local[0],
-			reason: 'Peer fixture alert',
-			id: 'peer-alert',
-			host: 'harbor-mbp-2',
-			slots: '0/8 held'
-		};
+		const peer = { ...local[0], id: 'peer-alert', host: 'harbor-mbp-2', slots: '0/8 held' };
 		vi.useFakeTimers({ toFake: ['Date'], now: noon });
 		const port = trackerWatchdogPort({ tmux: hub.tmux, chiefOfStaff: true }, 'daniel-primary-mbp');
 		await sendWatchdogAlerts(
 			hub.runtime.store,
 			port,
-			[...local, peer],
+			[...local, { ...peer, reason: 'Peer fixture alert' }],
 			new AbortController().signal
 		);
 		expect(hub.tmuxInput()).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');

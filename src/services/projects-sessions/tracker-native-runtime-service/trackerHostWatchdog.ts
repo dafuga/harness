@@ -58,7 +58,6 @@ export function trackerHostWatchdog(
 			...(options.dispatchAlerts?.() ?? [])
 		]
 	});
-	const alerts = cos.alerts;
 	const pollSessions = watchHostSessions(
 		{ store, items, driver },
 		{ ...options, readItems, roots: config.transcriptRoots }
@@ -66,7 +65,7 @@ export function trackerHostWatchdog(
 	const deliverMessages = trackerHubMessageDelivery({ store, driver, now });
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
 	return {
-		alerts,
+		alerts: cos.alerts,
 		acknowledge: cos.acknowledge,
 		chiefOfStaff,
 		inspect: inspectHostWatchdog({ store, items, driver }, { ...options, readItems }),

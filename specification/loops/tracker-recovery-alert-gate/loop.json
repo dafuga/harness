@@ -2,7 +2,7 @@
 	"name": "tracker-recovery-alert-gate",
 	"goal": "Watchdog recovery tries the shared guarded launch path before escalating stopped sessions.",
 	"createdAt": "2026-11-30T22:16:14.959Z",
-	"updatedAt": "2026-11-30T22:37:12.356Z",
+	"updatedAt": "2026-11-30T22:37:55.334Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:15.075Z",
+			"evidence": "Reuse dispatcher relaunches and keep progress on the item until terminal failure."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:55.334Z",
+			"evidence": "The unchanged session-health suite passed."
 		},
 		{
 			"id": "siblings",

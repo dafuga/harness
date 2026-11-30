@@ -2,7 +2,7 @@
 	"name": "tracker-idle-resume",
 	"goal": "Verify two idle continuation attempts before escalation and deliver pending answers when their pane is ready.",
 	"createdAt": "2026-11-30T22:07:31.696Z",
-	"updatedAt": "2026-11-30T22:36:54.035Z",
+	"updatedAt": "2026-11-30T22:37:34.999Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:13.851Z",
+			"evidence": "Verify guarded continuation key delivery and journal two attempts before idle escalation."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:34.999Z",
+			"evidence": "The unchanged idle planner suite passed."
 		},
 		{
 			"id": "siblings",

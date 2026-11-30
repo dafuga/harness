@@ -77,12 +77,9 @@ async function proveWatchdog(root: string) {
 		db.close();
 	}
 }
-
 function assertWatchdogEffects(trace: string) {
-	const effects = readFileSync(trace, 'utf8')
-		.trim()
-		.split('\n')
-		.map((line) => JSON.parse(line));
+	const lines = readFileSync(trace, 'utf8').trim().split('\n');
+	const effects = lines.map((line) => JSON.parse(line));
 	expect(effects).toMatchObject([
 		{ operation: 'watchdog-nudge', itemId, pane: { key: 'synthetic-pane' } },
 		{ operation: 'watchdog-cos', alerts: [{ item_id: requestId, host: 'harbor-mbp-2' }] },
