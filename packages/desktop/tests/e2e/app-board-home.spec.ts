@@ -1,6 +1,6 @@
+import type { TestInfo } from '@playwright/test';
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import type { TestInfo } from '@playwright/test';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
 import {
@@ -101,7 +101,7 @@ for (const scheme of ['light', 'dark'] as const) {
 		await expect(column(page, 'Needs you')).toBeHidden();
 		await column(page, 'Waiting').locator('.hb-open').first().click();
 		const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
-		const close = detail.getByRole('button', { name: 'Close', exact: true });
+		const close = detail.getByRole('button', { name: 'Close viewer', exact: true });
 		await expect(detail).toBeVisible();
 		await captureBoardState(page, info, 'task-detail');
 		await expectClearOfPhoneStatusBar(detail.getByRole('heading', { level: 2 }).first());
