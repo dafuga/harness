@@ -40,9 +40,11 @@ test('lists the branch tip canvases and reads the asked one; a broken one hides 
 		['Huge.html', 1440, 'The artboard file is larger than 512 KB.']
 	]);
 	expect(page.canvas?.boards[0].html).toBe(board);
-	await expect(f.projection.designs(actor, project.id, query)).rejects.toMatchObject({
-		code: 'artifact-corrupt'
-	});
+	const byDefault = await f.projection.designs(actor, project.id, query);
+	expect(byDefault).toEqual(page);
+	await expect(
+		f.projection.designs(actor, project.id, { ...query, canvas: 'broken' })
+	).rejects.toMatchObject({ code: 'artifact-corrupt' });
 });
 
 test('membership is checked before any canvas is read', async () => {
