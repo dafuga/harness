@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-item",
+	"title": "service.projects-sessions-tracker-health-service-tracker-health-item examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-health-service-tracker-health-item"],
+	"builds": [],
+	"states": [
+		{
+			"id": "raise-creates-a-structured-item-when-none-exists",
+			"title": "with no known item, raise creates one asking Daniel, saves its id and marks it open",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-truncates-the-question",
+			"title": "a very long failure list is cut to 1500 characters",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-refuses-an-item-without-an-id",
+			"title": "if the Tracker does not return an id the raise throws and nothing is marked open",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-flags-the-existing-open-item",
+			"title": "an existing open item is flagged again with the new question instead of creating another",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-reopens-a-done-item-before-flagging",
+			"title": "a finished item is reopened and then flagged",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-leaves-an-ignored-item-alone",
+			"title": "an ignored item is never raised again and the open flag is not set",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-replaces-a-vanished-item",
+			"title": "if the remembered item no longer exists a new one is created and remembered",
+			"coverage": "required"
+		},
+		{
+			"id": "raise-propagates-api-errors",
+			"title": "a failing Tracker request rejects so the caller can fall back",
+			"coverage": "required"
+		},
+		{
+			"id": "recover-notes-unflags-and-completes-an-open-item",
+			"title": "recover posts a note, unflags and completes the item, then marks it closed",
+			"coverage": "required"
+		},
+		{
+			"id": "recover-mentions-backup-when-report-not-ok",
+			"title": "when the report still fails (only the backup check) the note says the backup alert covers the rest",
+			"coverage": "required"
+		},
+		{
+			"id": "recover-skips-done-ignored-or-missing-items",
+			"title": "an item that is already done, ignored or without a status is not written to, but the open flag is cleared",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-tracker-health-item.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"raise-creates-a-structured-item-when-none-exists",
+				"raise-truncates-the-question",
+				"raise-refuses-an-item-without-an-id",
+				"raise-flags-the-existing-open-item",
+				"raise-reopens-a-done-item-before-flagging",
+				"raise-leaves-an-ignored-item-alone",
+				"raise-replaces-a-vanished-item",
+				"raise-propagates-api-errors",
+				"recover-notes-unflags-and-completes-an-open-item",
+				"recover-mentions-backup-when-report-not-ok",
+				"recover-skips-done-ignored-or-missing-items"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"raise-creates-a-structured-item-when-none-exists",
+				"raise-truncates-the-question",
+				"raise-refuses-an-item-without-an-id",
+				"raise-flags-the-existing-open-item",
+				"raise-reopens-a-done-item-before-flagging",
+				"raise-leaves-an-ignored-item-alone",
+				"raise-replaces-a-vanished-item",
+				"raise-propagates-api-errors",
+				"recover-notes-unflags-and-completes-an-open-item",
+				"recover-mentions-backup-when-report-not-ok",
+				"recover-skips-done-ignored-or-missing-items"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"raise-creates-a-structured-item-when-none-exists",
+				"raise-truncates-the-question",
+				"raise-refuses-an-item-without-an-id",
+				"raise-flags-the-existing-open-item",
+				"raise-reopens-a-done-item-before-flagging",
+				"raise-leaves-an-ignored-item-alone",
+				"raise-replaces-a-vanished-item",
+				"raise-propagates-api-errors",
+				"recover-notes-unflags-and-completes-an-open-item",
+				"recover-mentions-backup-when-report-not-ok",
+				"recover-skips-done-ignored-or-missing-items"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
