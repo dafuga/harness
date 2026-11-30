@@ -74,7 +74,7 @@ function trackerAnswerItem(
 	const { index, option } = chosenTrackerAskOption(item.options, body.option);
 	if (item.confirm && body.confirmed !== true)
 		throw trackerItemError(`this ${item.confirm} ask needs a confirm step`, 409);
-	const change = trackerResolveItem(item, { ...body, answer: option.label }, context);
+	const change = resolveAnswer(item, { ...body, answer: option.label }, context);
 	return {
 		...change,
 		fields: { ...change.fields, answer_option: String(index + 1) },
@@ -88,9 +88,21 @@ function answerWithText(
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
 	if (!body.answer) throw trackerItemError('answer text required');
-	const change = trackerResolveItem(item, body, context);
+	const change = resolveAnswer(item, body, context);
 	const screenshot = trackerReviewScreenshot(item, body);
 	return { ...change, fields: { ...change.fields, ...clearedChoice(item), ...screenshot } };
+}
+
+function resolveAnswer(
+	item: TrackerItemSnapshot,
+	body: TrackerItemInput,
+	context: TrackerItemMutationContext
+): TrackerItemChange {
+	const change = trackerResolveItem(item, body, context);
+	const { by, answer_origin } = body;
+	if (by === 'Daniel via Hub' || by === 'QA automation via Hub')
+		change.fields.answer_origin = answer_origin;
+	return change;
 }
 
 /** The steps of an item transition that deal with an ask's choices. */

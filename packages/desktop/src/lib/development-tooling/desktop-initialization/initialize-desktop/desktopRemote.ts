@@ -1,6 +1,7 @@
 // @harness-uid u_zbflrtevgf
 import { app, powerMonitor, safeStorage } from 'electron';
 import { resolve } from 'node:path';
+import type { HomeAnswerOrigin } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import type { DesktopRemoteOptions } from './desktopRemote.types';
 import { RemoteHostService } from '../../../../services/networking-security/remote-host-service/RemoteHostService';
 import { RemoteLifecycleService } from '../RemoteLifecycleService';
@@ -43,7 +44,7 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		shared: {
 			...stores,
 			home,
-			homeChat,
+			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),
 			trackerWrite:
@@ -65,4 +66,9 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 	});
 	lifecycle.start();
 	return { remote, lifecycle, home, homeChat };
+}
+
+function linkedAnswerOrigin(platform: string): HomeAnswerOrigin {
+	if (platform === 'ios') return 'iphone';
+	return platform === 'web' ? 'web' : 'paired-device';
 }
