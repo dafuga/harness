@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-native-runtime-service-compose-tracker-fleet",
+	"title": "composeTrackerFleet examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-native-runtime-service-compose-tracker-fleet"],
+	"builds": [],
+	"states": [
+		{
+			"id": "without-hub-or-links-there-is-no-telemetry",
+			"title": "With no sync responder and no links nothing is wired",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-sync-responder-store-is-wrapped",
+			"title": "The hub responder store also ingests peer samples",
+			"coverage": "required"
+		},
+		{
+			"id": "api-options-wrap-plan-launch-only-when-present",
+			"title": "apiOptions leaves options alone unless a planLaunch exists",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-tick-needs-sampler-and-dispatch",
+			"title": "Assignment is only chained onto the tick of a dispatching hub",
+			"coverage": "required"
+		},
+		{
+			"id": "choose-host-keeps-policy-choice-without-preference",
+			"title": "chooseTrackerFleetHost returns the policy choice when no Mac is requested",
+			"coverage": "required"
+		},
+		{
+			"id": "choose-host-moves-a-held-mac-preference-to-a-healthy-mac",
+			"title": "A held preferred Mac hands the launch to another Mac",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-native-runtime-service-compose-tracker-fleet.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"without-hub-or-links-there-is-no-telemetry",
+				"hub-sync-responder-store-is-wrapped",
+				"api-options-wrap-plan-launch-only-when-present",
+				"hub-tick-needs-sampler-and-dispatch",
+				"choose-host-keeps-policy-choice-without-preference",
+				"choose-host-moves-a-held-mac-preference-to-a-healthy-mac"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"without-hub-or-links-there-is-no-telemetry",
+				"hub-sync-responder-store-is-wrapped",
+				"api-options-wrap-plan-launch-only-when-present",
+				"hub-tick-needs-sampler-and-dispatch",
+				"choose-host-keeps-policy-choice-without-preference",
+				"choose-host-moves-a-held-mac-preference-to-a-healthy-mac"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"without-hub-or-links-there-is-no-telemetry",
+				"hub-sync-responder-store-is-wrapped",
+				"api-options-wrap-plan-launch-only-when-present",
+				"hub-tick-needs-sampler-and-dispatch",
+				"choose-host-keeps-policy-choice-without-preference",
+				"choose-host-moves-a-held-mac-preference-to-a-healthy-mac"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
