@@ -1,0 +1,22 @@
+
+Running 15 tests using 1 worker
+
+(node:395513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field at desktop (2.3s)
+  ✓   2 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:starting at desktop (2.2s)
+  ✓   3 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:listening at desktop (2.2s)
+  ✓   4 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:permission-denied at desktop (2.2s)
+  ✓   5 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:disabled at desktop (2.2s)
+  ✓   6 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field at tablet (1.7s)
+  ✓   7 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:starting at tablet (1.8s)
+  ✓   8 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:listening at tablet (1.8s)
+  ✓   9 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:permission-denied at tablet (1.8s)
+  ✓  10 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:disabled at tablet (1.7s)
+  ✓  11 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field at mobile (1.7s)
+  ✓  12 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:starting at mobile (1.8s)
+  ✓  13 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:listening at mobile (1.8s)
+  ✓  14 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:permission-denied at mobile (1.8s)
+  ✓  15 tests/e2e/explorer-shell-component-catalog.spec.ts:88:3 › reports.component.shared-primitives-dictation-field:disabled at mobile (1.7s)
+
+  15 passed (32.9s)
