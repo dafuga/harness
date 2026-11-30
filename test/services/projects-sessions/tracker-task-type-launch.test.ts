@@ -82,7 +82,7 @@ test(
 				['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
 				['Design mockups for the synthetic view', 'design', 'fable', 'high'],
 				['Add the synthetic export view', 'default', 'sonnet', 'medium'],
-				['Build the synthetic module', 'module-job', 'haiku', 'medium'],
+				['Harness module job: examples for the synthetic export', 'module-job', 'haiku', 'medium'],
 				['Write the synthetic module contract', 'contract', 'sonnet', 'medium'],
 				['Repair the synthetic module contract', 'contract', 'sonnet', 'medium'],
 				['Review the synthetic module contract', 'contract', 'sonnet', 'medium'],

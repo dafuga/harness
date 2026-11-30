@@ -9,7 +9,11 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from './classifyTrackerTask';
-import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type {
+	TrackerModelItem,
+	TrackerTaskRoute,
+	TrackerTaskType
+} from './classifyTrackerTask.types';
 
 export const trackerTaskTypes = [
 	'coordinator',
@@ -52,7 +56,7 @@ export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 }
 
 const contractWork =
-	/^\W*(?:write|draft|author|create|generate|fix|repair|revise|review|verify|audit|spot[ -]check|sample review)\b[^.!?\n]*\bcontracts?\b/i;
+	/^\W*(?:write|draft|author|create|generate|fix|repair|revise|review|verify|audit|spot[ -]check|sample review)\b[^.!?\n]*\bcontracts?\b|\bcontracts? (?:writing|repair|review)\s*:/i;
 const pipelineModels = {
 	'module-job': 'claude-haiku-5-5',
 	contract: 'claude-sonnet-5-5',
@@ -72,28 +76,21 @@ export function trackerPipelineModelHold(item: TrackerModelItem, model: string) 
 /** The type set with --kind, otherwise the one the title and brief describe. */
 export function trackerTaskType(item: TrackerModelItem): TrackerTaskType {
 	if (isTrackerTaskType(item.task_type)) return item.task_type;
-	const pipeline = pipelineTaskType(item);
-	if (pipeline) return pipeline;
+	if (isModuleContractTask(item)) return 'contract';
 	const route = trackerTaskRoute(item);
 	if (route === 'live-deploy') return 'deploy';
 	if (isCoordinator(item)) return 'coordinator';
 	if (route === 'computer-use') return 'computer-use';
 	if (isDesign(item.title ?? '')) return 'design';
-	return workType(item);
+	return workType(item, route);
 }
 
-function pipelineTaskType(item: TrackerModelItem): TrackerTaskType | undefined {
+function isModuleContractTask(item: TrackerModelItem): boolean {
 	const title = item.title ?? '';
 	const moduleContract =
 		/\b(?:module|unit) contracts?\b/i.test(title) ||
 		/^harness(?:[- ](?:modules?|integration))?$/i.test(projectOf(item) ?? '');
-	if (moduleContract && contractWork.test(title)) return 'contract';
-	if (
-		isHarnessModule(item) &&
-		/^\W*(?:build|implement|repair|fix|run|finish)\b[^.!?\n]*\bmodules?\b/i.test(title)
-	)
-		return 'module-job';
-	return undefined;
+	return moduleContract && contractWork.test(title);
 }
 
 export function permitsTrackerModelEscalation(type: TrackerTaskType): boolean {
@@ -116,8 +113,9 @@ function isCoordinator({ title, notes, brief }: TrackerModelItem) {
 	);
 }
 
-function workType(item: TrackerModelItem): TrackerTaskType {
+function workType(item: TrackerModelItem, route: TrackerTaskRoute): TrackerTaskType {
 	const kind = classifyTrackerTask(item);
+	if (route !== 'visual' && isHarnessModule(item)) return 'module-job';
 	if (kind === 'hard' || isExplicitlyHard(item)) return 'hard';
 	const light = !floorReasons(item).length && isLightClaudeWork(item, kind, sizeOf(item));
 	return light ? 'simple' : 'default';

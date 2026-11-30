@@ -52,10 +52,12 @@ export function trackerNeonHighHold(
 	{ model, effort }: { model: string; effort?: string | null },
 	approved: boolean
 ): string | null {
-	if (model !== 'gemini-4-neon') return null;
-	if (effort === 'xhigh' || effort === 'max')
-		return `gemini-4-neon:${effort} is unavailable in Tracker`;
-	return effort === 'high' && !approved
+	const neon = /^gemini-4-neon(?:[:-](low|medium|high|xhigh|max))?$/i.exec(model);
+	if (!neon) return null;
+	const level = neon[1]?.toLowerCase() ?? effort?.toLowerCase();
+	if (level === 'xhigh' || level === 'max')
+		return `gemini-4-neon:${level} is unavailable in Tracker`;
+	return level === 'high' && !approved
 		? 'gemini-4-neon:high requires Daniel to answer “Approve Neon high” on this Tracker item'
 		: null;
 }
