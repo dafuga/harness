@@ -107,11 +107,11 @@
 
 <hx-div class="hd-page">
 	<hx-div class="hd-main">
-		<hx-div class="hd-head">
+		<hx-div class="hd-list-heading">
 			<hx-button class="hd-back" aria-label="Back to Lists" onclick={props.onBack}>‹</hx-button>
 			<hx-button class="hd-crumb" onclick={props.onBack}>Lists /</hx-button>
-			<hx-h1 class="hd-title">{list.name}</hx-h1>
-			<hx-p class="hd-sub">
+			<hx-h1 class="hd-list-title">{list.name}</hx-h1>
+			<hx-p class="hd-list-subtitle">
 				{H.areaLabel(list.area)} list · {list.items.length} items · {progress.remaining} left
 			</hx-p>
 			<hx-div class="hd-actions">
@@ -158,7 +158,7 @@
 			<hx-h2 class="hd-section-title" id="hd-todo-title"
 				>To do <hx-span class="hd-count">{active.length}</hx-span></hx-h2
 			>
-			<hx-ul class="hd-rows">
+			<hx-ul class="hd-list-rows">
 				{#each active as item, index (item.id)}
 					<HubListItemRow
 						{...rowActions}
@@ -180,7 +180,7 @@
 					>
 					<hx-button class="hd-link" disabled={offline} onclick={clearDone}>Clear done</hx-button>
 				</hx-div>
-				<hx-ul class="hd-rows">
+				<hx-ul class="hd-list-rows">
 					{#each shownDone as item, index (item.id)}
 						<HubListItemRow {...rowActions} {item} {index} totalActive={active.length} />
 					{/each}

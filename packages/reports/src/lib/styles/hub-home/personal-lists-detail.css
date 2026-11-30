@@ -14,7 +14,7 @@
 	gap: var(--hx-space-16);
 	min-width: 0;
 }
-.hh-home .hd-head {
+.hh-home .hd-list-heading {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-areas: 'crumb actions' 'title actions' 'sub actions';
@@ -40,13 +40,14 @@
 	font-size: var(--hx-type-size-xs);
 	cursor: pointer;
 }
-.hh-home .hd-title {
+.hh-home .hd-list-title {
 	grid-area: title;
 	margin: 0;
 	font-size: var(--hx-type-size-2xl);
 	font-weight: var(--hx-style-weight-semibold);
+	overflow-wrap: anywhere;
 }
-.hh-home .hd-sub {
+.hh-home .hd-list-subtitle {
 	grid-area: sub;
 	margin: 0;
 	color: var(--hx-color-text-muted);
@@ -155,7 +156,7 @@
 .hh-home .hd-count {
 	color: var(--hx-color-text-muted);
 }
-.hh-home .hd-rows {
+.hh-home .hd-list-rows {
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -166,7 +167,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		padding: var(--hx-space-16) var(--hx-space-16) var(--hx-space-96);
 	}
-	.hh-home .hd-head {
+	.hh-home .hd-list-heading {
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		grid-template-areas: 'back title actions' 'sub sub sub';
 	}
