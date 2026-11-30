@@ -8,7 +8,11 @@ import {
 	outgoingDraftSyncPath
 } from './tracker-outgoing-draft-service/outgoingDraftAgentApi';
 import { serveSyncedDraft } from './tracker-hub-sync/serveSyncedDraft';
-import type { TrackerHubOptions, TrackerHubRequest } from './TrackerHubSyncService.types';
+import type {
+	TrackerHubOptions,
+	TrackerHubRequest,
+	TrackerWireObject
+} from './TrackerHubSyncService.types';
 import { readTrackerHubBody, trackerHubResponse } from './tracker-hub-sync/hubHttp';
 import { TrackerHubInputError } from './tracker-hub-sync/TrackerHubInputError';
 import { TrackerHubPolls } from './tracker-hub-sync/TrackerHubPolls';
@@ -152,7 +156,22 @@ function coordinateHubRequest(
 	if (request.method !== 'POST' || !['/sync/area-claim', '/sync/landing'].includes(request.path))
 		return trackerHubResponse(404, { error: 'not found' });
 	const command = request.path === '/sync/landing' ? options.landing : options.claimAreas;
-	return command
-		? trackerHubResponse(200, command(parseBody(request.body), request.peer))
-		: trackerHubResponse(404, { error: 'coordination authority unavailable' });
+	if (!command) return trackerHubResponse(404, { error: 'coordination authority unavailable' });
+	const input = parseBody(request.body);
+	if (request.peer === 'dcnuc3' && !nucCoordinationAllowed(options, input))
+		return trackerHubResponse(403, { error: 'coordination outside this node scope' });
+	return trackerHubResponse(200, command(input, request.peer));
+}
+
+function nucCoordinationAllowed(
+	options: TrackerHubOptions,
+	{ id, repo, project }: TrackerWireObject
+) {
+	return (
+		typeof id === 'string' &&
+		typeof repo === 'string' &&
+		repo.toLowerCase() === 'dafuga/harness' &&
+		(project === undefined || project === 'harness') &&
+		options.allowNucItem?.(id) === true
+	);
 }

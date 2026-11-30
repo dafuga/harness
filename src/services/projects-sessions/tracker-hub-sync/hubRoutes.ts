@@ -80,10 +80,11 @@ export function recordFleetTelemetry(
 	const { sample, runs } = parseBody(body);
 	recordMachineSample(machines, sample, peer);
 	if (runStore && Array.isArray(runs)) runStore.importRemote(peer, runs);
+	if (peer === 'dcnuc3') return trackerHubResponse(200, { ok: true, machines: [] });
 	return trackerHubResponse(200, {
 		ok: true,
 		machines: machines?.latestSamples() ?? [],
-		...(runStore && peer !== 'dcnuc3' ? { run_history: runStore.historyRowsFor(peer) } : {})
+		...(runStore ? { run_history: runStore.historyRowsFor(peer) } : {})
 	});
 }
 

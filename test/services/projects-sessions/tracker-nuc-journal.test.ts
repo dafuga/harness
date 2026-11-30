@@ -4,6 +4,7 @@ import { TrackerSyncAuthService } from '../../../src/services/networking-securit
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
+import { trackerFleetMachineStore } from '../../../src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerLinks';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 
 test('a scoped NUC replays only approved Harness history and advances through hidden pages', async () => {
@@ -56,3 +57,68 @@ test('a scoped NUC replays only approved Harness history and advances through hi
 		hubDb.close();
 	}
 });
+
+test('the NUC gets only Hub-authorized launch tokens and no cross-project coordination data', async () => {
+	const node = 'dcnuc3';
+	const secret = 'synthetic NUC permission fixture key';
+	vi.stubEnv('TRACKER_NUC_EXCLUDED_TERMS', 'private-marker');
+	const hubDb = new DatabaseSync(':memory:');
+	const spokeDb = new DatabaseSync(':memory:');
+	try {
+		const { store, sync } = new TrackerNativeRuntimeService(hubDb, {
+			node: 'hub',
+			role: 'hub',
+			syncResponder: {
+				auth: new TrackerSyncAuthService(fixtureSecret),
+				nodeAuth: new Map([[node, new TrackerSyncAuthService(secret)]]),
+				machines: trackerFleetMachineStore()
+			}
+		});
+		const local = new TrackerPersistenceService(spokeDb, node);
+		const transport = wire(sync!);
+		const nuc = new TrackerSpokeSyncService({ store: local, transport, secret, nodeScoped: true });
+		const oldHub = new TrackerSpokeSyncService({
+			store: local,
+			transport: async () => ({ db_id: 'old', hub: 'old', ops: [], last: 0, max: 0 }),
+			secret,
+			nodeScoped: true
+		});
+		await expect(oldHub.pull()).rejects.toThrow('journal scope');
+		store.appendLocal({
+			itemId: 'approved',
+			fields: { agent: 'harness', title: 'Eligible task', auto: 'current', launch_target: node }
+		});
+		expect(await nuc.permitDue('approved', 'current', 'nuc')).toBe(true);
+		expect(await nuc.permitDue('approved', 'stale', 'nuc')).toBe(false);
+		expect(await nuc.exchangeMachine(undefined, [])).toEqual({ ok: true, machines: [] });
+		await expect(crossProjectClaim(transport, secret, node)).rejects.toThrow('403');
+		store.appendLocal({ itemId: 'approved', fields: { 'note+': 'Private-marker' } });
+		expect(await nuc.permitDue('approved', 'current', 'nuc')).toBe(false);
+	} finally {
+		vi.unstubAllEnvs();
+		spokeDb.close();
+		hubDb.close();
+	}
+});
+
+function crossProjectClaim(transport: ReturnType<typeof wire>, secret: string, node: string) {
+	const method = 'POST';
+	const pathAndQuery = '/sync/area-claim';
+	const body = JSON.stringify({
+		id: 'approved',
+		token: 'current',
+		repo: 'fixture/private',
+		areas: []
+	});
+	const authorization = new TrackerSyncAuthService(secret).authorizationHeader(
+		{ method, pathAndQuery, body },
+		Date.now()
+	);
+	return transport({
+		method,
+		pathAndQuery,
+		body,
+		headers: { authorization, 'x-tracker-node': node },
+		timeoutMs: 2000
+	});
+}
