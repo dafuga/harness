@@ -29,6 +29,25 @@ fs.writeFileSync(join(sessions, process.pid + '.json'),
 setInterval(() => {}, 1000);
 `;
 
+/**
+ * An account login shell such as fish, which tmux hands a one-string command and which cannot read a
+ * POSIX line. Under launchd it is what SHELL names. A shell opened for a person still stays open.
+ */
+const loginShellProgram = `#!/bin/sh
+[ "$1" = -c ] && exit 0
+exec /bin/sh
+`;
+
+/** Every check runs with that login shell, whatever shell started the tests. */
+function useLoginShell(path: string): () => void {
+	const inherited = process.env.SHELL;
+	process.env.SHELL = path;
+	return () => {
+		if (inherited === undefined) delete process.env.SHELL;
+		else process.env.SHELL = inherited;
+	};
+}
+
 const trackerProgram = `#!/bin/sh
 printf '%s\\n' "$*" >> "$(dirname "$0")/tracker-calls"
 `;
@@ -64,6 +83,7 @@ export function cosFixture(temporary: string) {
 		verifyMs: 1500,
 		now: () => Date.now() + offset
 	};
+	const restoreShell = useLoginShell(program('login-shell', loginShellProgram));
 	const read = (name: string) =>
 		existsSync(join(home, name)) ? readFileSync(join(home, name), 'utf8').trim().split('\n') : [];
 	const run = (...args: string[]) =>
@@ -78,6 +98,7 @@ export function cosFixture(temporary: string) {
 			read('launches').map((line) => JSON.parse(line) as { args: string[]; cwd: string }),
 		trackerCalls: () => read('tracker-calls'),
 		stop: () => {
+			restoreShell();
 			try {
 				run('kill-server');
 			} catch {
