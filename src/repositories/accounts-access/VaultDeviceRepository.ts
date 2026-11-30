@@ -6,6 +6,7 @@ import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerEr
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
 	VaultChallenge,
+	VaultChallengeEntry,
 	VaultDevice,
 	VaultSignedChallengeScope
 } from './VaultDeviceRepository.types';
@@ -19,10 +20,8 @@ const maxChallenges = 64;
  */
 export class VaultDeviceRepository {
 	private readonly pins = new Map<string, { device: VaultDevice; key: KeyObject }>();
-	private readonly challenges = new Map<
-		string,
-		{ device: string; expiresAt: number; path?: string }
-	>();
+	private readonly challenges = new Map<string, VaultChallengeEntry>();
+	private readonly signedChallenges = new Map<string, VaultChallengeEntry>();
 	private readonly signedStarts = new Map<string, number>();
 
 	constructor(
@@ -59,16 +58,18 @@ export class VaultDeviceRepository {
 	}
 
 	private issueFor(deviceId: string, path?: string): VaultChallenge {
+		// Unsigned queue polling has a separate budget from paired private entry.
+		const pending = path === undefined ? this.challenges : this.signedChallenges;
 		const now = this.now();
-		for (const [nonce, entry] of this.challenges) {
-			if (entry.expiresAt <= now) this.challenges.delete(nonce);
+		for (const [nonce, entry] of pending) {
+			if (entry.expiresAt <= now) pending.delete(nonce);
 		}
-		if (this.challenges.size >= maxChallenges) {
+		if (pending.size >= maxChallenges) {
 			throw new VaultBrokerError(429, 'Too many device challenges.');
 		}
 		const nonce = randomBytes(32).toString('base64url');
 		const expiresAt = now + vaultChallengeMs;
-		this.challenges.set(nonce, { device: deviceId, expiresAt, path });
+		pending.set(nonce, { device: deviceId, expiresAt, path });
 		return { nonce, expiresAt };
 	}
 
@@ -93,8 +94,11 @@ export class VaultDeviceRepository {
 	}
 
 	private consume(proof: VaultProof, path: string, scope?: 'required'): void {
-		const challenge = this.challenges.get(proof.nonce);
-		this.challenges.delete(proof.nonce);
+		const pending = this.signedChallenges.has(proof.nonce)
+			? this.signedChallenges
+			: this.challenges;
+		const challenge = pending.get(proof.nonce);
+		pending.delete(proof.nonce);
 		if (
 			challenge?.device !== proof.deviceId ||
 			challenge.expiresAt <= this.now() ||
