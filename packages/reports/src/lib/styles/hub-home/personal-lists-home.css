@@ -1,0 +1,219 @@
+/* @harness-uid u_25dwd7mbnx */
+/* Home Lists card and chat receipt. Colours are --hx-* tokens (light and dark switch);
+   class selectors only, because hx-* tags render as native elements. */
+
+.hl-home-card {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var(--hx-color-border);
+	border-radius: 12px;
+	background: var(--hx-color-surface);
+}
+.hl-home-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 24px;
+}
+.hl-home-title {
+	flex: 1;
+	min-width: 0;
+	font-size: 15px;
+	font-weight: 650;
+	line-height: 22px;
+}
+.hl-home-count {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--hx-color-text-muted);
+}
+.hl-home-open {
+	min-height: 44px;
+	padding: 0 8px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--hx-color-text-supporting);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+.hl-home-empty {
+	margin: 0;
+	font-size: 13px;
+	line-height: 19px;
+	color: var(--hx-color-text-supporting);
+}
+.hl-home-rows {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.hl-home-row {
+	border-top: 1px solid var(--hx-color-border);
+}
+.hl-home-row-button {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 4px;
+	text-align: start;
+	font: inherit;
+	color: var(--hx-color-text);
+	background: none;
+	border: 0;
+	border-radius: 8px;
+	cursor: pointer;
+}
+.hl-home-row-button:hover {
+	background: var(--hx-color-hover);
+}
+.hl-home-open:focus-visible,
+.hl-home-row-button:focus-visible,
+.lrec-undo:focus-visible,
+.lrec-open:focus-visible {
+	outline: 2px solid var(--hx-color-primary);
+	outline-offset: 2px;
+}
+.hl-home-row-text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+.hl-home-row-name {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.hl-home-row-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+}
+.hl-home-progress {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.hl-home-track {
+	display: block;
+	width: 64px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--hx-color-surface-raised);
+	box-shadow: inset 0 0 0 1px var(--hx-color-border);
+	overflow: hidden;
+}
+.hl-home-fill {
+	display: block;
+	height: 100%;
+	background: var(--hx-color-success);
+}
+.hl-home-progress-text {
+	font-size: 12px;
+	font-weight: 650;
+	line-height: 16px;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
+}
+
+.lrec {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid var(--hx-color-border);
+	border-radius: 12px;
+	background: var(--hx-color-surface);
+}
+.lrec-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+}
+.lrec-icon {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	color: var(--hx-color-success);
+	background: var(--hx-color-surface-raised);
+}
+.lrec-title-wrap {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+.lrec-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 650;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+}
+.lrec-detail {
+	margin: 0;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+}
+.lrec-state {
+	margin-left: auto;
+	font-size: 12px;
+	font-weight: 650;
+	color: var(--hx-color-text-supporting);
+}
+.lrec-items {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding-left: 40px;
+	font-size: 13px;
+	line-height: 20px;
+}
+.lrec-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}
+.lrec-undo,
+.lrec-open {
+	min-height: 44px;
+	padding: 0 12px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	border-radius: 10px;
+	cursor: pointer;
+}
+.lrec-undo {
+	color: var(--hx-color-text-supporting);
+	background: none;
+	border: 1px solid var(--hx-color-border-strong);
+}
+.lrec-undo:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+.lrec-open {
+	color: var(--hx-color-background);
+	background: var(--hx-color-primary);
+	border: 0;
+}

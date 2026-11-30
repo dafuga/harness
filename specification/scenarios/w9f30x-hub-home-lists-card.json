@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-home-lists-card",
+	"title": "Hub Home Tracked Lists card and Lists chat receipt",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-hub-home-lists-card"],
+	"builds": [],
+	"states": [
+		{
+			"id": "home-card-tracked-lists-and-scope",
+			"title": "Renders tracked lists with mini progress bars, counts, area tags in Both, and Open Lists link",
+			"coverage": "required"
+		},
+		{
+			"id": "home-card-all-done-and-empty",
+			"title": "Shows All done until end of day and hides after end of day",
+			"coverage": "required"
+		},
+		{
+			"id": "chat-receipt-card-kinds-and-undone",
+			"title": "Renders Added to / New list / Ticked on receipts with items, Undo, Open list, zero inputs, and Undone state",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-home-lists-card.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "lists-card-output",
+			"kind": "output",
+			"states": [
+				"home-card-tracked-lists-and-scope",
+				"home-card-all-done-and-empty",
+				"chat-receipt-card-kinds-and-undone"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "lists-card-assertions",
+			"kind": "assertions",
+			"states": [
+				"home-card-tracked-lists-and-scope",
+				"home-card-all-done-and-empty",
+				"chat-receipt-card-kinds-and-undone"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "lists-card-cases",
+			"kind": "trace",
+			"states": [
+				"home-card-tracked-lists-and-scope",
+				"home-card-all-done-and-empty",
+				"chat-receipt-card-kinds-and-undone"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
