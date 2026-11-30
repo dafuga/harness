@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # Speech-to-text in Harness writing fields
 
 A microphone beside the editable text starts dictation after a tap. Live recognition inserts at the current selection and revises only its own transcript. A second tap, manual edits, submission, field removal or starting dictation in another field releases the microphone. Existing send and confirmation actions remain explicit.
