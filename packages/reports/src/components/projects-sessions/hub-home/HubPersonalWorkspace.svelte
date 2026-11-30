@@ -43,7 +43,10 @@
 		send,
 		receipt,
 		initialPage = 'home',
-		accountPanel
+		accountPanel,
+		onOpenVault,
+		vaultPending = 0,
+		vaultError = ''
 	}: {
 		view: HomeView;
 		personal?: PersonalWorkspaceSnapshot | null;
@@ -53,6 +56,9 @@
 		receipt: (id: string) => Promise<HomeChatReceipt>;
 		initialPage?: HubPageId;
 		accountPanel?: Snippet;
+		onOpenVault?: () => void;
+		vaultPending?: number;
+		vaultError?: string;
 	} = $props();
 
 	let chosenPage = $state<HubPageId | null>(null);
@@ -110,11 +116,13 @@
 <HubPagesShell
 	{activePage}
 	{scope}
-	{alerts}
+	alerts={vaultPending > 0 ? { ...alerts, vaultPending } : alerts}
 	mockMode={Boolean(personal?.mock)}
 	{tiles}
 	onNavigate={navigate}
 	onScopeChange={changeScope}
+	{onOpenVault}
+	{vaultError}
 >
 	{#snippet computers()}
 		{#if scopedReplies.length}

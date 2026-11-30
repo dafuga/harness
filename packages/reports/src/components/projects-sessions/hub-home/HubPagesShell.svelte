@@ -24,6 +24,8 @@
 		tiles = [],
 		onNavigate,
 		onScopeChange,
+		onOpenVault,
+		vaultError = '',
 		children,
 		computers,
 		quota
@@ -35,6 +37,8 @@
 		tiles?: HubDashboardTile[];
 		onNavigate: (page: HubPageId) => void;
 		onScopeChange: (next: HubScope) => void;
+		onOpenVault?: () => void;
+		vaultError?: string;
 		children?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
@@ -58,6 +62,7 @@
 
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
 	const scoped = $derived(SCOPED_PAGES.includes(activePage));
+	const vaultPending = $derived(alerts.vaultPending ?? 0);
 
 	// Badges and alerts always count both areas, so they do not change with the scope.
 	function badgeFor(id: HubPageId): number {
@@ -69,6 +74,11 @@
 	function navigate(page: HubPageId, event: Event): void {
 		(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
 		onNavigate(page);
+	}
+
+	function openVault(event: Event): void {
+		(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+		onOpenVault?.();
 	}
 </script>
 
@@ -85,10 +95,18 @@
 	</hx-button>
 {/snippet}
 
+{#snippet vaultAction()}
+	<hx-button type="button" class="hs-nav-item" data-action="vault" onclick={openVault}>
+		<hx-span class="hs-nav-label">Vault</hx-span>
+		{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
+	</hx-button>
+{/snippet}
+
 <hx-div class="hs-shell" data-page={activePage} data-scope={scope}>
 	<hx-nav class="hs-sidebar" aria-label="Pages">
 		<hx-div class="hs-brand">Harness Hub</hx-div>
 		{#each PAGES as page (page.id)}{@render pageLink(page)}{/each}
+		{#if onOpenVault}{@render vaultAction()}{/if}
 	</hx-nav>
 
 	<hx-div class="hs-main">
@@ -121,6 +139,7 @@
 		</hx-div>
 
 		<hx-div class="hs-content">
+			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
 			{#if activePage === 'home'}
 				<HubHomeDashboard {scope} {tiles} {computers} {quota} />
 			{:else}
@@ -132,9 +151,13 @@
 	<hx-nav class="hs-tabbar" aria-label="Main tabs">
 		{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
 		<hx-details class="hs-more">
-			<hx-summary class="hs-nav-item">More</hx-summary>
+			<hx-summary class="hs-nav-item">
+				<hx-span class="hs-nav-label">More</hx-span>
+				{#if onOpenVault && vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
+			</hx-summary>
 			<hx-div class="hs-more-list">
 				{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
+				{#if onOpenVault}{@render vaultAction()}{/if}
 			</hx-div>
 		</hx-details>
 	</hx-nav>
