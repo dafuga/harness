@@ -1,5 +1,5 @@
 <!-- @harness-tier organism -->
-<!-- @harness-atoms $reports/components/shared-primitives/atoms -->
+<!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_eaodnfratq -->
 <script lang="ts">
 	import type { InboxFlag } from '../../../models/development-tooling/TrackerInbox.types';
