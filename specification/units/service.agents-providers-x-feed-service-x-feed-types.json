@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-x-feed-service-x-feed-types",
+	"uid": "u_h4vbtytxz5",
 	"kind": "service",
 	"title": "xFeed",
 	"responsibility": "Owns the xFeed service workflow.",
@@ -8,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/x-feed-service/xFeed.types.ts"],
-		"symbols": ["xFeedSources", "XFeedSource", "XFeedSnapshot"]
+		"symbols": ["xFeedSources", "XFeedSource", "XFeedSnapshot", "xFeedMockCases", "XFeedMockCase"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -16,6 +17,10 @@
 		"outputs": [
 			{
 				"name": "xFeedSources",
+				"type": "unknown"
+			},
+			{
+				"name": "xFeedMockCases",
 				"type": "unknown"
 			}
 		],

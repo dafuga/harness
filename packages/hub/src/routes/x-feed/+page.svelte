@@ -1,5 +1,6 @@
 <!-- @harness-tier page -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_ecafzntay4 -->
 <script lang="ts">
 	import HubFrame from '../../components/shared-primitives/HubFrame.svelte';
 	import XFeedPanel from '../../components/agents-providers/XfeedPanel.svelte';

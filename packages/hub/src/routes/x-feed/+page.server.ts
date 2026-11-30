@@ -1,3 +1,4 @@
+// @harness-uid u_ecafzntay4
 import { dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { fail } from '@sveltejs/kit';
@@ -5,6 +6,7 @@ import {
 	XFeedService,
 	xFeedSource
 } from '../../../../../src/services/agents-providers/XFeedService';
+import { xFeedMockCases } from '../../../../../src/services/agents-providers/x-feed-service/xFeed.types';
 import type { Actions, PageServerLoad } from './$types';
 
 function mockEnabled(): boolean {
@@ -23,6 +25,14 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const source = xFeedSource({ source: form.get('source') });
 		if (!source) return fail(400, { error: 'Choose an X feed.' });
-		return { snapshot: await new XFeedService({ development: dev, mock }).read(source) };
+		const mockCase = xFeedMockCases.find((value) => value === env.HARNESS_X_FEED_MOCK_CASE);
+		const reader = new XFeedService({ development: dev, mock, mockCase });
+		try {
+			return { snapshot: await reader.read(source) };
+		} catch (error) {
+			return fail(502, {
+				error: error instanceof Error ? error.message : 'X feed is unavailable.'
+			});
+		}
 	}
 };

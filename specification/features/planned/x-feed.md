@@ -31,6 +31,10 @@ explicit grants such as `x:mock:following`. The service rejects use unless mock
 and development mode are both enabled. The built production route keeps the
 controls hidden even if the environment variable is present.
 
+`HARNESS_X_FEED_MOCK_CASE` selects a failure fixture: `unavailable`,
+`rate-limited` or `malformed`. Each fails the read with a fixed message, so a
+broken reply never looks like an empty feed.
+
 Fixtures follow the existing X digest browser reader payload shape and contain synthetic identities and
 text. No personal X feed data was captured. The connector maintainer updates the
 fixtures alongside the read contract when it changes. Unit coverage exercises
@@ -38,6 +42,10 @@ invalid proposals, grants, empty results and the production guard. The Hub
 browser test exercises sample results and the empty list.
 
 ## Live acceptance
+
+Not built yet: a live reader behind this contract, a host that registers
+`read_my_x_feed` with real agent grants, and a stored per-owner snapshot so Hub
+shows what an agent fetched. The mock page reads the fixtures itself.
 
 Once the permitted access path and the reviewed Vault binding are available,
 prove one explicit read of Following for Daniel's verified X account, report

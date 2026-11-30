@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-x-feed-service-mock-xfeed",
+	"uid": "u_yx45gclx3s",
 	"kind": "service",
 	"title": "mockXFeed",
 	"responsibility": "Owns the mockXFeed service workflow.",
@@ -17,15 +18,26 @@
 				"name": "mockXFeed.source",
 				"type": "XFeedSource",
 				"required": true
+			},
+			{
+				"name": "mockXFeed.mockCase",
+				"type": "XFeedMockCase",
+				"required": false,
+				"default": "ok"
 			}
 		],
 		"outputs": [
 			{
 				"name": "mockXFeed",
-				"type": "unknown"
+				"type": "unknown[] | object"
 			}
 		],
-		"errors": [],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
 		"errorStatus": "unknown",
 		"operations": [
 			{
@@ -35,15 +47,26 @@
 						"name": "mockXFeed.source",
 						"type": "XFeedSource",
 						"required": true
+					},
+					{
+						"name": "mockXFeed.mockCase",
+						"type": "XFeedMockCase",
+						"required": false,
+						"default": "ok"
 					}
 				],
 				"outputs": [
 					{
 						"name": "mockXFeed",
-						"type": "unknown"
+						"type": "unknown[] | object"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			}
 		],

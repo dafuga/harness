@@ -62,3 +62,12 @@ test('mock requires both an explicit switch and a development host', () => {
 		'X feed is unavailable.'
 	);
 });
+
+test.each([
+	['unavailable', 'X feed is unavailable.'],
+	['rate-limited', 'X is limiting reads. Try again later.'],
+	['malformed', 'X returned an unreadable feed.']
+] as const)('the %s fixture fails the read instead of looking empty', async (mockCase, message) => {
+	const reader = new XFeedService({ development: true, mock: true, mockCase });
+	await expect(reader.read('following')).rejects.toThrow(message);
+});

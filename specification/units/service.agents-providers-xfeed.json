@@ -23,7 +23,7 @@
 		"inputs": [
 			{
 				"name": "XFeedService.constructor.options",
-				"type": "{ development: boolean; mock: boolean }",
+				"type": "{ development: boolean; mock: boolean; mockCase?: XFeedMockCase }",
 				"required": true
 			},
 			{
@@ -88,7 +88,12 @@
 						"type": "Promise<XFeedSnapshot>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -128,7 +133,7 @@
 				"inputs": [
 					{
 						"name": "XFeedService.constructor.options",
-						"type": "{ development: boolean; mock: boolean }",
+						"type": "{ development: boolean; mock: boolean; mockCase?: XFeedMockCase }",
 						"required": true
 					}
 				],

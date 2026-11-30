@@ -20,6 +20,12 @@ for (const [device, viewport] of Object.entries(viewports)) {
 		}
 		await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 		await page.getByRole('button', { name: 'Following' }).click();
+		if (process.env.HARNESS_X_FEED_MOCK_CASE === 'rate-limited') {
+			await expect(page.getByRole('alert')).toHaveText('X is limiting reads. Try again later.');
+			await expect(page.getByText('No posts returned.')).toHaveCount(0);
+			await page.screenshot({ path: info.outputPath('rate-limited.png') });
+			return;
+		}
 		const posts = page.getByRole('region', { name: 'Following', exact: true });
 		await expect(posts.getByRole('listitem')).toHaveCount(2);
 		await expect(posts.getByRole('link').first()).toHaveAttribute(

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.page.x-feed",
+	"uid": "u_ecafzntay4",
 	"kind": "page",
 	"title": "/x-feed",
 	"responsibility": "Owns the /x-feed route page.",
@@ -72,6 +73,11 @@
 		},
 		{
 			"unit": "hub.component.hub-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
 			"via": "import",
 			"origin": "derived"
 		},

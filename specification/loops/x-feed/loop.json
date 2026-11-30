@@ -2,7 +2,7 @@
 	"name": "x-feed",
 	"goal": "Prove a private, read-only X feed is available to authorized agents and the Hub, with deterministic mock reads and gated live verification.",
 	"createdAt": "2026-11-29T23:20:28.301Z",
-	"updatedAt": "2026-11-29T23:25:35.696Z",
+	"updatedAt": "2026-11-30T08:44:03.644Z",
 	"template": "feature",
 	"templateLineage": ["feature"],
 	"enforceOrder": false,
@@ -24,7 +24,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T08:44:03.644Z",
+			"evidence": "vitest x-feed-service + agent-tool-safety + x-digest: 28 tests before lint fix, 3 new failure-fixture cases red then green; hub x-feed.spec.ts 3/3 mock, 3/3 rate-limited, 3/3 switch off (desktop, tablet, phone)"
 		},
 		{
 			"id": "verify",

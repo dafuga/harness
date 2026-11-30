@@ -1,4 +1,5 @@
-import type { XFeedSource } from './xFeed.types';
+// @harness-uid u_yx45gclx3s
+import type { XFeedMockCase, XFeedSource } from './xFeed.types';
 
 const textBySource: Record<XFeedSource, readonly [string, string][]> = {
 	following: [
@@ -12,7 +13,10 @@ const textBySource: Record<XFeedSource, readonly [string, string][]> = {
 };
 
 /** Synthetic fixture using the existing X digest's browser reader response shape. */
-export function mockXFeed(source: XFeedSource) {
+export function mockXFeed(source: XFeedSource, mockCase: XFeedMockCase = 'ok'): unknown[] | object {
+	if (mockCase === 'unavailable') throw new Error('X feed is unavailable.');
+	if (mockCase === 'rate-limited') throw new Error('X is limiting reads. Try again later.');
+	if (mockCase === 'malformed') return { unexpected: 'reply shape' };
 	return textBySource[source].map(([id, text]) => ({
 		id,
 		author: 'demo_publisher',
