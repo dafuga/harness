@@ -8,6 +8,11 @@ import { readHomeSnapshot, readPublishedHome } from './homeStore';
 import type { HomeDeps } from './homePolicy.types';
 
 const documentId = z.string().regex(/^[0-9a-f]{64}$/);
+const pinnedOrigin = z.object({
+	repo: z.string().min(1),
+	ref: z.string().regex(/^[a-f0-9]{40}$/),
+	path: z.string().min(1)
+});
 const upload = z.object({ id: documentId, document: z.unknown() }).strict();
 /** The 400 KB document limit, with room for JSON escapes. */
 const maxUploadBytes = 1024 * 1024;
@@ -42,10 +47,11 @@ async function recoverHomeDocument(deps: HomeDeps, actor: Actor, id: string) {
 	const listing = home?.openAsks
 		?.flatMap((ask) => ask.attachments ?? [])
 		.find((entry) => entry.id === id && entry.bytes > 0 && entry.kind !== 'design');
-	if (!listing?.repo || !listing.path || !listing.ref || !/^[a-f0-9]{40}$/.test(listing.ref))
-		return null;
+	const origin = pinnedOrigin.safeParse(listing);
+	if (!origin.success) return null;
 
-	const document = await deps.loadDocument(actor, listing.repo, listing.ref, listing.path);
+	const { repo, ref, path } = origin.data;
+	const document = await deps.loadDocument(actor, repo, ref, path);
 	const parsed = trackerAttachmentDocumentSchema.safeParse(document);
 	if (!parsed.success || (await hubHash(JSON.stringify(parsed.data))) !== id) return null;
 	return parsed.data;
