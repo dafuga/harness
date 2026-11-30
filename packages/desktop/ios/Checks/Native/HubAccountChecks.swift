@@ -87,6 +87,12 @@ func accountPolicyChecks() {
     check(disabled && unset.request("/api/projects")?.refusal == .notConfigured && unset.hub.seen.isEmpty && unset.opened.isEmpty, "account: a build without an origin is not configured, sends nothing and opens nothing")
     let asked = [("GET", "/api/projects"), ("GET", "\(hubProject)/snapshot"), ("GET", "\(hubProject)/artifact"), ("POST", "\(hubProject)/comments"), ("POST", "\(hubProject)/agent")]
     check(asked.allSatisfy { HubAccountPolicy.allowed(HubAccountCall(method: $0.0, path: $0.1)) }, "account: project reads, media, comments and agent calls may be asked")
+    let design = "/api/hub-home/design"
+    let attachmentId = String(repeating: "a", count: 64)
+    check(HubAccountPolicy.allowed(HubAccountCall(method: "GET", path: design, query: ["id": attachmentId])), "account: the owner can ask for one published design attachment")
+    let refusedDesign = [HubAccountCall(method: "POST", path: design, query: ["id": attachmentId]),
+        HubAccountCall(method: "GET", path: design, query: ["id": attachmentId, "ref": "main"]), HubAccountCall(method: "GET", path: design, query: ["id": "../other"])]
+    check(refusedDesign.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the attachment read refuses extra routes, refs and methods")
     let drafts = "/api/outgoing-drafts"
     let action = Data(#"{"action":"send","id":"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c","revision":2}"#.utf8)
     let outgoing = [

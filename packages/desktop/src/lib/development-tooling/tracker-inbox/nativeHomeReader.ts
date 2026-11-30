@@ -16,6 +16,7 @@ export function nativeHomeReader(environment: Environment): NativeHomeReader {
 			return (await read?.()) ?? null;
 		},
 		send: trackerHome?.send ?? bridge?.homeChat,
+		design: bridge?.homeAskDesign,
 		inbox: tracker ? phoneTrackerInboxSource(tracker) : bridge?.trackerInbox
 	};
 }

@@ -5,6 +5,7 @@ import type {
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { createNativeHomeStore } from './nativeHome.svelte';
+import type { DesktopBridge } from '../../../models/development-tooling/DesktopBridge.types';
 import type { TrackerInboxSource } from '../../../models/development-tooling/TrackerInbox.types';
 
 /** Where this device reads its Home from. A device with nothing to ask answers null. */
@@ -13,6 +14,7 @@ export interface NativeHomeReader {
 	send?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Pushes changes, and keeps the documents attached to a question. */
 	inbox?: TrackerInboxSource;
+	design?: DesktopBridge['homeAskDesign'];
 }
 
 export type NativeHomeStore = ReturnType<typeof createNativeHomeStore>;

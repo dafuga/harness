@@ -34,7 +34,7 @@ export function guardedProviderCommand(
 	provider: TaskSelection['provider'],
 	origin: string
 ) {
-	if (provider === 'claude') return command;
+	if (provider === 'claude' || provider === 'gemini') return command;
 	return [
 		...command.slice(0, -1),
 		'--disable',

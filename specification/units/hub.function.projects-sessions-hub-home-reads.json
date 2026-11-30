@@ -4,7 +4,7 @@
 	"uid": "u_evpsejqo7k",
 	"kind": "function",
 	"title": "hubHomeReads",
-	"responsibility": "Reads Hub Home's published snapshot and linked computers again on request, one flight each, and drops answers for a closed page or another account.",
+	"responsibility": "Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses after an account switch.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -35,7 +35,7 @@
 			{
 				"name": "hubHomeReads",
 				"type": "HubHomeReads",
-				"description": "read() fetches both sources again; close() ends further reads and closes linked connections."
+				"description": "Includes single-flight Home refreshes, current-account attachment reads, chat writes and disposal."
 			}
 		],
 		"errors": [],
@@ -104,6 +104,11 @@
 			"unit": "reports.module.projects-sessions-realtime-coalesced",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "declared"
 		}
 	],
 	"runtime": {

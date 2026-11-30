@@ -65,6 +65,8 @@ StartLimitIntervalSec=0
 ExecStart=${command('tracker', 'serve', '--config', config, '--role', role)}
 Restart=always
 RestartSec=5
+# A restart must not end the agent tmux sessions this service started.
+KillMode=process
 
 [Install]
 WantedBy=default.target
