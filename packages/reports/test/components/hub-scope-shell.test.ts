@@ -166,3 +166,34 @@ test('the Home page renders the dashboard, and other pages render their own body
 	expect(shell('tasks')).not.toContain('hs-dashboard');
 	expect(shell('tasks')).toContain('Page body');
 });
+
+test('Vault appears in More and sidebar only when onOpenVault is provided, with pending badge', () => {
+	const without = shell('home');
+	expect(sidebar(without)).not.toContain('data-action="vault"');
+	expect(tabbar(without)).not.toContain('data-action="vault"');
+
+	const withVault = strip(
+		render(HubPagesShell, {
+			props: {
+				activePage: 'home',
+				scope: 'both',
+				alerts: { ...alerts, vaultPending: 2 },
+				mockMode: false,
+				tiles,
+				onNavigate: () => {},
+				onScopeChange: () => {},
+				onOpenVault: () => {},
+				children: words('Page body'),
+				computers: words('Laptop and phone'),
+				quota: words('Quota meters')
+			} as never
+		}).body
+	);
+	expect(text(sidebar(withVault))).toContain('Vault 2');
+	const moreMenu =
+		tabbar(withVault).match(/<details class="hs-more"[\s\S]*?<\/details>/)?.[0] ?? '';
+	const moreSummary = moreMenu.match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '';
+	expect(text(moreSummary)).toBe('More 2');
+	expect(moreMenu).toContain('data-action="vault"');
+	expect(text(moreMenu)).toContain('Vault 2');
+});
