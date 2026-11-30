@@ -32,7 +32,7 @@ export function planPrompt(scope: PipelineScope, goal: string): string {
 	});
 	return prompt(
 		[
-			'Plan the module contracts for this goal. Cover each selected unit exactly once and only its owned files.',
+			'Plan the module contracts for this goal. Cover each selected unit exactly once and only its owned files. Give every unit a distinct responsibility grounded in its actual symbols, even when the stored descriptions are identical.',
 			'Check gaps, overlapping responsibilities and cycles. Cover each listed dependency. The script retains external dependencies from the registry.',
 			'For each edge name the shared interface (actual export, protocol or configuration binding), identify its owner by unit id and describe what the consumer needs.',
 			'Use one actual binding name per interface field. Multiple bindings from one owner require multiple entries. Never put a comma-separated list of names in an interface field.'

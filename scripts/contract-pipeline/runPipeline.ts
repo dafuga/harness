@@ -40,9 +40,9 @@ export async function runPipeline(
 	const run = pipelineSession(scope, options, io);
 	if (io.locked) {
 		const registered = {
-			modules: scope.units.map(({ id, responsibility }) => ({
+			modules: scope.units.map(({ id }) => ({
 				id,
-				responsibility,
+				responsibility: id,
 				dependencies: []
 			}))
 		};
