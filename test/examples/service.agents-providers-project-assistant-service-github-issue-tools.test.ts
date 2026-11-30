@@ -1,7 +1,7 @@
 import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import type { GitHubAppAdapter } from '../../src/adapters/agents-providers/GitHubAppAdapter';
+import { GitHubAppAdapter } from '../../src/adapters/agents-providers/GitHubAppAdapter';
 import { ProjectAssistantError } from '../../src/core/agents-providers/ProjectAssistantError';
 import { githubIssueTools } from '../../src/services/agents-providers/project-assistant-service/githubIssueTools';
 
@@ -18,8 +18,20 @@ function record(state: string, input: unknown, output: unknown): void {
 		[{ name: state, input, output }]
 	);
 }
-function github(read: ReturnType<typeof vi.fn>): GitHubAppAdapter {
-	return { repoQualifier: 'repo:acme/app', repoPath: '/repos/acme/app', read } as GitHubAppAdapter;
+function github(read: GitHubAppAdapter['read']): GitHubAppAdapter {
+	const adapter = new GitHubAppAdapter({
+		appId: 'test-app',
+		installationId: 'test-installation',
+		owner: 'acme',
+		repo: 'app',
+		key: {
+			async withKey() {
+				throw new Error('The GitHub fixture must never sign a request');
+			}
+		}
+	});
+	adapter.read = read;
+	return adapter;
 }
 function tool(adapter: GitHubAppAdapter, name: string) {
 	const definition = githubIssueTools(adapter).find((item) => item.name === name);

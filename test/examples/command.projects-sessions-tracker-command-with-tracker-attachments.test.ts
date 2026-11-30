@@ -60,7 +60,9 @@ test('A flag with no --spec, --doc or --design is returned as is', async () => {
 });
 
 test('A flag with --spec sends the collected attachments in the request body', async () => {
-	const attachments = [{ kind: 'spec', title: 'a.md', markdown: '# A' }];
+	const attachments: Awaited<ReturnType<typeof collectTrackerAttachments>> = [
+		{ kind: 'spec', title: 'a.md', markdown: '# A' }
+	];
 	vi.mocked(collectTrackerAttachments).mockResolvedValue(attachments);
 	const input = {
 		command: 'flag',
@@ -89,7 +91,7 @@ test('A flag with --spec sends the collected attachments in the request body', a
 });
 
 test('A release command with --doc and --design also collects attachments', async () => {
-	const attachments = [
+	const attachments: Awaited<ReturnType<typeof collectTrackerAttachments>> = [
 		{ kind: 'doc', title: 'n.md', markdown: 'x' },
 		{ kind: 'design', title: 'Design canvas', url: 'https://canvas.example.com/1' }
 	];

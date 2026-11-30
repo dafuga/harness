@@ -37,7 +37,7 @@ vi.mock('node:net', () => ({
 const run = async (
 	config: TrackerNodeConfig,
 	status: TrackerHealthStatus,
-	state = { checks: {} }
+	state: Parameters<typeof trackerHealthStatusChecks>[2]['state'] = { checks: {} }
 ) => {
 	const input = { config, status, now, state };
 	return { input, output: await trackerHealthStatusChecks(config, status, { now, state }) };
