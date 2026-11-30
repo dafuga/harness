@@ -4,6 +4,7 @@ import { nextTrackerClock } from '../../../utils/projects-sessions/nextTrackerCl
 import type { TrackerLocalOperation, TrackerOperation } from '../TrackerOperationRepository.types';
 
 const maxTitleCodePoints = 70;
+export const originalTitlePrefix = 'Original title: ';
 
 export function localTrackerOperation(
 	database: SqliteDatabase,
@@ -32,7 +33,7 @@ export function operationActor(actor: string | null | undefined): string | null 
 function compactTitleFields(fields: TrackerOperation['fields']): TrackerOperation['fields'] {
 	const title = fields.title;
 	if (typeof title !== 'string' || [...title].length <= maxTitleCodePoints) return fields;
-	const original = `Original title: ${title}`;
+	const original = originalTitlePrefix + title;
 	const note = fields['note+'];
 	return {
 		...fields,
