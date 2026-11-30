@@ -15,6 +15,7 @@
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
+			"hub.component.projects-sessions-module-progress",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
 			"reports.component.shared-primitives-atoms-html-p"
@@ -93,6 +94,11 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-notifications",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.projects-sessions-module-progress",
 			"via": "import",
 			"origin": "derived"
 		},

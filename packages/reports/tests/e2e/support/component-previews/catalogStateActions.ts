@@ -17,6 +17,11 @@ import { prepareDesktopGameState } from './desktopGameStateActions';
 import type { CatalogPreparation, CatalogStateAction } from './catalogStateActions.types';
 
 const actions: Record<string, CatalogStateAction> = {
+	'hub.component.projects-sessions-module-progress:': async (component) => {
+		await component.getByText('Module progress', { exact: true }).click();
+		await expect(component.getByRole('region', { name: 'Harness', exact: true })).toBeVisible();
+		await expect(component.getByRole('region', { name: 'Harbor', exact: true })).toBeVisible();
+	},
 	'desktop.component.game-live-ai:': async (component) => {
 		await component.getByRole('button', { name: 'Live AI video…' }).click();
 		const dialog = component.getByRole('dialog', { name: 'Live AI video' });

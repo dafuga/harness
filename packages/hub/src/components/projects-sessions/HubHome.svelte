@@ -20,6 +20,7 @@
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
+	import ModuleProgress from './ModuleProgress.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeBoard from '$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte';
@@ -169,7 +170,10 @@
 					receipt={source.receipt}
 					{needsOnly}
 				/>
-			{:else}<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />{/if}
+			{:else}
+				<ModuleProgress status={snapshot?.liveOverview?.moduleStatus} />
+				<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />
+			{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs

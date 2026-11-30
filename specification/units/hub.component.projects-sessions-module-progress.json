@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-module-progress",
+	"uid": "u_edy5tfc5wc",
+	"kind": "component",
+	"title": "ModuleProgress",
+	"responsibility": "Displays contract, build, queue and rate readings for Harness and Harbor on Hub Home.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-details",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-atoms-html-summary",
+			"reports.component.shared-primitives-atoms-html-time"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/ModuleProgress.svelte"],
+		"symbols": ["ModuleProgress"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ModuleProgress.status",
+				"type": "HomeLiveOverview['moduleStatus']",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Aggregate supplied by a linked computer. Defaults to undefined and displays a waiting message."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ModuleProgress",
+				"type": "markup",
+				"description": "Collapsible project summaries with a Lisbon read timestamp and explicit unavailable readings."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-details",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-time",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/ModuleProgress.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/ModuleProgress.svelte"
+			}
+		]
+	},
+	"scenarios": ["hub-module-progress"],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
