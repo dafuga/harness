@@ -23,7 +23,7 @@ export class CdpPageClient {
 	}
 
 	static async connect(wsUrl: string, timeoutMs = 8_000): Promise<CdpPageClient> {
-		const ws = new WebSocket(wsUrl, { handshakeTimeout: timeoutMs });
+		const ws = new WebSocket(debuggerWebSocketUrl(wsUrl), { handshakeTimeout: timeoutMs });
 		await new Promise<void>((resolve, reject) => {
 			ws.once('open', () => resolve());
 			ws.once('error', () => reject(new ExpectedCliError('Could not connect to CDP endpoint.')));
@@ -85,26 +85,17 @@ export class CdpPageClient {
 	}
 }
 
-/** Resolves a page target WebSocket URL matching the requested site from an HTTP or WS CDP endpoint. */
+/** Resolves a local page target matching the requested site from an HTTP or WebSocket CDP endpoint. */
 export async function resolveCdpPageTarget(
 	browserEndpoint: string,
 	site: string,
 	targetFilter?: string
 ): Promise<{ targetId: string; wsUrl: string; hostname: string }> {
-	if (browserEndpoint.startsWith('ws://') || browserEndpoint.startsWith('wss://')) {
-		return { targetId: 'direct-ws', wsUrl: browserEndpoint, hostname: site };
+	const endpoint = localDebuggerUrl(browserEndpoint);
+	if (isWebSocket(endpoint)) {
+		return { targetId: 'direct-ws', wsUrl: endpoint.href, hostname: site };
 	}
-	const listUrl = new URL('/json/list', browserEndpoint).toString();
-	let targets: CdpTargetDescriptor[];
-	try {
-		const response = await fetch(listUrl, { signal: AbortSignal.timeout(5_000) });
-		if (!response.ok) {
-			throw new ExpectedCliError('Could not list tabs from CDP browser endpoint.');
-		}
-		targets = (await response.json()) as CdpTargetDescriptor[];
-	} catch {
-		throw new ExpectedCliError('Could not list tabs from CDP browser endpoint.');
-	}
+	const targets = await discoverTargets(endpoint);
 	const pages = targets.filter(
 		(t) => t.type === 'page' && typeof t.webSocketDebuggerUrl === 'string'
 	);
@@ -118,11 +109,53 @@ export async function resolveCdpPageTarget(
 		);
 	}
 	const chosen = matched[0];
+	const socket = debuggerWebSocketUrl(chosen.webSocketDebuggerUrl ?? '');
+	const protocol = endpoint.protocol === 'https:' ? 'wss:' : 'ws:';
+	if (socket.host !== endpoint.host || socket.protocol !== protocol) {
+		throw new ExpectedCliError('CDP WebSocket must match the discovery endpoint.');
+	}
 	return {
 		targetId: chosen.id,
-		wsUrl: chosen.webSocketDebuggerUrl ?? '',
+		wsUrl: socket.href,
 		hostname: new URL(chosen.url).hostname
 	};
+}
+
+async function discoverTargets(endpoint: URL): Promise<CdpTargetDescriptor[]> {
+	try {
+		const response = await fetch(new URL('/json/list', endpoint), {
+			redirect: 'error',
+			signal: AbortSignal.timeout(5_000)
+		});
+		if (!response.ok) throw new Error();
+		const targets: unknown = await response.json();
+		if (!Array.isArray(targets)) throw new Error();
+		return targets as CdpTargetDescriptor[];
+	} catch {
+		throw new ExpectedCliError('Could not list tabs from CDP browser endpoint.');
+	}
+}
+
+function localDebuggerUrl(address: string): URL {
+	const url = URL.parse(address);
+	const loopback = url?.hostname === '127.0.0.1' || url?.hostname === '[::1]';
+	if (!url || !loopback || url.username || url.password) {
+		throw new ExpectedCliError('CDP endpoint must use a numeric loopback address.');
+	}
+	if (!isWebSocket(url) && url.protocol !== 'http:' && url.protocol !== 'https:') {
+		throw new ExpectedCliError('CDP endpoint must use HTTP or WebSocket.');
+	}
+	return url;
+}
+
+function debuggerWebSocketUrl(address: string): URL {
+	const url = localDebuggerUrl(address);
+	if (!isWebSocket(url)) throw new ExpectedCliError('CDP debugger must use WebSocket.');
+	return url;
+}
+
+function isWebSocket(url: URL): boolean {
+	return url.protocol === 'ws:' || url.protocol === 'wss:';
 }
 
 function matchesTarget(target: CdpTargetDescriptor, site: string, filter?: string): boolean {
