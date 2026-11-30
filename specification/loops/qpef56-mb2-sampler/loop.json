@@ -2,7 +2,7 @@
 	"name": "qpef56-mb2-sampler",
 	"goal": "Keep sampling and publishing fresh MB2 resource readings when host metrics or one telemetry dependency stalls, and verify recovery without a Tracker service restart.",
 	"createdAt": "2026-11-30T08:38:12.296Z",
-	"updatedAt": "2026-11-30T10:59:02.273Z",
+	"updatedAt": "2026-11-30T11:17:26.545Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T11:17:26.545Z",
+			"evidence": "siblings-10c7f4c8-18f5-4bd2-abed-a8c261d2348a.json"
 		},
 		{
 			"id": "verify",
