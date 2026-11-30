@@ -20,7 +20,8 @@ types, styles, migrations, native tools, and other units outside the example tes
 | [H5](wave-5.json) |       112 |    343 |      16 | Codex Sol and 9 recovered Sonnet contracts |
 | [H6](wave-6.json) |       101 |    246 |      24 | Codex Sol                                  |
 | [H7](wave-7.json) |        27 |     55 |      47 | Codex Sol                                  |
-| Total             |       618 |  3,199 |     112 |                                            |
+| [H8](wave-8.json) |       193 |    970 |       3 | Sonnet 5.5                                 |
+| Total             |       811 |  4,169 |     115 |                                            |
 
 Of the 2,640 active units in the pinned registry, 2,056 already appear in a checked-in scenario.
 The module coordinator's earlier contracts account for 152 more, and these waves account for
@@ -78,3 +79,13 @@ Worker verification uses a representative fixture workload for each executable u
 one pinned snapshot read or one render of a populated Home state. The owning test records
 latency and process memory with its revision and fixture provenance. Browser cases record
 navigation timing and renderer memory on the registered viewport matrix.
+
+## Wave 8
+
+Wave 8 covers the 196 active units at `22b81eab64` that had no scenario, peer contract, or wave
+entry. Sonnet 5.5 sessions wrote them and separate Sonnet 5.5 sessions reviewed them (Daniel,
+30 November 2026). The first review passed 189 of 196 entries, and the other 7 passed a fresh
+review after repair. Opus 5.5 spot-checked 19 random passing contracts: 18 passed. The failed one
+and one with a missing import path were repaired and passed another Sonnet review. The reviews
+read the source and ran no test suites. Each `review.contract_sha256` is the SHA-256 of the
+contract without its `review` key, as compact JSON with sorted keys.
