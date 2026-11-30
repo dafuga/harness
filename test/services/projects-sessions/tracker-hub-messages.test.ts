@@ -64,7 +64,7 @@ function thread(itemId: string) {
 }
 
 function port(result: 'delivered' | 'busy' | 'missing' | 'unsubmitted' = 'delivered') {
-	const deliver = vi.fn(async () => result);
+	const deliver = vi.fn(async (_input: { observeOnly?: boolean }) => result);
 	const driver: TrackerWatchdogPort = {
 		scan: async () => [],
 		nudge: async () => false,
@@ -176,7 +176,13 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 	await poll(signal);
 	now += 60_000;
 	await poll(signal);
-	expect(deliver).toHaveBeenCalledTimes(1);
+	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(1);
+	expect(thread(itemId)).toMatchObject([{ id, status: 'pending' }]);
+	now += 60_000;
+	await poll(signal);
+	now += 60_000;
+	await poll(signal);
+	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(2);
 	expect(thread(itemId)).toMatchObject([
 		{ id, status: 'refused', reason: expect.stringContaining('composer') }
 	]);
