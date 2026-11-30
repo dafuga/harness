@@ -13,22 +13,25 @@ test('queue compare-and-swap retains simultaneous writers and commits without to
 	const f = await moduleTaskFixture();
 	try {
 		const repository = new ModuleTaskRepository(f.root);
+		const updates = new Map<number, number>();
 		await observedTaskOperation(
 			'repository.agents-providers-module-task',
 			'six-concurrent-git-queue-transactions',
 			() =>
 				Promise.all(
 					Array.from({ length: 6 }, (_, i) =>
-						repository.update((q) =>
-							q.features.push({
+						new ModuleTaskRepository(f.root).update((q) => {
+							updates.set(i, (updates.get(i) ?? 0) + 1);
+							return q.features.push({
 								id: `feature-${i}`,
 								goal: 'Build checkout',
 								tldr: 'Shared context'
-							})
-						)
+							});
+						})
 					)
 				)
 		);
+		expect([...updates.values()]).toEqual([1, 1, 1, 1, 1, 1]);
 		const snapshot = await repository.read();
 		expect(snapshot.data.features).toHaveLength(6);
 		expect(
