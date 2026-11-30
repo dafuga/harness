@@ -29,37 +29,44 @@
 			{
 				"name": "guardedHomeSender.state",
 				"type": "Readings",
-				"required": true
+				"required": true,
+				"description": "The current account and its published Home snapshot."
 			},
 			{
 				"name": "guardedHomeSender.reading",
 				"type": "Reading",
-				"required": true
+				"required": true,
+				"description": "The active Home reader captured before refreshing the selected decision."
 			},
 			{
 				"name": "guardedHomeSender.actor",
 				"type": "() => string | undefined",
-				"required": true
+				"required": true,
+				"description": "Reads the current Hub session actor ID when the decision is sent."
 			},
 			{
 				"name": "guardedHomeSender.refresh",
 				"type": "() => Promise<void>",
-				"required": true
+				"required": true,
+				"description": "Refreshes Home and its linked computers for the active account."
 			},
 			{
 				"name": "guardedHomeReceipt.api",
 				"type": "BrowserApi",
-				"required": true
+				"required": true,
+				"description": "The signed-in browser client that reads Home chat receipts."
 			},
 			{
 				"name": "guardedHomeReceipt.reading",
 				"type": "Reading",
-				"required": true
+				"required": true,
+				"description": "The reader active when the receipt is requested."
 			},
 			{
 				"name": "guardedHomeReceipt.refresh",
 				"type": "() => Promise<void>",
-				"required": true
+				"required": true,
+				"description": "Refreshes Home when its current reader receives a refusal."
 			},
 			{
 				"name": "hubHomeReads.options",
@@ -84,28 +91,33 @@
 					{
 						"name": "guardedHomeSender.state",
 						"type": "Readings",
-						"required": true
+						"required": true,
+						"description": "The current account and its published Home snapshot."
 					},
 					{
 						"name": "guardedHomeSender.reading",
 						"type": "Reading",
-						"required": true
+						"required": true,
+						"description": "The active Home reader captured before refreshing the selected decision."
 					},
 					{
 						"name": "guardedHomeSender.actor",
 						"type": "() => string | undefined",
-						"required": true
+						"required": true,
+						"description": "Reads the current Hub session actor ID when the decision is sent."
 					},
 					{
 						"name": "guardedHomeSender.refresh",
 						"type": "() => Promise<void>",
-						"required": true
+						"required": true,
+						"description": "Refreshes Home and its linked computers for the active account."
 					}
 				],
 				"outputs": [
 					{
 						"name": "guardedHomeSender",
-						"type": "HubHomeReads['send']"
+						"type": "HubHomeReads['send']",
+						"description": "Sends a Home message after resolving a displayed choice against the active reader."
 					}
 				],
 				"errors": [],
@@ -117,23 +129,27 @@
 					{
 						"name": "guardedHomeReceipt.api",
 						"type": "BrowserApi",
-						"required": true
+						"required": true,
+						"description": "The signed-in browser client that reads Home chat receipts."
 					},
 					{
 						"name": "guardedHomeReceipt.reading",
 						"type": "Reading",
-						"required": true
+						"required": true,
+						"description": "The reader active when the receipt is requested."
 					},
 					{
 						"name": "guardedHomeReceipt.refresh",
 						"type": "() => Promise<void>",
-						"required": true
+						"required": true,
+						"description": "Refreshes Home when its current reader receives a refusal."
 					}
 				],
 				"outputs": [
 					{
 						"name": "guardedHomeReceipt",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Reads a Home chat receipt and refreshes the current reading after a refusal."
 					}
 				],
 				"errors": [],
