@@ -43,6 +43,59 @@ export async function captureBoardState(page: Page, info: TestInfo, state: strin
 	await page.screenshot({ path: info.outputPath(`${label}-${state}.png`) });
 }
 
+export async function noSidewaysScroll(page: Page) {
+	const [wide, view] = await page.evaluate(() => [
+		document.documentElement.scrollWidth,
+		document.documentElement.clientWidth
+	]);
+	expect(wide).toBeLessThanOrEqual(view);
+}
+
+/** A finger moving sideways across the cards. */
+export async function swipe(page: Page, from: number, to: number) {
+	const cards = page.locator('.hb-columns');
+	const box = (await cards.boundingBox())!;
+	for (const [type, x] of [
+		['pointerdown', from],
+		['pointerup', to]
+	] as const)
+		await cards.dispatchEvent(type, {
+			pointerId: 7,
+			pointerType: 'touch',
+			isPrimary: true,
+			clientX: x,
+			clientY: box.y + 40,
+			bubbles: true
+		});
+}
+
+export const tasks = (page: Page, surface: AppSurface) =>
+	page
+		.getByRole('navigation', { name: surface === 'phone' ? 'Main tabs' : 'Pages' })
+		.getByRole('button', { name: /^Tasks/ });
+
+export async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
+	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
+	await page.getByRole('button', { name: /^Open chat with / }).first().click();
+	const chat = page.getByRole('complementary', { name: / chat$/ });
+	await expect(chat).toBeVisible();
+	await captureBoardState(page, info, 'agents-tab-chat');
+	await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
+	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close / }));
+}
+
+export async function checkPhoneTaskDetail(page: Page, info: TestInfo) {
+	await page.getByRole('region', { name: 'Waiting', exact: true }).locator('.hb-open').first().click();
+	const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
+	const close = detail.getByRole('button', { name: 'Close viewer', exact: true });
+	await expect(detail).toBeVisible();
+	await captureBoardState(page, info, 'task-detail');
+	await expectClearOfPhoneStatusBar(detail.getByRole('heading', { level: 2 }).first());
+	await expectClearOfPhoneStatusBar(close);
+	await close.click();
+}
+
 function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
 	const host = window as unknown as Record<string, never> & {
 		harness?: Record<string, unknown>;
@@ -96,6 +149,14 @@ export async function appBoard(
 		OwnerHomeSnapshot | null
 	]);
 	await page.goto('/');
+}
+
+export async function openBoardProjects(page: Page, surface: AppSurface) {
+	const phone = surface === 'phone';
+	const navigation = page.getByRole('navigation', { name: phone ? 'Main tabs' : 'Pages' });
+	if (phone) await navigation.getByText('More', { exact: true }).click();
+	await navigation.getByRole('button', { name: 'Projects', exact: true }).click();
+	await page.getByRole('button', { name: 'Open projects', exact: true }).click();
 }
 
 export const sent = (page: Page) =>
