@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-command.projects-sessions-tracker-command-run-tracker-host-work",
+	"title": "command.projects-sessions-tracker-command-run-tracker-host-work examples",
+	"kind": "headless",
+	"units": ["command.projects-sessions-tracker-command-run-tracker-host-work"],
+	"builds": [],
+	"states": [
+		{
+			"id": "runs-command-under-a-lease-and-returns-its-exit-code",
+			"title": "Claims the lease, runs the command, returns its exit code and releases the lease",
+			"coverage": "required"
+		},
+		{
+			"id": "signal-exit-maps-to-128-plus-signal-number",
+			"title": "Returns 128 plus the signal number when the child dies from a signal",
+			"coverage": "required"
+		},
+		{
+			"id": "usage-error-without-run-id-or-command",
+			"title": "Prints usage and returns 2 when the run id or the command is missing or the kind is unknown",
+			"coverage": "required"
+		},
+		{
+			"id": "refused-lease-stops-before-running",
+			"title": "Returns 1 without running the command when the lease request is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "spawn-failure-still-releases-the-lease",
+			"title": "Returns 1 and still releases the lease when the command cannot start",
+			"coverage": "required"
+		},
+		{
+			"id": "failed-lease-renewal-terminates-and-fails-the-run",
+			"title": "Terminates the command and returns 1 when a lease renewal is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "auto-host-runs-heavy-test-locally-when-this-computer-fits",
+			"title": "Routes an auto host to this computer when it fits, wrapping the command in harness resources run",
+			"coverage": "required"
+		},
+		{
+			"id": "auto-host-routes-to-reachable-remote-mac-over-ssh",
+			"title": "Picks a reachable fitting Mac and runs the quoted command there over ssh under a lease",
+			"coverage": "required"
+		},
+		{
+			"id": "auto-host-error-messages",
+			"title": "Reports a missing run id, a failed placement, a missing estimate and unreachable computers",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"runs-command-under-a-lease-and-returns-its-exit-code",
+				"signal-exit-maps-to-128-plus-signal-number",
+				"usage-error-without-run-id-or-command",
+				"refused-lease-stops-before-running",
+				"spawn-failure-still-releases-the-lease",
+				"failed-lease-renewal-terminates-and-fails-the-run",
+				"auto-host-runs-heavy-test-locally-when-this-computer-fits",
+				"auto-host-routes-to-reachable-remote-mac-over-ssh",
+				"auto-host-error-messages"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"runs-command-under-a-lease-and-returns-its-exit-code",
+				"signal-exit-maps-to-128-plus-signal-number",
+				"usage-error-without-run-id-or-command",
+				"refused-lease-stops-before-running",
+				"spawn-failure-still-releases-the-lease",
+				"failed-lease-renewal-terminates-and-fails-the-run",
+				"auto-host-runs-heavy-test-locally-when-this-computer-fits",
+				"auto-host-routes-to-reachable-remote-mac-over-ssh",
+				"auto-host-error-messages"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"runs-command-under-a-lease-and-returns-its-exit-code",
+				"signal-exit-maps-to-128-plus-signal-number",
+				"usage-error-without-run-id-or-command",
+				"refused-lease-stops-before-running",
+				"spawn-failure-still-releases-the-lease",
+				"failed-lease-renewal-terminates-and-fails-the-run",
+				"auto-host-runs-heavy-test-locally-when-this-computer-fits",
+				"auto-host-routes-to-reachable-remote-mac-over-ssh",
+				"auto-host-error-messages"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
