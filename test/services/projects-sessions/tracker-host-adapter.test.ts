@@ -4,12 +4,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
 import { TrackerAdapterSourceRepository } from '../../../src/repositories/projects-sessions/TrackerAdapterSourceRepository';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { trackerHostEffectsSchema } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
 
 const now = () => 1_800_000_000_000;
 const node = 'daniel-primary-mbp';
-const adapterId = 'github:example/widgets';
+const adapterId = 'github:dafuga/buildflexity';
 const signal = new AbortController().signal;
 
 test('polls existing GitHub sources only for the designated owner with the isolated CLI profile', () =>
@@ -33,10 +34,10 @@ async function proveDesignatedPoll(root: string) {
 			adapter: {
 				github: { executable, configDirectory },
 				followUp: {
-					target: 'example/widgets',
-					author: 'fixture-tester',
+					target: 'dafuga/buildflexity',
+					author: 'AndriyParik',
 					additionalAuthors: ['second-tester'],
-					titlePrefix: 'Fixture Widgets',
+					titlePrefix: 'BuildFlexity',
 					issueInstructions: 'Use the normal release gate.',
 					instructions: 'Tester owns acceptance for #{issue}.'
 				},
@@ -54,6 +55,7 @@ async function proveDesignatedPoll(root: string) {
 		await runtime.adapter!.tick(signal);
 		await verifyPolledSource(runtime, { events, configDirectory });
 		await verifyCommentPreview(runtime);
+		verifyGithubAppLogins(executable, configDirectory);
 	} finally {
 		vi.unstubAllEnvs();
 		database.close();
@@ -65,10 +67,10 @@ function seedSource(database: DatabaseSync) {
 	database.exec("INSERT INTO adapter_runner VALUES (1, 'another-node')");
 	const config = {
 		type: 'github',
-		target: 'example/widgets',
+		target: 'dafuga/buildflexity',
 		kind: 'task',
 		agent: 'fixture',
-		project: 'fixture',
+		project: 'buildflexity',
 		auto_launch: 'never',
 		include_labels: [],
 		exclude_labels: [],
@@ -88,16 +90,20 @@ async function verifyPolledSource(
 	).toEqual({ cursor: now(), last_run: now(), last_error: null });
 	const listed = await runtime.items.handle(new Request('http://tracker-fixture.invalid/items'));
 	expect(await listed.json()).toMatchObject([
-		{ title: 'Fixture Widgets #17: Fixture issue', priority: 'urgent' }
+		{
+			title: 'BuildFlexity #17: Fixture issue',
+			priority: 'urgent',
+			adapter_instructions: expect.stringContaining('Keep this issue open for Andriy')
+		}
 	]);
 	const requests = readFileSync(events, 'utf8')
 		.trim()
 		.split('\n')
 		.map((line) => JSON.parse(line));
 	expect(requests.map(({ argv }) => argv.at(-1))).toEqual([
-		expect.stringContaining('repos/example/widgets/issues?state=all'),
-		'repos/example/widgets/issues/17/timeline?per_page=100',
-		expect.stringContaining('repos/example/widgets/issues/comments?since=')
+		expect.stringContaining('repos/dafuga/buildflexity/issues?state=all'),
+		'repos/dafuga/buildflexity/issues/17/timeline?per_page=100',
+		expect.stringContaining('repos/dafuga/buildflexity/issues/comments?since=')
 	]);
 	for (const { argv, profile, token } of requests) {
 		expect(argv.slice(0, 5)).toEqual(['api', '--hostname', 'github.com', '--method', 'GET']);
@@ -105,6 +111,25 @@ async function verifyPolledSource(
 		expect(profile.endsWith(configDirectory)).toBe(true);
 		expect(token).toBe(false);
 	}
+}
+
+function verifyGithubAppLogins(executable: string, configDirectory: string) {
+	const result = trackerHostEffectsSchema.safeParse({
+		mode: 'active',
+		checkpoint: 'fixture',
+		adapter: {
+			github: { executable, configDirectory },
+			followUp: {
+				target: 'dafuga/buildflexity',
+				author: 'AndriyParik',
+				additionalAuthors: ['app/buildflexity-qa-bot', 'other-app[bot]'],
+				titlePrefix: 'BuildFlexity',
+				issueInstructions: 'Use the normal release gate.',
+				instructions: 'Tester owns acceptance for #{issue}.'
+			}
+		}
+	});
+	expect(result.success).toBe(true);
 }
 
 async function verifyCommentPreview(runtime: TrackerNativeRuntimeService) {
@@ -115,7 +140,7 @@ async function verifyCommentPreview(runtime: TrackerNativeRuntimeService) {
 			{
 				action: 'create',
 				external_id: 'comment:199',
-				url: 'https://github.com/example/widgets/issues/17#issuecomment-199',
+				url: 'https://github.com/dafuga/buildflexity/issues/17#issuecomment-199',
 				auto_launch: false,
 				priority: 'urgent'
 			}
@@ -135,11 +160,11 @@ const issue = {
 	id: 100, number: 17, title: 'Fixture issue', state: 'open', labels: [],
 	created_at: new Date(1799999980000).toISOString(),
 	updated_at: new Date(1799999980000).toISOString(),
-	user: { login: 'fixture-tester' }
+	user: { login: 'buildflexity-qa-bot[bot]' }
 };
 if (query.includes('/comments')) {
 	process.stdout.write(JSON.stringify([[{
-		id: 199, issue_url: 'https://api.github.com/repos/example/widgets/issues/17',
+		id: 199, issue_url: 'https://api.github.com/repos/dafuga/buildflexity/issues/17',
 		created_at: new Date(1799999900000).toISOString(),
 		body: 'Correction: retry is unavailable', user: { type: 'User', login: 'second-tester' }
 	}]]));
