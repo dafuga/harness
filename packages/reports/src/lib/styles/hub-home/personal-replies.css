@@ -1,0 +1,210 @@
+/* @harness-uid u_5rr43vn4s2 */
+/* Reply tasks: a compact list card and a detail panel. Colours come from --hx-* tokens,
+   which already switch between light and dark, so no colour literals appear here. */
+
+.reply-card,
+.reply-detail {
+	display: grid;
+	gap: var(--hx-space-12);
+	min-width: 0;
+	padding: var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text);
+	font-size: var(--hx-type-size-sm);
+	overflow-wrap: anywhere;
+	transition:
+		opacity 300ms ease,
+		transform 300ms ease;
+}
+
+.reply-card-top,
+.reply-detail-head,
+.reply-send-head,
+.reply-send-actions,
+.reply-card-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8);
+}
+
+.reply-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--hx-space-4) var(--hx-space-8);
+	border-radius: var(--hx-radius-compact);
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-primary);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.reply-chip[data-chip='done'] {
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success);
+}
+
+.reply-chip[data-chip='move'] {
+	background: var(--hx-color-background);
+	color: var(--hx-color-text-supporting);
+}
+
+.reply-area {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+}
+
+.reply-card-title,
+.reply-detail-title {
+	margin: 0;
+	color: var(--hx-color-text);
+	font-size: var(--hx-type-size-base);
+	font-weight: var(--hx-style-weight-semibold);
+	overflow-wrap: anywhere;
+}
+
+.reply-card-preview {
+	display: -webkit-box;
+	margin: 0;
+	color: var(--hx-color-text-supporting);
+	line-height: 1.45;
+	white-space: pre-line;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.reply-card-actions {
+	justify-content: flex-end;
+}
+
+/* Touch targets stay at least 44px tall for the card and detail buttons. */
+.reply-card-actions button,
+.reply-detail-head .reply-close,
+.reply-chat,
+.reply-send-actions button {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+.reply-detail-head .reply-close {
+	margin-left: auto;
+}
+
+.reply-received {
+	display: grid;
+	gap: var(--hx-space-4);
+	margin: 0;
+	padding: var(--hx-space-12);
+	border-left: var(--hx-border-thick) solid var(--hx-color-primary);
+	border-radius: var(--hx-radius-compact);
+	background: var(--hx-color-surface);
+}
+
+.reply-received p {
+	margin: 0;
+}
+
+.reply-received-meta,
+.reply-send-to,
+.reply-helper,
+.reply-edited {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+}
+
+.reply-chat {
+	justify-self: start;
+}
+
+.reply-send-card {
+	display: grid;
+	gap: var(--hx-space-8);
+	padding: var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-compact);
+	background: var(--hx-color-background);
+}
+
+.reply-send-head {
+	justify-content: space-between;
+}
+
+.reply-send-head h4 {
+	margin: 0;
+	font-size: var(--hx-type-size-compact);
+}
+
+.reply-send-to {
+	display: block;
+}
+
+.reply-body textarea {
+	width: 100%;
+	min-height: 6rem;
+	resize: vertical;
+	font: inherit;
+}
+
+.reply-send-actions {
+	justify-content: flex-end;
+}
+
+.reply-send-actions .reply-send {
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+
+.reply-receipt,
+.reply-notice {
+	margin: 0;
+	color: var(--hx-color-text-supporting);
+}
+
+.reply-notice {
+	color: var(--hx-color-error);
+}
+
+.reply-history h4 {
+	margin: 0 0 var(--hx-space-4);
+	font-size: var(--hx-type-size-compact);
+}
+
+.reply-history ol {
+	display: grid;
+	gap: var(--hx-space-4);
+	margin: 0;
+	padding-left: var(--hx-space-16);
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-xs);
+}
+
+.reply-detail[data-phase='leaving'] {
+	opacity: 0;
+	transform: translateY(var(--hx-space-4));
+}
+
+@media (max-width: 560px) {
+	.reply-card,
+	.reply-detail {
+		padding: var(--hx-space-12);
+	}
+
+	.reply-send-actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.reply-send-actions .reply-send {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reply-card,
+	.reply-detail {
+		transition: none;
+	}
+}
