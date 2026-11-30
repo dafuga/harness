@@ -26,7 +26,7 @@
 				"name": "NativeAccountMenu.surface",
 				"type": "'mac' | 'phone'",
 				"required": true,
-				"description": "Which app shows the menu. The phone also links to the Needs you inbox and to Plans and schedule."
+				"description": "Which app shows the menu. Both apps link to the Needs you inbox. The phone also links to Plans and schedule."
 			},
 			{
 				"name": "NativeAccountMenu.devices",
@@ -46,7 +46,7 @@
 			{
 				"name": "NativeAccountMenu",
 				"type": "markup",
-				"description": "The signed-in line, then the devices or Connection button, the phone links and Sign out."
+				"description": "The signed-in line, optional Linked devices or Connection button, Needs you inbox, Plans and schedule on iPhone, Settings, and Sign out."
 			}
 		],
 		"errors": [],
