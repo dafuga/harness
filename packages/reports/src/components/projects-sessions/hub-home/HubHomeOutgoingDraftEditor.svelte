@@ -79,11 +79,17 @@
 				</hx-p>
 			{/if}
 		</hx-div>
-		<hx-label
-			>{source.channel === 'post' ? 'Destination' : 'To'}
-			<hx-input bind:value={recipients} required />
-		</hx-label>
-		{#if ccField}<hx-label>Cc <hx-input bind:value={copies} /></hx-label>{/if}
+		<DictationField disabled={pending}>
+			<hx-label>
+				{source.channel === 'post' ? 'Destination' : 'To'}
+				<hx-input bind:value={recipients} required />
+			</hx-label>
+		</DictationField>
+		{#if ccField}
+			<DictationField disabled={pending}>
+				<hx-label>Cc <hx-input bind:value={copies} /></hx-label>
+			</DictationField>
+		{/if}
 		{#if subjectField}<hx-div>
 				<hx-label for="outgoing-subject">Subject</hx-label>
 				<DictationField disabled={pending}>

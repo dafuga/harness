@@ -21,6 +21,22 @@ test('live recognition revises only the dictated selection within the original f
 	expect(input).toHaveBeenCalledTimes(2);
 });
 
+test('email fields dispatch dictated input without trying to move the caret', () => {
+	const field = Object.assign(new EventTarget(), {
+		value: '',
+		maxLength: -1,
+		selectionStart: null,
+		setSelectionRange: vi.fn(() => {
+			throw new DOMException('Selection unsupported', 'InvalidStateError');
+		})
+	}) as unknown as WritingField;
+	const input = vi.fn();
+	field.addEventListener('input', input);
+
+	expect(writeTranscript(field, '', '', 'cara@example.invalid')).toBe('cara@example.invalid');
+	expect(input).toHaveBeenCalledOnce();
+});
+
 test('browser recognition starts with local processing and aborts after disposal', async () => {
 	const start = vi.fn();
 	const abort = vi.fn();

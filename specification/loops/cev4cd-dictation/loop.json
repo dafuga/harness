@@ -2,7 +2,7 @@
 	"name": "cev4cd-dictation",
 	"goal": "Dictate into Harness writing fields on Hub, Mac and iPhone, with editable live text and no automatic submission.",
 	"createdAt": "2026-11-29T23:21:43.102Z",
-	"updatedAt": "2026-11-29T23:36:37.939Z",
+	"updatedAt": "2026-11-30T01:28:19.448Z",
 	"template": "feature",
 	"templateLineage": ["feature"],
 	"enforceOrder": false,
@@ -32,6 +32,13 @@
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
 			"status": "pending"
+		},
+		{
+			"id": "additional-fields",
+			"title": "Verify dictation in the additional forms and search fields",
+			"status": "complete",
+			"completedAt": "2026-11-30T01:28:19.448Z",
+			"evidence": "Original #649 at 02db8979b6: Hub project, invitation and 390 px search regressions could not find Start dictation in the isolated app on harbor-mbp-2. Reports email test reproduced InvalidStateError. After porting the shared field, the same assertions passed: 15 Hub hosted access/search tests with one worker and 6 Reports dictation unit tests. Inspected project and mobile search screenshots in harbor-mbp-2 headless-run artifacts-ZrFQiW. Hub and Desktop typechecks each reported 0 errors and the same 2 existing warnings."
 		}
 	],
 	"evaluators": [

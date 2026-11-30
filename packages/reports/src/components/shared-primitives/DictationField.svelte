@@ -77,7 +77,7 @@
 			return;
 		}
 		const field = container.querySelector<WritingField>('input, textarea');
-		if (!field || field.disabled || field.readOnly) return;
+		if (!field || field.matches(':disabled, [readonly]')) return;
 		stopCurrent?.();
 		stopCurrent = stop;
 		status = '';
@@ -99,6 +99,10 @@
 		aria-label={phase === 'idle' ? 'Start dictation' : 'Stop dictation'}
 		aria-pressed={phase !== 'idle'}
 		{disabled}
+		onpointerdown={(event) => {
+			const active = document.activeElement;
+			if (active?.matches('input, textarea') && container.contains(active)) event.preventDefault();
+		}}
 		onclick={toggle}
 	>
 		<hx-svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -125,11 +129,19 @@
 		min-inline-size: 0;
 		flex: 1;
 	}
-	.dictation-field > :global(input),
-	.dictation-field > :global(textarea) {
+	.dictation-field :global(:is(input, textarea)) {
 		box-sizing: border-box;
 		inline-size: 100%;
 		min-inline-size: 0;
+	}
+	.dictation-field:has(> :global(label)) .dictation-mic {
+		align-self: end;
+	}
+	.dictation-field:has(:global(:is(input, textarea):is(:disabled, [readonly]))) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dictation-field:has(:global(:is(input, textarea):is(:disabled, [readonly]))) .dictation-mic {
+		display: none;
 	}
 	.dictation-mic {
 		display: grid;

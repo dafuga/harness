@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../test/support/browserTest';
+import { dictate, mockDictation } from '../../../../test/support/dictationMock';
 import { atlas, clientId, code, credential, hostedFixture, invitation } from './hosted-fixture';
 import { macRelease } from './hosted-home';
 
@@ -60,14 +61,33 @@ test('signed in without projects, the page explains how a project appears', asyn
 	await expect(page.getByRole('button', { name: 'Create project', exact: true })).toHaveCount(0);
 });
 
-test('a project is created from a repository the server listed', async ({ page }) => {
+test('a project is created from a repository the server listed', async ({ page }, info) => {
+	await mockDictation(page);
 	const state = await hostedFixture(page);
 	await page.goto('/projects');
 	await expect(page.getByLabel('Repository', { exact: true })).toHaveCount(0);
 	await page.getByRole('button', { name: 'New project', exact: true }).click();
 	const dialog = page.getByRole('dialog', { name: 'New project' });
 	await dialog.getByLabel('Repository', { exact: true }).selectOption('42');
-	await dialog.getByRole('textbox', { name: 'Project name', exact: true }).fill('Atlas docs');
+	const name = dialog.getByRole('textbox', { name: 'Project name', exact: true });
+	await name.focus();
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await page.evaluate(() => document.fonts.ready);
+		await dialog.screenshot({ path: info.outputPath('project-dictation.png') });
+	}
+	await dialog.getByRole('button', { name: 'Start dictation' }).click();
+	await expect(dialog.getByText(/^Listening…/)).toBeVisible();
+	await dictate(page, 'Atlas');
+	await expect(name).toHaveValue('Atlas');
+	await dictate(page, 'Atlas draft');
+	await expect(name).toHaveValue('Atlas draft');
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await dialog.screenshot({ path: info.outputPath('project-listening.png') });
+	}
+	expect(state.calls.some((call) => call.method === 'POST' && call.path === '/api/projects')).toBe(
+		false
+	);
+	await name.fill('Atlas docs');
 	await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
 	await expect
 		.poll(() => state.calls.find((call) => call.method === 'POST' && call.path === '/api/projects'))
@@ -78,6 +98,7 @@ test('a project is created from a repository the server listed', async ({ page }
 test('an owner invites by a link and a code that are shown apart, and no email is sent', async ({
 	page
 }) => {
+	await mockDictation(page);
 	const state = await hostedFixture(page);
 	await page.goto(`/projects/${atlas}/members`);
 	await expect(page.getByRole('heading', { name: 'Members of Atlas' })).toBeVisible();
@@ -87,8 +108,14 @@ test('an owner invites by a link and a code that are shown apart, and no email i
 	);
 	await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Invite someone', exact: true }).click();
-	await expect(page.getByRole('dialog', { name: 'Invite someone' })).toBeVisible();
-	await page.getByRole('textbox', { name: 'Email', exact: true }).fill('cara@example.invalid');
+	const dialog = page.getByRole('dialog', { name: 'Invite someone' });
+	await dialog.getByRole('button', { name: 'Start dictation' }).click();
+	await expect(dialog.getByText(/^Listening…/)).toBeVisible();
+	await dictate(page, 'cara@example.invalid');
+	await expect(dialog.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue(
+		'cara@example.invalid'
+	);
+	await dialog.getByRole('button', { name: 'Stop dictation' }).click();
 	await page.getByLabel('Role', { exact: true }).selectOption('viewer');
 	await page.getByRole('button', { name: 'Create invitation', exact: true }).click();
 	const link = page.getByRole('textbox', { name: 'Invitation link', exact: true });

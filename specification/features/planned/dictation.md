@@ -2,7 +2,7 @@
 
 A microphone beside the editable text starts dictation after a tap. Live recognition inserts at the current selection and revises only its own transcript. A second tap, manual edits, submission, field removal or starting dictation in another field releases the microphone. Existing send and confirmation actions remain explicit.
 
-Start with Hub message, reply, Other answer and outgoing draft fields, then use the same control for Mac and iPhone chat, Tracker notes, and written answers. Keep existing field limits. A 44 px microphone target, visible listening state, accessible action name and quiet status work at desktop, tablet and phone widths.
+Use the same control for Hub messages, written answers, outgoing drafts, project and invitation forms, and session names. Mac and iPhone use it for chat, Tracker notes and search, and game authoring. Explorer catalog, entity, revision and evidence searches also support dictation. Keep existing field limits. A 44 px microphone target, visible listening state, accessible action name and quiet status work at desktop, tablet and phone widths.
 
 Hub uses the browser's on-device Speech Recognition API. Apple apps use local Apple Speech. When the recognizer, locale, microphone or permission is unavailable, keep the field editable and report the reason. Do not start a provider fallback until a real device or supported browser proves it is needed and the destination is approved.
 

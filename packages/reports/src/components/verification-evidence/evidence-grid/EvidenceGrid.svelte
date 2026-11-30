@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ubshldh7p3 -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import EmptyState from '../../explorer-ui/explorer-kit/EmptyState.svelte';
 	import type { Media } from './EvidenceGrid.types';
 	import type { Evidence } from '../../../models/reports-media/Report.types';
@@ -157,11 +158,13 @@
 				>{/each}
 		</hx-div>
 		<hx-div class="toolbar">
-			<hx-input
-				bind:value={search}
-				placeholder={$t('searchEvidencePlaceholder')}
-				aria-label={$t(audioCount ? 'searchMedia' : 'searchEvidence')}
-			/>
+			<DictationField
+				><hx-input
+					bind:value={search}
+					placeholder={$t('searchEvidencePlaceholder')}
+					aria-label={$t(audioCount ? 'searchMedia' : 'searchEvidence')}
+				/></DictationField
+			>
 			<Select bind:value={status} label={$t('status')}
 				><hx-option value="">{$t('status')}: {$t('all')}</hx-option
 				>{#each ['passed', 'failed', 'blocked', 'skipped', 'not-proven'] as key}<hx-option

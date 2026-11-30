@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_pgwr2tke37 -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import type { MechanicDefinition } from '../../../../game/src/index';
 	import GameTextField from './GameTextField.svelte';
@@ -56,14 +57,16 @@
 		{#each mechanics as mechanic, index (index)}
 			<hx-li>
 				<hx-div class="head">
-					<hx-label class="title">
-						<hx-span>Title</hx-span>
-						<hx-input
-							value={mechanic.title}
-							{readonly}
-							oninput={(event) => update(index, { title: event.currentTarget.value })}
-						/>
-					</hx-label>
+					<DictationField
+						><hx-label class="title">
+							<hx-span>Title</hx-span>
+							<hx-input
+								value={mechanic.title}
+								{readonly}
+								oninput={(event) => update(index, { title: event.currentTarget.value })}
+							/>
+						</hx-label></DictationField
+					>
 					<hx-code>{mechanic.id}</hx-code>
 					{#if !readonly}
 						<hx-button type="button" onclick={() => remove(index)}>
@@ -71,15 +74,17 @@
 						</hx-button>
 					{/if}
 				</hx-div>
-				<hx-label>
-					<hx-span>Description</hx-span>
-					<hx-textarea
-						rows="2"
-						value={mechanic.description}
-						{readonly}
-						oninput={(event) => update(index, { description: event.currentTarget.value })}
-					></hx-textarea>
-				</hx-label>
+				<DictationField
+					><hx-label>
+						<hx-span>Description</hx-span>
+						<hx-textarea
+							rows="2"
+							value={mechanic.description}
+							{readonly}
+							oninput={(event) => update(index, { description: event.currentTarget.value })}
+						></hx-textarea>
+					</hx-label></DictationField
+				>
 				<hx-div class="contract">
 					<hx-label>
 						<hx-span>Inputs</hx-span>

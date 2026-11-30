@@ -14,7 +14,10 @@ export function writeTranscript(
 	const insertion = (prefix + transcript + suffix).slice(0, Math.max(0, limit));
 	if (!insertion.trim()) return field.value;
 	field.value = before + insertion + after;
-	field.setSelectionRange(before.length + insertion.length, before.length + insertion.length);
+	if (field.selectionStart !== null) {
+		const caret = before.length + insertion.length;
+		field.setSelectionRange(caret, caret);
+	}
 	field.dispatchEvent(new Event('input', { bubbles: true }));
 	return field.value;
 }
