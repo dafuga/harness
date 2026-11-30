@@ -168,8 +168,11 @@
 		padding: var(--hx-space-16) var(--hx-space-16) var(--hx-space-96);
 	}
 	.hh-home .hd-list-heading {
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		grid-template-areas: 'back title actions' 'sub sub sub';
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas: 'back title' 'sub sub' 'actions actions';
+	}
+	.hh-home .hd-actions {
+		justify-content: flex-start;
 	}
 	.hh-home .hd-back {
 		display: inline-flex;
