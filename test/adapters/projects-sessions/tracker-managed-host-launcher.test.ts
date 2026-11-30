@@ -1,5 +1,4 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import type * as Os from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
@@ -18,6 +17,7 @@ import {
 import {
 	managedTrackerTools,
 	verifyNativeInvocations,
+	verifySecretSafety,
 	verifyTrackerCliUpgrade
 } from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
@@ -207,19 +207,4 @@ function verifyWorkerInvocations(
 	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
 	verifyNativeInvocations(native[0], claude[0], { dockerWorktree: docker[0].cwd, client });
 	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
-}
-
-function verifySecretSafety(profiles: { native: string; docker: string }, briefs: string[]) {
-	const skill = 'skills/secret-safe-computer-use/SKILL.md';
-	const install = spawnSync('/bin/bash', ['deploy/vault/install-secret-safe-skill.sh'], {
-		env: { PATH: process.env.PATH, HOME: profiles.native }
-	});
-	expect(install.status).toBe(0);
-	const codex = readFileSync(join(profiles.native, '.codex', skill), 'utf8');
-	expect(readFileSync(join(profiles.native, '.claude', skill), 'utf8')).toBe(codex);
-	const rule = codex.split('---\n')[2].trim();
-	for (const brief of briefs) {
-		expect(brief.startsWith(rule + '\n\n')).toBe(true);
-		expect(brief.split(rule)).toHaveLength(2);
-	}
 }
