@@ -1,1 +1,6 @@
 {"event":"loop.created","timestamp":"2026-11-30T10:20:52.482Z","name":"zab1ft-area-view-index","goal":"Reading claimed areas must not scan the whole journal once per claim and block the hub","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T10:21:58.538Z","loop":"zab1ft-area-view-index","step":"red","evidence":"3f820b3beb: both plan cases fail with SCAN e."}
+{"event":"step.completed","timestamp":"2026-11-30T10:22:25.860Z","loop":"zab1ft-area-view-index","step":"implement","evidence":"Added index ops_tracker_item_clock on ops(item_id,hlc) beside the view."}
+{"event":"step.completed","timestamp":"2026-11-30T10:22:31.280Z","loop":"zab1ft-area-view-index","step":"green","evidence":"Same test, command and environment pass at the fix commit."}
+{"event":"step.completed","timestamp":"2026-11-30T10:23:39.286Z","loop":"zab1ft-area-view-index","step":"siblings","evidence":"siblings-4e9e4125-7e01-44d2-aea4-3ab11db0efcc.json"}
+{"event":"step.completed","timestamp":"2026-11-30T10:24:39.536Z","loop":"zab1ft-area-view-index","step":"verify","evidence":"6aa613ffc1: 31 schema/item-read/area tests files, 126 passed; 2 sync cases fail with fixture sync 401, identically on clean origin/main. On a live DB copy the view fell from 6-7 s to 0.01 s with identical rows. No UI change."}

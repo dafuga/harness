@@ -2,7 +2,7 @@
 	"name": "zab1ft-area-view-index",
 	"goal": "Reading claimed areas must not scan the whole journal once per claim and block the hub",
 	"createdAt": "2026-11-30T10:20:52.482Z",
-	"updatedAt": "2026-11-30T10:20:52.482Z",
+	"updatedAt": "2026-11-30T10:24:39.536Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -11,37 +11,51 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:20:59.395Z",
+			"evidence": "The hub blocked for seconds per request: reading tracker_item_areas on the live hub took 5.9-9.8 s (759 claim grants, 49105 ops). Expected: each claim looks up only its own item's later events."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:21:00.886Z",
+			"evidence": "tracker-schema.test.ts checked tables, migration and replay but never the query plan of a projection view; the partial index ops_tracker_area cannot serve the view's wider predicate. Added a plan assertion for new and older stores."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:21:58.538Z",
+			"evidence": "3f820b3beb: both plan cases fail with SCAN e."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:22:25.860Z",
+			"evidence": "Added index ops_tracker_item_clock on ops(item_id,hlc) beside the view."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:22:31.280Z",
+			"evidence": "Same test, command and environment pass at the fix commit."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:23:39.286Z",
+			"evidence": "siblings-4e9e4125-7e01-44d2-aea4-3ab11db0efcc.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:24:39.536Z",
+			"evidence": "6aa613ffc1: 31 schema/item-read/area tests files, 126 passed; 2 sync cases fail with fixture sync 401, identically on clean origin/main. On a live DB copy the view fell from 6-7 s to 0.01 s with identical rows. No UI change."
 		}
 	],
 	"evaluators": [
