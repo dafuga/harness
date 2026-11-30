@@ -45,7 +45,7 @@ test('positiveInt returns safe integers of 1 or more, from numbers or numeric st
 });
 
 test('positiveInt throws a ProjectAssistantError for zero, negatives, fractions, text, null and unsafe numbers', () => {
-	const inputs: unknown[] = [0, -3, 1.5, 'abc', '', null, undefined, {}, NaN, Infinity, 2 ** 53];
+	const inputs = [0, -3, 1.5, 'abc', '', null, undefined, {}, NaN, Infinity, 2 ** 53];
 	const cases = inputs.map((input) => {
 		let caught: unknown;
 		try {
@@ -66,7 +66,7 @@ test('positiveInt throws a ProjectAssistantError for zero, negatives, fractions,
 });
 
 test('str truncates to 200 characters by default or to a given max and returns an empty string for non-strings', () => {
-	const inputs: unknown[] = ['x'.repeat(250), 'abcdef', 'hi', 5, null, undefined, { a: 1 }];
+	const inputs = ['x'.repeat(250), 'abcdef', 'hi', 5, null, undefined, { a: 1 }];
 	const outputs = [
 		str(inputs[0]),
 		str(inputs[1], 3),
@@ -87,7 +87,7 @@ test('str truncates to 200 characters by default or to a given max and returns a
 test('arr keeps object entries from an array and returns an empty array for anything else', () => {
 	const input = [{ a: 1 }, null, 'text', 3, undefined, { b: 2 }];
 	const result = arr(input);
-	const others: unknown[] = ['not array', null, { length: 1 }, undefined];
+	const others = ['not array', null, { length: 1 }, undefined];
 	const outputs = others.map(arr);
 	expect(result).toEqual([{ a: 1 }, { b: 2 }]);
 	expect(outputs).toEqual([[], [], [], []]);

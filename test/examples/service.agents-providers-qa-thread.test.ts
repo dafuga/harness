@@ -1,13 +1,13 @@
-import { vi } from 'vitest';
+import { test, vi } from 'vitest';
 import type { QaTask } from '../../src/core/agents-providers/qaThread.types';
-import type { QaLedgerRepository } from '../../src/repositories/agents-providers/QaLedgerRepository';
-import type { QaEligibilityService } from '../../src/services/agents-providers/QaEligibilityService';
+import { GitHubAppAdapter } from '../../src/adapters/agents-providers/GitHubAppAdapter';
+import { QaLedgerRepository } from '../../src/repositories/agents-providers/QaLedgerRepository';
+import { QaEligibilityService } from '../../src/services/agents-providers/QaEligibilityService';
 import { QaThreadService } from '../../src/services/agents-providers/QaThreadService';
 import {
 	qaParentText,
 	qaStepsText
 } from '../../src/services/agents-providers/qa-thread-service/qaThreadText';
-import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 
@@ -24,33 +24,33 @@ const task: QaTask = {
 const steps = [{ action: 'Open settings', expected: 'The logo field shows' }];
 const event = { eventId: 'e1', issue: 5 };
 function fixture(eligible = true, reserve: 'new' | 'duplicate' = 'new') {
-	const eligibility = {
-		evaluate: vi.fn(async () =>
-			eligible
-				? { eligible: true as const, task }
-				: { eligible: false as const, reason: 'label-missing' as const }
-		)
-	};
-	const ledger = {
-		reserve: vi.fn(async () => reserve),
-		recordPost: vi.fn(async () => undefined)
-	};
+	const github = new GitHubAppAdapter({
+		appId: 'test-app',
+		installationId: 'test-installation',
+		owner: 'o',
+		repo: 'r',
+		key: { withKey: vi.fn().mockRejectedValue(new Error('Unexpected QA key access')) }
+	});
+	const eligibility = new QaEligibilityService(github, 'needs testing on staging', 'staging');
+	const response: Awaited<ReturnType<QaEligibilityService['evaluate']>> = eligible
+		? { eligible: true, task }
+		: { eligible: false, reason: 'label-missing' };
+	const evaluate = vi.spyOn(eligibility, 'evaluate').mockResolvedValue(response);
+	const ledger = new QaLedgerRepository('/tmp/qa-thread-example-unopened.jsonl');
+	const reserveLabel = vi.spyOn(ledger, 'reserve').mockResolvedValue(reserve);
+	const recordPost = vi.spyOn(ledger, 'recordPost').mockResolvedValue(undefined);
 	const ports = {
 		writeSteps: vi.fn(async () => steps),
 		record: vi.fn(async () => '/tmp/v.mp4'),
 		post: vi.fn(async () => ({ channelId: 'C1', parentTs: '1.2' })),
 		linkBack: vi.fn(async () => undefined)
 	};
-	const service = new QaThreadService(
-		eligibility as QaEligibilityService,
-		ledger as QaLedgerRepository,
-		ports,
-		{
-			stagingUrl: 'https://s.test',
-			stagingBranch: 'staging'
-		}
-	);
-	return { service, eligibility, ledger, ports };
+	const service = new QaThreadService(eligibility, ledger, ports, {
+		stagingUrl: 'https://s.test',
+		stagingBranch: 'staging'
+	});
+	const ledgerMocks = { reserve: reserveLabel, recordPost };
+	return { service, eligibility: { evaluate }, ledger: ledgerMocks, ports };
 }
 
 const metadata = (state: string) => ({

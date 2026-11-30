@@ -31,11 +31,11 @@ vi.mock('../../src/commands/agents-providers/TaskOrchestrationCommand', () => ({
 	})
 }));
 
-const audit = {
+const audit: Parameters<typeof taskCommand.renderTaskAudit>[0] = {
 	schemaVersion: 1,
 	id: 'audit-1',
 	commit: null,
-	kind: 'coding' as const,
+	kind: 'coding',
 	goal: 'g',
 	task: { plan: null, loop: null, units: [] },
 	passed: true,
