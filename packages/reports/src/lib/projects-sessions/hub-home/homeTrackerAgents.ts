@@ -8,7 +8,7 @@ import type { HomeAgent, HomeAgentTask, HomeMessage } from './hubHome.types';
 import { homeAskFields } from './homeAskOptions';
 import { homeText, openQuestion } from './homeTrackerText';
 import { noSubAgents } from './homeDirectAgents';
-import { cosChatItem, homeThreadMessages, liveRunId } from './homeTrackerThread';
+import { cosChatItem, homeThreadLimit, homeThreadMessages, liveRunId } from './homeTrackerThread';
 
 const precedence: Record<HomeAgent['state'], number> = {
 	'needs-you': 0,
@@ -39,7 +39,7 @@ function messages(
 			from: 'you',
 			at: new Date(item.answeredAt).toISOString()
 		});
-	return notes;
+	return notes.slice(-homeThreadLimit);
 }
 
 function isOffline(sources: TrackerSources, machine: string | null | undefined): boolean {
