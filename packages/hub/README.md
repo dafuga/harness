@@ -107,8 +107,8 @@ The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview
 
 Run `bun scripts/hub-home-monitor.ts <Tracker item ID>` every two minutes on the
 primary Mac with the signed-in Automation Chrome on loopback. Keep the monitor
-on the production Hub origin. It checks Home's linked-computer notice on the
-Tasks view and closes its own tab after each check. Two minutes of consecutive
+on the production Hub origin. It checks Home's linked-computer notice and
+closes its own tab after each check. Two minutes of consecutive
 failed readings trigger one Tracker alert to Chief of Staff. A healthy read
 clears the alert state for the next incident. A missing browser session raises
 a separate alert because it cannot confirm the live path.

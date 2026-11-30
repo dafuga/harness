@@ -17,11 +17,10 @@ const readPage = `(() => {
 	if (!home) return 'unverified';
 	const alerts = document.querySelector('[aria-label="System alerts"]')?.textContent ?? '';
 	const freshness = document.querySelector('[aria-label="Home data freshness"]');
-	const sessions = home.querySelector('[aria-label="Overall numbers"] .hb-number');
-	const primary = home.querySelector('[aria-label="Computers"] [title="daniel-primary-mbp"]');
+	// The dock is mounted once a snapshot is present. The freshness label becomes empty on a current read.
+	const hasSnapshot = document.querySelector('.hd-launch') !== null;
 	if (alerts.includes('No linked computer answered')) return 'stale';
-	return freshness && !freshness.textContent?.trim() &&
-		/^[0-9]+$/.test(sessions?.textContent?.trim() ?? '') && primary ? 'current' : 'unverified';
+	return hasSnapshot && freshness && !freshness.textContent?.trim() ? 'current' : 'unverified';
 })()`;
 
 /** Observe the signed-in production renderer using an owned tab and return only the condition. */
@@ -35,7 +34,7 @@ export async function readHubHome(): Promise<HomeCheck> {
 	try {
 		const connection = await cdpConnection(tab.webSocketDebuggerUrl);
 		try {
-			await connection.send('Page.navigate', { url: `${hub}/?page=tasks` });
+			await connection.send('Page.navigate', { url: hub });
 			await Bun.sleep(settleMs);
 			const response = await connection.send('Runtime.evaluate', {
 				expression: readPage,
