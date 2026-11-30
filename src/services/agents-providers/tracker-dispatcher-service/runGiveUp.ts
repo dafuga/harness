@@ -35,7 +35,7 @@ function rungAfterFailure(
 ) {
 	const next = policy.retryModel(item, run);
 	const { cli, model, effort } = run;
-	if (next.cli === cli || next.pinned || run.attempt > 1) return next;
+	if (!next || next.cli === cli || next.pinned || run.attempt > 1) return next;
 	if ((cli !== 'claude' && cli !== 'codex') || !crashedRun(run, [])) return next;
 	return { id: run.rung, cli, model, effort: effort ?? undefined, pinned: Boolean(run.pinned) };
 }
