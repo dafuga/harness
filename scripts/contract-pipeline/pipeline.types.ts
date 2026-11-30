@@ -38,6 +38,7 @@ export interface PipelineOptions {
 	budget: number;
 	writerEffort?: WriterEffort;
 	compareWriterEffort?: boolean;
+	writerPriority?: Record<string, number>;
 	verificationFiles?: Record<string, string[]>;
 	out: string;
 	signal: AbortSignal;
@@ -97,6 +98,7 @@ export interface PipelineRun {
 	scope: PipelineScope;
 	setSharedPrompt(file: string): void;
 	writerEffort(index: number): WriterEffort;
+	writerPriority(unit: string): number;
 	out: string;
 	parallel: number;
 	call: <T>(

@@ -1,5 +1,7 @@
 // @harness-uid u_h2cj5iwl23
 import { writePipelineCosts } from './contract-pipeline/pipelineCosts';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { featureSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
@@ -10,7 +12,7 @@ import { streamBuild } from './contract-pipeline/streamBuild';
 import { runPipeline } from './contract-pipeline/runPipeline';
 
 const usage =
-	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] [--writer-effort low|medium] [--compare-writer-effort] <unit-id>...';
+	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] [--writer-effort low|medium] [--compare-writer-effort] [--verification-timing <file>] <unit-id>...';
 
 function pipelineArguments(argv: string[]) {
 	const { values, positionals } = parseArgs({
@@ -28,6 +30,7 @@ function pipelineArguments(argv: string[]) {
 			'build-workers': { type: 'string' },
 			'writer-effort': { type: 'string', default: 'medium' },
 			'compare-writer-effort': { type: 'boolean' },
+			'verification-timing': { type: 'string' },
 			help: { type: 'boolean' }
 		}
 	});
@@ -91,6 +94,12 @@ export async function runContractPipelineCommand(
 			? await loadVerificationFiles(cwd, scope, values['verification-map'])
 			: undefined;
 		const signal = controller.signal;
+		const timing = values['verification-timing'];
+		const writerPriority = timing
+			? z
+					.record(z.string(), z.number().nonnegative())
+					.parse(JSON.parse(await readFile(timing, 'utf8')))
+			: undefined;
 		const stream =
 			buildWorkers === undefined
 				? undefined
@@ -111,7 +120,8 @@ export async function runContractPipelineCommand(
 					verificationFiles,
 					signal,
 					writerEffort,
-					compareWriterEffort: values['compare-writer-effort']
+					compareWriterEffort: values['compare-writer-effort'],
+					writerPriority
 				},
 				{ ...liveAdapters(cwd), locked: stream?.locked }
 			);

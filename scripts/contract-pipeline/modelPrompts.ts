@@ -84,8 +84,10 @@ export function writerBatchPrompt(scope: PipelineScope, batch: WriterWork[]): st
 const writerInstructions = [
 	'Use the source, plan and owner-published connections. If a previous contract is provided, verify it against the source.',
 	'Describe concrete inputs, outputs, defaults, errors, state descriptions, rules and example test arrange/assert steps. Every state needs a test.',
+	'Keep the complete JSON draft under 12,000 UTF-8 bytes per module, including connections, examples and all descriptions. Prefer concise descriptions over repetitive text.',
 	'Copy provides and uses exactly, including ordered parameters and events. Include no extra connections.',
 	'To ask an owner to change a shape, keep the current shape in uses and add a request with the same connection name, proposed shape and reason. Use [] unless a change is needed and the work allows requests.',
+	'For an initial write, return every assigned unit ID and its complete draft in changes.',
 	'Apply any planner decisions. Do not invent a missing capability or use placeholder descriptions.',
 	'Check every exported entry, early return, default, exception, callback and fallback against the source. State their exact preconditions and results.',
 	'Ground optionality, returned fields, size limits, issue statuses and authentication routes in their actual branches. Distinguish thrown errors from returned failure states.',
@@ -137,7 +139,7 @@ export function writerSelfReviewPrompt(findings: Array<{ unit: string; reason: s
 		[
 			'Independently recheck your previous draft(s) against the pinned source, shared rules, exact map and owner shapes.',
 			'Walk each exported entry and observable branch. Resolve all checker findings and any other inaccuracies you find.',
-			'Return the complete revised structured draft set for the same assigned modules, including drafts that need no edits.'
+			'Return only changed or missing drafts in changes, each with its assigned unit ID and full corrected draft. Use changes: [] when every original draft remains valid.'
 		],
 		{ checkerFindings: findings }
 	);

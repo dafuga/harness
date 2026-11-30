@@ -1,5 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 import { expect, vi } from 'vitest';
+import { SonnetCallTimeout } from '../../scripts/contract-pipeline/modelCalls';
 import type {
 	ModuleMap,
 	PipelineAdapters,
@@ -22,6 +23,7 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 	let active = 0;
 	let peak = 0;
 	const draftsBySession = new Map<string, string>();
+	let stalled = false;
 	const sessions: string[] = [];
 	const sharedPrefixes: string[] = [];
 	const peer = vi.fn<PipelineAdapters['peer']>().mockResolvedValue();
@@ -35,14 +37,40 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 			peak = Math.max(peak, ++active);
 			try {
 				if (stage === 'write') await setTimeout(unit === clock ? 60 : 10);
+				if (mode === 'stall' && stage === 'write' && unit === score && !stalled) {
+					stalled = true;
+					throw new SonnetCallTimeout('MOCK bounded model timeout.');
+				}
 				const sessionId = stage === 'write' ? 'mock-' + sessions.length : resume;
 				if (stage === 'write') draftsBySession.set(sessionId!, prompt);
 				if (stage === 'self-review') expect(draftsBySession.has(sessionId!)).toBe(true);
-				let supplied = stage === 'self-review' ? draftsBySession.get(sessionId!)! : prompt;
-				if (stage === 'self-review' && mode === 'repair' && prompt.includes('uses must match'))
-					supplied += '\nCorrect this exact checker error: ' + shape.returns;
+				const change =
+					stage === 'self-review' && mode === 'repair' && prompt.includes('uses must match');
+				const supplied = stage === 'self-review' ? draftsBySession.get(sessionId!)! : prompt;
+				const data =
+					stage === 'self-review'
+						? {
+								changes: change
+									? [
+											{
+												id: unit,
+												draft: response(
+													'write',
+													mode,
+													supplied + '\nCorrect this exact checker error: ' + shape.returns,
+													map
+												)
+											}
+										]
+									: []
+							}
+						: response(stage, mode, supplied, map);
+				const initial =
+					stage === 'write'
+						? { changes: 'drafts' in data ? data.drafts : [{ id: unit, draft: data }] }
+						: data;
 				return {
-					data: response(stage === 'self-review' ? 'write' : stage, mode, supplied, map),
+					data: initial,
 					costUsd: 0,
 					sessionId,
 					model: 'claude-sonnet-5-5'

@@ -138,3 +138,12 @@ it('batches disjoint fresh drafts and checks every module before locking', async
 	expect(input.module).toBe(rank);
 	expect(input.verificationFiles).toEqual(options.verificationFiles[rank]);
 });
+
+it('retries one timed-out writer and locks each recovered draft', async () => {
+	const fixture = mockPipeline('stall', map);
+	await runPipeline(scope, options, fixture.io);
+	expect(fixture.sessions.filter((label) => label === 'start:write:' + score)).toHaveLength(2);
+	const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
+	expect(events).toContain('"event":"writer-retry","unit":"' + score);
+	expect(await readdir(join(options.out, 'tasks'))).toHaveLength(3);
+});

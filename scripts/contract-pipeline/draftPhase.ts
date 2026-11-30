@@ -1,12 +1,12 @@
 // @harness-uid u_h2cj5iwl23
-import type { z } from 'zod';
 import { checkDraft } from './checkDraft';
 import { completeJobs } from './checkedCall';
 import { writerBatchPrompt, writerPrompt, writerSelfReviewPrompt } from './modelPrompts';
 import { connectionUses } from './peerHandoffs';
+import { SonnetCallTimeout } from './modelCalls';
 import { saveDraft } from './pipelineArtifacts';
 import { orderBatch, pipelineBatches } from './pipelinePool';
-import { contractDraftSchema, draftBatchSchema } from './pipelineSchemas';
+import { draftChangesSchema } from './pipelineSchemas';
 import type { Draft, DraftPhase, PipelineRun, PlannedModule, WriterWork } from './pipeline.types';
 
 export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promise<Draft[]> {
@@ -19,7 +19,7 @@ export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promi
 		decisions: decisions ?? [],
 		canRequestChanges: decisions === undefined
 	}));
-	const batches = writerBatches(work, run.parallel);
+	const batches = writerBatches(work, run);
 	const results = await completeJobs(
 		batches.map(async (batch) => {
 			const drafts = await draftBatch(batch, run);
@@ -30,17 +30,23 @@ export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promi
 	return modules.map(({ id }) => drafted.get(id)!);
 }
 
-function writerBatches(work: WriterWork[], parallel: number) {
+function writerBatches(work: WriterWork[], run: PipelineRun) {
+	const ordered = work
+		.slice()
+		.sort((a, b) => run.writerPriority(b.unit.id) - run.writerPriority(a.unit.id));
 	const groups = [
-		work.filter(({ effort }) => effort === 'low'),
-		work.filter(({ effort }) => effort === 'medium')
+		ordered.filter(({ effort }) => effort === 'low'),
+		ordered.filter(({ effort }) => effort === 'medium')
 	];
-	const batches = groups.flatMap((group) =>
-		group.length > 16
-			? [group.slice(0, 1), ...pipelineBatches(group.slice(1), parallel)]
-			: pipelineBatches(group, parallel)
-	);
-	return batches.sort((a, b) => work.indexOf(a[0]) - work.indexOf(b[0]));
+	if (ordered.length <= 16) return groups.flatMap((group) => pipelineBatches(group, run.parallel));
+	const singles = ordered.slice(0, 12);
+	const batches = groups.flatMap((group) => {
+		const remaining = group.filter((item) => !singles.includes(item));
+		return Array.from({ length: Math.ceil(remaining.length / 3) }, (_, i) =>
+			remaining.slice(i * 3, i * 3 + 3)
+		);
+	});
+	return [...singles.map((work) => [work]), ...batches];
 }
 
 async function draftBatch(batch: WriterWork[], run: PipelineRun) {
@@ -54,48 +60,41 @@ async function draftBatch(batch: WriterWork[], run: PipelineRun) {
 	return completeJobs(batch.map((work, index) => finishDraft(work, drafts[index], run)));
 }
 
-function writeDraft(work: WriterWork, run: PipelineRun, finding?: string): Promise<Draft> {
-	const prompt = writerPrompt(run.scope, work);
-	return writerSession(
-		{
-			work,
-			unitCount: 1,
-			prompt: finding ? prompt + '\nCorrect this exact checker error: ' + finding : prompt,
-			schema: contractDraftSchema,
-			findings: (draft) => findDraftIssues([work], [draft])
-		},
-		run
-	);
+async function writeDraft(work: WriterWork, run: PipelineRun, finding?: string): Promise<Draft> {
+	const base = writerPrompt(run.scope, work);
+	const prompt = finding ? base + '\nCorrect this exact checker error: ' + finding : base;
+	const [draft] = await writerSession([work], prompt, run);
+	return draft;
 }
 
-async function writeBatch(batch: WriterWork[], run: PipelineRun): Promise<Draft[]> {
-	const { drafts } = await writerSession(
-		{
-			work: batch[0],
-			unitCount: batch.length,
-			prompt: writerBatchPrompt(run.scope, batch),
-			schema: draftBatchSchema,
-			findings: (result) => findDraftIssues(batch, orderedDrafts(batch, result.drafts))
-		},
-		run
-	);
-	return orderedDrafts(batch, drafts);
+function writeBatch(batch: WriterWork[], run: PipelineRun): Promise<Draft[]> {
+	return writerSession(batch, writerBatchPrompt(run.scope, batch), run);
 }
 
-async function writerSession<T>(
-	request: {
-		work: WriterWork;
-		unitCount: number;
-		prompt: string;
-		schema: z.ZodType<T>;
-		findings: (data: T) => Array<{ unit: string; reason: string }>;
-	},
+async function writerSession(
+	batch: WriterWork[],
+	prompt: string,
 	run: PipelineRun
-): Promise<T> {
-	const { work, unitCount, prompt, schema, findings } = request;
-	const { unit, effort } = work;
+): Promise<Draft[]> {
+	try {
+		return await writeAndReview(batch, prompt, run);
+	} catch (error) {
+		if (!(error instanceof SonnetCallTimeout)) throw error;
+		run.record({ event: 'writer-retry', unit: batch[0].unit.id, unitCount: batch.length });
+		return writeAndReview(batch, prompt, run);
+	}
+}
+
+async function writeAndReview(
+	batch: WriterWork[],
+	prompt: string,
+	run: PipelineRun
+): Promise<Draft[]> {
+	const { unit, effort } = batch[0];
+	const unitCount = batch.length;
+	const ids = batch.map(({ unit }) => unit.id);
 	let sessionId: string | undefined;
-	const first = await run.call('write', schema, prompt, unit.id, {
+	const first = await run.call('write', draftChangesSchema, prompt, unit.id, {
 		unitCount,
 		effort,
 		onSession: (id) => {
@@ -106,17 +105,41 @@ async function writerSession<T>(
 		throw new Error('Sonnet did not report a resumable writer session for ' + unit.id);
 	let rejected: Array<{ unit: string; reason: string }>;
 	try {
-		rejected = findings(first);
+		rejected = findDraftIssues(
+			batch,
+			orderBatch(ids, first.changes).map(({ draft }) => draft)
+		);
 	} catch (error) {
 		rejected = [{ unit: unit.id, reason: (error as Error).message }];
 	}
 	for (const finding of rejected)
 		run.record({ event: 'checker-rejected', stage: 'write', effort, ...finding });
-	return run.call('self-review', schema, writerSelfReviewPrompt(rejected), unit.id, {
-		unitCount,
-		effort,
-		resume: sessionId
-	});
+	const { changes } = await run.call(
+		'self-review',
+		draftChangesSchema,
+		writerSelfReviewPrompt(rejected),
+		unit.id,
+		{
+			unitCount,
+			effort,
+			resume: sessionId
+		}
+	);
+	run.record({ event: 'self-review-changes', unit: unit.id, units: changes.map(({ id }) => id) });
+	return mergeChanges(ids, first.changes, changes).map(({ draft }) => draft);
+}
+
+function mergeChanges(
+	ids: string[],
+	original: Array<{ id: string; draft: Draft }>,
+	changes: Array<{ id: string; draft: Draft }>
+) {
+	const expected = new Set(ids);
+	const changed = new Set(changes.map(({ id }) => id));
+	if (changed.size !== changes.length || changes.some(({ id }) => !expected.has(id)))
+		throw new Error('Sonnet self-review returned an unknown or duplicate unit.');
+	const retained = original.filter(({ id }) => !changed.has(id));
+	return orderBatch(ids, [...retained, ...changes]);
 }
 
 function findDraftIssues(work: WriterWork[], drafts: Draft[]) {
@@ -128,13 +151,6 @@ function findDraftIssues(work: WriterWork[], drafts: Draft[]) {
 			return [{ unit: entry.unit.id, reason: (error as Error).message }];
 		}
 	});
-}
-
-function orderedDrafts(batch: WriterWork[], drafts: Array<{ id: string; draft: Draft }>): Draft[] {
-	return orderBatch(
-		batch.map(({ unit }) => unit.id),
-		drafts
-	).map(({ draft }) => draft);
 }
 
 async function finishDraft(work: WriterWork, draft: Draft, run: PipelineRun) {

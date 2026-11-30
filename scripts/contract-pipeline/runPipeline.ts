@@ -146,6 +146,7 @@ function pipelineSession(
 	let prefix: string | undefined;
 	return {
 		scope,
+		writerPriority: (id) => options.writerPriority?.[id] ?? 0,
 		writerEffort: (index) =>
 			options.compareWriterEffort
 				? index % 2

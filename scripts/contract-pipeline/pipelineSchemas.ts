@@ -64,3 +64,7 @@ export const arbitrationSchema = z.strictObject({
 		z.strictObject({ request: z.number().int().nonnegative(), approved: z.boolean(), reason: text })
 	)
 });
+
+export const draftChangesSchema = z.strictObject({
+	changes: z.array(z.strictObject({ id, draft: contractDraftSchema })).max(13)
+});
