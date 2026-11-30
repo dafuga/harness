@@ -8,6 +8,7 @@ import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerEr
 import { binary } from '../../validators/accounts-access/VaultWireValidator';
 import type {
 	PrivateBrowserPhoneBindingConfig,
+	PrivateBrowserPhoneBindingInput,
 	PrivateBrowserPhoneBindingRequest
 } from './PrivateBrowserPhoneBindingService.types';
 
@@ -39,7 +40,7 @@ export class PrivateBrowserPhoneBindingService {
 		return this.digest([label, this.config.origin, deviceId, signingKey].join('\n'));
 	}
 
-	async bind(input: unknown): Promise<VaultDevice> {
+	async bind(input: PrivateBrowserPhoneBindingInput): Promise<VaultDevice> {
 		const checked = bindingRequest.safeParse(input);
 		if (!checked.success) throw new VaultBrokerError(400, 'The phone binding request is invalid.');
 		const request = checked.data;

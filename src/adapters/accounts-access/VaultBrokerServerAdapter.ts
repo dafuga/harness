@@ -44,8 +44,7 @@ export class VaultBrokerServerAdapter {
 	constructor(private readonly config: VaultBrokerServerConfig) {
 		const { broker, keeper, devices, privateBrowser } = config;
 		const browserRoutes = privateBrowser ? privateRoutes(privateBrowser) : {};
-		const signIn = phoneSignInRoutes(config.phoneSignIn);
-		this.phoneRoutes = { ...nativeQueueRoutes(devices), ...browserRoutes, ...signIn };
+		this.phoneRoutes = { ...nativeQueueRoutes(devices, config.phoneSignIn), ...browserRoutes };
 		this.routes = {
 			'/v1/session/requests': route(vaultSessionRequest, (body, uid) => broker.create(body, uid)),
 			'/v1/session/status': route(vaultTicket, (body, uid) => ({
@@ -177,12 +176,12 @@ function route<T>(schema: z.ZodType<T>, run: (body: T, uid: number | null) => un
 	return { schema, run };
 }
 
-function phoneSignInRoutes(signIn: VaultBrokerServerConfig['phoneSignIn']): Record<string, Route> {
-	return signIn ? { '/v1/device/bind': route(z.unknown(), (body) => signIn.bind(body)) } : {};
-}
-
-function nativeQueueRoutes(devices: VaultBrokerServerConfig['devices']): Record<string, Route> {
+function nativeQueueRoutes(
+	devices: VaultBrokerServerConfig['devices'],
+	signIn: VaultBrokerServerConfig['phoneSignIn']
+): Record<string, Route> {
 	return {
+		...(signIn && { '/v1/device/bind': route(z.unknown(), (body) => signIn.bind(body)) }),
 		[queueChallengePath]: route(vaultProof, (proof) => {
 			const { path, expiresAt } = wire.json(
 				queueChallenge,

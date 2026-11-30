@@ -82,7 +82,7 @@ function offerChallenge(phone: GooglePhone) {
 	const input = new VaultSealAdapter().deviceSigningInput(
 		origin,
 		privateBrowserPhonePaths.challenge,
-		{ ...unsigned, signature: '' }
+		unsigned
 	);
 	return { ...unsigned, signature: phoneSignature(phone, input) };
 }

@@ -49,6 +49,10 @@ export interface PrivateBrowserPhoneSignIn {
 	keys?: JWTVerifyGetKey;
 }
 
+export interface PhoneSignInHandler {
+	bind(input: unknown): Promise<{ deviceId: string; status: 'bound' }>;
+}
+
 export interface PhoneSignInSetup {
 	signIn: PrivateBrowserPhoneSignIn;
 	devices: VaultDeviceRepository;

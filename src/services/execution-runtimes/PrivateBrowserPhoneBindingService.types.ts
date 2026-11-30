@@ -1,3 +1,4 @@
+// @harness-uid u_bernpjfupk
 import type { JWTVerifyGetKey } from 'jose';
 import type { VaultPhoneBindingRepository } from '../../repositories/accounts-access/VaultPhoneBindingRepository';
 
@@ -21,3 +22,6 @@ export interface PrivateBrowserPhoneBindingRequest {
 	idToken: string;
 	signature: string;
 }
+
+/** The request body as received, before the service validates it. */
+export type PrivateBrowserPhoneBindingInput = unknown;

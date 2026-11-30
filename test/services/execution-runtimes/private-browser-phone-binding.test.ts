@@ -6,6 +6,7 @@ import { generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { VaultPhoneBindingRepository } from '../../../src/repositories/accounts-access/VaultPhoneBindingRepository';
 import { PrivateBrowserPhoneBindingService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneBindingService';
+import type { Claims, Phone } from './private-browser-phone-binding.test.types';
 
 const origin = 'https://browser.example.test';
 const clientId = 'ios-client.apps.googleusercontent.com';
@@ -32,22 +33,12 @@ function service() {
 	});
 }
 
-function phone(deviceId = 'iphone') {
+function phone(deviceId = 'iphone'): Phone {
 	const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 	const jwk = pair.publicKey.export({ format: 'jwk' });
 	const point = [jwk.x!, jwk.y!].map((part) => Buffer.from(part, 'base64url'));
 	const signingKey = Buffer.concat([Buffer.from([4]), ...point]).toString('base64url');
 	return { deviceId, signingKey, privateKey: pair.privateKey };
-}
-
-type Phone = ReturnType<typeof phone>;
-interface Claims {
-	aud?: string;
-	iss?: string;
-	sub?: string;
-	nonce?: string;
-	age?: number;
-	signer?: CryptoKey;
 }
 
 async function request(device: Phone, claims: Claims = {}, prover: KeyObject = device.privateKey) {

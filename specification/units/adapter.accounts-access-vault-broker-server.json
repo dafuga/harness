@@ -31,6 +31,11 @@
 				"type": "VaultBrokerServerConfig",
 				"required": true,
 				"description": "Broker, lease keeper, enrolled device repository, socket path, optional peer UID lookup, and optional private browser delivery sharing the same device repository."
+			},
+			{
+				"name": "VaultBrokerServerAdapter.listenPhone.port",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [

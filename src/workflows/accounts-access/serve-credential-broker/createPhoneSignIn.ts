@@ -4,7 +4,7 @@ import { createRemoteJWKSet } from 'jose';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { VaultPhoneBindingRepository } from '../../../repositories/accounts-access/VaultPhoneBindingRepository';
 import { PrivateBrowserPhoneBindingService } from '../../../services/execution-runtimes/PrivateBrowserPhoneBindingService';
-import type { PhoneSignInSetup } from '../serveCredentialBroker.types';
+import type { PhoneSignInHandler, PhoneSignInSetup } from '../serveCredentialBroker.types';
 
 /** The Harness iPhone app's Google OAuth client. It is public and has no secret. */
 export const harnessIphoneClientId =
@@ -12,7 +12,8 @@ export const harnessIphoneClientId =
 const googleKeys = 'https://www.googleapis.com/oauth2/v3/certs';
 
 /** Trusts the private entry phone through its Google sign-in, from the executor's own record. */
-export function createPhoneSignIn({ signIn, devices, origin, state, deviceId }: PhoneSignInSetup) {
+export function createPhoneSignIn(setup: PhoneSignInSetup): PhoneSignInHandler {
+	const { signIn, devices, origin, state, deviceId } = setup;
 	const binding = new PrivateBrowserPhoneBindingService({
 		origin,
 		deviceId,

@@ -1,12 +1,9 @@
-import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
+import type { GooglePhone } from './googlePhone.types';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { SignJWT, type CryptoKey } from 'jose';
 import { harnessIphoneClientId } from '../../../src/workflows/accounts-access/serve-credential-broker/createPhoneSignIn';
 
-export interface GooglePhone {
-	deviceId: string;
-	signingKey: string;
-	privateKey: KeyObject;
-}
+export type { GooglePhone } from './googlePhone.types';
 
 export function googlePhone(deviceId: string): GooglePhone {
 	const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
