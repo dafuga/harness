@@ -1,0 +1,1220 @@
+{
+	"schemaVersion": 1,
+	"revision": "f5e7a7009e7d9cb7c1bd3c6f7f3fff762b224889",
+	"bugClass": {
+		"id": "stale-decision-choice-binding",
+		"title": "Decision actions bound to stale row identity or choice state",
+		"cause": "An open decision is bound to a transient row identity, ordinal, or question snapshot. If the view replaces a synthetic card with a live row or refreshes the question while the decision remains open, a valid tap can be lost or refused. Choice writers must resolve the currently displayed choice by its label and effect, confirm it is still available, and reject choices that changed or disappeared.",
+		"criteria": "A site exhibits this cause if an open decision can outlive a row replacement or question refresh and either (a) the decision is keyed by volatile row identity, causing a pointer interaction to be dropped when the row changes between pointer down and up, or (b) a choice writer resolves the selection from a stale ordinal or question instead of the displayed label and effect. A valid still-displayed choice should remain actionable after refresh; a changed or removed option must be rejected. Either failure mode qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "askChoiceKey",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "askedCards",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "resolveHomeAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "resolveHomeDecision",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "reviewed_ask",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "ask.options[",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "askKey(ask)",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "answer_option",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Answer not sent",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "question !== input.question",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "displayedChoice",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "choice.effect",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"decision",
+			"choice",
+			"question",
+			"task",
+			"row",
+			"label",
+			"effect",
+			"ordinal",
+			"identity",
+			"pointer",
+			"synthetic",
+			"displayed"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -4
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10536,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "7e31de504ddbefb5c1dd",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"line": 118,
+			"lastLine": 126,
+			"score": 26,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeAnswer",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "question !== input.question",
+					"weight": 5
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 3,
+			"evidence": "`resolveHomeAnswer` in lines 118–126 rejects an answer when `ask.question !== input.question`, before checking the selected option. If the open decision's question refreshes while the same choice remains available, its old question snapshot causes the answer to be refused. The ordinal fallback also checks that the current option label matches `input.text`; no further effect validation is visible in this excerpt."
+		},
+		{
+			"id": "d48dca618dc74306f7c0",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
+			"line": 76,
+			"lastLine": 79,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "reviewed_ask",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "choice.effect",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 76–79 copy the submitted question, label, and `input.choice.effect` into `reviewed_ask`. The excerpt does not show how the choice is resolved or whether a refreshed question or changed option is accepted or refused."
+		},
+		{
+			"id": "0bd4e0bdcadf1f3e7e58",
+			"path": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeDecision",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 93–104 refresh stale readings and call `resolveHomeDecision` only when the reading is fresh and the reader is still current. The resolver's choice binding and refresh behavior are not shown."
+		},
+		{
+			"id": "2f27dd204b2b500f7564",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 173,
+			"lastLine": 173,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askChoiceKey",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Line 173 keys the choices snippet by `askChoiceKey(ask)` and passes each option's label and effect to `answerWith`. The excerpt does not show whether that key changes on row replacement or question refresh, or whether the writer resolves the choice from current displayed state."
+		},
+		{
+			"id": "d7390e8984a8f509f286",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 67,
+			"lastLine": 71,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Answer not sent",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 67–71 key shared answer state and submission feedback by `askKey(ask)`; `approveReview` then reads the current `ask.options[0]` and passes its label and effect. This suggests question-keyed state, but the excerpt does not show whether the key uses transient row identity or how the downstream writer validates refreshed choices, so the qualifying stale-binding mechanism is not established."
+		},
+		{
+			"id": "8a819b18acfff3412826",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte",
+			"line": 39,
+			"lastLine": 44,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 39–44 derive the open viewer ask by matching `askKey(ask)` to `viewerKey`; the excerpt does not show whether that key is volatile across replacement or how a selected choice is resolved after refresh."
+		},
+		{
+			"id": "cd4cc60b5cad89e1dbdc",
+			"path": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"line": 2,
+			"lastLine": 2,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeDecision",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 1–2 only import `resolveHomeDecision`; no decision binding, refresh behavior, or choice writer is visible."
+		},
+		{
+			"id": "546acd74bf80ad9ede37",
+			"path": "src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "reviewed_ask",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 43–48 route reviewed answers to writeReviewedAnswer, but the excerpt omits that function’s validation and commit logic. The trigger would be a reviewed answer arriving after its ask or options changed; this code alone does not establish whether the write uses stale identity or choice state."
+		},
+		{
+			"id": "54a2f91483e2e4a86fa3",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 13–21 show deliveryHomeChat receives a projected home snapshot and imports resolveHomeAnswer, but the excerpt ends before the answer handling or write call. A refreshed question or changed choice could trigger the class only if the omitted path fails to validate the current displayed label and effect."
+		},
+		{
+			"id": "1d972fa22edbbecd919a",
+			"path": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeDecision",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 58–72 refresh a stale or updating snapshot before resolving an answer or armed decision, then refuse if the current read is not fresh. The excerpt does not show resolveHomeDecision’s choice matching, nor whether a decision can remain open across row replacement."
+		},
+		{
+			"id": "11cf65e6c8a40bb2d80c",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 81,
+			"lastLine": 81,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ask.options[",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 71–82 derive the displayed state from askKey and capture the current ask option’s label/effect when answering. The excerpt does not show how the answer is resolved after a refresh or whether the UI action is bound to a volatile row identity during pointer interaction."
+		},
+		{
+			"id": "b9303b7f210631f5315c",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeDecision",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 104–113 resolve against a completed snapshot’s open asks selected by agentId and itemId, but the excerpt cuts off before the choice validation. A changed or removed option could trigger the class only if the omitted resolver uses a stale ordinal or question instead of the current displayed label and effect."
+		},
+		{
+			"id": "80ebb1555fbe86857312",
+			"path": "packages/hub/tests/e2e/hub-home-cache.spec.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Answer not sent",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 130–138 show a refused answer followed by a still-visible choice that is sent with its question and ordinal. This test excerpt does not establish row replacement or question refresh, or show whether choice resolution uses stale state."
+		},
+		{
+			"id": "da2e8ba11f36b3410dd9",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 49–64 query pending answers using stored answer generation and `answer_option`, while filtering by current item status and answer/question clocks. The excerpt does not show how the submitted choice was bound to the displayed label and effect or how it behaves on refresh."
+		},
+		{
+			"id": "6160597a929424a5d0c5",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"line": 42,
+			"lastLine": 43,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 35–43 keep current asks plus held, answered asks in an `open` list and filter by `askKey`. This can preserve a card across updates, but the excerpt does not show how a choice is bound or written, or whether the card can outlive a row replacement/question refresh."
+		},
+		{
+			"id": "b77bf0e5e524d24edc13",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"line": 42,
+			"lastLine": 42,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 36–42 filter dismissed answers by `askKey` and derive the board from live data and asks. The excerpt shows board refresh inputs, but not an open decision's identity or choice-resolution path, so it does not establish stale binding."
+		},
+		{
+			"id": "0936cfb5bc8d67794d8a",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 138–145 serialize available ask options and may include `answer_option` as a number when no chief answer exists. This exposes an ordinal-like stored value, but the excerpt does not show a choice writer using a stale ordinal or question, nor a refresh-triggered failure."
+		},
+		{
+			"id": "bc3273b0c0b954841f99",
+			"path": "src/utils/projects-sessions/trackerAskTransitions.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 35–47 clear existing ask fields and clear `answer_option` when present. The excerpt does not show whether an open decision can survive a refresh or whether choice writers use stale ordinals."
+		},
+		{
+			"id": "21ab5171baa2915847c4",
+			"path": "packages/hub/test/utils/hub-home-option-end-to-end.test.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 74–86 show a test delivering option 1, then refusing a repeat after the item was answered. This covers an already-answered guard, but does not establish stale binding across a row replacement or question refresh."
+		},
+		{
+			"id": "a40745899261b7500f26",
+			"path": "src/utils/projects-sessions/trackerAskOptions.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 94–106 return an option by array index and normalize `answer_option` as a stored string. The excerpt does not show whether the index comes from stale state or whether the writer validates the displayed label and effect against the current ask."
+		},
+		{
+			"id": "f357402640fc95f7d447",
+			"path": "test/services/projects-sessions/tracker-phone-options.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Test-only excerpt at lines 67–79 shows phone taps rejected for invalid options, a conflict on an unconfirmed option, and an accepted confirmed option. It does not show whether an open decision can survive a row replacement or question refresh."
+		},
+		{
+			"id": "ace4c90ac62d133f1adb",
+			"path": "test/services/projects-sessions/tracker-local-inbox.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Test-only excerpt at lines 87–99 uses an inbox revision for the answer request and rejects unconfirmed or invalid options, but it does not establish whether the displayed choice is re-resolved after a question refresh or row replacement."
+		},
+		{
+			"id": "44275ada1fbc09795fc7",
+			"path": "src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "reviewed_ask",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At lines 58–60, `writeReviewedAnswer` resolves the current item and passes `reviewed_ask` to `reviewedOption` inside the same `commitLocal` transaction before planning the answer. The excerpt does not show how `reviewedOption` validates the question and displayed label/effect, so stale-choice behavior is undetermined."
+		},
+		{
+			"id": "660e7b2a0c04560b70c5",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askChoiceKey",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At lines 22–24, `askChoiceKey` includes item ID, question, confirmation state, and sorted option label/effect/recommendation data; `askKey` additionally includes `since`. This identifies decision state but does not show how an open decision is bound across row replacement or how answers are resolved."
+		},
+		{
+			"id": "cba025bcbec855d7dbcc",
+			"path": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
+			"line": 1,
+			"lastLine": 1,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At line 1, `homePolicy.ts` imports `resolveHomeAnswer`, but the excerpt contains no call site or implementation. It does not establish whether an answer uses stale row identity or ordinal state."
+		},
+		{
+			"id": "35d53f8f16a35399c3cb",
+			"path": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeDecision",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At line 7, `desktopHomeReading.svelte.ts` imports `resolveHomeDecision`; no decision binding or answer-writing logic is shown, so stale identity or choice resolution cannot be established."
+		},
+		{
+			"id": "5ff8fc88b3d9b47ac77a",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At lines 77–83, `boardView` derives cards through `askedCards` from live board cards or rows, but the excerpt does not show whether an open decision is keyed to the resulting row identity or how its choices are submitted."
+		},
+		{
+			"id": "5b980bc65878eba3e3b3",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 59–71 only define the optional numeric `answer_option` field in a type. No decision lifetime, row replacement, or choice resolution path is shown."
+		},
+		{
+			"id": "f5c9f832065e4511c2fa",
+			"path": "src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 55–67 filter repeated private fields and remove `answer_option` from an update. This does not show how an open decision is bound or how a selected choice is resolved."
+		},
+		{
+			"id": "b8f6606d23fae6e44ffb",
+			"path": "scripts/needs-you-canary/awaitAnswer.ts",
+			"line": 22,
+			"lastLine": 25,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 10–25 judge a canary answer against its expected label and ordinal. This is outcome verification code; no decision interaction or choice-writing path is shown."
+		},
+		{
+			"id": "83605f38df223265e584",
+			"path": "src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 27–39 list `answer_option` among schema fields. No decision binding or selection resolution behavior is visible."
+		},
+		{
+			"id": "aae9f9bbd2e3c3973b7a",
+			"path": "src/utils/projects-sessions/planTrackerItemMutation.types.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 10–22 define a snapshot type containing `answer_option`. No refresh handling or choice writer is shown."
+		},
+		{
+			"id": "3a155b1385e6cf8732b2",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f572df018c8058b360e",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 22,
+			"lastLine": 22,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askChoiceKey",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67f2c2c5f86f462b07cb",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "109c99e604d1ea9192d3",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte",
+			"line": 61,
+			"lastLine": 61,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0024737e5896edbccd16",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"line": 101,
+			"lastLine": 101,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "98e6d3ed04e4313d35b1",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte",
+			"line": 112,
+			"lastLine": 120,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askKey(ask)",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9104ef800da6347ade18",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "choice.effect",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d6d535a515c954cee11",
+			"path": "src/utils/projects-sessions/trackerAskTransitions.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d49e2b7013b539534367",
+			"path": "test/examples/reports.function.projects-sessions-hub-home-hub-home-board-asks.test.ts",
+			"line": 2,
+			"lastLine": 2,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1204028e83619cb2ce46",
+			"path": "test/examples/reports.function.projects-sessions-hub-home-hub-home-board-asks.test.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dfdc7f4389dd72372922",
+			"path": "test/examples/reports.function.projects-sessions-hub-home-hub-home-board-asks.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1a25b708b8aafd333866",
+			"path": "test/examples/reports.function.projects-sessions-hub-home-hub-home-board-asks.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76e10d6ace052697775c",
+			"path": "packages/hub/test/utils/hub-home-option-end-to-end.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f50f3417fb31380f6ddf",
+			"path": "test/utils/projects-sessions/tracker-ask-options.test.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdc0a7f3628fe3efd562",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardAsks.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 36–43 explicitly replace a live row's key with `askCardKey(ask.itemId)` when its open ask is shown, so the synthetic/live row transition visible here is normalized to an ask-based key. No stale row identity binding is established by this excerpt."
+		},
+		{
+			"id": "28307c0303960b44ab30",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askChoiceKey",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 36–42 build the choice key from itemId, question, confirmation state, since, and sorted option label/effect/recommended values. This key is refreshed when those values change, so the excerpt does not show a stale row-identity binding or ordinal choice writer."
+		},
+		{
+			"id": "532a570f49a68d7b6610",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"line": 129,
+			"lastLine": 129,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ask.options[",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 129–144 reject a changed question, require confirmation where needed, and remap reviewed choices by the displayed text label and effect against current options; a missing or ambiguous match is rejected. This is the guard the candidate class calls for."
+		},
+		{
+			"id": "3832f45ab1b08b184b05",
+			"path": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
+			"line": 198,
+			"lastLine": 198,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resolveHomeAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 198–204 resolve the answer against the current snapshot’s ask and options through resolveHomeAnswer before accepting the target. That resolver, shown in the separate candidate excerpt at homeDirectAgents.ts lines 129–144, validates question and label/effect and rejects unavailable choices."
+		},
+		{
+			"id": "bc28bf435c002178f5f5",
+			"path": "packages/desktop/test/utils/hub-home-option-delivery.test.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "reviewed_ask",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 103–113, the test demonstrates reordered options being delivered by the original choice’s label/effect, with the current ordinal (`option: 2`) sent. The visible test path exercises resolution after reordering rather than stale-ordinal failure; it is supporting test evidence, not an implementation mechanism."
+		},
+		{
+			"id": "9b193a3dd2e4bb074dd6",
+			"path": "src/services/projects-sessions/tracker-local-api-service/readyTrackerReview.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 52–59, `readyTrackerReview` republishes a decision when the artifact or generated question changes, setting `answer_option` to null. The excerpt does not show an open client decision bound to stale row identity or ordinal; the visible reset is consistent with clearing the prior answer on republish."
+		},
+		{
+			"id": "80cc1857f06035447160",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookEvents.ts",
+			"line": 64,
+			"lastLine": 65,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 57–65, `webhookEvents` serializes the current item’s `answer_option` and related metadata when present. This is event formatting and shows no choice resolution or transient row binding mechanism."
+		},
+		{
+			"id": "6f2e51ea675f98037d17",
+			"path": "src/services/projects-sessions/TrackerNotificationService.types.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 22–39 define `answer_option` as an optional nullable field in the notification item type. This is data shape only; it shows no decision UI, stale ordinal lookup, or choice-writing mechanism."
+		},
+		{
+			"id": "90e9fbbfb705c1e1403e",
+			"path": "src/repositories/projects-sessions/tracker-operation-repository/heldChiefReviewFields.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 36–43 remove `answer_option` from fields published during a held chief review. This is publication filtering, with no evidence of an open decision or stale choice resolution."
+		},
+		{
+			"id": "a1baf2516606e345f379",
+			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 114–120 declare optional `options` and numeric `answer_option` fields in a type. No selection lookup, refresh behavior, or missing guard is visible."
+		},
+		{
+			"id": "fcdadf614e6466c48c79",
+			"path": "test/examples/reports.function.projects-sessions-hub-home-hub-home-board-asks.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "askedCards",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 22–34 define a test fixture and metadata symbol named `askedCards`; this is test code and contains no implementation of a decision action."
+		},
+		{
+			"id": "2f4539093e8f51e79561",
+			"path": "scripts/needs-you-canary/canary.types.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 4–16 define canary interfaces, including `answer_option`; the `press` method accepts a displayed label. This is type/interface evidence only and does not show stale binding or choice writing."
+		},
+		{
+			"id": "6fed09e6f766a38eb075",
+			"path": "test/needs-you-canary-answer-paths.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test-only excerpt at lines 12–24 asserts that the canary writes the expected answer and option. It does not show a stale row/question binding or the decision interaction path."
+		},
+		{
+			"id": "3f11c2ee1552b058f917",
+			"path": "test/needs-you-canary.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test-only excerpt at lines 27–39 checks canary outcomes and stored option values. It provides no implementation mechanism involving a stale identity, ordinal, or question snapshot."
+		},
+		{
+			"id": "e886269a50017d404784",
+			"path": "test/utils/projects-sessions/tracker-ask-options.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test-only excerpt at lines 42–54 shows a replacement question clears old options, and requires confirmation for a risky option answer. The shown mechanism drops obsolete choices rather than resolving a displayed choice from stale state."
+		},
+		{
+			"id": "1a7145dae984e26e944d",
+			"path": "test/services/projects-sessions/tracker-chief-review-queue.test.ts",
+			"line": 171,
+			"lastLine": 171,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "answer_option",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test-only excerpt at lines 159–171 checks the answer response and verifies the public item hides answer fields. No stale decision binding or choice-resolution path is shown."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/stale-decision-choice-binding.json"
+}

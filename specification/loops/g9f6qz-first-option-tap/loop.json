@@ -2,7 +2,7 @@
 	"name": "g9f6qz-first-option-tap",
 	"goal": "A single tap on the current Needs you option shows immediate sending feedback and records one answer on Hub web, Mac, and iPhone.",
 	"createdAt": "2026-11-29T16:27:56.927Z",
-	"updatedAt": "2026-11-29T17:24:34.504Z",
+	"updatedAt": "2026-11-30T20:49:20.215Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T20:49:20.215Z",
+			"evidence": "siblings-337c93ab-5a3a-48a0-a0ac-8bdf9a04e0f6.json"
 		},
 		{
 			"id": "verify",
