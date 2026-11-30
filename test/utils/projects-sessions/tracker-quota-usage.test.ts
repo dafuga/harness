@@ -1,6 +1,8 @@
+import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
 import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerQuotaUsage } from '../../../src/utils/projects-sessions/trackerQuotaUsage';
@@ -62,15 +64,16 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 				tokens: { input: 100, output: 10, cached: 25, thoughts: 5 }
 			}
 		]);
-		const reading = await readQuotaTranscriptUsage(
-			{
-				claude: [join(root, 'claude')],
-				codex: [join(root, 'codex')],
-				gemini: [join(root, 'gemini')]
-			},
-			new Map([[attempt, { itemId, model: 'gpt-6.2-sol' }]]),
-			now
-		);
+		const roots = {
+			claude: [join(root, 'claude')],
+			codex: [join(root, 'codex')],
+			gemini: [join(root, 'gemini')]
+		};
+		const owners: [string, { itemId: string; model: string }][] = [
+			[attempt, { itemId, model: 'gpt-6.2-sol' }]
+		];
+		const reading = await readQuotaTranscriptUsage(roots, new Map(owners), now);
+		expect(await releaseRuntimeReading({ roots, owners, at: now })).toEqual(reading);
 		expect(trackerQuotaUsageSchema.safeParse(reading).success).toBe(true);
 		expect(reading.sources).toEqual(['claude', 'codex', 'gemini']);
 		expect(
@@ -87,6 +90,12 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+async function releaseRuntimeReading(input: object) {
+	const probe = 'test/support/trackerQuotaBunProbe.ts';
+	const { stdout } = await promisify(execFile)('bun', [probe, JSON.stringify(input)]);
+	return JSON.parse(stdout);
+}
 
 function claude(id: number, output: number) {
 	return {
