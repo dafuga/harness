@@ -77,6 +77,12 @@
 	const open = $derived(!shared?.dismissed && (phase !== 'sent' || Boolean(present && shared)));
 	const feedbackText = $derived(shared?.status ?? (phase ? feedback[phase] : null));
 
+	function approveReview() {
+		const option = ask.options[0];
+		if (option?.label === 'Approve')
+			void answerWith(option.label, { number: 1, confirmed: false, effect: option.effect });
+	}
+
 	async function answerWith(
 		text: string,
 		tap?: { number: number; confirmed: boolean; effect: string },
@@ -189,7 +195,7 @@
 				{busy}
 				{votes}
 				feedback={feedbackText}
-				onapprove={() => void answerWith('Approve', { number: 1, confirmed: false })}
+				onapprove={approveReview}
 				onsubmit={(text, screenshot) => void answerWith(text, undefined, screenshot)}
 			/>
 		{/snippet}
