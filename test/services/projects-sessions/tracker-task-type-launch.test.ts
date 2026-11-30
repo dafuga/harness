@@ -66,7 +66,15 @@ async function verifyRelatedLaunchAdmission(host: Parameters<Parameters<typeof w
 	const running = await request(child);
 	expect.soft(running.status).toBe(409);
 	expect.soft(running.body.error).toContain(parent);
-	expect((await request(child, true)).status).toBe(200);
+	host.runtime.store.appendLocal({
+		itemId: child,
+		fields: { auto: 'replicated-child-request', launch_target: quotaNode, launch_source: 'manual' }
+	});
+	await host.tick();
+	expect.soft(latestRun(host, child)).toBeUndefined();
+	const forced = await request(child, true);
+	expect(forced.status).toBe(200);
+	expect.soft(forced.body.auto).toContain('#force-');
 }
 
 test('each launch records its task type and chosen rung', () =>
