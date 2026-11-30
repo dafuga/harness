@@ -1,5 +1,6 @@
 import { expect, type Page } from '../../../../test/support/browserTest';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
+import type { PersonalWorkspaceSnapshot } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 import {
 	buildHomeSnapshot,
 	noProviders
@@ -12,6 +13,17 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
 import type { CanaryAsk } from '../../../../scripts/needs-you-canary/canary.types';
 
 export const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+const workScope: PersonalWorkspaceSnapshot = {
+	mock: true,
+	scope: 'work',
+	agents: [],
+	drafts: [],
+	replyTasks: [],
+	reminders: [],
+	calendarItems: [],
+	chess: null
+};
+
 export async function boardHome(
 	page: Page,
 	size: keyof typeof sizes,
@@ -39,7 +51,7 @@ export async function boardHome(
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { granted: false, snapshot: null } })
 	);
-	await page.route('**/api/hub-personal', (route) => route.fulfill({ status: 404 }));
+	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: workScope }));
 	const sources = boardSample();
 	if (legacyAskTitle) sources.items.find(({ id }) => id === 'catalogue')!.title = legacyAskTitle;
 	sources.items.push(...extraQuestions(questions));
@@ -52,7 +64,7 @@ export async function boardHome(
 			options: recentCanary.labels.map((label, index) => ({
 				label,
 				effect: 'Synthetic answer',
-				recommended: index === recentCanary.expected % recentCanary.labels.length
+				...(index === recentCanary.expected % recentCanary.labels.length && { recommended: true })
 			}))
 		});
 	}
