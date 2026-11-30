@@ -6,7 +6,7 @@ import type {
 	CanaryOutcome as Outcome,
 	CanaryWeb
 } from './canary.types';
-import { surfaceAnswerers } from './canaryAsk';
+import { homeAnswerer, surfaceAnswerers } from './canaryAsk';
 
 const pollMs = 3000;
 const appearMs = 120_000;
@@ -20,11 +20,14 @@ export function judgeAnswer(item: CanaryItem, ask: CanaryAsk): Outcome {
 	const label = ask.labels[ask.expected - 1];
 	const actor = surfaceAnswerers[ask.surface];
 	const read = `answered_by=${item.answered_by}, answer_option=${item.answer_option}`;
-	const right =
-		item.answered_by === actor &&
-		Number(item.answer_option) === ask.expected &&
-		item.answer === label;
-	if (right) return { state: 'passed', detail: `${read}, answered_at=${item.answered_at}` };
+	const right = Number(item.answer_option) === ask.expected && item.answer === label;
+	const timed = `${read}, answered_at=${item.answered_at}`;
+	if (right && item.answered_by === actor) return { state: 'passed', detail: timed };
+	if (right && item.answered_by === homeAnswerer) {
+		const why =
+			'Hub web and both app Home screens record this, so the record cannot name the device';
+		return { state: 'unconfirmed', detail: `right option, ${timed}; ${why}` };
+	}
 	return failed(`expected ${actor} and option ${ask.expected}, read ${read}`);
 }
 

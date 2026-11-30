@@ -47,7 +47,8 @@ export interface CanaryOptions {
 	tapTimeoutMs?: number;
 }
 
-export type CanaryState = 'passed' | 'failed' | 'not-seen';
+/** `unconfirmed`: the right answer arrived, but nothing shows which surface sent it. */
+export type CanaryState = 'passed' | 'failed' | 'unconfirmed' | 'not-seen';
 
 export interface CanaryResult {
 	surface: CanarySurface;
