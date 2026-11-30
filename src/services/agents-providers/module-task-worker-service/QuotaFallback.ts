@@ -27,7 +27,7 @@ export class QuotaFallback {
 		if (!quota) return undefined;
 		await recordCooldown(this.root, provider, quota.resetsAt);
 		if (!retry) return undefined;
-		if (provider === 'codex')
+		if (provider === 'codex' || provider === 'gemini')
 			return { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' };
 		if (await this.codexHeld()) return undefined;
 		return { provider: 'codex', model: 'gpt-6-luna', intelligence: 'max' };

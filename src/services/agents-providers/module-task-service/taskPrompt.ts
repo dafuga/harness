@@ -78,6 +78,7 @@ function autoSelection(onClaude: boolean): TaskSelection {
 function modelProvider(model: string): TaskSelection['provider'] | undefined {
 	if (model.startsWith('claude-')) return 'claude';
 	if (model.startsWith('gpt-')) return 'codex';
+	if (model.startsWith('gemini-')) return 'gemini';
 	return undefined;
 }
 function browserTested(files: readonly string[] = []): boolean {

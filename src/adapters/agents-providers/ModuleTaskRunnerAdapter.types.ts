@@ -21,6 +21,15 @@ export interface TaskPublicEvent {
 	result?: string;
 	thread_id?: string;
 	session_id?: string;
+	conversation_id?: string;
+	init?: { model?: string };
+	geminiResult?: {
+		conversation_id?: string;
+		status?: string;
+		response?: string;
+		error?: string;
+		usage?: Record<string, unknown>;
+	};
 	message?: string;
 	error?: string | { type?: string; code?: string; message?: string; resets_at?: number };
 	rate_limit_info?: { status?: string; resetsAt?: number };

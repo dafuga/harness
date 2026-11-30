@@ -30,7 +30,7 @@ export async function readCooldowns(
 
 export async function recordCooldown(
 	root: string,
-	provider: 'claude' | 'codex',
+	provider: 'claude' | 'codex' | 'gemini',
 	resetsAt?: number,
 	now: number = Date.now()
 ): Promise<void> {
