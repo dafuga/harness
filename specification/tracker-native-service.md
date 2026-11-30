@@ -429,11 +429,13 @@ emergency value of 5. Carry forward 20 on `daniel-primary-mbp`. Preserve any
 explicit `nonHarborSessionLimit` if configured. Verify both installed ceilings
 and each host's RAM-limited free slots after activation.
 
-Managed full checks and browser suites use the separate macOS heavy test
-lanes. On a Mac with at least 10 cores, the first two suites can run at
-background priority and subsequent suites wait for a free lane and lower
-load. Use `harness resources run --heavy-test -- <command>` for other heavy
-suites. In a managed session, `tracker host-work ssh auto -- <command>`
+Managed full checks and browser or E2E suites share the macOS account's
+heavy test lanes across worktrees. A Mac with at least 10 cores has two
+lanes. Smaller Macs have one. Suites run at background priority and wait
+for a free lane and acceptable load before starting. Standard unit suites
+use ordinary CPU and RAM admission. Use
+`harness resources run --heavy-test -- <command>` for other heavy suites.
+In a managed session, `tracker host-work ssh auto -- <command>`
 chooses an eligible Mac for a portable CPU-heavy command and runs it through
 the managed lane with the estimated budget. Remote execution uses the
 existing SSH route for that Tracker computer. The command must use paths
@@ -533,14 +535,17 @@ or recovery attempt. An external driver owns its own host and is not sampled.
   and 1% of inodes free. An unreadable filesystem holds the launch.
 - On the primary Mac, MB2 and the box, the home filesystem needs 30 GB free.
   Disk percentage does not hold a launch.
-- The Macs need at least 25% free memory (unknown holds) and a one-minute load
-  under 15. They also hold when the five-minute load exceeds 1.5 per core. Other
-  hosts use that sustained-load threshold and hold while free memory is under 10%.
+- Mac session launches need a known free-memory reading of at least 25% and
+  enough RAM above the reserve for one more session. New Mac heavy test lanes
+  wait while the one-minute load is at least 15 or the five-minute load exceeds
+  1.5 per core. Other hosts apply that sustained-load threshold to session
+  launches and hold while free memory is under 10%.
 - The shared box also waits while busy: load over 1.0 per core, free memory
   under 15%, or under 100,000 or 3% free inodes.
 
-On MB2, Harbor is the home project and its requests are considered first. All
-other work gets one session at a time, only while the one-minute load is under 4. Its worker runs under `nice -n 10` with a four-core budget in
+On MB2, Harbor is the home project. An explicitly configured
+`nonHarborSessionLimit` caps concurrent sessions for other projects. Their
+workers run under `nice -n 10` with a four-core budget in
 `TRACKER_CPU_BUDGET` and the CMake, Cargo, Make, OpenMP, Rayon and Go
 parallelism variables, and its brief states the budget. These cap
 cooperating build tools; they do not enforce a hard CPU limit.
