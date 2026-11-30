@@ -21,7 +21,8 @@
 			"listHomeAgents",
 			"completeHomeSnapshot",
 			"listedHomeSnapshot",
-			"homeShowsDecision",
+			"resolveHomeDecision",
+			"resolveHomeAnswer",
 			"HomeLists"
 		]
 	},
@@ -67,13 +68,23 @@
 				"default": []
 			},
 			{
-				"name": "homeShowsDecision.snapshot",
+				"name": "resolveHomeDecision.snapshot",
 				"type": "OwnerHomeSnapshot | null",
 				"required": true
 			},
 			{
-				"name": "homeShowsDecision.input",
+				"name": "resolveHomeDecision.input",
 				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "resolveHomeAnswer.input",
+				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "resolveHomeAnswer.ask",
+				"type": "AnswerableAsk | undefined",
 				"required": true
 			}
 		],
@@ -107,8 +118,12 @@
 				"type": "OwnerHomeSnapshot & HomeLists & { openAsks: HomeOpenAsk[] }"
 			},
 			{
-				"name": "homeShowsDecision",
-				"type": "boolean"
+				"name": "resolveHomeDecision",
+				"type": "HomeChatInput | null"
+			},
+			{
+				"name": "resolveHomeAnswer",
+				"type": "HomeChatInput | null"
 			}
 		],
 		"errors": [],
@@ -217,23 +232,46 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "homeShowsDecision",
+				"name": "resolveHomeDecision",
 				"inputs": [
 					{
-						"name": "homeShowsDecision.snapshot",
+						"name": "resolveHomeDecision.snapshot",
 						"type": "OwnerHomeSnapshot | null",
 						"required": true
 					},
 					{
-						"name": "homeShowsDecision.input",
+						"name": "resolveHomeDecision.input",
 						"type": "HomeChatInput",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "homeShowsDecision",
-						"type": "boolean"
+						"name": "resolveHomeDecision",
+						"type": "HomeChatInput | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveHomeAnswer",
+				"inputs": [
+					{
+						"name": "resolveHomeAnswer.input",
+						"type": "HomeChatInput",
+						"required": true
+					},
+					{
+						"name": "resolveHomeAnswer.ask",
+						"type": "AnswerableAsk | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveHomeAnswer",
+						"type": "HomeChatInput | null"
 					}
 				],
 				"errors": [],

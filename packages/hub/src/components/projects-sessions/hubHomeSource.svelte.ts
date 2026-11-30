@@ -2,7 +2,7 @@
 import { getContext, setContext, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import {
-	homeShowsDecision,
+	resolveHomeDecision,
 	listedHomeSnapshot
 } from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
@@ -119,19 +119,27 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			const reads = reading.reads;
 			const refused = { id: message.id, status: 'refused' } as const;
 			if (!reads || browser.session.actor?.id !== state.account) return refused;
-			const decision = message.kind === 'answer' || Boolean(message.armed);
-			if (decision && state.cached && !state.fresh) {
-				await refresh(state, reading);
-				if (
-					reads !== reading.reads ||
-					!state.fresh ||
-					!homeShowsDecision(state.cached?.snapshot ?? null, message)
-				)
+			const account = state.account;
+			const answer = message.kind === 'answer';
+			if ((answer || message.armed) && state.cached) {
+				if (!state.fresh) await refresh(state, reading);
+				if (reads !== reading.reads || !state.fresh || browser.session.actor?.id !== account)
 					return refused;
+				const resolved = resolveHomeDecision(state.cached?.snapshot ?? null, message);
+				if (!resolved) return refused;
+				message = resolved;
 			}
-			return reads.send(message);
+			const result = await reads.send(message);
+			if (answer && result.status === 'refused' && reads === reading.reads)
+				await refresh(state, reading);
+			return result;
 		},
-		receipt: (id: string) => browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id }),
+		async receipt(id: string) {
+			const reads = reading.reads;
+			const result = await browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id });
+			if (result.status === 'refused' && reads === reading.reads) await refresh(state, reading);
+			return result;
+		},
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),

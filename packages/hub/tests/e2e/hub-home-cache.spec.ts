@@ -85,6 +85,57 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
 });
 
+test('the first tap on a cached choice follows its new option number', async ({ page }) => {
+	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const release = await holdHome(page);
+	try {
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const panel = await openAsk(page, 'harbor');
+		await panel.getByRole('button', { name: /Hold harbor/ }).click();
+		await expect(panel.getByRole('status')).toContainText('Sending answer');
+		fixture.snapshot.agents.find(({ id }) => id === 'harbor')!.options!.reverse();
+		release();
+		await expect
+			.poll(() => fixture.sent)
+			.toMatchObject([{ agentId: 'harbor', kind: 'answer', option: 1, text: 'Hold harbor' }]);
+	} finally {
+		release();
+	}
+});
+
+test('a refused answer refreshes an open detail to the current question', async ({ page }) => {
+	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const panel = await openAsk(page, 'harbor');
+	const harbor = fixture.snapshot.agents.find(({ id }) => id === 'harbor')!;
+	let rejected = 0;
+	const release = await holdHome(page);
+	await page.route(
+		'**/api/hub-home/chat',
+		async (route) => {
+			rejected++;
+			harbor.question = 'Choose a new harbor plan?';
+			harbor.options![1] = { label: 'Hold for review', effect: 'Waits for a reviewer.' };
+			await route.fulfill({ json: { id: route.request().postDataJSON().id, status: 'refused' } });
+		},
+		{ times: 1 }
+	);
+	try {
+		await panel.getByRole('button', { name: /Hold harbor/ }).click();
+		await expect.poll(() => rejected).toBe(1);
+		await expect(panel.getByRole('status')).toContainText('Sending answer');
+	} finally {
+		release();
+	}
+	await expect(panel.getByRole('button', { name: /Hold for review/ })).toBeVisible();
+	await expect(panel.getByText(/Answer not sent/)).toHaveCount(0);
+	expect(rejected).toBe(1);
+	expect(fixture.sent).toHaveLength(0);
+	await panel.getByRole('button', { name: /Hold for review/ }).click();
+	await expect
+		.poll(() => fixture.sent)
+		.toMatchObject([{ question: 'Choose a new harbor plan?', option: 2, text: 'Hold for review' }]);
+});
+
 test('sign-out clears Home cache and another account cannot restore it', async ({ page }) => {
 	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
 	const owner = fixture.state.actor;

@@ -1,5 +1,12 @@
 // @harness-uid u_g7kdpz7bel
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
+import { trackerAskAge } from '../../../repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem';
+import type { TrackerItemRow } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import type { TrackerItemValue } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
+import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
+import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import { trackerStructuredAsk } from '../../../utils/projects-sessions/trackerStructuredAsk';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
 import { recordCosFlag } from './recordCosFlag';
@@ -32,10 +39,68 @@ export async function writeTrackerItem(
 	const input = await readItemBody(request);
 	request.signal.throwIfAborted();
 	const actor = readActor(request.headers);
+	if (route.action === 'answer' && input.reviewed_ask !== undefined)
+		return writeReviewedAnswer(ports, id, { actor, input });
 	const reviewed = id && writeChiefReview(ports, id, { verb, actor, body: input });
 	if (reviewed) return reviewed;
 	if (route.release) return trackerResponse(404, { error: 'review queue unavailable' });
 	return applyItemWrite(ports, route, { actor, input });
+}
+
+/** A Home tap checks the published ask and commits its answer in the same Tracker transaction. */
+function writeReviewedAnswer(
+	{ store, items, options }: TrackerLocalApiDependencies,
+	id: string,
+	{ actor, input }: TrackerItemWrite
+): Response {
+	const context = itemMutationContext(store, items, options);
+	const itemId = store.commitLocal(() => {
+		const item = items.resolve(id);
+		const option = reviewedOption(item, input.reviewed_ask);
+		const plan = planTrackerItemMutation(
+			{ action: 'answer', item, body: { ...input, option } },
+			context
+		);
+		return { result: item.id, operation: { ...plan, actor } };
+	});
+	return trackerResponse(200, items.getStored(itemId));
+}
+
+function reviewedOption(item: TrackerItemRow, reviewed: TrackerItemValue) {
+	const { question, label, effect, since } = reviewedAsk(item, reviewed);
+	const rawQuestion = item.question ?? '';
+	const options = trackerAskOptions(item.options);
+	const matches = options.flatMap((option, index) =>
+		sanitizeTrackerText(option.label).slice(0, 80) === label &&
+		sanitizeTrackerText(option.effect).slice(0, 400) === effect
+			? [index]
+			: []
+	);
+	if (matches.length !== 1) throw staleReviewedAsk();
+	const index = matches[0];
+	const original = options[index];
+	// A projected string can hide differences. In that case require the same publication.
+	const exact = rawQuestion === question && original.label === label && original.effect === effect;
+	if ((item.confirm || !exact) && trackerAskAge(item, 0).asked_at !== since)
+		throw staleReviewedAsk();
+	return index + 1;
+}
+
+function reviewedAsk(item: TrackerItemRow, reviewed: TrackerItemValue) {
+	if (!reviewed || typeof reviewed !== 'object' || Array.isArray(reviewed))
+		throw staleReviewedAsk();
+	const ask = reviewed as Readonly<Record<string, TrackerItemValue>>;
+	if (
+		!trackerStructuredAsk(item) ||
+		sanitizeTrackerText(item.question ?? '').slice(0, 2000) !== ask.question ||
+		(item.confirm ?? null) !== ask.confirm
+	)
+		throw staleReviewedAsk();
+	return ask;
+}
+
+function staleReviewedAsk() {
+	return trackerItemError('the published ask changed or closed', 409);
 }
 
 function itemRoute(

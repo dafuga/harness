@@ -4062,6 +4062,42 @@
 			"specifier": "$reports/components/explorer-ui/explorer-kit/SpecDocumentView.types",
 			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "The Mac writer validates answers against the current shared Home question."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Mac Home uses the shared question and option matching rules."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Mac Home reads and writes the shared Home types."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/realtime/coalesced",
+			"to": "packages/reports/src/lib/projects-sessions/realtime/coalesced.ts",
+			"reason": "Mac Home coalesces concurrent reads with the shared helper."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Mac Home restores snapshots from the shared cache."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Hub validates the displayed option against the latest published Home snapshot."
 		}
 	]
 }

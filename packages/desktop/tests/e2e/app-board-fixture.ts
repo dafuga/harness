@@ -15,7 +15,11 @@ export const sizes = { mac: { width: 1440, height: 900 }, phone: { width: 390, h
 
 export type { AppSurface, SampleCall };
 
-function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
+function installSample([surface, home, delayedCard]: [
+	AppSurface,
+	OwnerHomeSnapshot | null,
+	string?
+]) {
 	const host = window as unknown as Record<string, never> & {
 		harness?: Record<string, unknown>;
 		__remotePhone?: { computer: Record<string, unknown> };
@@ -23,12 +27,27 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 	};
 	host.__sample = [];
 	const computer = surface === 'mac' ? host.harness! : host.__remotePhone!.computer;
+	const reveal = home?.liveOverview?.board?.cards.find((card) => card.row.itemId === delayedCard);
+	let showFullCard = !reveal;
+	let finishAnswer: (() => void) | undefined;
+	addEventListener('mock-board-refresh', () => {
+		showFullCard = true;
+		dispatchEvent(new Event('focus'));
+	});
+	addEventListener('mock-board-receipt', () => finishAnswer?.());
 	computer.homeSnapshot = async () => {
 		if (!home) throw new Error('MOCK: this computer does not answer.');
-		return structuredClone(home);
+		const snapshot = structuredClone(home);
+		const board = snapshot.liveOverview?.board;
+		if (board && !showFullCard)
+			board.cards = board.cards.filter((card) => card.row.itemId !== delayedCard);
+		if (board && showFullCard && reveal)
+			board.cards.find((card) => card.row.itemId === delayedCard)!.row.title += ' (live row)';
+		return snapshot;
 	};
 	computer.homeChat = async (input: { id: string }) => {
 		host.__sample.push({ method: 'homeChat', input });
+		if (delayedCard) await new Promise<void>((resolve) => (finishAnswer = resolve));
 		return { id: input.id, status: 'sent' };
 	};
 	if (surface === 'mac')
@@ -54,18 +73,24 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 export async function appBoard(
 	page: Page,
 	surface: AppSurface,
-	options: { scheme?: 'light' | 'dark'; answers?: boolean; state?: string } = {}
+	options: {
+		scheme?: 'light' | 'dark';
+		answers?: boolean;
+		state?: string;
+		delayedCard?: string;
+	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online' } = options;
+	const { scheme = 'light', answers = true, state = 'online', delayedCard } = options;
 	await page.setViewportSize(sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null] as [
+	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null, delayedCard] as [
 		AppSurface,
-		OwnerHomeSnapshot | null
+		OwnerHomeSnapshot | null,
+		string?
 	]);
 	await page.goto('/');
 }

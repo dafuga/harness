@@ -3,13 +3,13 @@ import type {
 	HomeChatInput,
 	HomeChatReceipt,
 	OwnerHomeSnapshot
-} from '../../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import { homeShowsDecision } from '../../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
-import { coalesced } from '../../../../../reports/src/lib/projects-sessions/realtime/coalesced';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { resolveHomeDecision } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { NativeHomeReader } from './nativeHome.svelte.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */
@@ -55,22 +55,19 @@ class DesktopHomeReading {
 		if (this.current()) this.updating = false;
 	};
 
-	private needsLiveDecision(input: HomeChatInput) {
-		return (
-			(!this.fresh || this.updating) &&
-			this.savedAt !== null &&
-			(input.kind === 'answer' || input.armed)
-		);
-	}
-
 	async send(input: HomeChatInput): Promise<HomeChatReceipt> {
 		const refused = { id: input.id, status: 'refused' } as const;
 		if (!this.current()) return refused;
-		if (this.needsLiveDecision(input)) {
-			await this.read();
-			if (!this.current() || !this.fresh || !homeShowsDecision(this.home, input)) return refused;
-		}
-		return (await this.reader().send?.(input)) ?? refused;
+		const resolved =
+			this.savedAt !== null && (input.kind === 'answer' || input.armed)
+				? await this.freshDecision(input)
+				: input;
+		return (resolved && (await this.reader().send?.(resolved))) || refused;
+	}
+
+	private async freshDecision(input: HomeChatInput) {
+		if (!this.fresh || this.updating) await this.read();
+		return this.current() && this.fresh ? resolveHomeDecision(this.home, input) : null;
 	}
 
 	get freshness() {

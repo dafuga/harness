@@ -1449,6 +1449,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-sanitize-tracker-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
@@ -1460,6 +1465,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-schedule-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-structured-ask",
 			"via": "import",
 			"origin": "derived"
 		},
