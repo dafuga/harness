@@ -2,7 +2,7 @@
 	"name": "n50m4e-home-scheduled",
 	"goal": "Selecting a scheduled Tracker item from Mac Home opens Chief of Staff chat with that item attached and restores focus on close.",
 	"createdAt": "2026-11-30T18:26:57.608Z",
-	"updatedAt": "2026-11-30T18:28:21.650Z",
+	"updatedAt": "2026-11-30T18:33:05.379Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T18:33:04.188Z",
+			"evidence": "Committed browser fixture reproduced missing Attached item at c2fea11446 on harbor-mbp-2 Chromium. Screenshot retained in artifacts-a8y8df."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T18:33:05.379Z",
+			"evidence": "Restore the shared Chief of Staff chat renderer alongside the Scheduled modal, using its existing target, attachment, and send flow."
 		},
 		{
 			"id": "green",
