@@ -35,32 +35,47 @@ export class ModuleTaskService {
 		});
 	}
 	async add(input: unknown) {
-		const parsed = taskInputSchema.parse(input);
-		taskSelection(parsed);
+		const { tasks, commit } = await this.addBatch([input]);
+		return { task: tasks[0], commit };
+	}
+	async addBatch(inputs: unknown[]) {
+		if (!inputs.length) throw new ExpectedCliError('Provide at least one module task.');
+		const entries = inputs.map((input) => {
+			const parsed = taskInputSchema.parse(input);
+			taskSelection(parsed);
+			return parsed;
+		});
 		const tree = await CommitTreeAdapter.open(this.root, 'HEAD');
 		const units = await new UnitRegistryRepository(this.root).read(tree);
-		const unit = units.manifests.find((u) => u.id === parsed.module && u.status === 'active');
-		if (!unit?.owns.source.length)
-			throw new ExpectedCliError(
-				'Task module must be active and registered at the committed source revision.'
-			);
-		if (unit.responsibilityOrigin === 'derived' && !parsed.moduleGoal)
-			throw new ExpectedCliError(
-				'This module has only a generated placeholder goal; supply moduleGoal.'
-			);
-		const recorded = await this.repository.update((queue) => {
-			if (queue.tasks.some((t) => t.id === parsed.id))
-				throw new ExpectedCliError('Task id already exists; wanted contracts are immutable.');
-			const feature = queue.features.find((f) => f.id === parsed.feature);
-			if (!feature)
-				throw new ExpectedCliError(
-					'Commit the shared feature goal and TLDR with task feature first.'
-				);
-			const task = queuedTask(parsed, feature, unit, tree.revision);
-			queue.tasks.push(task);
-			return task;
-		}, tree.revision);
-		return { task: recorded.value, commit: recorded.commit };
+		const active = new Map(
+			units.manifests.filter((unit) => unit.status === 'active').map((unit) => [unit.id, unit])
+		);
+		const recorded = await this.repository.update(
+			(queue) =>
+				entries.map((entry) => {
+					const unit = active.get(entry.module);
+					if (!unit?.owns.source.length)
+						throw new ExpectedCliError(
+							'Task module must be active and registered at the committed source revision.'
+						);
+					if (unit.responsibilityOrigin === 'derived' && !entry.moduleGoal)
+						throw new ExpectedCliError(
+							'This module has only a generated placeholder goal; supply moduleGoal.'
+						);
+					if (queue.tasks.some((task) => task.id === entry.id))
+						throw new ExpectedCliError('Task id already exists; wanted contracts are immutable.');
+					const feature = queue.features.find((item) => item.id === entry.feature);
+					if (!feature)
+						throw new ExpectedCliError(
+							'Commit the shared feature goal and TLDR with task feature first.'
+						);
+					const task = queuedTask(entry, feature, unit, tree.revision);
+					queue.tasks.push(task);
+					return task;
+				}),
+			tree.revision
+		);
+		return { tasks: recorded.value, commit: recorded.commit };
 	}
 	async list() {
 		const snapshot = await this.repository.read();

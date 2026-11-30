@@ -29,7 +29,7 @@ export class ModuleTaskCommand {
 			);
 		task
 			.command('add')
-			.requiredOption('--input <file>')
+			.requiredOption('--input <file...>')
 			.option('--model <id>')
 			.option('--intelligence <level>')
 			.option('--assignee <worker>')
@@ -39,12 +39,10 @@ export class ModuleTaskCommand {
 			.option('--json')
 			.description('Validate and Git-commit a module task and its required wantedContract.')
 			.action(async (flags) => {
-				const text = await readFile(flags.input, 'utf8');
-				if (text.length > 1000000) throw new ExpectedCliError('Task input exceeds 1 MB.');
-				const input = JSON.parse(text);
-				for (const key of ['model', 'intelligence', 'assignee', 'platform'])
-					if (flags[key] !== undefined) input[key] = flags[key];
-				print(await this.service.add(input));
+				const inputs = await Promise.all(flags.input.map((file: string) => readInput(file, flags)));
+				print(
+					await (inputs.length === 1 ? this.service.add(inputs[0]) : this.service.addBatch(inputs))
+				);
 			});
 	}
 	private reads(task: Command): void {
@@ -129,6 +127,15 @@ function setWorkerExit(status: string, watching: boolean): void {
 	if (status === 'failed') process.exitCode = 1;
 	else if (status === 'blocked' && !watching) process.exitCode = blockedExit;
 }
+async function readInput(file: string, flags: Record<string, unknown>) {
+	const text = await readFile(file, 'utf8');
+	if (text.length > 1000000) throw new ExpectedCliError('Task input exceeds 1 MB.');
+	const input = JSON.parse(text);
+	for (const key of ['model', 'intelligence', 'assignee', 'platform'])
+		if (flags[key] !== undefined) input[key] = flags[key];
+	return input;
+}
+
 function print(value: unknown): void {
 	console.log(JSON.stringify(value, null, 2));
 }

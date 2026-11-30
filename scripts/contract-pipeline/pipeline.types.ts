@@ -15,7 +15,7 @@ export type ModuleMap = z.infer<typeof moduleMapSchema>;
 export type PlannedModule = ModuleMap['modules'][number];
 export type Boundary = PlannedModule['dependencies'][number];
 export type Draft = z.infer<typeof contractDraftSchema>;
-export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'spot-check';
+export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'spot-check' | 'build';
 
 export interface PipelineScope {
 	revision: string;

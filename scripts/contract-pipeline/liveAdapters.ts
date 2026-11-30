@@ -28,6 +28,7 @@ const claudeEvent = z.object({
 });
 
 export function expectedModel(stage: Stage): string {
+	if (stage === 'build') return 'claude-haiku-5-5';
 	return stage === 'spot-check' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
 }
 
