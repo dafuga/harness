@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.execution-runtimes-scripted-deploy-deploy-planning",
+	"title": "service.execution-runtimes-scripted-deploy-deploy-planning examples",
+	"kind": "headless",
+	"units": ["service.execution-runtimes-scripted-deploy-deploy-planning"],
+	"builds": [],
+	"states": [
+		{
+			"id": "plans-a-staging-deploy-from-fresh-inventory",
+			"title": "A staging deploy inspects every configured environment and builds an unsigned plan with no predecessor",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-an-environment-missing-from-the-manifest",
+			"title": "An environment that the trusted project manifest does not declare is refused before any inspection",
+			"coverage": "required"
+		},
+		{
+			"id": "validates-an-explicit-source-before-inspecting",
+			"title": "A requested source is validated against the project config and its failure stops planning",
+			"coverage": "required"
+		},
+		{
+			"id": "inventory-only-inspects-declared-environments",
+			"title": "inventory skips undeclared environments and fails when an observation is rejected",
+			"coverage": "required"
+		},
+		{
+			"id": "staging-and-rollback-plans-have-no-predecessor",
+			"title": "predecessor returns null for a staging deploy and for any rollback, without reading the store",
+			"coverage": "required"
+		},
+		{
+			"id": "promotion-needs-an-exact-signed-lower-environment-deployment",
+			"title": "Promoting without a release, a --from record or an observation of the lower environment is refused with its name",
+			"coverage": "required"
+		},
+		{
+			"id": "promotion-accepts-a-matching-signed-predecessor",
+			"title": "A signed record for the same project, lower environment and release that is still routed becomes the plan predecessor",
+			"coverage": "required"
+		},
+		{
+			"id": "promotion-rejects-a-stale-or-foreign-predecessor",
+			"title": "A predecessor for another project, environment, release, unsigned, unfinished or no longer routed is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "rollback-restores-the-previous-observation-of-a-routed-release",
+			"title": "A rollback plan restores the observation the recorded deploy replaced, if that deploy is still the live one",
+			"coverage": "required"
+		},
+		{
+			"id": "rollback-refuses-a-record-that-is-not-the-live-release",
+			"title": "A rollback record for another project, target or version, or unfinished or not different, is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "plan-source-prefers-release-then-request-then-restore",
+			"title": "The source to build from is the release source, else the requested source, else the restore source, else null",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.execution-runtimes-scripted-deploy-deploy-planning.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"plans-a-staging-deploy-from-fresh-inventory",
+				"rejects-an-environment-missing-from-the-manifest",
+				"validates-an-explicit-source-before-inspecting",
+				"inventory-only-inspects-declared-environments",
+				"staging-and-rollback-plans-have-no-predecessor",
+				"promotion-needs-an-exact-signed-lower-environment-deployment",
+				"promotion-accepts-a-matching-signed-predecessor",
+				"promotion-rejects-a-stale-or-foreign-predecessor",
+				"rollback-restores-the-previous-observation-of-a-routed-release",
+				"rollback-refuses-a-record-that-is-not-the-live-release",
+				"plan-source-prefers-release-then-request-then-restore"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"plans-a-staging-deploy-from-fresh-inventory",
+				"rejects-an-environment-missing-from-the-manifest",
+				"validates-an-explicit-source-before-inspecting",
+				"inventory-only-inspects-declared-environments",
+				"staging-and-rollback-plans-have-no-predecessor",
+				"promotion-needs-an-exact-signed-lower-environment-deployment",
+				"promotion-accepts-a-matching-signed-predecessor",
+				"promotion-rejects-a-stale-or-foreign-predecessor",
+				"rollback-restores-the-previous-observation-of-a-routed-release",
+				"rollback-refuses-a-record-that-is-not-the-live-release",
+				"plan-source-prefers-release-then-request-then-restore"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"plans-a-staging-deploy-from-fresh-inventory",
+				"rejects-an-environment-missing-from-the-manifest",
+				"validates-an-explicit-source-before-inspecting",
+				"inventory-only-inspects-declared-environments",
+				"staging-and-rollback-plans-have-no-predecessor",
+				"promotion-needs-an-exact-signed-lower-environment-deployment",
+				"promotion-accepts-a-matching-signed-predecessor",
+				"promotion-rejects-a-stale-or-foreign-predecessor",
+				"rollback-restores-the-previous-observation-of-a-routed-release",
+				"rollback-refuses-a-record-that-is-not-the-live-release",
+				"plan-source-prefers-release-then-request-then-restore"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
