@@ -1,8 +1,6 @@
 import { expect, test } from 'vitest';
 import { ensureTrackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
-import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
 import { recordWatchdogAlert } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
-import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import type { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import {
 	confirmRepeatedAlertKeepsAge,
@@ -12,43 +10,9 @@ import {
 	replayCosAlert
 } from '../../support/trackerCosDeliveryFixture';
 
-const itemId = 'design0001';
-const signal = new AbortController().signal;
-function channel(
-	store: TrackerPersistenceService,
-	accept: () => boolean = () => true,
-	beforeReceiptCheck?: () => void
-) {
-	let now = noon;
-	const sent: string[] = [];
-	const driver = {
-		batchLimit: 4,
-		scan: async () => null,
-		nudge: async () => false,
-		async receipts() {
-			beforeReceiptCheck?.();
-			return new Set<string>();
-		},
-		async send(alerts: readonly { reason: string }[]) {
-			if (!accept()) return false;
-			sent.push(...alerts.map(({ reason }) => reason));
-			return true;
-		}
-	};
-	const round = trackerCosRound(store, driver, {
-		now: () => now,
-		local: () => Object.values(readWatchdogAlerts(store))
-	});
-	return {
-		sent,
-		alerts: () => round.alerts().map(({ reason }) => reason),
-		async run(at: number) {
-			now = at;
-			await round.run(signal, true);
-		}
-	};
-}
+import { cosChannel as channel } from './watchdog-fixtures';
 
+const itemId = 'design0001';
 function raise(store: TrackerPersistenceService, reason: string, at: number, kind = 'alert') {
 	recordWatchdogAlert(
 		store,
@@ -111,6 +75,7 @@ test('an alert whose delivery was never proven is not sent again once resolved',
 		expect(cos.sent).toEqual([]);
 	});
 	await replayLateAlerts();
+	await replayFinishedRunAlerts();
 });
 
 async function replayLateAlerts() {
@@ -160,6 +125,38 @@ async function replayResumeAlert() {
 			.soft(cos.sent.slice(earlier), 'n7d3cb resumed run superseded the pending reminder')
 			.toEqual([]);
 	}, 'n7d3cb');
+}
+
+async function replayFinishedRunAlerts() {
+	await withItem(async ({ store, change }) => {
+		change(noon - 15 * minute, {
+			priority: 'urgent',
+			status: 'blocked',
+			blocked_reason: 'Waiting for the linked release'
+		});
+		ensureTrackerRunSchema(store.database);
+		store.database.exec(`INSERT INTO runs
+			(item_id,rung,cli,model,state,outcome,queued_at,started_at,ended_at)
+			VALUES ('78ceb9','sol','codex','fixture','finished','blocked',
+				${noon - 14 * minute},${noon - 14 * minute},${noon})`);
+		const raiseForRun = (reason: string, at: number) =>
+			recordWatchdogAlert(
+				store,
+				{ itemId: '78ceb9', kind: 'alert', key: reason, reason, identity: `legacy:${reason}` },
+				at
+			);
+		raiseForRun('Process blocker on the earlier check', noon - 10 * minute);
+		raiseForRun('Landing coordination question for the earlier queue', noon - 3 * minute);
+		raiseForRun('Production is down', noon - 2 * minute);
+		raiseForRun('Need your decision on the new release', noon + minute);
+		const expected = ['Production is down', 'Need your decision on the new release'];
+		const cos = channel(store);
+		await cos.run(noon + 2 * minute);
+		expect.soft(cos.sent, 'finished run must retire superseded coordination').toEqual(expected);
+		const restarted = channel(store);
+		await restarted.run(noon + 3 * minute);
+		expect(restarted.sent, 'retired receipts stay quiet after restart').toEqual([]);
+	}, '78ceb9');
 }
 
 test('a retired alert stays quiet when its finished item reopens', () =>
