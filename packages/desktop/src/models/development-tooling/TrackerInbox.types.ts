@@ -56,6 +56,8 @@ export interface InboxFlag {
 	options?: InboxOption[];
 	/** Deploy, money and secret asks need an extra confirm step (Face ID on the phone). */
 	confirm?: InboxConfirmKind;
+	ask_command?: string;
+	ask_host?: string;
 	/** Specs and documents behind "View spec". */
 	attachments?: InboxAttachment[];
 }

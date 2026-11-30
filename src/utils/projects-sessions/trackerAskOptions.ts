@@ -12,6 +12,27 @@ const maxOptions = 4;
 const maxLabel = 80;
 const maxEffect = 400;
 
+export const trackerAskCommandLimit = 4096;
+export const trackerAskHostLimit = 160;
+
+/** Validate without trimming or rewriting shell syntax. */
+function normalizeAskCommand(value: TrackerItemValue): string | null {
+	if (value === null) return null;
+	if (typeof value !== 'string' || !value.trim() || value.length > trackerAskCommandLimit)
+		throw trackerItemError(
+			`command must be nonempty and at most ${trackerAskCommandLimit} characters`
+		);
+	if (value.includes('\0')) throw trackerItemError('command cannot contain a null byte');
+	return value;
+}
+
+function normalizeAskHost(value: TrackerItemValue): string | null {
+	if (value === null) return null;
+	if (typeof value !== 'string' || !value.trim() || value.length > trackerAskHostLimit)
+		throw trackerItemError(`host must be nonempty and at most ${trackerAskHostLimit} characters`);
+	return value;
+}
+
 /** Parse a "label=effect" CLI word. The effect is optional. */
 export function trackerAskOptionFromWord(word: string): { label: string; effect: string } {
 	const at = word.indexOf('=');
@@ -103,6 +124,8 @@ function storedText(value: TrackerItemValue): string | null {
 export const trackerAskNormalizers = {
 	options: normalizeTrackerAskOptions,
 	confirm: normalizeTrackerAskConfirm,
+	ask_command: normalizeAskCommand,
+	ask_host: normalizeAskHost,
 	answer_option: (value: TrackerItemValue) => (value === null ? null : String(value)),
 	attachments: storedText,
 	attachment_docs: storedText

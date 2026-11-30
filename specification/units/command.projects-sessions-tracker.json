@@ -1276,7 +1276,12 @@
 						"type": "Record<string, unknown>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{

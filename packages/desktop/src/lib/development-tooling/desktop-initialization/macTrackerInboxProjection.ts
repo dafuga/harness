@@ -106,6 +106,11 @@ function askChoices(item: TrackerItem) {
 	return {
 		...(options.length >= 2 && { options }),
 		...(options.length >= 2 && confirm && { confirm: confirm as InboxConfirmKind }),
+		...(options.length >= 2 &&
+			item.ask_command && {
+				ask_command: item.ask_command,
+				...(item.ask_host && { ask_host: item.ask_host })
+			}),
 		...(options.length >= 2 && item.attachments && { attachments: item.attachments })
 	};
 }

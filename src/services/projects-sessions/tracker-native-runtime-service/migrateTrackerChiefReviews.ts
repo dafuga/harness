@@ -42,8 +42,7 @@ function holdLegacyAsk(store: TrackerPersistenceService, id: string) {
 function legacyAskFields(store: TrackerPersistenceService, id: string) {
 	const row = store.database
 		.prepare(
-			`SELECT needs_daniel, resolved, status, title, question, options, confirm, attachments, attachment_docs,
-			next_step, blocked_reason,
+			`SELECT needs_daniel, resolved, status, title, ${privateAskFields.join(', ')}, blocked_reason,
 			(SELECT actor FROM ops WHERE op_id = coalesce(json_extract(items.clocks, '$.question'),
 				json_extract(items.clocks, '$.blocked_reason'))) AS source_actor
 		FROM items WHERE id = ? AND deleted = 0 AND chief_review IS NULL`

@@ -1,5 +1,6 @@
 import { assertKitPill, assertKitEmpty, assertKitNotice } from './kitPrimitivePreviewAssertions';
 import { expect, type Locator } from '@playwright/test';
+import { verifyCommandCopy } from '../../../../../../test/support/verifyCommandCopy';
 
 const kit = 'reports.component.explorer-ui-explorer-kit-';
 const plugins = 'reports.component.module-system-plugins-';
@@ -69,8 +70,10 @@ async function command(component: Locator, variant: string) {
 	const root = component.locator('figure.ex-command');
 	await expect(root.locator('figcaption')).toHaveText('Install');
 	await expect(root.locator('code')).toContainText('harness plugin add');
-	if (variant === 'multiline')
+	if (variant === 'multiline') {
 		await expect(root.locator('code')).toContainText('harness plugin generate');
+		await verifyCommandCopy(root.page(), root, (await root.locator('code').textContent())!);
+	} else await expect(root.getByRole('button', { name: 'Copy command' })).toHaveCount(0);
 	if (variant === 'long')
 		expect((await root.locator('code').innerText()).length).toBeGreaterThan(80);
 	await expect(root.locator('code')).not.toContainText('long-plugin-name-long-plugin-name');
