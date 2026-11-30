@@ -65,18 +65,18 @@ async function verifyDetachedDraft(root: string) {
 		const name = hub.panes().find((pane) => pane.startsWith('auto-staled-'))!;
 		hub.screen(name, codexComposer().replace('› ', '› [Pasted Content 1050 chars]'));
 		hub.change(name, { attached: true, x: 3 });
-		await hub.advance(30_000);
+		await hub.advance(60_000);
 		expect(hub.tmuxInput()).not.toContain(' Enter');
 		expect(hub.runtime.watchdog!.alerts()).toContainEqual(
 			expect.objectContaining({ item_id: item, kind: 'idle-composer-draft' })
 		);
 		hub.change(name, { attached: false });
-		await hub.advance(30_000);
+		await hub.advance(60_000);
 		expect(hub.tmuxInput().match(/send-keys -t %\d+ Enter/g)).toHaveLength(1);
 		expect(hub.runtime.watchdog!.alerts()).not.toContainEqual(
 			expect.objectContaining({ item_id: item, kind: 'idle-composer-draft' })
 		);
-		await hub.advance(30_000);
+		await hub.advance(60_000);
 		expect(hub.tmuxInput().match(/send-keys -t %\d+ Enter/g)).toHaveLength(1);
 	} finally {
 		hub.database.close();
