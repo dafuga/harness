@@ -15,7 +15,9 @@ struct RequestsView: View {
     var body: some View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                if approvers.isEmpty {
+                if approvers.isEmpty, !model.browsersToConnect.isEmpty {
+                    List { ProtectedBrowserSection(model: model) }
+                } else if approvers.isEmpty {
                     ContentUnavailableView("Recovery device", systemImage: "lock.shield",
                         description: Text("Use Settings to restore a verified backup."))
                 } else {

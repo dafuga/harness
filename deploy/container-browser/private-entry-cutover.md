@@ -52,6 +52,13 @@ keep it out of this repository. The first valid sign-in binds the phone.
 Replacing the phone means removing `private-phone.json` in an administrator
 step.
 
+On the iPhone, a pinned origin without a connection appears under **Protected
+browser** in the Vault’s Requests tab. **Sign in with Google** asks for Face ID,
+opens Google in the system sign-in sheet, sends the ID token and the phone key to
+`/v1/device/bind`, and saves the connection. There is no pairing code or address
+to type. The app does not store Google’s tokens. If a reply is lost, signing in
+again with the same phone succeeds.
+
 ## Host inventory and proof
 
 On each host, collect these read-only checks under the operator identity.
