@@ -282,8 +282,7 @@
 						"description": "The native session or Hub design request was refused or failed."
 					}
 				],
-				"errorStatus": "declared",
-				"description": "Reads a published ask design over the current native Hub account."
+				"errorStatus": "declared"
 			},
 			{
 				"name": "NativeAuthService.outgoingDrafts",
