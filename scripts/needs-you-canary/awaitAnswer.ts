@@ -19,16 +19,18 @@ const failed = (detail: string): Outcome => ({ state: 'failed', detail });
 export function judgeAnswer(item: CanaryItem, ask: CanaryAsk): Outcome {
 	const label = ask.labels[ask.expected - 1];
 	const actor = surfaceAnswerers[ask.surface];
-	const read = `answered_by=${item.answered_by}, answer_option=${item.answer_option}`;
-	const right = Number(item.answer_option) === ask.expected && item.answer === label;
-	const timed = `${read}, answered_at=${item.answered_at}`;
-	if (right && item.answered_by === actor) return { state: 'passed', detail: timed };
-	if (right && item.answered_by === homeAnswerer) {
-		const why =
-			'Hub web and both app Home screens record this, so the record cannot name the device';
-		return { state: 'unconfirmed', detail: `right option, ${timed}; ${why}` };
-	}
-	return failed(`expected ${actor} and option ${ask.expected}, read ${read}`);
+	const { answer_origin: origin, answered_by: by, answer_option: option } = item;
+	const timed = `answered_by=${by}, answer_origin=${origin ?? 'missing'}, answer_option=${option}, answered_at=${item.answered_at}`;
+	const right = Number(option) === ask.expected && item.answer === label;
+	if (!right) return failed(`expected option ${ask.expected}, read ${timed}`);
+	if (origin)
+		return by === homeAnswerer && origin === ask.surface
+			? { state: 'passed', detail: timed }
+			: failed(`expected Home source ${ask.surface}, read ${timed}`);
+	if (by === homeAnswerer)
+		return { state: 'unconfirmed', detail: `right option, ${timed}; Home source missing` };
+	if (by === actor) return { state: 'passed', detail: timed };
+	return failed(`expected ${actor}, read ${timed}`);
 }
 
 async function readAnswer(
@@ -56,7 +58,7 @@ export async function awaitTap(
 	if (!item)
 		return { state: 'not-seen', detail: `no tap within ${Math.round(timeout / 60_000)} minutes` };
 	const outcome = judgeAnswer(item, ask);
-	const note = 'tapped by hand; answered_by names the write path, not the device';
+	const note = 'manual tap requested';
 	return { ...outcome, detail: `${outcome.detail} (${note})` };
 }
 
@@ -84,12 +86,14 @@ export async function answerOnWeb(
 ): Promise<Outcome> {
 	const label = ask.labels[ask.expected - 1]!;
 	const row = await findRow(options, web, ask.marker);
-	if (!row) return failed('the test ask did not appear in "Blocked - needs you"');
-	if (!row.includes(label)) return failed('the needs-you row has no option buttons for the ask');
+	if (!row) return failed('the test ask did not appear on the board in Needs you');
+	if (!row.includes(label))
+		return failed('the board answer dialog has no option buttons for the ask');
 	if ((await options.tracker(['show', id])).answered_at)
 		return failed('the ask was answered before the script pressed anything');
-	if (!(await web.press(ask.marker, label))) return failed(`"${label}" could not be pressed`);
+	if (!(await web.press(ask.marker, label)))
+		return failed(`"${label}" could not be pressed in the board answer dialog`);
 	const item = await readAnswer(options, id, recordMs);
-	if (!item) return failed('the Tracker did not record an answer to the press on the row');
+	if (!item) return failed('the Tracker did not record an answer from the board answer dialog');
 	return judgeAnswer(item, ask);
 }
