@@ -97,7 +97,6 @@ function providerAdmissionHold(
 	if (!cli) return null;
 	if (cli === 'gemini')
 		return geminiAdmissionHold(config, route, item) ?? trackerProviderHold(store, cli, now);
-	if (cli === 'claude' && store.node === 'dcnuc3') return 'Claude is unavailable on dcnuc3';
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
 }

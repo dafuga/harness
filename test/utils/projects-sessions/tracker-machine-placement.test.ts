@@ -160,21 +160,3 @@ test('never recommends an overloaded or offline computer', () => {
 	expect(placeTrackerWork([offline, busy], { kind: 'browser-tests' }).recommended).toBeNull();
 	expect(placement.ranked.at(-1)).toMatchObject({ node: 'harbor-mbp-2', score: null });
 });
-
-test('keeps Claude work off dcnuc3 while allowing Codex and general work there', () => {
-	const nuc = row('dcnuc3', {
-		cores: 8,
-		ram: { total_mb: 64_168, used_mb: 6_882, available_mb: 57_286, available_pct: 89.3 }
-	});
-	const primary = row('daniel-primary-mbp', {
-		cores: 18,
-		ram: { total_mb: 36_864, used_mb: 24_576, available_mb: 12_288, available_pct: 33.3 }
-	});
-	expect(placeTrackerWork([nuc], { kind: 'codex' }).recommended).toBe('dcnuc3');
-	const claude = placeTrackerWork([nuc, primary], { kind: 'claude' });
-	expect(claude.recommended).toBe('daniel-primary-mbp');
-	expect(claude.ranked.find(({ node }) => node === 'dcnuc3')).toMatchObject({
-		fits: false,
-		reasons: expect.arrayContaining(['Claude is unavailable on dcnuc3'])
-	});
-});
