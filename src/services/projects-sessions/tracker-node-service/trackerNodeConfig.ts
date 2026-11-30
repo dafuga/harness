@@ -30,6 +30,10 @@ const configFields = {
 	syncSecretFile: absolutePath,
 	backupDirectory: absolutePath.optional(),
 	hostEffects: trackerHostEffectsSchema.optional(),
+	reservedItem: z
+		.string()
+		.regex(/^[a-z0-9]{10}$/)
+		.optional(),
 	autolaunch: z.strictObject({ enabled: z.boolean() }).optional(),
 	routing: trackerRoutingSchema.optional(),
 	notifications: z
@@ -87,7 +91,13 @@ export function loadTrackerNodeConfig(path: string): TrackerNodeConfig {
 	if (config.role === 'spoke' && config.upstream.nodeScoped && config.peer)
 		throw new TypeError('A node-scoped Tracker spoke cannot use a peer link');
 	validateHostEffectOwner(config);
+	validateTrackerReservation(config);
 	return config;
+}
+
+function validateTrackerReservation({ reservedItem, node, hostEffects }: TrackerNodeConfig): void {
+	if (reservedItem && (node !== 'dcnuc3' || hostEffects?.mode !== 'active' || !hostEffects.launch))
+		throw new TypeError('An exclusive Tracker reservation requires an active launcher on dcnuc3');
 }
 
 function validateHostEffectOwner(config: TrackerNodeConfig): void {

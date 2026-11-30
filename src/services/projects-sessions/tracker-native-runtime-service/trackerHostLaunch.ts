@@ -1,13 +1,16 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync, statSync } from 'node:fs';
-import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
+import {
+	chooseTrackerHost,
+	freeHostSessionSlots,
+	trackerHostAdmission
+} from './trackerHostAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
 import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import { trackerHostModelPolicy } from './trackerHostModelPick';
-import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
@@ -18,7 +21,6 @@ import type {
 } from './nativeTrackerHostEffects.types';
 import type {
 	TrackerHostDispatchSettings,
-	TrackerHostRoute,
 	TrackerHostRouteItem,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
@@ -71,7 +73,7 @@ export function trackerHostLaunch(
 			timezone: 'Europe/Lisbon',
 			recoverDroppedSessions: effects.recoverDroppedSessions,
 			automaticEnabled: effects.automaticEnabled,
-			chooseHost: chooseTrackerHost(routeFor, node),
+			chooseHost: chooseTrackerHost(routeFor, node, config.reservedItem),
 			localRepoAvailable: (item) => Boolean(routeFor(item)),
 			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
 			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
@@ -149,28 +151,6 @@ function canAdvertiseAdapterRoute(
 		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
 				Boolean(config.native)
 		: process.platform === 'linux' && Boolean(config.docker);
-}
-
-function chooseTrackerHost(
-	routeFor: TrackerHostRoute,
-	node: string
-): TrackerDispatchPolicy['chooseHost'] {
-	return (item, { requestedNode }) => {
-		const route = routeFor(item);
-		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node)) {
-			return {
-				node: null,
-				why: 'no approved Tracker repository or operations workdir on the selected computer'
-			};
-		}
-		return {
-			node,
-			why:
-				'workdir' in route
-					? 'approved local operations workdir'
-					: 'approved local Tracker repository'
-		};
-	};
 }
 
 function approvedRoute(

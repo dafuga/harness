@@ -141,7 +141,7 @@ function configuredHostEffects(
 	if (effects?.mode !== 'active') return undefined;
 	const { launch, watchdog, adapter } = effects;
 	return {
-		launch,
+		launch: launch && { ...launch, reservedItem: config.reservedItem },
 		watchdog,
 		workerClient: {
 			node: config.node,

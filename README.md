@@ -189,6 +189,12 @@ Use the explicit native-only route for Mac or iPhone app builds, `devicectl`
 installs, and browser or vault checks that require a Mac. Portable browser tests
 and ordinary Harness module work use the NUC.
 
+To reserve the NUC for one item, set `reservedItem` to its full Tracker ID in
+the NUC's node configuration and restart its Tracker service. Other NUC launch
+requests wait, and running sessions continue. Remove the setting and restart
+Tracker to release the queue. The reserved item still needs capacity and an
+approved route.
+
 Every task has a type: `coordinator`, `design`, `deploy`, `computer-use`,
 `module-job`, `simple`, `default` or `hard`. Set it with `tracker add --kind
 <type>` or `tracker update <id> --kind <type>`; `--kind auto` goes back to the

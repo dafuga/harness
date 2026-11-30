@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync } from 'node:fs';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
+import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy
@@ -22,6 +23,41 @@ import {
 } from '../../../utils/projects-sessions/trackerMachineStatus';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
+
+/** An exclusive NUC reservation holds every launch other than the exact configured item. */
+function trackerHostReservationHold(
+	node: string,
+	reservedItem: string | undefined,
+	itemId: string
+): string | null {
+	return node === 'dcnuc3' && reservedItem && itemId !== reservedItem
+		? `Tracker host is reserved for item ${reservedItem}`
+		: null;
+}
+
+/** Use the approved route for local placement, applying the reservation in due previews. */
+export function chooseTrackerHost(
+	routeFor: TrackerHostRoute,
+	node: string,
+	reservedItem?: string
+): TrackerDispatchPolicy['chooseHost'] {
+	return (item, { requestedNode, source }) => {
+		const route = routeFor(item);
+		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node)) {
+			return {
+				node: null,
+				why: 'no approved Tracker repository or operations workdir on the selected computer'
+			};
+		}
+		const hold = source === 'due' && trackerHostReservationHold(node, reservedItem, item.id);
+		if (hold) return { node: null, why: hold };
+		const why =
+			'workdir' in route
+				? 'approved local operations workdir'
+				: 'approved local Tracker repository';
+		return { node, why };
+	};
+}
 
 export function trackerHostAdmission(
 	store: TrackerPersistenceService,
@@ -45,8 +81,10 @@ export function trackerHostAdmission(
 		occupied: () => occupiedHostRuns(store)
 	});
 	return (item, intent, rung) => {
+		const reservation = trackerHostReservationHold(store.node, config.reservedItem, item.id);
+		if (reservation) return reservation;
 		const route = routeFor(item);
-		if (!route || !configuredLane(config, route))
+		if (!configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
 		const unavailable = providerAdmissionHold(store, rung?.cli, now(), { config, route, item });
@@ -148,7 +186,11 @@ function trackerAdapterDiskHold(
 	}
 }
 
-function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
+function configuredLane(
+	config: TrackerHostLaunchConfig,
+	route: TrackerHostTarget | undefined
+): route is TrackerHostTarget {
+	if (!route) return false;
 	if ('driver' in config) return true;
 	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
 	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');

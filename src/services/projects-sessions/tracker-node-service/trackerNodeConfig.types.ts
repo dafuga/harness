@@ -20,6 +20,8 @@ interface TrackerNodeConfigFields {
 	syncSecretFile: string;
 	backupDirectory?: string;
 	hostEffects?: TrackerHostEffectsMode;
+	/** Full Tracker item ID allowed to launch while the NUC is reserved. */
+	reservedItem?: string;
 	autolaunch?: { enabled: boolean };
 	/** Model ladder, learning and Claude-only window overrides. */
 	routing?: NonNullable<TrackerLadderConfig['autolaunch']>;

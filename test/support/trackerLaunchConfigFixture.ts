@@ -5,13 +5,17 @@ import { loadTrackerNodeConfig } from '../../src/services/projects-sessions/trac
 import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 
-const node = 'daniel-primary-mbp';
+const node = 'dcnuc3';
 export const fixtureNow = Date.parse('2026-11-25T12:00:00Z');
 
 /** A real node runtime over a synthetic launch driver, with optional launch and routing settings. */
 export function configuredLaunchRuntime(
 	root: string,
-	settings: { launch?: Record<string, unknown>; routing?: Record<string, unknown> } = {}
+	settings: {
+		launch?: Record<string, unknown>;
+		routing?: Record<string, unknown>;
+		reservedItem?: string;
+	} = {}
 ) {
 	const driver = join(root, 'driver');
 	const syncSecretFile = join(root, 'secret');
@@ -29,6 +33,7 @@ export function configuredLaunchRuntime(
 			database: join(root, 'db'),
 			legacyFenceFile: join(root, 'fence'),
 			syncSecretFile,
+			reservedItem: settings.reservedItem,
 			...(settings.routing && { routing: settings.routing }),
 			hostEffects: {
 				mode: 'active',
@@ -65,7 +70,7 @@ export async function launchFixtureItem(
 			project: 'Harness',
 			auto: id,
 			launch_source: 'manual',
-			'note+': 'auto-launch requested on mac',
+			'note+': 'auto-launch requested on dcnuc3',
 			computer: node,
 			launch_target: node
 		}

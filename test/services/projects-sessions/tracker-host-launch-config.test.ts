@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { trackerHostLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch';
+import { readTrackerDuePreview } from '../../../src/services/projects-sessions/tracker-native-runtime-service/readTrackerDuePreview';
 import {
 	configuredLaunchRuntime,
 	fixtureNow,
@@ -10,6 +11,43 @@ import { idleHostResources } from '../../support/trackerHostResourceFixture';
 import { withTempDir } from '../../support/temporary';
 
 const minute = 60_000;
+
+test('previews and admits only the item with an exclusive NUC reservation', () =>
+	withTempDir('hnt-reserved-', async (root) => {
+		const reservedItem = 'pilot00001';
+		const other = 'pilot00002';
+		const fixture = configuredLaunchRuntime(root, { reservedItem });
+		const { database, runtime } = fixture;
+		const reason = `Tracker host is reserved for item ${reservedItem}`;
+		try {
+			for (const itemId of [reservedItem, other]) {
+				runtime.store.appendLocal({
+					itemId,
+					fields: {
+						title: 'Add the synthetic export view',
+						status: 'open',
+						kind: 'task',
+						project: 'Harness',
+						computer: runtime.store.node,
+						due: new Date(fixtureNow - minute).toISOString()
+					}
+				});
+			}
+			expect(readTrackerDuePreview(runtime)).toMatchObject({
+				launches: [expect.objectContaining({ id: reservedItem, computer: 'dcnuc3' })],
+				skipped: [expect.objectContaining({ id: other, reason })]
+			});
+			expect(database.prepare('SELECT id FROM runs').all()).toEqual([]);
+			expect(await launchFixtureItem(fixture, other)).toBeUndefined();
+			expect(runtime.scheduler!.runnerStatus().waiting_on).toBe(reason);
+			expect(database.prepare('SELECT auto FROM items WHERE id = ?').get(other)).toEqual({
+				auto: other
+			});
+			expect(await launchFixtureItem(fixture, reservedItem)).toBeDefined();
+		} finally {
+			database.close();
+		}
+	}));
 
 test('a real launch learns from run history, as the pick preview does', () =>
 	withTempDir('hnt-learn-', async (root) => {
@@ -65,6 +103,7 @@ test('configured run limits reach the dispatch policy', () =>
 			expect(trackerHostLaunch(runtime.store, config).policy).toMatchObject(limits);
 			expect(() => configuredLaunchRuntime(root, { launch: { maxRetries: -1 } })).toThrow();
 			expect(() => configuredLaunchRuntime(root, { launch: { stallMinutes: 0 } })).toThrow();
+			expect(() => configuredLaunchRuntime(root, { reservedItem: 'pilot0' })).toThrow();
 		} finally {
 			database.close();
 		}
