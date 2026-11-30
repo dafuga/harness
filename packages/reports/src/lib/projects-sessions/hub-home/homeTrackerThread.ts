@@ -10,7 +10,7 @@ import { homeText } from './homeTrackerText';
 
 /** The Tracker item that holds Chief of Staff's Hub chat; the oldest wins on every computer. */
 export const cosChatTitle = 'Hub chat with Chief of Staff';
-const threadLimit = 20;
+export const homeThreadLimit = 20;
 const legacyPrefix = 'Hub message: ';
 
 export function cosChatItem(items: readonly TrackerItemRecord[]): TrackerItemRecord | undefined {
@@ -76,5 +76,5 @@ function sentMessage(message: ReturnType<typeof hubSessionMessages>[number]): Ho
 export function homeThreadMessages(notes: readonly TrackerNote[] | undefined): HomeMessage[] {
 	const all = notes ?? [];
 	const entries = [...legacyMessages(all), ...hubSessionMessages(all).flatMap(sentMessage)];
-	return entries.sort((left, right) => left.at.localeCompare(right.at)).slice(-threadLimit);
+	return entries.sort((left, right) => left.at.localeCompare(right.at)).slice(-homeThreadLimit);
 }
