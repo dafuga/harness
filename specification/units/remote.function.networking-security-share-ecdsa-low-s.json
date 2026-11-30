@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-ecdsa-low-s",
+	"uid": "u_xyxnsitixs",
+	"kind": "function",
+	"title": "Enforce canonical low-S P-256 ECDSA signatures",
+	"responsibility": "Validate and normalize 64-byte raw NIST P-256 r||s ECDSA signatures to canonical low-S (1 <= s <= floor(n/2)) so servers cannot synthesize signature-malleability forks.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareEcdsaLowS.ts"
+		],
+		"symbols": [
+			"isP256LowS",
+			"shareEcdsaLowS"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isP256LowS.signature",
+				"type": "Uint8Array",
+				"required": true,
+				"description": "Raw 64-byte big-endian r||s ECDSA P-256 signature to check."
+			},
+			{
+				"name": "shareEcdsaLowS.signature",
+				"type": "Uint8Array",
+				"required": true,
+				"description": "Raw 64-byte big-endian r||s ECDSA P-256 signature to normalize to canonical low-S."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isP256LowS",
+				"type": "boolean",
+				"description": "True only when length is 64, 1 <= r < n, and 1 <= s <= floor(n/2)."
+			},
+			{
+				"name": "shareEcdsaLowS",
+				"type": "Uint8Array",
+				"description": "New 64-byte raw signature with r unchanged and s normalized to min(s, n - s)."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with code INVALID_SIGNATURE when signature length is not 64 or r/s is out of [1, n - 1]."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isP256LowS",
+				"inputs": [
+					{
+						"name": "isP256LowS.signature",
+						"type": "Uint8Array",
+						"required": true,
+						"description": "Raw signature bytes to test."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isP256LowS",
+						"type": "boolean",
+						"description": "True when r and s are valid and s is canonical low-S."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareEcdsaLowS",
+				"inputs": [
+					{
+						"name": "shareEcdsaLowS.signature",
+						"type": "Uint8Array",
+						"required": true,
+						"description": "Raw 64-byte r||s signature to normalize."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareEcdsaLowS",
+						"type": "Uint8Array",
+						"description": "Canonical low-S 64-byte signature."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with code INVALID_SIGNATURE if length != 64 or r/s is zero or >= n."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareEcdsaLowS.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareEcdsaLowS.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

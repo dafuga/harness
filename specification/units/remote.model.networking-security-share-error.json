@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.model.networking-security-share-error",
+	"uid": "u_axkubtn3o6",
+	"kind": "model",
+	"title": "Cross-user sharing error",
+	"responsibility": "Provide the typed ShareError class carrying a machine-readable ShareErrorCode for invalid, unauthorized, forged, or incompatible cross-user sharing operations.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/models/networking-security/ShareError.ts"
+		],
+		"symbols": [
+			"ShareError"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/models/networking-security/ShareError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/models/networking-security/ShareError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,231 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-grant",
+	"uid": "u_rkqk755qw6",
+	"kind": "function",
+	"title": "Wrap and unwrap cross-user HPKE resource key grants",
+	"responsibility": "Wrap resource symmetric keys (dataKey || indexKey) with RFC 9180 HPKE P-256 strictly for admin devices and unwrap them only when the verified share_chain grants that epoch to the recipient and shareCommitment(raw) matches the chain.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareGrant.ts"
+		],
+		"symbols": [
+			"shareGrantInfo",
+			"shareGrant",
+			"openShareGrant"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareGrantInfo.grant",
+				"type": "Pick<ShareGrant, 'resource' | 'epoch' | 'recipientAccount' | 'recipientDevice'>",
+				"required": true,
+				"description": "Grant metadata bound as HPKE info under harness/share/v1/grant\\0."
+			},
+			{
+				"name": "shareGrant.raw",
+				"type": "RawScopeKeys",
+				"required": true,
+				"description": "Raw 16-byte resource id, epoch, 32-byte dataKey, and 32-byte indexKey to wrap."
+			},
+			{
+				"name": "shareGrant.recipientAccount",
+				"type": "string",
+				"required": true,
+				"description": "Actor id of the recipient Harness user."
+			},
+			{
+				"name": "shareGrant.device",
+				"type": "Pick<SealedDevicePublic, 'deviceId' | 'kemPublic' | 'role'>",
+				"required": true,
+				"description": "Recipient device metadata; role MUST be admin (bot and recovery are refused)."
+			},
+			{
+				"name": "openShareGrant.grant",
+				"type": "ShareGrant",
+				"required": true,
+				"description": "Encrypted HPKE cross-user resource key grant to unwrap and validate."
+			},
+			{
+				"name": "openShareGrant.self",
+				"type": "SealedDeviceKeys",
+				"required": true,
+				"description": "Receiving device identity and private P-256 KEM key."
+			},
+			{
+				"name": "openShareGrant.recipientAccount",
+				"type": "string",
+				"required": true,
+				"description": "Local user actor id expected to match grant.recipientAccount."
+			},
+			{
+				"name": "openShareGrant.chain",
+				"type": "ShareChainState",
+				"required": true,
+				"description": "Verified share_chain supplying authorized epoch roles and shareCommitment."
+			}
+		],
+		"outputs": [
+			{
+				"name": "shareGrantInfo",
+				"type": "Uint8Array",
+				"description": "Domain-separated HPKE info bytes binding resource, epoch, recipientAccount, and recipientDevice."
+			},
+			{
+				"name": "shareGrant",
+				"type": "Promise<ShareGrant>",
+				"description": "Encrypted RFC 9180 HPKE grant with base64url enc and ct."
+			},
+			{
+				"name": "openShareGrant",
+				"type": "Promise<ScopeKeys>",
+				"description": "Imported non-extractable ScopeKeys whose independent shareCommitment matches chain.commitments[epoch]."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with INVALID_INPUT (bad key lengths or epoch), FORBIDDEN (non-admin device or unauthorized member), GRANT_INVALID (wrong recipient/device/length/HPKE auth failure), or COMMITMENT_MISMATCH."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareGrantInfo",
+				"inputs": [
+					{
+						"name": "shareGrantInfo.grant",
+						"type": "Pick<ShareGrant, 'resource' | 'epoch' | 'recipientAccount' | 'recipientDevice'>",
+						"required": true,
+						"description": "Grant metadata to bind into HPKE info."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareGrantInfo",
+						"type": "Uint8Array",
+						"description": "Domain-separated HPKE info bytes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareGrant",
+				"inputs": [
+					{
+						"name": "shareGrant.raw",
+						"type": "RawScopeKeys",
+						"required": true,
+						"description": "Raw resource symmetric keys and epoch."
+					},
+					{
+						"name": "shareGrant.recipientAccount",
+						"type": "string",
+						"required": true,
+						"description": "Recipient Harness actor id."
+					},
+					{
+						"name": "shareGrant.device",
+						"type": "Pick<SealedDevicePublic, 'deviceId' | 'kemPublic' | 'role'>",
+						"required": true,
+						"description": "Recipient admin device public key and role."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareGrant",
+						"type": "Promise<ShareGrant>",
+						"description": "Wrapped RFC 9180 HPKE ShareGrant."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with FORBIDDEN when device.role !== \"admin\" or INVALID_INPUT on bad key lengths."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "openShareGrant",
+				"inputs": [
+					{
+						"name": "openShareGrant.grant",
+						"type": "ShareGrant",
+						"required": true,
+						"description": "Encrypted ShareGrant to unwrap."
+					},
+					{
+						"name": "openShareGrant.self",
+						"type": "SealedDeviceKeys",
+						"required": true,
+						"description": "Local device keys."
+					},
+					{
+						"name": "openShareGrant.recipientAccount",
+						"type": "string",
+						"required": true,
+						"description": "Local user actor id."
+					},
+					{
+						"name": "openShareGrant.chain",
+						"type": "ShareChainState",
+						"required": true,
+						"description": "Verified ShareChainState."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openShareGrant",
+						"type": "Promise<ScopeKeys>",
+						"description": "Verified non-extractable ScopeKeys."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with GRANT_INVALID, FORBIDDEN, or COMMITMENT_MISMATCH on recipient/chain/HPKE/commitment failure."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareGrant.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareGrant.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

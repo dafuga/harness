@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.script.share-vectors",
+	"uid": "u_qtf7etjgtw",
+	"kind": "script",
+	"title": "Generate cross-platform share crypto vectors",
+	"responsibility": "Generate deterministic cross-platform share test vectors (shareCommitment, canonical low-S share_chain entry & hash, HPKE ShareGrant, v1 detached-body ShareEnvelope with floats, and v2 future-version envelope) using node:crypto and @hpke/core for TypeScript and Apple Swift parity.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/scripts/share-vectors.ts"
+		],
+		"symbols": [
+			"generateShareVectors"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "generateShareVectors",
+				"type": "Promise<void>",
+				"description": "Writes packages/remote/test/support/share-vectors.json."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "generateShareVectors",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "generateShareVectors",
+						"type": "Promise<void>",
+						"description": "Writes deterministic JSON vectors to packages/remote/test/support/share-vectors.json."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/scripts/share-vectors.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/scripts/share-vectors.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

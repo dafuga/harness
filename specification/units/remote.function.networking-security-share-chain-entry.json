@@ -1,0 +1,253 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-chain-entry",
+	"uid": "u_2722pzahst",
+	"kind": "function",
+	"title": "Sign, verify, and hash share_chain entries and commitments",
+	"responsibility": "Compute domain-separated resource key commitments (harness/share/v1/commit), sign share_chain entries with canonical low-S ECDSA P-256, reject high-S or forged signatures, and hash signed entries.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareChainEntry.ts"
+		],
+		"symbols": [
+			"shareCommitment",
+			"shareChainEntryBytes",
+			"shareChainEntry",
+			"verifyShareChainEntry",
+			"shareChainEntryHash"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareCommitment.raw",
+				"type": "RawScopeKeys",
+				"required": true,
+				"description": "16-byte resource id, uint32 epoch, 32-byte dataKey, and 32-byte indexKey to commit."
+			},
+			{
+				"name": "shareChainEntryBytes.entry",
+				"type": "UnsignedShareChainEntry",
+				"required": true,
+				"description": "Unsigned share_chain entry fields to encode with harness/share/v1/chain domain separation."
+			},
+			{
+				"name": "shareChainEntry.signer",
+				"type": "SealedDeviceKeys",
+				"required": true,
+				"description": "Signing admin device keypair whose deviceId and ECDSA P-256 private key sign the entry."
+			},
+			{
+				"name": "shareChainEntry.entry",
+				"type": "UnsignedShareChainEntry",
+				"required": true,
+				"description": "Unsigned share_chain entry whose byDevice is bound to signer.deviceId before signing."
+			},
+			{
+				"name": "verifyShareChainEntry.entry",
+				"type": "ShareChainEntry",
+				"required": true,
+				"description": "Signed share_chain entry to verify."
+			},
+			{
+				"name": "verifyShareChainEntry.signingPublic",
+				"type": "string",
+				"required": true,
+				"description": "Base64url uncompressed 65-byte P-256 signing public key of the purported signer device."
+			},
+			{
+				"name": "shareChainEntryHash.entry",
+				"type": "ShareChainEntry",
+				"required": true,
+				"description": "Signed share_chain entry to hash into the next entry prev digest."
+			}
+		],
+		"outputs": [
+			{
+				"name": "shareCommitment",
+				"type": "Promise<Uint8Array>",
+				"description": "32-byte SHA-256 commitment under harness/share/v1/commit\\0."
+			},
+			{
+				"name": "shareChainEntryBytes",
+				"type": "Uint8Array",
+				"description": "UTF-8 bytes of harness/share/v1/chain\\0 concatenated with canonical JSON."
+			},
+			{
+				"name": "shareChainEntry",
+				"type": "Promise<ShareChainEntry>",
+				"description": "Signed share_chain entry carrying a base64url canonical low-S 64-byte signature."
+			},
+			{
+				"name": "verifyShareChainEntry",
+				"type": "Promise<boolean>",
+				"description": "True only when sig is canonical low-S and verifies under signingPublic."
+			},
+			{
+				"name": "shareChainEntryHash",
+				"type": "Promise<string>",
+				"description": "Lowercase hex SHA-256 digest of the canonical signed share_chain entry."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with code INVALID_INPUT when raw key lengths or epoch are out of range."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareCommitment",
+				"inputs": [
+					{
+						"name": "shareCommitment.raw",
+						"type": "RawScopeKeys",
+						"required": true,
+						"description": "Raw resource key material and epoch to commit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareCommitment",
+						"type": "Promise<Uint8Array>",
+						"description": "32-byte SHA-256 resource key commitment."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with code INVALID_INPUT when key lengths or epoch are invalid."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareChainEntryBytes",
+				"inputs": [
+					{
+						"name": "shareChainEntryBytes.entry",
+						"type": "UnsignedShareChainEntry",
+						"required": true,
+						"description": "Unsigned share_chain entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChainEntryBytes",
+						"type": "Uint8Array",
+						"description": "Domain-separated canonical signed byte payload."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareChainEntry",
+				"inputs": [
+					{
+						"name": "shareChainEntry.signer",
+						"type": "SealedDeviceKeys",
+						"required": true,
+						"description": "Signing admin device keypair."
+					},
+					{
+						"name": "shareChainEntry.entry",
+						"type": "UnsignedShareChainEntry",
+						"required": true,
+						"description": "Unsigned share_chain entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChainEntry",
+						"type": "Promise<ShareChainEntry>",
+						"description": "Canonical low-S signed share_chain entry."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "verifyShareChainEntry",
+				"inputs": [
+					{
+						"name": "verifyShareChainEntry.entry",
+						"type": "ShareChainEntry",
+						"required": true,
+						"description": "Signed entry to check."
+					},
+					{
+						"name": "verifyShareChainEntry.signingPublic",
+						"type": "string",
+						"required": true,
+						"description": "Base64url uncompressed P-256 public key."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyShareChainEntry",
+						"type": "Promise<boolean>",
+						"description": "True only when canonical low-S and valid."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareChainEntryHash",
+				"inputs": [
+					{
+						"name": "shareChainEntryHash.entry",
+						"type": "ShareChainEntry",
+						"required": true,
+						"description": "Signed entry to hash."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChainEntryHash",
+						"type": "Promise<string>",
+						"description": "Hex SHA-256 hash of canonical signed entry."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareChainEntry.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareChainEntry.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

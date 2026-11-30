@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-envelope",
+	"uid": "u_nsjrz6ex4w",
+	"kind": "function",
+	"title": "Seal and open versioned signed ShareEnvelopes",
+	"responsibility": "Sign detached UTF-8 ShareEnvelope bodies with canonical low-S ECDSA P-256 bound to resource, epoch, objectId, and revision, seal inside sealedRecord, enforce stale-chain and per-epoch write permissions, and safely surface future major versions (v > 1 or minReaderVersion > 1).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareEnvelope.ts",
+			"packages/remote/src/utils/networking-security/shareEnvelope.types.ts"
+		],
+		"symbols": [
+			"SUPPORTED_SHARE_ENVELOPE_VERSION",
+			"shareEnvelope",
+			"openShareEnvelope",
+			"SealShareEnvelopeInput",
+			"OpenShareEnvelopeInput"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareEnvelope.input",
+				"type": "SealShareEnvelopeInput<TPayload>",
+				"required": true,
+				"description": "Resource keys, verified share_chain, sender account/device keys, objectId, revision, and domain payload to sign and seal."
+			},
+			{
+				"name": "openShareEnvelope.input",
+				"type": "OpenShareEnvelopeInput",
+				"required": true,
+				"description": "Resource keys, verified share_chain, verified peer sealed_chains, sealed envelope bytes, and optional minAcceptedEpoch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SUPPORTED_SHARE_ENVELOPE_VERSION",
+				"type": "number",
+				"description": "Highest envelope major schema version supported by this build (1)."
+			},
+			{
+				"name": "shareEnvelope",
+				"type": "Promise<Uint8Array>",
+				"description": "Outer sealedRecord bytes containing the detached-body UTF-8 ShareEnvelope and canonical low-S senderSig."
+			},
+			{
+				"name": "openShareEnvelope",
+				"type": "Promise<ShareOpenedEnvelope<TPayload>>",
+				"description": "Verified v1 envelope or sanitized unsupported-version notice for future versions."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with INVALID_INPUT, UNAUTHORIZED, CHAIN_STALE, FORBIDDEN, EPOCH_MISMATCH, EPOCH_REGRESSION, OBJECT_MISMATCH, REVISION_MISMATCH, NON_CANONICAL_SIGNATURE, INVALID_SIGNATURE, ENVELOPE_INVALID, or UNSUPPORTED_VERSION."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareEnvelope",
+				"inputs": [
+					{
+						"name": "shareEnvelope.input",
+						"type": "SealShareEnvelopeInput<TPayload>",
+						"required": true,
+						"description": "Envelope signing and sealing parameters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareEnvelope",
+						"type": "Promise<Uint8Array>",
+						"description": "Sealed v1 record containing signed ShareEnvelopeWire."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with CHAIN_STALE, FORBIDDEN, EPOCH_MISMATCH, or INVALID_INPUT if writing is disallowed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "openShareEnvelope",
+				"inputs": [
+					{
+						"name": "openShareEnvelope.input",
+						"type": "OpenShareEnvelopeInput",
+						"required": true,
+						"description": "Envelope decryption and verification parameters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openShareEnvelope",
+						"type": "Promise<ShareOpenedEnvelope<TPayload>>",
+						"description": "Verified envelope body or safe unsupported-version notice."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown when outer AEAD fails, record version > 1, header/body bindings mismatch, epoch regresses, signature is invalid or high-S, or sender lacks write permission."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareEnvelope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareEnvelope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

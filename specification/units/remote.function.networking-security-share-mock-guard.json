@@ -1,0 +1,146 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-mock-guard",
+	"uid": "u_zkujtpomff",
+	"kind": "function",
+	"title": "Resolve cross-user sharing mock mode safely",
+	"responsibility": "Resolve HARNESS_SHARE_MOCK=1 into visible mock metadata and fail closed with ShareMockProductionError in any production environment, production build, non-loopback origin/host, or missing host outside test runtimes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareMockGuard.ts"
+		],
+		"symbols": [
+			"isLoopbackHost",
+			"shareMockGuard",
+			"resolveShareMockMode"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isLoopbackHost.host",
+				"type": "string",
+				"required": true,
+				"description": "Hostname, host:port, or http/https URL string to test for loopback locality."
+			},
+			{
+				"name": "shareMockGuard.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Environment variables inspected for HARNESS_SHARE_MOCK and production indicators."
+			},
+			{
+				"name": "shareMockGuard.context",
+				"type": "ShareMockContext",
+				"required": true,
+				"description": "Runtime host, production build flag, and explicit test-runtime marker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isLoopbackHost",
+				"type": "boolean",
+				"description": "True only for localhost, 127.0.0.1, ::1, or [::1] (with optional valid port)."
+			},
+			{
+				"name": "shareMockGuard",
+				"type": "ShareMockMode",
+				"description": "Disabled mode when unset/off, or enabled mode carrying badge \"MOCK\" and logPrefix \"[MOCK]\"."
+			},
+			{
+				"name": "resolveShareMockMode",
+				"type": "(env: Record<string, string | undefined>, context: ShareMockContext) => ShareMockMode",
+				"description": "Alias for shareMockGuard matching specification/features/planned/cross-user-sharing.md."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareMockProductionError",
+				"type": "thrown",
+				"description": "Thrown when mock mode is requested in production, a production build, a non-loopback host/origin, or without an explicit host or test runtime."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isLoopbackHost",
+				"inputs": [
+					{
+						"name": "isLoopbackHost.host",
+						"type": "string",
+						"required": true,
+						"description": "Host or origin string to check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isLoopbackHost",
+						"type": "boolean",
+						"description": "True only for loopback hosts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareMockGuard",
+				"inputs": [
+					{
+						"name": "shareMockGuard.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Environment map inspected for HARNESS_SHARE_MOCK and production env vars."
+					},
+					{
+						"name": "shareMockGuard.context",
+						"type": "ShareMockContext",
+						"required": true,
+						"description": "Runtime context specifying host, build mode, and test runtime status."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareMockGuard",
+						"type": "ShareMockMode",
+						"description": "Resolved mock-mode state with visible badge and log prefix."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareMockProductionError",
+						"type": "thrown",
+						"description": "Thrown whenever mock mode is requested in an unsafe or production context."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-transport-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareMockGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareMockGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
