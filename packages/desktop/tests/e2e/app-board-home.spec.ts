@@ -1,4 +1,3 @@
-import type { TestInfo } from '@playwright/test';
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { sampleClock, sampleHome } from './app-board-sample';
@@ -6,13 +5,18 @@ import { projectFixture } from './ui-project-fixture';
 import {
 	appBoard,
 	captureBoardState,
+	checkPhoneAgentsTabChat,
+	checkPhoneTaskDetail,
 	emulatePhoneSafeArea,
 	expectClearOfPhoneStatusBar,
+	noSidewaysScroll,
+	openBoardProjects,
 	sent,
+	swipe,
+	tasks,
 	type AppSurface
 } from './app-board-fixture';
 
-/** The Mac and iPhone Home as the board with the agents dock, over MOCK data. */
 test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon' });
 
@@ -24,37 +28,6 @@ const columns = [
 	['Done', '14 this week']
 ] as const;
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-
-async function noSidewaysScroll(page: Page) {
-	const [wide, view] = await page.evaluate(() => [
-		document.documentElement.scrollWidth,
-		document.documentElement.clientWidth
-	]);
-	expect(wide).toBeLessThanOrEqual(view);
-}
-
-/** A finger moving sideways across the cards. */
-async function swipe(page: Page, from: number, to: number) {
-	const cards = page.locator('.hb-columns');
-	const box = (await cards.boundingBox())!;
-	for (const [type, x] of [
-		['pointerdown', from],
-		['pointerup', to]
-	] as const)
-		await cards.dispatchEvent(type, {
-			pointerId: 7,
-			pointerType: 'touch',
-			isPrimary: true,
-			clientX: x,
-			clientY: box.y + 40,
-			bubbles: true
-		});
-}
-
-const tasks = (page: Page, surface: AppSurface) =>
-	page
-		.getByRole('navigation', { name: surface === 'phone' ? 'Main tabs' : 'Pages' })
-		.getByRole('button', { name: /^Tasks/ });
 
 async function ready(page: Page, surface: AppSurface) {
 	await tasks(page, surface).click();
@@ -93,20 +66,12 @@ for (const scheme of ['light', 'dark'] as const) {
 		await emulatePhoneSafeArea(page);
 		await captureBoardState(page, info, 'board');
 		await expectClearOfPhoneStatusBar(page.getByRole('heading', { name: 'Tasks', exact: true }));
-		/** An open question is what the phone opens on. */
 		await expect(column(page, 'Needs you')).toBeVisible();
 		await expect(column(page, 'In progress')).toBeHidden();
 		await page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
 		await expect(column(page, 'Waiting').locator('.hb-card')).toHaveCount(2);
 		await expect(column(page, 'Needs you')).toBeHidden();
-		await column(page, 'Waiting').locator('.hb-open').first().click();
-		const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
-		const close = detail.getByRole('button', { name: 'Close viewer', exact: true });
-		await expect(detail).toBeVisible();
-		await captureBoardState(page, info, 'task-detail');
-		await expectClearOfPhoneStatusBar(detail.getByRole('heading', { level: 2 }).first());
-		await expectClearOfPhoneStatusBar(close);
-		await close.click();
+		await checkPhoneTaskDetail(page, info);
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
 		await noSidewaysScroll(page);
@@ -152,17 +117,6 @@ for (const surface of ['mac', 'phone'] as const)
 		expect(JSON.stringify(await sent(page))).toContain('canvas');
 	});
 
-async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
-	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
-	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
-	await page.getByRole('button', { name: /^Open chat with / }).first().click();
-	const chat = page.getByRole('complementary', { name: / chat$/ });
-	await expect(chat).toBeVisible();
-	await captureBoardState(page, info, 'agents-tab-chat');
-	await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
-	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close / }));
-}
-
 for (const surface of ['mac', 'phone'] as const)
 	test(`the dock lists agents with a question first and opens their chat (${surface})`, async ({
 		page
@@ -205,7 +159,7 @@ test('the dock follows the Mac app to its other pages', async ({ page }) => {
 test('the Projects page of the Mac app still opens and creates projects', async ({ page }) => {
 	await appBoard(page, 'mac');
 	await ready(page, 'mac');
-	await page.getByRole('navigation', { name: 'Pages' }).getByText('Projects').click();
+	await openBoardProjects(page, 'mac');
 	const projects = page.getByRole('dialog', { name: 'Projects' });
 	for (const name of ['Open project', 'New project'])
 		await expect(projects.getByRole('button', { name })).toBeVisible();
@@ -234,7 +188,7 @@ for (const surface of ['mac', 'phone'] as const)
 	test(`a project's own agent button stays clear of the dock (${surface})`, async ({ page }) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
-		await page.getByRole('navigation', { name: 'Pages' }).getByText('Projects').click();
+		await openBoardProjects(page, surface);
 		await page.getByRole('button', { name: 'Open Alpha' }).click();
 		const bubble = page.locator('.workspace .floating-chat-bubble');
 		await expect(bubble).toBeVisible();
