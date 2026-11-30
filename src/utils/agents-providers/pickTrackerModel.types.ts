@@ -3,7 +3,18 @@ import type { TrackerTaskRoute, TrackerTaskSize } from './classifyTrackerTask.ty
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
+import type { TrackerModelItem } from './classifyTrackerTask.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
+
+/** The latest item answer is copied from Tracker's decision record, never from notes or a model pin. */
+export interface TrackerNeonAnswer {
+	answer?: string | null;
+	answered_by?: string | null;
+	chief_answer?: string | null;
+	clocks?: string;
+}
+
+export type TrackerModelSelectionItem = TrackerModelItem & TrackerNeonAnswer;
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
@@ -47,6 +58,7 @@ export interface TrackerRouteContext {
 	/** The coordinator, design and deploy models model-status.md names. */
 	table?: TrackerTaskTable;
 	claudeOnly?: boolean;
+	neonHighApproved?: boolean;
 }
 
 export interface ClaudeRoute {
@@ -62,6 +74,7 @@ export interface PinContext {
 
 export type SelectionContext = PinContext & {
 	kind: TrackerTaskKind;
+	neonHighApproved: boolean;
 	size: TrackerTaskSize;
 	preferred?: string;
 	cfg?: TrackerLadderConfig;

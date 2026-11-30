@@ -4,7 +4,7 @@
 	"uid": "u_gs5pnxnxt4",
 	"kind": "function",
 	"title": "pickTrackerModel",
-	"responsibility": "Select a Tracker model by task type, let an explicit --model win, honor the provider preference, climb after failed attempts and escalate hard work.",
+	"responsibility": "Select a Tracker model within the task policy, enforce recorded approval for Neon high, honor eligible pins and provider preferences, and choose a retry after failure.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -63,7 +63,13 @@
 			"hasExplicitModel",
 			"trackerExplicitModel",
 			"geminiTaskHold",
-			"trackerModelRoute"
+			"trackerModelRoute",
+			"TrackerNeonAnswer",
+			"trackerNeonHighApproved",
+			"trackerNeonHighHold",
+			"namedTrackerModelHold",
+			"trackerLaunchModelHold",
+			"TrackerModelSelectionItem"
 		]
 	},
 	"contract": {

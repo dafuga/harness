@@ -5,10 +5,15 @@ import {
 	isExplicitlyHard,
 	isHarnessModule,
 	isLightClaudeWork,
+	projectOf,
 	sizeOf,
 	trackerTaskRoute
 } from './classifyTrackerTask';
-import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type {
+	TrackerModelItem,
+	TrackerTaskRoute,
+	TrackerTaskType
+} from './classifyTrackerTask.types';
 
 export const trackerTaskTypes = [
 	'coordinator',
@@ -16,6 +21,8 @@ export const trackerTaskTypes = [
 	'deploy',
 	'computer-use',
 	'module-job',
+	'contract',
+	'contract-sample',
 	'simple',
 	'default',
 	'hard'
@@ -28,8 +35,7 @@ const coordinatorTitle = [
 	/:\s+(?:the )?(?:orchestrator|coordinator)\s+(?:-|—|–)\s/i,
 	/\borchestrator (?:defines|splits|steers|writes)\b/i,
 	/^\W*(?:coordinate|orchestrate|steer|supervise)\b/i,
-	/^\W*(?:split the work\b|run (?:the |a )(?:[\w-]+ )?pipeline\b)/i,
-	/^\W*write (?:the )?(?:[\w-]+ ){0,2}(?:module|interface|work|worker) contracts?\b/i
+	/^\W*(?:split the work\b|run (?:the |a )(?:[\w-]+ )?pipeline\b)/i
 ];
 const coordinatorRole = /\byou are (?:the |a |an )(?:[\w-]+ ){0,2}(?:orchestrator|coordinator)\b/i;
 // UI polish and restyling are build work, so they are not listed here.
@@ -49,15 +55,46 @@ export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 	return trackerTaskTypes.includes(value as TrackerTaskType);
 }
 
+const contractWork =
+	/^\W*(?:write|draft|author|create|generate|fix|repair|revise|review|verify|audit|spot[ -]check|sample review)\b[^.!?\n]*\bcontracts?\b|\bcontracts? (?:writing|repair|review)\s*:/i;
+const pipelineModels = {
+	'module-job': 'claude-haiku-5-5',
+	contract: 'claude-sonnet-5-5',
+	'contract-sample': 'claude-opus-5-5'
+} as const;
+
+export function trackerPipelineModel(type: TrackerTaskType) {
+	return type in pipelineModels ? pipelineModels[type as keyof typeof pipelineModels] : undefined;
+}
+
+export function trackerPipelineModelHold(item: TrackerModelItem, model: string) {
+	const type = trackerTaskType(item);
+	const required = trackerPipelineModel(type);
+	return required && model !== required ? `${type} requires ${required}` : null;
+}
+
 /** The type set with --kind, otherwise the one the title and brief describe. */
 export function trackerTaskType(item: TrackerModelItem): TrackerTaskType {
 	if (isTrackerTaskType(item.task_type)) return item.task_type;
+	if (isModuleContractTask(item)) return 'contract';
 	const route = trackerTaskRoute(item);
 	if (route === 'live-deploy') return 'deploy';
 	if (isCoordinator(item)) return 'coordinator';
 	if (route === 'computer-use') return 'computer-use';
 	if (isDesign(item.title ?? '')) return 'design';
-	return workType(item);
+	return workType(item, route);
+}
+
+function isModuleContractTask(item: TrackerModelItem): boolean {
+	const title = item.title ?? '';
+	const moduleContract =
+		/\b(?:module|unit) contracts?\b/i.test(title) ||
+		/^harness(?:[- ](?:modules?|integration))?$/i.test(projectOf(item) ?? '');
+	return moduleContract && contractWork.test(title);
+}
+
+export function permitsTrackerModelEscalation(type: TrackerTaskType): boolean {
+	return !['computer-use', 'deploy'].includes(type) && !trackerPipelineModel(type);
 }
 
 // Mockups, visual design and design review. Only the headline counts: this is the costliest
@@ -76,10 +113,10 @@ function isCoordinator({ title, notes, brief }: TrackerModelItem) {
 	);
 }
 
-function workType(item: TrackerModelItem): TrackerTaskType {
+function workType(item: TrackerModelItem, route: TrackerTaskRoute): TrackerTaskType {
 	const kind = classifyTrackerTask(item);
+	if (route !== 'visual' && isHarnessModule(item)) return 'module-job';
 	if (kind === 'hard' || isExplicitlyHard(item)) return 'hard';
-	if (isHarnessModule(item)) return 'module-job';
 	const light = !floorReasons(item).length && isLightClaudeWork(item, kind, sizeOf(item));
 	return light ? 'simple' : 'default';
 }

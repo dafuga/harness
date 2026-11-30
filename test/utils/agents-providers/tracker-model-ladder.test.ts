@@ -2,16 +2,12 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { measureWorkload } from '../../support/measureWorkload';
 import { pickTrackerModel } from '../../../src/utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../src/utils/agents-providers/retryTrackerModel';
-
-// These cases cover the table that applies once the Codex limit has reset.
 beforeAll(() => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(Date.parse('2026-11-27T10:39:00Z'));
 });
 afterAll(() => vi.useRealTimers());
-
 const visualModule = { title: 'Review module screenshots', agent: 'Harness' };
-
 test('picks the cheapest eligible model for the requested activity', () => {
 	const routes = [
 		['Review screenshots', 'gpt-6.2-sol', 'medium'],
@@ -41,7 +37,7 @@ test('picks the cheapest eligible model for the requested activity', () => {
 		expect(pickTrackerModel({ title }).rung, title).toMatchObject({ model, effort });
 	}
 	expect(pickTrackerModel({ title: 'Implement a module', project: 'Harness' }).rung).toMatchObject({
-		id: 'sol',
+		id: 'haiku',
 		effort: 'medium'
 	});
 	expect(
@@ -75,9 +71,9 @@ test('keeps explicit model and effort even when the automatic choice can run che
 		expect(
 			pickTrackerModel({ title: 'Review the scheduler', project: 'Tracker', model: 'fable' })
 		).toMatchObject({ rung: { id: 'fable', model: 'claude-fable-5-2', pinned: true } });
-		for (const spec of ['gemini-4-neon:xhigh', 'gemini-4-neon-xhigh'])
+		for (const spec of ['gemini-4-hydrogen:xhigh', 'gemini-4-hydrogen-xhigh'])
 			expect(pickTrackerModel({ title: 'Review the scheduler', model: spec })).toMatchObject({
-				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'xhigh', pinned: true }
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'xhigh', pinned: true }
 			});
 		expect(
 			pickTrackerModel({ title: 'Review the scheduler', model: 'gemini-4-carbon-high' })
@@ -88,6 +84,12 @@ test('keeps explicit model and effort even when the automatic choice can run che
 	}));
 
 test('enforces the risk floor for automatic choices and pins', () => {
+	const buildFlexity = { title: 'Promote to preprod', project: 'BuildFlexity' };
+	expect(pickTrackerModel(buildFlexity).rung.cli).toBe('claude');
+	const gemini = 'gemini-4-neon-xhigh';
+	expect(() =>
+		pickTrackerModel({ ...buildFlexity, model: gemini, explicit_model: gemini })
+	).toThrow('Gemini is unavailable for BuildFlexity preprod or production deploys');
 	const risky = { ...visualModule, notes: 'Backfill the database' };
 	expect(pickTrackerModel(risky).rung.id).toBe('sol');
 	expect(pickTrackerModel({ ...risky, model: 'haiku' })).toMatchObject({
@@ -195,15 +197,22 @@ test('automatic Gemini overflow tries Hydrogen first and climbs only after real 
 	expect(
 		retryTrackerModel(item, { rung: top.model, ...top }, { ...overflow, evidence: exhausted })
 	).toMatchObject({ model: 'gemini-4-neon', effort: 'low' });
-	expect(
-		pickTrackerModel({ title: 'Deploy to prod', project: 'BuildFlexity' }, overflow).rung.cli
-	).toBe('claude');
-	const named = {
-		title: 'Promote to preprod',
-		project: 'BuildFlexity',
-		model: 'gemini-4-neon-xhigh'
-	};
-	expect(() => pickTrackerModel({ ...named, explicit_model: named.model }, overflow)).toThrow(
-		'Gemini is unavailable for BuildFlexity preprod or production deploys'
-	);
+	const neon = { model: 'gemini-4-neon', effort: 'medium' };
+	const neonRun = { rung: neon.model, ...neon };
+	const neonFailed = { failed: [neon], incidents: [] };
+	const afterNeon = { ...overflow, geminiPlacement: 'neon' as const, evidence: neonFailed };
+	expect.soft(retryTrackerModel(item, neonRun, afterNeon)).toMatchObject({
+		model: 'gpt-6.2-sol',
+		effort: 'medium'
+	});
+	expect.soft(pickTrackerModel(item, afterNeon).rung).toMatchObject({
+		model: 'gpt-6.2-sol',
+		effort: 'medium'
+	});
+	const neonHigh = { model: neon.model, effort: 'high' };
+	const spec = 'gemini-4-neon:high';
+	const pin = { ...item, model: spec, explicit_model: spec };
+	expect.soft(() => pickTrackerModel(pin)).toThrow('requires Daniel');
+	const approved = { ...pin, answer: 'Approve Neon high', answered_by: 'Daniel' };
+	expect.soft(pickTrackerModel(approved).rung).toMatchObject(neonHigh);
 });

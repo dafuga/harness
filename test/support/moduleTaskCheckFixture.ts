@@ -53,9 +53,9 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 			{ attempt: 1, escalations: 0, outcome: repaired ? 'pending_review' : 'failed' }
 		]);
 		expect(shown.result?.checkpointCommit).toMatch(/^[a-f0-9]{40}$/);
-		expect(calls[0].command).not.toContain('resume');
+		expect(calls[0].command).not.toContain('--resume');
 		for (const call of calls.slice(1)) {
-			expect(call.command).toContain('resume');
+			expect(call.command).toContain('--resume');
 			expect(call.command).toContain(sessionId);
 			expect(call.prompt).toContain('Expected order count 3');
 			expect(call.cwd).toBe(calls[0].cwd);
@@ -75,8 +75,13 @@ function checkedTaskRunner(repair: boolean) {
 		return {
 			code: 0,
 			stdout: [
-				JSON.stringify({ type: 'thread.started', thread_id: sessionId }),
-				JSON.stringify({ type: 'turn.completed', model: 'gpt-6-luna' })
+				JSON.stringify({
+					type: 'system',
+					subtype: 'init',
+					model: 'claude-haiku-5-5',
+					session_id: sessionId
+				}),
+				JSON.stringify({ type: 'result', is_error: false, result: 'Done' })
 			].join('\n')
 		};
 	});

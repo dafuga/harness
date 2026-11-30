@@ -26,24 +26,35 @@ import type {
 	PinContext,
 	SelectionContext,
 	TrackerModelSelection,
-	TrackerModelSelectionOptions
+	TrackerModelSelectionOptions,
+	TrackerModelSelectionItem
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
-import { trackerExplicitModel } from './trackerExplicitModel';
+import {
+	trackerExplicitModel,
+	trackerNeonHighApproved,
+	trackerNeonHighHold
+} from './trackerExplicitModel';
 import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
-import { trackerTaskType } from './trackerTaskType';
+import {
+	permitsTrackerModelEscalation,
+	trackerPipelineModel,
+	trackerPipelineModelHold,
+	trackerTaskType
+} from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
 /** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
-	item: TrackerModelItem,
+	item: TrackerModelSelectionItem,
 	options: TrackerModelSelectionOptions
 ): SelectionContext {
 	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
 	return {
 		preferred,
+		neonHighApproved: trackerNeonHighApproved(item),
 		kind: classifyTrackerTask(item),
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),
@@ -58,18 +69,28 @@ export function trackerSelectionContext(
 }
 
 export function pickTrackerModel(
-	item: TrackerModelItem,
+	item: TrackerModelSelectionItem,
 	options: TrackerModelSelectionOptions = {}
 ): TrackerModelSelection {
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
 	const taskType = trackerTaskType(item);
+	const required = trackerPipelineModel(taskType);
+	if (required && item.model) {
+		const rung = parseTrackerModelSpec(item.model, ladder);
+		const hold = trackerPipelineModelHold(item, rung.model);
+		if (hold) throw new RangeError(hold);
+		return { rung, taskType, kind: context.kind, reason: `${taskType}: ${item.model}` };
+	}
 	const selection =
 		trackerExplicitModel(item, ladder, context.kind) ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
-	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	const hold =
+		selection.rung.cli === 'gemini'
+			? (geminiTaskHold(item) ?? trackerNeonHighHold(selection.rung, context.neonHighApproved))
+			: null;
 	if (hold) throw new RangeError(hold);
 	return { ...selection, taskType };
 }
@@ -109,7 +130,7 @@ function automaticSelection(
 	const plan = trackerModelRoute(item, ladder, context);
 	if (plan.why === 'Gemini automatic placement') {
 		return {
-			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
+			rung: geminiOverflowPick(plan.steps, evidence),
 			kind,
 			reason: plan.why
 		};
@@ -119,12 +140,13 @@ function automaticSelection(
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
 	const type = trackerTaskType(item);
-	const escalation = ['computer-use', 'deploy'].includes(type)
+	const escalation = !permitsTrackerModelEscalation(type)
 		? undefined
 		: trackerEscalation(evidence, {
 				ladder,
 				cfg: type === 'hard' ? cfg : undefined,
-				claudeOnly: claude
+				claudeOnly: claude,
+				neonHighApproved: context.neonHighApproved
 			});
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;

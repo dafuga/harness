@@ -38,6 +38,8 @@ export type TrackerTaskType =
 	| 'deploy'
 	| 'computer-use'
 	| 'module-job'
+	| 'contract'
+	| 'contract-sample'
 	| 'simple'
 	| 'default'
 	| 'hard';

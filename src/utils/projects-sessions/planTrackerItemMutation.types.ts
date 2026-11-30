@@ -1,4 +1,5 @@
 // @harness-uid u_4pgfvaopdt
+import type { TrackerNeonAnswer } from '../agents-providers/pickTrackerModel.types';
 import type { TrackerMatchRow } from './checkTrackerItem.types';
 import type {
 	TrackerItemClock,
@@ -8,7 +9,7 @@ import type {
 } from './normalizeTrackerItemFields.types';
 
 /** The resolved, undeleted Store row and its original field values. */
-export interface TrackerItemSnapshot extends TrackerMatchRow {
+export interface TrackerItemSnapshot extends TrackerMatchRow, TrackerNeonAnswer {
 	readonly kind?: string | null;
 	readonly every?: string | null;
 	readonly every_tz?: string | null;
@@ -25,6 +26,7 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly repo?: string | null;
 	readonly computer?: string | null;
 	readonly model?: string | null;
+	readonly task_type?: string | null;
 	readonly sensitive?: boolean | number | string | null;
 	readonly auto?: string | null;
 	readonly launch_target?: string | null;

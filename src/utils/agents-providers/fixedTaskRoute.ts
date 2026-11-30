@@ -5,6 +5,7 @@ import { parseTrackerModelSpec } from './parseTrackerModelSpec';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, TrackerRouteContext } from './pickTrackerModel.types';
+import { trackerNeonHighHold } from './trackerExplicitModel';
 
 const plan = (steps: TrackerModelRung[], why: string): ClaudeRoute => ({ steps, why });
 
@@ -76,11 +77,14 @@ export function claudeTaskRoute(
 export function configuredTaskRoute(
 	ladder: TrackerModelRung[],
 	type: TrackerTaskType,
-	{ cfg, claudeOnly }: TrackerRouteContext
+	{ cfg, claudeOnly, neonHighApproved = false }: TrackerRouteContext
 ): ClaudeRoute | undefined {
 	const specs = cfg?.autolaunch?.taskRoutes?.[type] ?? [];
 	const named = specs.map((spec) => parseUnpinned(spec, ladder));
-	const allowed = named.filter((step) => !claudeOnly || allowedOnClaude(step, type));
+	const allowed = named.filter(
+		(step) =>
+			(!claudeOnly || allowedOnClaude(step, type)) && !trackerNeonHighHold(step, neonHighApproved)
+	);
 	const first = allowed.findIndex(({ model }) => !/astra/i.test(model));
 	return first < 0 ? undefined : plan(allowed.slice(first), `${type}: configured route`);
 }

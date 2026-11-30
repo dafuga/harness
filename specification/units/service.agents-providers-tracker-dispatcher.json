@@ -4,7 +4,7 @@
 	"uid": "u_rzpjc6wqqy",
 	"kind": "service",
 	"title": "TrackerDispatcherService",
-	"responsibility": "Atomically plan Tracker launch intents and claims, admit runner attempts, and reconcile observed sessions and run outcomes.",
+	"responsibility": "Atomically plan Tracker launch intents and claims, admit runner attempts, and reconcile observed sessions and run outcomes. Enforce the pipeline model and Neon high approval policy when reserving and retrying an attempt.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {

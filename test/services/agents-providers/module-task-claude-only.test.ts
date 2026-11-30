@@ -9,62 +9,49 @@ import {
 import { expect } from '../../verificationExpect';
 import { moduleTaskFixture } from '../../support/moduleTaskFixture';
 
-const later = () => new Date(Date.now() + 3_600_000).toISOString();
 const quota = () => Object.assign(new Error('quota'), { quotaRejected: true });
 
-/** One queued task, and a worker whose Tracker gives `answers` in turn, then the last one again. */
-async function dispatch(
-	answers: Array<string | undefined>,
-	{ input = {}, rejections = 0 }: { input?: Record<string, unknown>; rejections?: number } = {}
-) {
+/** One queued task with a fake provider. */
+async function dispatch({
+	input = {},
+	rejections = 0
+}: { input?: Record<string, unknown>; rejections?: number } = {}) {
 	const f = await moduleTaskFixture();
 	const service = new ModuleTaskService(f.root);
 	await service.feature({ id: 'checkout', goal: 'Reliable checkout', tldr: 'Orders.' });
-	await service.add(JSON.parse(await readFile(await f.input(input), 'utf8')));
+	try {
+		await service.add(JSON.parse(await readFile(await f.input(input), 'utf8')));
+	} catch (error) {
+		await f.dispose();
+		throw error;
+	}
 	const calls: string[] = [];
-	let reads = 0;
-	const worker = new ModuleTaskWorkerService(
-		f.root,
-		{
-			run: async ({ provider, model, intelligence }) => {
-				calls.push(`${model}/${intelligence}`);
-				if (calls.length <= rejections) throw quota();
-				return { provider, model, intelligence, text: 'Done', reportedModel: model };
-			}
-		},
-		undefined,
-		{
-			preference: {
-				claudeOnlyUntil: async () => answers[Math.min(reads++, answers.length - 1)]
-			}
+	const worker = new ModuleTaskWorkerService(f.root, {
+		run: async ({ provider, model, intelligence }) => {
+			calls.push(`${model}/${intelligence}`);
+			if (calls.length <= rejections) throw quota();
+			return { provider, model, intelligence, text: 'Done', reportedModel: model };
 		}
-	);
+	});
 	const result = async () => (await service.show('orders-validation')).task.result;
 	return { f, worker, calls, result };
 }
 
-test('Claude only runs a headless auto task on Haiku medium, then the usual model returns', async () => {
-	for (const [answer, expected] of [
-		[later(), 'claude-haiku-5-5/medium'],
-		[undefined, 'gpt-6-luna/medium']
-	]) {
-		const { f, worker, calls } = await dispatch([answer]);
-		try {
-			await worker.once('owner');
-			expect(calls).toEqual([expected]);
-		} finally {
-			await f.dispose();
-		}
+test('auto module jobs use Haiku regardless of Tracker preference', async () => {
+	const { f, worker, calls } = await dispatch();
+	try {
+		await worker.once('owner');
+		expect(calls).toEqual(['claude-haiku-5-5/medium']);
+	} finally {
+		await f.dispose();
 	}
 });
 
 test.each([
-	['preference stays on', [later(), later()]],
-	['Tracker goes quiet before the preference ends', [later(), undefined]],
-	['preference begins during a Haiku run', [undefined, later()]]
-])('a Claude quota rejection never reaches Codex when the %s', async (name, answers) => {
-	const browser = name.endsWith('Haiku run') ? ['tests/e2e/orders.spec.ts'] : [];
-	const { f, worker, calls, result } = await dispatch(answers, {
+	['headless', []],
+	['browser', ['tests/e2e/orders.spec.ts']]
+] as const)('a Haiku quota rejection stops the %s module attempt', async (_name, browser) => {
+	const { f, worker, calls, result } = await dispatch({
 		input: { verificationFiles: browser },
 		rejections: 1
 	});
@@ -78,45 +65,28 @@ test.each([
 	}
 });
 
-test('after the preference ends a Claude quota rejection falls back to Codex again', async () => {
-	const ended = new Date(Date.now() - 1000).toISOString();
-	const { f, worker, calls } = await dispatch([ended, undefined], {
-		input: { verificationFiles: ['tests/e2e/orders.spec.ts'] },
-		rejections: 1
-	});
-	try {
-		await worker.once('owner');
-		expect(calls).toEqual(['claude-haiku-5-5/medium', 'gpt-6-luna/max']);
-	} finally {
-		await f.dispose();
-	}
-});
-
-test('an exact model still wins while Claude is preferred', async () => {
-	const { f, worker, calls } = await dispatch([later()], {
+test('an explicit non-Haiku module model is refused', async () => {
+	const accepted = await dispatch({
 		input: { model: 'gpt-6-luna', intelligence: 'max' }
-	});
-	try {
-		await worker.once('owner');
-		expect(calls).toEqual(['gpt-6-luna/max']);
-	} finally {
-		await f.dispose();
-	}
+	}).then(
+		async ({ f }) => {
+			await f.dispose();
+			return true;
+		},
+		(error: Error) => error.message
+	);
+	expect(accepted).toContain('claude-haiku-5-5');
 });
 
 test.each([
-	['codex', 'on', 'review'],
-	['claude', 'on', 'blocked'],
-	['codex', 'off', 'blocked']
-] as const)(
-	'preflight checks the chosen provider: %s cooling with the preference %s',
-	async (provider, preference, status) => {
-		const { f, worker } = await dispatch([preference === 'on' ? later() : undefined]);
-		try {
-			await recordCooldown(f.root, provider);
-			expect((await worker.once('owner')).status).toBe(status);
-		} finally {
-			await f.dispose();
-		}
+	['codex', 'review'],
+	['claude', 'blocked']
+] as const)('preflight checks the chosen provider when %s is cooling', async (provider, status) => {
+	const { f, worker } = await dispatch();
+	try {
+		await recordCooldown(f.root, provider);
+		expect((await worker.once('owner')).status).toBe(status);
+	} finally {
+		await f.dispose();
 	}
-);
+});

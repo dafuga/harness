@@ -51,7 +51,7 @@ async function preferringTracker() {
 
 test.each([
 	['up', 'claude-haiku-5-5'],
-	['down', 'gpt-6-luna']
+	['down', 'claude-haiku-5-5']
 ])(
 	'task worker with the Tracker %s runs an auto task on %s',
 	async (state, model) => {
@@ -86,7 +86,7 @@ test.each([
 		expect(JSON.parse(worker.stdout)).toMatchObject({ status: 'review', result: { model } });
 		const calls = await readFile(join(f.root, 'calls.ndjson'), 'utf8');
 		expect(calls).toContain(model);
-		expect(tracker.paths).toEqual(state === 'up' ? ['/native/v1/autolaunch/preference'] : []);
+		expect(tracker.paths).toEqual([]);
 	},
 	30000
 );

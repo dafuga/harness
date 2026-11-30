@@ -16,5 +16,8 @@ Use this slim skill for module pipeline coordinators and multi-step orchestratio
 
 ## Model and Effort
 
-- Keep coordinators on **Gemini 4 Neon `medium`** (the default). Use `high` only when escalated or explicitly requested.
+- Keep coordinators on **Gemini 4 Neon `medium`** (the default). Use Neon `high` only after Daniel records approval on that Tracker item. After a medium failure, follow Tracker’s current retry route.
 - Use **Hydrogen** or `low` effort for mechanical steps (status checks, simple formatting, log summaries) where quality holds.
+
+- Run module builds and repairs as `--kind module-job` on Haiku 5.5. Run contract writing, repairs and a separate independent review as `--kind contract` on Sonnet 5.5. Use the Claude-capable NUC for this work when it is available and the repository is approved there.
+- After Sonnet reviews the contracts, compute SHA-256 of each stable repository-relative contract path. Treat the first eight hex digits as an unsigned integer and sample when it is divisible by 10. Keep the same sample on reruns and record which paths were picked in the parent item's notes. Queue one extra read-only Opus 5.5 review of the selected paths as `--kind contract-sample`. Attach the exact reviewed revision and paths, and have it flag any discrepancies to Daniel.

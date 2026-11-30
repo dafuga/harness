@@ -29,7 +29,8 @@
 			"queuedTask",
 			"retryableTask",
 			"moduleTaskPrompt",
-			"taskSelection"
+			"taskSelection",
+			"moduleTaskSelection"
 		]
 	},
 	"contract": {
@@ -145,11 +146,6 @@
 				"required": true,
 				"description": "Queue commit rendered as the committed task revision in the generated prompt. This string is not validated by prepare.",
 				"examples": ["2222222222222222222222222222222222222222"]
-			},
-			{
-				"name": "ModuleTaskService.prepare.claudeOnly",
-				"type": "boolean",
-				"required": false
 			},
 			{
 				"name": "ModuleTaskService.retry.id",
@@ -385,6 +381,12 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "moduleTaskSelection.task",
+				"type": "Pick<ModuleTaskInput, 'model' | 'provider' | 'intelligence'>",
+				"required": true,
+				"description": "Requested module worker model, provider and effort."
 			}
 		],
 		"outputs": [
@@ -813,7 +815,9 @@
 				"name": "retryableTask",
 				"type": "boolean",
 				"description": "Boolean indicating whether the task can safely be retried under its status, claim workspace and process identity. A failed task returns true without a process check.",
-				"examples": [true]
+				"examples": [
+					true
+				]
 			},
 			{
 				"name": "moduleTaskPrompt",
@@ -1333,11 +1337,6 @@
 						"required": true,
 						"description": "Queue commit rendered as the committed task revision in the generated prompt. This string is not validated by prepare.",
 						"examples": ["2222222222222222222222222222222222222222"]
-					},
-					{
-						"name": "ModuleTaskService.prepare.claudeOnly",
-						"type": "boolean",
-						"required": false
 					}
 				],
 				"outputs": [
@@ -1769,7 +1768,9 @@
 						"name": "retryableTask",
 						"type": "boolean",
 						"description": "Boolean indicating whether the task can safely be retried under its status, claim workspace and process identity. A failed task returns true without a process check.",
-						"examples": [true]
+						"examples": [
+							true
+						]
 					}
 				],
 				"errors": [],
@@ -1887,6 +1888,32 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Thrown when auto is combined with an explicit provider or intelligence, when an unrecognized explicit model lacks a provider, or when Claude is assigned ultra intelligence."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "moduleTaskSelection",
+				"inputs": [
+					{
+						"name": "moduleTaskSelection.task",
+						"type": "Pick<ModuleTaskInput, 'model' | 'provider' | 'intelligence'>",
+						"required": true,
+						"description": "Requested module worker model, provider and effort."
+					}
+				],
+				"outputs": [
+					{
+						"name": "moduleTaskSelection",
+						"type": "TaskSelection",
+						"description": "The requested Haiku effort, or Haiku medium for auto."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The requested model, provider or effort is incompatible with a Haiku module job."
 					}
 				],
 				"errorStatus": "declared"

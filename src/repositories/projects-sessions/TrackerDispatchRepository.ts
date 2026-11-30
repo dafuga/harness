@@ -149,7 +149,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		const lastDueStartAt =
 			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
 		return {
-			item: row ? dispatchItem(row, runs, (this.options.now ?? this.store.now)()) : null,
+			item: row ? dispatchItemWithAnswer(row, runs, (this.options.now ?? this.store.now)()) : null,
 			runs,
 			nextRunId: id,
 			activeSessionKeys: sessions?.activeSessionKeys,
@@ -159,6 +159,15 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 			lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
 		};
 	}
+}
+
+function dispatchItemWithAnswer(
+	row: TrackerDispatchRow,
+	runs: readonly TrackerRunReceipt[],
+	now: number
+) {
+	const { answer, answered_by, chief_answer, clocks } = row;
+	return { ...dispatchItem(row, runs, now), answer, answered_by, chief_answer, clocks };
 }
 
 function trackerStuckRequests(

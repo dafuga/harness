@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import type { TrackerNeonAnswer } from '../../utils/agents-providers/pickTrackerModel.types';
 import type {
 	TrackerProvider,
 	TrackerProviderSelection
@@ -44,7 +45,8 @@ export interface TrackerLaunchIntent {
 	scheduledPick?: TrackerLaunchPick;
 }
 
-export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispatchItemModel {
+export interface TrackerDispatchItem
+	extends TrackerLaunchOptions, TrackerDispatchItemModel, TrackerNeonAnswer {
 	id: string;
 	title: string;
 	notes?: string | null;
