@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-handle-home",
+	"uid": "u_g6anwsdyim",
+	"kind": "function",
+	"title": "handleHome",
+	"responsibility": "SvelteKit request handler for the /api/hub-home routes: it reads the Hub configuration from the environment and platform bindings and passes the request to serveHubHome.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/handleHome.ts"],
+		"symbols": ["handleHome"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "handleHome.request",
+				"type": "Request",
+				"required": true,
+				"description": "The incoming Hub Home HTTP request."
+			},
+			{
+				"name": "handleHome.platform",
+				"type": "Readonly<App.Platform> | undefined",
+				"required": true,
+				"description": "The Cloudflare platform whose env bindings (cache bucket, D1 database, account objects) override the process environment; when absent only the process environment is used."
+			}
+		],
+		"outputs": [
+			{
+				"name": "handleHome",
+				"type": "Promise<Response>",
+				"description": "The Hub Home response produced by serveHubHome, with the owner actor, session resolver, cache bucket, database, account objects and current time taken from the configuration."
+			}
+		],
+		"errors": [
+			{
+				"name": "ConfigError",
+				"type": "propagated",
+				"description": "An invalid Hub environment configuration rejected by hubEnvConfig is passed through; request failures are turned into responses by serveHubHome."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "handleHome",
+				"inputs": [
+					{
+						"name": "handleHome.request",
+						"type": "Request",
+						"required": true,
+						"description": "The incoming Hub Home HTTP request."
+					},
+					{
+						"name": "handleHome.platform",
+						"type": "Readonly<App.Platform> | undefined",
+						"required": true,
+						"description": "The Cloudflare platform whose env bindings (cache bucket, D1 database, account objects) override the process environment; when absent only the process environment is used."
+					}
+				],
+				"outputs": [
+					{
+						"name": "handleHome",
+						"type": "Promise<Response>",
+						"description": "The Hub Home response produced by serveHubHome, with the owner actor, session resolver, cache bucket, database, account objects and current time taken from the configuration."
+					}
+				],
+				"errors": [
+					{
+						"name": "ConfigError",
+						"type": "propagated",
+						"description": "An invalid Hub environment configuration rejected by hubEnvConfig is passed through; request failures are turned into responses by serveHubHome."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.config.hub-env",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/handleHome.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/handleHome.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_k6ofa2ecas
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	overviewKey,
