@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/attachHubNavHints.ts"
-		],
-		"symbols": [
-			"attachHubNavHints",
-			"positionHubNavHint"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/attachHubNavHints.ts"],
+		"symbols": ["attachHubNavHints", "positionHubNavHint"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -104,7 +99,7 @@
 				"outputs": [
 					{
 						"name": "positionHubNavHint",
-						"type": "() => void",
+						"type": "()",
 						"description": "A cleanup callback that stops positioning the tooltip on scroll and resize."
 					}
 				],

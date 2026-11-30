@@ -1,4 +1,4 @@
-// @harness-uid u_hlrowhelp1
+// @harness-uid u_hlrowtypes
 import type {
 	HubListActorRef,
 	HubListItem

@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/desktop/src/utils/projects-sessions/nativeListsClient.types.ts"
-		],
-		"symbols": [
-			"HomeListsSource",
-			"NativeListsClient",
-			"NativeListsOptions"
-		]
+		"source": ["packages/desktop/src/utils/projects-sessions/nativeListsClient.types.ts"],
+		"symbols": ["HomeListsSource", "NativeListsClient", "NativeListsOptions"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -8,15 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/desktop/src/utils/projects-sessions/nativeListsBridge.ts"
-		],
-		"symbols": [
-			"HUB_LISTS_PATH",
-			"cacheKey",
-			"readCachedLists",
-			"writeCachedLists"
-		]
+		"source": ["packages/desktop/src/utils/projects-sessions/nativeListsBridge.ts"],
+		"symbols": ["HUB_LISTS_PATH", "cacheKey", "readCachedLists", "writeCachedLists"]
 	},
 	"contract": {
 		"origin": "declared",

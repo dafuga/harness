@@ -18,15 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubListCard.svelte"
-		],
-		"symbols": [
-			"HubListCard",
-			"listCardLabel",
-			"showsNewDot",
-			"barWidth"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubListCard.svelte"],
+		"symbols": ["HubListCard", "listCardLabel", "showsNewDot", "barWidth"]
 	},
 	"contract": {
 		"origin": "declared",

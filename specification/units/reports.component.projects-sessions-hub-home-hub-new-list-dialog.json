@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.component.projects-sessions-hub-home-hub-new-list-dialog",
+	"uid": "u_wdnch5gndt",
 	"kind": "component",
 	"title": "HubNewListDialog",
 	"responsibility": "Validate create and edit fields for a list, including its scope, tracking, and allowed agents.",

@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<!-- @harness-uid u_hldetailpage1 -->
+<!-- @harness-uid u_ecdacaqpdy -->
 <script lang="ts">
 	import '../../../lib/styles/hub-home/personal-lists-detail.css';
 	import { computeListProgress } from '$reports/lib/projects-sessions/hub-home/hubLists';

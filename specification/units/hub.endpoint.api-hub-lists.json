@@ -1,19 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.endpoint.api-hub-lists",
+	"uid": "u_w5ucbyejcb",
 	"kind": "endpoint",
 	"title": "/api/hub-lists",
 	"responsibility": "Read and mutate the signed-in owner’s Lists snapshot through the Hub HTTP route.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/routes/api/hub-lists/+server.ts"
-		],
-		"symbols": [
-			"GET",
-			"POST"
-		]
+		"source": ["packages/hub/src/routes/api/hub-lists/+server.ts"],
+		"symbols": ["GET", "POST"]
 	},
 	"contract": {
 		"origin": "declared",

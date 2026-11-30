@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+	"uid": "u_aqg26s4xvi",
 	"kind": "component",
 	"title": "HubListDetailSidebar",
 	"responsibility": "Show a list’s Home tracking, due date, and allowed agents and route changes through the list editor.",
@@ -25,9 +26,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte"
 		],
-		"symbols": [
-			"HubListDetailSidebar"
-		]
+		"symbols": ["HubListDetailSidebar"]
 	},
 	"contract": {
 		"origin": "declared",

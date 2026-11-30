@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/lib/projects-sessions/listsMockFixtures.ts"
-		],
-		"symbols": [
-			"LISTS_MOCK_NOW_ISO",
-			"createListsMockFixture"
-		]
+		"source": ["packages/hub/src/lib/projects-sessions/listsMockFixtures.ts"],
+		"symbols": ["LISTS_MOCK_NOW_ISO", "createListsMockFixture"]
 	},
 	"contract": {
 		"origin": "declared",
