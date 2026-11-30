@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-native-lists-client",
+	"title": "Native Mac & iPhone Lists Bridge and Reactive Offline-Aware Client",
+	"kind": "headless",
+	"units": ["desktop.adapter.projects-sessions-native-lists"],
+	"builds": [],
+	"states": [
+		{
+			"id": "native-client-syncs-and-caches",
+			"title": "Reads from HomeListsSource, writes mutations with expectedRevision, and updates localStorage cache",
+			"coverage": "required"
+		},
+		{
+			"id": "native-client-iphone-offline-readonly",
+			"title": "Shows last loaded list and sets offline=true when bridge rejects",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/utils/native-lists-client.test.ts",
+			"cwd": "packages/desktop",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "native-client-output",
+			"kind": "output",
+			"states": ["native-client-syncs-and-caches", "native-client-iphone-offline-readonly"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "native-client-assertions",
+			"kind": "assertions",
+			"states": ["native-client-syncs-and-caches", "native-client-iphone-offline-readonly"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "native-client-cases",
+			"kind": "trace",
+			"states": ["native-client-syncs-and-caches", "native-client-iphone-offline-readonly"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -83,6 +83,7 @@ const bridge: DesktopBridge = {
 	homeChat: call('homeChat'),
 	homeAskDesign: call('homeAskDesign'),
 	homeOutgoing: { read: call('outgoingDrafts'), write: call('outgoingDrafts') },
+	homeLists: { read: call('homeLists'), write: call('homeLists') },
 	trackerInbox,
 	listProjects: call('listProjects'),
 	selectProject: call('selectProject'),

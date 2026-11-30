@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-lists-page",
+	"title": "Hub HubListsPage: summary line, scoped grid, empty states, offline notice and deleted-list Undo",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-hub-lists-page"],
+	"builds": [],
+	"states": [
+		{
+			"id": "lists-page-summary-and-order",
+			"title": "Renders summary count line and cards in Home, recent, then all-done order",
+			"coverage": "required"
+		},
+		{
+			"id": "lists-page-empty-global-and-tab",
+			"title": "Renders distinct global empty state and single-tab empty state",
+			"coverage": "required"
+		},
+		{
+			"id": "lists-page-offline-and-deleted-undo",
+			"title": "Shows offline read-only notice, disables New list when offline, and renders deleted-list Undo banner",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-lists-page.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "lists-page-output",
+			"kind": "output",
+			"states": [
+				"lists-page-summary-and-order",
+				"lists-page-empty-global-and-tab",
+				"lists-page-offline-and-deleted-undo"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "lists-page-assertions",
+			"kind": "assertions",
+			"states": [
+				"lists-page-summary-and-order",
+				"lists-page-empty-global-and-tab",
+				"lists-page-offline-and-deleted-undo"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "lists-page-cases",
+			"kind": "trace",
+			"states": [
+				"lists-page-summary-and-order",
+				"lists-page-empty-global-and-tab",
+				"lists-page-offline-and-deleted-undo"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

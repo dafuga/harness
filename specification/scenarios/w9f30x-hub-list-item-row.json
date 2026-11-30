@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-list-item-row",
+	"title": "HubListItemRow component states",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-hub-list-item-row"],
+	"builds": [],
+	"states": [
+		{
+			"id": "item-row-rest-and-links",
+			"title": "Renders rest item with drag handle, checkbox, wrapped text, and real external link",
+			"coverage": "required"
+		},
+		{
+			"id": "item-row-agent-attribution-and-new",
+			"title": "Shows agent attribution metadata and New badge/dot for unseen agent items",
+			"coverage": "required"
+		},
+		{
+			"id": "item-row-pending-done-drop-target-and-readonly",
+			"title": "Shows inline Undo button while pending-done, drop-target line when targeted, and disables controls when readOnly",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-list-item-row.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "item-row-output",
+			"kind": "output",
+			"states": [
+				"item-row-rest-and-links",
+				"item-row-agent-attribution-and-new",
+				"item-row-pending-done-drop-target-and-readonly"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "item-row-assertions",
+			"kind": "assertions",
+			"states": [
+				"item-row-rest-and-links",
+				"item-row-agent-attribution-and-new",
+				"item-row-pending-done-drop-target-and-readonly"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
