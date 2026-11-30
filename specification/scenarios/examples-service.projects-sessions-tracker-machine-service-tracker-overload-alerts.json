@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-machine-service-tracker-overload-alerts",
+	"title": "service.projects-sessions-tracker-machine-service-tracker-overload-alerts examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-machine-service-tracker-overload-alerts"],
+	"builds": [],
+	"states": [
+		{
+			"id": "offline-computers-keep-their-state",
+			"title": "An offline row is skipped",
+			"coverage": "required"
+		},
+		{
+			"id": "first-overload-starts-the-clock",
+			"title": "A new overload records over_since but raises nothing yet",
+			"coverage": "required"
+		},
+		{
+			"id": "sustained-overload-raises-one-item",
+			"title": "After ten minutes an item and alert are created and linked",
+			"coverage": "required"
+		},
+		{
+			"id": "calm-without-a-flag-clears-state",
+			"title": "A calm computer with no flagged item resets the state",
+			"coverage": "required"
+		},
+		{
+			"id": "calm-starts-then-completes-a-ten-minute-window",
+			"title": "A flagged computer must stay calm ten minutes before the item closes",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-machine-service-tracker-overload-alerts.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"offline-computers-keep-their-state",
+				"first-overload-starts-the-clock",
+				"sustained-overload-raises-one-item",
+				"calm-without-a-flag-clears-state",
+				"calm-starts-then-completes-a-ten-minute-window"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"offline-computers-keep-their-state",
+				"first-overload-starts-the-clock",
+				"sustained-overload-raises-one-item",
+				"calm-without-a-flag-clears-state",
+				"calm-starts-then-completes-a-ten-minute-window"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"offline-computers-keep-their-state",
+				"first-overload-starts-the-clock",
+				"sustained-overload-raises-one-item",
+				"calm-without-a-flag-clears-state",
+				"calm-starts-then-completes-a-ten-minute-window"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
