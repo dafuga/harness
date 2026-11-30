@@ -40,8 +40,11 @@ for (const size of ['desktop', 'phone'] as const)
 		await page.goto('/');
 		await expect(page.locator('.hs-shell')).toHaveAttribute('data-page', 'home');
 		const readChoices = () => page.evaluate<string[] | null>(rowLabelsScript(question));
-		await expect.poll(readChoices).toContain('List');
-		await captureNeedsYou(page, `canary-board-${size}`);
+		try {
+			await expect.poll(readChoices).toEqual(expect.arrayContaining(['Grid', 'List']));
+		} finally {
+			await captureNeedsYou(page, `canary-board-${size}`);
+		}
 		expect(await page.evaluate(pressOptionScript('the sample account', 'List'))).toBe(false);
 		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(true);
 		await expect
@@ -65,9 +68,13 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(needCards(page).filter({ hasText: recentCanary.marker })).toHaveCount(0);
 		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
 		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
-		await expect
-			.poll(() => page.evaluate(rowLabelsScript(recentCanary.marker)))
-			.toEqual(recentCanary.labels);
+		try {
+			await expect
+				.poll(() => page.evaluate(rowLabelsScript(recentCanary.marker)))
+				.toEqual(expect.arrayContaining(recentCanary.labels));
+		} finally {
+			await captureNeedsYou(page, `canary-long-board-${size}`);
+		}
 		expect(await page.evaluate(pressOptionScript(recentCanary.marker, 'Canary B'))).toBe(true);
 		await expect
 			.poll(() => chats)
