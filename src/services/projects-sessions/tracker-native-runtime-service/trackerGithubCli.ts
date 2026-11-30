@@ -42,6 +42,10 @@ export function trackerGithubCli(binding: {
 				: [];
 			yield* new Map([...older, ...recent].map((issue) => [issue.id, issue])).values();
 		},
+		async readTrackedIssues({ target }, signal) {
+			const query = `repos/${target}/issues?state=open&labels=${tracked}&per_page=100`;
+			return (await read(query, signal)).map((issue) => adapterIssue.parse(issue));
+		},
 		readIssue: ({ target }, issue, signal) => readTrackerIssue(request, { target, issue }, signal),
 		async readTimeline({ target }, issue, signal) {
 			return adapterTimeline.parse(

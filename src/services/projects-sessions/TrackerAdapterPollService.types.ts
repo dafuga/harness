@@ -44,6 +44,11 @@ export interface TrackerGithubAdapterProvider {
 		source: Readonly<TrackerAdapterSource>,
 		query: TrackerAdapterReadQuery
 	): AsyncIterable<TrackerGithubIssue>;
+	/** Read every open issue labeled tracked independently of the intake watermark. */
+	readTrackedIssues?(
+		source: Readonly<TrackerAdapterSource>,
+		signal: AbortSignal
+	): Promise<readonly TrackerGithubIssue[]>;
 	readIssue?(
 		source: Readonly<TrackerAdapterSource>,
 		issue: string,
