@@ -134,15 +134,7 @@ export async function proveTrackerLandingCli() {
 					{ timeout: 8000 }
 				)
 				.toBe(true);
-			const env = trackerFixtureEnv(spoke);
-			const land = (extra: string[] = []) =>
-				spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
-					cwd: checkout.cwd,
-					env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
-					encoding: 'utf8',
-					timeout: 30000,
-					stdio: ['ignore', 'pipe', 'pipe']
-				});
+			const land = (extra?: string[]) => runLanding(spoke, { root, checkout, id }, extra);
 			const inspection = land(['--reconcile']);
 			expect(inspection.status).toBe(1);
 			expect(inspection.stderr).toContain('No pending merge for this item on this computer');
@@ -160,5 +152,20 @@ export async function proveTrackerLandingCli() {
 			await remote?.stop();
 			await server.stop();
 		}
+	});
+}
+
+function runLanding(
+	spoke: Parameters<typeof trackerFixtureEnv>[0],
+	{ root, checkout, id }: { root: string; checkout: ReturnType<typeof prepare>; id: string },
+	extra: string[] = []
+) {
+	const env = trackerFixtureEnv(spoke);
+	return spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
+		cwd: checkout.cwd,
+		env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
+		encoding: 'utf8',
+		timeout: 30000,
+		stdio: ['ignore', 'pipe', 'pipe']
 	});
 }
