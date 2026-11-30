@@ -87,6 +87,12 @@
 				"required": true
 			},
 			{
+				"name": "TrackerItemReadRepository.candidates.now",
+				"type": "number",
+				"required": false,
+				"description": "UTC epoch milliseconds used to select recent completions. Defaults to the repository clock."
+			},
+			{
 				"name": "TrackerItemReadRepository.list.filters",
 				"type": "TrackerItemListFilters",
 				"required": false,
@@ -368,7 +374,14 @@
 			},
 			{
 				"name": "TrackerItemReadRepository.candidates",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.candidates.now",
+						"type": "number",
+						"required": false,
+						"description": "UTC epoch milliseconds used to select recent completions. Defaults to the repository clock."
+					}
+				],
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.candidates",
@@ -842,6 +855,11 @@
 		},
 		{
 			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
 		},

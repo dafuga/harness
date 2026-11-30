@@ -1,4 +1,5 @@
 // @harness-uid u_xba7ieg4je
+import { trackerRecentCompletionMs } from '../../utils/projects-sessions/checkTrackerItem';
 import type { SqliteDatabase, SqliteStatement } from '../../core/development-tooling/sqliteTypes';
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
@@ -57,13 +58,14 @@ export class TrackerItemReadRepository {
 	}
 
 	/** Read rows needed by duplicate probing and mutation planning. */
-	candidates(): TrackerItemRow[] {
+	candidates(now: number = this.now()): TrackerItemRow[] {
 		return this.database
 			.prepare(
 				`SELECT * FROM items WHERE ${visibleItems} AND
-				 (status <> 'done' OR (next_step IS NOT NULL AND needs_daniel = 1 AND resolved = 0))`
+			 (status <> 'done' OR updated_at >= ?
+			   OR (next_step IS NOT NULL AND needs_daniel = 1 AND resolved = 0))`
 			)
-			.all() as TrackerItemRow[];
+			.all(new Date(now - trackerRecentCompletionMs).toISOString()) as TrackerItemRow[];
 	}
 
 	/** Return the item array used by the Tracker loopback list endpoint. */

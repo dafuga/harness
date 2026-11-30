@@ -57,6 +57,7 @@ function applyItemWrite(
 ): Response {
 	const { store, items } = ports;
 	const { id, verb, action } = route;
+	if (action === 'add') return createItem(ports, { actor, input });
 	const context = itemMutationContext(store, items, ports.options, verb === 'launch');
 	const body = trackerMutationBody(input, action, actor, Boolean(context.planLaunch));
 	const plan = action
@@ -77,8 +78,24 @@ function applyItemWrite(
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	const stored = items.getStored(plan.itemId);
-	return trackerResponse(action === 'add' ? 201 : 200, {
+	return trackerResponse(200, {
 		...stored,
 		...(cosOnly && { review_status: 'awaiting Chief of Staff review' })
 	});
+}
+
+function createItem(
+	{ store, items, options }: TrackerLocalApiDependencies,
+	{ actor, input }: TrackerItemWrite
+): Response {
+	const itemId = store.commitLocal(() => {
+		const context = itemMutationContext(store, items, options);
+		const body = trackerMutationBody(input, 'add', actor, Boolean(context.planLaunch));
+		const { itemId, fields } = planTrackerItemMutation(
+			itemMutation('add', '', body, items),
+			context
+		);
+		return { result: itemId, operation: { itemId, fields, actor } };
+	});
+	return trackerResponse(201, items.getStored(itemId));
 }

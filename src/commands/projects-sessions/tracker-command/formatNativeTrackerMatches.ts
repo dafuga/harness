@@ -23,7 +23,7 @@ function ignoredLines(matches: TrackerItemMatch[], prefix: string): string[] {
 			`  [${match.id.slice(0, 6)}] ${match.title}${match.agent ? ` (agent ${match.agent})` : ''}`,
 			`      ${ignoredDecision(match)}`
 		]),
-		'  Do not report it again. Use --force only if this is genuinely a different problem.'
+		'  Use --new "<why different>" for genuinely separate work.'
 	];
 }
 
@@ -35,10 +35,14 @@ function ignoredDecision(match: TrackerItemMatch): string {
 
 function openLines(matches: TrackerItemMatch[], prefix: string): string[] {
 	if (!matches.length) return [];
+	const [first] = matches;
+	const short = first.id.slice(0, 6);
+	const action =
+		first.status === 'done' ? `tracker reopen ${short}` : `tracker note ${short} "..."`;
 	return [
-		`${prefix}a similar item is already open:`,
+		`${prefix}${matches.some(({ status }) => status === 'done') ? 'similar Tracker work already exists:' : 'a similar item is already open:'}`,
 		...matches.map(openLine),
-		`  Add to it instead: tracker note ${matches[0].id.slice(0, 6)} "..."  (or pass --force if this is genuinely separate)`
+		`  Use ${action}, --parent ${short} for a subtask, or --new "<why different>".`
 	];
 }
 

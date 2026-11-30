@@ -111,8 +111,13 @@ describe('TrackerCliAdapter', () => {
 				return JSON.stringify({ id: 'newnew1234' });
 			}
 		});
-		expect(await tracker.add('Do a thing', 'why')).toEqual({ id: 'newnew' });
+		expect(await tracker.add('Do a thing', 'why', { whyDifferent: 'Independent client' })).toEqual({
+			id: 'newnew'
+		});
 		expect(seen[0]).toContain('--agent');
+		expect(seen[0]).toContain('--notes=why');
+		expect(seen[0]).toContain('--new=Independent client');
+		expect(seen[0].slice(-2)).toEqual(['--', 'Do a thing']);
 		expect(seen[0][seen[0].indexOf('--agent') + 1]).toBe('demo');
 		expect(seen[0][seen[0].indexOf('--owner') + 1]).toBe('Demo assistant');
 	});

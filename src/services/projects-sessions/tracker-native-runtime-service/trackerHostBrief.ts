@@ -25,6 +25,7 @@ const launchRules = [
 	'A production deploy or promotion, including a merge that deploys to production, requires Daniel’s explicit approval for the specific release.',
 	'When sending an email, message, comment or public post on Daniel’s behalf, create it with `tracker draft create <file.json>` for this item. Use private temporary storage for the JSON and avoid sending directly through a connector, CLI or browser. Daniel approves the exact draft by tapping Send in Chief of Staff chat. Routine Tracker alerts and operational notifications use their existing paths.',
 	'Before raising a problem or asking Daniel, run `tracker check "<topic>"`. Reuse any existing item. If the topic is ignored, do not raise it again.',
+	'Before adding a follow-up, run `tracker check "<topic>"`. Note existing work, reopen it if it needs more work, or use `--parent <id>` for a distinct subtask. Use `--new "<why different>"` for a genuinely separate item.',
 	'',
 	'## Tests',
 	'Add or update relevant tests for each change and run them before tracker done. Fix failures or record the blocker.',

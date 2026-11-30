@@ -1,5 +1,6 @@
 // @harness-uid u_gfp6bkgz67
 import { trackerItemError } from './trackerItemError';
+import { trackerClockMilliseconds } from './nextTrackerClock';
 import type {
 	TrackerCandidateRow,
 	TrackerItemMatch,
@@ -19,7 +20,25 @@ between during further here
 daniel please need needs needed now still re fwd fyi asap today tomorrow`.split(/\s+/)
 );
 
-/** Match a check probe against the same raw rows scanned by Tracker 122e190. */
+export const trackerRecentCompletionMs = 14 * 86_400_000;
+
+const equivalentPhrases: ReadonlyArray<readonly [RegExp, string]> = [
+	[
+		/\b(?:launch scheduler stalls? on dispatch timeouts?|hub stuck in (?:an? )?open transaction(?:; sessions vanish)?)\b/g,
+		'dispatch stall'
+	],
+	[/\b(?:ad campaigns?|marketing ads?|paid ads?|paid advertising)\b/g, 'paid-advertising'],
+	[/\b(?:cannot|can't|unable to) (?:launch again|relaunch)\b/g, 'relaunch blocked'],
+	[/\b(?:re-launch|launch again)\b/g, 'relaunch'],
+	[/\b(?:zombie|orphaned|stale) (?:running )?(?:runs?|sessions?)\b/g, 'stale-run'],
+	[/\b(?:sign[- ]?in|log[- ]?in)\b/g, 'login'],
+	[/\b(?:e[- ]?mails?|electronic mail)\b/g, 'email'],
+	[/\b(?:crashes?|crashed|crashing)\b/g, 'crash'],
+	[/\b(?:hangs?|hung|stalls?|stalled|stuck|freezes?|frozen)\b/g, 'stall'],
+	[/\b(?:back up|backups?)\b/g, 'backup']
+];
+
+/** Rank lexical and semantic equivalents among the supplied Tracker rows. */
 export function checkTrackerItem(
 	rows: readonly TrackerMatchRow[],
 	text: string | null | undefined,
@@ -28,25 +47,47 @@ export function checkTrackerItem(
 	const query = text?.trim();
 	if (!query) throw trackerItemError('check needs some text to search for');
 	const probe = matchWords(query);
+	const concepts = matchWords(semanticText(query));
 	const matches: TrackerItemMatches = { ignored: [], open: [] };
 	if (!probe.size) return matches;
 
 	for (const row of rows) {
-		if (!isCandidate(row, options.excludeId)) continue;
-		const match = matchRow(probe, row, options.agent);
+		if (!isCandidate(row, options)) continue;
+		const match = matchRow({ probe, concepts }, row, options.agent);
 		if (match) matches[row.status === 'ignored' ? 'ignored' : 'open'].push(match);
 	}
 	return { ignored: rank(matches.ignored), open: rank(matches.open) };
 }
 
-function isCandidate(row: TrackerMatchRow, excludeId?: string): row is TrackerCandidateRow {
+function isCandidate(
+	row: TrackerMatchRow,
+	{ excludeId, now }: TrackerMatchOptions
+): row is TrackerCandidateRow {
 	return (
 		row.id !== excludeId &&
 		!row.deleted &&
 		row.title !== null &&
 		row.status !== null &&
-		(row.status !== 'done' || Boolean(row.next_step && row.needs_daniel && !row.resolved))
+		(row.status !== 'done' ||
+			Boolean(row.next_step && row.needs_daniel && !row.resolved) ||
+			recentlyCompleted(row, now))
 	);
+}
+
+function recentlyCompleted(row: TrackerMatchRow, now?: number): boolean {
+	if (now === undefined) return false;
+	const at = completionClock(row.clocks) || Date.parse(row.updated_at ?? '');
+	return at >= now - trackerRecentCompletionMs && at <= now;
+}
+
+function completionClock(clocks?: string): number {
+	if (!clocks) return 0;
+	try {
+		const status = (JSON.parse(clocks) as { status?: string } | null)?.status;
+		return typeof status === 'string' ? trackerClockMilliseconds(status) : 0;
+	} catch {
+		return 0;
+	}
 }
 
 function rank(matches: TrackerItemMatch[]): TrackerItemMatch[] {
@@ -69,6 +110,13 @@ function singularWord(word: string): string {
 	return word;
 }
 
+function semanticText(text: string): string {
+	return equivalentPhrases.reduce(
+		(normalized, [pattern, concept]) => normalized.replace(pattern, concept),
+		text.toLowerCase().replace(/\bfix for good\b/g, '')
+	);
+}
+
 function compare(probe: Set<string>, candidate: Set<string>) {
 	const shared = [...probe].filter((word) => candidate.has(word));
 	const sameWords = shared.length === probe.size && shared.length === candidate.size;
@@ -81,24 +129,32 @@ function compare(probe: Set<string>, candidate: Set<string>) {
 	};
 }
 
-function bestMatch(probe: Set<string>, row: TrackerCandidateRow) {
-	const titleWords = matchWords(row.title);
+function bestMatch(
+	probe: Set<string>,
+	row: TrackerCandidateRow,
+	normalize = (text: string) => text
+) {
+	const titleWords = matchWords(normalize(row.title));
 	const title = compare(probe, titleWords);
 	if (!titleWords.size || !row.question) return title;
-	const both = compare(probe, matchWords(`${row.title} ${row.question}`));
+	const both = compare(probe, matchWords(normalize(`${row.title} ${row.question}`)));
 	if (both.dice > title.dice) return both;
 	if (both.dice === title.dice && both.containment > title.containment) return both;
 	return title;
 }
 
 function matchRow(
-	probe: Set<string>,
+	{ probe, concepts }: { probe: Set<string>; concepts: Set<string> },
 	row: TrackerCandidateRow,
 	agent: unknown
 ): TrackerItemMatch | undefined {
-	const similarity = bestMatch(probe, row);
+	const lexical = bestMatch(probe, row);
+	const semantic = bestMatch(concepts, row, semanticText);
 	const ignored = row.status === 'ignored';
-	const score = matchScore(similarity, ignored);
+	const lexicalScore = matchScore(lexical, ignored);
+	const semanticScore = matchScore(semantic, ignored);
+	const similarity = semanticScore > lexicalScore ? semantic : lexical;
+	const score = Math.max(lexicalScore, semanticScore);
 	if (!score) return undefined;
 	return {
 		id: row.id,

@@ -17,6 +17,7 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.types.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterDuplicateIntake.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts"
@@ -76,6 +77,8 @@
 			"readTrackerIssues",
 			"readTrackerComments",
 			"trackerTesterLogin",
+			"duplicateIntakeMatches",
+			"recordDuplicateIntake",
 			"TrackerAdapterPollError",
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
@@ -393,6 +396,42 @@
 				"required": false
 			},
 			{
+				"name": "duplicateIntakeMatches.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true,
+				"description": "Tracker journal, intake policy and clock used to read candidate items."
+			},
+			{
+				"name": "duplicateIntakeMatches.source",
+				"type": "TrackerAdapterSource",
+				"required": true,
+				"description": "Source whose project and prefix qualify the eligible matches."
+			},
+			{
+				"name": "duplicateIntakeMatches.record",
+				"type": "TrackerAdapterIntakeRecord",
+				"required": true,
+				"description": "Proposed external issue or follow-up to compare against Tracker items."
+			},
+			{
+				"name": "recordDuplicateIntake.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true,
+				"description": "Tracker store and clock for the duplicate review note."
+			},
+			{
+				"name": "recordDuplicateIntake.source",
+				"type": "TrackerAdapterSource",
+				"required": true,
+				"description": "Source identifier used to group repeated reports for the same external item."
+			},
+			{
+				"name": "recordDuplicateIntake.action",
+				"type": "TrackerAdapterAction",
+				"required": true,
+				"description": "Refused intake and the matching Tracker IDs."
+			},
+			{
 				"name": "TrackerAdapterPollError.constructor.message",
 				"type": "string",
 				"required": true
@@ -505,6 +544,16 @@
 			{
 				"name": "trackerTesterLogin",
 				"type": "boolean"
+			},
+			{
+				"name": "duplicateIntakeMatches",
+				"type": "string[]",
+				"description": "Matching Tracker IDs in rank order, with ignored matches taking priority."
+			},
+			{
+				"name": "recordDuplicateIntake",
+				"type": "void",
+				"description": "Records the refusal for Chief of Staff without linking the remote issue."
 			},
 			{
 				"name": "assertTrackerPollActive",
@@ -1130,6 +1179,70 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "duplicateIntakeMatches",
+				"inputs": [
+					{
+						"name": "duplicateIntakeMatches.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true,
+						"description": "Tracker journal, intake policy and clock used to read candidate items."
+					},
+					{
+						"name": "duplicateIntakeMatches.source",
+						"type": "TrackerAdapterSource",
+						"required": true,
+						"description": "Source whose project and prefix qualify the eligible matches."
+					},
+					{
+						"name": "duplicateIntakeMatches.record",
+						"type": "TrackerAdapterIntakeRecord",
+						"required": true,
+						"description": "Proposed external issue or follow-up to compare against Tracker items."
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicateIntakeMatches",
+						"type": "string[]",
+						"description": "Matching Tracker IDs in rank order, with ignored matches taking priority."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordDuplicateIntake",
+				"inputs": [
+					{
+						"name": "recordDuplicateIntake.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true,
+						"description": "Tracker store and clock for the duplicate review note."
+					},
+					{
+						"name": "recordDuplicateIntake.source",
+						"type": "TrackerAdapterSource",
+						"required": true,
+						"description": "Source identifier used to group repeated reports for the same external item."
+					},
+					{
+						"name": "recordDuplicateIntake.action",
+						"type": "TrackerAdapterAction",
+						"required": true,
+						"description": "Refused intake and the matching Tracker IDs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordDuplicateIntake",
+						"type": "void",
+						"description": "Records the refusal for Chief of Staff without linking the remote issue."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"inputs": [
 					{
@@ -1248,6 +1361,16 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -91,12 +91,12 @@ test('check and a refused duplicate explain each match and what to do', async ()
 	expect(open.out.split('\n')).toEqual([
 		'a similar item is already open:',
 		`  [taskfi] ${fixtureTitle}  (open)`,
-		'  Add to it instead: tracker note taskfi "..."  (or pass --force if this is genuinely separate)'
+		'  Use tracker note taskfi "...", --parent taskfi for a subtask, or --new "<why different>".'
 	]);
 	const refused = await run('add', fixtureTitle);
 	expect(refused.code).toBe(5);
 	expect(refused.err).toContain('tracker: not done - a similar item is already open:');
-	expect(refused.err).toContain('Add to it instead: tracker note taskfi');
+	expect(refused.err).toContain('Use tracker note taskfi');
 	runtime.store.appendLocal({
 		itemId: 'taskfixture',
 		fields: {
@@ -114,11 +114,16 @@ test('check and a refused duplicate explain each match and what to do', async ()
 		'already reported, and Daniel decided to IGNORE it:',
 		`  [taskfi] ${fixtureTitle} (agent harness)`,
 		'      ignored 2026-11-20 by Daniel: not worth it (until 2026-12-01)',
-		'  Do not report it again. Use --force only if this is genuinely a different problem.'
+		'  Use --new "<why different>" for genuinely separate work.'
 	]);
 	const again = await run('add', fixtureTitle);
 	expect(again.code).toBe(4);
 	expect(again.err).toContain('tracker: not done - already reported');
+	const separate = await run('add', fixtureTitle, '--new', 'Separate billing project', '--json');
+	expect(separate.code).toBe(0);
+	expect(JSON.parse(separate.out)).toMatchObject({
+		notes: 'Tracker add override: Separate billing project'
+	});
 	expect((await run('check', 'unrelated giraffe ladder')).out).toBe(
 		'no similar items (not ignored, not already open)'
 	);

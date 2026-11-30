@@ -13,6 +13,7 @@ import type {
 	TrackerAdapterIntakeContext,
 	TrackerAdapterIntakeRecord
 } from '../TrackerAdapterPollService.types';
+import { duplicateIntakeMatches } from './trackerAdapterDuplicateIntake';
 import { matchesGithubIssue } from './githubIntakeRecord';
 
 export function planTrackerIntake(
@@ -23,6 +24,11 @@ export function planTrackerIntake(
 	const coveredId = record.followUp?.coveredItem;
 	const manual = existingIntakeItem(context, source, record);
 	const action = manual ? 'link' : missingIntakeAction(coveredId);
+	if (action === 'create') {
+		const matches = duplicateIntakeMatches(context, source, record);
+		if (matches.length)
+			return { ...intakeAction(context, record, 'duplicate'), matching_item_ids: matches };
+	}
 	return intakeAction(context, record, action, manual?.id ?? coveredId);
 }
 

@@ -4,16 +4,18 @@
 	"uid": "u_gfp6bkgz67",
 	"kind": "function",
 	"title": "checkTrackerItem",
-	"responsibility": "Find and rank open or ignored Tracker item matches from supplied item rows.",
+	"responsibility": "Rank lexical and semantic matches among active, ignored and recently completed Tracker items.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/utils/projects-sessions/checkTrackerItem.ts",
 			"src/utils/projects-sessions/checkTrackerItem.types.ts",
+			"src/utils/projects-sessions/trackerItemDuplicateGuard.ts",
 			"src/utils/projects-sessions/trackerItemError.ts"
 		],
 		"symbols": [
+			"trackerRecentCompletionMs",
 			"checkTrackerItem",
 			"TrackerMatchRow",
 			"TrackerMatchOptions",
@@ -22,6 +24,8 @@
 			"TrackerDuplicateDetails",
 			"TrackerCandidateRow",
 			"TrackerItemRequestError",
+			"trackerAddDuplicateProbes",
+			"trackerQuestionDuplicateProbe",
 			"trackerItemError"
 		]
 	},
@@ -45,7 +49,43 @@
 				"type": "TrackerMatchOptions",
 				"required": false,
 				"default": {},
-				"description": "Optional agent filter and item ID to exclude. Defaults to neither filter."
+				"description": "Optional agent ranking hint, excluded item ID and clock for the 14-day completion window."
+			},
+			{
+				"name": "trackerAddDuplicateProbes.fields",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Proposed title, question, agent and optional parent after input aliases are applied."
+			},
+			{
+				"name": "trackerAddDuplicateProbes.context",
+				"type": "TrackerItemMutationContext",
+				"required": true,
+				"description": "Candidate items used to resolve the requested parent."
+			},
+			{
+				"name": "trackerAddDuplicateProbes.force",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the caller permits creating an otherwise duplicate item."
+			},
+			{
+				"name": "trackerQuestionDuplicateProbe.fields",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Proposed fields for an existing item, including whether to ask Daniel."
+			},
+			{
+				"name": "trackerQuestionDuplicateProbe.current",
+				"type": "TrackerItemSnapshot",
+				"required": true,
+				"description": "Stored item whose existing question and identity constrain the search."
+			},
+			{
+				"name": "trackerQuestionDuplicateProbe.force",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether duplicate question refusal is bypassed."
 			},
 			{
 				"name": "trackerItemError.message",
@@ -71,7 +111,7 @@
 			{
 				"name": "checkTrackerItem",
 				"type": "TrackerItemMatches",
-				"description": "Ranked matches split into ignored and open items."
+				"description": "Ranked ignored matches and existing work, including recent completions when a clock is supplied."
 			}
 		],
 		"errors": [
@@ -103,14 +143,78 @@
 						"type": "TrackerMatchOptions",
 						"required": false,
 						"default": {},
-						"description": "Optional agent filter and item ID to exclude. Defaults to neither filter."
+						"description": "Optional agent ranking hint, excluded item ID and clock for the 14-day completion window."
 					}
 				],
 				"outputs": [
 					{
 						"name": "checkTrackerItem",
 						"type": "TrackerItemMatches",
-						"description": "Ranked matches split into ignored and open items."
+						"description": "Ranked ignored matches and existing work, including recent completions when a clock is supplied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAddDuplicateProbes",
+				"inputs": [
+					{
+						"name": "trackerAddDuplicateProbes.fields",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Proposed title, question, agent and optional parent after input aliases are applied."
+					},
+					{
+						"name": "trackerAddDuplicateProbes.context",
+						"type": "TrackerItemMutationContext",
+						"required": true,
+						"description": "Candidate items used to resolve the requested parent."
+					},
+					{
+						"name": "trackerAddDuplicateProbes.force",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the caller permits creating an otherwise duplicate item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAddDuplicateProbes",
+						"type": "{ parent: string | undefined; probes: TrackerDuplicateProbe[] }",
+						"description": "A resolved parent ID when available and probes for the title and any question."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerQuestionDuplicateProbe",
+				"inputs": [
+					{
+						"name": "trackerQuestionDuplicateProbe.fields",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Proposed fields for an existing item, including whether to ask Daniel."
+					},
+					{
+						"name": "trackerQuestionDuplicateProbe.current",
+						"type": "TrackerItemSnapshot",
+						"required": true,
+						"description": "Stored item whose existing question and identity constrain the search."
+					},
+					{
+						"name": "trackerQuestionDuplicateProbe.force",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether duplicate question refusal is bypassed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerQuestionDuplicateProbe",
+						"type": "TrackerDuplicateProbe | undefined",
+						"description": "Search probe for a new question, or undefined when the update does not raise one."
 					}
 				],
 				"errors": [],
@@ -142,7 +246,8 @@
 				"outputs": [
 					{
 						"name": "trackerItemError",
-						"type": "TrackerItemRequestError"
+						"type": "TrackerItemRequestError",
+						"description": "Error carrying the HTTP status and optional structured duplicate details."
 					}
 				],
 				"errors": [],
@@ -151,7 +256,23 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-next-tracker-clock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-normalize-tracker-item-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/utils/projects-sessions/checkTrackerItem.ts",
