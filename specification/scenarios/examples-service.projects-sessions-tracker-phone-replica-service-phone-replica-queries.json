@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-phone-replica-service-phone-replica-queries",
+	"title": "service.projects-sessions-tracker-phone-replica-service-phone-replica-queries examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-phone-replica-service-phone-replica-queries"],
+	"builds": [],
+	"states": [
+		{
+			"id": "item-sql-returns-visible-open-items",
+			"title": "Projects an open item with its project fallback and flags",
+			"coverage": "required"
+		},
+		{
+			"id": "item-sql-excludes-hidden-items",
+			"title": "Drops sensitive, deleted, untitled and unknown-status items",
+			"coverage": "required"
+		},
+		{
+			"id": "item-sql-retention-and-ordering",
+			"title": "Keeps old closed items only while they await Daniel and puts open items first",
+			"coverage": "required"
+		},
+		{
+			"id": "note-sql-newest-first-with-author-and-limit",
+			"title": "Returns the ten newest notes with actor or node as author",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-phone-replica-service-phone-replica-queries.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"item-sql-returns-visible-open-items",
+				"item-sql-excludes-hidden-items",
+				"item-sql-retention-and-ordering",
+				"note-sql-newest-first-with-author-and-limit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"item-sql-returns-visible-open-items",
+				"item-sql-excludes-hidden-items",
+				"item-sql-retention-and-ordering",
+				"note-sql-newest-first-with-author-and-limit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"item-sql-returns-visible-open-items",
+				"item-sql-excludes-hidden-items",
+				"item-sql-retention-and-ordering",
+				"note-sql-newest-first-with-author-and-limit"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
