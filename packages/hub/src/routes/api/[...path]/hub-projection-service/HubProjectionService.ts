@@ -150,10 +150,8 @@ export class HubProjectionService {
 			sha256: string;
 		}
 	) {
-		const context = await this.load(actor, projectId, query.commit),
-			plan = (await hubPlans(context)).find((p) => p.unitId === query.entityId);
-		if (!plan) return hubFail('not-found');
-		return readDesignImage(context, plan, query);
+		const context = await this.load(actor, projectId, query.commit);
+		return readDesignImage(context, query);
 	}
 	messages(actor: Actor, projectId: string, query: MessageQuery): Promise<ThreadMessage[]> {
 		return readMessages(this.context.api, { actor, projectId, query });
@@ -195,9 +193,10 @@ async function pinnedDocument(context: HubSourceContext, repo: string, ref: stri
 }
 async function readDesignImage(
 	context: HubSourceContext,
-	plan: Parameters<typeof hubDesignImage>[1],
-	query: Parameters<typeof hubDesignImage>[2]
+	query: Parameters<typeof hubDesignImage>[2] & { entityId: string }
 ) {
+	const plan = (await hubPlans(context)).find((item) => item.unitId === query.entityId);
+	if (!plan) return hubFail('not-found');
 	hubAttestPlan(
 		plan,
 		(await hubRecords(context)).find((unit) => unit.id === plan.unitId)
