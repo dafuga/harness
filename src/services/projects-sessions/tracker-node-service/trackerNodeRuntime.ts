@@ -14,6 +14,7 @@ import {
 import type { TrackerItemInput } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import { localTrackerQuotaUsage } from '../tracker-native-runtime-service/localTrackerQuotaUsage';
 import { trackerFleetMachineStore } from '../tracker-native-runtime-service/nativeTrackerLinks';
 import type { TrackerGuestAuthWriter } from '../tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
@@ -53,6 +54,8 @@ export function trackerNodeRuntime(
 		ladderConfig,
 		automaticEnabled: trackerAutomaticSetting(config),
 		machineSampler: new TrackerMachineSamplerAdapter(config.node, configuredTmux(config)),
+		// A held rehearsal node reports nothing about this computer's model use.
+		quotaUsage: hostEffectsHeld ? undefined : localTrackerQuotaUsage,
 		syncResponder: configuredSyncResponder(config, secret),
 		outgoingProvider: configuredOutgoingProvider(config, {
 			gmail: process.env.HARNESS_TRACKER_OUTGOING_GMAIL_BINDING,

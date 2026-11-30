@@ -22,7 +22,10 @@ export const minute = 60_000;
 export const signal = new AbortController().signal;
 
 /** A hub and a spoke that report the readings each test sets, over the signed sync wire. */
-export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
+export function fleet(
+	extra: Partial<TrackerNativeRuntimeOptions> = {},
+	peerExtra: Partial<TrackerNativeRuntimeOptions> = {}
+) {
 	const clock = { at: Date.parse('2026-11-26T12:00:00Z') };
 	const readings: Record<string, Reading> = { [hubNode]: {}, [peerNode]: {} };
 	const now = () => clock.at;
@@ -48,7 +51,8 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 	const peer = new TrackerNativeRuntimeService(peerDatabase, {
 		...base(peerNode),
 		role: 'spoke',
-		links: [{ secret: fixtureSecret, transport: (request) => send(request), now }]
+		links: [{ secret: fixtureSecret, transport: (request) => send(request), now }],
+		...peerExtra
 	});
 	const tick = async () => {
 		await hub.telemetry!(signal);

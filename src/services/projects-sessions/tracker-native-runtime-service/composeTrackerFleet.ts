@@ -34,7 +34,8 @@ export function composeTrackerFleet(
 	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
 		machines,
 		fleet,
-		scheduler
+		scheduler,
+		quotaUsage: options.quotaUsage?.(runs, options)
 	});
 	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
 	return {
