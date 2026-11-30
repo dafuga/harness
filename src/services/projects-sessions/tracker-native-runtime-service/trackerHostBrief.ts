@@ -19,6 +19,7 @@ import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import { trackerContextLimit } from './trackerHandoffTarget';
+import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
 const launchRules = [
 	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
@@ -59,6 +60,8 @@ export function formatTrackerHostBrief(
 		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
 		'',
 		launchRules,
+		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
+			`\n${buildFlexityIssueHandling}\n`,
 		'',
 		'## Mock mode for costly app tests',
 		mockModePlanningRule,

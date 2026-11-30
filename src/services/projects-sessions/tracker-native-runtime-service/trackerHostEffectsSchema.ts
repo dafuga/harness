@@ -7,16 +7,16 @@ import { hostVerify, hostWorktrees, noVerify } from './trackerHostVerifyPolicy';
 
 const absolutePath = z.string().refine(isAbsolute);
 const driver = absolutePath;
+const githubLogin = z
+	.string()
+	.regex(/^(?:[a-z0-9][a-z0-9-]{0,38}(?:\[bot\])?|app\/[a-z0-9][a-z0-9-]{0,38})$/i);
 const adapterPolicy = {
 	manual: z.literal(true).optional(),
 	followUp: z
 		.strictObject({
 			target: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/),
-			author: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/),
-			additionalAuthors: z
-				.array(z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/))
-				.max(10)
-				.optional(),
+			author: githubLogin,
+			additionalAuthors: z.array(githubLogin).max(10).optional(),
 			titlePrefix: z.string().trim().min(1).max(80),
 			issueInstructions: z.string().trim().min(1).max(6000),
 			instructions: z.string().trim().min(1).max(6000),
