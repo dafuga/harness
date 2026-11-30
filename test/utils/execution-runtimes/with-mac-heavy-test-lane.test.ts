@@ -17,6 +17,7 @@ test('recognizes the standard suite commands without queuing routine type checks
 		['vitest', 'run', 'test/resources-cli.e2e.test.ts'],
 		['/bin/sh', '-c', "vitest run --exclude='test/desktop e2e/*.e2e.test.ts' test/cli.e2e.test.ts"],
 		['sh', '-c', "vitest run '--exclude=*.e2e.test.ts' 'test/cli.e2e.test.ts'"],
+		['sh', '-c', 'vitest run --exclude "*.e2e.test.ts" test/queue.test.ts\nbun run test:e2e'],
 		['vitest', 'run', '--exclude', 'test/**/*.e2e.test.ts', 'test/cli.e2e.test.ts']
 	];
 	expect(commands.every(isHeavyTestCommand)).toBe(true);
@@ -37,7 +38,13 @@ test('recognizes the standard suite commands without queuing routine type checks
 			'-c',
 			"vitest run '--exclude' 'test/fixtures/test:e2e/*.test.ts' test/queue.test.ts"
 		],
-		['sh', '-c', "vitest run '--exclude='test/fixtures/test:e2e/*.test.ts test/queue.test.ts"]
+		['sh', '-c', "vitest run '--exclude='test/fixtures/test:e2e/*.test.ts test/queue.test.ts"],
+		[
+			'/bin/sh',
+			'-c',
+			"vitest run --exclude \\\n 'test/fixtures/test:e2e/*.test.ts' test/queue.test.ts"
+		],
+		['sh', '-c', 'vitest run "--exclu\\\nde=**/*.e2e.test.ts" test/queue.test.ts']
 	];
 	for (const command of unitCommands)
 		expect(isHeavyTestCommand(command), command.join(' ')).toBe(false);
