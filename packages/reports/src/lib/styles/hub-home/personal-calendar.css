@@ -295,8 +295,11 @@
 .hc-wd {
 	display: grid;
 	justify-items: center;
+	align-content: center;
 	gap: var(--hx-space-2);
 	min-height: var(--hx-space-44);
+	padding: var(--hx-space-6) 2px;
+	min-width: 0;
 	border-radius: var(--hx-radius-control);
 	font-size: var(--hx-type-size-xs);
 }
@@ -306,7 +309,9 @@
 	color: var(--hx-color-primary-contrast, #14120e);
 }
 
-.hc-wd[aria-pressed='true'] span {
+.hc-wd[aria-pressed='true'] small,
+.hc-wd[aria-pressed='true'] span,
+.hc-wd.hc-today[aria-pressed='true'] .hc-num {
 	color: inherit;
 }
 
@@ -394,7 +399,7 @@
 
 	.hc-phone {
 		display: block;
-		padding: 0 var(--hx-space-16);
+		padding: 0;
 		max-width: 100%;
 		overflow-x: hidden;
 	}

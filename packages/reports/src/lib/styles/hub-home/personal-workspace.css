@@ -195,10 +195,12 @@
 	box-shadow: var(--hx-shadow-overlay, 0 18px 40px rgba(0, 0, 0, 0.22));
 }
 
-/* Hide legacy floating topbar nav & dock pill when the PR 632 HubPagesShell is active. */
-.hh-home:has(.hs-shell) .hb-nav,
-.hh-home:has(.hs-shell) ~ .hd-launch,
-.home-scheme:has(.hs-shell) .hd-launch {
+/* Pad desktop shell content below floating agent dock; keep legacy topbar hidden. */
+.hs-shell .hs-content {
+	padding-bottom: 84px;
+}
+
+.hh-home:has(.hs-shell) .hb-nav {
 	display: none;
 }
 

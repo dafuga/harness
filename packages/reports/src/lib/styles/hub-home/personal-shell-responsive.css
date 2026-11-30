@@ -59,16 +59,24 @@
 	}
 
 	.hs-tabbar .hs-nav-item {
+		position: relative;
 		flex-direction: column;
 		justify-content: center;
 		gap: 2px;
-		padding: 0 var(--hx-space-2);
+		padding: 12px var(--hx-space-2) 2px;
 		font-size: var(--hx-type-size-2xs);
 	}
 
 	.hs-tabbar .hs-badge {
 		position: absolute;
-		margin: -14px 0 0 22px;
+		top: 2px;
+		right: 4px;
+		margin: 0;
+		min-width: 16px;
+		height: 16px;
+		line-height: 16px;
+		padding: 0 4px;
+		font-size: 10px;
 	}
 
 	.hs-more-list {
