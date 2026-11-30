@@ -40,9 +40,7 @@ async function ready(page: Page, surface: AppSurface) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({
-		page
-	}) => {
+	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({ page }) => {
 		await appBoard(page, 'mac', { scheme });
 		await ready(page, 'mac');
 		const boxes = [];

@@ -77,7 +77,10 @@ export const tasks = (page: Page, surface: AppSurface) =>
 export async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
-	await page.getByRole('button', { name: /^Open chat with / }).first().click();
+	await page
+		.getByRole('button', { name: /^Open chat with / })
+		.first()
+		.click();
 	const chat = page.getByRole('complementary', { name: / chat$/ });
 	await expect(chat).toBeVisible();
 	await captureBoardState(page, info, 'agents-tab-chat');
@@ -86,7 +89,11 @@ export async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
 }
 
 export async function checkPhoneTaskDetail(page: Page, info: TestInfo) {
-	await page.getByRole('region', { name: 'Waiting', exact: true }).locator('.hb-open').first().click();
+	await page
+		.getByRole('region', { name: 'Waiting', exact: true })
+		.locator('.hb-open')
+		.first()
+		.click();
 	const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
 	const close = detail.getByRole('button', { name: 'Close viewer', exact: true });
 	await expect(detail).toBeVisible();
