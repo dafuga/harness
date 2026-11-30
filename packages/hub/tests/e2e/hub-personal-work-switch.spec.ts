@@ -76,7 +76,7 @@ async function assertNoOverflow(page: Page) {
 	expect(overflow).toBeLessThanOrEqual(2);
 }
 
-async function checkNavHint(page: Page, tasks: Locator, touch: boolean) {
+async function checkNavHint(page: Page, tasks: Locator, touch: boolean, scheme: string) {
 	const hint = page.getByRole('tooltip').filter({ hasText: /^Tasks$/ });
 	if (touch) {
 		const box = (await tasks.boundingBox())!;
@@ -90,6 +90,12 @@ async function checkNavHint(page: Page, tasks: Locator, touch: boolean) {
 			await expect(hint).toBeVisible();
 			await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 			await expect(hint).toBeVisible();
+			await shot(page, `phone-tasks-hint-${scheme}`, false);
+			const label = (await hint.boundingBox())!;
+			const dock = (await page.locator('.hd-bar').boundingBox())!;
+			expect(label.y + label.height, 'Tasks hint clears the Agents dock').toBeLessThanOrEqual(
+				dock.y
+			);
 			await expect(tasks).not.toHaveAttribute('aria-current', 'page');
 		} finally {
 			await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -150,7 +156,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
 			await expect(home).toHaveText('');
 			const tasks = nav.getByRole('button', { name: /Tasks/ });
-			await checkNavHint(page, tasks, size === 'phone');
+			await checkNavHint(page, tasks, size === 'phone', scheme);
 			if (size === 'desktop') {
 				await page.setViewportSize(SIZES.tablet);
 				await expect(home).toBeVisible();
