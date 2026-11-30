@@ -11,6 +11,7 @@ import { publishTrackerSlotAlerts } from './trackerSlotAlerts';
 import { queueIdleWork } from './trackerWatchLaunchRequests';
 import { recordStartupAlerts } from './trackerHostWatchdogAlerts';
 import { applyIdleDecision } from './trackerHostWatchdogIdle';
+import { watchIdleCodexDrafts } from './trackerIdleCodexDrafts';
 import {
 	activeWatchdogItem,
 	finishObservedRuns,
@@ -95,6 +96,7 @@ async function inspectHostSessions(
 	signal: AbortSignal
 ) {
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
+	await watchIdleCodexDrafts(store, driver, snapshot, signal);
 	await applyTrackerSessionHealth(
 		store,
 		readTrackerSessionHealth(store, rows, snapshot.panes, snapshot.now),

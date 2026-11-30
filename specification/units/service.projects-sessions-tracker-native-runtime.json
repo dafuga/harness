@@ -107,6 +107,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubPermits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerIdleCodexDrafts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchEventBatch.ts",
@@ -284,6 +285,7 @@
 			"trackerHostLaunch",
 			"configuredHostDispatch",
 			"ClaudeStartupFailure",
+			"ProviderStartupFailure",
 			"TrackerHostSession",
 			"TrackerHostDispatchSettings",
 			"TrackerHostRouteItem",
@@ -305,6 +307,7 @@
 			"trackerRouteBackend",
 			"trackerHostStartupEvent",
 			"claudeStartupFailure",
+			"providerStartupFailure",
 			"hostSession",
 			"hostInventory",
 			"hostStart",
@@ -355,6 +358,7 @@
 			"LocalRun",
 			"spokeGrant",
 			"spokeAutomaticPermit",
+			"watchIdleCodexDrafts",
 			"trackerItemModelEvidence",
 			"trackerRetryEvidence",
 			"lostWithoutHandoff",
@@ -1992,6 +1996,26 @@
 			{
 				"name": "spokeAutomaticPermit.localPermit",
 				"type": "() => boolean",
+				"required": true
+			},
+			{
+				"name": "watchIdleCodexDrafts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "watchIdleCodexDrafts.driver",
+				"type": "TrackerWatchdogPort",
+				"required": true
+			},
+			{
+				"name": "watchIdleCodexDrafts.snapshot",
+				"type": "WatchdogScan",
+				"required": true
+			},
+			{
+				"name": "watchIdleCodexDrafts.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -6225,6 +6249,39 @@
 					{
 						"name": "spokeAutomaticPermit",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchIdleCodexDrafts",
+				"inputs": [
+					{
+						"name": "watchIdleCodexDrafts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "watchIdleCodexDrafts.driver",
+						"type": "TrackerWatchdogPort",
+						"required": true
+					},
+					{
+						"name": "watchIdleCodexDrafts.snapshot",
+						"type": "WatchdogScan",
+						"required": true
+					},
+					{
+						"name": "watchIdleCodexDrafts.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchIdleCodexDrafts",
+						"type": "Promise<void>"
 					}
 				],
 				"errors": [],
