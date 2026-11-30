@@ -72,6 +72,8 @@ export async function verifyHostLaunchOutcomes(
 		expect(started.status).toBe(200);
 		expect(await started.json()).toMatchObject({
 			id: 'next100001',
+			launch_state: 'started',
+			launch_started_at: expect.any(String),
 			run: { id: 9, state: 'running', node: runtime.store.node }
 		});
 		for (const [id, reason] of [
@@ -86,7 +88,13 @@ export async function verifyHostLaunchOutcomes(
 				await seedBlockedLaunch(runtime, database, id);
 			const held = await launchReply(runtime, id);
 			expect.soft(held.status).toBe(409);
-			expect.soft(await held.json()).toMatchObject({ error: expect.stringContaining(reason) });
+			expect.soft(await held.json()).toMatchObject({
+				launch_state: 'pending',
+				reason,
+				launch_eta: null,
+				cancel: `tracker unlaunch ${id}`,
+				error: expect.stringContaining(reason)
+			});
 		}
 	} finally {
 		database.prepare("DELETE FROM runs WHERE item_id = 'existing12'").run();
