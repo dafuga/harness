@@ -4,7 +4,7 @@
 	"uid": "u_ycw5bbrd23",
 	"kind": "component",
 	"title": "HubHomeBoard",
-	"responsibility": "Shows the shared Home board, project and task filters, task details, and access to reminders and staff chat.",
+	"responsibility": "Shows the shared Tasks board, project and task filters, task details, and access to reminders and staff chat.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -14,7 +14,6 @@
 			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
 			"reports.component.projects-sessions-hub-home-hub-home-board-cards",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
-			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
 			"reports.component.projects-sessions-hub-home-hub-home-usage",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -29,8 +28,12 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"],
-		"symbols": ["HubHomeBoard"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte"
+		],
+		"symbols": [
+			"HubHomeBoard"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -58,6 +61,12 @@
 				"type": "(id: string) => Promise<HomeChatReceipt>",
 				"required": true,
 				"description": "Reads the delivery receipt for a previously submitted action."
+			},
+			{
+				"name": "HubHomeBoard.initialColumn",
+				"type": "BoardColumnId",
+				"required": false,
+				"description": "Opens the column selected from a Home summary shortcut."
 			}
 		],
 		"outputs": [
@@ -100,11 +109,6 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-detail",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-strip",
 			"via": "import",
 			"origin": "derived"
 		},

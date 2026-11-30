@@ -41,6 +41,7 @@ function shell(activePage: HubPageId, scope: HubScope = 'both', mockMode = false
 				tiles,
 				onNavigate: () => {},
 				onScopeChange: () => {},
+				summary: words('Session, decision, computer and quota summary'),
 				children: words('Page body'),
 				computers: words('Laptop and phone'),
 				quota: words('Quota meters')
@@ -165,6 +166,9 @@ test('the Home page renders the dashboard, and other pages render their own body
 	expect(shell('home')).toContain('hs-dashboard');
 	expect(shell('tasks')).not.toContain('hs-dashboard');
 	expect(shell('tasks')).toContain('Page body');
+	const summary = 'Session, decision, computer and quota summary';
+	expect(shell('home')).toContain(summary);
+	expect(shell('tasks')).not.toContain(summary);
 });
 
 test('Vault appears in More and sidebar only when onOpenVault is provided, with pending badge', () => {

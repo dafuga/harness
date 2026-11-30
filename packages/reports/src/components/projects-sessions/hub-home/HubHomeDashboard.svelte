@@ -10,17 +10,20 @@
 	let {
 		scope,
 		tiles,
+		summary,
 		computers,
 		quota
 	}: {
 		scope: HubScope;
 		tiles: HubDashboardTile[];
+		summary?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
 	} = $props();
 </script>
 
 <hx-div class="hs-dashboard" data-scope={scope}>
+	{@render summary?.()}
 	<hx-ul class="hs-tiles" aria-label="Summary">
 		{#each tiles as tile (tile.id)}
 			<hx-li class="hs-tile" data-tile={tile.id}>

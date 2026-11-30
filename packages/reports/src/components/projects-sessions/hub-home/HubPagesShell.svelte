@@ -26,6 +26,7 @@
 		onScopeChange,
 		onOpenVault,
 		vaultError = '',
+		summary,
 		children,
 		computers,
 		quota
@@ -39,6 +40,7 @@
 		onScopeChange: (next: HubScope) => void;
 		onOpenVault?: () => void;
 		vaultError?: string;
+		summary?: Snippet;
 		children?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
@@ -141,7 +143,7 @@
 		<hx-div class="hs-content">
 			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
 			{#if activePage === 'home'}
-				<HubHomeDashboard {scope} {tiles} {computers} {quota} />
+				<HubHomeDashboard {scope} {tiles} {summary} {computers} {quota} />
 			{:else}
 				{@render children?.()}
 			{/if}

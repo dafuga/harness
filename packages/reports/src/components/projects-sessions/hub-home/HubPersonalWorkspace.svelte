@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9wsmain01 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import {
 		filterByScope,
 		readStoredScope,
@@ -13,7 +13,8 @@
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import type { HubPageId } from './hubPagesShell.types';
 	import HubCalendarPage from './HubCalendarPage.svelte';
-	import HubHomeQuota from './HubHomeQuota.svelte';
+	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
+	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubPagesShell from './HubPagesShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
@@ -63,6 +64,11 @@
 
 	let chosenPage = $state<HubPageId | null>(null);
 	const activePage = $derived(chosenPage ?? initialPage);
+	let taskColumn = $state<'progress' | 'needs'>();
+	const chat = homeCosChat();
+	const openAsks = $derived(
+		view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed)
+	);
 	const browserStorage = typeof localStorage !== 'undefined' ? localStorage : null;
 	let scope = $state<HubScope>(readStoredScope(browserStorage, 'owner'));
 	let chatAgentId = $state<string | null>(null);
@@ -102,8 +108,17 @@
 	}
 
 	function navigate(page: HubPageId): void {
+		taskColumn = undefined;
 		chosenPage = page;
 		if (page !== 'agents') detailAgentId = null;
+	}
+
+	async function showTaskColumn(column: 'progress' | 'needs') {
+		if (scope === 'personal') changeScope('both');
+		navigate('tasks');
+		taskColumn = column;
+		await tick();
+		document.getElementById(`hb-column-${column}`)?.focus();
 	}
 
 	function openAgentDetail(agentId: string): void {
@@ -124,6 +139,15 @@
 	{onOpenVault}
 	{vaultError}
 >
+	{#snippet summary()}
+		<HubHomeBoardStrip
+			view={{ ...view, openAsks }}
+			live={view.computers?.snapshot?.liveOverview}
+			{open}
+			showColumn={showTaskColumn}
+		/>
+	{/snippet}
+
 	{#snippet computers()}
 		{#if scopedReplies.length}
 			<hx-section class="hp-section" aria-label="Needs you">
@@ -155,12 +179,6 @@
 
 	{#snippet quota()}
 		{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
-		{#if view.quota?.length}<HubHomeQuota
-				quota={view.quota}
-				now={view.now}
-				connected={view.quotaConnected}
-				reload={() => {}}
-			/>{/if}
 	{/snippet}
 
 	{#if activePage === 'tasks'}
@@ -171,6 +189,7 @@
 			{open}
 			{send}
 			{receipt}
+			initialColumn={taskColumn}
 			onOpenChat={(id) => (chatAgentId = id)}
 			{actions}
 		/>

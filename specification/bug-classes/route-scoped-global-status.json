@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"revision": "3f5152035d692aa9ecf8ee8494ee9f42b7186e43",
+	"bugClass": {
+		"id": "route-scoped-global-status",
+		"title": "Global status summary trapped in a route-scoped view",
+		"cause": "App-wide status data and controls are rendered or wired inside a route-specific view after navigation or layout restructuring. This can hide global counts or health indicators outside that route, duplicate the summary when placed in multiple views, or leave selectors and shortcuts targeting the old mount point.",
+		"criteria": "Include when shared session, decision, health, or quota status is mounted only under a specific route, duplicated across route views, or referenced through selectors or shortcuts that depend on its prior location. Each condition independently qualifies. Look for route-conditioned Svelte rendering or page components containing shared status UI, repeated summary mounts, and DOM selectors or shortcut handlers coupled to those mounts. Exclude cases where the summary is intentionally route-specific and no app-wide status or old-mount coupling is indicated.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "{#if",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "querySelector",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "getElementById",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "keydown",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sessionCount",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "decisionCount",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "computerHealth",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "quota",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "statusSummary",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "Tasks",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "querySelector",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getElementById",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"session",
+			"decision",
+			"health",
+			"quota",
+			"status",
+			"summary",
+			"route",
+			"layout",
+			"tasks",
+			"home",
+			"selector",
+			"shortcut",
+			"mount"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/src/routes/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/hub/src/routes/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/src/routes/",
+				"weight": 2
+			},
+			{
+				"contains": "src/routes/",
+				"weight": 3
+			},
+			{
+				"contains": "src/lib/components/",
+				"weight": 3
+			},
+			{
+				"contains": "src/lib/layouts/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			}
+		]
+	}
+}

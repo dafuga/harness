@@ -12,8 +12,10 @@ const liveWorkspace = {
 	chess: null
 } satisfies PersonalWorkspaceSnapshot;
 
-export async function liveWorkspaceFixture(page: Page) {
-	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: liveWorkspace }));
+export async function liveWorkspaceFixture(page: Page, { showMockBadge = false } = {}) {
+	await page.route('**/api/hub-personal', (route) =>
+		route.fulfill({ json: { ...liveWorkspace, mock: showMockBadge } })
+	);
 }
 
 export async function openTasks(page: Page) {

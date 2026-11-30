@@ -9,7 +9,6 @@
 	import { boardView } from './hubHomeBoardView';
 	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice, emptyColumn } from './hubHomeBoardText';
-	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCards from './HubHomeBoardCards.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
@@ -22,12 +21,14 @@
 		view,
 		open,
 		send,
-		receipt
+		receipt,
+		initialColumn
 	}: {
 		view: HomeView;
 		open: OpenHomeSection;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
+		initialColumn?: BoardColumnId;
 	} = $props();
 	const chat = homeCosChat();
 	const live = $derived(view.computers?.snapshot?.liveOverview);
@@ -44,6 +45,7 @@
 	/** A phone shows one column: the one picked, else Needs you while a question is open. */
 	const column = $derived.by(() => {
 		if (chosen) return chosen;
+		if (initialColumn) return initialColumn;
 		const counts = Object.fromEntries(board.columns.map((entry) => [entry.id, entry.total]));
 		return startColumn({
 			stored: null,
@@ -68,29 +70,23 @@
 		opener = trigger;
 		opened = key;
 	}
-	/** When an answered card leaves, restore focus to the Needs you number. */
+	/** When an answered card leaves, restore focus to its column. */
 	function leave() {
 		const target = opener;
 		opened = undefined;
 		opener = null;
 		return tick().then(() =>
-			target?.isConnected ? target : document.querySelector<HTMLElement>('.hb-stat-needs')
+			target?.isConnected ? target : document.getElementById('hb-column-needs')
 		);
 	}
 	const close = () => void leave().then((target) => target?.focus());
 	/** The question's chat is not modal on a wide screen, so the panel leaves before it opens. */
 	const askChief = (itemId: string) =>
 		void leave().then((target) => target && chat?.openAsk(target, itemId));
-	async function showColumn(id: BoardColumnId) {
-		chosen = id;
-		await tick();
-		document.getElementById(`hb-column-${id}`)?.scrollIntoView({ block: 'nearest' });
-	}
 </script>
 
 <hx-div class="hb-board" data-harness-component="hub-board">
 	<hx-h1 class="hh-sr" id="hh-title">Home board</hx-h1>
-	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {open} {showColumn} />
 	<hx-div class="hb-toolbar">
 		<hx-div class="hb-chips" role="group" aria-label="Filter by project">
 			<hx-button
@@ -133,6 +129,7 @@
 			<hx-button
 				type="button"
 				class="hb-segment"
+				data-column={entry.id}
 				aria-pressed={column === entry.id}
 				onclick={() => (chosen = entry.id)}
 			>
@@ -159,6 +156,7 @@
 				data-column={entry.id}
 				data-selected={column === entry.id}
 				aria-label={entry.label}
+				tabindex="-1"
 			>
 				<hx-div class="hb-column-head">
 					<hx-span class="hb-mark" aria-hidden="true"></hx-span>
