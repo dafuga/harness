@@ -1,0 +1,5 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-4ieGvF
+
+Running 1 test using 1 worker
+·
+  1 passed (2.8s)
