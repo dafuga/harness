@@ -43,7 +43,8 @@ export class PrivateBrowserPhoneBindingService {
 		const checked = bindingRequest.safeParse(input);
 		if (!checked.success) throw new VaultBrokerError(400, 'The phone binding request is invalid.');
 		const request = checked.data;
-		if (!this.holdsKey(request) || !(await this.signedIn(request))) {
+		const expected = request.deviceId === this.config.deviceId;
+		if (!expected || !this.holdsKey(request) || !(await this.signedIn(request))) {
 			throw new VaultBrokerError(401, 'The phone sign-in could not be verified.');
 		}
 		const { deviceId: id, signingKey } = request;

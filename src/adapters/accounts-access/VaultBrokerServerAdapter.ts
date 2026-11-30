@@ -44,7 +44,8 @@ export class VaultBrokerServerAdapter {
 	constructor(private readonly config: VaultBrokerServerConfig) {
 		const { broker, keeper, devices, privateBrowser } = config;
 		const browserRoutes = privateBrowser ? privateRoutes(privateBrowser) : {};
-		this.phoneRoutes = { ...nativeQueueRoutes(devices), ...browserRoutes };
+		const signIn = phoneSignInRoutes(config.phoneSignIn);
+		this.phoneRoutes = { ...nativeQueueRoutes(devices), ...browserRoutes, ...signIn };
 		this.routes = {
 			'/v1/session/requests': route(vaultSessionRequest, (body, uid) => broker.create(body, uid)),
 			'/v1/session/status': route(vaultTicket, (body, uid) => ({
@@ -176,6 +177,10 @@ function route<T>(schema: z.ZodType<T>, run: (body: T, uid: number | null) => un
 	return { schema, run };
 }
 
+function phoneSignInRoutes(signIn: VaultBrokerServerConfig['phoneSignIn']): Record<string, Route> {
+	return signIn ? { '/v1/device/bind': route(z.unknown(), (body) => signIn.bind(body)) } : {};
+}
+
 function nativeQueueRoutes(devices: VaultBrokerServerConfig['devices']): Record<string, Route> {
 	return {
 		[queueChallengePath]: route(vaultProof, (proof) => {
@@ -192,7 +197,6 @@ function nativeQueueRoutes(devices: VaultBrokerServerConfig['devices']): Record<
 		}),
 		[phoneQueuePath]: route(vaultProof, (proof) => {
 			devices.authenticate(phoneQueuePath, proof, 'required');
-			// This phone connection offers private-browser requests on a separate route.
 			return { serverTime: Date.now(), requests: [] };
 		})
 	};

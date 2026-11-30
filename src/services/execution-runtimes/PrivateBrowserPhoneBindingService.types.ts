@@ -4,6 +4,8 @@ import type { VaultPhoneBindingRepository } from '../../repositories/accounts-ac
 export interface PrivateBrowserPhoneBindingConfig {
 	/** The protected browser's public origin. */
 	origin: string;
+	/** The one device id private entry is assigned to; no other id may take the binding. */
+	deviceId: string;
 	/** Google OAuth client of the Harness iPhone app; web client tokens are refused. */
 	clientId: string;
 	/** Google's stable account id for the one person allowed to bind a phone. */

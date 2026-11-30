@@ -24,6 +24,7 @@ afterEach(() => rmSync(directory, { recursive: true, force: true }));
 function service() {
 	return new PrivateBrowserPhoneBindingService({
 		origin,
+		deviceId: 'iphone',
 		clientId,
 		subject,
 		keys: async () => google.publicKey,
@@ -82,7 +83,7 @@ test('PrivateBrowserPhoneBindingService refuses a second phone after the first b
 	const device = phone();
 	await service().bind(await request(device));
 	await expect(service().bind(await request(phone('intruder')))).rejects.toMatchObject({
-		status: 409
+		status: 401
 	});
 	await expect(service().bind(await request(phone('iphone')))).rejects.toMatchObject({
 		status: 409
