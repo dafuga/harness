@@ -34,7 +34,18 @@
 					"title": "Rejects unknown ids, blank reasons and units still owning source",
 					"assert": "Same mocked loadUnits with stored [{ id: 'u.a', status: 'active', owns: { source: ['src/live.ts'], symbols: [] } }] and index.files = new Map([['src/live.ts', {}]]). Assert retireUnit('nope', 'r', { root: '/x' }) rejects with ExpectedCliError (from src/core/development-tooling/errors) message 'Unknown unit \"nope\".'; retireUnit('u.a', '   ', ...) rejects 'Retiring a unit requires --reason.'; retireUnit('u.a', 'r', ...) rejects 'u.a still owns src/live.ts; remove or reassign its source first.'. Assert write was never called."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "75582098c5a9deb977c3fd5cc0280e1d99a62a9d546202b9e2fc62d9adca0eb9",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.execution-runtimes-run-deploy",
@@ -60,7 +71,18 @@
 					"title": "Reports an absent registry file without printing output",
 					"assert": "Call deployOperation({ kind: 'status', run: 'run1' }, { registry: join(tempDir, 'absent.json') }) where the file does not exist. Assert console.error was called once with a message containing 'ENOENT', console.log was not called, process.exitCode === 1, and the promise resolved (did not reject)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "cb9c0d56875dda54e1e189229c18c8dd93699ae591194a1c5d5cad8ee662fede",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.execution-runtimes-run-container-browser-serve-viewer",
@@ -81,7 +103,18 @@
 					"title": "Fails validation before creating assets or copying viewer files",
 					"assert": "After the rejected call with only accessEmail: 'me@example.com', assert browser.copyViewerAssets was not called and fs.existsSync(join(state, 'novnc')) is false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "7477701b57b3e1c30d14fb1ebb49740d82fd41e3bc86e29c94590c144bd9534f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.execution-runtimes-run-container-browser",
@@ -102,7 +135,18 @@
 					"title": "Revokes all viewer devices and pending codes",
 					"assert": "dir temp; repo = new ViewerDeviceRepository(dir); const { code } = repo.request(); repo.approve(code); repo.request(). Spy console.log. Call runContainerBrowser({ action: 'revoke', profile: 'p', port: 0, downloadKbps: 0, directory: dir }). Assert it resolves 0, console.log called once with 'Every viewer device was removed.', and repo.counts() equals { devices: 0, pending: 0 }."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "bcaf55578a642f2961c8806a9cf340373e1dda068fff1715ce6f394b8d85b894",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.analytics-metrics",
@@ -128,7 +172,18 @@
 					"title": "Counts items by key into a prototype-free record",
 					"assert": "Import counts. Assert counts(['a','b','a'], (x) => x) toEqual { a: 2, b: 1 }; counts([], (x) => x) toEqual {}; Object.getPrototypeOf(counts(['a'], (x) => x)) is null; counts(['__proto__'], (x) => x) has Object.keys equal ['__proto__'] and value 1 at that key, and Object.prototype is unpolluted ({}.__proto__ === Object.prototype)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "05a910e20d7a810ef6637f68ef2b2bf5cde2ae9cc7124e087323405b16711fa7",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.agents-providers-run-xdigest-send",
@@ -149,7 +204,18 @@
 					"title": "printSlackIdentity validates its config before reading any secret",
 					"assert": "Import printSlackIdentity. With the same '{}' config file assert printSlackIdentity(path) rejects with message matching /^Invalid X digest sender config: /, and with a missing path rejects /ENOENT/. console.log is not called in either case."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "0aa44cc81a88b034132cad125d916da5f6fffef85b33b66a899f64cfaee5234d",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.agents-providers-run-xdigest",
@@ -170,7 +236,18 @@
 					"title": "Rejects a config file that is not JSON",
 					"assert": "Write 'not json' to a temp config.json. Assert runXDigest({ config: path, wait: 0 }) rejects with a SyntaxError and console.log was not called."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6c016b6f7865915f98b1d01b8f90b26fc19bc41e39772b2023209e87a4d50f4a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.agents-providers-run-x-digest-x-digest-home",
@@ -186,7 +263,18 @@
 					"title": "Reads the home directory on every call",
 					"assert": "With homedir mocked via vi.fn(() => '/a') then mockReturnValue('/b'), assert xDigestHome() returns '/a/.harness/x-digest' first and '/b/.harness/x-digest' after the change."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "160360965b35cfb755cccdd0e1e601bc68afeaf1b65d4cb3c1c23a214d826643",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "workflow.agents-providers-run-qa-sync",
@@ -207,7 +295,18 @@
 					"title": "Returns 0 immediately when watching with an already-aborted signal",
 					"assert": "Write a valid config.json: { project: 'demo', slack: { workspaceId: 'T123', channels: ['C123'] }, github: { owner: 'o', repo: 'r' }, threads: { authors: ['U123'] }, testers: [{ slackUser: 'U123', name: 'Ana' }], tracker: { agent: 'demo', inboxItem: 'abc123' } }. const ctl = new AbortController(); ctl.abort(). Spy console.log and console.error. Call runQaSync({ config: path, state: join(tempDir, 'state.json'), watch: true, interval: 1, tracker: 'tracker', signal: ctl.signal }). Assert it resolves 0, console.log and console.error were not called, and fs.existsSync(join(tempDir, 'state.json.lock')) is false (no pass ran, so nothing touched the network)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8052cc91c0dd9ef61af63437b7e0559bbb3c7191cc10d25075d3b88f081e62a8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "validator.unit-registry",
@@ -243,7 +342,18 @@
 					"title": "Requires lineage to a retired unit with the same symbols and skips retired units' own checks",
 					"assert": "retired = { ...unit('function.old', ['src/old.ts']), status: 'retired', owns: { source: ['src/old.ts'], symbols: ['f'] } }; active = unit('function.new', ['src/new.ts'], { owns: { source: ['src/new.ts'], symbols: ['f'] } }). validate([retired, active], new Set(['src/new.ts'])) toEqual ['function.new must record lineage to retired unit function.old'] (the retired unit's missing src/old.ts is not reported). With active.lineage = { predecessors: ['function.old'] } the result toEqual []."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "e8171266cd0f75d74c0638b452c63707a78098758c9ef1017c45deb43199331f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "validator.accounts-access-vault-wire",
@@ -274,7 +384,18 @@
 					"title": "Accepts canonical unpadded base64url within the byte bounds",
 					"assert": "Import binary and vaultMaxPlaintext. const s = binary(2, 4). Assert s.safeParse('AAE').success true (bytes 0,1); s.safeParse('AAECAw').success true (4 bytes); s.safeParse('AA').success false (1 byte); s.safeParse('AAF').success false (not canonical: re-encodes to 'AAE'); s.safeParse('AAE=').success false (padding); s.safeParse('AAECAwQ').success false (too long). binary(32) is exact: safeParse(Buffer.alloc(32).toString('base64url')).success true and for Buffer.alloc(33) false. vaultMaxPlaintext === 8192."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "1e8e7b5a210448eaa0fe153132dfaaae0d91c7688afca52914ef184340f6d5e6",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "template.project-guidance",
@@ -404,7 +525,18 @@
 					"title": "Reports no video flag failures when no capture is a video",
 					"assert": "Import videoFlagProofFailures from src/services/verification-evidence/verification-check-service/videoFlagProof. await videoFlagProofFailures('/nonexistent-root', { id: 'rec1', scenarios: [{ states: [{ captures: [{ kind: 'screenshot', viewport: 'desktop', path: 'a.png' }] }] }, { states: [] }] } as never) toEqual [] (no flag store is read)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "cbb4b246709f63c70373bde37121113e6bc5e292c4f0ff7c32d563235467f81f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.unit-runtime",
@@ -435,7 +567,18 @@
 					"title": "Reports unbuilt wasm and process kernels",
 					"assert": "With env { HARNESS_KERNEL_DIR: emptyTempDir } (no build.json inside, so no artifacts): kernel('wasm') throws ExpectedCliError 'The wasm runtime is not built; run bun run build:kernel.' and kernel('process') throws 'The process runtime is not built; run bun run build:kernel.'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6711c8bab3b0e5c2152abc53a2862a9e760dcbec0ebadedf95a2fbd971dd26ac",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.revision-detail",
@@ -466,7 +609,18 @@
 					"title": "Places each capture and names a gap from the record problems",
 					"assert": "Import revisionMedia from src/services/explorer-ui/revision-detail-service/revisionMedia. media = { place: vi.fn(async () => ({ media: null, gap: 'x' })) } cast as never; read = vi.fn(async () => undefined). Without a record: revisionMedia({ record: undefined, files: new Map(), problems: [] } as never, media, read) resolves an empty Map. With loaded = { record: { id: 'abc1234567', scenarios: [{ states: [{ captures: [{ path: 'shots/a.png' }] }] }] }, files: new Map(), problems: ['shots/a.png is missing'] }: result has the single key 'abc1234567\\nshots/a.png'; media.place was called once with (undefined, { path: 'shots/a.png' }, 'shots/a.png is missing'); read was not called. With scenario.referencedRecord = 'dddddddd1234' and read returning undefined: key is 'dddddddd1234\\nshots/a.png', read called with 'dddddddd1234', and place's third argument is 'inherited record ddddddd is not available'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "9d756fa2ad0745c27bb5b8ca8947bf530112bfde3a57a817a4e82208d7d12d3a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-startup",
@@ -497,7 +651,18 @@
 					"title": "Does not clear an alert while the pane cannot be read",
 					"assert": "Take the clear-alert scan but add a pane { name: 'abc123-work', key: 'k1', live: true, readable: false, screen: null, runnerSocket: false, ready: false, attached: false, activity: 0, createdAt: 0, x: 0, y: 0 } and the same item (status 'in_progress'). plan(scan) toEqual { actions: [], clearAlerts: [] } (an unreadable capture counts as still pending)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "9e811c208dbb15cc91e47c61a37453e9bc0f3e61cd20f39b9e68db2a9debb2cf",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-recovery-service-watchdog-recovery-sessions",
@@ -528,7 +693,18 @@
 					"title": "A stop note newer than pane activity with an idle composer stops the alias",
 					"assert": "input.item.notes = [{ node: 'h', at: 5000, text: 'stopped: done; resume from: main' }] and items include the item. Pane has x: 2, y: 2, screen: 'hello\\n────────\\n❯ \\n────────\\n⏵⏵ accept edits on' (a Claude idle composer), activity 3000, createdAt 1000, live/readable/ready true. stoppedAliases(input, [pane]) toEqual ['abc123-a']. With screen 'working' (no composer) the idle prompt is null so stoppedAliases returns []."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "5a4bef7b11eb441021417ad12904f9b8184bd271f0094e2478f50bc89a1e6675",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-recovery",
@@ -564,7 +740,18 @@
 					"title": "Resumes the same run when a blocked item has a newer answer and a matching pane",
 					"assert": "Build pane = { name: 'sess', key: 'sess:0', activity: 0, createdAt: 0, live: true, runnerSocket: true, readable: true, ready: true, attached: false, x: 0, y: 0, screen: null }. run = { id: 5, itemId: 'abcdef1234', state: 'running', cli: 'claude', tmux: 'sess', startedAt: 1000 }. item = { id: 'abcdef1234', title: 'T', status: 'blocked', resolved: true, needsDaniel: false, answeredAt: '2026-06-01', clocks: { answer: '000000000000200-000000-n', question: '000000000000100-000000-n', status: '000000000000150-000000-n' } }. snapshot = { item, run, localRuns: [run], panes: [pane], exitCode: null, now: 5000 }. Assert resume(snapshot) toEqual { runId: 5, reopenItem: true, resumedAt: 5000 }. With run.resumedAt = 9000 resumedAt is 9001. Invariants returning null: exitCode 0; panes: null; panes with name 'other'; clocks.answer '000000000000050-000000-n' (older than question)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "698ebc06c1fb208df483cf7e6c99920f92c56cfa991878ea3d5a2780f72eb4d9",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-pane",
@@ -600,7 +787,18 @@
 					"title": "Detects a stopped manual pane from its stop note and matches panes to runs",
 					"assert": "manual pane = { name: 'abcdef-x', key: 'k', activity: 500, createdAt: 100, live: true, runnerSocket: false, readable: true, ready: true, attached: false, x: 2, y: 1, screen: null }. notes = [{ node: 'mac', at: 600, text: 'stopped: quota; resume from: branch x' }]. isStopped(pane, notes, 'mac', 'claude') is true; with cli null is false; with notes at: 50 (before createdAt) is false; with the note node 'box' is false; for pane name 'main' with the same notes is false. matchesRun: pane { ...pane, key: 'w1' } with run { id: 1, itemId: 'i', state: 'observed', cli: 'claude', watchPane: 'w1' } is true; with watchPane 'other' is false; pane { ...pane, name: 'tracker_run_1', runnerSocket: true } with run { id: 2, itemId: 'i', state: 'running', cli: 'claude', tmux: 'tracker_run_1' } is true; with live: false it is false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "cc21e03433f987dd072270ac69ebe684ef1b18a36a2ad765b49ed6396e9da03c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-watchdog-idle",
@@ -631,7 +829,18 @@
 					"title": "Keeps only the first action when two panes belong to the same item",
 					"assert": "Fixture: claudeScreen = ['done with task', '────────────', '❯ ', '────────────', '? for shortcuts'].join('\\n'). item = { id: 'abcdef1234', title: 'Build thing', status: 'in_progress' }. pane = { name: 'tracker_run_1', key: 'k1', activity: 0, createdAt: 0, live: true, runnerSocket: true, readable: true, ready: true, attached: false, x: 2, y: 2, screen: claudeScreen }. run = { id: 7, itemId: 'abcdef1234', state: 'running', cli: 'claude', tmux: 'tracker_run_1', startedAt: 0 }. scan = { host: 'mac', now: 2_000_000, items: [item], runs: [run], panes: [pane] }. Add pane2 = { ...pane, name: 'tracker_run_2', key: 'k2' } and run2 = { ...run, id: 8, tmux: 'tracker_run_2' }. plan({ ...scan, runs: [run, run2], panes: [pane, pane2] }).actions has length 1 and actions[0].pane is 'tracker_run_1'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "080e371231f139b939d28dc46ccd788c15538542b818daeb4a90e14a28db6fb6",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-web-push-transport",
@@ -662,7 +871,18 @@
 					"title": "Posts the delivered and gone lists to the Hub",
 					"assert": "Fixture: import { createECDH, randomBytes } from 'node:crypto'; import { generateWebPushKeys } from webPushTokens. config = { version: 1, hubOrigin: 'https://hub.example.com', ...generateWebPushKeys() }. browser = createECDH('prime256v1'); browser.generateKeys(); target = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: browser.getPublicKey().toString('base64url'), auth: randomBytes(16).toString('base64url') } }. message = { title: 'Harness needs you', body: 'Pick A or B', needs: 'item1' }. ports = { fetch, now: 1_780_000_000_000 } with fetch a vi.fn. fetch = vi.fn(async () => Response.json({})). await reportPushDelivery(config, ports, { delivered: ['https://fcm.googleapis.com/fcm/send/a'], gone: ['https://fcm.googleapis.com/fcm/send/b'] }) resolves undefined. fetch called once with 'https://hub.example.com/api/push/sender'; init.method 'POST'; JSON.parse(init.body) toEqual { delivered: ['https://fcm.googleapis.com/fcm/send/a'], gone: ['https://fcm.googleapis.com/fcm/send/b'] }."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:26:57Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "23017ca4d0db5adf1d3ae25acc4f3625b7da6b665f05d27a479b8a2b7873c507",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-web-push-tokens",
@@ -688,7 +908,18 @@
 					"title": "The token signature verifies against the public key",
 					"assert": "config as before. token = hubSenderAuthorization(config, 1_780_000_000_000).slice('Bearer '.length); [h, c, s] = token.split('.'). Build the public key with createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x, y } }) where point = Buffer.from(config.publicKey, 'base64url'), x = point.subarray(1, 33).toString('base64url'), y = point.subarray(33, 65).toString('base64url'). Assert crypto.verify('sha256', Buffer.from(h + '.' + c), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')) is true. Changing one character of c makes it false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "b0f8ca7da136db598e88b36114d39456f507c621e54eac60bee35c02fa354081",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-web-push-hub-error",
@@ -740,7 +971,18 @@
 					"title": "Reads state with an empty fallback and writes it privately with a tab-indented file",
 					"assert": "Use a temp directory dir = mkdtempSync(join(tmpdir(), 'wp-')) (absolute path, owned by the test user) and remove it in afterEach. readPushState(join(dir, 'missing.json')) toEqual { sent: [], lastSentAt: null, holdUntil: null, failures: 0, lastError: null }. state = { sent: ['k'], lastSentAt: 5, holdUntil: null, failures: 1, lastError: 'x' }. writePrivateJsonFile(path, state) then readFileSync(path, 'utf8') is JSON.stringify(state, null, '\\t') + '\\n'; (statSync(path).mode & 0o777) is 0o600; readPushState(path) toEqual state; no file named like path + '.' + process.pid + '.tmp' remains in dir. A file containing '{\"sent\":\"no\"}' (0600) makes readPushState return the empty state."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "97cf7482adc47a751afcaffbbdf3435a19a275eacc9c58dd764c2381f7a1fd71",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-plan-needs-you-push",
@@ -776,7 +1018,18 @@
 					"title": "Builds ask keys, delivery, failure backoff, unheard and quiet-hour states",
 					"assert": "import createHash from node:crypto. pushAskKey({ itemId: 'abc', project: 'p', question: 'Q' }) is 'abc:' + createHash('sha256').update('Q').digest('hex').slice(0, 16). deliveredPush(['k'], 5000) toEqual { sent: ['k'], lastSentAt: 5000, holdUntil: null, failures: 0, lastError: null }. base = emptyPushState(). failedPush(base, 'boom', 1000) toEqual { ...base, failures: 1, holdUntil: 61_000, lastError: 'boom' }; with base.failures 1 holdUntil is 1000 + 120_000; with base.failures 5 (failures becomes 6) holdUntil is 1000 + 900_000. unheardPush({ ...base, failures: 3, lastError: 'x' }, 1000) toEqual { ...base, holdUntil: 61_000 }. quiet = { enabled: true, start: '22:00', end: '08:00' }. quietPushHold(base, { ...quiet, enabled: false }, 1000) is null. At noon = Date.parse('2026-06-01T12:00:00Z') (13:00 Lisbon) it is null. At night = Date.parse('2026-06-01T23:00:00Z') (00:00 Lisbon) it toEqual { ...base, holdUntil: night + 300_000 }."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "54706d1ca7d9ab7fb2bbcada4a435631e2d7b03b37fc7a557251cf162b68a5d8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-encrypt-web-push",
@@ -802,7 +1055,18 @@
 					"title": "The browser private key can open the sealed message",
 					"assert": "browser = createECDH('prime256v1'); browser.generateKeys(); auth = randomBytes(16). keys = { p256dh: browser.getPublicKey().toString('base64url'), auth: auth.toString('base64url') }. out = encryptWebPush(Buffer.from('secret message'), keys). Re-derive per RFC 8291 in the test: salt = out.subarray(0, 16); serverKey = out.subarray(21, 86); sealed = out.subarray(86); hmac = (k, d) => createHmac('sha256', k).update(d).digest(); expand = (k, info, n) => hmac(k, Buffer.concat([info, Buffer.from([1])])).subarray(0, n); info = Buffer.concat([Buffer.from('WebPush: info\\0'), browser.getPublicKey(), serverKey]); secret = hmac(auth, browser.computeSecret(serverKey)); prk = hmac(salt, expand(secret, info, 32)); key = expand(prk, Buffer.from('Content-Encoding: aes128gcm\\0'), 16); nonce = expand(prk, Buffer.from('Content-Encoding: nonce\\0'), 12). decipher = createDecipheriv('aes-128-gcm', key, nonce); decipher.setAuthTag(sealed.subarray(sealed.length - 16)); plain = Buffer.concat([decipher.update(sealed.subarray(0, sealed.length - 16)), decipher.final()]). Assert plain.toString() is 'secret message' + '\\u0002'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "f8d301ae477d94fd5c0eea73dcb1fd7d1f893b07716d6a4923e4a8376f86b61e",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push",
@@ -838,7 +1102,18 @@
 					"title": "Sends one summary for an open ask, stores the state and does not repeat early",
 					"assert": "Common fixture: dir = mkdtempSync(join(tmpdir(), 'wp-')) (remove in afterEach); database = join(dir, 'tracker.sqlite'); config = { version: 1, hubOrigin: 'https://hub.example.com', ...generateWebPushKeys() }; write JSON.stringify(config) to join(dir, 'web-push.json') with writeFileSync and chmodSync(path, 0o600). browser = createECDH('prime256v1'); browser.generateKeys(); target = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: browser.getPublicKey().toString('base64url'), auth: randomBytes(16).toString('base64url') } }. view = { quiet: { enabled: false, start: '22:00', end: '08:00' }, subscriptions: [target] }. noon = Date.parse('2026-11-26T12:00:00Z') (12:00 Lisbon, outside quiet hours); night = Date.parse('2026-11-26T23:00:00Z') (inside quiet hours). fetch = vi.fn(async (url, init) => url === 'https://hub.example.com/api/push/sender' ? Response.json(init.method === 'GET' ? view : {}) : new Response(null, { status: 201 })). ask = { itemId: 'item1', project: 'harness', question: 'Pick A or B?' }; service = new TrackerWebPushService({ database, asks: () => [ask], now: () => noon, fetch }). await service.tick(). Assert fetch calls in order: sender GET, target.endpoint POST, sender POST (report body { delivered: [target.endpoint], gone: [] }). state = JSON.parse(readFileSync(join(dir, 'web-push-state.json'), 'utf8')) toEqual { sent: ['item1:' + createHash('sha256').update('Pick A or B?').digest('hex').slice(0, 16)], lastSentAt: noon, holdUntil: null, failures: 0, lastError: null }; file mode & 0o777 is 0o600. A second await service.tick() at the same now makes no further fetch calls. With now () => night and a fresh service no fetch call happens at all."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "1e804cfd019a24a1a54f17651f72d2050dfc7cb28c5c8a3f51bcdc895346e491",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-supervisor",
@@ -869,7 +1144,18 @@
 					"title": "Blocks rollback when a notification is still in flight",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; import TrackerPersistenceService. store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'hub-node'). runLinks = vi.fn((signal) => new Promise((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }))). recurring = { drain: vi.fn(async () => {}), tick: vi.fn(async () => {}) }. runtime = { role: 'spoke', store, runLinks, recurring, backups: {}, now: () => 1_780_000_000_000 } cast as unknown as TrackerNativeRuntimeService (scheduler, notifications, adapter, telemetry, watchdog, ignoreExpiry, webPush all undefined). store.database.exec('CREATE TABLE harness_notification_inflight (id TEXT)'); store.database.exec(\"INSERT INTO harness_notification_inflight VALUES ('n1')\"). service = new TrackerSupervisorService(runtime). Calling service.assertLegacyRollbackSafe() throws a DOMException with name 'InvalidStateError' and message 'Tracker rollback blocked by an unacknowledged notification'. After store.database.exec('DELETE FROM harness_notification_inflight') it returns undefined."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "95a23a23186dec1035dc66f88d93fded56621e9db5c3ff1d264f39226911ff62",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-spoke-sync",
@@ -905,7 +1191,18 @@
 					"title": "Posts signed due and telemetry requests and validates the replies",
 					"assert": "Fixture: meta = new Map(); ops = []; store = { node: 'spoke-a', getMeta: vi.fn((k) => meta.get(k) ?? null), writeMeta: vi.fn((e) => { for (const [k, v] of Object.entries(e)) meta.set(k, v); }), opsSince: vi.fn((since, limit, filter) => ops.filter((o) => o.seq > since && (!filter || o.node === filter.onlyNode)).slice(0, limit)), applyOps: vi.fn() }. op1 = { seq: 1, op_id: 'o1', item_id: 'i1', fields: { title: 'T' }, hlc: 'h1', node: 'spoke-a' }; op2 = { seq: 2, op_id: 'o2', item_id: 'i2', fields: { title: 'U' }, hlc: 'h2', node: 'hub-node' }. secret = 'synthetic-spoke-key'. transport = vi.fn(async () => ({ allowed: true })). await service.permitDue('i1', 't1') is true; request pathAndQuery '/sync/permit-due', method 'POST', timeoutMs 30_000, JSON.parse(body) toEqual { id: 'i1', token: 't1' }. await service.permitDue('i1', 't1', 'automatic') uses pathAndQuery '/sync/permit-automatic'. transport returning { allowed: 'yes' } rejects. For exchangeMachine(undefined, []) with transport returning { ok: true, machines: [] } resolves { ok: true, machines: [] } and posts to '/sync/machine'; a reply { ok: false, machines: [] } rejects."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "ec694441d1ae0c3668f476fb231b1a2df5b66afae2395f00af4c258a0a002d3a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-spoke-loop",
@@ -941,7 +1238,18 @@
 					"title": "Marks \"push failed\" and keeps the operation pending",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'fixture-spoke'); secret = 'synthetic-spoke-loop-key'. store.appendLocal({ itemId: 'i1', fields: { title: 'T' } }). failure = new Error('refused'). transport = vi.fn((request, signal) => request.pathAndQuery.startsWith('/sync/push') ? Promise.reject(failure) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))); onError = vi.fn(). Run loop with pushIntervalMs 10. await vi.waitFor(() => expect(onError).toHaveBeenCalledWith('push', failure)). loop.status() matches { connected: false, lastError: 'push failed', pending_push: 1 }. Abort and await run."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "25fc25964c013cfec3787383977e85c69c62c83467647c1c84b3f760725ff159",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-recurring-service-tracker-box-job-admin",
@@ -977,7 +1285,18 @@
 					"title": "Runs a job once and maps the receipt, with 404 and 409 guards",
 					"assert": "Fixture: now = () => Date.parse('2026-06-01T00:00:00Z'); stored = { item_id: 'a', cmd: 'echo hi', wake_on: 'finding', timeout_s: 120, created_at: 1, updated_at: 2 }; repository = { boxJobs: { list: vi.fn(() => []), read: vi.fn(), write: vi.fn(), remove: vi.fn() } } cast as TrackerRecurringRepository; runner = { running: vi.fn(() => false), test: vi.fn(), start: vi.fn(), observe: vi.fn() } cast as TrackerBoxJobRunner; admin = trackerBoxJobAdmin(repository, runner, now). Errors thrown are Error objects with a numeric status property. read returns undefined: await admin.test({ id: 'a' }, signal) rejects 'that item has no box job' (status 404). read returns stored and runner.running returns true: rejects 'that job is running right now' (status 409); runner.test not called. runner.running false and runner.test = vi.fn(async () => ({ code: 10, timedOut: false, output: 'found' })): result toEqual { item_id: 'a', exit_code: 10, timed_out: false, finding: true, output: 'found' }; runner.test called with ({ ...stored, occurrence: '2026-06-01T00:00:00.000Z' }, signal); with { id: 'a', occurrence: 'X' } the occurrence is 'X'. A receipt { code: 10, timedOut: true, output: '' } gives finding false; code 0 gives finding false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "427125d16fc4e9dd3353e4d582e487e6ac2bec679d09af8eaf7ef44f326fbeab",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-recurring",
@@ -1006,14 +1325,27 @@
 				{
 					"id": "finding-job-settles-and-wakes",
 					"title": "Starts a queued job, records a finding and enqueues a wake with the finding text",
-					"assert": "Fixture: at = Date.parse('2026-06-01T10:00:00Z'); iso = '2026-06-01T10:00:00.000Z'; wake = { kind: 'recurring_due', key: 'recurring_due|it1|' + iso, itemId: 'it1', at, payload: { occurrence: iso, every_tz: 'UTC' } }; job = { item_id: 'it1', wake_on: 'finding', timeout_s: 60, updated_at: 1 }; repository = { jobStatus: vi.fn(() => ({ jobs: 0, running: [], queued: 0 })), activeItemIds: vi.fn(() => []), advance: vi.fn(), work: vi.fn(() => []), settle: vi.fn(() => true), claim: vi.fn(() => true), boxJobs: { read: vi.fn(() => ({ cmd: 'echo hi' })) } } cast as TrackerRecurringRepository; enqueue = vi.fn(); options = { now: () => at, enqueue }; signal = new AbortController().signal. work = { phase: 'queued', wake, job }; repository.work returns [work]; jobs = { busy: () => false, start: vi.fn(async () => ({ code: 10, timedOut: false, output: 'found 3 issues\\n' })), observe: vi.fn() }; options.jobs = jobs. await service.tick(signal). Assert repository.claim called with work; jobs.start called with ({ ...job, cmd: 'echo hi', key: wake.key, occurrence: iso }, signal); first settle call has first argument { ...work, phase: 'claimed' } and second argument whose result toEqual { occurrence: iso, status: 'done', at: iso, by: 'box-job', note: 'box job: finding: found 3 issues' } and whose note contains 'done: box job: finding: found 3 issues'. enqueue called once with an object matching { key: wake.key, payload: { box_job: { exit_code: 10, timed_out: false, status: 'finding' }, finding: 'found 3 issues' } } (objectContaining); second settle call receives { phase: 'wake', wake: that enqueued wake }."
+					"assert": "Fixture: at = Date.parse('2026-06-01T10:00:00Z'); iso = '2026-06-01T10:00:00.000Z'; wake = { kind: 'recurring_due', key: 'recurring_due|it1|' + iso, itemId: 'it1', at, payload: { occurrence: iso, every_tz: 'UTC' } }; job = { item_id: 'it1', wake_on: 'finding', timeout_s: 60, updated_at: 1 }; repository = { jobStatus: vi.fn(() => ({ jobs: 0, running: [], queued: 0 })), activeItemIds: vi.fn(() => []), advance: vi.fn(), work: vi.fn(() => []), settle: vi.fn(() => true), claim: vi.fn(() => true), boxJobs: { read: vi.fn(() => ({ cmd: 'echo hi' })) } } cast as TrackerRecurringRepository; enqueue = vi.fn(); options = { now: () => at, enqueue }; signal = new AbortController().signal. work = { phase: 'queued', wake, job }; repository.work returns [work]; jobs = { busy: () => false, start: vi.fn(async () => ({ code: 10, timedOut: false, output: 'found 3 issues\\n' })), observe: vi.fn() }; options.jobs = jobs. await service.tick(signal). Assert repository.claim called with work; jobs.start called with ({ ...job, cmd: 'echo hi', key: wake.key, occurrence: iso }, signal); first settle call has first argument { ...work, phase: 'claimed' } and second argument whose result toEqual { occurrence: iso, status: 'done', at: iso, by: 'box-job', note: 'box job: finding: found 3 issues' } and whose note contains 'done: box job: finding: found 3 issues'. enqueue called once, and expect(enqueue).toHaveBeenCalledWith({ ...wake, payload: { occurrence: iso, every_tz: 'UTC', box_job: { exit_code: 10, timed_out: false, status: 'finding' }, finding: 'found 3 issues' } }) holds (exact equality of the whole wake, including the occurrence and every_tz that the original wake payload carries; no objectContaining); second settle call receives { phase: 'wake', wake: that enqueued wake }."
 				},
 				{
 					"id": "busy-runner-keeps-work-queued-and-quiet-jobs-do-not-wake",
 					"title": "Leaves queued work alone while busy; a passing job with wake_on fail records but does not wake; a timeout fails",
 					"assert": "Fixture: at = Date.parse('2026-06-01T10:00:00Z'); iso = '2026-06-01T10:00:00.000Z'; wake = { kind: 'recurring_due', key: 'recurring_due|it1|' + iso, itemId: 'it1', at, payload: { occurrence: iso, every_tz: 'UTC' } }; job = { item_id: 'it1', wake_on: 'finding', timeout_s: 60, updated_at: 1 }; repository = { jobStatus: vi.fn(() => ({ jobs: 0, running: [], queued: 0 })), activeItemIds: vi.fn(() => []), advance: vi.fn(), work: vi.fn(() => []), settle: vi.fn(() => true), claim: vi.fn(() => true), boxJobs: { read: vi.fn(() => ({ cmd: 'echo hi' })) } } cast as TrackerRecurringRepository; enqueue = vi.fn(); options = { now: () => at, enqueue }; signal = new AbortController().signal. work as in the finding state. With jobs.busy = () => true: tick does not call claim, start, settle or enqueue. With busy false, job.wake_on 'fail' and start resolving { code: 0, timedOut: false, output: 'all good\\n' }: settle called once with result.status 'done' and result.note 'box job: all good'; enqueue not called. With start resolving { code: 0, timedOut: true, output: '' }: result.status is 'failed', result.note is 'box job: timed out after 60s', and enqueue called once because wake_on is 'fail'. With start resolving undefined (still running): settle not called."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6e73ea0d55b7c0608b8e87608157beb0b077dce0b2b2069bc3bd0f98cd1e9b15",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "20492850c95565f486ee26f0439bd3c7094b8b1d68eeb3eda6f809b12bfc2703",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-phone-replica-service-phone-replica-write",
@@ -1049,7 +1381,18 @@
 					"title": "Exposes the action field table and status guards",
 					"assert": "Import phoneReplicaActions, needsOpenFlag, statusGuarded, isPhoneReplicaAction from phoneReplicaActions.ts. phoneReplicaActions.note toEqual { field: 'text', required: true }; .answer toEqual { field: 'answer', required: true }; .start toEqual { field: 'note', required: false }; .remind toEqual { field: 'at', required: true }; .resolve toEqual { field: 'answer', required: false }. [...needsOpenFlag].sort() toEqual ['answer', 'resolve']. statusGuarded has 'start', 'done', 'remind', 'ignore' and does not have 'note', 'flag' or 'answer'. isPhoneReplicaAction('note') is true; ('toString') false; ('bogus') false; (5) false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8c845595d35d082ac837216eb0afc4535e5656c0849b91176456c2e424d79532",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-phone-replica-service-phone-replica-queries",
@@ -1075,7 +1418,18 @@
 					"title": "Returns the ten newest notes with actor or node as author",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; let t = Date.parse('2026-11-21T10:00:00Z'); db = new DatabaseSync(':memory:'); store = new TrackerPersistenceService(db, 'fixture-node', { now: () => t }); cutoff = '2026-10-22T00:00:00.000Z'. append store.appendLocal({ itemId: 'item1', fields: { title: 'T', 'note+': 'first' }, actor: 'Ana' }); store.appendLocal({ itemId: 'item1', fields: { 'note+': 'second' } }). rows = db.prepare(noteSql).all('item1'). rows.map((r) => r.text) toEqual ['second', 'first']; rows[0].author is 'fixture-node' and rows[1].author is 'Ana'. After 12 more notes ('note+': 'n' + i) db.prepare(noteSql).all('item1').length is 10. For an item with no notes it is []."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "02adad583fd076da362b53f363c4e7de0a6259172aa153edf294c93c971da50f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-phone-replica",
@@ -1111,7 +1465,18 @@
 					"title": "Exposes a write service only when a grant is given",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; now = Date.parse('2026-11-21T10:00:00Z'); store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'hub-node', { now: () => now }); store.appendLocal({ itemId: 'item1', fields: { title: 'Task one', status: 'open' } }); service = new TrackerPhoneReplicaService(store, () => now); scope = 'a'.repeat(64); pull = async (params) => (await service.pull(new URLSearchParams(params))).json(). service.writer is undefined. new TrackerPhoneReplicaService(store, () => now, { device: 'phone-1', token: 't'.repeat(32) }).writer is an instance of PhoneReplicaWriteService (import from tracker-phone-replica-service/PhoneReplicaWriteService)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "0659b88736173b5ddbe326d9bbc12f1451f64288f9a61a48ccf90935f5879416",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-persistence",
@@ -1142,7 +1507,18 @@
 					"title": "Stores meta entries as a group and reads missing keys as null",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; now = () => 1_780_000_000_000; store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'fixture-node', { now }). store.getMeta('nope') is null. store.writeMeta({ a: '1', b: '2' }); store.getMeta('a') is '1' and store.getMeta('b') is '2'. store.writeMeta({ a: '3' }); getMeta('a') is '3' and getMeta('b') is still '2'. The ids produced are stable: a second TrackerPersistenceService over the same DatabaseSync has the same dbId as the first."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "1609d8f8788167a02563ca33450728678210c835e47908721cb82e61fd82a45f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-outgoing-draft",
@@ -1178,7 +1554,18 @@
 					"title": "reviewQueue marks canSend only when a provider is bound to the draft account",
 					"assert": "Same fixture. Create draft A (account 'fixture') and draft B with id '4ee88a6a-bb36-4dfc-b48c-e256e52ec359' and message.account 'unavailable'. Call service.reviewQueue(). Assert the entry for A has canSend true and delivery 'idle', and the entry for B has canSend false. Then await expect(service.send({ id: B id, revision: 1 }, owner)).rejects.toThrow('sending account unavailable') and assert service.discard({ id: B id, revision: 1 }, owner).status is 'discarded'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "e8dfafbe88083c62fb6b7d45471d09b87eec9af48d44da9569be2aac6ce8ac2c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-notification",
@@ -1192,7 +1579,7 @@
 				{
 					"id": "status-counts-outbox-and-flags-for-hub-webhook",
 					"title": "status summarises the outbox, stuck rows, routes and pause state",
-					"assert": "Use make from before with webhook: { destination: { kind: 'http', id: 'cos' }, routes: { ana: { destination: { kind: 'http', id: 'ana' } } }, reminderTimes: ['09:00'] }. Seed state.outbox with three rows (key, kind 'done', itemId null, payload {}): status 'sent' with sentAt 1770000000000; status 'pending' attempts 3 createdAt now - 7_200_000 (stuck); status 'pending' attempts 0 createdAt now. Seed state.flags with one { status: 'active' } and one { status: 'closed' }. Assert status() equals { chiefOfStaff: 'configured', webhook: { sender: true, configured: true, outbox: { sent: 1, pending: 2 }, active_escalations: 1, paused: false, last_sent_at: '2026-02-02T09:20:00.000Z', stuck: 1, routes: [{ name: 'ana', ready: false }], reminder_times: ['09:00'] } } (1770000000000 ms is 2026-02-02T02:40:00.000Z; compute last_sent_at as new Date(1770000000000).toISOString() instead of hard-coding)."
+					"assert": "Use make from before with webhook: { destination: { kind: 'http', id: 'cos' }, routes: { ana: { destination: { kind: 'http', id: 'ana' } } }, reminderTimes: ['09:00'] }. Seed state.outbox with three rows (key, kind 'done', itemId null, payload {}): status 'sent' with sentAt 1770000000000; status 'pending' attempts 3 createdAt now - 7_200_000 (stuck); status 'pending' attempts 0 createdAt now. Seed state.flags with one { status: 'active' } and one { status: 'closed' }. Assert status() equals { chiefOfStaff: 'configured', webhook: { sender: true, configured: true, outbox: { sent: 1, pending: 2 }, active_escalations: 1, paused: false, last_sent_at: '2026-02-02T02:40:00.000Z', stuck: 1, routes: [{ name: 'ana', ready: false }], reminder_times: ['09:00'] } } (the literal is new Date(1770000000000).toISOString())."
 				},
 				{
 					"id": "chief-channel-sends-one-hub-message",
@@ -1214,7 +1601,20 @@
 					"title": "enqueue stores an autolaunch event once and ignores spokes",
 					"assert": "Hub make with webhook { destination: { kind: 'http', id: 'cos' } }. service.enqueue({ kind: 'autolaunch', key: 'auto|1', payload: { title: 'Auto-launch' } }) twice. Assert state.outbox.size is 1 and state.outbox.get('auto|1') matches { key: 'auto|1', kind: 'autolaunch', itemId: null, status: 'pending', attempts: 0, createdAt: now, nextAt: now } with payload matching { event: 'autolaunch', item_id: null, needs_daniel: false, escalation: 0, node: 'fixture-node', occurred_at: '2026-02-02T20:00:00.000Z', title: 'Auto-launch' }. With role 'spoke' assert state.outbox.size stays 0."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "06249b18c9e9014dd6a19ae9a298129338aec7deab55f47237847469a590f5d2",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "fbac96f1d466c1707b6d8702316c10f3d43e2c5b6c9ccea04858fc3f24d18128",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node-service-tracker-routing-schema",
@@ -1240,7 +1640,18 @@
 					"title": "taskRoutes accepts known task types with 1-6 routes only",
 					"assert": "import { trackerTaskTypes } from the module '../../src/utils/agents-providers/trackerTaskType' and let type = trackerTaskTypes[0]. Assert safeParse({ taskRoutes: { [type]: ['a'] } }).success true; { taskRoutes: { [type]: [] } } false; { taskRoutes: { [type]: ['1','2','3','4','5','6','7'] } } false; { taskRoutes: { [type]: [''] } } false; { taskRoutes: { notATaskType: ['a'] } } false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "4f204312c97784d93d7a8eea3e58896a78c319099b5fe1ba2e0822889dc46ecd",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node-service-extend-tracker-slow-request",
@@ -1266,7 +1677,18 @@
 					"title": "Other paths leave the default timeout alone and the query is ignored",
 					"assert": "For 'http://h/items', 'http://h/coordination/claim/extra' assert server.timeout was not called. For 'http://h/coordination/claim?x=1' assert timeout called once with (request, 50) because only the pathname is matched."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "019de200c2c989abf579f5ffae12c77ee364b37ef71ded664a22772136f13b5a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node",
@@ -1285,14 +1707,27 @@
 				{
 					"id": "rejects-a-malformed-fence",
 					"title": "start rejects a fence that fails its schema",
-					"assert": "Write the fence file (mode 0o600) with the matching node, role, database and ports but legacyAutostart: 'enabled'. Assert start rejects with a ZodError (rejects.toThrow() and the error name is 'ZodError'). Writing the same file with mode 0o644 must instead reject with 'Tracker needs a private file owned by the service user'."
+					"assert": "Write the fence file with fs.writeFileSync(path, text, { mode: 0o600 }) followed by fs.chmodSync(path, 0o600) with the matching node, role, database and ports but legacyAutostart: 'enabled'. Assert start rejects with a ZodError (rejects.toThrow() and the error name is 'ZodError'). Writing the same file again with fs.writeFileSync(path, text, { mode: 0o644 }) and then fs.chmodSync(path, 0o644) (writeFileSync's mode is masked by the process umask, which is 077 under the Harness launcher, so the chmodSync is required for the group/world-readable permission to hold) must instead reject with 'Tracker needs a private file owned by the service user'."
 				},
 				{
 					"id": "rejects-a-database-that-is-not-a-private-file",
 					"title": "start rejects an existing database file that other users can read",
 					"assert": "Write a valid matching fence (version 1, checkpoint 'cp1', legacyAutostart 'disabled', node 'n1', role 'hub', database, apiPort 40111, syncPort 40112) with mode 0o600. Create config.database with fs.writeFileSync(path, '') then fs.chmodSync(path, 0o644). Assert start rejects toThrow('Tracker database needs a canonical private file'). Assert it is a TypeError and that no lock file path + '.supervisor-lock.sqlite' was created."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "680341e31a0bfdcebdba3f4b8eea7241fe6bdb0b8966dae7ca3a1cc5d44fbebd",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "7d99ba8c77f4c42bc38587c3500d12fd14743368607fa4775861db54a5f4a850",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry",
@@ -1318,7 +1753,18 @@
 					"title": "The input report object is not mutated",
 					"assert": "With sampleLocal resolving { cores: 4 }, call spokeReport and assert the original report object still toEqual { at, runner } (no resources key) and the result is a different object."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:30:36Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "e77f658e720eb8e97a47a2f21ecf52afe51a2d28da639d1711f0c60e39c497d5",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-run-limits",
@@ -1344,7 +1790,18 @@
 					"title": "Parsed output has no values for unset limits",
 					"assert": "Assert z.object(trackerRunLimits).parse({ maxRetries: 2 }) toEqual { maxRetries: 2 } and that z.strictObject(trackerRunLimits).safeParse({ other: 1 }).success is false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "5543eb0014d42f6b8b331504200a95fbc7d626f8827933f357eac4eb1fe63721",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-resource-admission",
@@ -1375,7 +1832,18 @@
 					"title": "A healthy host admits, and trackerHostRamSlots is unbounded off the Macs",
 					"assert": "Same store with load () => [0.1, 0.1]: admit returns null, and resources.volume is called with os.homedir() first then '/tmp/repo'. Assert trackerHostRamSlots('grok-box', resources) toBe Infinity, trackerHostRamSlots('daniel-primary-mbp') toBe Infinity (no resources), and trackerHostRamSlots('daniel-primary-mbp', { memory: () => ({ availableMB: 8192, freePercent: null }) }) toBe 0."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6f13f91e581d1565e2ead6361626c4849132b3f3162acbfedb525ce703b3dc8c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-model-pick",
@@ -1399,14 +1867,27 @@
 				{
 					"id": "pick-model-returns-a-rung-for-a-stored-item",
 					"title": "pickModel selects a rung for an item in the journal",
-					"assert": "store.appendLocal({ itemId: 'item123456', fields: { title: 'Fix the login bug', project: 'harbor' } }). result = policy.pickModel({ id: 'item123456', title: 'Fix the login bug', project: 'harbor' } cast). Assert 'error' in result is false and typeof result.rung.cli is 'string' and typeof result.rung.model is 'string'. If this selection throws in the environment, record that and fall back to the previous error state."
+					"assert": "store.appendLocal({ itemId: 'item123456', fields: { title: 'Fix the login bug', project: 'harbor' } }). result = policy.pickModel({ id: 'item123456', title: 'Fix the login bug', project: 'harbor' } cast). Build policy with no ladderConfig (trackerHostModelPolicy(store, {} cast as TrackerHostLaunchConfig, { now: () => 1780000000000 })) and an empty run history (no runs were stored). Assert 'error' in result is false, result.rung.cli is 'claude' or 'codex' and result.rung.model is a non-empty string (typeof 'string' and length > 0), and result.taskType toEqual trackerTaskType(item). Do not assert a particular rung id. If the exact rung is wanted, compute it first from the same inputs by calling pickTrackerModelFromRuns on the same item with a () => [] history and the same selection and assert equality against that, never against a literal."
 				},
 				{
 					"id": "no-clock-needed-the-clock-is-read-on-each-pick",
 					"title": "The injected now is called on every pick",
-					"assert": "now = vi.fn(() => 1780000000000); policy built with { now }. Call policy.pickModel(item) twice (unknown item is fine). Assert now was called at least twice, showing the preference clock is re-read per choice."
+					"assert": "now = vi.fn(() => 1780000000000); policy built with { now }. Use the stored item: store.appendLocal({ itemId: 'item123456', fields: { title: 'Fix the login bug', project: 'harbor' } }), item = { id: 'item123456', title: 'Fix the login bug', project: 'harbor' } cast as TrackerDispatchItem. An unknown item cannot be used, because withEvidence calls items.getStored(item.id), which throws TrackerItemReadError before selection() reads the clock. Call policy.pickModel(item) once and record n1 = now.mock.calls.length: assert n1 >= 1. Call policy.pickModel(item) a second time and assert now.mock.calls.length > n1 (the preference clock is re-read per choice) and that both results have no 'error' key. Also, for a separate policy over an empty store with its own now = vi.fn(() => 1780000000000), policy.pickModel(item) returns { error: 'Tracker model cannot be selected for this task' } and that now was not called."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8bb878a4ba2f2ed118247aede358510c840d37e31daeed9cdb2944ae3a053672",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "b41a8283d4a915c32d351ab4c8c01eef08640abd5aa020ececb0054948637ff1",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-telemetry",
@@ -1447,7 +1928,18 @@
 					"title": "recordingFleetStore records into the fleet and ingests the sample",
 					"assert": "fleet = { record: vi.fn(), latestSamples: vi.fn(() => ['s1']) }, machines = { ingest: vi.fn() }. store = recordingFleetStore(fleet, machines); sample = { node: 'peer', at: 'x' }; store.record(sample). Assert fleet.record toHaveBeenCalledWith(sample), machines.ingest toHaveBeenCalledWith([sample]), and store.latestSamples() toEqual ['s1']."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "fe19f592a3c424d291c9aff33fb671dcdfb45958a64b0c47233cef51571048a1",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-done-proof-rule",
@@ -1473,7 +1965,18 @@
 					"title": "It tells the agent to leave unproven items open",
 					"assert": "Assert trackerDoneProofRule contains 'If anything is unproven, unseen or not rolled out, do not run `tracker done`' and 'the done note shows the `siblings` and `verify` steps as complete'. Assert it does not end with a newline."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "fb0bfe6003cfae00a0c3a23a5a31e2c671dd695f2d49886926e31d4790e20ee6",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-automation-browser-rule",
@@ -1535,7 +2038,18 @@
 					"title": "A held preferred Mac hands the launch to another Mac",
 					"assert": "now = 1780000000000, iso = new Date(now).toISOString(). view.machines = { peerStartHold: (n) => (n === 'harbor-mbp-2' ? 'no fresh machine sample' : null), place: vi.fn(() => ({ ranked: [{ node: 'daniel-primary-mbp', fits: true, reasons: ['ok'] }], needs_cores: 0.25, needs_ram_gb: 2 })) }; view.now = () => now; view.samples = () => [{ node: 'daniel-primary-mbp', at: iso, runner: { enabled: true, automatic_enabled: true, last_tick_at: iso, last_error: null, capacity: { freeSlots: 2, projects: { harbor: { freeGB: 100, freePct: 40 } } } } }]. item = { title: 'Write the docs', project: 'harbor' }. Assert choose(item, { requestedNode: 'harbor-mbp-2', source: 'due' }) toEqual { node: 'daniel-primary-mbp', why: 'harbor-mbp-2 held (no fresh machine sample); placed on daniel-primary-mbp' }. With samples () => [] the result is { node: 'harbor-mbp-2', why: 'no fresh machine sample' } when policy.chooseHost returns that node (preferred is not policy.node, so choice.node is kept)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "886c58aa8d8f395e9bf2cbcdfe9bbd0fb238bed7fe63b39461cae02a8d843231",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
@@ -1566,7 +2080,18 @@
 					"title": "Two links of the same kind are rejected",
 					"assert": "Assert options { node: 's', role: 'spoke', links: [{}, {}] } (both without a link field, so both count as 'hub') throws TypeError 'Duplicate Tracker spoke link'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "354038aa253bae64636afec218c64acd3b6dda65dae99f6d75a4d842997a6e4c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine-service-tracker-overload-alerts",
@@ -1597,7 +2122,18 @@
 					"title": "A flagged computer must stay calm ten minutes before the item closes",
 					"assert": "First: state { over_since: null, calm_since: null, flagged_item: 'abc' }, row ok, now 2_000_000: saved { over_since: null, calm_since: 2000000, flagged_item: 'abc' } and no store writes. Second: create the overload item first by running the sustained-overload state against the same store, take its id, set state { over_since: null, calm_since: 1_000_000, flagged_item: id } and call with now = 1_000_000 + 10 * 60_000; assert saved { over_since: null, calm_since: null, flagged_item: null } and that the items row for id has status 'done' and its notes_log includes 'node-a back to ok for 10 min'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "7e8a2a47307a993c3ee55bac6debbd4088b2a2f4d02f746bad0885ab5eea443c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
@@ -1628,7 +2164,18 @@
 					"title": "trackerDesktopLaunchHost and placement only consider the primary Mac for Chrome work",
 					"assert": "Assert trackerDesktopLaunchHost({ title: 'Check the page in Chrome' }) is 'daniel-primary-mbp' and trackerDesktopLaunchHost({ title: 'Fix a typo' }) is undefined. With samples for both 'harbor-mbp-2' and 'daniel-primary-mbp' (both fresh, project harbor) and item { title: 'Check the page in Chrome', project: 'harbor' }, assert place was called with sessionSlots whose keys are exactly ['daniel-primary-mbp']."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6ddbee62ce2691f337e558ae3dd666373502b7dc2efebe0af16cad5e62d06789",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine-service-place-tracker-auto-launch",
@@ -1647,7 +2194,7 @@
 				{
 					"id": "queued-launch-keeps-its-target",
 					"title": "An existing queued launch keeps launch_target or computer",
-					"assert": "current = { auto: 'tok', launch_target: 'harbor-mbp-2', computer: 'auto' }. wrapped({ title: 'Fix a typo' }, current, 'api'): plan called with ({ title: 'Fix a typo', computer: 'harbor-mbp-2' }, current, 'api'). When launch_target is null and computer is 'box' the target is 'box'."
+					"assert": "current = { auto: 'tok', launch_target: 'harbor-mbp-2', computer: 'auto' }. wrapped({ title: 'Fix a typo' }, current, 'api'): plan called with ({ title: 'Fix a typo', computer: 'harbor-mbp-2' }, current, 'api'). With current = { auto: 'tok', launch_target: null, computer: 'box' } and fields { title: 'Fix a typo' }, requested resolves to 'box' (the explicit-computer early return), so plan is called with the SAME fields object ({ title: 'Fix a typo' }, with no computer key), current and 'api'. To exercise the launch_target ?? computer fallback, use current = { auto: 'tok', launch_target: null, computer: 'auto' } instead: requested is 'auto', the queued target is null ?? 'auto' = 'auto', and plan is called with ({ title: 'Fix a typo', computer: 'auto' }, current, 'api')."
 				},
 				{
 					"id": "local-checkout-and-unplaceable-work-stay-auto",
@@ -1659,7 +2206,20 @@
 					"title": "A fitting launcher fills in computer",
 					"assert": "Fresh sample for node 'harbor-mbp-2' (at and last_tick_at iso(now), enabled true, last_error null, capacity { freeSlots: 1, projects: { harbor: { freeGB: 100, freePct: 40 } } }); machines.place returns { ranked: [{ node: 'harbor-mbp-2', fits: true, reasons: ['r'] }], needs_cores: 0.25, needs_ram_gb: 2 }. wrapped({ title: 'Write the docs', project: 'harbor' }, undefined, 'api'): plan called with ({ title: 'Write the docs', project: 'harbor', computer: 'harbor-mbp-2' }, undefined, 'api')."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "10912c2c063c7a76206f05bb45bfbd9cb636ca6e631fbdbdbc51e70230282f55",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "9dceb4081692c52d34e87fac365b35f6d7b0084a44bcc7bd5fe77332c6b9dd5f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine-service-assign-tracker-launches",
@@ -1668,24 +2228,37 @@
 				{
 					"id": "hands-an-unassigned-launch-to-a-peer",
 					"title": "A launch placed elsewhere gets computer, launch_target and a note",
-					"assert": "store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'hub'); store.appendLocal({ itemId: 'item123456', fields: { title: 'Write the docs', project: 'harbor', auto: 'tok' } }). view = { machines: { store, place: vi.fn(() => ({ ranked: [{ node: 'harbor-mbp-2', fits: true, reasons: ['r'] }], needs_cores: 0.25, needs_ram_gb: 2 })) }, now: () => now, samples: () => [<fresh sample for harbor-mbp-2 with project harbor and freeSlots 2>] }. assignTrackerLaunches(view). SELECT computer, launch_target FROM items WHERE id = 'item123456' is { computer: 'harbor-mbp-2', launch_target: 'harbor-mbp-2' } and the item notes include 'auto-launch: assigned to harbor-mbp-2 (' followed by the placement reason and ')'."
+					"assert": "store = new TrackerPersistenceService(new DatabaseSync(':memory:'), 'hub'); store.appendLocal({ itemId: 'item123456', fields: { title: 'Write the docs', project: 'harbor', auto: 'tok', status: 'open' } }) (the status is required: items.status has no default, and the query only selects status IN ('open','in_progress')). view = { machines: { store, place: vi.fn(() => ({ ranked: [{ node: 'harbor-mbp-2', fits: true, reasons: ['r'] }], needs_cores: 0.25, needs_ram_gb: 2 })) }, now: () => now, samples: () => [{ node: 'harbor-mbp-2', at: iso(now), runner: { enabled: true, last_error: null, last_tick_at: iso(now), capacity: { freeSlots: 2, projects: { harbor: { freeGB: 100, freePct: 40 } } } } } (iso = (ms: number) => new Date(ms).toISOString(); now is a fixed number such as Date.parse('2026-11-16T12:00:00Z'))] }. assignTrackerLaunches(view). SELECT computer, launch_target FROM items WHERE id = 'item123456' is { computer: 'harbor-mbp-2', launch_target: 'harbor-mbp-2' } and the item notes include 'auto-launch: assigned to harbor-mbp-2 (' followed by the placement reason and ')'."
 				},
 				{
 					"id": "keeps-a-launch-the-hub-should-run-itself",
 					"title": "When the best node is the store node nothing is written",
-					"assert": "Same setup but the placement ranks node 'hub' (equal to store.node) and the sample is for 'hub'. After the call computer and launch_target are still null/auto and there are no notes."
+					"assert": "Same setup (including status: 'open' on the item and the sample literal spelled out as above, with node 'hub') but the placement ranks node 'hub' (equal to store.node) and the sample is for 'hub'. After the call computer and launch_target are still null/auto and there are no notes."
 				},
 				{
 					"id": "skips-items-that-are-already-assigned-or-started",
 					"title": "Only auto items with no computer and no matching run are considered",
-					"assert": "Add items: one with computer 'box' and auto 'tok', one with no auto field, one status done. Assert machines.place is never called and no op is appended."
+					"assert": "Using the same view and sample literal as in the first state (node 'harbor-mbp-2', harbor project, freeSlots 2), add exactly these items by store.appendLocal and no other: fields { title: 'Boxed', project: 'harbor', auto: 'tok', computer: 'box', status: 'open' }, fields { title: 'No auto', project: 'harbor', status: 'open' } (no auto field) and fields { title: 'Finished', project: 'harbor', auto: 'tok', status: 'done' }. Giving the first two status 'open' proves the computer and auto filters, not just the missing status. Call assignTrackerLaunches(view). Assert machines.place is never called and no op is appended."
 				},
 				{
 					"id": "reservations-accumulate-across-launches",
 					"title": "Two launches reserve capacity for each other",
-					"assert": "Two unassigned auto items; place spy records its argument.reserved. Assert the first call receives an empty Map (or one without the node) and the second call receives a Map where the chosen node has { cores: 0.25, ramGB: 2, sessions: 1 }."
+					"assert": "Two unassigned auto items, appended with store.appendLocal using ids 'item123456' and 'item654321' and fields { title: 'Write the docs', project: 'harbor', auto: 'tok', status: 'open' }. Use the sample literal above (freeSlots 2, so the second launch still has a slot after the first reserves one). The same reserved Map instance is passed to both place calls and mutated afterwards, so the spy must snapshot it at call time: seen = [] as Map<string, unknown>[]; place = vi.fn((req) => { seen.push(new Map(req.reserved)); return { ranked: [{ node: 'harbor-mbp-2', fits: true, reasons: ['r'] }], needs_cores: 0.25, needs_ram_gb: 2 }; }). After assignTrackerLaunches(view), assert place was called twice, seen[0].size is 0 and seen[1].get('harbor-mbp-2') toEqual { cores: 0.25, ramGB: 2, sessions: 1 }."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "3ceb06753cc902d7a1b7f28b4e4142b355949596d4ee0ec42c165e7323e75b62",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "be55ffd4d5704c7a263f5cd0c6131cdc07039a9560b9b65f5257108c35abd15c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
@@ -1714,9 +2287,22 @@
 				{
 					"id": "peer-start-hold-reasons",
 					"title": "peerStartHold explains why a peer cannot take a session",
-					"assert": "Assert service.peerStartHold('never-seen') is null. After ingesting a fresh healthy sample for 'harbor-mbp-2' the hold is null. Advance now by 200_000 ms (more than 2*60_000+15_000): hold is 'no fresh machine sample'. With a sample whose ram.available_pct is 0 and ram.pressure_free_pct 0 on a Mac node fresh at now: result is a string ending 'has insufficient RAM for a new session' (or an 'is overloaded:' reason if the status is overloaded first). Also history('harbor-mbp-2', 1) returns the recorded samples from the last hour."
+					"assert": "Assert service.peerStartHold('never-seen') is null. After ingesting a fresh healthy sample for 'harbor-mbp-2' the hold is null. Advance now by 200_000 ms (more than 2*60_000+15_000): hold is 'no fresh machine sample'. Insufficient RAM case, on a fresh service and store: ingest [{ node: 'harbor-mbp-2', resources: resourceSample(now, { ram: { total_mb: 65_536, used_mb: 52_429, available_mb: 13_107, available_pct: 20 } }), at: iso(now) }] with no ram.pressure_free_pct and no ram.pressure. Because 20% is above the 15% busy and 10% overloaded floors the machine status is 'ok' (load, swap and disk are the fixture's healthy defaults), and because 20% is at or below the 25% Mac session reserve there are 0 RAM slots, so service.peerStartHold('harbor-mbp-2') === 'harbor-mbp-2 has insufficient RAM for a new session' exactly. Separate overloaded case: ingesting resourceSample(now, { ram: { total_mb: 65_536, used_mb: 65_536, available_mb: 0, available_pct: 0 } }) for 'harbor-mbp-2' gives a peerStartHold string that starts with 'harbor-mbp-2 is overloaded: RAM available 0% < 10%'. Also history('harbor-mbp-2', 1) returns the recorded samples from the last hour."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "eba05cb970791f38a5b05432c362a1b49efd8c7a9a0a4615e96e512fb608dce0",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "c913dda2a31ccd6bf415b389fb4c193b7ba3b5dfe0e486a64c6da8f79011c623",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api-service-read-tracker-machine-endpoint",
@@ -1747,7 +2333,18 @@
 					"title": "Missing service, extra segments and unknown roots return undefined",
 					"assert": "Assert readTrackerMachineEndpoint(['machines'], {}, undefined) is undefined; (['machines', 'a', 'b'], {}, machines) undefined; (['place', 'x'], {}, machines) undefined; (['items'], {}, machines) undefined."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-29T23:29:08Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "2214c394af8932fcb6eca57e01479ded119d1b16c1faf08f50a6dba5f5430084",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		}
 	],
 	"skipped": [
