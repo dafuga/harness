@@ -79,10 +79,16 @@ test.each([2, 3])(
 		const { port } = queueFixture();
 		const git = gitFixture();
 		let reads = 0;
+		let interrupted = changedAt === 2;
+		const queue = async (req: LandingRequest) => {
+			if (req.action === 'wait' && interrupted) {
+				interrupted = false;
+				throw new Error('Tracker coordination is unavailable on this node');
+			}
+			return port(req, 'first');
+		};
 		git.base.mockImplementation(async () => (++reads >= changedAt ? squash : base));
-		await expect(
-			trackerLandPull({ id, pr }, async (req) => port(req, 'first'), git, signal)
-		).rejects.toThrow(/main moved/);
+		await expect(trackerLandPull({ id, pr }, queue, git, signal)).rejects.toThrow(/main moved/);
 		expect(git.check).toHaveBeenCalledWith(id, head, base);
 		expect(git.merge).not.toHaveBeenCalled();
 		expect(port({ id, pr, repo, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(
