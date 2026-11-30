@@ -37,9 +37,14 @@
 
 /* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Reminders, Agents and More. */
 @media (max-width: 719px) {
+	:root {
+		--hs-tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px));
+	}
+
+	/* Room for the tab bar and, while it shows, the agents dock stacked on it. */
 	.hs-shell {
 		grid-template-columns: minmax(0, 1fr);
-		padding-bottom: 72px;
+		padding-bottom: calc(var(--hs-tabbar-height) + var(--hh-dock-band, var(--hx-space-12)));
 	}
 
 	.hs-sidebar {
@@ -53,7 +58,10 @@
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--hx-space-2);
-		padding: var(--hx-space-6) var(--hx-space-8);
+		box-sizing: border-box;
+		height: var(--hs-tabbar-height);
+		padding: var(--hx-space-6) var(--hx-space-8)
+			calc(var(--hx-space-6) + env(safe-area-inset-bottom, 0px));
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 		background: var(--hx-color-surface-raised);
 	}
@@ -121,12 +129,21 @@
 		flex: 1;
 	}
 
-	/* Keep the bottom tab bar unobstructed by the floating agent-dock button on phone widths. */
-	.hs-tabbar {
-		z-index: 45;
+	/* The shell already reserves the dock's room here, so the page must not reserve it again. */
+	body:has(.hs-tabbar):has(.hd-root) .home-page.hh-home:not(.hd-root) {
+		padding-bottom: 0;
 	}
 
-	.home-scheme .hd-launch {
-		bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+	/* The agents dock stacks on the tab bar. Its fixed box is .hd-bar, not the button in it. */
+	body:has(.hs-tabbar) .hh-home .hd-bar {
+		bottom: calc(var(--hs-tabbar-height) + var(--hx-space-16));
+	}
+}
+
+/* At the dock's own phone width it is a full-width bar that sits flush on the tab bar. */
+@media (max-width: 560px) {
+	body:has(.hs-tabbar) .hh-home .hd-bar {
+		bottom: var(--hs-tabbar-height);
+		padding-bottom: var(--hx-space-14);
 	}
 }
