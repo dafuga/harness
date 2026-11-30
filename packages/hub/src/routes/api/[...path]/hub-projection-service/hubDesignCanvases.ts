@@ -26,7 +26,7 @@ const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
 /**
  * The canvases committed at a branch's tip, or at one commit, with the artboards of the asked
- * canvas (else the first). Membership was checked by the caller's project read.
+ * canvas (else the first with a readable manifest). Membership was checked by the caller's project read.
  */
 export async function hubDesignCanvases(
 	input: Input,
@@ -34,7 +34,7 @@ export async function hubDesignCanvases(
 ): Promise<DesignCanvasPage> {
 	const { context, branch, branches } = await revision(input, query);
 	const found = await manifests(context);
-	const asked = query.canvas ?? [...found.keys()][0];
+	const asked = query.canvas ?? [...found].find(([, manifest]) => manifest !== null)?.[0];
 	if (query.canvas && !found.has(query.canvas)) return hubFail('not-found');
 	return {
 		commit: context.commit,
