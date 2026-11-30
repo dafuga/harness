@@ -58,7 +58,7 @@ async function proveTmuxPaneIdentity(root: string) {
 
 async function proveGeminiChat(tmux: TrackerTmuxAdapter, root: string, signal: AbortSignal) {
 	const layout = join(root, 'layout-tracker-claude-aqua');
-	writeFileSync(layout, readFileSync(layout, 'utf8').replace(/claude$/, 'agy'));
+	writeFileSync(layout, readFileSync(layout, 'utf8').replace(/claude$/, 'bash'));
 	writeFileSync(join(root, 'submitted'), '0');
 	const [, pane] = await tmux.scan(signal);
 	expect(await tmux.nudge({ pane, cli: 'gemini', message: 'MOCK Hub check' }, signal)).toBe(true);
@@ -86,7 +86,7 @@ const count = existsSync(submitted) ? Number(readFileSync(submitted, 'utf8')) : 
 switch (args[2]) {
 	case 'list-panes': case 'display-message': process.stdout.write(raw + '\\n'); break;
 	case 'capture-pane':
-		if (raw.endsWith('|agy')) {
+		if (raw.endsWith('|bash')) {
 			const input = count === 1 ? 'MOCK Hub check' : 'Auto mode: edits & safe commands auto-approved (shift+tab to cycle)';
 			process.stdout.write('MOCK Antigravity CLI\\n──────────────\\n> ' + input + '\\n──────────────\\n? for shortcuts    auto · Gemini 4 Neon · medium\\n');
 		}
