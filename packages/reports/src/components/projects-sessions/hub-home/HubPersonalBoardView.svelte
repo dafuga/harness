@@ -7,6 +7,7 @@
 	import type { HubArea, HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
+	import type { BoardColumnId } from './hubHomeBoardView.types';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import HubHomeBoard from './HubHomeBoard.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
@@ -21,6 +22,7 @@
 		open,
 		send,
 		receipt,
+		initialColumn,
 		onOpenChat,
 		actions
 	}: {
@@ -30,6 +32,7 @@
 		open: OpenHomeSection;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
+		initialColumn?: BoardColumnId;
 		onOpenChat: (agentId: string) => void;
 		actions: PersonalWorkspaceActions;
 	} = $props();
@@ -85,7 +88,7 @@
 	{/if}
 
 	{#if scope !== 'personal'}
-		<HubHomeBoard {view} {open} {send} {receipt} />
+		<HubHomeBoard {view} {open} {send} {receipt} {initialColumn} />
 	{:else if !visibleReplies.length}
 		<hx-p class="hp-section-meta">No personal tasks open right now.</hx-p>
 	{/if}

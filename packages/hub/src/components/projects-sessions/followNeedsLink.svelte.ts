@@ -14,13 +14,14 @@ function forgetAddress() {
 	if (new URL(location.href).searchParams.has('needs')) replaceState(resolve('/'), {});
 }
 
-/** The board's Needs you number. Pressing it also picks Blocked on a phone's one column. */
-const needsNumber = () => document.querySelector<HTMLElement>('.hb-stat-needs');
+/** Home has the summary shortcut. Tasks has a column selector on phones. */
+const needsShortcut = () =>
+	document.querySelector<HTMLElement>('.hb-stat-needs, .hb-segment[data-column=needs]');
 
 async function showList(close: (() => void) | null) {
 	close?.();
 	await tick();
-	needsNumber()?.click();
+	needsShortcut()?.click();
 	await tick();
 	const list = document.getElementById('hh-needs-title')?.closest('section');
 	list?.scrollIntoView({ block: 'start' });
@@ -32,7 +33,10 @@ async function showAsk(itemId: string, openAsk: OpenHomeCosAsk, close: (() => vo
 	close?.();
 	await tick();
 	// A card behind "Show more" or a filter has no button; the chat opens all the same.
-	const trigger = document.getElementById(`hh-ask-${itemId}`) ?? needsNumber();
+	const trigger =
+		document.getElementById(`hh-ask-${itemId}`) ??
+		document.getElementById('hb-column-needs') ??
+		needsShortcut();
 	if (trigger) openAsk(trigger, itemId);
 }
 
