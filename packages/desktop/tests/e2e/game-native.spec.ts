@@ -28,6 +28,7 @@ import {
 import { beginGameFlow, recordRuntime, recordStartup } from './game-runtime-fixture';
 import { history } from './game-native-history';
 import { nativeImageFixture } from './native-image-fixture';
+import { openHomeProjects } from './support/homeProjects';
 import type { GameDocument } from '../../../game/src/models/game-authoring/Game.types';
 test.setTimeout(120_000);
 async function author(page: Page, dimension: string) {
@@ -166,7 +167,10 @@ for (const { dimension, viewport } of ['2d', '3d'].flatMap((dimension) =>
 			browserErrors.watch(app.context());
 			const page = await app.firstWindow();
 			await page.setViewportSize(viewport);
-			await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeVisible();
+			const projects = await openHomeProjects(page);
+			await expect(
+				projects.getByRole('button', { name: 'Open project', exact: true })
+			).toBeVisible();
 			await recordStartup(app, page, started, dimension);
 			beginGameFlow(page);
 			await test.step('Create a game', () => createNativeGame(page, name, dimension));
@@ -185,7 +189,7 @@ for (const { dimension, viewport } of ['2d', '3d'].flatMap((dimension) =>
 				app.process().kill('SIGKILL');
 				await exited;
 			}
-			await rm(profile, { recursive: true, force: true });
+			await rm(profile, { recursive: true, force: true, maxRetries: 3 });
 			await rm(root, { recursive: true, force: true });
 		}
 	});
