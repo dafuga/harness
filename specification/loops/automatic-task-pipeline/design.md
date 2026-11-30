@@ -14,17 +14,17 @@ Replace long-running coordinator model sessions (which accumulate 5–20 MB of g
    - Validates acyclicity and disjoint `ownerFiles` before any launch.
 2. **SQLite Checkpoint Store** (`pipelineStore.ts`)
    - Persists pipeline runs, per-module status (`pending`, `running`, `verifying`, `landed`, `failed`, `held`), attempt history, model rungs, host placements, verification receipts, quota holds, and idempotent action keys in `bun:sqlite`.
-   - Crash/restart resumes from the exact SQLite state without re-launching already-landed or active modules.
+   - Resume retains landed modules. Reconciliation of active Tracker child sessions still needs a durable launch receipt.
 3. **Capacity & Load Placement Guard** (`capacityGuard.ts`)
    - Queries `tracker place --kind claude --json` (covering `daniel-primary-mbp`, `harbor-mbp-2`, and `dcnuc3` NUC) to select a computer with CPU/RAM/session-slot headroom.
    - Respects `maxConcurrency`; capacity waits never count as failed module attempts.
 4. **Weekly Quota Guard (97% Stop)** (`quotaGuard.ts`)
-   - Checks provider weekly quota before each launch.
+   - Checks provider weekly quota before each launch. Installed Tracker status currently supplies provider holds, so a live fleet run waits for a weekly reading.
    - Holds launches for any provider at `>= 97%` weekly usage (configurable, default `97%`), recording percent, source, and reset timestamp. Quota holds never count as failed module attempts.
 5. **Module Dispatch, Verification, Retry & Escalation** (`pipelineEngine.ts`)
    - Spawns ready modules automatically in isolated git worktrees / Tracker sessions with a small, bounded single-module prompt (feature goal + that module's contract only).
    - Default rung: `claude-haiku-5-5` (medium).
-   - Runs the module's verification command (tests + lint/typecheck) on the produced commit.
+   - Resolves the worker commit and runs the contract's verification command or declared tests from a detached checkout of that revision.
    - **Retry once**: first failure retries automatically on `claude-haiku-5-5` with the capped failure tail.
    - **Escalate by rule**: second failure invokes the one-shot triage hook, then escalates to the next rung (`claude-sonnet-5-5`, medium).
    - **Land passing modules**: fast-forwards / merges verified module commits in dependency order onto the integration branch and records progress via `tracker note`.
@@ -38,6 +38,8 @@ Replace long-running coordinator model sessions (which accumulate 5–20 MB of g
 | 3. Final integration review        | Once after all modules land and integration checks pass | Diff stat + contract list + check summary        | `claude-sonnet-5-5` or `gemini-4-neon:medium`                                                                                                                                             | Catching cross-module semantic wiring issues that isolated unit tests miss.                                           |
 
 Each one-shot runs in a fresh, stateless invocation with a small purpose-built prompt — never a growing chat session.
+
+The CLI starts from an existing contract plan. The Sonnet author and reviewer routes and Opus sampling are defined in policy. Contract generation and review orchestration still need to be wired into task intake.
 
 ## CLI Surface
 
