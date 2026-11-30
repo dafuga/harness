@@ -78,7 +78,7 @@ test(
 	() =>
 		withHost(async (host) => {
 			await host.api('POST', '/autolaunch/prefer', prefer);
-			for (const [title, type, rung, effort] of [
+			for (const [title, type, rung, effort, explicit] of [
 				['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
 				['Design mockups for the synthetic view', 'design', 'fable', 'high'],
 				['Add the synthetic export view', 'default', 'sonnet', 'medium'],
@@ -86,9 +86,9 @@ test(
 				['Write the synthetic module contract', 'contract', 'sonnet', 'medium'],
 				['Repair the synthetic module contract', 'contract', 'sonnet', 'medium'],
 				['Review the synthetic module contract', 'contract', 'sonnet', 'medium'],
-				['Spot-check the synthetic module contract', 'contract-sample', 'opus', 'high']
-			]) {
-				const id = await create(host, title);
+				['Spot-check the synthetic module contract', 'contract-sample', 'opus', 'high', true]
+			] as const) {
+				const id = await create(host, title, explicit ? { kind: type } : {});
 				await launch(host, id);
 				expect(latestRun(host, id), title).toMatchObject({ task_type: type, rung, effort });
 			}

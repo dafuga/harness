@@ -1909,7 +1909,14 @@
 						"description": "The requested Haiku effort, or Haiku medium for auto."
 					}
 				],
-				"errors": []
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The requested model, provider or effort is incompatible with a Haiku module job."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
