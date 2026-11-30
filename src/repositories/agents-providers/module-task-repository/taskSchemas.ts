@@ -55,7 +55,7 @@ const taskDefinition = z.strictObject({
 	taskType: id.optional(),
 	estimatedDifficulty: z.enum(['small', 'medium', 'large']).optional(),
 	model: z.string().trim().min(1).max(150).default('auto'),
-	provider: z.enum(['claude', 'codex']).optional(),
+	provider: z.enum(['claude', 'codex', 'gemini']).optional(),
 	platform: taskPlatformSchema.optional(),
 	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']).optional(),
 	assignee: id.optional()
@@ -70,7 +70,7 @@ export const taskInputSchema = taskDefinition.extend({
 		)
 });
 const result = z.strictObject({
-	provider: z.enum(['claude', 'codex']),
+	provider: z.enum(['claude', 'codex', 'gemini']),
 	model: text,
 	intelligence: text,
 	reportedModel: z.string().nullable(),

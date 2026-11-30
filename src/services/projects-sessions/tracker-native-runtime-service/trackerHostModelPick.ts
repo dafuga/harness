@@ -2,7 +2,12 @@
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type {
+	TrackerEarlierChoice,
+	TrackerModelSelectionOptions
+} from '../../../utils/agents-providers/pickTrackerModel.types';
 import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTrackerModelFromRuns';
+import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
 import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
@@ -10,6 +15,7 @@ import type {
 	TrackerDispatchItem,
 	TrackerRetryAttempt
 } from '../../agents-providers/TrackerDispatcherService.types';
+import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
@@ -18,6 +24,8 @@ import {
 	trackerClaudePreferredUntil
 } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
+import { trackerProviderHold } from './trackerProviderHolds';
+import { trackerQuotaRemaining } from './trackerQuotaReading';
 
 /**
  * Model selection and run limits for one host. Unset limits keep the dispatcher's defaults.
@@ -26,27 +34,29 @@ import { trackerTaskTable } from './trackerTaskTable';
 export function trackerHostModelPolicy(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	{ ladderConfig, now }: { ladderConfig?: TrackerLadderConfig; now?: () => number }
+	{
+		ladderConfig,
+		now,
+		platform = process.platform
+	}: { ladderConfig?: TrackerLadderConfig; now?: () => number; platform?: typeof process.platform }
 ) {
 	const history = new TrackerRunReadRepository(store.database, store.node);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
-	// Read on every choice: the operator can turn the preference on or off while launches wait.
-	const selection = () => {
-		const at = now?.() ?? Date.now();
-		return {
-			cfg: ladderConfig,
-			now: at,
-			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
-			claudePreferredSince: trackerClaudePreferredSince(store, at),
-			taskTable: trackerTaskTable(store, ladderConfig?.autolaunch?.modelStatusFile, at)
-		};
-	};
+	const clock = { now: now ?? Date.now, platform };
+	const selection = hostSelection(store, config, ladderConfig?.autolaunch, clock);
 	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
-	const withEvidence = (item: TrackerDispatchItem, failing?: TrackerRetryAttempt) => {
+	const withEvidence = (
+		item: TrackerDispatchItem,
+		failing?: TrackerRetryAttempt,
+		target?: string
+	) => {
 		const saved = history.list({ itemId: item.id });
 		const notes = items.getStored(item.id).notes_log;
-		return { ...selection(), evidence: trackerRetryEvidence(saved, notes, failing) };
+		return {
+			...selection(target ?? item.launch?.target ?? ''),
+			evidence: trackerRetryEvidence(saved, notes, failing)
+		};
 	};
 	return {
 		maxRetries,
@@ -54,18 +64,86 @@ export function trackerHostModelPolicy(
 		stallMinutes,
 		maxRunMinutes,
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
-		pickModel(item: TrackerDispatchItem) {
+		pickModel(item: TrackerDispatchItem, target?: string) {
 			try {
-				return pickTrackerModelFromRuns(item, () => history.finished(), withEvidence(item));
+				return pickTrackerModelFromRuns(
+					item,
+					() => history.finished(),
+					withEvidence(item, undefined, target)
+				);
 			} catch {
 				return { error: 'Tracker model cannot be selected for this task' };
 			}
 		},
 		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>
 			retryTrackerModel(item, run, withEvidence(item, run)),
-		redirectPick: (
-			item: TrackerDispatchItem,
-			rung: { cli: string; model: string; effort?: string | null }
-		) => redirectTrackerRung(item, rung, withEvidence(item))
+		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
+			redirectHostPick(item, rung, withEvidence(item))
 	};
+}
+
+function hostSelection(
+	store: TrackerPersistenceService,
+	config: TrackerHostLaunchConfig,
+	routing: TrackerLadderConfig['autolaunch'],
+	{ now, platform }: { now: () => number; platform: typeof process.platform }
+) {
+	const gemini =
+		'managed' in config && config.managed.native?.agy && routing?.gemini?.enabled !== false;
+	// Read the policy again for each choice so waiting launches follow the current settings.
+	return (target: string): TrackerModelSelectionOptions => {
+		const at = now();
+		const table = trackerTaskTable(store, routing?.modelStatusFile, at);
+		const local = canonicalNode(target, {}) === store.node;
+		const geminiPlacement =
+			gemini && local
+				? localGeminiPlacement(store, table?.defaultGemini, { now: at, platform })
+				: undefined;
+		return {
+			cfg: {
+				autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: !!geminiPlacement } }
+			},
+			now: at,
+			geminiPlacement,
+			geminiClaudeFallback:
+				local && !geminiPlacement && !!table?.defaultGemini && claudeFallbackAvailable(store, at),
+			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			claudePreferredSince: trackerClaudePreferredSince(store, at),
+			taskTable: table
+		};
+	};
+}
+
+function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {
+	return !!trackerProviderHold(store, 'codex', at) && !trackerProviderHold(store, 'claude', at);
+}
+
+/** Due work can transfer before claim. Only the receiving host knows its CLI and usage. */
+function localGeminiPlacement(
+	store: TrackerPersistenceService,
+	defaultGemini: 'neon' | undefined,
+	{ now, platform }: { now: number; platform: typeof process.platform }
+) {
+	if (trackerProviderHold(store, 'gemini', now)) return undefined;
+	if (defaultGemini) {
+		// Only the Mac app publishes a reading. Elsewhere the launch preflight and quota hold decide.
+		const unread = platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null;
+		return unread ? undefined : 'neon';
+	}
+	const low = (provider: 'claude' | 'codex') =>
+		Boolean(trackerProviderHold(store, provider, now)) ||
+		(trackerQuotaRemaining(provider, now) ?? 100) < 25;
+	return low('claude') && low('codex') ? 'overflow' : 'simple';
+}
+
+function redirectHostPick(
+	item: TrackerDispatchItem,
+	rung: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	const redirected = redirectTrackerRung(item, rung, options);
+	if (redirected || item.model || item.launch?.source === 'recovery') return redirected;
+	if (!options.geminiPlacement && rung.cli !== 'gemini') return null;
+	const localPick = pickTrackerModel(item, options);
+	return localPick.rung.cli === rung.cli ? null : localPick;
 }

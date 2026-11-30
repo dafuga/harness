@@ -1,4 +1,5 @@
 import { noop, text, type PreviewCases } from './shared';
+import { designPreviewPage } from './designCanvasPreviews';
 
 const markdown = `# Order notifications
 
@@ -32,6 +33,20 @@ const shown = {
 
 /** A synthetic spec with a table and a diagram, shared by the three parts of the spec view. */
 export const specViewCases: PreviewCases = {
+	'reports.component.planning-collaboration-ask-design-viewer': {
+		canvas: designPreviewPage.canvas,
+		votes: new Map([[1, true]])
+	},
+	'reports.component.projects-sessions-delivery-review-actions': {
+		votes: new Map([
+			[1, true],
+			[2, false]
+		]),
+		busy: false,
+		feedback: null,
+		onapprove: noop,
+		onsubmit: noop
+	},
 	'reports.component.explorer-ui-explorer-kit-spec-document-view': {
 		attachment,
 		load: shown.load

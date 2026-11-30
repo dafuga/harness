@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"revision": "278130410c89844a4c773f485d08b77209cc03c8",
+	"bugClass": {
+		"id": "truncated-title-match",
+		"title": "Matching uses a shortened stored title",
+		"cause": "A long title is truncated or normalized before being stored, then later matching compares against that shortened value rather than the submitted title. This can cause distinct goals or records sharing the same short prefix to be confused, especially on retry paths.",
+		"criteria": "Include a site when its matching or deduplication path compares a submitted long title or name with a persisted, truncated or length-limited version of that field. The cause may occur on initial matching or only after a retry. Also include cases where distinct records with a shared short prefix are matched as the same item.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "slice(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "substring(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "substr(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "maxLength",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "maxlength",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "slice",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "substring",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "substr",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "title",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "goal",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"title",
+			"goal",
+			"retry",
+			"match",
+			"truncate",
+			"length"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

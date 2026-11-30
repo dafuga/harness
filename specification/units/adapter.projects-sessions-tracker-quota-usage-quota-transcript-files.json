@@ -1,0 +1,166 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-files",
+	"uid": "u_thrlgr4nxc",
+	"kind": "adapter",
+	"title": "quotaTranscriptFiles",
+	"responsibility": "Owns the quotaTranscriptFiles integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles.ts"],
+		"symbols": ["quotaTranscriptFiles", "readQuotaTranscript", "missingQuotaPath"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "quotaTranscriptFiles.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "quotaTranscriptFiles.depth",
+				"type": "number",
+				"required": false,
+				"default": 0
+			},
+			{
+				"name": "readQuotaTranscript.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readQuotaTranscript.cutoff",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readQuotaTranscript.receive",
+				"type": "(line: string) => void",
+				"required": true
+			},
+			{
+				"name": "missingQuotaPath.error",
+				"type": "Error & { code?: string }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "quotaTranscriptFiles",
+				"type": "Promise<string[]>"
+			},
+			{
+				"name": "readQuotaTranscript",
+				"type": "unknown"
+			},
+			{
+				"name": "missingQuotaPath",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "quotaTranscriptFiles",
+				"inputs": [
+					{
+						"name": "quotaTranscriptFiles.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "quotaTranscriptFiles.depth",
+						"type": "number",
+						"required": false,
+						"default": 0
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaTranscriptFiles",
+						"type": "Promise<string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readQuotaTranscript",
+				"inputs": [
+					{
+						"name": "readQuotaTranscript.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readQuotaTranscript.cutoff",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readQuotaTranscript.receive",
+						"type": "(line: string) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readQuotaTranscript",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "missingQuotaPath",
+				"inputs": [
+					{
+						"name": "missingQuotaPath.error",
+						"type": "Error & { code?: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingQuotaPath",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

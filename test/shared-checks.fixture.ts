@@ -4,10 +4,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
-const cli = resolve('scripts/shared-checks.ts');
+const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
 const resources = resolve(
 	'src/services/execution-runtimes/resource-queue-service/ResourceQueueRepository.ts'
 );

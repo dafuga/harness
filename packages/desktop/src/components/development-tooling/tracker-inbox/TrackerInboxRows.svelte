@@ -107,7 +107,7 @@
 						>{/if}
 				{:else}
 					<hx-span class="tag tag-{row.bucket}">{bucketLabels[row.bucket]}</hx-span>
-					<hx-span class="title">{row.header.title}</hx-span>
+					<hx-span class="title item-title" title={row.header.title}>{row.header.title}</hx-span>
 					<hx-span class="meta"
 						>{row.header.project} · {row.header.id} · {trackerStageLabels[
 							row.header.stage ?? 'idea'

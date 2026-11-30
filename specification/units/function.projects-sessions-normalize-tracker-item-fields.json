@@ -217,7 +217,7 @@
 			{
 				"name": "TrackerItemRequestError",
 				"type": "thrown",
-				"description": "Invalid Tracker input carries status 400. A title over 70 Unicode code points after trimming directs the caller to put details in the notes."
+				"description": "Invalid Tracker input carries status 400. Titles retain their full text for the journal writer, which shortens overlong titles and records the original."
 			}
 		],
 		"errorStatus": "found",
@@ -495,7 +495,7 @@
 					{
 						"name": "TrackerItemRequestError",
 						"type": "thrown",
-						"description": "Invalid supplied fields are rejected, including empty titles or titles over 70 Unicode code points after trimming."
+						"description": "Invalid supplied fields, including empty titles, are rejected. The journal writer enforces title length."
 					}
 				],
 				"errorStatus": "declared"

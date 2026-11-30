@@ -1,0 +1,196 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor",
+	"uid": "u_tvt5wksz4d",
+	"kind": "service",
+	"title": "TrackerCosSupervisorService",
+	"responsibility": "Owns the TrackerCosSupervisorService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/TrackerCosSupervisorService.ts",
+			"src/services/projects-sessions/TrackerCosSupervisorService.types.ts"
+		],
+		"symbols": [
+			"TrackerCosSupervisorService",
+			"TrackerCosSupervisorService.constructor",
+			"TrackerCosSupervisorService.pause",
+			"TrackerCosSupervisorService.inspect",
+			"TrackerCosSupervisorService.tick",
+			"CosSupervisorOptions",
+			"CosRestartMode",
+			"CosSupervisorState",
+			"CosRestartPlan",
+			"CosObservation",
+			"CosTickReport"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerCosSupervisorService.constructor.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "TrackerCosSupervisorService.pause.paused",
+				"type": "boolean",
+				"required": false,
+				"default": true
+			},
+			{
+				"name": "TrackerCosSupervisorService.inspect.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "TrackerCosSupervisorService.tick.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerCosSupervisorService.pause",
+				"type": "void"
+			},
+			{
+				"name": "TrackerCosSupervisorService.inspect",
+				"type": "unknown"
+			},
+			{
+				"name": "TrackerCosSupervisorService.tick",
+				"type": "Promise<CosTickReport>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerCosSupervisorService.pause",
+				"inputs": [
+					{
+						"name": "TrackerCosSupervisorService.pause.paused",
+						"type": "boolean",
+						"required": false,
+						"default": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerCosSupervisorService.pause",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerCosSupervisorService.inspect",
+				"inputs": [
+					{
+						"name": "TrackerCosSupervisorService.inspect.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerCosSupervisorService.inspect",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerCosSupervisorService.tick",
+				"inputs": [
+					{
+						"name": "TrackerCosSupervisorService.tick.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerCosSupervisorService.tick",
+						"type": "Promise<CosTickReport>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerCosSupervisorService.constructor",
+				"inputs": [
+					{
+						"name": "TrackerCosSupervisorService.constructor.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerCosSupervisorService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-cos-supervisor-cos-host-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-cos-supervisor-observe-cos-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-cos-session-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-cos-supervisor-state",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-plan-cos-restart",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-report-cos-restart",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/TrackerCosSupervisorService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/TrackerCosSupervisorService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

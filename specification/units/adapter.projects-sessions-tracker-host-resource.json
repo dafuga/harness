@@ -15,6 +15,7 @@
 			"TrackerHostResourceAdapter.cores",
 			"TrackerHostResourceAdapter.load",
 			"TrackerHostResourceAdapter.memory",
+			"TrackerHostResourceAdapter.refresh",
 			"TrackerHostResourceAdapter.volume"
 		]
 	},
@@ -44,6 +45,10 @@
 			{
 				"name": "TrackerHostResourceAdapter.memory",
 				"type": "unknown"
+			},
+			{
+				"name": "TrackerHostResourceAdapter.refresh",
+				"type": "Promise<void>"
 			},
 			{
 				"name": "TrackerHostResourceAdapter.volume",
@@ -90,6 +95,18 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerHostResourceAdapter.refresh",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerHostResourceAdapter.refresh",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerHostResourceAdapter.volume",
 				"inputs": [
 					{
@@ -130,6 +147,16 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-machine-sampler-adapter-read-tracker-memory",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-machine-sampler-adapter-tracker-memory-parsers",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.projects-sessions-tracker-host-resources-types",
 			"via": "import",

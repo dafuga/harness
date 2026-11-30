@@ -98,7 +98,9 @@ test('a model-quality incident note on Opus sends the next launch to Fable', () 
 		expect(latestRun(host, id).model).toBe('claude-fable-5-2');
 	}));
 
-test('a lost session relaunches one rung up, and a context handoff keeps its model', () =>
+const killed = 'session exited without tracker done (exit 137)';
+
+test('a crash keeps its model once, climbs after a failed restart, and a handoff keeps it', () =>
 	withHost(async (host) => {
 		await host.api('POST', '/autolaunch/prefer', prefer);
 		const id = await create(host, 'Add the synthetic export view');
@@ -113,9 +115,13 @@ test('a lost session relaunches one rung up, and a context handoff keeps its mod
 			ended_at: start + 600_000
 		};
 		const item = items.getStored(id);
+		const sameRung = { model: 'claude-sonnet-5-5', effort: 'medium' };
+		for (const crash of [lost, { ...lost, outcome: 'failed' as const, failure_reason: killed }]) {
+			expect(recoveryRung(crash, item, quotaNode, true)).toMatchObject(sameRung);
+			expect(recoveryRung(crash, item, quotaNode, true)).not.toHaveProperty('climbFrom');
+		}
 		expect(recoveryRung(lost, item, quotaNode)).toMatchObject({
-			model: 'claude-sonnet-5-5',
-			effort: 'medium',
+			...sameRung,
 			climbFrom: { effort: 'medium' }
 		});
 		const note = {

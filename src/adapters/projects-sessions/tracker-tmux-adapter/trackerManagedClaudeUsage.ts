@@ -7,6 +7,7 @@ import { trackerClaudeTokenUsage } from '../../../utils/agents-providers/tracker
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import type { TrackerHostLaunchPort } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type { TrackerUsageCache, TrackerUsageLine } from './trackerManagedClaudeUsage.types';
 
 const transcriptBytes = 256 * 1024 * 1024;
 
@@ -14,7 +15,7 @@ const transcriptBytes = 256 * 1024 * 1024;
 export function trackerManagedClaudeUsage(
 	projects: string
 ): NonNullable<TrackerHostLaunchPort['readUsage']> {
-	const cache = new Map<string, { stamp: string; lines: string[] }>();
+	const cache: TrackerUsageCache = new Map();
 	return async (run, signal) => {
 		const attempt = trackerManagedToken(run.node, attemptKey(run));
 		const session = trackerClaudeSessionId(attempt);
@@ -22,7 +23,9 @@ export function trackerManagedClaudeUsage(
 		const lines: string[] = [];
 		for (const path of await sessionTranscripts(projects, { session, attempt })) {
 			signal.throwIfAborted();
-			lines.push(...(await usageLines(path, cache)));
+			// A resumed conversation starts as a copy of the crashed one, billed to that run.
+			for (const { at, line } of await usageLines(path, cache))
+				if (!(at < run.queued_at)) lines.push(line);
 		}
 		return trackerClaudeTokenUsage(lines);
 	};
@@ -50,7 +53,7 @@ async function sessionTranscripts(
 }
 
 /** Only lines carrying usage are kept, and an unchanged file is not read again. */
-async function usageLines(path: string, cache: Map<string, { stamp: string; lines: string[] }>) {
+async function usageLines(path: string, cache: TrackerUsageCache) {
 	const file = await open(
 		path,
 		constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
@@ -62,7 +65,7 @@ async function usageLines(path: string, cache: Map<string, { stamp: string; line
 		const stamp = `${stat.size}:${stat.mtimeMs}`;
 		const known = cache.get(path);
 		if (known?.stamp === stamp) return known.lines;
-		const lines: string[] = [];
+		const lines: TrackerUsageLine[] = [];
 		for await (const line of file.readLines({ autoClose: false }))
 			if (line.includes('"usage"')) lines.push(usageOnly(line));
 		cache.set(path, { stamp, lines });
@@ -73,11 +76,12 @@ async function usageLines(path: string, cache: Map<string, { stamp: string; line
 }
 
 /** Drop message text before anything is held in memory. */
-function usageOnly(line: string): string {
+function usageOnly(line: string): TrackerUsageLine {
 	try {
-		const { id, model, usage } = JSON.parse(line).message ?? {};
-		return JSON.stringify({ id, model, usage });
+		const { message, timestamp } = JSON.parse(line);
+		const { id, model, usage } = message ?? {};
+		return { at: Date.parse(timestamp), line: JSON.stringify({ id, model, usage }) };
 	} catch {
-		return '';
+		return { at: NaN, line: '' };
 	}
 }

@@ -22,14 +22,18 @@
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
-	import HubHomeBoard from '$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
+	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
+	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
+	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
 	let selected = $state<HomeSection | null>(null);
@@ -83,6 +87,7 @@
 		trackerConnected: overview?.status === 'ready',
 		quotaConnected: Array.isArray(snapshot?.providers.quota),
 		providerPreference: snapshot?.providerPreference,
+		quotaUsage: snapshot?.quotaUsage,
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);
@@ -103,6 +108,7 @@
 		);
 	}
 	onMount(() => {
+		void personal.load();
 		const stop = source.onRefresh(listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
@@ -169,7 +175,17 @@
 					receipt={source.receipt}
 					{needsOnly}
 				/>
-			{:else}<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />{/if}
+			{:else}<HubPersonalWorkspace
+					{view}
+					personal={personal.snapshot}
+					actions={personal.actions}
+					{open}
+					send={source.send}
+					receipt={source.receipt}
+					{initialPage}
+				>
+					{#snippet accountPanel()}<AccountMenu />{/snippet}
+				</HubPersonalWorkspace>{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs

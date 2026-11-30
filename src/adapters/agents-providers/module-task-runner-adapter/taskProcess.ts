@@ -3,8 +3,6 @@
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
-import { StringDecoder } from 'node:string_decoder';
 import type {
 	TaskPlatform,
 	TaskRunInput
@@ -15,13 +13,12 @@ import {
 	ManagedProviderDockerAdapter,
 	managedProviderDockerResources
 } from '../ManagedProviderDockerAdapter';
-import { TaskOutputOverflowError, type TaskChild } from './taskProcess.types';
 import { resourceWork } from '../../../utils/execution-runtimes/resourceWork';
 import type { ResourceContext } from '../../../core/execution-runtimes/resourceTypes';
 import { ProviderRequestGate } from './ProviderRequestGate';
 import { guardedProviderCommand } from './provider-request-gate/providerDestination';
 import { ModuleTaskRunError } from './ModuleTaskRunError';
-import { processMonitor, killGroup } from './taskProcessMonitor';
+import { collectTaskProcess } from './collectTaskProcess';
 import { hardContextTokens, providerCompactionTokens } from './sessionPolicy';
 
 /** Keep native subscription auth on this host. The Docker pilot runs offline. */
@@ -103,69 +100,20 @@ async function runNativeTaskProcess(
 	try {
 		if (input.provider === 'claude') env.ANTHROPIC_BASE_URL = gate.origin;
 		const guarded = guardedProviderCommand(command, input.provider, gate.origin);
-		const child = spawn(guarded[0], guarded.slice(1), {
+		const argv = input.provider === 'gemini' ? [...guarded, '--print', input.prompt] : guarded;
+		const child = spawn(argv[0], argv.slice(1), {
 			cwd: input.cwd,
 			env,
 			stdio: 'pipe',
 			detached: process.platform !== 'win32'
 		});
 		if (child.pid) resources.track(child.pid);
-		return await collectTaskProcess(child, input, meter, gate);
+		return await collectTaskProcess(child, input, meter, { gate });
 	} finally {
 		await gate.close();
 	}
 }
 
-function collectTaskProcess(
-	child: TaskChild,
-	input: TaskRunInput,
-	meter: ProviderSessionAdapter,
-	gate?: ProviderRequestGate
-): Promise<TaskProcessResult> {
-	const controller = processMonitor(child, input, meter, gate);
-	const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
-	lines.on('line', (line) => {
-		meter.event(line);
-		if (input.provider === 'claude') controller.sample();
-	});
-	const decoder = new StringDecoder('utf8');
-	const outputBytes = parsePositiveIntegerEnvironmentValue(
-		process.env.HARNESS_TASK_OUTPUT_BYTES,
-		8_000_000
-	);
-	let stdout = '';
-	let overflow = false;
-	child.stdout.on('data', (chunk: Buffer) => {
-		if (overflow) return;
-		stdout += decoder.write(chunk);
-		if (stdout.length <= outputBytes) return;
-		overflow = true;
-		killGroup(child);
-	});
-	child.stderr.resume();
-	child.stdin.on('error', () => {});
-	return new Promise((resolve, reject) => {
-		let launchError: Error | undefined;
-		child.once('error', (error) => {
-			launchError = error;
-		});
-		child.once('close', (code) => {
-			const stop = controller.close();
-			if (launchError) reject(launchError);
-			else if (overflow && !stop)
-				reject(new TaskOutputOverflowError('Task CLI output exceeded its bound.'));
-			else
-				resolve({
-					code: code ?? 1,
-					stdout: stdout + decoder.end(),
-					observation: meter.summary(),
-					preRequestEstimateTokens: gate?.blockedEstimate,
-					stop
-				});
-		});
-		child.stdin.end(input.prompt);
-	});
-}
 export function parsePositiveIntegerEnvironmentValue(
 	value: string | undefined,
 	fallback: number

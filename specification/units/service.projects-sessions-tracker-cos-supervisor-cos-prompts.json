@@ -1,0 +1,55 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-cos-prompts",
+	"uid": "u_ibrwzsw3iu",
+	"kind": "service",
+	"title": "cosPrompts",
+	"responsibility": "Owns the cosPrompts service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-cos-supervisor/cosPrompts.ts"],
+		"symbols": ["chiefOfStaffPrompts", "testSessionPrompts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "chiefOfStaffPrompts",
+				"type": "Record<CosRestartMode, string>"
+			},
+			{
+				"name": "testSessionPrompts",
+				"type": "Record<CosRestartMode, string>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosPrompts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosPrompts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

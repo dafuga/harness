@@ -3,6 +3,7 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { OverviewSnapshot, ProjectState } from '../project-overview/projectOverview.types';
 import type * as Planning from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import type { HomeLiveOverview } from './homeLive.types';
+import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
@@ -156,7 +157,7 @@ export interface HomeLimit {
 
 export interface HomeSubscription {
 	id: string;
-	provider: 'claude' | 'codex';
+	provider: 'claude' | 'codex' | 'gemini';
 	plan: string | null;
 	account: string | null;
 	readAt: string;
@@ -203,6 +204,8 @@ export interface OwnerHomeSnapshot {
 	scheduled: HomeRun[];
 	overdue?: HomeRun[];
 	providers: HomeProviderReadings;
+	/** Usage summaries carried by the linked computer, newest per Tracker host. */
+	quotaUsage?: FleetQuotaUsageEntry[];
 	/**
 	 * Every project, session and run. Only a linked computer's answer over the encrypted
 	 * connection carries it. Display rows can be cached locally for this account.

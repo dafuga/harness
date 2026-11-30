@@ -111,6 +111,25 @@ const limit = (id: string, label: string, left: number, resetsAt: string | null 
 	resetsAt
 });
 
+test('the Antigravity card keeps its Gemini and Claude/GPT limits in one subscription', () => {
+	const gemini = {
+		...subscription([], new Date(now).toISOString()),
+		id: 'gemini',
+		provider: 'gemini' as const,
+		limits: [
+			limit('weekly', 'Weekly · Gemini', 99.99),
+			limit('session', '5-hour · Gemini', 99.98),
+			limit('weekly-claude-gpt', 'Weekly · Claude and GPT', 100),
+			limit('session-claude-gpt', '5-hour · Claude and GPT', 100)
+		]
+	};
+	const windows = quotaWindows(gemini.provider, gemini.limits);
+	expect(windows.main).toMatchObject({ id: 'weekly', left: 99.99 });
+	expect(windows.short).toMatchObject({ id: 'session', left: 99.98 });
+	expect(windows.others.map(({ id }) => id)).toEqual(['weekly-claude-gpt', 'session-claude-gpt']);
+	expect(quotaPills([gemini], now).at(-1)?.text).toBe('Gemini weekly 99.99% left · 5h 99.98% left');
+});
+
 test('the weekly all-model limit is each main reading and the 5-hour one is secondary', () => {
 	const claude = quotaWindows('claude', [
 		limit('session', '5-hour window', 91),

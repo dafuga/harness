@@ -56,6 +56,15 @@ export class TrackerRunReadRepository {
 		return this.select('runs', "WHERE state IN ('queued','running','verifying') ORDER BY id", []);
 	}
 
+	/** Local attempts whose transcripts may contribute to a recent usage window. */
+	localQuotaAttempts(since: number) {
+		return this.select(
+			'runs',
+			'WHERE started_at IS NOT NULL AND (ended_at IS NULL OR ended_at > ?)',
+			[since]
+		).map((run) => ({ ...run, node: this.node }));
+	}
+
 	pendingEvents(): number | undefined {
 		if (!this.hasTable('launch_events')) return undefined;
 		const row = this.database

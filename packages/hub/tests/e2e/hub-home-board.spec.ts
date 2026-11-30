@@ -68,15 +68,17 @@ for (const size of ['desktop', 'phone'] as const)
 	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
 		page
 	}) => {
-		const chats = await boardHome(page, size);
+		const title =
+			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
+		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
 		await showColumn(page, 'Needs you');
-		await expect(titles(page, 'Needs you')).toHaveText(['Pick the seed catalogue layout']);
+		await expect(titles(page, 'Needs you')).toHaveText([title]);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
 		await captureNeedsYou(page, `board-${size}`);
 		await expect(card.getByRole('button'), 'One answer target per card').toHaveCount(1);
-		const trigger = card.getByRole('button', { name: 'Answer Pick the seed catalogue layout' });
+		const trigger = card.getByRole('button', { name: 'Answer ' + title });
 		const panel = cardPanel(page);
 		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });
 		const background = () => card.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -89,6 +91,9 @@ for (const size of ['desktop', 'phone'] as const)
 		await page.mouse.up();
 		await expect(panel).toBeVisible();
 		await captureNeedsYou(page, `answer-panel-${size}`);
+		const heading = panel.getByRole('heading', { name: title, exact: true });
+		await expect(heading).toHaveAttribute('title', title);
+		await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
 		await close.click();
 		await expect(trigger).toBeFocused();
 		for (const key of ['Enter', 'Space']) {

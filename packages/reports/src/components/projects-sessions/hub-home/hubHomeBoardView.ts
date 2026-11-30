@@ -8,7 +8,7 @@ import type {
 	HomeOpenAsk,
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { count, staleReading } from './hubHomePresentation';
+import { count, quotaProvidersFor, staleReading } from './hubHomePresentation';
 import { quotaWindows } from './hubQuotaWindows';
 import { askedCards } from './hubHomeBoardAsks';
 import type {
@@ -160,7 +160,7 @@ export function boardComputer(machine: HomeComputer) {
 	const { name, status, agentCount, remoteRuns } = machine;
 	const offline = status === 'offline';
 	const resources = offline ? {} : (machine.resources ?? {});
-	const sessions = agentCount ?? remoteRuns;
+	const sessions = offline ? 0 : (agentCount ?? remoteRuns);
 	return {
 		name,
 		status,
@@ -168,7 +168,7 @@ export function boardComputer(machine: HomeComputer) {
 		cpu: cpuReading(resources),
 		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
-		activity: offline || sessions === undefined ? undefined : count(sessions, 'session')
+		activity: sessions === undefined ? 'Sessions unavailable' : count(sessions, 'session')
 	};
 }
 
@@ -177,7 +177,7 @@ export function boardComputer(machine: HomeComputer) {
  * there is no limit to show.
  */
 export function boardQuota(quota: HomeSubscription[], now: number) {
-	return (['claude', 'codex'] as const).map((provider) => {
+	return quotaProvidersFor(quota).map((provider) => {
 		const own = quota.find((entry) => entry.provider === provider);
 		const limits = own && !staleReading(own.readAt, now) ? own.limits : [];
 		return { provider, ...quotaWindows(provider, limits) };

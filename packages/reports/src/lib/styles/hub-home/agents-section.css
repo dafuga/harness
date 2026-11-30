@@ -92,6 +92,34 @@
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-xs);
 }
+.hh-home .hh-agent-card-link {
+	display: block;
+	padding: 0;
+}
+.hh-home .hh-agent-hit {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--hx-space-12);
+	width: 100%;
+	min-height: var(--hx-space-44);
+	padding: var(--hx-space-12);
+	border: none;
+	border-radius: inherit;
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+}
+.hh-home .hh-agent-hit:hover {
+	background: var(--hx-color-surface-raised);
+}
+.hh-home .hh-agent-hit:active {
+	background: var(--hx-color-background);
+}
+.hh-home .hh-agent-arrow {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-lg);
+}
 .hh-home .hh-agent-chat {
 	min-height: var(--hx-space-44);
 	white-space: nowrap;

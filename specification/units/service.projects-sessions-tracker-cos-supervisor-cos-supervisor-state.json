@@ -1,0 +1,180 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-cos-supervisor-state",
+	"uid": "u_jxb7pgyh3k",
+	"kind": "service",
+	"title": "cosSupervisorState",
+	"responsibility": "Owns the cosSupervisorState service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState.ts",
+			"src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState.types.ts"
+		],
+		"symbols": ["readCosState", "writeCosState", "cosPaused", "pauseCos", "CosStateLocation"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readCosState.location",
+				"type": "CosStateLocation",
+				"required": true
+			},
+			{
+				"name": "writeCosState.location",
+				"type": "CosStateLocation",
+				"required": true
+			},
+			{
+				"name": "writeCosState.state",
+				"type": "CosSupervisorState",
+				"required": true
+			},
+			{
+				"name": "cosPaused.location",
+				"type": "CosStateLocation",
+				"required": true
+			},
+			{
+				"name": "pauseCos.location",
+				"type": "CosStateLocation",
+				"required": true
+			},
+			{
+				"name": "pauseCos.paused",
+				"type": "boolean",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readCosState",
+				"type": "CosSupervisorState"
+			},
+			{
+				"name": "writeCosState",
+				"type": "void"
+			},
+			{
+				"name": "cosPaused",
+				"type": "unknown"
+			},
+			{
+				"name": "pauseCos",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readCosState",
+				"inputs": [
+					{
+						"name": "readCosState.location",
+						"type": "CosStateLocation",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCosState",
+						"type": "CosSupervisorState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeCosState",
+				"inputs": [
+					{
+						"name": "writeCosState.location",
+						"type": "CosStateLocation",
+						"required": true
+					},
+					{
+						"name": "writeCosState.state",
+						"type": "CosSupervisorState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeCosState",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosPaused",
+				"inputs": [
+					{
+						"name": "cosPaused.location",
+						"type": "CosStateLocation",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosPaused",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pauseCos",
+				"inputs": [
+					{
+						"name": "pauseCos.location",
+						"type": "CosStateLocation",
+						"required": true
+					},
+					{
+						"name": "pauseCos.paused",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pauseCos",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,61 @@
+{
+	"name": "pbxsvb-ask-design",
+	"goal": "Open pinned design artboards inside the ask dialog and navigate them across web and native layouts",
+	"createdAt": "2026-11-29T23:20:57.304Z",
+	"updatedAt": "2026-11-29T23:26:35.924Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:22:11.264Z",
+			"evidence": "GitHub tree design attachments are listed with bytes=0, and ViewSpecModal shows external-only prose. Expected an inline commit-pinned canvas with the answer controls still available."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:23:35.969Z",
+			"evidence": "hub-home-view-spec.spec.ts only publishes a Markdown spec attachment: its document fixture and assertions never select a zero-byte GitHub design. Extend the same ask flow and run desktop, tablet and phone. Fixture is network-free and costs $0; a real signed-in check is expected to take about one minute per viewport."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:26:35.924Z",
+			"evidence": "Committed View Design browser fixture reaches the dialog at all three widths and cannot find the Personal desktop heading in an inline iframe."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -2053,6 +2053,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.projects-sessions-tracker-cutover",
 			"via": "import",
 			"origin": "derived"

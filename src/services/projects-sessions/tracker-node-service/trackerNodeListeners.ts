@@ -1,5 +1,6 @@
 // @harness-uid u_gvqtr5mdwv
 import { trackerWatchdogResponse } from './trackerWatchdogResponse';
+import { trackerQuotaUsageResponse } from './trackerQuotaUsageResponse';
 import { reportDuplicateAdd } from './trackerDuplicateAdd';
 import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -137,6 +138,8 @@ function trackerOperationalApi(
 	path: string
 ) {
 	switch (`${request.method} ${path}`) {
+		case 'GET /quota-usage':
+			return trackerQuotaUsageResponse(runtime.fleetSamples?.() ?? []);
 		case 'GET /watchdog/dry-run':
 		case 'GET /needs-attention':
 		case 'GET /watchdog/alerts':

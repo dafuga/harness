@@ -46,7 +46,7 @@ if (basename(process.argv[1]) === 'codex') {
 		].map(JSON.stringify).join('\\n') + '\\n', { mode: 0o600, flag: 'wx' });
 	}
 }
-const briefPath = argv.includes('--brief') ? argv[argv.indexOf('--brief') + 1] : argv.at(-1)?.match(/^Read your brief at (.+) and do that work/)[1];
+const briefPath = argv.includes('--brief') ? argv[argv.indexOf('--brief') + 1] : argv.at(-1)?.match(/Read your brief at (.+?) and /)[1];
 appendFileSync(join(process.env.HOME, 'invoked.ndjson'), JSON.stringify({
 	argv, cwd: process.cwd(), image: process.env.HARNESS_TASK_DOCKER_IMAGE ?? null,
 	user: process.env.USER ?? null, harnessExecutable: process.env.HARNESS_EXECUTABLE ?? null, secret: Boolean(process.env.FIXTURE_SECRET),

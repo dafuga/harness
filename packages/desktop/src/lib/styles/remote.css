@@ -125,16 +125,12 @@
 	font-size: var(--hx-type-size-compact);
 }
 
-/*
- * The iOS shell draws edge to edge. The page keeps clear of the status bar and the home
- * indicator by the physical insets of the phone; nothing else of the layout changes.
- */
+/* iOS edge-to-edge safe-area insets for body, top-layer dialogs, fixed overlays, and tab bars. */
 html[data-environment='capacitor'] body {
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
 		env(safe-area-inset-left);
 	background: var(--hx-color-background);
 }
-/* While the page scrolls, what moves up must not show behind the clock of the status bar. */
 html[data-environment='capacitor'] body::before {
 	content: '';
 	position: fixed;
@@ -146,16 +142,66 @@ html[data-environment='capacitor'] body::before {
 html[data-environment='capacitor'] .workspace {
 	min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
+html[data-environment='capacitor']
+	:is(.hh-home dialog.hh-dialog, .hh-home dialog.hd-panel, dialog.lightbox, dialog.design-full) {
+	box-sizing: border-box;
+	padding-top: env(safe-area-inset-top);
+}
+html[data-environment='capacitor'] dialog.viewer-dialog:not(.hh-dialog):not(.lightbox),
+html[data-environment='capacitor'] dialog.pa-dialog {
+	inset-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+	max-height: calc(
+		100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--hx-space-32)
+	);
+}
+html[data-environment='capacitor'] .hp-reply-drawer-sheet {
+	box-sizing: border-box;
+	padding-block: calc(var(--hx-space-24) + env(safe-area-inset-top))
+		calc(var(--hx-space-24) + env(safe-area-inset-bottom));
+}
+:is(.hh-home .hd-title, .hh-home .hd-sub, .hp-chat-name, .hp-chat-sub) {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 @media (max-width: 850px) {
 	html[data-environment='capacitor'] .thread-panel {
 		bottom: env(safe-area-inset-bottom);
 	}
 }
-/*
- * A narrow status bar stacks its facts instead of squeezing them into columns: state, what is
- * known about the saved copy, the connection, the revision, each on its own line.
- */
+@media (max-width: 719px) {
+	html[data-environment='capacitor'] {
+		--hs-tabbar-height: calc(74px + env(safe-area-inset-bottom, 0px));
+	}
+	html[data-environment='capacitor'] .hs-tabbar {
+		z-index: 45;
+		padding: var(--hx-space-10) var(--hx-space-8)
+			calc(var(--hx-space-16) + env(safe-area-inset-bottom, 0px));
+	}
+}
+@media (max-width: 640px) {
+	html[data-environment='capacitor'] .hp-chat-overlay {
+		box-sizing: border-box;
+		padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+	}
+	html[data-environment='capacitor'] .hp-reply-drawer-sheet {
+		padding-block: calc(var(--hx-space-16) + env(safe-area-inset-top))
+			calc(var(--hx-space-16) + env(safe-area-inset-bottom));
+	}
+}
 @media (max-width: 560px) {
+	html[data-environment='capacitor'] .hh-home dialog.hh-dialog:has(.hh-reminder-detail) {
+		padding-top: 0;
+		max-height: calc(100dvh - env(safe-area-inset-top));
+	}
+	html[data-environment='capacitor'] dialog.pa-dialog {
+		inset: 0;
+		height: 100dvh;
+		max-height: 100dvh;
+		box-sizing: border-box;
+		padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+	}
 	.status-bar {
 		flex-direction: column;
 		align-items: flex-start;

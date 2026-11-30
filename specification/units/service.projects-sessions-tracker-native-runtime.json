@@ -68,6 +68,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDeliveryAsk.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosInbox.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerDueDelegation.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.types.ts",
@@ -242,6 +243,8 @@
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
 			"trackerCosRound",
+			"trackerHostResume",
+			"trackerCrashResume",
 			"grantsDelegation",
 			"finishReportedRuns",
 			"TrackerReportSession",
@@ -281,6 +284,7 @@
 			"trackerHostInventory",
 			"hasManualTrackerPane",
 			"retiredTrackerSession",
+			"hostItemMatchesRun",
 			"trackerHostLaunch",
 			"configuredHostDispatch",
 			"ClaudeStartupFailure",
@@ -358,8 +362,10 @@
 			"trackerItemModelEvidence",
 			"trackerRetryEvidence",
 			"lostWithoutHandoff",
+			"crashedRun",
 			"hasContextCheckpoint",
 			"TrackerEvidenceRun",
+			"TrackerCrashEvidence",
 			"TrackerEvidenceNotes",
 			"batchTrackerLaunchEvents",
 			"trackerItemViews",
@@ -381,6 +387,7 @@
 			"trackerQuotaNotice",
 			"watchTrackerQuota",
 			"observeTrackerQuota",
+			"observeTrackerExitQuota",
 			"readTrackerProviderPreference",
 			"writeTrackerProviderPreference",
 			"trackerClaudePreferredUntil",
@@ -1038,6 +1045,36 @@
 				"required": true
 			},
 			{
+				"name": "trackerHostResume.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerHostResume.item",
+				"type": "Pick<TrackerItem, 'id' | 'notes_log'>",
+				"required": true
+			},
+			{
+				"name": "trackerHostResume.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "trackerCrashResume.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
+				"name": "trackerCrashResume.next",
+				"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+				"required": true
+			},
+			{
+				"name": "trackerCrashResume.notes",
+				"type": "TrackerEvidenceNotes",
+				"required": true
+			},
+			{
 				"name": "grantsDelegation.snapshot",
 				"type": "TrackerDispatchSnapshot",
 				"required": true
@@ -1457,6 +1494,16 @@
 				"required": true
 			},
 			{
+				"name": "hostItemMatchesRun.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "hostItemMatchesRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
 				"name": "trackerHostLaunch.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1549,7 +1596,7 @@
 			},
 			{
 				"name": "startTrackerHost.input",
-				"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; }",
+				"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; }",
 				"required": true
 			},
 			{
@@ -2021,7 +2068,7 @@
 			},
 			{
 				"name": "lostWithoutHandoff.run",
-				"type": "TrackerEvidenceRun",
+				"type": "TrackerCrashEvidence",
 				"required": true
 			},
 			{
@@ -2030,8 +2077,18 @@
 				"required": true
 			},
 			{
+				"name": "crashedRun.run",
+				"type": "TrackerCrashEvidence",
+				"required": true
+			},
+			{
+				"name": "crashedRun.notes",
+				"type": "TrackerEvidenceNotes",
+				"required": true
+			},
+			{
 				"name": "hasContextCheckpoint.run",
-				"type": "TrackerEvidenceRun",
+				"type": "TrackerCrashEvidence",
 				"required": true
 			},
 			{
@@ -2197,7 +2254,7 @@
 			},
 			{
 				"name": "trackerQuotaNotice.cli",
-				"type": "WatchdogCli",
+				"type": "TrackerProvider",
 				"required": true
 			},
 			{
@@ -2242,6 +2299,26 @@
 			},
 			{
 				"name": "observeTrackerQuota.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.sessions",
+				"type": "readonly TrackerHostSession[]",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.now",
 				"type": "number",
 				"required": true
 			},
@@ -2465,6 +2542,12 @@
 				"name": "recoveryRung.node",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "recoveryRung.firstRestart",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "relaunchModel.rung",
@@ -4416,6 +4499,62 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "trackerHostResume",
+				"inputs": [
+					{
+						"name": "trackerHostResume.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerHostResume.item",
+						"type": "Pick<TrackerItem, 'id' | 'notes_log'>",
+						"required": true
+					},
+					{
+						"name": "trackerHostResume.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostResume",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCrashResume",
+				"inputs": [
+					{
+						"name": "trackerCrashResume.runs",
+						"type": "readonly TrackerRunReceipt[]",
+						"required": true
+					},
+					{
+						"name": "trackerCrashResume.next",
+						"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+						"required": true
+					},
+					{
+						"name": "trackerCrashResume.notes",
+						"type": "TrackerEvidenceNotes",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCrashResume",
+						"type": "{ key: string } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "grantsDelegation",
 				"inputs": [
 					{
@@ -5207,6 +5346,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "hostItemMatchesRun",
+				"inputs": [
+					{
+						"name": "hostItemMatchesRun.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "hostItemMatchesRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostItemMatchesRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerHostLaunch",
 				"inputs": [
 					{
@@ -5372,7 +5534,7 @@
 					},
 					{
 						"name": "startTrackerHost.input",
-						"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; }",
+						"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; }",
 						"required": true
 					},
 					{
@@ -6286,7 +6448,7 @@
 				"inputs": [
 					{
 						"name": "lostWithoutHandoff.run",
-						"type": "TrackerEvidenceRun",
+						"type": "TrackerCrashEvidence",
 						"required": true
 					},
 					{
@@ -6305,11 +6467,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "crashedRun",
+				"inputs": [
+					{
+						"name": "crashedRun.run",
+						"type": "TrackerCrashEvidence",
+						"required": true
+					},
+					{
+						"name": "crashedRun.notes",
+						"type": "TrackerEvidenceNotes",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "crashedRun",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "hasContextCheckpoint",
 				"inputs": [
 					{
 						"name": "hasContextCheckpoint.run",
-						"type": "TrackerEvidenceRun",
+						"type": "TrackerCrashEvidence",
 						"required": true
 					},
 					{
@@ -6582,7 +6767,7 @@
 				"outputs": [
 					{
 						"name": "heldTrackerProviders",
-						"type": "WatchdogCli[]"
+						"type": "TrackerProvider[]"
 					}
 				],
 				"errors": [],
@@ -6701,7 +6886,7 @@
 					},
 					{
 						"name": "trackerQuotaNotice.cli",
-						"type": "WatchdogCli",
+						"type": "TrackerProvider",
 						"required": true
 					}
 				],
@@ -6779,6 +6964,39 @@
 				"outputs": [
 					{
 						"name": "observeTrackerQuota",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeTrackerExitQuota",
+				"inputs": [
+					{
+						"name": "observeTrackerExitQuota.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.runs",
+						"type": "readonly TrackerRunReceipt[]",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.sessions",
+						"type": "readonly TrackerHostSession[]",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeTrackerExitQuota",
 						"type": "void"
 					}
 				],
@@ -7177,6 +7395,12 @@
 						"name": "recoveryRung.node",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "recoveryRung.firstRestart",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -8193,6 +8417,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-schedule-hold",
 			"via": "import",
 			"origin": "derived"
@@ -8209,11 +8438,6 @@
 		},
 		{
 			"unit": "function.sqlite-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -8323,6 +8547,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-ask-options-rule",
 			"via": "import",
 			"origin": "derived"
@@ -8359,6 +8588,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-run-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -2,9 +2,21 @@ import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHome
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
-import { appBoard, sent, type AppSurface } from './app-board-fixture';
+import {
+	appBoard,
+	captureBoardState,
+	checkPhoneAgentsTabChat,
+	checkPhoneTaskDetail,
+	emulatePhoneSafeArea,
+	expectClearOfPhoneStatusBar,
+	noSidewaysScroll,
+	openBoardProjects,
+	sent,
+	swipe,
+	tasks,
+	type AppSurface
+} from './app-board-fixture';
 
-/** The Mac and iPhone Home as the board with the agents dock, over MOCK data. */
 test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon' });
 
@@ -17,33 +29,8 @@ const columns = [
 ] as const;
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 
-async function noSidewaysScroll(page: Page) {
-	const [wide, view] = await page.evaluate(() => [
-		document.documentElement.scrollWidth,
-		document.documentElement.clientWidth
-	]);
-	expect(wide).toBeLessThanOrEqual(view);
-}
-
-/** A finger moving sideways across the cards. */
-async function swipe(page: Page, from: number, to: number) {
-	const cards = page.locator('.hb-columns');
-	const box = (await cards.boundingBox())!;
-	for (const [type, x] of [
-		['pointerdown', from],
-		['pointerup', to]
-	] as const)
-		await cards.dispatchEvent(type, {
-			pointerId: 7,
-			pointerType: 'touch',
-			isPrimary: true,
-			clientX: x,
-			clientY: box.y + 40,
-			bubbles: true
-		});
-}
-
 async function ready(page: Page, surface: AppSurface) {
+	await tasks(page, surface).click();
 	/** The first page of a run waits for the preview server to compile the app. */
 	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3, { timeout: 30_000 });
 	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
@@ -53,9 +40,7 @@ async function ready(page: Page, surface: AppSurface) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`the Mac app Home is the board with five columns and the dock (${scheme})`, async ({
-		page
-	}) => {
+	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({ page }) => {
 		await appBoard(page, 'mac', { scheme });
 		await ready(page, 'mac');
 		const boxes = [];
@@ -71,20 +56,29 @@ for (const scheme of ['light', 'dark'] as const) {
 		await expect(page.locator('.hb-card input, .hb-card textarea')).toHaveCount(0);
 	});
 
-	test(`the iPhone Home shows one column at a time above a dock bar (${scheme})`, async ({
+	test(`the iPhone Tasks board shows one column at a time above a dock bar (${scheme})`, async ({
 		page
-	}) => {
+	}, info) => {
 		await appBoard(page, 'phone', { scheme });
 		await ready(page, 'phone');
-		/** An open question is what the phone opens on. */
+		await emulatePhoneSafeArea(page);
+		await captureBoardState(page, info, 'board');
+		await expectClearOfPhoneStatusBar(page.getByRole('heading', { name: 'Tasks', exact: true }));
 		await expect(column(page, 'Needs you')).toBeVisible();
 		await expect(column(page, 'In progress')).toBeHidden();
 		await page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
 		await expect(column(page, 'Waiting').locator('.hb-card')).toHaveCount(2);
 		await expect(column(page, 'Needs you')).toBeHidden();
+		await checkPhoneTaskDetail(page, info);
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
 		await noSidewaysScroll(page);
+		await page.goto('/settings');
+		const settings = page.getByRole('heading', { name: 'Settings', exact: true });
+		await expect(settings).toBeVisible();
+		await captureBoardState(page, info, 'settings');
+		await expectClearOfPhoneStatusBar(page.getByRole('link', { name: 'Back to home' }));
+		await expectClearOfPhoneStatusBar(settings);
 	});
 }
 
@@ -102,11 +96,20 @@ test('a swipe moves the iPhone to the next column and back, and stops at the end
 });
 
 for (const surface of ['mac', 'phone'] as const)
-	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({ page }) => {
+	test(`an answer is chosen in the card's panel and sent once (${surface})`, async ({
+		page
+	}, info) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
+		if (surface === 'phone') await emulatePhoneSafeArea(page);
 		await column(page, 'Needs you').getByRole('button', { name: 'Answer' }).first().click();
 		const panel = page.getByRole('dialog').filter({ hasText: 'Design canvas viewer' });
+		await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
+		await captureBoardState(page, info, `item-detail-${surface}`);
+		if (surface === 'phone') {
+			await expectClearOfPhoneStatusBar(panel.getByRole('heading', { level: 2 }));
+			await expectClearOfPhoneStatusBar(panel.getByRole('button', { name: 'Close viewer' }));
+		}
 		await panel.getByRole('button', { name: /Grid of screens/ }).click();
 		await expect.poll(async () => (await sent(page)).length).toBe(1);
 		expect(JSON.stringify(await sent(page))).toContain('canvas');
@@ -115,21 +118,33 @@ for (const surface of ['mac', 'phone'] as const)
 for (const surface of ['mac', 'phone'] as const)
 	test(`the dock lists agents with a question first and opens their chat (${surface})`, async ({
 		page
-	}) => {
+	}, info) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
+		if (surface === 'phone') await emulatePhoneSafeArea(page);
 		await page.getByRole('button', { name: /^Agents,/ }).click();
 		const dock = page.getByRole('dialog', { name: 'Agents' });
 		await expect(dock.getByRole('heading', { name: 'Have a question for you' })).toBeVisible();
+		await captureBoardState(page, info, `agents-${surface}`);
+		if (surface === 'phone')
+			await expectClearOfPhoneStatusBar(dock.getByRole('heading', { level: 2 }));
 		await dock
 			.getByRole('button', { name: /Harness/ })
 			.first()
 			.click();
 		const chat = page.getByRole('dialog', { name: /Chat with Harness/ });
 		await expect(chat).toContainText('Which layout should it open with?');
+		await captureBoardState(page, info, `chat-${surface}`);
+		if (surface === 'phone')
+			await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
 		await chat.getByRole('textbox').fill('Show the grid first.');
 		await chat.getByRole('button', { name: /Send/ }).click();
 		await expect.poll(async () => JSON.stringify(await sent(page))).toContain('grid first');
+		if (surface === 'phone') {
+			await page.reload();
+			await emulatePhoneSafeArea(page);
+			await checkPhoneAgentsTabChat(page, info);
+		}
 	});
 
 test('the dock follows the Mac app to its other pages', async ({ page }) => {
@@ -142,7 +157,7 @@ test('the dock follows the Mac app to its other pages', async ({ page }) => {
 test('the Projects page of the Mac app still opens and creates projects', async ({ page }) => {
 	await appBoard(page, 'mac');
 	await ready(page, 'mac');
-	await page.getByRole('navigation', { name: 'Pages' }).getByText('Projects').click();
+	await openBoardProjects(page, 'mac');
 	const projects = page.getByRole('dialog', { name: 'Projects' });
 	for (const name of ['Open project', 'New project'])
 		await expect(projects.getByRole('button', { name })).toBeVisible();
@@ -163,6 +178,7 @@ test('a Mac that cannot be read says so instead of showing an empty board as cur
 	page
 }) => {
 	await appBoard(page, 'mac', { answers: false });
+	await tasks(page, 'mac').click();
 	await expect(page.getByText('The tasks on this Mac could not be read')).toBeVisible();
 	await expect(page.locator('.hd-launch')).toHaveCount(0);
 });
@@ -171,7 +187,7 @@ for (const surface of ['mac', 'phone'] as const)
 	test(`a project's own agent button stays clear of the dock (${surface})`, async ({ page }) => {
 		await appBoard(page, surface);
 		await ready(page, surface);
-		await page.getByRole('navigation', { name: 'Pages' }).getByText('Projects').click();
+		await openBoardProjects(page, surface);
 		await page.getByRole('button', { name: 'Open Alpha' }).click();
 		const bubble = page.locator('.workspace .floating-chat-bubble');
 		await expect(bubble).toBeVisible();
@@ -198,5 +214,6 @@ test('the Mac Home mounts a bounded window of a 1,202-card column', async ({ pag
 		});
 	}, sampleHome(1195));
 	await page.goto('/');
+	await tasks(page, 'mac').click();
 	await measureLargeHomeBoard(page, 'mac-renderer');
 });
