@@ -1,0 +1,240 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-permissions",
+	"uid": "u_hluxmpdzdm",
+	"kind": "function",
+	"title": "Evaluate shared resource role permissions",
+	"responsibility": "Enforce the owner/editor/viewer role hierarchy and membership-status authorization matrix for cross-user shared resources.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/sharePermissions.ts"
+		],
+		"symbols": [
+			"shareRoleRank",
+			"sharePermissions",
+			"assertShareAction",
+			"canWriteShareRole"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareRoleRank.role",
+				"type": "ShareRole",
+				"required": true,
+				"description": "Member role to convert into a numeric privilege rank."
+			},
+			{
+				"name": "sharePermissions.role",
+				"type": "ShareRole",
+				"required": true,
+				"description": "Role held by the acting member on the shared resource."
+			},
+			{
+				"name": "sharePermissions.status",
+				"type": "ShareMemberStatus",
+				"required": true,
+				"description": "Current membership lifecycle status (pending, accepted, declined, cancelled, revoked, or left)."
+			},
+			{
+				"name": "sharePermissions.action",
+				"type": "ShareAction",
+				"required": true,
+				"description": "Requested resource action checked against the permissions matrix."
+			},
+			{
+				"name": "assertShareAction.role",
+				"type": "ShareRole",
+				"required": true,
+				"description": "Role held by the acting member on the shared resource."
+			},
+			{
+				"name": "assertShareAction.status",
+				"type": "ShareMemberStatus",
+				"required": true,
+				"description": "Current membership lifecycle status of the acting member."
+			},
+			{
+				"name": "assertShareAction.action",
+				"type": "ShareAction",
+				"required": true,
+				"description": "Requested resource action that must be permitted or else fail closed."
+			},
+			{
+				"name": "canWriteShareRole.role",
+				"type": "ShareRole | undefined",
+				"required": true,
+				"description": "Optional role recorded for a sender at a given resource epoch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "shareRoleRank",
+				"type": "number",
+				"description": "Numeric privilege rank: viewer = 1, editor = 2, owner = 3."
+			},
+			{
+				"name": "sharePermissions",
+				"type": "boolean",
+				"description": "True only when the role and membership status are permitted to perform the action."
+			},
+			{
+				"name": "assertShareAction",
+				"type": "void",
+				"description": "Returns normally when the action is permitted."
+			},
+			{
+				"name": "canWriteShareRole",
+				"type": "boolean",
+				"description": "True only when the role is owner or editor."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with code FORBIDDEN by assertShareAction when the role and status do not permit the action."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareRoleRank",
+				"inputs": [
+					{
+						"name": "shareRoleRank.role",
+						"type": "ShareRole",
+						"required": true,
+						"description": "Member role to convert into a numeric privilege rank."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareRoleRank",
+						"type": "number",
+						"description": "Numeric privilege rank: viewer = 1, editor = 2, owner = 3."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharePermissions",
+				"inputs": [
+					{
+						"name": "sharePermissions.role",
+						"type": "ShareRole",
+						"required": true,
+						"description": "Role held by the acting member on the shared resource."
+					},
+					{
+						"name": "sharePermissions.status",
+						"type": "ShareMemberStatus",
+						"required": true,
+						"description": "Current membership lifecycle status."
+					},
+					{
+						"name": "sharePermissions.action",
+						"type": "ShareAction",
+						"required": true,
+						"description": "Requested resource action."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharePermissions",
+						"type": "boolean",
+						"description": "True when the role and membership status permit the action."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertShareAction",
+				"inputs": [
+					{
+						"name": "assertShareAction.role",
+						"type": "ShareRole",
+						"required": true,
+						"description": "Role held by the acting member."
+					},
+					{
+						"name": "assertShareAction.status",
+						"type": "ShareMemberStatus",
+						"required": true,
+						"description": "Current membership lifecycle status."
+					},
+					{
+						"name": "assertShareAction.action",
+						"type": "ShareAction",
+						"required": true,
+						"description": "Requested resource action."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertShareAction",
+						"type": "void",
+						"description": "Returns normally when allowed."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with code FORBIDDEN when the role and status do not permit the action."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "canWriteShareRole",
+				"inputs": [
+					{
+						"name": "canWriteShareRole.role",
+						"type": "ShareRole | undefined",
+						"required": true,
+						"description": "Role recorded for a sender at a specific epoch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "canWriteShareRole",
+						"type": "boolean",
+						"description": "True only for owner or editor."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/sharePermissions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/sharePermissions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

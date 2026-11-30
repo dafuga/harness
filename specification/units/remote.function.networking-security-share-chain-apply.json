@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-chain-apply",
+	"uid": "u_nnttuwpf66",
+	"kind": "function",
+	"title": "Apply share_chain membership and epoch transitions",
+	"responsibility": "Project genesis create entries and apply all 10 share_chain transition types (invite, bind, accept, decline, cancel, role, revoke, leave, rotate) while enforcing owner authorization, unique inviteIds, atomic revoke/cancel/role rotations, per-epoch roleByEpoch snapshots, and fail-closed unknown types.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareChainApply.ts"
+		],
+		"symbols": [
+			"createShareChainState",
+			"shareChainApply"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createShareChainState.entry",
+				"type": "ShareChainEntry",
+				"required": true,
+				"description": "Genesis seq 0 create entry with prev === \"\" and epoch 0 shareCommitment."
+			},
+			{
+				"name": "createShareChainState.hash",
+				"type": "string",
+				"required": true,
+				"description": "Verified SHA-256 hex digest of the genesis entry."
+			},
+			{
+				"name": "shareChainApply.state",
+				"type": "ShareChainState",
+				"required": true,
+				"description": "Current verified ShareChainState prior to applying the next entry."
+			},
+			{
+				"name": "shareChainApply.entry",
+				"type": "ShareChainEntry",
+				"required": true,
+				"description": "Next contiguous share_chain entry whose signature has already been verified."
+			},
+			{
+				"name": "shareChainApply.hash",
+				"type": "string",
+				"required": true,
+				"description": "Verified SHA-256 hex digest of entry."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createShareChainState",
+				"type": "ShareChainState",
+				"description": "Initial projected state at seq 0 and epoch 0 with owner accepted and roleByEpoch[0] initialized."
+			},
+			{
+				"name": "shareChainApply",
+				"type": "ShareChainState",
+				"description": "Next immutable ShareChainState reflecting the applied transition, epoch, roleByEpoch, and stale flag."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION on invalid transitions, unauthorized signers, duplicate inviteIds, owner self-mutation, or unknown entry types."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createShareChainState",
+				"inputs": [
+					{
+						"name": "createShareChainState.entry",
+						"type": "ShareChainEntry",
+						"required": true,
+						"description": "Genesis create entry at seq 0."
+					},
+					{
+						"name": "createShareChainState.hash",
+						"type": "string",
+						"required": true,
+						"description": "Hex SHA-256 hash of the genesis entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createShareChainState",
+						"type": "ShareChainState",
+						"description": "Initial projected ShareChainState."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with CHAIN_INVALID if seq !== 0, prev !== \"\", or body is not a valid create entry."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareChainApply",
+				"inputs": [
+					{
+						"name": "shareChainApply.state",
+						"type": "ShareChainState",
+						"required": true,
+						"description": "Prior projected ShareChainState."
+					},
+					{
+						"name": "shareChainApply.entry",
+						"type": "ShareChainEntry",
+						"required": true,
+						"description": "Next verified share_chain entry."
+					},
+					{
+						"name": "shareChainApply.hash",
+						"type": "string",
+						"required": true,
+						"description": "Hex SHA-256 hash of entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChainApply",
+						"type": "ShareChainState",
+						"description": "Updated projected ShareChainState."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION if the entry violates chain invariants or caller authorization."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareChainApply.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareChainApply.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

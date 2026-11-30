@@ -1,0 +1,62 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.model.networking-security-share-transport-types",
+	"uid": "u_4jc3kgmz6c",
+	"kind": "model",
+	"title": "Cross-user sharing transport and mock types",
+	"responsibility": "Declare the ShareTransportPort boundary, Hub wire response shapes, and fail-closed mock-mode context and mode types.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/models/networking-security/ShareTransport.types.ts"
+		],
+		"symbols": [
+			"ShareMockContext",
+			"ShareMockMode",
+			"ShareDirectoryLookup",
+			"ShareResourceSummary",
+			"SharePendingInvite",
+			"ShareStoredOp",
+			"ShareObjectSummary",
+			"ShareTransportPort"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/models/networking-security/ShareTransport.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/models/networking-security/ShareTransport.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

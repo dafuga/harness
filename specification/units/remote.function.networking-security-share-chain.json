@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-chain",
+	"uid": "u_gze7wvcs2s",
+	"kind": "function",
+	"title": "Verify share_chain with peer device chains and pins",
+	"responsibility": "Verify an entire append-only share_chain from genesis against peer sealed_chains (enforcing admin-only roles, historical vs live device revocation rules, canonical low-S signatures, rollback/fork pins, and stale detection for revoked tip or granted devices).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareChain.ts"
+		],
+		"symbols": [
+			"shareChain"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareChain.entries",
+				"type": "readonly ShareChainEntry[]",
+				"required": true,
+				"description": "Ordered share_chain entries starting from seq 0."
+			},
+			{
+				"name": "shareChain.options",
+				"type": "VerifyShareChainOptions",
+				"required": true,
+				"description": "Target resource id, verified peer sealed_chains, optional rollback/fork pin, and optional granted device ids."
+			}
+		],
+		"outputs": [
+			{
+				"name": "shareChain",
+				"type": "Promise<ShareChainState>",
+				"description": "Verified projected state including members, invites, commitments, roleByEpoch, head, and stale flag."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with CHAIN_INVALID, CHAIN_ROLLBACK, CHAIN_FORK, INVALID_SIGNATURE, UNAUTHORIZED, FORBIDDEN, or UNSUPPORTED_VERSION when verification fails."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareChain",
+				"inputs": [
+					{
+						"name": "shareChain.entries",
+						"type": "readonly ShareChainEntry[]",
+						"required": true,
+						"description": "Full ordered share_chain entries from seq 0."
+					},
+					{
+						"name": "shareChain.options",
+						"type": "VerifyShareChainOptions",
+						"required": true,
+						"description": "Resource id, verified peer sealed_chains, optional pin, and optional grantedDevices map."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChain",
+						"type": "Promise<ShareChainState>",
+						"description": "Verified projected ShareChainState."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown when resource id mismatches, seq/prev breaks, signature is invalid or high-S, signer is non-admin or newly revoked, or pin detects rollback/fork."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareChain.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareChain.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

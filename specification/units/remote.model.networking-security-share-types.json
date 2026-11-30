@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.model.networking-security-share-types",
+	"uid": "u_qxwkwkrsah",
+	"kind": "model",
+	"title": "Cross-user sharing types",
+	"responsibility": "Declare the resource, role, membership, append-only share_chain, HPKE grant, detached-body ShareEnvelope, peer pin, and error code types shared by cross-user E2E encrypted sharing.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/models/networking-security/Share.types.ts"
+		],
+		"symbols": [
+			"ShareResourceKind",
+			"ShareRole",
+			"ShareMemberRole",
+			"ShareMemberStatus",
+			"ShareAction",
+			"ShareErrorCode",
+			"ShareChainBody",
+			"UnsignedShareChainEntry",
+			"ShareChainEntry",
+			"ShareChainPin",
+			"ShareChainMember",
+			"ShareChainInvite",
+			"ShareChainState",
+			"VerifyShareChainOptions",
+			"ShareGrant",
+			"ShareEnvelopeBody",
+			"ShareEnvelopeWire",
+			"ShareOpenedEnvelope",
+			"SharePeerPin"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/models/networking-security/Share.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/models/networking-security/Share.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
