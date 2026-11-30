@@ -88,6 +88,7 @@ export interface PipelineRunFlags {
 	db?: string;
 	maxConcurrency: number;
 	quotaStop: number;
+	runner: 'local' | 'tracker';
 	mock?: boolean;
 	skipReview?: boolean;
 	json?: boolean;
@@ -99,4 +100,16 @@ export interface PipelineResumeFlags {
 	mock?: boolean;
 	skipReview?: boolean;
 	json?: boolean;
+}
+
+export interface TrackerShowPayload {
+	readonly status?: string;
+	readonly done_note?: string;
+	readonly runs?: readonly {
+		readonly state?: string;
+		readonly outcome?: string;
+		readonly input_tokens?: number | null;
+		readonly output_tokens?: number | null;
+		readonly duration_ms?: number | null;
+	}[];
 }
