@@ -19,6 +19,7 @@ export interface TrackerTmuxPane {
 export interface TrackerTmuxNudge {
 	pane: Pick<WatchdogPane, 'key' | 'name' | 'activity' | 'createdAt' | 'x' | 'y'>;
 	cli: WatchdogCli;
+	requireWorking?: boolean;
 	message: string;
 	/** Which sessions may match; defaults to Chief of Staff or Tracker worker names. */
 	names?: RegExp;
@@ -26,7 +27,7 @@ export interface TrackerTmuxNudge {
 
 export interface TrackerTmuxClose {
 	pane: TrackerTmuxNudge['pane'];
-	cli: WatchdogCli | 'gemini';
+	cli: WatchdogCli;
 	attempt?: string;
 	observed?: boolean;
 	/** Close even without an empty composer: the pane has been silent since its run ended. */

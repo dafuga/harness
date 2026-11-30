@@ -29,20 +29,33 @@ export function trackerAnswerDelivery(
 		clearResolvedAnswerAlerts(store, pending);
 		for (const answer of pending) {
 			signal.throwIfAborted();
-			const history = runs
-				.list({ itemId: answer.id })
-				.filter(({ started_at }) => started_at != null);
-			const run = history.at(-1);
-			const answeredAt = Date.parse(answer.answeredAt);
-			if (!run || !history.some(({ started_at }) => started_at! <= answeredAt)) continue;
-			if (run.node !== store.node && !chiefOfStaff) continue;
-			await deliverAnswer(store, driver, { answer, run, at, answeredAt }, signal);
+			const run = answerRun(runs, answer);
+			if (!run || (run.node !== store.node && !chiefOfStaff)) continue;
+			await deliverAnswer(
+				store,
+				driver,
+				{ answer, run, at, answeredAt: Date.parse(answer.answeredAt) },
+				signal
+			);
 		}
 	};
 }
 
-/** Read the current answer generation. A replaced ask or a closed item has nothing to deliver. */
-function pendingAnswers(store: TrackerPersistenceService) {
+export function hasPendingTrackerAnswer(store: TrackerPersistenceService, itemId: string): boolean {
+	const [answer] = pendingAnswers(store, itemId);
+	if (!answer) return false;
+	const runs = new TrackerRunReadRepository(store.database, store.node);
+	return answerRun(runs, answer)?.node === store.node;
+}
+
+function answerRun(runs: TrackerRunReadRepository, answer: PendingTrackerAnswer) {
+	const history = runs.list({ itemId: answer.id }).filter(({ started_at }) => started_at != null);
+	const answeredAt = Date.parse(answer.answeredAt);
+	return history.some(({ started_at }) => started_at! <= answeredAt) ? history.at(-1) : undefined;
+}
+
+/** Read the current answer generation. Replaced and protected answers have nothing to deliver. */
+function pendingAnswers(store: TrackerPersistenceService, itemId: string | null = null) {
 	return store.database
 		.prepare(
 			`SELECT i.id, i.chief_answer IS NOT NULL AS privateReview, i.answered_at AS answeredAt, json_extract(i.clocks, '$.answer') AS generation,
@@ -52,15 +65,19 @@ function pendingAnswers(store: TrackerPersistenceService) {
 					AS keepBlocked
 			FROM items i
 			WHERE i.deleted = 0 AND coalesce(i.kind,'task') = 'task'
+				AND (?1 IS NULL OR i.id = ?1)
+				AND (coalesce(i.confirm,'') <> 'deploy' OR (
+					i.chief_answer IS NOT NULL AND i.needs_daniel = 1 AND i.resolved = 0
+				))
 				AND (i.status IN ('open','in_progress','blocked') OR (i.status = 'done' AND i.chief_answer IS NOT NULL))
 				AND ((i.resolved = 1 AND i.needs_daniel = 0) OR i.chief_answer IS NOT NULL)
 				AND i.answered_at IS NOT NULL
 				AND json_extract(i.clocks,'$.answer') = json_extract(i.clocks,'$.answered_at')
 				AND json_extract(i.clocks,'$.answer') > coalesce(json_extract(i.clocks,'$.question'),'')
 				AND NOT EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = i.id
-					AND instr(n.text, ? || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
+					AND instr(n.text, ?2 || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
 		)
-		.all(receiptPrefix) as PendingTrackerAnswer[];
+		.all(itemId, receiptPrefix) as PendingTrackerAnswer[];
 }
 
 function clearResolvedAnswerAlerts(
@@ -130,7 +147,13 @@ async function submitAnswer(
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
-	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return false;
+	if (
+		!live ||
+		!tmux ||
+		startedAt == null ||
+		(cli !== 'codex' && cli !== 'claude' && cli !== 'gemini')
+	)
+		return false;
 	const result = await driver
 		.deliver?.(
 			{

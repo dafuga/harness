@@ -10,7 +10,6 @@ import { WatchdogPaneService } from '../WatchdogPaneService';
 import { paneBackgroundWork } from '../watchdog-pane-service/paneBackgroundWork';
 import type {
 	WatchdogItem,
-	WatchdogNote,
 	WatchdogPane,
 	WatchdogRun,
 	WatchdogScan
@@ -39,9 +38,11 @@ export async function finishReportedRuns(
 		signal.throwIfAborted();
 		const pane = scan.panes.find((candidate) => panes.matchesRun(candidate, run));
 		const item = scan.items.find(({ id }) => id === run.itemId);
-		if (!pane || !item || skip.has(pane.key) || !waitingSince(scan.now, pane, run)) continue;
+		if (!pane || !item || skip.has(pane.key) || panes.idlePrompt(pane) !== run.cli) continue;
 		const report = finalReport(item, { pane, run, host: scan.host });
 		if (!report) continue;
+		finished.add(pane.key);
+		if (!waitingSince(scan.now, pane, run)) continue;
 		const node = canonicalNode(store.node, {});
 		const receipt = dispatchRunRows(store.database, node, item.id).find(
 			(candidate) => candidate.node === node && candidate.id === run.id
@@ -49,7 +50,6 @@ export async function finishReportedRuns(
 		if (!receipt) continue;
 		const result = await dispatch.record(item.id, receipt, { type: 'final-report', ...report });
 		if (result.status !== 'recorded') continue;
-		finished.add(pane.key);
 		store.appendLocal({
 			itemId: item.id,
 			fields: {
@@ -62,12 +62,7 @@ export async function finishReportedRuns(
 
 function waitingSince(now: number, pane: WatchdogPane, run: WatchdogRun): boolean {
 	const latest = Math.max(pane.activity, run.startedAt ?? 0, run.resumedAt ?? 0);
-	return (
-		!pane.attached &&
-		now - latest > reportIdle &&
-		panes.idlePrompt(pane) === run.cli &&
-		!paneBackgroundWork(pane)
-	);
+	return !pane.attached && now - latest > reportIdle && !paneBackgroundWork(pane);
 }
 
 function stillOpen({ deleted, status }: WatchdogItem): boolean {
@@ -78,27 +73,14 @@ function finalReport(
 	item: WatchdogItem,
 	session: TrackerReportSession
 ): TrackerFinalReport | undefined {
-	if (!stillOpen(item)) return undefined;
+	if (!stillOpen(item) || item.deployGate) return undefined;
 	if (item.needsDaniel && !item.resolved)
 		return { outcome: 'blocked', reason: item.question ?? 'Waiting on an unanswered question' };
 	const { pane, run, host } = session;
 	const since = run.resumedAt ?? run.startedAt ?? pane.createdAt;
 	const notes = (item.notes ?? []).filter((note) => note.node === host && note.at >= since);
 	const stop = notes.filter(({ text }) => /^stopped:/i.test(text)).at(-1);
-	return stop ? stopReport(stop.text) : checkInReport(notes, session);
-}
-
-/** A session that answered the one check-in and went quiet again has said all it will say. */
-function checkInReport(
-	notes: readonly WatchdogNote[],
-	{ pane, host }: TrackerReportSession
-): TrackerFinalReport | undefined {
-	const nudge = `watchdog nudge 1/1 sent to ${pane.name} on ${host}`;
-	if (!notes.some(({ text, at }) => text === nudge && pane.activity > at + 1000)) return undefined;
-	return {
-		outcome: 'abandoned',
-		reason: `${finalReportPrefix} idle at the composer again after the watchdog check-in`
-	};
+	return stop ? stopReport(stop.text) : undefined;
 }
 
 function stopReport(text: string): TrackerFinalReport | undefined {

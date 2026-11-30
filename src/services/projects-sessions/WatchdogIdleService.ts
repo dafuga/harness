@@ -1,5 +1,6 @@
 // @harness-uid u_3jxqtek5x2
 import { WatchdogPaneService } from './WatchdogPaneService';
+import { paneBackgroundWork } from './watchdog-pane-service/paneBackgroundWork';
 import type { IdleDecision, IdlePlan, IdleScan } from './WatchdogIdleService.types';
 import type {
 	WatchdogCli,
@@ -9,6 +10,7 @@ import type {
 } from './WatchdogPaneService.types';
 
 const minute = 60_000;
+export const watchdogIdleAttempts = 2;
 const orchestrator = /\borchestrat(?:e|or|ion)\b/i;
 
 function inScope(item: WatchdogItem, itemId?: string): boolean {
@@ -20,6 +22,7 @@ function idleEligible(input: IdleScan, row: WatchdogItem): boolean {
 		inScope(row, input.itemId) &&
 		!row.deleted &&
 		row.status === 'in_progress' &&
+		!row.deployGate &&
 		(!row.needsDaniel || Boolean(row.resolved))
 	);
 }
@@ -61,7 +64,7 @@ function idleDecision(
 		paneKey: pane.key,
 		runId: run?.id ?? null,
 		cli,
-		action: reason !== null || (run?.idleNudges ?? 0) >= 1 ? 'alert' : 'nudge',
+		action: reason !== null || (run?.idleNudges ?? 0) >= watchdogIdleAttempts ? 'alert' : 'nudge',
 		idleMinutes: Math.floor((input.now - pane.activity) / minute),
 		...(reason ? { reason } : {})
 	};
@@ -104,6 +107,7 @@ export class WatchdogIdleService {
 		if (
 			!cli ||
 			(run && run.cli !== cli) ||
+			paneBackgroundWork(pane) ||
 			this.panes.isStopped(pane, row.notes ?? [], input.host, cli)
 		)
 			return null;

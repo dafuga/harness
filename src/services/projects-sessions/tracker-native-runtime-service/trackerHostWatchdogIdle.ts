@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
-import { paneNudgeKey } from './trackerHostWatchdogState';
+import { watchdogIdleAttempts } from '../WatchdogIdleService';
+import { paneNudgeKey, readPaneNudges } from './trackerHostWatchdogState';
 import type { IdleDecision } from '../WatchdogIdleService.types';
 import type { WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -8,62 +9,57 @@ import { sessionHealthInterval } from './trackerSessionHealth';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 const nudge =
-	'Continue the current task. Flag only true blockers on the Tracker item and keep working on everything else.';
+	'Continue the current task with the next concrete step. If work is blocked or done, record the state on the Tracker item and set it blocked or done. Flag only decisions Daniel needs to make.';
 
 export async function applyIdleDecision(
 	{
 		store,
 		driver,
-		snapshot,
-		settles
+		snapshot
 	}: {
 		store: TrackerPersistenceService;
 		driver: TrackerWatchdogPort;
 		snapshot: WatchdogScan;
-		/** The launcher finishes its own quiet runs, so nobody has to inspect them. */
-		settles?: boolean;
 	},
 	{ decision, pane }: { decision: IdleDecision; pane: WatchdogPane },
 	signal: AbortSignal
 ): Promise<void> {
 	signal.throwIfAborted();
 	const key = paneNudgeKey(pane);
-	const previous = Number(store.getMeta(key) ?? 0);
-	if (previous && snapshot.now - previous < sessionHealthInterval) return;
-	if (settles && leftToLauncher(decision, pane, previous)) return;
+	const run = snapshot.runs.find(({ id }) => id === decision.runId);
+	const { at, count } = readPaneNudges(store, pane, run);
+	if (at && snapshot.now - at <= sessionHealthInterval) return;
 	const alert = { itemId: decision.id, kind: 'idle', identity: pane.key, session: pane.name };
-	if (decision.action === 'alert' || previous) {
+	if (decision.action === 'alert' || count >= watchdogIdleAttempts) {
 		const reason =
-			decision.reason ?? `Session ${pane.name} is idle again after a watchdog check-in.`;
+			decision.reason ??
+			`Session ${pane.name} is still idle after ${watchdogIdleAttempts} watchdog continuation attempts.`;
 		recordWatchdogAlert(store, { ...alert, reason }, snapshot.now);
 		return;
 	}
-	// A lost acknowledgement must not send the same input twice.
-	store.writeMeta({ [key]: String(snapshot.now) });
+	// Reserve the attempt before writing so a restart or lost acknowledgement cannot repeat it.
+	const attempt = count + 1;
+	store.writeMeta({ [key]: `${snapshot.now}:${attempt}` });
 	const { name, activity, createdAt, x, y } = pane;
-	const sent = await driver.nudge(
-		{
-			id: key,
-			itemId: decision.id,
-			cli: decision.cli,
-			message: nudge,
-			pane: { key: pane.key, name, activity, createdAt, x, y }
-		},
-		signal
-	);
-	if (sent) {
-		store.appendLocal({
-			itemId: decision.id,
-			fields: { 'note+': `watchdog nudge 1/1 sent to ${pane.name} on ${store.node}` }
-		});
-	} else {
-		const reason = `Could not verify submission of the watchdog check-in in ${pane.name}.`;
-		recordWatchdogAlert(store, { ...alert, reason }, snapshot.now);
-	}
-}
-
-/** A launcher run that stays quiet after its check-in is finished by the final-report rule. */
-function leftToLauncher(decision: IdleDecision, pane: WatchdogPane, previous: number): boolean {
-	const launched = pane.runnerSocket && decision.runId !== null && !decision.reason;
-	return launched && Boolean(previous || decision.action === 'alert');
+	const sent = await driver
+		.nudge(
+			{
+				id: key,
+				itemId: decision.id,
+				cli: decision.cli,
+				message: nudge,
+				requireWorking: true,
+				pane: { key: pane.key, name, activity, createdAt, x, y }
+			},
+			signal
+		)
+		.catch(() => false);
+	signal.throwIfAborted();
+	store.appendLocal({
+		itemId: decision.id,
+		actor: 'Tracker',
+		fields: {
+			'note+': `watchdog nudge ${attempt}/${watchdogIdleAttempts} ${sent ? 'sent to' : 'could not verify submission in'} ${pane.name} on ${store.node}`
+		}
+	});
 }

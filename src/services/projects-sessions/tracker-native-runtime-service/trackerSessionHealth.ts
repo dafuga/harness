@@ -41,6 +41,7 @@ function healthItem(item: TrackerItem): boolean {
 	return (
 		!item.deleted &&
 		(item.kind ?? 'task') === 'task' &&
+		item.confirm !== 'deploy' &&
 		(item.status === 'in_progress' || (item.status === 'open' && Boolean(item.auto)))
 	);
 }

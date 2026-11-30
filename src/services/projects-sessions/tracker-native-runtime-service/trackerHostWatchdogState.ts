@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { WatchdogPaneService } from '../WatchdogPaneService';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
@@ -18,6 +19,20 @@ import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 
+const panesService = new WatchdogPaneService();
+
+export function sessionAlertApplies(
+	item: TrackerItem | undefined,
+	pane: WatchdogPane | undefined,
+	{ kind, identity }: { kind: string; identity: string }
+): boolean {
+	if (item?.status !== 'in_progress' || !pane || item.confirm === 'deploy') return false;
+	const idle = panesService.idlePrompt(pane) !== null;
+	// An idle composer uses its own continuation budget, even past the run ETA.
+	if (kind === 'overdue') return !idle;
+	return kind !== 'idle' || (idle && pane.key === identity);
+}
+
 export function watchdogItem(item: TrackerItem): WatchdogItem {
 	return {
 		id: item.id,
@@ -25,6 +40,7 @@ export function watchdogItem(item: TrackerItem): WatchdogItem {
 		status: (item.status ?? 'ignored') as WatchdogItem['status'],
 		deleted: item.deleted,
 		needsDaniel: isTrackerAwaitingAnswer(item),
+		deployGate: item.confirm === 'deploy',
 		resolved: !item.review_status && item.resolved,
 		question: item.question,
 		notes: item.notes_log.map(({ node, text, at }) => ({
@@ -45,7 +61,7 @@ export function localWatchdogRuns(store: TrackerPersistenceService): WatchdogRun
 		id, item_id AS itemId, cli, state, tmux, outcome, idle_nudges AS idleNudges,
 		watch_pane AS watchPane, started_at AS startedAt, resumed_at AS resumedAt,
 		idle_nudged_at AS idleNudgedAt, idle_escalated_at AS idleEscalatedAt
-		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude')`
+		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude','gemini')`
 		)
 		.all() as WatchdogRun[];
 }
@@ -82,11 +98,9 @@ export function watchdogSnapshot(
 			(candidate) => candidate.tmux === pane.name || candidate.watchPane === pane.key
 		);
 		if (!run) continue;
-		const seen = Number(store.getMeta(paneNudgeKey(pane)) ?? 0);
-		if (seen > (run.idleNudgedAt ?? 0)) {
-			run.idleNudgedAt = seen;
-			run.idleNudges = 1;
-		}
+		const { at, count } = readPaneNudges(store, pane, run);
+		run.idleNudgedAt = at;
+		run.idleNudges = count;
 	}
 	return {
 		panes,
@@ -96,6 +110,20 @@ export function watchdogSnapshot(
 		host: store.node,
 		quotaHolds: heldTrackerProviders(store)
 	};
+}
+
+export function readPaneNudges(
+	store: TrackerPersistenceService,
+	pane: WatchdogPane,
+	run?: WatchdogRun
+): { at: number; count: number } {
+	const [timestamp, attempts = '1'] = (store.getMeta(paneNudgeKey(pane)) ?? '').split(':');
+	const { resumedAt, startedAt, idleNudgedAt, idleNudges = 0 } = run ?? {};
+	const at = Number(timestamp);
+	const started = resumedAt ?? startedAt ?? pane.createdAt;
+	const history = { at: Number(idleNudgedAt) || 0, count: idleNudges };
+	if (!(at >= Math.max(1, started))) return history;
+	return { at: Math.max(history.at, at), count: Math.max(history.count, Number(attempts) || 0) };
 }
 
 export function paneNudgeKey({ key }: WatchdogPane): string {

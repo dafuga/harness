@@ -2,7 +2,7 @@
 	"name": "tracker-recovery-alert-gate",
 	"goal": "Watchdog recovery tries the shared guarded launch path before escalating stopped sessions.",
 	"createdAt": "2026-11-30T22:16:14.959Z",
-	"updatedAt": "2026-11-30T22:16:16.642Z",
+	"updatedAt": "2026-11-30T22:37:12.356Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:12.356Z",
+			"evidence": "The runtime surfaced missing alerts while retrying guarded recovery."
 		},
 		{
 			"id": "implement",

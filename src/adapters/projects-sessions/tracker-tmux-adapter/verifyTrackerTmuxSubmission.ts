@@ -7,6 +7,8 @@ import type { TrackerTmuxNudge, TrackerTmuxPane } from '../TrackerTmuxAdapter.ty
 const escape = '\u001b';
 const control = new RegExp(escape + '\\[[0-9;:]*m', 'g');
 const codexWorking = /^\s*(?:[•◦·]\s*)?(?:Working|Thinking)\b.*\besc to interrupt\b/imu;
+const geminiWorking =
+	/^\s*(?:[⠁-⣿] .+\(esc to cancel, \d+\w+\)|Press esc to interrupt generation\.)\s*$/imu;
 const claudeWorking = /^\s*[^\w\s]+\s*[^\n]*(?:esc to interrupt|ctrl\+c to interrupt)\b/imu;
 
 async function verifyTrackerTmuxSubmission(
@@ -45,7 +47,8 @@ function isWorking(cursor: number, text: string, cli: TrackerTmuxNudge['cli']): 
 	// The live activity line is near the composer. Scrollback can contain old copies.
 	const lines = text.trimEnd().split('\n');
 	const nearby = lines.slice(Math.max(0, cursor - 7), Math.max(cursor + 6, lines.length - 2));
-	return (cli === 'codex' ? codexWorking : claudeWorking).test(nearby.join('\n'));
+	const patterns = { codex: codexWorking, claude: claudeWorking, gemini: geminiWorking };
+	return patterns[cli].test(nearby.join('\n'));
 }
 
 function hasDraft({ pane }: TrackerTmuxPane, text: string, message: string): boolean {
@@ -88,7 +91,11 @@ export async function sendTrackerTmuxNudge(
 	if (!claude) return verifyTrackerTmuxSubmission(input, { capture, submit }, signal);
 	const working = ({ y, screen }: TrackerTmuxPane['pane']) =>
 		isWorking(y, screen?.replace(control, '') ?? '', 'claude');
-	return submitClaudeTrackerDraft(input.message, { capture, submit, working }, signal);
+	return submitClaudeTrackerDraft(
+		input.message,
+		{ capture, submit, working, requireWorking: input.requireWorking },
+		signal
+	);
 }
 
 export async function trackerTmuxCwd(

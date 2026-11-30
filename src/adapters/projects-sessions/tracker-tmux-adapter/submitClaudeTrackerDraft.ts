@@ -25,6 +25,7 @@ export async function submitClaudeTrackerDraft(
 		capture: () => Promise<TrackerTmuxPane | undefined>;
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
+		requireWorking?: boolean;
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
@@ -36,7 +37,8 @@ export async function submitClaudeTrackerDraft(
 		const current = await effects.capture();
 		if (!current) return false;
 		const composer = claudeComposer(current.pane, message);
-		if (enters && accepted(composer, () => effects.working(current.pane))) return true;
+		if (enters && accepted(composer, () => effects.working(current.pane), effects.requireWorking))
+			return true;
 		if (composer !== 'ours' || !enterDue(enters, enteredAt)) continue;
 		// A pane that changed since this capture refuses the key; the next poll looks again.
 		if (!(await effects.submit(current))) continue;
@@ -46,9 +48,8 @@ export async function submitClaudeTrackerDraft(
 	return false;
 }
 
-/** After an Enter, the message is in once the box is empty or Claude works without it. */
-function accepted(composer: ClaudeComposer, working: () => boolean): boolean {
-	return composer === 'empty' || (composer !== 'ours' && working());
+function accepted(composer: ClaudeComposer, working: () => boolean, requireWorking?: boolean) {
+	return composer !== 'ours' && (working() || (!requireWorking && composer === 'empty'));
 }
 
 function enterDue(enters: number, enteredAt: number): boolean {

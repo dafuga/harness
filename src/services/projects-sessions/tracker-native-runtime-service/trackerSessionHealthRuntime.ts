@@ -80,7 +80,7 @@ export async function applyTrackerSessionHealth(
 	const monitored = issues.filter(
 		({ kind, identity }) => kind !== 'launch-stuck' || !identity.startsWith('request:')
 	);
-	const active = new Set(monitored.map(healthKey));
+	const active = new Set(monitored.filter(({ kind }) => kind !== 'missing').map(healthKey));
 	const stored = readWatchdogAlerts(store);
 	const existing = Object.entries(stored);
 	const retained = existing.filter(
@@ -107,12 +107,25 @@ async function publishIssue(
 	const item =
 		candidate && new TrackerItemReadRepository(store.database, () => now).getStored(candidate.id);
 	if (resolveRecoveryHold(store, { item, candidate, launch }, issue, now)) return;
-	const recovery =
-		issue.recover && item && launch
+	if (issue.kind !== 'missing') {
+		recordWatchdogAlert(
+			store,
+			{
+				...issue,
+				itemId: issue.item_id,
+				key: healthKey(issue),
+				localOnly: !item || issue.kind === 'finished'
+			},
+			now
+		);
+		return;
+	}
+	if (!item) return;
+	const progress =
+		issue.recover && launch
 			? await recoverTrackerSession(store, { item, launch, now })
-			: null;
-	if (recovery?.startsWith('Tracker requested relaunch')) return;
-	publishHealthNote(store, issue, { item, recovery, now });
+			: issue.reason;
+	if (progress) noteRecoveryProgress(store, issue, progress);
 }
 
 function resolveRecoveryHold(
@@ -145,24 +158,21 @@ function recoveryProviderHold(store: TrackerPersistenceService, itemId: string, 
 	return latest ? trackerProviderHold(store, latest.cli, now) : null;
 }
 
-function publishHealthNote(
+function noteRecoveryProgress(
 	store: TrackerPersistenceService,
 	issue: TrackerSessionHealthIssue,
-	{ item, recovery, now }: { item?: TrackerItem; recovery: string | null; now: number }
+	progress: string
 ) {
-	const prior = readWatchdogAlerts(store)[healthKey(issue)];
-	const currentReason = prior?.identity === issue.identity ? prior.reason : issue.reason;
-	const reason = recovery ? `${issue.reason} ${recovery}` : currentReason;
-	recordWatchdogAlert(
-		store,
+	const key = `watchdog_missing_progress:${issue.item_id}`;
+	const identity = `${issue.identity}:${progress}`;
+	if (store.getMeta(key) === identity) return;
+	store.appendLocal(
 		{
-			...issue,
 			itemId: issue.item_id,
-			reason,
-			key: healthKey(issue),
-			localOnly: !item || issue.kind === 'finished'
+			actor: 'Tracker',
+			fields: { 'note+': `watchdog recovery: ${progress}` }
 		},
-		now
+		() => store.writeMeta({ [key]: identity })
 	);
 }
 

@@ -12,6 +12,7 @@
 			"src/services/projects-sessions/WatchdogPaneService.ts",
 			"src/services/projects-sessions/WatchdogPaneService.types.ts",
 			"src/services/projects-sessions/watchdog-pane-service/codexStartupMenus.ts",
+			"src/services/projects-sessions/watchdog-pane-service/geminiPaneComposer.ts",
 			"src/services/projects-sessions/watchdog-pane-service/paneBackgroundWork.ts"
 		],
 		"symbols": [
@@ -33,6 +34,7 @@
 			"WatchdogRun",
 			"WatchdogScan",
 			"codexStartupMenus",
+			"geminiPaneComposer",
 			"paneBackgroundWork"
 		]
 	},
@@ -100,6 +102,18 @@
 				"required": true
 			},
 			{
+				"name": "geminiPaneComposer.pane",
+				"type": "Pick<WatchdogPane, 'x' | 'y' | 'currentCommand'>",
+				"required": true,
+				"description": "Current cursor coordinates and the provider command from the verified pane."
+			},
+			{
+				"name": "geminiPaneComposer.lines",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Visible pane rows with terminal styling removed."
+			},
+			{
 				"name": "paneBackgroundWork.pane",
 				"type": "WatchdogPane",
 				"required": true
@@ -114,7 +128,7 @@
 			{
 				"name": "WatchdogPaneService.idlePrompt",
 				"type": "WatchdogCli | null",
-				"description": "Provider of the empty composer at the captured cursor, or null when a nudge could interfere."
+				"description": "Identifies an empty Claude, Codex or Gemini composer from an eligible pane capture."
 			},
 			{
 				"name": "WatchdogPaneService.isManual",
@@ -190,7 +204,7 @@
 					{
 						"name": "WatchdogPaneService.idlePrompt",
 						"type": "WatchdogCli | null",
-						"description": "Provider of the empty composer at the captured cursor, or null when a nudge could interfere."
+						"description": "Identifies an empty Claude, Codex or Gemini composer from an eligible pane capture."
 					}
 				],
 				"errors": [],
@@ -296,6 +310,32 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "geminiPaneComposer",
+				"inputs": [
+					{
+						"name": "geminiPaneComposer.pane",
+						"type": "Pick<WatchdogPane, 'x' | 'y' | 'currentCommand'>",
+						"required": true,
+						"description": "Current cursor coordinates and the provider command from the verified pane."
+					},
+					{
+						"name": "geminiPaneComposer.lines",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Visible pane rows with terminal styling removed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiPaneComposer",
+						"type": "boolean",
+						"description": "True when the cursor is at an empty Gemini CLI or Antigravity input placeholder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "paneBackgroundWork",
