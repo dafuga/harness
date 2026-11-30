@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { measureWorkload } from '../../support/measureWorkload';
 import { WatchdogPaneService } from '../../../src/services/projects-sessions/WatchdogPaneService';
 import {
 	claude,
@@ -26,16 +27,17 @@ const antigravity = pane({
 });
 const gemini = (screen = geminiBox) => pane({ screen, x: 5, y: 1, currentCommand: 'gemini' });
 
-test('idlePrompt accepts the active empty composer in each provider', () => {
-	const codexProvider = service.idlePrompt(pane());
-	const claudeProvider = service.idlePrompt(pane({ screen: claude }));
-	expect(codexProvider).toBe('codex');
-	expect(claudeProvider).toBe('claude');
-	const geminiProvider = service.idlePrompt(gemini());
-	expect(geminiProvider).toBe('gemini');
-	expect(service.idlePrompt(antigravity)).toBe('gemini');
-	recordWatchdogOutcome('pane', { codexProvider, claudeProvider, geminiProvider });
-});
+test('idlePrompt accepts the active empty composer in each provider', () =>
+	measureWorkload('service.projects-sessions-watchdog-pane', 'idle-provider-composers', () => {
+		const codexProvider = service.idlePrompt(pane());
+		const claudeProvider = service.idlePrompt(pane({ screen: claude }));
+		expect(codexProvider).toBe('codex');
+		expect(claudeProvider).toBe('claude');
+		const geminiProvider = service.idlePrompt(gemini());
+		expect(geminiProvider).toBe('gemini');
+		expect(service.idlePrompt(antigravity)).toBe('gemini');
+		recordWatchdogOutcome('pane', { codexProvider, claudeProvider, geminiProvider });
+	}));
 
 test('idlePrompt rejects typed text, busy output, other cursors and unsafe captures', () => {
 	const captures = [
