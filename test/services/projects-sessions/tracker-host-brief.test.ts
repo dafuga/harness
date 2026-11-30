@@ -38,6 +38,20 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).not.toContain('BuildFlexity issue handling');
+	for (const recovery of [false, true]) {
+		const buildFlexity = formatTrackerHostBrief(
+			{ ...item, project: 'buildflexity', agent: 'fixture' },
+			'Finish by running tracker done.',
+			{ recovery }
+		);
+		expect(buildFlexity).toContain('buildflexity-qa-bot');
+		expect(buildFlexity).toContain('Keep Andriy’s issues open');
+		expect(buildFlexity).toContain('Refs #N');
+		expect(buildFlexity).toContain('closing references');
+		expect(buildFlexity).toContain('live on staging');
+		expect(buildFlexity).toContain('needs testing on staging');
+	}
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
