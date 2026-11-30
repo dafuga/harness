@@ -1,0 +1,56 @@
+{
+	"name": "d59zqv-github-current-form",
+	"goal": "Prepare and verify the live GitHub fine-grained token form while preserving exact scope, pre-submit masking and private storage.",
+	"createdAt": "2026-11-29T11:35:30.130Z",
+	"updatedAt": "2026-11-29T11:36:59.211Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T11:36:56.678Z",
+			"evidence": "Exact draft f321cb28e0 --scope-only returned form preparation unconfirmed after GitHub verified the phone and a private structural probe confirmed the exact live form is open."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T11:36:59.211Z",
+			"evidence": "The existing dummy browser canary uses a native select, different token label and a remove-button repository marker. Extend its existing scope check with the current GitHub field names, selected repository ID and permission payload."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
