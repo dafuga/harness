@@ -42,7 +42,8 @@ export function trackerAutolaunchAdmin(
 		},
 		clearQuota(provider: unknown) {
 			const cli = trackerProviders.find((name) => name === provider);
-			if (!cli) throw trackerItemError('quota provider must be codex or claude', 400);
+			if (!cli)
+				throw trackerItemError(`quota provider must be ${trackerProviders.join(', ')}`, 400);
 			clearTrackerQuotaHold(store, cli);
 			return {
 				provider: cli,

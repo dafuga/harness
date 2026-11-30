@@ -18,14 +18,17 @@ import type {
 import { claudeSessionArguments } from './trackerClaudeSessionArguments';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
+import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
 
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
 	const validated = {
 		native: native && {
+			...native,
 			profile: privateTrackerDirectory(native.profile),
 			codex: controlledTrackerExecutable(native.codex),
-			claude: controlledTrackerExecutable(native.claude)
+			claude: controlledTrackerExecutable(native.claude),
+			...(native.agy && { agy: controlledTrackerExecutable(native.agy) })
 		},
 		docker: docker && {
 			profile: privateTrackerDirectory(docker.profile),
@@ -54,29 +57,10 @@ export async function trackerManagedProviderCommand(
 ): Promise<TrackerManagedCommand | undefined> {
 	const { native, docker } = profiles;
 	const { platform, backend, itemId, selection, sessionName } = input;
-	if (platform === 'linux' && backend === 'docker' && docker)
-		return {
-			home: docker.profile,
-			image: docker.image,
-			argv: [
-				docker.harness,
-				'task',
-				'orchestrate',
-				'--platform',
-				'linux',
-				'--tracker',
-				itemId,
-				'--brief',
-				briefPath,
-				'--model',
-				selection.model,
-				'--intelligence',
-				selection.intelligence ?? 'medium'
-			]
-		};
-	const nativeHost = platform === 'macos' ? 'darwin' : 'linux';
-	if (backend !== 'native' || host !== nativeHost || !native) return undefined;
+	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
+	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
+	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
@@ -84,6 +68,33 @@ export async function trackerManagedProviderCommand(
 		claudeSession,
 		sessionName
 	});
+}
+
+function dockerTrackerCommand(
+	docker: TrackerManagedProfiles['docker'],
+	{ platform, itemId, selection }: TrackerHostStartRequest,
+	briefPath: string
+): TrackerManagedCommand | undefined {
+	if (!docker || platform !== 'linux' || selection.provider === 'gemini') return undefined;
+	return {
+		home: docker.profile,
+		image: docker.image,
+		argv: [
+			docker.harness,
+			'task',
+			'orchestrate',
+			'--platform',
+			'linux',
+			'--tracker',
+			itemId,
+			'--brief',
+			briefPath,
+			'--model',
+			selection.model,
+			'--intelligence',
+			selection.intelligence ?? 'medium'
+		]
+	};
 }
 
 async function nativeTrackerProviderCommand(

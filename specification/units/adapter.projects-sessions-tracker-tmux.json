@@ -1939,6 +1939,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-gemini-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-preparation",
 			"via": "import",
 			"origin": "derived"
