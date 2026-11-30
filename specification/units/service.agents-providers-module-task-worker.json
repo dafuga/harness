@@ -4,7 +4,7 @@
 	"uid": "u_b4uzqkb2i6",
 	"kind": "service",
 	"title": "ModuleTaskWorkerService",
-	"responsibility": "Check machine readiness before claiming queued module work, run each claim in an isolated worktree with quota-only fallback that stays off Codex while the Tracker prefers Claude only, and preserve its result for review.",
+	"responsibility": "Check readiness before claiming module work, run build and repair turns on Claude Haiku 5.5 in an isolated worktree, and preserve the result and any quota cooldown.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -28,10 +28,6 @@
 			"ModuleTaskWorkerService.constructor",
 			"ModuleTaskWorkerService.once",
 			"ModuleTaskWorkerOptions",
-			"QuotaFallback",
-			"QuotaFallback.constructor",
-			"QuotaFallback.claudeOnly",
-			"QuotaFallback.after",
 			"WorkerOutsideModuleError",
 			"formatTaskWrites",
 			"preflightClaim",
@@ -51,10 +47,9 @@
 			"WorkerOutsideModuleError",
 			"ModuleTaskWorkerOptions",
 			"ProviderRejection",
-			"TaskDispatch",
-			"CheckedTask",
 			"workspacePreflight",
-			"taskBlockers"
+			"taskBlockers",
+			"recordTaskQuotaRejection"
 		]
 	},
 	"contract": {
@@ -99,45 +94,20 @@
 				"description": "Restricts the claim to queued tasks whose module.id is listed; the default empty list leaves every module eligible. A module that already has a running task is skipped whatever this list contains.",
 				"examples": [
 					[],
-					["service.agents-providers-module-task-worker"],
-					["adapter.agents-providers-module-task-runner", "adapter.git"]
+					[
+						"service.agents-providers-module-task-worker"
+					],
+					[
+						"adapter.agents-providers-module-task-runner",
+						"adapter.git"
+					]
 				]
 			},
 			{
 				"name": "ModuleTaskWorkerService.once.signal",
 				"type": "AbortSignal",
 				"required": false,
-				"description": "Abort signal given to the runner as TaskRunInput.signal; the quota fallback checks it with throwIfAborted() before dispatching again. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
-			},
-			{
-				"name": "QuotaFallback.constructor.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "QuotaFallback.constructor.preference",
-				"type": "ProviderPreferenceReader",
-				"required": true
-			},
-			{
-				"name": "QuotaFallback.constructor.claudeOnlyUntil",
-				"type": "string",
-				"required": false
-			},
-			{
-				"name": "QuotaFallback.after.error",
-				"type": "ProviderRejection",
-				"required": true
-			},
-			{
-				"name": "QuotaFallback.after.provider",
-				"type": "TaskSelection['provider']",
-				"required": true
-			},
-			{
-				"name": "QuotaFallback.after.retry",
-				"type": "boolean",
-				"required": true
+				"description": "Abort signal given to the runner as TaskRunInput.signal; cancelled attempts stop without starting a replacement provider. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
 			},
 			{
 				"name": "formatTaskWrites.cwd",
@@ -171,7 +141,7 @@
 			},
 			{
 				"name": "preflightClaim.options",
-				"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
+				"type": "{ modules: string[]; allowTaskChecks?: boolean }",
 				"required": true
 			},
 			{
@@ -369,8 +339,13 @@
 				"description": "Module ids a claim may take; an empty array leaves every module eligible. A module that already has a running task is skipped whatever this array contains.",
 				"examples": [
 					[],
-					["service.agents-providers-module-task-worker"],
-					["adapter.agents-providers-module-task-runner", "adapter.git"]
+					[
+						"service.agents-providers-module-task-worker"
+					],
+					[
+						"adapter.agents-providers-module-task-runner",
+						"adapter.git"
+					]
 				]
 			},
 			{
@@ -707,10 +682,22 @@
 				"required": false
 			},
 			{
-				"name": "taskBlockers.claudeOnly",
-				"type": "boolean",
-				"required": false,
-				"default": false
+				"name": "recordTaskQuotaRejection.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root that owns the worker cooldown."
+			},
+			{
+				"name": "recordTaskQuotaRejection.error",
+				"type": "ProviderRejection",
+				"required": true,
+				"description": "Failure returned by the runner."
+			},
+			{
+				"name": "recordTaskQuotaRejection.provider",
+				"type": "TaskSelection['provider']",
+				"required": true,
+				"description": "Provider whose quota was rejected."
 			}
 		],
 		"outputs": [
@@ -912,15 +899,20 @@
 						"description": "Restricts the claim to queued tasks whose module.id is listed; the default empty list leaves every module eligible. A module that already has a running task is skipped whatever this list contains.",
 						"examples": [
 							[],
-							["service.agents-providers-module-task-worker"],
-							["adapter.agents-providers-module-task-runner", "adapter.git"]
+							[
+								"service.agents-providers-module-task-worker"
+							],
+							[
+								"adapter.agents-providers-module-task-runner",
+								"adapter.git"
+							]
 						]
 					},
 					{
 						"name": "ModuleTaskWorkerService.once.signal",
 						"type": "AbortSignal",
 						"required": false,
-						"description": "Abort signal given to the runner as TaskRunInput.signal; the quota fallback checks it with throwIfAborted() before dispatching again. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
+						"description": "Abort signal given to the runner as TaskRunInput.signal; cancelled attempts stop without starting a replacement provider. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
 					}
 				],
 				"outputs": [
@@ -1003,46 +995,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "QuotaFallback.claudeOnly",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "QuotaFallback.claudeOnly",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "QuotaFallback.after",
-				"inputs": [
-					{
-						"name": "QuotaFallback.after.error",
-						"type": "ProviderRejection",
-						"required": true
-					},
-					{
-						"name": "QuotaFallback.after.provider",
-						"type": "TaskSelection['provider']",
-						"required": true
-					},
-					{
-						"name": "QuotaFallback.after.retry",
-						"type": "boolean",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "QuotaFallback.after",
-						"type": "Promise<TaskSelection | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "formatTaskWrites",
 				"inputs": [
 					{
@@ -1090,7 +1042,7 @@
 					},
 					{
 						"name": "preflightClaim.options",
-						"type": "{ modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }",
+						"type": "{ modules: string[]; allowTaskChecks?: boolean }",
 						"required": true
 					}
 				],
@@ -1407,8 +1359,13 @@
 						"description": "Module ids a claim may take; an empty array leaves every module eligible. A module that already has a running task is skipped whatever this array contains.",
 						"examples": [
 							[],
-							["service.agents-providers-module-task-worker"],
-							["adapter.agents-providers-module-task-runner", "adapter.git"]
+							[
+								"service.agents-providers-module-task-worker"
+							],
+							[
+								"adapter.agents-providers-module-task-runner",
+								"adapter.git"
+							]
 						]
 					},
 					{
@@ -1878,12 +1835,6 @@
 						"name": "taskBlockers.path",
 						"type": "string",
 						"required": false
-					},
-					{
-						"name": "taskBlockers.claudeOnly",
-						"type": "boolean",
-						"required": false,
-						"default": false
 					}
 				],
 				"outputs": [
@@ -1894,6 +1845,37 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordTaskQuotaRejection",
+				"inputs": [
+					{
+						"name": "recordTaskQuotaRejection.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root that owns the worker cooldown."
+					},
+					{
+						"name": "recordTaskQuotaRejection.error",
+						"type": "ProviderRejection",
+						"required": true,
+						"description": "Failure returned by the runner."
+					},
+					{
+						"name": "recordTaskQuotaRejection.provider",
+						"type": "TaskSelection['provider']",
+						"required": true,
+						"description": "Provider whose quota was rejected."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordTaskQuotaRejection",
+						"type": "Promise<void>",
+						"description": "Records the reset reported by the provider for a structured quota rejection."
+					}
+				],
+				"errors": []
 			}
 		],
 		"initialization": [
@@ -1940,34 +1922,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "QuotaFallback.constructor",
-				"inputs": [
-					{
-						"name": "QuotaFallback.constructor.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "QuotaFallback.constructor.preference",
-						"type": "ProviderPreferenceReader",
-						"required": true
-					},
-					{
-						"name": "QuotaFallback.constructor.claudeOnlyUntil",
-						"type": "string",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "QuotaFallback.constructor",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
 			}
 		]
 	},

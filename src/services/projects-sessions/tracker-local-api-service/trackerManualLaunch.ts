@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { namedTrackerModelHold } from '../../../utils/agents-providers/trackerExplicitModel';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { trackerReminderTitle } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
@@ -62,6 +63,13 @@ function planTrackerExplicitLaunch(
 		},
 		context
 	);
+	const refusal = namedTrackerModelHold({
+		...item,
+		project: typeof project === 'string' ? project : item.project,
+		sensitive: Boolean(item.sensitive),
+		model: typeof plan.fields.model === 'string' ? plan.fields.model : item.model
+	});
+	if (refusal) throw trackerItemError(refusal, 409);
 	if (plan.fields.auto === item.auto) return { itemId: item.id, fields: null };
 	const modelLabel = model ? ` (model ${model})` : '';
 	plan.fields['note+'] = `auto-launch requested on ${plan.fields.launch_target}${modelLabel}`;

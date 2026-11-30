@@ -21,6 +21,10 @@ import {
 	skip,
 	startable
 } from './launchEligibility';
+import {
+	namedTrackerModelHold,
+	trackerLaunchModelHold
+} from '../../../utils/agents-providers/trackerExplicitModel';
 import { dueGrantHold } from './dueGrantHold';
 import { currentPick, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
@@ -40,12 +44,18 @@ export function claimLaunch(
 		return skip('held', 'launch token was already claimed');
 	const hold = claimHold(snapshot, { item, grant }, policy, now);
 	if (hold) return skip('held', hold);
-	const pick = currentPick(item, item.launch.scheduledPick ?? policy.pickModel(item), policy);
+	const pick = pickAtClaim(item, policy);
 	const problem = policy.admit(item, item.launch, 'error' in pick ? null : pick.rung);
 	if (problem) return skip('held', problem);
 	const run = queueRun(snapshot, { token, item, pick }, policy, now);
 	if ('error' in pick) return invalidPick(run, pick.error, now);
 	return reserveStart(item, { run, rung: pick.rung }, policy, now);
+}
+
+function pickAtClaim(item: TrackerDispatchItem, policy: TrackerDispatchPolicy) {
+	const refusal = namedTrackerModelHold(item);
+	if (refusal) return { error: refusal };
+	return currentPick(item, item.launch?.scheduledPick ?? policy.pickModel(item), policy);
 }
 
 export function prepareRetry(
@@ -67,6 +77,8 @@ export function prepareRetry(
 		});
 	const hold = claimHold(snapshot, { item, grant, run }, policy, now);
 	if (hold) return skip('held', hold);
+	const refusal = namedTrackerModelHold(item);
+	if (refusal) return invalidPick(run, refusal, now);
 	const { rung, next } = retryStart(item, run, { runs: snapshot.runs, policy });
 	const problem = policy.admit(item, item.launch, rung);
 	if (problem) {
@@ -175,6 +187,8 @@ function reserveStart(
 	policy: TrackerDispatchPolicy,
 	now: number
 ): TrackerDispatchDecision {
+	const refusal = trackerLaunchModelHold(item, rung);
+	if (refusal) return invalidPick(run, refusal, now);
 	const intent = item.launch!;
 	// A run queued before the model change starts on its replacement.
 	const model = rung.model === 'gpt-6.1-sol' ? 'gpt-6.2-sol' : rung.model;

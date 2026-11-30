@@ -12,7 +12,7 @@ import type {
 	TaskFeature
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import { stableJson } from '../../utils/development-tooling/stableJson';
-import { moduleTaskPrompt, taskSelection } from './module-task-service/taskPrompt';
+import { moduleTaskPrompt, moduleTaskSelection } from './module-task-service/taskPrompt';
 import { z } from 'zod';
 import { retryableTask } from './module-task-service/retryableTask';
 import { reviewModuleTask } from './module-task-service/reviewModuleTask';
@@ -36,7 +36,7 @@ export class ModuleTaskService {
 	}
 	async add(input: unknown) {
 		const parsed = taskInputSchema.parse(input);
-		taskSelection(parsed);
+		moduleTaskSelection(parsed);
 		const tree = await CommitTreeAdapter.open(this.root, 'HEAD');
 		const units = await new UnitRegistryRepository(this.root).read(tree);
 		const unit = units.manifests.find((u) => u.id === parsed.module && u.status === 'active');
@@ -83,8 +83,8 @@ export class ModuleTaskService {
 		const { task, commit } = await this.show(id);
 		return this.prepare(task, commit!).prompt;
 	}
-	prepare(task: ModuleTask, commit: string, claudeOnly?: boolean) {
-		const selection = taskSelection(task, claudeOnly);
+	prepare(task: ModuleTask, commit: string) {
+		const selection = moduleTaskSelection(task);
 		return { prompt: moduleTaskPrompt(task, commit), selection };
 	}
 	async retry(id: string) {

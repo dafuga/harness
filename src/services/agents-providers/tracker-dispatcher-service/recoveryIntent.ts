@@ -15,6 +15,7 @@ import {
 	hasOpenSession,
 	skip
 } from './launchEligibility';
+import { namedTrackerModelHold } from '../../../utils/agents-providers/trackerExplicitModel';
 import { recoveryPick } from './recoveryPick';
 import { queueRun } from './runReceipt';
 
@@ -58,6 +59,8 @@ function queueRecovery(
 	now: number
 ): TrackerDispatchDecision {
 	const target = canonicalNode(policy.node, policy);
+	const refusal = namedTrackerModelHold(item);
+	if (refusal) return skip('held', refusal);
 	const pick = recoveryPick(item, request.rung, policy);
 	if ('error' in pick) return skip('held', 'Tracker model cannot be selected for recovery');
 	const intent = { source: 'recovery', target, token: request.token, scheduledPick: pick } as const;

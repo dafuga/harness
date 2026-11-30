@@ -3,7 +3,11 @@ import type { TrackerTaskRoute, TrackerTaskSize } from './classifyTrackerTask.ty
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
+import type { TrackerNeonAnswer } from './trackerExplicitModel';
+import type { TrackerModelItem } from './classifyTrackerTask.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
+
+export type TrackerModelSelectionItem = TrackerModelItem & TrackerNeonAnswer;
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
@@ -47,6 +51,7 @@ export interface TrackerRouteContext {
 	/** The coordinator, design and deploy models model-status.md names. */
 	table?: TrackerTaskTable;
 	claudeOnly?: boolean;
+	neonHighApproved?: boolean;
 }
 
 export interface ClaudeRoute {
@@ -62,6 +67,7 @@ export interface PinContext {
 
 export type SelectionContext = PinContext & {
 	kind: TrackerTaskKind;
+	neonHighApproved: boolean;
 	size: TrackerTaskSize;
 	preferred?: string;
 	cfg?: TrackerLadderConfig;

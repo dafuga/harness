@@ -3,6 +3,7 @@ import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
 const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
+const neonMedium = /^#{1,4}[ \t]+NEON MEDIUM BY DEFAULT(?:[ \t(]|$)/im;
 const effort = '(low|medium|high|xhigh|max)';
 // A model cell names a model id in backticks, or a family and version, then its effort.
 const modelId = new RegExp(`\`(claude-[a-z0-9.-]+)\`\\)?,?\\s+${effort}\\b`, 'i');
@@ -21,6 +22,8 @@ const labelled = (cell: string, label: string) =>
  */
 export function parseTrackerModelStatus(text: string): TrackerTaskTable {
 	const table: TrackerTaskTable = neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
+	if (neonMedium.test(text))
+		Object.assign(table, { defaultGemini: 'neon', neonDefaultEffort: 'medium' });
 	for (const [task, cell] of ruleRows(text)) {
 		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
 		else if (/^design\b/i.test(task)) table.design = named(cell);

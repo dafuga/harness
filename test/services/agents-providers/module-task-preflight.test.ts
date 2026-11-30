@@ -34,30 +34,30 @@ async function queued(extra: Record<string, unknown> = {}) {
 test('an exhausted provider quota blocks dispatch until its reset without charging an attempt', async () => {
 	const { f, worker, calls, task } = await queued();
 	try {
-		await recordCooldown(f.root, 'codex', 4e9);
-		expect((await readCooldowns(f.root)).codex?.until).toBe(new Date(4e12).toISOString());
+		await recordCooldown(f.root, 'claude', 4e9);
+		expect((await readCooldowns(f.root)).claude?.until).toBe(new Date(4e12).toISOString());
 		const blocked = await worker.once('owner');
 		expect(blocked).toMatchObject({ status: 'blocked' });
-		expect(blocked.status === 'blocked' && blocked.problems[0]).toContain('codex quota');
+		expect(blocked.status === 'blocked' && blocked.problems[0]).toContain('claude quota');
 		expect(calls).toEqual([]);
 		expect(await task()).toMatchObject({ status: 'queued', claimHistory: [], attempts: [] });
-		await writeFile(await cooldownFile(f.root), JSON.stringify({ codex: expired() }));
+		await writeFile(await cooldownFile(f.root), JSON.stringify({ claude: expired() }));
 		expect((await worker.once('owner')).status).toBe('review');
-		expect(calls).toEqual(['gpt-6-luna']);
+		expect(calls).toEqual(['claude-haiku-5-5']);
 	} finally {
 		await f.dispose();
 	}
 });
 
 test('a cooldown without a reported reset pauses for the default window only', async () => {
-	const { f, worker, calls } = await queued({ model: 'gpt-6-luna', intelligence: 'max' });
+	const { f, worker, calls } = await queued();
 	try {
 		await recordCooldown(f.root, 'claude', undefined, Date.now());
 		const until = Date.parse((await readCooldowns(f.root)).claude!.until);
 		expect(until - Date.now()).toBeGreaterThan(14 * 60 * 1000);
 		expect(until - Date.now()).toBeLessThanOrEqual(15 * 60 * 1000);
-		expect((await worker.once('owner')).status, 'another provider still runs').toBe('review');
-		expect(calls).toEqual(['gpt-6-luna']);
+		expect((await worker.once('owner')).status, 'Haiku must wait').toBe('blocked');
+		expect(calls).toEqual([]);
 	} finally {
 		await f.dispose();
 	}

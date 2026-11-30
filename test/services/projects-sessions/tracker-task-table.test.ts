@@ -64,6 +64,15 @@ test('the top-level Neon directive preserves the named task rows and falls back 
 		model: 'gemini-4-neon',
 		effort: 'medium'
 	});
+	const deploy = { title: 'Deploy to preprod', project: 'Harness' };
+	const pinned = { deploy: 'gemini-4-neon:high' };
+	const cfg = { autolaunch: { taskRoutes: { deploy: [pinned.deploy] } } };
+	for (const route of [{ taskTable: pinned }, { cfg }]) {
+		expect.soft(pickTrackerModel(deploy, route).rung).toMatchObject({
+			model: 'claude-sonnet-5-5',
+			effort: 'high'
+		});
+	}
 	expect(pickTrackerModel(ordinary, { taskTable }).rung.cli).toBe('codex');
 	expect(pickTrackerModel({ title: 'Coordinate the release' }, options).rung.cli).toBe('claude');
 });

@@ -31,7 +31,10 @@
 			"TrackerTaskType",
 			"trackerTaskTypes",
 			"isTrackerTaskType",
-			"trackerTaskType"
+			"trackerTaskType",
+			"trackerPipelineModel",
+			"trackerPipelineModelHold",
+			"permitsTrackerModelEscalation"
 		]
 	},
 	"contract": {

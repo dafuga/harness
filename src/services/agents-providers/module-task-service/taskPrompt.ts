@@ -45,6 +45,17 @@ export function moduleTaskPrompt(task: ModuleTask, commit: string): string {
 		stableJson(task.wantedContract)
 	].join('\n');
 }
+export function moduleTaskSelection(
+	task: Pick<ModuleTaskInput, 'model' | 'provider' | 'intelligence'>
+): TaskSelection {
+	if (
+		(task.model !== 'auto' && task.model !== 'claude-haiku-5-5') ||
+		(task.provider && task.provider !== 'claude')
+	)
+		throw new ExpectedCliError('Module jobs require claude-haiku-5-5 with the Claude provider.');
+	return taskSelection(task, true);
+}
+
 /**
  * Auto picks Luna for headless tasks and Haiku for browser-tested ones, since Chromium cannot start
  * in the Codex sandbox. While the Tracker prefers Claude only, every auto task runs on Haiku.

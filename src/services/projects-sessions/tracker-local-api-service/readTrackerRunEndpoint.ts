@@ -100,11 +100,15 @@ function pickOptions(
 function namedItem(items: TrackerItemReadRepository, idOrPrefix: string) {
 	const { id, clocks } = items.resolve(idOrPrefix);
 	const written = (JSON.parse(clocks) as Record<string, string>).model;
-	return { ...items.get(id), ...(written && { modelNamedAt: trackerClockMilliseconds(written) }) };
+	return {
+		...items.get(id),
+		clocks,
+		...(written && { modelNamedAt: trackerClockMilliseconds(written) })
+	};
 }
 
 function itemPick(
-	item: TrackerItem & { modelNamedAt?: number },
+	item: TrackerItem & { modelNamedAt?: number; clocks: string },
 	runs: TrackerRunReadRepository,
 	selection: TrackerRetryOptions
 ) {
