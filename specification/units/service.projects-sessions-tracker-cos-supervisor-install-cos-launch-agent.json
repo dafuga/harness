@@ -1,0 +1,134 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-install-cos-launch-agent",
+	"uid": "u_lqjswpwrpz",
+	"kind": "service",
+	"title": "installCosLaunchAgent",
+	"responsibility": "Owns the installCosLaunchAgent service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-cos-supervisor/installCosLaunchAgent.ts"],
+		"symbols": ["installCosLaunchAgent"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "installCosLaunchAgent.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "installCosLaunchAgent.program",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "installCosLaunchAgent.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "installCosLaunchAgent.remove",
+				"type": "boolean",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "installCosLaunchAgent",
+				"type": "Promise<string>"
+			}
+		],
+		"errors": [
+			{
+				"name": "DOMException",
+				"type": "thrown"
+			},
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "installCosLaunchAgent",
+				"inputs": [
+					{
+						"name": "installCosLaunchAgent.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "installCosLaunchAgent.program",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "installCosLaunchAgent.args",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "installCosLaunchAgent.remove",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "installCosLaunchAgent",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [
+					{
+						"name": "DOMException",
+						"type": "thrown"
+					},
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-cos-supervisor-cos-host-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-cos-launch-agent-plist",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/installCosLaunchAgent.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/installCosLaunchAgent.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
