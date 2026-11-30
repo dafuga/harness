@@ -24,6 +24,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
@@ -58,6 +59,8 @@
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
+			"CollectTaskOptions",
+			"collectTaskProcess",
 			"geminiTaskCommand",
 			"completeGeminiTask",
 			"managedTaskSessions",
@@ -155,6 +158,31 @@
 				"name": "codexWritableRoots.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
+			},
+			{
+				"name": "collectTaskProcess.child",
+				"type": "TaskChild",
+				"required": true,
+				"description": "The already-launched child with piped standard input, output and error streams."
+			},
+			{
+				"name": "collectTaskProcess.input",
+				"type": "TaskRunInput",
+				"required": true,
+				"description": "Provider identity, prompt and cancellation signal used to run and monitor the child."
+			},
+			{
+				"name": "collectTaskProcess.meter",
+				"type": "ProviderSessionAdapter",
+				"required": true,
+				"description": "The provider event observer that records usage and session metadata."
+			},
+			{
+				"name": "collectTaskProcess.options",
+				"type": "CollectTaskOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional gate and close grace interval. The default uses no gate and two seconds for stream close."
 			},
 			{
 				"name": "geminiTaskCommand.selection",
@@ -295,7 +323,7 @@
 				"name": "taskProcess.command",
 				"type": "string[]",
 				"required": true,
-				"description": "Executable and argument strings for the selected provider CLI, launched as one admitted task process.",
+				"description": "The provider executable and arguments. Admission uses HARNESS_RESOURCE_PRIORITY when valid and defaults to coding.",
 				"examples": [
 					[
 						"codex",
@@ -768,6 +796,56 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "collectTaskProcess",
+				"inputs": [
+					{
+						"name": "collectTaskProcess.child",
+						"type": "TaskChild",
+						"required": true,
+						"description": "The already-launched child with piped standard input, output and error streams."
+					},
+					{
+						"name": "collectTaskProcess.input",
+						"type": "TaskRunInput",
+						"required": true,
+						"description": "Provider identity, prompt and cancellation signal used to run and monitor the child."
+					},
+					{
+						"name": "collectTaskProcess.meter",
+						"type": "ProviderSessionAdapter",
+						"required": true,
+						"description": "The provider event observer that records usage and session metadata."
+					},
+					{
+						"name": "collectTaskProcess.options",
+						"type": "CollectTaskOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional gate and close grace interval. The default uses no gate and two seconds for stream close."
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectTaskProcess",
+						"type": "Promise<TaskProcessResult>",
+						"description": "Resolves with the child exit code, captured stdout, model observation and recorded stop condition after the streams settle."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "propagated",
+						"description": "Rejects if the child cannot be launched."
+					},
+					{
+						"name": "TaskOutputOverflowError",
+						"type": "thrown",
+						"description": "Rejects after stopping a child whose output exceeds the configured bound."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "geminiTaskCommand",
 				"inputs": [
 					{
@@ -1087,7 +1165,7 @@
 						"name": "taskProcess.command",
 						"type": "string[]",
 						"required": true,
-						"description": "Executable and argument strings for the selected provider CLI, launched as one admitted task process.",
+						"description": "The provider executable and arguments. Admission uses HARNESS_RESOURCE_PRIORITY when valid and defaults to coding.",
 						"examples": [
 							[
 								"codex",

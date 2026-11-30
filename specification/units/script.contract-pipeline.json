@@ -36,11 +36,15 @@
 			"draftContracts",
 			"spotCount",
 			"expectedModel",
+			"matchesModel",
 			"liveAdapters",
+			"loadVerificationFiles",
 			"loadScope",
 			"planPrompt",
 			"ownerPrompt",
+			"ownerBatchPrompt",
 			"writerPrompt",
+			"writerBatchPrompt",
 			"arbitrationPrompt",
 			"spotCheckPrompt",
 			"incomingBoundaries",
@@ -62,6 +66,7 @@
 			"ChangeRequest",
 			"Decision",
 			"IncomingBoundary",
+			"OwnerWork",
 			"PipelineRun",
 			"WriterWork",
 			"DraftPhase",
@@ -72,14 +77,19 @@
 			"appendEvent",
 			"publishTasks",
 			"pipelinePool",
+			"pipelineBatches",
+			"orderBatch",
 			"moduleMapSchema",
 			"ownerShapesSchema",
+			"ownerBatchSchema",
 			"changeRequestSchema",
 			"contractDraftSchema",
 			"contractReviewSchema",
+			"draftBatchSchema",
 			"arbitrationSchema",
 			"runPipeline",
 			"publishShapes",
+			"retainExternalBoundaries",
 			"validateMap",
 			"normalizeResponsibility"
 		]
@@ -149,9 +159,9 @@
 			},
 			{
 				"name": "checkedCall.request",
-				"type": "{ stage: Stage; unit: string; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+				"type": "{ stage: Stage; unit: string; unitCount?: number; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
 				"required": true,
-				"description": "The writer stage, target unit, source prompt, response schema and deterministic check."
+				"description": "The model stage, target unit, optional batch size, prompt, response schema and deterministic check."
 			},
 			{
 				"name": "checkedCall.run",
@@ -190,10 +200,40 @@
 				"description": "The pipeline role requesting a Claude session."
 			},
 			{
+				"name": "matchesModel.reported",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The unmodified model identifier reported by Claude Code, or undefined if absent."
+			},
+			{
+				"name": "matchesModel.expected",
+				"type": "string",
+				"required": true,
+				"description": "The canonical model identifier assigned to the pipeline stage."
+			},
+			{
 				"name": "liveAdapters.cwd",
 				"type": "string",
 				"required": true,
 				"description": "Project root for the provider process and Tracker alerts."
+			},
+			{
+				"name": "loadVerificationFiles.root",
+				"type": "string",
+				"required": true,
+				"description": "The Git checkout root used to inspect the selected commit."
+			},
+			{
+				"name": "loadVerificationFiles.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected module identities and their immutable source commit."
+			},
+			{
+				"name": "loadVerificationFiles.file",
+				"type": "string",
+				"required": true,
+				"description": "The JSON mapping from selected module IDs to their verification files."
 			},
 			{
 				"name": "loadScope.root",
@@ -238,6 +278,18 @@
 				"description": "Previously published shapes and approved changes that the owner must apply."
 			},
 			{
+				"name": "ownerBatchPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The pinned scope with the committed source of every selected owner."
+			},
+			{
+				"name": "ownerBatchPrompt.batch",
+				"type": "OwnerWork[]",
+				"required": true,
+				"description": "The distinct connection owners, requested bindings, prior shapes and approved changes."
+			},
+			{
 				"name": "writerPrompt.scope",
 				"type": "PipelineScope",
 				"required": true,
@@ -248,6 +300,18 @@
 				"type": "WriterWork",
 				"required": true,
 				"description": "The selected module and the published shapes and planner decisions it must honor."
+			},
+			{
+				"name": "writerBatchPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The pinned scope with source, external references and the option to omit previous contracts."
+			},
+			{
+				"name": "writerBatchPrompt.batch",
+				"type": "WriterWork[]",
+				"required": true,
+				"description": "The distinct assigned modules with published shapes and arbitration decisions."
 			},
 			{
 				"name": "arbitrationPrompt.goal",
@@ -326,6 +390,13 @@
 				"type": "string",
 				"required": true,
 				"description": "The active Tracker item that receives peer messages."
+			},
+			{
+				"name": "beginArtifacts.verificationFiles",
+				"type": "Record<string, string[]> | undefined",
+				"required": false,
+				"description": "Optional verification paths keyed by selected module ID. Omission leaves them absent from the run receipt.",
+				"default": null
 			},
 			{
 				"name": "beginArtifacts.scope",
@@ -418,6 +489,13 @@
 				"description": "The module task feature identifier, goal and summary."
 			},
 			{
+				"name": "publishTasks.verificationFiles",
+				"type": "Record<string, string[]> | undefined",
+				"required": false,
+				"description": "Optional disjoint verification paths keyed by selected module ID. Omission leaves them absent from the tasks.",
+				"default": null
+			},
+			{
 				"name": "publishTasks.modules",
 				"type": "PlannedModule[]",
 				"required": true,
@@ -434,6 +512,30 @@
 				"type": "number",
 				"required": true,
 				"description": "The maximum number of model jobs to schedule simultaneously."
+			},
+			{
+				"name": "pipelineBatches.work",
+				"type": "T[]",
+				"required": true,
+				"description": "The ordered work items to distribute across disjoint model requests."
+			},
+			{
+				"name": "pipelineBatches.parallel",
+				"type": "number",
+				"required": true,
+				"description": "The positive integer concurrency of the shared model scheduler."
+			},
+			{
+				"name": "orderBatch.assigned",
+				"type": "string[]",
+				"required": true,
+				"description": "The distinct assigned module IDs, in the required output order."
+			},
+			{
+				"name": "orderBatch.results",
+				"type": "T[]",
+				"required": true,
+				"description": "The submitted results keyed by module ID. Their submitted order may differ."
 			},
 			{
 				"name": "runPipeline.scope",
@@ -475,7 +577,20 @@
 				"name": "publishShapes.previous",
 				"type": "PublishedShapes",
 				"required": false,
-				"description": "Connection shapes published before an approved change. Defaults to an empty map."
+				"description": "Connection shapes published before an approved change. Defaults to an empty map.",
+				"default": "new Map()"
+			},
+			{
+				"name": "retainExternalBoundaries.map",
+				"type": "ModuleMap",
+				"required": true,
+				"description": "The model-authored map with internal dependency bindings."
+			},
+			{
+				"name": "retainExternalBoundaries.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "The selected units and registered external symbols and dependencies."
 			},
 			{
 				"name": "validateMap.map",
@@ -676,13 +791,58 @@
 				"name": "normalizeResponsibility",
 				"type": "string",
 				"description": "The lowercase label with punctuation replaced by spaces for duplicate detection."
+			},
+			{
+				"name": "matchesModel",
+				"type": "boolean",
+				"description": "True for the exact assigned model or its date-suffixed identifier."
+			},
+			{
+				"name": "loadVerificationFiles",
+				"type": "Promise<Record<string, string[]>>",
+				"description": "Resolves with disjoint regular test files from the pinned commit for every selected module."
+			},
+			{
+				"name": "ownerBatchPrompt",
+				"type": "string",
+				"description": "A structured-output prompt with one set of binding evidence per assigned owner."
+			},
+			{
+				"name": "writerBatchPrompt",
+				"type": "string",
+				"description": "A structured-output prompt with one independent set of source and connection evidence per assigned module."
+			},
+			{
+				"name": "pipelineBatches",
+				"type": "T[][]",
+				"description": "The ordered items grouped without overlap into batches of at most 13."
+			},
+			{
+				"name": "orderBatch",
+				"type": "T[]",
+				"description": "Exactly one submission per assigned module, in assignment order."
+			},
+			{
+				"name": "retainExternalBoundaries",
+				"type": "ModuleMap",
+				"description": "A copy with comma-separated binding names expanded and external dependencies retained from the registry."
+			},
+			{
+				"name": "ownerBatchSchema",
+				"type": "Zod schema",
+				"description": "Validates named connection shapes for a batch of 2 to 13 distinct owner entries before deterministic checking."
+			},
+			{
+				"name": "draftBatchSchema",
+				"type": "Zod schema",
+				"description": "Validates 2 to 13 structured contract drafts keyed by their assigned module IDs."
 			}
 		],
 		"errors": [
 			{
-				"name": "Contract pipeline failure",
+				"name": "Error",
 				"type": "thrown",
-				"description": "The run fails on invalid scope or ownership, model or Tracker failure, unresolved checker errors, rejected Opus findings, interruption, or a failed artifact write."
+				"description": "The command fails on invalid arguments, scope, bindings or verification files, model or Tracker failure, unresolved checks, interruption, or an artifact write failure."
 			}
 		],
 		"errorStatus": "declared",
@@ -832,9 +992,9 @@
 				"inputs": [
 					{
 						"name": "checkedCall.request",
-						"type": "{ stage: Stage; unit: string; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+						"type": "{ stage: Stage; unit: string; unitCount?: number; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
 						"required": true,
-						"description": "The writer stage, target unit, source prompt, response schema and deterministic check."
+						"description": "The model stage, target unit, optional batch size, prompt, response schema and deterministic check."
 					},
 					{
 						"name": "checkedCall.run",
@@ -958,6 +1118,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "matchesModel",
+				"inputs": [
+					{
+						"name": "matchesModel.reported",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The unmodified model identifier reported by Claude Code, or undefined if absent."
+					},
+					{
+						"name": "matchesModel.expected",
+						"type": "string",
+						"required": true,
+						"description": "The canonical model identifier assigned to the pipeline stage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesModel",
+						"type": "boolean",
+						"description": "True for the exact assigned model or its date-suffixed identifier."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "liveAdapters",
 				"inputs": [
 					{
@@ -975,6 +1161,44 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "loadVerificationFiles",
+				"inputs": [
+					{
+						"name": "loadVerificationFiles.root",
+						"type": "string",
+						"required": true,
+						"description": "The Git checkout root used to inspect the selected commit."
+					},
+					{
+						"name": "loadVerificationFiles.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected module identities and their immutable source commit."
+					},
+					{
+						"name": "loadVerificationFiles.file",
+						"type": "string",
+						"required": true,
+						"description": "The JSON mapping from selected module IDs to their verification files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadVerificationFiles",
+						"type": "Promise<Record<string, string[]>>",
+						"description": "Resolves with disjoint regular test files from the pinned commit for every selected module."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects if the map cannot be read, its JSON or task paths are invalid, module coverage or file ownership overlaps, or a file is not regular at the selected commit."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -1068,6 +1292,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "ownerBatchPrompt",
+				"inputs": [
+					{
+						"name": "ownerBatchPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The pinned scope with the committed source of every selected owner."
+					},
+					{
+						"name": "ownerBatchPrompt.batch",
+						"type": "OwnerWork[]",
+						"required": true,
+						"description": "The distinct connection owners, requested bindings, prior shapes and approved changes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownerBatchPrompt",
+						"type": "string",
+						"description": "A structured-output prompt with one set of binding evidence per assigned owner."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "writerPrompt",
 				"inputs": [
 					{
@@ -1088,6 +1338,32 @@
 						"name": "writerPrompt",
 						"type": "string",
 						"description": "The writing instructions, current published shapes and owned source for one module."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writerBatchPrompt",
+				"inputs": [
+					{
+						"name": "writerBatchPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The pinned scope with source, external references and the option to omit previous contracts."
+					},
+					{
+						"name": "writerBatchPrompt.batch",
+						"type": "WriterWork[]",
+						"required": true,
+						"description": "The distinct assigned modules with published shapes and arbitration decisions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writerBatchPrompt",
+						"type": "string",
+						"description": "A structured-output prompt with one independent set of source and connection evidence per assigned module."
 					}
 				],
 				"errors": [],
@@ -1255,6 +1531,13 @@
 						"type": "string",
 						"required": true,
 						"description": "The active Tracker item that receives peer messages."
+					},
+					{
+						"name": "beginArtifacts.verificationFiles",
+						"type": "Record<string, string[]> | undefined",
+						"required": false,
+						"description": "Optional verification paths keyed by selected module ID. Omission leaves them absent from the run receipt.",
+						"default": null
 					},
 					{
 						"name": "beginArtifacts.scope",
@@ -1447,6 +1730,13 @@
 						"description": "The module task feature identifier, goal and summary."
 					},
 					{
+						"name": "publishTasks.verificationFiles",
+						"type": "Record<string, string[]> | undefined",
+						"required": false,
+						"description": "Optional disjoint verification paths keyed by selected module ID. Omission leaves them absent from the tasks.",
+						"default": null
+					},
+					{
 						"name": "publishTasks.modules",
 						"type": "PlannedModule[]",
 						"required": true,
@@ -1493,6 +1783,64 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pipelineBatches",
+				"inputs": [
+					{
+						"name": "pipelineBatches.work",
+						"type": "T[]",
+						"required": true,
+						"description": "The ordered work items to distribute across disjoint model requests."
+					},
+					{
+						"name": "pipelineBatches.parallel",
+						"type": "number",
+						"required": true,
+						"description": "The positive integer concurrency of the shared model scheduler."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pipelineBatches",
+						"type": "T[][]",
+						"description": "The ordered items grouped without overlap into batches of at most 13."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "orderBatch",
+				"inputs": [
+					{
+						"name": "orderBatch.assigned",
+						"type": "string[]",
+						"required": true,
+						"description": "The distinct assigned module IDs, in the required output order."
+					},
+					{
+						"name": "orderBatch.results",
+						"type": "T[]",
+						"required": true,
+						"description": "The submitted results keyed by module ID. Their submitted order may differ."
+					}
+				],
+				"outputs": [
+					{
+						"name": "orderBatch",
+						"type": "T[]",
+						"description": "Exactly one submission per assigned module, in assignment order."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Throws when the submitted count or identities differ from the assignments."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -1558,7 +1906,8 @@
 						"name": "publishShapes.previous",
 						"type": "PublishedShapes",
 						"required": false,
-						"description": "Connection shapes published before an approved change. Defaults to an empty map."
+						"description": "Connection shapes published before an approved change. Defaults to an empty map.",
+						"default": "new Map()"
 					}
 				],
 				"outputs": [
@@ -1575,6 +1924,32 @@
 						"description": "Rejects on a model, checker or peer delivery failure after the submitted owner jobs settle."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "retainExternalBoundaries",
+				"inputs": [
+					{
+						"name": "retainExternalBoundaries.map",
+						"type": "ModuleMap",
+						"required": true,
+						"description": "The model-authored map with internal dependency bindings."
+					},
+					{
+						"name": "retainExternalBoundaries.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "The selected units and registered external symbols and dependencies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "retainExternalBoundaries",
+						"type": "ModuleMap",
+						"description": "A copy with comma-separated binding names expanded and external dependencies retained from the registry."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{

@@ -14,7 +14,11 @@ const verificationSchema = z.record(
 	taskInputSchema.shape.verificationFiles.unwrap().min(1)
 );
 
-export async function loadVerificationFiles(root: string, scope: PipelineScope, file: string) {
+export async function loadVerificationFiles(
+	root: string,
+	scope: PipelineScope,
+	file: string
+): Promise<Record<string, string[]>> {
 	const mapping = verificationSchema.parse(JSON.parse(await readFile(file, 'utf8')));
 	const selected = new Set(scope.units.map(({ id }) => id));
 	if (
@@ -27,10 +31,15 @@ export async function loadVerificationFiles(root: string, scope: PipelineScope, 
 		throw new Error('Verification files must be disjoint across the selected modules.');
 	const { stdout } = await exec(
 		'git',
-		['--literal-pathspecs', 'ls-tree', '-r', '-z', '--name-only', scope.revision, '--', ...paths],
+		['--literal-pathspecs', 'ls-tree', '-r', '-z', scope.revision, '--', ...paths],
 		{ cwd: root, maxBuffer: 8_000_000 }
 	);
-	const committed = new Set(stdout.split('\0'));
+	const committed = new Set(
+		stdout.split('\0').flatMap((row) => {
+			const file = /^100(?:644|755) blob [a-f0-9]+\t(.+)$/.exec(row);
+			return file ? [file[1]] : [];
+		})
+	);
 	const missing = paths.find((path) => !committed.has(path));
 	if (missing) throw new Error('Verification file is absent at the source commit: ' + missing);
 	return mapping;
