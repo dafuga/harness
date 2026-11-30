@@ -1,0 +1,152 @@
+{
+	"schemaVersion": 1,
+	"revision": "7c8649b25c52389e4884e8963d38124bd48328b7",
+	"bugClass": {
+		"id": "unbounded-telemetry-await",
+		"title": "Telemetry and peer operations can hang single-flight updates",
+		"cause": "Telemetry collection and peer exchange await potentially hung operations without a deadline, leaving a single-flight timer locked. When older samples eventually resolve, they can overwrite newer readings because results are not guarded by recency or request identity.",
+		"criteria": "Include a site if telemetry collection or peer exchange can remain pending without a timeout or cancellation, preventing a single-flight refresh from releasing its lock; also include it if delayed async samples can overwrite newer state without a recency or request-identity guard. Either mechanism is sufficient independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.race(",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "AbortSignal.timeout",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "AbortController",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "finally",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "inFlight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "singleFlight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "lastUpdated",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "requestId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getMetrics",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "collectMetrics",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "exchange",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"telemetry",
+			"metrics",
+			"peer",
+			"sample",
+			"inflight",
+			"singleflight",
+			"timeout",
+			"abort",
+			"refresh",
+			"tick",
+			"timestamp"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}
