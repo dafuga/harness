@@ -86,7 +86,7 @@ test('commits item and notes under the actor, serves the overview feed and retur
 	expect((await request(`/items/${prefix}`)).status).toBe(404);
 });
 
-test('rejects duplicate and malformed inputs without changing the journal', async () => {
+test('rejects invalid inputs and journals shortened add and update titles', async () => {
 	const { id } = await (
 		await request('/items', 'POST', { title: 'Unique fixture handoff' })
 	).json();
@@ -98,17 +98,30 @@ test('rejects duplicate and malformed inputs without changing the journal', asyn
 	const malformed = await request(`/items/${id}`, 'PATCH', '{');
 	expect(malformed.status).toBe(400);
 	expect(await malformed.json()).toEqual({ error: 'invalid JSON body' });
-	const longTitle = { title: 'a'.repeat(71) };
-	const rejectedAdd = await request('/items', 'POST', longTitle);
-	const rejectedRename = await request(`/items/${id}`, 'PATCH', longTitle);
-	for (const response of [rejectedAdd, rejectedRename]) {
-		expect(response.status).toBe(400);
-		expect(await response.json()).toEqual({
-			error: 'title must be 70 characters or fewer. Put details in the notes.'
-		});
-	}
+	const title =
+		'Replace the fixture panel (ticket 12345), then write a full report for the next shift';
+	const added = await request('/items', 'POST', { title });
+	expect(added.status).toBe(201);
+	const item = await added.json();
+	expect(item).toMatchObject({
+		title: 'Replace the fixture panel',
+		notes_log: [{ text: 'Original title: ' + title }]
+	});
+	const rename = 'Inspect every connection before restarting the synthetic ventilation controller';
+	const renamed = await request(`/items/${item.id}`, 'PATCH', {
+		title: rename,
+		append_note: 'Keep the inspection sheet.'
+	});
+	expect(renamed.status).toBe(200);
+	expect(await (await request(`/items/${item.id}`)).json()).toMatchObject({
+		title: 'Inspect every connection before restarting the synthetic ventilation',
+		notes_log: [
+			{ text: 'Original title: ' + title },
+			{ text: 'Original title: ' + rename + '\n\nKeep the inspection sheet.' }
+		]
+	});
 	expect((await request(`/items/${id}/launch`, 'POST')).status).toBe(404);
-	expect(store.maxSeq()).toBe(1);
+	expect(store.maxSeq()).toBe(3);
 });
 
 test('blocks, unblocks and reopens an item with durable notes', async () => {
