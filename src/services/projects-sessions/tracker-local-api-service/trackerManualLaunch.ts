@@ -7,6 +7,8 @@ import { normalizeTrackerItemFields } from '../../../utils/projects-sessions/nor
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerItemMutationContext } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 
 export function isTrackerManualLaunch(verb: string | undefined): boolean {
 	return verb === 'launch' || verb === 'schedule-on' || isTrackerLaunchCancellation(verb);
@@ -14,6 +16,60 @@ export function isTrackerManualLaunch(verb: string | undefined): boolean {
 
 export function isTrackerLaunchCancellation(verb: string | undefined): boolean {
 	return verb === 'unlaunch' || verb === 'unlaunch-never';
+}
+
+/** Reuse the current item's request, but refuse overlapping work on a related item. */
+export function guardTrackerLaunchOverlap(
+	{ store, items, options }: TrackerLocalApiDependencies,
+	item: TrackerItemSnapshot,
+	input: TrackerItemInput
+) {
+	if (input.force === true) return;
+	const { id, parent } = items.getStored(item.id);
+	const runs = options.runs ?? new TrackerRunReadRepository(store.database, store.node);
+	for (const match of launchRelations(store.database, id, parent)) {
+		const history = runs.list({ itemId: match.id });
+		const active = history.find(({ state, ended_at }) => state !== 'finished' && ended_at == null);
+		if (match.id === id && (!active || (match.auto && item.status !== 'done'))) continue;
+		const evidence = launchOverlapEvidence(match, history, active);
+		if (evidence)
+			throw trackerItemError(
+				`Item ${match.id} already has ${evidence}. Use --force to override.`,
+				409
+			);
+	}
+}
+
+function launchRelations(
+	database: TrackerLocalApiDependencies['store']['database'],
+	id: string,
+	parent?: string
+) {
+	return database
+		.prepare(
+			`SELECT id, auto, status FROM items WHERE deleted = 0 AND
+			(id = ? OR (parent != '' AND substr(?, 1, length(parent)) = parent)
+			OR substr(id, 1, length(?)) = ?)`
+		)
+		.all(id, id, parent ?? null, parent ?? null) as {
+		id: string;
+		auto: string | null;
+		status: string | null;
+	}[];
+}
+
+function launchOverlapEvidence(
+	match: ReturnType<typeof launchRelations>[number],
+	history: ReturnType<TrackerRunReadRepository['list']>,
+	active: ReturnType<TrackerRunReadRepository['list']>[number] | undefined
+) {
+	if (active) return `run #${active.id} (${active.state}) on ${active.node}`;
+	const pending =
+		match.auto &&
+		match.status !== 'done' &&
+		match.status !== 'ignored' &&
+		!history.some(({ auto_token }) => auto_token === match.auto);
+	return pending ? 'a pending launch' : undefined;
 }
 
 export function planTrackerManualLaunch(

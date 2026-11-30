@@ -712,9 +712,13 @@ the CLI. The inventory used local installation files and did not probe MB2.
 | `status`, `sync`, `ensure`, `help`                                                                                                                                        | Native status, sync and health routes, plus local help. Native `ensure` checks the configured supervisor listener.                                                                                                                                                                 |
 
 The native CLI confirms a manual launch against the run for that exact request.
-It reports the run number, state and computer, or exits non-zero with the
-admission reason. If the target has not reported an outcome within 20 seconds,
-the CLI reports the timeout. A hold or timeout leaves the request pending.
+It reports a confirmed start with the actual start time, run number and computer.
+Pending and refused launches exit non-zero with distinct states. A pending launch
+includes the recorded reason and reports an unavailable start ETA when the host
+has no estimate. After 20 seconds without confirmation the request stays pending.
+Repeating a request can return its existing launch. A new manual launch is refused
+when the local journal and replicated run history show active or pending work on
+its parent or child. Use `tracker launch ITEM --force` for an intentional overlap.
 After an answer, reopen, or unblock releases an item with only finished attempts,
 an explicit launch starts a fresh request and keeps the blocked run in history.
 The CLI points to `tracker show ITEM` for the current outcome and to
