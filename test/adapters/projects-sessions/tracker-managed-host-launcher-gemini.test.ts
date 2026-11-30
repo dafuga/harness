@@ -51,15 +51,7 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 		const result = JSON.parse(readFileSync(proof, 'utf8'));
 		expect(result).toMatchObject({ itemId, runId: '1', inheritedSecret: false });
 		expect(result.cwd).toMatch(/\/effects\/[a-f\d]{64}\/worktree$/);
-		expect(result.args.slice(0, 6)).toEqual([
-			'--dangerously-skip-permissions',
-			'--model',
-			'gemini-4-hydrogen-low',
-			'--settings',
-			'{"useG1Credits":false,"modelProvider":"","queuedMessages":"queue"}',
-			'-i'
-		]);
-		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
+		expectGeminiArguments(result.args);
 		await expectGeminiStartup(
 			{ root, directory: dirname(result.cwd), tmux: config.tmux },
 			{ node, key },
@@ -67,6 +59,18 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 		);
 		await expectUnavailableModelRejected(launcher, input, signal);
 	}));
+
+function expectGeminiArguments(args: string[]) {
+	expect(args.slice(0, 6)).toEqual([
+		'--dangerously-skip-permissions',
+		'--model',
+		'gemini-4-hydrogen-low',
+		'--settings',
+		'{"useG1Credits":false,"modelProvider":"","queuedMessages":"queue"}',
+		'-i'
+	]);
+	expect(args[6]).toContain('Your tracker item is gemini0001.');
+}
 
 async function expectGeminiStartup(
 	{ root, directory, tmux }: { root: string; directory: string; tmux: string },
