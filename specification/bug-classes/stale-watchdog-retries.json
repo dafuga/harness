@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"revision": "e4fd5669963f014ccd90cd6025780705e042d071",
+	"bugClass": {
+		"id": "stale-watchdog-retries",
+		"title": "Watchdog retries ignore run lifecycle",
+		"cause": "Queued watchdog alerts remain eligible for retry after their originating run has finished or been replaced because retry state does not retain or check the run lifecycle.",
+		"criteria": "Classify another site when a retry or queued delivery can process an ordinary watchdog alert without validating that its originating run is still active and unchanged. Either omission is sufficient: retry data drops the run identity/lifecycle, or retry handling does not compare it with current lifecycle state. Do not classify when retries are explicitly canceled or invalidated for completed or replaced runs.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "runId",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "runLifecycle",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "lifecycle",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "watchdog",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "queued",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "enqueue",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "schedule",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"watchdog",
+			"retry",
+			"lifecycle",
+			"run",
+			"queued",
+			"alert"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -1
+			},
+			{
+				"contains": "server",
+				"weight": -1
+			}
+		]
+	}
+}
