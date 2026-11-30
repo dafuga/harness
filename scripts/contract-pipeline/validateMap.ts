@@ -9,7 +9,7 @@ export function retainExternalBoundaries(map: ModuleMap, scope: PipelineScope): 
 	return {
 		modules: map.modules.map((unit) => {
 			const covered = new Set(unit.dependencies.map(({ owner }) => owner));
-			const dependencies = unit.dependencies.slice();
+			const dependencies = expandBindingLists(unit.dependencies);
 			for (const { unit: id } of registered.get(unit.id) ?? []) {
 				const dependency = external.get(id);
 				if (!dependency || covered.has(id)) continue;
@@ -26,6 +26,14 @@ export function retainExternalBoundaries(map: ModuleMap, scope: PipelineScope): 
 			return { ...unit, dependencies };
 		})
 	};
+}
+
+function expandBindingLists(dependencies: PlannedModule['dependencies']) {
+	return dependencies.flatMap((dependency) => {
+		const names = dependency.interface.split(',').map((name) => name.trim());
+		if (names.length < 2 || !names.every((name) => /^[\w$.:-]+$/.test(name))) return [dependency];
+		return names.map((name) => ({ ...dependency, interface: name }));
+	});
 }
 
 export function validateMap(map: ModuleMap, scope: PipelineScope): PlannedModule[] {

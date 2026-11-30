@@ -6,7 +6,9 @@ export function checkShapes(owner: string, actual: Shape[], expected: string[]):
 	const names = new Set(expected);
 	for (const shape of actual) {
 		if (!names.delete(shape.name))
-			throw new Error(`${owner}: unexpected or duplicate shape "${shape.name}".`);
+			throw new Error(
+				`${owner}: unexpected or duplicate shape "${shape.name}". Publish exactly these names: ${JSON.stringify(expected)}.`
+			);
 		uniqueNames(
 			shape.parameters.map(({ name }) => name),
 			shape.name + ' parameter'
