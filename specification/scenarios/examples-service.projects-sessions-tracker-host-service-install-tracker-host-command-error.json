@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-host-service-install-tracker-host-command-error",
+	"title": "service.projects-sessions-tracker-host-service-install-tracker-host-command-error examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-host-service-install-tracker-host-command-error"],
+	"builds": [],
+	"states": [
+		{
+			"id": "extends-error-and-preserves-message",
+			"title": "Extends Error and preserves the command failure message",
+			"coverage": "required"
+		},
+		{
+			"id": "allows-empty-message-and-cause-option",
+			"title": "Supports default empty message and standard ErrorOptions cause",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-host-service-install-tracker-host-command-error.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["extends-error-and-preserves-message", "allows-empty-message-and-cause-option"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["extends-error-and-preserves-message", "allows-empty-message-and-cause-option"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["extends-error-and-preserves-message", "allows-empty-message-and-cause-option"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
