@@ -13,6 +13,7 @@
 	import HubHomeBoardCards from './HubHomeBoardCards.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
+	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
@@ -193,6 +194,7 @@
 			{send}
 			{receipt}
 		/>{/if}
+	{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
 	{#if detail}<HubHomeBoardDetail
 			card={detail}
 			now={view.now}

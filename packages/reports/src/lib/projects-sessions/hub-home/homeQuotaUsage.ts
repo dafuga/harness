@@ -6,6 +6,8 @@ import type {
 import type { HomeQuotaUsage } from './homeQuotaUsage.types';
 
 const freshness = 10 * 60_000;
+// Another computer's clock may run ahead of the viewer's.
+const clockSkew = 5 * 60_000;
 const expectedNodes = ['daniel-primary-mbp', 'harbor-mbp-2', 'dcnuc3'];
 
 export function homeQuotaUsage(
@@ -15,7 +17,7 @@ export function homeQuotaUsage(
 	const newest = new Map<string, FleetQuotaUsageEntry>();
 	for (const entry of entries) {
 		const known = newest.get(entry.node);
-		if (entry.usage.at <= now && (!known || known.usage.at < entry.usage.at))
+		if (entry.usage.at <= now + clockSkew && (!known || known.usage.at < entry.usage.at))
 			newest.set(entry.node, entry);
 	}
 	const reports = [...newest.values()];
@@ -45,7 +47,8 @@ function mergeWindow(windows: readonly QuotaUsageWindow[]): QuotaUsageWindow {
 		),
 		consumers: mergeRows(
 			windows.flatMap(({ consumers }) => consumers),
-			(row) => row.session
+			// One row per task; work outside a task stays one row per session.
+			(row) => row.itemId ?? row.session
 		).slice(0, 5),
 		...(windows.some((window) => window.consumerListTruncated) && {
 			consumerListTruncated: true as const

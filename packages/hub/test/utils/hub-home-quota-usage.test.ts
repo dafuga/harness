@@ -11,7 +11,7 @@ test('Home combines the most recent report from each host and identifies stale c
 		report(nodes[0], 200, now - 2000),
 		report(nodes[1], 5, now - 1000),
 		report(nodes[2], 123, now - 700_000),
-		report(nodes[2], 123, now + 500)
+		report(nodes[2], 123, now + 3_600_000)
 	];
 	const result = homeQuotaUsage(entries, now);
 	expect(result.coverage).toEqual(
@@ -29,11 +29,25 @@ test('Home combines the most recent report from each host and identifies stale c
 	]);
 });
 
+test('Home keeps a report from a clock slightly ahead and sums one task across sessions', () => {
+	const ahead = report(nodes[0], 10, now + 30_000);
+	const other = report(nodes[1], 7, now - 1000);
+	other.usage.day.consumers[0].session = 'second';
+
+	const result = homeQuotaUsage([ahead, other], now);
+
+	expect(result.coverage[0].state).toBe('recent');
+	expect(result.day.consumers).toMatchObject([{ itemId: 'c0nxdqvtqw', tokens: 17 }]);
+});
+
 function report(node: string, tokens: number, at: number): FleetQuotaUsageEntry {
 	const total = { tokens, weight: tokens, unpricedTokens: 0 };
 	const window = {
 		models: [{ model: 'Codex Sol', ...total }],
 		consumers: [{ itemId: 'c0nxdqvtqw', session: 'c0nxdqvtqw', ...total }]
 	};
-	return { node, usage: { at, sources: ['codex'], hour: window, day: window } };
+	return {
+		node,
+		usage: { at, sources: ['codex'], hour: structuredClone(window), day: structuredClone(window) }
+	};
 }
