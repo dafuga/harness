@@ -1,0 +1,227 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'playwright test "$@"' -- hub-dock.spec.ts "--workers=1" --grep "follows to another page"
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] (node:1169671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1169783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1169667) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] (node:1169667) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:1170981) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, light) (4.6s)
+(node:1171841) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, dark) (1.6s)
+(node:1171995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, light) (1.6s)
+(node:1172180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, dark) (1.6s)
+(node:1172398) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/e2e/hub-dock.spec.ts:212:1 › agents dock follows to another page (tablet) (2.3s)
+
+
+  1) tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, light) ───────
+
+    Error: Home shell starts at the viewport origin
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "height": 900,
+    -   "width": 1440,
+    -   "x": 0,
+    -   "y": 0,
+    +   "height": 1055,
+    +   "width": 1360,
+    +   "x": 40,
+    +   "y": 100,
+      }
+
+       at hub-dock-shell.ts:37
+
+      35 | 		await expect(shell.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+      36 | 		await capture(title.toLowerCase());
+    > 37 | 		expect(await shell.boundingBox(), `${title} shell starts at the viewport origin`).toMatchObject(
+         | 		                                                                                  ^
+      38 | 			{
+      39 | 				x: 0,
+      40 | 				y: 0,
+        at checkShell (/tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock-shell.ts:37:85)
+        at /tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock.spec.ts:198:4
+
+    Error Context: test-results/hub-dock-agents-dock-follows-to-another-page-desktop-light-/error-context.md
+
+  2) tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, dark) ────────
+
+    Error: Home shell starts at the viewport origin
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "height": 900,
+    -   "width": 1440,
+    -   "x": 0,
+    -   "y": 0,
+    +   "height": 1055,
+    +   "width": 1360,
+    +   "x": 40,
+    +   "y": 100,
+      }
+
+       at hub-dock-shell.ts:37
+
+      35 | 		await expect(shell.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+      36 | 		await capture(title.toLowerCase());
+    > 37 | 		expect(await shell.boundingBox(), `${title} shell starts at the viewport origin`).toMatchObject(
+         | 		                                                                                  ^
+      38 | 			{
+      39 | 				x: 0,
+      40 | 				y: 0,
+        at checkShell (/tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock-shell.ts:37:85)
+        at /tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock.spec.ts:198:4
+
+    Error Context: test-results/hub-dock-agents-dock-follows-to-another-page-desktop-dark-/error-context.md
+
+  3) tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, light) ─────────
+
+    Error: Home shell starts at the viewport origin
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "height": 844,
+    -   "width": 390,
+    -   "x": 0,
+    -   "y": 0,
+    +   "height": 2163,
+    +   "width": 358,
+    +   "x": 16,
+    +   "y": 76,
+      }
+
+       at hub-dock-shell.ts:37
+
+      35 | 		await expect(shell.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+      36 | 		await capture(title.toLowerCase());
+    > 37 | 		expect(await shell.boundingBox(), `${title} shell starts at the viewport origin`).toMatchObject(
+         | 		                                                                                  ^
+      38 | 			{
+      39 | 				x: 0,
+      40 | 				y: 0,
+        at checkShell (/tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock-shell.ts:37:85)
+        at /tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock.spec.ts:198:4
+
+    Error Context: test-results/hub-dock-agents-dock-follows-to-another-page-phone-light-/error-context.md
+
+  4) tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, dark) ──────────
+
+    Error: Home shell starts at the viewport origin
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "height": 844,
+    -   "width": 390,
+    -   "x": 0,
+    -   "y": 0,
+    +   "height": 2163,
+    +   "width": 358,
+    +   "x": 16,
+    +   "y": 76,
+      }
+
+       at hub-dock-shell.ts:37
+
+      35 | 		await expect(shell.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+      36 | 		await capture(title.toLowerCase());
+    > 37 | 		expect(await shell.boundingBox(), `${title} shell starts at the viewport origin`).toMatchObject(
+         | 		                                                                                  ^
+      38 | 			{
+      39 | 				x: 0,
+      40 | 				y: 0,
+        at checkShell (/tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock-shell.ts:37:85)
+        at /tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock.spec.ts:198:4
+
+    Error Context: test-results/hub-dock-agents-dock-follows-to-another-page-phone-dark-/error-context.md
+
+  5) tests/e2e/hub-dock.spec.ts:212:1 › agents dock follows to another page (tablet) ───────────────
+
+    Error: Home shell starts at the viewport origin
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "height": 1194,
+    -   "width": 834,
+    -   "x": 0,
+    -   "y": 0,
+    +   "height": 1448.5,
+    +   "width": 790,
+    +   "x": 22,
+    +   "y": 94,
+      }
+
+       at hub-dock-shell.ts:37
+
+      35 | 		await expect(shell.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+      36 | 		await capture(title.toLowerCase());
+    > 37 | 		expect(await shell.boundingBox(), `${title} shell starts at the viewport origin`).toMatchObject(
+         | 		                                                                                  ^
+      38 | 			{
+      39 | 				x: 0,
+      40 | 				y: 0,
+        at checkShell (/tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock-shell.ts:37:85)
+        at /tmp/harness-snapshot-yRVV3U/source/packages/hub/tests/e2e/hub-dock.spec.ts:215:2
+
+    Error Context: test-results/hub-dock-agents-dock-follows-to-another-page-tablet-/error-context.md
+
+  5 failed
+    tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, light) ────────
+    tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (desktop, dark) ─────────
+    tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, light) ──────────
+    tests/e2e/hub-dock.spec.ts:195:3 › agents dock follows to another page (phone, dark) ───────────
+    tests/e2e/hub-dock.spec.ts:212:1 › agents dock follows to another page (tablet) ────────────────
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:e2e" exited with code 1
