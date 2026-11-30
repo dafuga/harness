@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import { afterEach, expect, test } from 'vitest';
 import { WebSocketServer } from 'ws';
 import { VaultCdpPasswordFillAdapter } from '../../../src/adapters/accounts-access/VaultCdpPasswordFillAdapter';
+import { resolveCdpPageTarget } from '../../../src/adapters/accounts-access/vault-cdp-password-fill-adapter/cdpClient';
 
 const closers: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -164,5 +165,8 @@ test('refuses unsafe debugging endpoints, non-password fields and mismatched ori
 	await expect(
 		adapter.preflight({ browser: redirectedDiscovery.endpoint, site: 'x.com', fill: 'focused' })
 	).rejects.toThrow(/Could not list tabs/u);
+	await expect(
+		resolveCdpPageTarget('wss://debugger.example.test/devtools/page/page-1', 'x.com')
+	).rejects.toThrow(/numeric loopback address/u);
 	expect(browser.evalExpressions).toEqual([]);
 });
