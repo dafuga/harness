@@ -6,6 +6,7 @@ import type {
 	TrackerDispatchWrites,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
+import { crashedRun } from '../../projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence';
 
 export function retryRung(
 	item: TrackerDispatchItem,
@@ -17,10 +18,26 @@ export function retryRung(
 	// Four efforts per model give ordinary Gemini work seven retries by default.
 	const limit = policy.maxRetries ?? (geminiOverflow ? 7 : 1);
 	if (run.attempt > limit || run.cli === 'none') return null;
-	if (!startup) return policy.retryModel(item, run);
+	if (!startup) return rungAfterFailure(item, run, policy);
 	// A failed startup says nothing about the model, so it takes the current pick without climbing.
 	const pick = policy.pickModel(item);
 	return 'error' in pick ? null : pick.rung;
+}
+
+/**
+ * The first restart after a crash resumes the conversation, which another provider cannot do.
+ * Only the item's own pin may move it there.
+ */
+function rungAfterFailure(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	policy: TrackerDispatchPolicy
+) {
+	const next = policy.retryModel(item, run);
+	const { cli, model, effort } = run;
+	if (next.cli === cli || next.pinned || run.attempt > 1) return next;
+	if ((cli !== 'claude' && cli !== 'codex') || !crashedRun(run, [])) return next;
+	return { id: run.rung, cli, model, effort: effort ?? undefined, pinned: Boolean(run.pinned) };
 }
 
 export function giveUp(
