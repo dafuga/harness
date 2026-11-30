@@ -56,16 +56,14 @@ export function trackerWatchdogPort(
 	};
 }
 const minute = 60_000;
-/** One message per half hour, sooner while more alerts than one message holds are waiting. */
+/** Prompt cadence and the byte budget for the 80x24 Chief of Staff pane. */
 const cosInterval = 30 * minute;
 const backlogInterval = 5 * minute;
-/** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
 const cosMessageLimit = 450;
 const cosBatchLimit = 4;
 const cosAlertPreviewLength = 200;
 const rowSeparator = ' | ';
 
-/** Group decisions separately and fit complete previews before reducing the batch. */
 function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	if (!alerts.length) return [];
 	const batch = [alerts[0]];
@@ -78,16 +76,20 @@ function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	return batch;
 }
 function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const summary = cosSummary(alerts);
 	const slots = new Map(
 		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
 	);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = lines.length
-		? `${summary} || Slots by computer: ${lines.join(' || ')}`
-		: summary;
-	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
-	return fitCosPreview(summary, cosMessageLimit);
+	const counts = [...slots].map(([host, line]) => `${host}: ${line.split(/[:.] /, 1)[0]}`);
+	const free = cosMessageLimit - Buffer.byteLength(cosSummary(alerts, 0));
+	const suffix = lines.length
+		? ([lines, counts]
+				.map((rows) => ` || Slots by computer: ${rows.join(' || ')}`)
+				.find((text) => Buffer.byteLength(text) <= free) ?? '')
+		: '';
+	const message = cosSummary(alerts) + suffix;
+	if (Buffer.byteLength(message) <= cosMessageLimit) return message;
+	return cosSummary(alerts, cosMessageLimit - Buffer.byteLength(suffix)) + suffix;
 }
 function plain(text: string) {
 	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
@@ -132,7 +134,6 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		}
 	};
 }
-/** Decisions and outages cannot wait behind the routine cadence. */
 function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
@@ -144,22 +145,22 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	);
 }
 
-function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
+function cosSummary(alerts: readonly TrackerWatchdogAlert[], budget = Infinity) {
 	const now = Date.now();
 	const references = alerts.map(cosReceiptReference).join(',');
 	const prefix =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
 		`Watchdog receipts: ${references} || `;
-	return (
-		prefix +
-		alerts
-			.map(
-				(alert) =>
-					`${cosAlertPrefix(alert)}(age ${Math.floor(Math.max(0, now - alert.at) / minute)}m) ` +
-					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
-			)
-			.join(rowSeparator)
+	const labels = alerts.map(
+		(alert) => `${cosAlertPrefix(alert)}(age ${Math.floor(Math.max(0, now - alert.at) / minute)}m) `
 	);
+	const available = budget - Buffer.byteLength(prefix + labels.join(rowSeparator));
+	const previewBytes = Math.max(0, Math.floor(available / alerts.length));
+	const rows = alerts.map(({ reason }, index) => {
+		const preview = Array.from(plain(reason).trim()).slice(0, cosAlertPreviewLength).join('');
+		return labels[index] + fitCosPreview(preview, previewBytes);
+	});
+	return prefix + rows.join(rowSeparator);
 }
 
 function fitCosPreview(summary: string, budget: number) {

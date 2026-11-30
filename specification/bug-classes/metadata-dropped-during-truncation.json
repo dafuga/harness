@@ -1,0 +1,165 @@
+{
+	"schemaVersion": 1,
+	"revision": "6b7dff4bbaa5ffc95299b4bc26a9e22e2af352dc",
+	"bugClass": {
+		"id": "metadata-dropped-during-truncation",
+		"title": "Required metadata is lost when prompt text is trimmed",
+		"cause": "A formatter applies a size limit to combined alert text and receipt previews by truncating or replacing the whole serialized output, which can remove required trailing metadata. The same cause applies when previews are trimmed without preserving required fields, or when size limiting operates on the combined payload instead of treating metadata as mandatory.",
+		"criteria": "Include a site when source code formats bounded alert, prompt, notification, or receipt content and its truncation, slicing, clipping, or preview-trimming can omit required metadata or a trailing structured section. Qualify either whole-payload truncation that drops metadata or preview trimming that fails to preserve required fields. Prefer code that formats held-slot or similar runtime state; exclude test, server, and worker files unless they contain the affected formatter.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "slice(0,",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "substring(0,",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "Buffer.byteLength(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "maxLength",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "maxBytes",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "preview",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "heldSlot",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "held_slot",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "receipt",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "slice",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "substring",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "truncate",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "truncateTo",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "byteLength",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "format",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"watchdog",
+			"formatter",
+			"alert",
+			"receipt",
+			"preview",
+			"metadata",
+			"trailer",
+			"held",
+			"slot",
+			"prompt"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "test/support/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}
