@@ -155,6 +155,7 @@ function modelCaller(
 
 function callBudget(total: number, units: number) {
 	// Two passes, each with a shape and writer attempt plus one correction per unit,
-	// and a spot sample. Planning and optional arbitration each use one call.
-	return total / (10 * units + 2 * spotCount(units));
+	// and a spot sample with up to two writer attempts and a repeat review per sampled draft.
+	// Planning and optional arbitration each use one scope-weighted call.
+	return total / (10 * units + 8 * spotCount(units));
 }

@@ -67,12 +67,15 @@ it('publishes the owner shape first, runs parallel writers and checks each draft
 	expect(fixture.sessions.indexOf('end:shape:' + score)).toBeLessThan(
 		fixture.sessions.indexOf('start:write:' + rank)
 	);
-	expect(fixture.sessions.filter((label) => label.startsWith('start:spot-check:'))).toHaveLength(1);
+	const reviews = fixture.sessions.filter((label) => label.startsWith('start:spot-check:'));
+	expect(new Set(reviews).size).toBe(1);
+	expect(reviews).toHaveLength(2);
 	expect(fixture.peer).not.toHaveBeenCalled();
 	const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
 	expect(events).toContain('"event":"connection-requested","from":"' + rank + '","to":"' + score);
 	expect(events).toContain('"event":"connection-published","from":"' + score + '","to":"' + rank);
 	expect(events).toContain('uses must match this owner-published connection');
+	expect(events).toContain('MOCK clarify the result.');
 	expect(events.match(/"event":"checker-passed"/g)).toHaveLength(3);
 	const output = join(options.out, 'tasks');
 	const tasks = await Promise.all(
@@ -133,6 +136,7 @@ it('batches disjoint fresh drafts and checks every module before locking', async
 function mockPipeline(mode: string) {
 	let active = 0;
 	let peak = 0;
+	let reviews = 0;
 	const sessions: string[] = [];
 	const peer = vi.fn<PipelineAdapters['peer']>().mockResolvedValue();
 	const io: PipelineAdapters = {
@@ -145,7 +149,10 @@ function mockPipeline(mode: string) {
 			try {
 				if (stage === 'write') await setTimeout(unit === clock ? 60 : 10);
 				return {
-					data: response(stage, mode, prompt),
+					data:
+						stage === 'spot-check' && mode === 'repair' && ++reviews === 1
+							? { approved: false, reason: 'MOCK clarify the result.' }
+							: response(stage, mode, prompt),
 					costUsd: 0,
 					model: stage === 'spot-check' ? 'claude-opus-5-5' : 'claude-sonnet-5-5'
 				};
@@ -177,7 +184,8 @@ function response(stage: string, mode: string, prompt: string) {
 				.map(({ work }) => ({ id: work.unit.id, draft: draft(work, 'pass') }))
 		};
 	}
-	const { work } = JSON.parse(source.split('Evidence (JSON):\n')[1]) as { work: WriterWork };
+	const clean = source.split('\nRepair the reviewer finding: ')[0];
+	const { work } = JSON.parse(clean.split('Evidence (JSON):\n')[1]) as { work: WriterWork };
 	if (error) expect(error).toContain(mode === 'repair' ? shape.returns : '"missing"');
 	return draft(work, work.unit.id === rank ? mode : 'pass', error);
 }

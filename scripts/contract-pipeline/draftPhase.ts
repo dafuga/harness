@@ -37,13 +37,14 @@ async function draftBatch(batch: WriterWork[], sampled: Set<string>, run: Pipeli
 	);
 }
 
-function writeDraft(work: WriterWork, run: PipelineRun): Promise<Draft> {
+function writeDraft(work: WriterWork, run: PipelineRun, finding?: string): Promise<Draft> {
 	const { id } = work.unit;
+	const prompt = writerPrompt(run.scope, work);
 	return checkedCall(
 		{
 			stage: 'write',
 			unit: id,
-			prompt: writerPrompt(run.scope, work),
+			prompt: finding ? prompt + '\nRepair the reviewer finding: ' + finding : prompt,
 			schema: contractDraftSchema,
 			check: (result) => checkDraft(result, work)
 		},
@@ -83,14 +84,32 @@ function orderedDrafts(batch: WriterWork[], drafts: Array<{ id: string; draft: D
 
 async function finishDraft(work: WriterWork, draft: Draft, sampled: boolean, run: PipelineRun) {
 	const { id } = work.unit;
-	await saveDraft(run.out, id, work.canRequestChanges ? 1 : 2, draft);
+	const round = work.canRequestChanges ? 1 : 2;
+	await saveDraft(run.out, id, round, draft);
 	run.record({ event: 'checker-passed', unit: id });
-	await sendHandoffs(id, draft, run);
+	let checked = draft;
 	if (sampled && !draft.requests.length) {
-		const review = spotCheckPrompt(writerPrompt(run.scope, work), draft);
-		await run.schedule(() => spotCheck(id, review, run), true);
+		checked = await reviewedDraft(work, draft, run);
+		if (checked !== draft) await saveDraft(run.out, id, round + 2, checked);
 	}
-	return draft;
+	await sendHandoffs(id, checked, run);
+	return checked;
+}
+
+async function reviewedDraft(work: WriterWork, draft: Draft, run: PipelineRun) {
+	const id = work.unit.id;
+	const evidence = writerPrompt(run.scope, work);
+	const review = (candidate: Draft) =>
+		run.schedule(() => spotCheck(id, spotCheckPrompt(evidence, candidate), run), true);
+	const first = await review(draft);
+	if (first.approved) return draft;
+	const corrected = await run.schedule(
+		() => writeDraft({ ...work, canRequestChanges: false }, run, first.reason),
+		true
+	);
+	if (!(await review(corrected)).approved)
+		throw new Error(`Opus spot-check rejected ${id} after correction. See events.ndjson.`);
+	return corrected;
 }
 
 async function sendHandoffs(id: string, draft: Draft, run: PipelineRun) {
@@ -106,8 +125,7 @@ async function sendHandoffs(id: string, draft: Draft, run: PipelineRun) {
 async function spotCheck(id: string, prompt: string, run: PipelineRun) {
 	const verdict = await run.call('spot-check', contractReviewSchema, prompt, id);
 	run.record({ event: 'verdict', stage: 'spot-check', unit: id, ...verdict });
-	if (!verdict.approved)
-		throw new Error(`Opus spot-check rejected ${id}. See events.ndjson for the reason.`);
+	return verdict;
 }
 
 export function spotCount(size: number) {
