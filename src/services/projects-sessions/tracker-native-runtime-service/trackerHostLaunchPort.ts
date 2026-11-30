@@ -9,6 +9,7 @@ import type {
 	ClaudeStartupFailure,
 	TrackerHostLaunchPort,
 	TrackerHostSession,
+	TrackerHostStartRequest,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import type { TrackerReservedStart } from '../TrackerDispatchSchedulerService.types';
@@ -91,6 +92,7 @@ export async function startTrackerHost(
 		brief: string;
 		cpuBudget?: number;
 		sessionName?: string;
+		resume?: TrackerHostStartRequest['resume'];
 	},
 	signal: AbortSignal
 ): Promise<TrackerDispatchEvent | undefined> {
@@ -100,7 +102,8 @@ export async function startTrackerHost(
 		reservation: { run, key, selection },
 		brief,
 		cpuBudget,
-		sessionName
+		sessionName,
+		resume
 	} = input;
 	const result = await driver.start(
 		{
@@ -114,6 +117,7 @@ export async function startTrackerHost(
 			backend: trackerRouteBackend(route),
 			queuedAt: run.queued_at,
 			...(cpuBudget && { cpuBudget }),
+			...(resume && { resume }),
 			sessionName
 		},
 		signal

@@ -1,5 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
+import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import { trackerReminderTitle } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { observeTrackerExitQuota, watchTrackerQuota } from './trackerProviderHolds';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
@@ -125,5 +128,17 @@ export function retiredTrackerSession(
 			AND (item_id = ? OR substr(item_id, 1, 6) = ?) AND state = 'finished'`
 					)
 					.get(legacyRunId, tmux ?? null, itemId, itemId)
+	);
+}
+
+/** Whether the item is still the one this reserved run was approved to start. */
+export function hostItemMatchesRun(item: TrackerItem, run: TrackerRunReceipt) {
+	return (
+		!item.deleted &&
+		['open', 'in_progress'].includes(item.status ?? '') &&
+		!isTrackerAwaitingAnswer(item) &&
+		(item.kind ?? 'task') === 'task' &&
+		!trackerReminderTitle(item.title ?? '') &&
+		item.auto === run.auto_token
 	);
 }

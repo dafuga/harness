@@ -97,7 +97,7 @@ async function startManagedSession(
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
 		const plan = await prepareManagedLaunch(
-			{ directory: runDirectory, script, briefPath },
+			{ directory: runDirectory, script, briefPath, command },
 			input,
 			client,
 			signal
@@ -107,7 +107,7 @@ async function startManagedSession(
 		refusal = await launchTmux(
 			{ ...target, windowName: input.sessionName },
 			plan.receipt,
-			{ ...plan, script, command, cpuBudget: input.cpuBudget },
+			{ ...plan, script, cpuBudget: input.cpuBudget },
 			signal
 		);
 	}

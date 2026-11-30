@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedClaudeUsage.ts"],
-		"symbols": ["trackerManagedClaudeUsage"]
+		"source": [
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedClaudeUsage.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedClaudeUsage.types.ts"
+		],
+		"symbols": ["trackerManagedClaudeUsage", "TrackerUsageLine", "TrackerUsageCache"]
 	},
 	"contract": {
 		"origin": "derived",

@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
+import { trackerHostResume } from './trackerCrashResume';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import {
 	legacyTrackerStartupProbe,
@@ -8,6 +8,7 @@ import {
 } from './trackerLegacyExitReceipt';
 import {
 	hasManualTrackerPane,
+	hostItemMatchesRun,
 	retiredTrackerSession,
 	trackerHostInventory
 } from './trackerHostInventory';
@@ -15,8 +16,7 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import {
 	attemptKey,
-	canonicalNode,
-	trackerReminderTitle
+	canonicalNode
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchEvent,
@@ -188,6 +188,7 @@ async function launchApprovedItem(
 			route,
 			reservation,
 			cpuBudget,
+			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
 			brief: formatTrackerHostBrief(item, instructions, {
 				launch: trackerLaunchContext(store, item, reservation.run, route),
@@ -196,17 +197,6 @@ async function launchApprovedItem(
 			})
 		},
 		signal
-	);
-}
-
-function hostItemMatchesRun(item: TrackerItem, run: TrackerRunReceipt) {
-	return (
-		!item.deleted &&
-		['open', 'in_progress'].includes(item.status ?? '') &&
-		!isTrackerAwaitingAnswer(item) &&
-		(item.kind ?? 'task') === 'task' &&
-		!trackerReminderTitle(item.title ?? '') &&
-		item.auto === run.auto_token
 	);
 }
 
