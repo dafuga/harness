@@ -22,6 +22,7 @@
 			"NativeAuthService.overview",
 			"NativeAuthService.homeAskDesign",
 			"NativeAuthService.outgoingDrafts",
+			"NativeAuthService.homeLists",
 			"AuthOptions",
 			"Pending",
 			"NativeSignInError"
@@ -52,6 +53,12 @@
 				"type": "Record<string, unknown>",
 				"required": true,
 				"unknownReason": "The object comes from the local window protocol. The one fixed Hub endpoint validates the fields and exact revision before acting."
+			},
+			{
+				"name": "NativeAuthService.homeLists.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The local window sends an unvalidated action object. The authenticated Lists endpoint validates its action and fields."
 			}
 		],
 		"outputs": [
@@ -308,6 +315,25 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "NativeAuthService.homeLists",
+				"inputs": [
+					{
+						"name": "NativeAuthService.homeLists.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The local window sends an unvalidated action object. The authenticated Lists endpoint validates its action and fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "NativeAuthService.homeLists",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -371,6 +397,11 @@
 		},
 		{
 			"unit": "desktop.validator.remote-project-response",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
 			"via": "import",
 			"origin": "derived"
 		},
