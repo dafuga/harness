@@ -11,15 +11,25 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/liveQuotaSources.ts"
 		],
-		"symbols": ["liveQuotaSources"]
+		"symbols": ["liveQuotaSources", "startQuotaRefresh"]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "startQuotaRefresh.sources",
+				"type": "QuotaSource[]",
+				"required": false
+			}
+		],
 		"outputs": [
 			{
 				"name": "liveQuotaSources",
 				"type": "QuotaSource[]"
+			},
+			{
+				"name": "startQuotaRefresh",
+				"type": "()"
 			}
 		],
 		"errors": [],
@@ -32,6 +42,24 @@
 					{
 						"name": "liveQuotaSources",
 						"type": "QuotaSource[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startQuotaRefresh",
+				"inputs": [
+					{
+						"name": "startQuotaRefresh.sources",
+						"type": "QuotaSource[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "startQuotaRefresh",
+						"type": "()"
 					}
 				],
 				"errors": [],

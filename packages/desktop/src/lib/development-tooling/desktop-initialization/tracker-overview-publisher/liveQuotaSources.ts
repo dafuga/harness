@@ -29,6 +29,23 @@ export function liveQuotaSources(): QuotaSource[] {
 	);
 }
 
+/** Tracker placement needs a reading under ten minutes old, even when nobody has Home open. */
+export function startQuotaRefresh(sources: QuotaSource[] = liveQuotaSources()): () => void {
+	const busy = new Set<QuotaSource>();
+	const read = async (source: QuotaSource) => {
+		if (busy.has(source)) return;
+		busy.add(source);
+		await source(Date.now())
+			.catch(() => null)
+			.finally(() => busy.delete(source));
+	};
+	const refresh = () => sources.forEach((source) => void read(source));
+	refresh();
+	const timer = setInterval(refresh, 5 * 60_000);
+	timer.unref?.();
+	return () => clearInterval(timer);
+}
+
 /** Tracker consumes the same local quota observation without exporting the account identity. */
 async function publishQuotaPressure(provider: string, at: number, percent: number) {
 	const directory = join(homedir(), '.cache', 'harness', 'tracker-quota');
