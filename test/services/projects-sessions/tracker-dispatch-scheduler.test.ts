@@ -107,8 +107,12 @@ async function proveIndependentDispatch() {
 		admit: (item) => (item.id === refused ? 'no approved repository' : null)
 	});
 	const localDispatcher = new TrackerDispatcherService(repo, localPolicy);
+	let settleStart: (() => void) | undefined;
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => {
-		if (run.item_id === failed) throw new Error('lost start reply');
+		if (run.item_id === failed)
+			return new Promise<undefined>((resolve) => {
+				settleStart = () => resolve(undefined);
+			});
 		return { type: 'session', session: { key, id: 'live', startedAt: clock, state: 'live' } };
 	});
 	const scheduler = new TrackerDispatchSchedulerService(repo, localDispatcher, {
@@ -133,11 +137,7 @@ async function proveIndependentDispatch() {
 		await dispatcher.record(sampleId, reserved.run, { type: 'startup-failed', reason: 'fixture' });
 		store.appendLocal({ itemId: sampleId, fields: { needs_daniel: 1, question: 'Hold fixture' } });
 		clock += 6 * 60_000;
-		const error = await scheduler.tick(signal).then(
-			() => undefined,
-			(reason: unknown) => reason
-		);
-		expect.soft(error).toBeUndefined();
+		await proveStartupDeadline(scheduler, { start, failed, runnable }, () => settleStart?.());
 		expect.soft(scheduler.runnerStatus().waiting[refused]).toBe('no approved repository');
 		await scheduler.tick(signal);
 		expect.soft(repo.readSnapshot(refused).runs).toEqual([]);
@@ -149,6 +149,34 @@ async function proveIndependentDispatch() {
 		});
 	} finally {
 		database.close();
+	}
+}
+
+async function proveStartupDeadline(
+	scheduler: TrackerDispatchSchedulerService,
+	{
+		start,
+		failed,
+		runnable
+	}: {
+		start: ReturnType<typeof vi.fn<TrackerDispatchRunner['start']>>;
+		failed: string;
+		runnable: string;
+	},
+	settleStart: () => void
+) {
+	vi.useFakeTimers();
+	const tick = scheduler.tick(signal);
+	try {
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect.soft(start.mock.calls.map(([{ run }]) => run.item_id)).toContain(runnable);
+		expect
+			.soft(start.mock.calls.find(([{ run }]) => run.item_id === failed)?.[1].aborted)
+			.toBe(true);
+	} finally {
+		settleStart();
+		await tick;
+		vi.useRealTimers();
 	}
 }
 
