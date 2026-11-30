@@ -94,13 +94,32 @@ test('the area tag shows icon and word only in "both", and nothing in work or pe
 	);
 });
 
-test('the navigation lists the eight pages and never a Personal page, in the sidebar or the tab bar', () => {
+test('the sidebar and phone navigation show icons with accessible names for the same eight pages', () => {
 	const html = shell('home');
-	expect(text(sidebar(html))).toBe(
-		'Harness Hub Home Tasks 4 Reminders 2 Agents Projects Scheduled Plans Settings'
-	);
-	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Reminders 2 Agents More/);
-	expect(text(sidebar(html)) + text(tabbar(html))).not.toMatch(/\bPersonal\b/);
+	const pages = {
+		home: 'Home',
+		tasks: 'Tasks',
+		reminders: 'Reminders',
+		agents: 'Agents',
+		projects: 'Projects',
+		scheduled: 'Scheduled',
+		plans: 'Plans',
+		settings: 'Settings'
+	};
+	for (const navigation of [sidebar(html), tabbar(html)]) {
+		for (const [id, label] of Object.entries(pages)) {
+			const control = buttonFor(navigation, id);
+			expect(control).toContain(`aria-label="${label}"`);
+			expect(control).toMatch(/<svg\b[^>]*aria-hidden="true"/);
+			expect(text(control)).toMatch(/^\d*$/);
+		}
+		expect(navigation).not.toContain('data-page="personal"');
+	}
+	expect(buttonFor(sidebar(html), 'home')).toContain('aria-current="page"');
+	const more = tabbar(html).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '';
+	expect(more).toContain('aria-label="More"');
+	expect(more).toMatch(/<svg\b[^>]*aria-hidden="true"/);
+	expect(text(more)).toBe('');
 });
 
 test('top alerts and the Tasks and Reminders badges count both areas even in Work or Personal', () => {
@@ -189,11 +208,14 @@ test('Vault appears in More and sidebar only when onOpenVault is provided, with 
 			} as never
 		}).body
 	);
-	expect(text(sidebar(withVault))).toContain('Vault 2');
 	const moreMenu =
 		tabbar(withVault).match(/<details class="hs-more"[\s\S]*?<\/details>/)?.[0] ?? '';
 	const moreSummary = moreMenu.match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '';
-	expect(text(moreSummary)).toBe('More 2');
-	expect(moreMenu).toContain('data-action="vault"');
-	expect(text(moreMenu)).toContain('Vault 2');
+	expect(text(moreSummary)).toBe('2');
+	for (const navigation of [sidebar(withVault), moreMenu]) {
+		const vault = navigation.match(/<button[^>]*data-action="vault"[\s\S]*?<\/button>/)?.[0] ?? '';
+		expect(vault).toContain('aria-label="Vault"');
+		expect(vault).toMatch(/<svg\b[^>]*aria-hidden="true"/);
+		expect(text(vault)).toBe('2');
+	}
 });
