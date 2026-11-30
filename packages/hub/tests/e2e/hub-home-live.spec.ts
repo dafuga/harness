@@ -4,6 +4,7 @@ import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture'
 import { homeData, mockup } from './hub-home-fixture-data';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { captureNeedsYou } from './hub-home-capture';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 
 test.setTimeout(90000);
 
@@ -11,6 +12,7 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	page
 }) => {
 	await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page, { showMockBadge: true });
 	// No owner snapshot is stored for this account: only the Mac, over the encrypted channel, knows.
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { granted: false, snapshot: null } })
@@ -25,7 +27,8 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	const navigation = page.getByRole('navigation', { name: 'Pages' });
 	const strip = page.getByRole('region', { name: 'Overall numbers' });
 	const sessions = strip.getByRole('button', { name: /Sessions running/ });
-	await expect(page.getByText(/linked computers? shared across Work and Personal/))
+	await page
+		.getByText(/linked computers? shared across Work and Personal/)
 		.or(strip.getByRole('list', { name: 'Computers' }))
 		.first()
 		.waitFor({ timeout: 30_000 });
