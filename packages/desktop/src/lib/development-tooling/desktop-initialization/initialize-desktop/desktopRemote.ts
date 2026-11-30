@@ -1,6 +1,7 @@
 // @harness-uid u_zbflrtevgf
 import { app, powerMonitor, safeStorage } from 'electron';
 import { resolve } from 'node:path';
+import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { DesktopRemoteOptions } from './desktopRemote.types';
 import { RemoteHostService } from '../../../../services/networking-security/remote-host-service/RemoteHostService';
 import { RemoteLifecycleService } from '../RemoteLifecycleService';
@@ -19,7 +20,12 @@ import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAtta
 /** Owns the Mac's relay connection and power events for the lifetime of the main process. */
 export function desktopRemote(options: DesktopRemoteOptions) {
 	const { directory, origin, sessionFile, stores } = options;
-	if (app.isPackaged) startQuotaRefresh();
+	let quota: HomeSubscription[] = [];
+	if (app.isPackaged) {
+		startQuotaRefresh(undefined, (readings) => {
+			quota = readings;
+		});
+	}
 	const hosted = new NativeSessionAdapter(sessionFile, safeStorage),
 		registration = new RemoteRegistrationAdapter({ origin, credentials: () => hosted.read() }),
 		sockets = new RelaySocketAdapter(),
@@ -28,7 +34,8 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 	const phoneWriteToken = process.env.HARNESS_TRACKER_PHONE_WRITE_TOKEN;
 	const home = createHomeSnapshotReader(
 		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
-		liveQuotaSources()
+		app.isPackaged ? [] : liveQuotaSources(),
+		() => quota
 	);
 	const homeChat = createHomeChatWriter();
 	const remote = new RemoteHostService({

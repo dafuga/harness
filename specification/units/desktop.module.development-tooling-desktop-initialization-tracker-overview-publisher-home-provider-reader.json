@@ -11,7 +11,9 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeProviderReader.ts"
 		],
-		"symbols": ["createHomeProviderReader"]
+		"symbols": [
+			"createHomeProviderReader"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -26,6 +28,12 @@
 				"type": "QuotaSource[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "createHomeProviderReader.readCollected",
+				"type": "() => HomeSubscription[]",
+				"required": false,
+				"description": "Supplies background quota on every Home read without waiting on the probes."
 			}
 		],
 		"outputs": [
@@ -50,6 +58,12 @@
 						"type": "QuotaSource[]",
 						"required": false,
 						"default": []
+					},
+					{
+						"name": "createHomeProviderReader.readCollected",
+						"type": "() => HomeSubscription[]",
+						"required": false,
+						"description": "Supplies background quota on every Home read without waiting on the probes."
 					}
 				],
 				"outputs": [
