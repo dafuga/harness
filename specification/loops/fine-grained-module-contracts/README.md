@@ -56,6 +56,22 @@ HubDockChat declares the question prop as `tasks` while the component binding an
 use `asks`. The recipes record expected outcomes for future module jobs. Those jobs deliver
 the resulting tests, screenshots and verification records.
 
+## Review
+
+Each contract gets one review pass, by Claude Opus 5.5 or by Gemini Neon, not both (Daniel,
+29 November 2026). A reviewed contract carries a `review` object with the reviewer, model, date,
+verdict, the source commit it was checked against and the packet `contract_sha256`.
+
+- `status: "review-complete"` with `readyForKits: true` means the contract passed and kits may
+  include it now.
+- `status: "returned-to-writer"` with `readyForKits: false` lists the exact `repairs` the
+  contract writer must make before a fresh review.
+
+Opus has reviewed 230 contracts in H1 to H4 against `7fc26f6d8f`: the first 50-contract packet
+and the 180-contract held packet. Each failed contract went back to a Sonnet 5.5 writer. The
+writer replaced it with a repaired contract, which then got a fresh Opus review. A repaired
+contract's `review` adds `repairedBy` and `replaces_contract_sha256`. All 230 are now review-complete and ready for kits. Two of them took three repair rounds.
+
 ## Performance
 
 Worker verification uses a representative fixture workload for each executable unit, such as
