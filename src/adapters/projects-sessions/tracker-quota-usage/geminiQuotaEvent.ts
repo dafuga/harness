@@ -1,10 +1,9 @@
+// @harness-uid u_7yvyxezpns
 import type { QuotaUsageEvent } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
 import { quotaCount, quotaObject, quotaTimestamp } from './quotaTranscriptFields';
+import type { QuotaJsonRow } from './quotaTranscriptFields.types';
 
-export function geminiQuotaEvent(
-	row: Record<string, unknown>,
-	session: string
-): QuotaUsageEvent | undefined {
+export function geminiQuotaEvent(row: QuotaJsonRow, session: string): QuotaUsageEvent | undefined {
 	if (row.type !== 'gemini') return undefined;
 	const { id, model } = row;
 	const at = quotaTimestamp(row.timestamp);

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
 import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerQuotaUsage } from '../../../src/utils/projects-sessions/trackerQuotaUsage';
-import { trackerQuotaUsageReading } from '../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
+import { trackerQuotaUsageSchema } from '../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
 
 const now = Date.parse('2026-11-29T18:00:00Z');
 const hour = 3_600_000;
@@ -71,7 +71,7 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 			new Map([[attempt, { itemId, model: 'gpt-6.2-sol' }]]),
 			now
 		);
-		expect(trackerQuotaUsageReading.safeParse(reading).success).toBe(true);
+		expect(trackerQuotaUsageSchema.safeParse(reading).success).toBe(true);
 		expect(reading.sources).toEqual(['claude', 'codex', 'gemini']);
 		expect(
 			Object.fromEntries(reading.hour.models.map(({ model, tokens }) => [model, tokens]))

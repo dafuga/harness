@@ -1,6 +1,6 @@
 // @harness-uid u_btbtphcoba
 import { z } from 'zod';
-import { trackerQuotaUsageReading } from '../../../utils/projects-sessions/trackerQuotaUsageSchema';
+import { trackerQuotaUsageSchema } from '../../../utils/projects-sessions/trackerQuotaUsageSchema';
 import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWork';
 import { trackerResourceSample } from '../../../repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
 
@@ -29,7 +29,7 @@ export const trackerMachineSample = z.object({
 	at: z.iso.datetime(),
 	runner: trackerRunnerSample,
 	host_work: trackerHostWork.report.optional().catch(undefined),
-	quota_usage: trackerQuotaUsageReading.optional().catch(undefined),
+	quota_usage: trackerQuotaUsageSchema.optional().catch(undefined),
 	// A malformed resource reading must not drop the launcher report beside it.
 	resources: trackerResourceSample.optional().catch(undefined)
 });

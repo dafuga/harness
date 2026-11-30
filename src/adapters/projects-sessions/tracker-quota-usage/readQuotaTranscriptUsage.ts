@@ -1,3 +1,4 @@
+// @harness-uid u_vwgjff4vv5
 import { basename, dirname } from 'node:path';
 import { trackerQuotaUsage } from '../../../utils/projects-sessions/trackerQuotaUsage';
 import type {
@@ -13,9 +14,13 @@ import {
 	readQuotaTranscript
 } from './quotaTranscriptFiles';
 import { quotaAttempt, quotaLine, quotaObject, quotaSession } from './quotaTranscriptFields';
-import type { QuotaAttemptOwner, QuotaTranscriptRoots } from './readQuotaTranscriptUsage.types';
+import type { QuotaJsonRow } from './quotaTranscriptFields.types';
+import type {
+	QuotaAttemptOwner,
+	QuotaProvider as Provider,
+	QuotaTranscriptRoots
+} from './readQuotaTranscriptUsage.types';
 
-type Provider = keyof QuotaTranscriptRoots;
 const providers = ['claude', 'codex', 'gemini'] as const;
 const day = 86_400_000;
 
@@ -86,10 +91,7 @@ function transcriptReader(
 	};
 }
 
-function transcriptOwner(
-	row: Record<string, unknown>,
-	owners: ReadonlyMap<string, QuotaAttemptOwner>
-) {
+function transcriptOwner(row: QuotaJsonRow, owners: ReadonlyMap<string, QuotaAttemptOwner>) {
 	const { cwd } = quotaObject(row.payload);
 	return owners.get(quotaAttempt(row.cwd ?? cwd) ?? '');
 }
@@ -111,7 +113,7 @@ function relevantLine(provider: Provider, line: string) {
 
 function readEvent(
 	provider: Provider,
-	row: Record<string, unknown>,
+	row: QuotaJsonRow,
 	session: string,
 	codex: ReturnType<typeof codexQuotaEvents>
 ) {

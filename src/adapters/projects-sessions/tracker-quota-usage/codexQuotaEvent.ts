@@ -1,14 +1,16 @@
+// @harness-uid u_qzfkf6yqxd
 import type {
 	QuotaTokens,
 	QuotaUsageEvent
 } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
 import { quotaCount, quotaObject, quotaTimestamp } from './quotaTranscriptFields';
+import type { QuotaJsonRow, QuotaJsonValue } from './quotaTranscriptFields.types';
 
 export function codexQuotaEvents(session: string, initialModel = 'unknown') {
 	let model = initialModel;
 	let previous: QuotaTokens | undefined;
 	let sequence = 0;
-	return (row: Record<string, unknown>): QuotaUsageEvent | undefined => {
+	return (row: QuotaJsonRow): QuotaUsageEvent | undefined => {
 		const payload = quotaObject(row.payload);
 		if (row.type === 'turn_context' && typeof payload.model === 'string') model = payload.model;
 		if (row.type !== 'event_msg' || payload.type !== 'token_count') return undefined;
@@ -39,7 +41,7 @@ function delta(total: QuotaTokens, previous: QuotaTokens, last?: QuotaTokens): Q
 	};
 }
 
-function codexTokens(value: unknown): QuotaTokens | undefined {
+function codexTokens(value: QuotaJsonValue): QuotaTokens | undefined {
 	const fields = quotaObject(value);
 	if (typeof fields.input_tokens !== 'number' || typeof fields.output_tokens !== 'number')
 		return undefined;

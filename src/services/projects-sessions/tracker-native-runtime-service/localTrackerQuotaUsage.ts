@@ -1,3 +1,4 @@
+// @harness-uid u_ikuio3eyea
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { readQuotaTranscriptUsage } from '../../../adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';

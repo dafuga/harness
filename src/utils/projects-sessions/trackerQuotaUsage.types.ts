@@ -1,3 +1,4 @@
+// @harness-uid u_2ccsfmnigz
 export interface QuotaTokens {
 	input: number;
 	output: number;

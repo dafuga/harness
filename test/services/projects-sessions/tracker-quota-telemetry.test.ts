@@ -12,10 +12,12 @@ function reading(model: string, tokens: number): QuotaUsageReading {
 }
 
 test('each computer reports its quota counts over signed telemetry to every computer', async () => {
-	const nodes = fleet(
-		{ quotaUsage: () => () => reading('Claude Opus', 10) },
-		{ quotaUsage: () => () => reading('Codex Sol', 20) }
-	);
+	const nodes = fleet({
+		quotaUsage:
+			(_runs, { node }) =>
+			() =>
+				node === hubNode ? reading('Claude Opus', 10) : reading('Codex Sol', 20)
+	});
 	try {
 		await nodes.tick();
 		for (const runtime of [nodes.hub, nodes.peer]) {
@@ -35,7 +37,7 @@ test('each computer reports its quota counts over signed telemetry to every comp
 });
 
 test('a malformed quota reading is dropped without dropping the computer report', async () => {
-	const nodes = fleet({}, { quotaUsage: () => () => ({ at: -1 }) as QuotaUsageReading });
+	const nodes = fleet({ quotaUsage: () => () => ({ at: -1 }) as QuotaUsageReading });
 	try {
 		await nodes.tick();
 		const samples = nodes.hub.fleetSamples!();

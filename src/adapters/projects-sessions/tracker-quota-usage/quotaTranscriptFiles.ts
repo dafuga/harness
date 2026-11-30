@@ -1,3 +1,4 @@
+// @harness-uid u_thrlgr4nxc
 import { constants } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -33,6 +34,6 @@ export async function readQuotaTranscript(
 	}
 }
 
-export function missingQuotaPath(error: unknown) {
-	return Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT');
+export function missingQuotaPath(error: NodeJS.ErrnoException) {
+	return error.code === 'ENOENT';
 }

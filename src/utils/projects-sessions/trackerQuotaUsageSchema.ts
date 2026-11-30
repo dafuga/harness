@@ -1,3 +1,4 @@
+// @harness-uid u_ygm7bi6m2p
 import { z } from 'zod';
 
 const total = z.object({
@@ -23,7 +24,7 @@ const window = z.object({
 	consumers: total.extend({ session, itemId: session.optional() }).array().max(250)
 });
 
-export const trackerQuotaUsageReading = z.object({
+export const trackerQuotaUsageSchema = z.object({
 	at: z.int().nonnegative(),
 	sources: z.enum(['claude', 'codex', 'gemini']).array().max(3),
 	hour: window,
@@ -31,6 +32,6 @@ export const trackerQuotaUsageReading = z.object({
 });
 
 export const trackerFleetQuotaUsage = z
-	.object({ node: z.string().regex(/^[a-zA-Z0-9.-]{1,128}$/), usage: trackerQuotaUsageReading })
+	.object({ node: z.string().regex(/^[a-zA-Z0-9.-]{1,128}$/), usage: trackerQuotaUsageSchema })
 	.array()
 	.max(100);

@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_tnumansly4 -->
 <script lang="ts">
 	import type { HubUsageRow } from './hubUsageRows.types';
 

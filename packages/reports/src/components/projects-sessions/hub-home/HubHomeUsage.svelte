@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_a64qvcpiu6 -->
 <script lang="ts">
 	import { homeQuotaUsage } from '$reports/lib/projects-sessions/hub-home/homeQuotaUsage';
 	import HubHomeUsageList from './HubHomeUsageList.svelte';

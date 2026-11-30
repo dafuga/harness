@@ -1,10 +1,9 @@
+// @harness-uid u_qaqbl4ziky
 import type { QuotaUsageEvent } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
 import { quotaCount, quotaObject, quotaTimestamp } from './quotaTranscriptFields';
+import type { QuotaJsonRow } from './quotaTranscriptFields.types';
 
-export function claudeQuotaEvent(
-	row: Record<string, unknown>,
-	session: string
-): QuotaUsageEvent | undefined {
+export function claudeQuotaEvent(row: QuotaJsonRow, session: string): QuotaUsageEvent | undefined {
 	if (row.type !== 'assistant') return undefined;
 	const { id, model, usage } = quotaObject(row.message);
 	const at = quotaTimestamp(row.timestamp);
