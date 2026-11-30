@@ -94,12 +94,13 @@ test('the area tag shows icon and word only in "both", and nothing in work or pe
 	);
 });
 
-test('the sidebar and phone navigation show icons with accessible names for the same eight pages', () => {
+test('the sidebar and phone navigation show icons with accessible names for the same pages', () => {
 	const html = shell('home');
 	const pages = {
 		home: 'Home',
 		tasks: 'Tasks',
 		reminders: 'Reminders',
+		lists: 'Lists',
 		agents: 'Agents',
 		projects: 'Projects',
 		scheduled: 'Scheduled',

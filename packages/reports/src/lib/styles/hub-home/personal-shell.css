@@ -1,12 +1,9 @@
 /* @harness-uid u_abuoytklyp */
-/* Hub Pages shell for the Work / Personal / Both scope: desktop sidebar (1100px and up), tablet rail
-   (720 to 1099px, icons with the words hidden) and a phone bottom tab bar (719px and down). Every
-   colour comes from a --hx-* token, so light and dark follow the theme. Class selectors only: the
-   hx-* tags compile to native elements, so a tag selector would match nothing. */
+/* Hub Pages uses an icon rail on desktop and tablet and a bottom tab bar on phones. */
 
 .hs-shell {
 	display: grid;
-	grid-template-columns: 232px minmax(0, 1fr);
+	grid-template-columns: 72px minmax(0, 1fr);
 	min-height: 100vh;
 	background: var(--hx-color-surface);
 	color: var(--hx-color-text);
@@ -16,22 +13,25 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--hx-space-4);
-	padding: var(--hx-space-16);
+	padding: var(--hx-space-16) var(--hx-space-12);
 	border-right: var(--hx-border-thin) solid var(--hx-color-border);
 	background: var(--hx-color-surface-raised);
 }
 
 .hs-brand {
-	padding: var(--hx-space-8) var(--hx-space-12) var(--hx-space-16);
-	font-weight: var(--hx-style-weight-semibold);
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
 }
 
 .hs-nav-item {
 	position: relative;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--hx-space-8);
+	justify-content: center;
 	min-height: 44px;
 	padding: 0 var(--hx-space-12);
 	border: 0;
@@ -39,14 +39,23 @@
 	background: transparent;
 	color: var(--hx-color-text-supporting);
 	font: inherit;
-	text-align: left;
 	cursor: pointer;
 }
 
-.hs-nav-item[aria-current='page'] {
+.hs-nav-item:is([aria-current='page'], [data-current]) {
 	background: var(--hx-color-selected);
 	color: var(--hx-color-text);
 	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hs-nav-hint {
+	visibility: hidden;
+}
+
+.hs-sidebar .hs-badge {
+	position: absolute;
+	top: 0;
+	right: 0;
 }
 
 .hs-badge {

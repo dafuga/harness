@@ -6,7 +6,11 @@
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
+	import '../../shared-primitives/status/status.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
+	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
+	import type { HarnessIconName } from '../../../utils/explorer-ui/harnessIcons.types';
+	import { attachHubNavHints, positionHubNavHint } from './attachHubNavHints';
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
 	import HubScopeSwitch from './HubScopeSwitch.svelte';
 	import type {
@@ -71,6 +75,11 @@
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
 	const scoped = $derived(SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
+	let hintControl = $state<HTMLElement | null>(null);
+	let hintBubble = $state<HTMLSpanElement>();
+	$effect(() => {
+		if (hintControl && hintBubble) return positionHubNavHint(hintControl, hintBubble);
+	});
 
 	// Badges and alerts always count both areas, so they do not change with the scope.
 	function badgeFor(id: HubPageId): number {
@@ -81,37 +90,55 @@
 	}
 
 	function navigate(page: HubPageId, event: Event): void {
+		hintControl = null;
 		(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
 		onNavigate(page);
 	}
 
 	function openVault(event: Event): void {
+		hintControl = null;
 		(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
 		onOpenVault?.();
 	}
 </script>
 
+{#snippet navMark(icon: HarnessIconName, count: number)}
+	<HarnessIcon name={icon} />
+	{#if count > 0}<hx-span class="hs-badge" aria-hidden="true">{count}</hx-span>{/if}
+{/snippet}
+
 {#snippet pageLink(page: HubPageLink)}
+	{@const badge = badgeFor(page.id)}
 	<hx-button
 		type="button"
 		class="hs-nav-item"
 		data-page={page.id}
+		aria-label={page.label}
+		aria-description={badge ? `${badge} ${page.id === 'tasks' ? 'need you' : 'due'}` : undefined}
 		aria-current={activePage === page.id ? 'page' : undefined}
 		onclick={(event: Event) => navigate(page.id, event)}
 	>
-		<hx-span class="hs-nav-label">{page.label}</hx-span>
-		{#if badgeFor(page.id) > 0}<hx-span class="hs-badge">{badgeFor(page.id)}</hx-span>{/if}
+		{@render navMark(page.id === 'lists' ? 'list' : page.id, badge)}
 	</hx-button>
 {/snippet}
 
 {#snippet vaultAction()}
-	<hx-button type="button" class="hs-nav-item" data-action="vault" onclick={openVault}>
-		<hx-span class="hs-nav-label">Vault</hx-span>
-		{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
-	</hx-button>
+	<hx-button
+		type="button"
+		class="hs-nav-item"
+		data-action="vault"
+		aria-label="Vault"
+		aria-description={vaultPending ? `${vaultPending} pending` : undefined}
+		onclick={openVault}>{@render navMark('shield', vaultPending)}</hx-button
+	>
 {/snippet}
 
-<hx-div class="hs-shell" data-page={activePage} data-scope={scope}>
+<hx-div
+	class="hs-shell"
+	data-page={activePage}
+	data-scope={scope}
+	use:attachHubNavHints={(control) => (hintControl = control)}
+>
 	<hx-nav class="hs-sidebar" aria-label="Pages">
 		<hx-div class="hs-brand">Harness Hub</hx-div>
 		{#each PAGES as page (page.id)}{@render pageLink(page)}{/each}
@@ -164,15 +191,24 @@
 		<hx-nav class="hs-tabbar" aria-label="Main tabs">
 			{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
 			<hx-details class="hs-more">
-				<hx-summary class="hs-nav-item">
-					<hx-span class="hs-nav-label">More</hx-span>
-					{#if onOpenVault && vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
-				</hx-summary>
+				<hx-summary
+					class="hs-nav-item"
+					aria-label="More"
+					data-current={morePages.some(({ id }) => id === activePage) || undefined}
+					aria-description={onOpenVault && vaultPending
+						? `${vaultPending} Vault requests pending`
+						: undefined}>{@render navMark('more', onOpenVault ? vaultPending : 0)}</hx-summary
+				>
 				<hx-div class="hs-more-list">
 					{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
 					{#if onOpenVault}{@render vaultAction()}{/if}
 				</hx-div>
 			</hx-details>
 		</hx-nav>
+	{/if}
+	{#if hintControl}
+		<hx-span class="hx-tip hs-nav-hint" data-hs-nav-hint role="tooltip" bind:this={hintBubble}
+			>{hintControl.getAttribute('aria-label')}</hx-span
+		>
 	{/if}
 </hx-div>
