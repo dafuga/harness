@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-persistence",
+	"title": "service.projects-sessions-tracker-persistence examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-persistence"],
+	"builds": [],
+	"states": [
+		{
+			"id": "constructor-validates-node-and-sets-identity",
+			"title": "Rejects blank or spaced node names and exposes a database id",
+			"coverage": "required"
+		},
+		{
+			"id": "append-local-writes-a-sequenced-operation-and-notifies",
+			"title": "Appends a local op with a hybrid clock and fires one change event",
+			"coverage": "required"
+		},
+		{
+			"id": "apply-ops-deduplicates-and-counts-by-node",
+			"title": "Applies remote ops once and counts or filters by node",
+			"coverage": "required"
+		},
+		{
+			"id": "commit-local-notifies-only-when-an-operation-is-written",
+			"title": "Returns the decision result and emits a change only with an operation",
+			"coverage": "required"
+		},
+		{
+			"id": "meta-round-trips-and-is-atomic",
+			"title": "Stores meta entries as a group and reads missing keys as null",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-persistence.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"constructor-validates-node-and-sets-identity",
+				"append-local-writes-a-sequenced-operation-and-notifies",
+				"apply-ops-deduplicates-and-counts-by-node",
+				"commit-local-notifies-only-when-an-operation-is-written",
+				"meta-round-trips-and-is-atomic"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"constructor-validates-node-and-sets-identity",
+				"append-local-writes-a-sequenced-operation-and-notifies",
+				"apply-ops-deduplicates-and-counts-by-node",
+				"commit-local-notifies-only-when-an-operation-is-written",
+				"meta-round-trips-and-is-atomic"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"constructor-validates-node-and-sets-identity",
+				"append-local-writes-a-sequenced-operation-and-notifies",
+				"apply-ops-deduplicates-and-counts-by-node",
+				"commit-local-notifies-only-when-an-operation-is-written",
+				"meta-round-trips-and-is-atomic"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
