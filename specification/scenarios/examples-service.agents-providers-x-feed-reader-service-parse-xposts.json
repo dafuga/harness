@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-x-feed-reader-service-parse-xposts",
+	"title": "service.agents-providers-x-feed-reader-service-parse-xposts examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-x-feed-reader-service-parse-xposts"],
+	"builds": [],
+	"states": [
+		{
+			"id": "parses-counts-from-label",
+			"title": "Parses like, repost and reply counts from the label",
+			"coverage": "required"
+		},
+		{
+			"id": "drops-posts-without-well-formed-address",
+			"title": "Drops posts without a well-formed id or author",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-empty-for-invalid-shape",
+			"title": "Returns no posts for an invalid page value",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-x-feed-reader-service-parse-xposts.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"parses-counts-from-label",
+				"drops-posts-without-well-formed-address",
+				"returns-empty-for-invalid-shape"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"parses-counts-from-label",
+				"drops-posts-without-well-formed-address",
+				"returns-empty-for-invalid-shape"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"parses-counts-from-label",
+				"drops-posts-without-well-formed-address",
+				"returns-empty-for-invalid-shape"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
