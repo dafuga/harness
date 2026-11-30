@@ -9,6 +9,8 @@ interface PendingCall {
 	reject: (error: ExpectedCliError) => void;
 }
 
+const debuggerProtocols = new Set(['http:', 'https:', 'ws:', 'wss:']);
+
 /** Minimal script-only CDP client over WebSocket with zero trace/log output of params. */
 export class CdpPageClient {
 	private nextId = 0;
@@ -142,7 +144,7 @@ function localDebuggerUrl(address: string): URL {
 	if (!url || !loopback || url.username || url.password) {
 		throw new ExpectedCliError('CDP endpoint must use a numeric loopback address.');
 	}
-	if (!isWebSocket(url) && url.protocol !== 'http:' && url.protocol !== 'https:') {
+	if (!debuggerProtocols.has(url.protocol)) {
 		throw new ExpectedCliError('CDP endpoint must use HTTP or WebSocket.');
 	}
 	return url;

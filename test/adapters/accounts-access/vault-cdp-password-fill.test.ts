@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import { afterEach, expect, test } from 'vitest';
 import { WebSocketServer } from 'ws';
 import { VaultCdpPasswordFillAdapter } from '../../../src/adapters/accounts-access/VaultCdpPasswordFillAdapter';
@@ -35,6 +35,19 @@ function evalReply(expr: string, options: MockCdpOptions) {
 	};
 }
 
+function serveMockDiscovery(res: ServerResponse, port: number, options: MockCdpOptions) {
+	res.writeHead(200, { 'Content-Type': 'application/json' }).end(
+		JSON.stringify([
+			{
+				id: 'page-1',
+				type: 'page',
+				url: options.tabUrl,
+				webSocketDebuggerUrl: options.debuggerUrl ?? `ws://127.0.0.1:${port}/devtools/page/page-1`
+			}
+		])
+	);
+}
+
 async function startMockCdp(options: MockCdpOptions) {
 	const evalExpressions: string[] = [];
 	const insertedTexts: string[] = [];
@@ -49,17 +62,7 @@ async function startMockCdp(options: MockCdpOptions) {
 			res.writeHead(404).end();
 			return;
 		}
-		res.writeHead(200, { 'Content-Type': 'application/json' }).end(
-			JSON.stringify([
-				{
-					id: 'page-1',
-					type: 'page',
-					url: options.tabUrl,
-					webSocketDebuggerUrl:
-						options.debuggerUrl ?? `ws://127.0.0.1:${port}/devtools/page/page-1`
-				}
-			])
-		);
+		serveMockDiscovery(res, port, options);
 	});
 	const wss = new WebSocketServer({ server });
 	wss.on('connection', (ws) => {
