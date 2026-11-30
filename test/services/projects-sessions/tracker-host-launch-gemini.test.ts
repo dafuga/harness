@@ -156,7 +156,6 @@ test('a Linux host, which has no quota publisher, still takes the Neon default u
 			database.close();
 		}
 	}));
-
 const nucRestrictions = [
 	{ project: 'another-project' },
 	{ agent: 'Restricted Project' },

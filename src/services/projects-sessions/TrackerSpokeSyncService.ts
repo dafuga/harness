@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { TrackerWireValue } from './TrackerHubSyncService.types';
 import { TrackerSyncAuthService } from '../networking-security/TrackerSyncAuthService';
 import type {
+	TrackerSpokePermitScope,
 	TrackerSpokeOptions,
 	TrackerSpokePullResult,
 	TrackerSpokeRequest,
@@ -77,7 +78,11 @@ export class TrackerSpokeSyncService {
 	}
 
 	/** A signed, parsed hub decision. Transport or response failures propagate to the owner. */
-	async permitDue(id: string, token: string, scope: PermitScope = 'due'): Promise<boolean> {
+	async permitDue(
+		id: string,
+		token: string,
+		scope: TrackerSpokePermitScope = 'due'
+	): Promise<boolean> {
 		const response = await this.#post('/sync/permit-' + scope, { id, token });
 		return duePermit.parse(response).allowed;
 	}
@@ -153,8 +158,6 @@ export class TrackerSpokeSyncService {
 		return cursor;
 	}
 }
-
-type PermitScope = 'due' | 'automatic' | 'nuc';
 
 const identity = z.string().min(1);
 const duePermit = z.object({ allowed: z.boolean() });
