@@ -42,11 +42,7 @@ export function proveTrackerTmuxRecovery() {
 async function proveRecovery(root: string) {
 	const { config } = managedFixtureBindings(root);
 	const tmux = prepareIsolatedTmux(root, config.tmux);
-	writeFileSync(
-		config.native.codex,
-		'#!/bin/sh\nprintf "%s\\n" "• Working (esc to interrupt)"\nexec /bin/sleep 120\n',
-		{ mode: 0o700 }
-	);
+	writeRunningCodexStub(config.native.codex);
 	const database = new DatabaseSync(':memory:');
 	let offset = Date.parse('2026-11-25T09:00:00Z') - Date.now();
 	const realNow = Date.now;
@@ -98,6 +94,14 @@ async function proveRecovery(root: string) {
 		database.close();
 		clock.mockRestore();
 	}
+}
+
+function writeRunningCodexStub(executable: string) {
+	writeFileSync(
+		executable,
+		'#!/bin/sh\nprintf "%s\\n" "• Working (esc to interrupt)"\nexec /bin/sleep 120\n',
+		{ mode: 0o700 }
+	);
 }
 
 async function verifyEligibleRecovery(
