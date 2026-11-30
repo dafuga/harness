@@ -34,6 +34,7 @@ export const trackerItemFields = [
 	'answer',
 	'answered_at',
 	'answered_by',
+	'answer_origin',
 	'options',
 	'confirm',
 	'answer_option',

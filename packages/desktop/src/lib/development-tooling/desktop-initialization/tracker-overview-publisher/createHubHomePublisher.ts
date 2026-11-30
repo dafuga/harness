@@ -74,7 +74,7 @@ async function deliver(
 	const sources = await readTrackerSources(fetch, true).catch(() => null);
 	if (!current()) return;
 	const home = buildHomeSnapshot(sources, noProviders, Date.now());
-	const receipt = await deliverHomeChat(message, home);
+	const receipt = await deliverHomeChat(message, home, fetch, 'web');
 	if (!current()) return;
 	await http.request(homePath + '/chat', credential, {
 		method: 'PUT',
