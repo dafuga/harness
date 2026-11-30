@@ -5,7 +5,7 @@
 	display: inline-flex;
 	flex: none;
 	gap: var(--hx-space-2);
-	padding: 3px;
+	padding: var(--hx-space-3);
 	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	border-radius: var(--hx-radius-large);
 	background: var(--hx-color-surface);
@@ -32,7 +32,7 @@
 .hs-scope-segment[aria-pressed='true'] {
 	background: var(--hx-color-selected);
 	color: var(--hx-color-text);
-	box-shadow: inset 0 0 0 1px var(--hx-color-border-strong);
+	box-shadow: var(--hx-shadow-ring-strong-inset);
 }
 
 .hs-scope-icon,
@@ -87,7 +87,7 @@
 }
 
 .hs-tile-count {
-	font-size: var(--hx-type-size-lg, 22px);
+	font-size: var(--hx-type-size-lg);
 	font-weight: var(--hx-style-weight-semibold);
 }
 

@@ -32,6 +32,7 @@
 	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
 	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
 	--hx-color-indirect: color-mix(in srgb, var(--hx-color-info) 35%, var(--hx-color-background));
+	--hx-color-scrim-subtle: rgba(0, 0, 0, 0.35);
 	--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
 	--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);
 	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
@@ -49,6 +50,7 @@
 	--hx-type-size-body: var(--hx-type-size-base);
 	--hx-type-size-heading: var(--hx-type-size-xl);
 	--hx-type-size-caption: var(--hx-type-size-xs);
+	--hx-type-size-badge: 10px;
 	--hx-type-size-2xs: 0.6875rem;
 	--hx-type-size-xs: 0.75rem;
 	--hx-type-size-compact: 0.8125rem;
@@ -65,6 +67,8 @@
 	--hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
 	--hx-type-size-inline: 0.9em;
 	--hx-type-size-nav: clamp(var(--hx-type-size-sm), 2vw, var(--hx-type-size-base));
+	--hx-type-size-chess-piece: clamp(var(--hx-type-size-xl), 3.4vw, 2.25rem);
+	--hx-type-size-chess-piece-phone: clamp(var(--hx-type-size-xl), 6vw, var(--hx-type-size-3xl));
 	--hx-style-weight-regular: 400;
 	--hx-style-weight-medium: 500;
 	--hx-style-weight-semibold: 600;
@@ -74,7 +78,9 @@
 	--hx-style-leading-none: 1;
 	--hx-style-leading-dense: 1.1;
 	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-compact: 1.25;
 	--hx-style-leading-snug: 1.4;
+	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-normal: 1.5;
 	--hx-style-leading-relaxed: 1.75;
 	--hx-style-tracking-tight: -0.02em;
@@ -151,6 +157,7 @@
 	--hx-shadow-sheet: 0 -24px 64px var(--hx-color-shadow);
 	--hx-shadow-ring: 0 0 0 var(--hx-border-thin) var(--hx-color-border);
 	--hx-shadow-ring-strong: 0 0 0 var(--hx-border-thin) var(--hx-color-border-strong);
+	--hx-shadow-ring-strong-inset: inset var(--hx-shadow-ring-strong);
 	--hx-shadow-halo: 0 0 0 var(--hx-border-heavy) var(--hx-color-primary-tint);
 	--hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
 	--hx-effect-blur-subtle: blur(3px);
@@ -178,11 +185,14 @@
 	--hx-layer-behind: -1;
 	--hx-layer-raised: 1;
 	--hx-layer-raised-top: 2;
+	--hx-layer-phone-tabbar: 10;
 	--hx-layer-dropdown: 20;
 	--hx-layer-sticky: 30;
 	--hx-layer-floating: 35;
 	--hx-layer-popover: 40;
+	--hx-layer-native-phone-tabbar: 45;
 	--hx-layer-overlay: 50;
+	--hx-layer-drawer: 55;
 	--hx-layer-fullscreen: 60;
 	--hx-gutter: clamp(16px, 2.2vw, 28px);
 	--hx-nav-gap: clamp(10px, 1.1vw, 22px);
@@ -190,6 +200,11 @@
 	--hx-layout-contract-example: 16rem;
 	--hx-layout-dialog-offset: min(12vh, 96px);
 	--hx-layout-chat-bubble: 54px;
+	--hx-layout-phone-badge: var(--hx-space-16);
+	--hx-layout-rail-badge: var(--hx-space-20);
+	--hx-layout-phone-tabbar: 60px;
+	--hx-layout-native-phone-tabbar: 74px;
+	--hx-layout-home-dock-clearance: 84px;
 	--hx-layout-bar-clearance: 124px;
 	--hx-layout-bar-clearance-wrapped: 170px;
 	--hx-layout-bar-clearance-stacked: 220px;

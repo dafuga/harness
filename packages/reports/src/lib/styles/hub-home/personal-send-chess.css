@@ -85,7 +85,7 @@
 	background: transparent;
 	color: var(--hx-color-text);
 	font: inherit;
-	line-height: 1.45;
+	line-height: var(--hx-style-leading-copy);
 	resize: none;
 	field-sizing: content;
 	white-space: pre-wrap;
@@ -184,8 +184,8 @@
 	min-width: 0;
 	min-height: 0;
 	color: var(--hx-color-text);
-	font-size: clamp(1.25rem, 3.4vw, 2.25rem);
-	line-height: 1;
+	font-size: var(--hx-type-size-chess-piece);
+	line-height: var(--hx-style-leading-none);
 }
 
 .chess-square[data-tone='light'] {
@@ -214,6 +214,6 @@
 	}
 
 	.chess-square {
-		font-size: clamp(1.25rem, 6vw, 2rem);
+		font-size: var(--hx-type-size-chess-piece-phone);
 	}
 }

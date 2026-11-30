@@ -105,7 +105,7 @@
 	}
 	.settings-vault-error {
 		margin: 0;
-		color: var(--hx-color-danger);
+		color: var(--hx-color-error);
 		font-size: var(--hx-type-size-sm);
 	}
 </style>

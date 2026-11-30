@@ -24,7 +24,7 @@
 
 	.hs-badge {
 		position: absolute;
-		margin: -8px 0 0 28px;
+		margin: calc(-1 * var(--hx-space-8)) 0 0 var(--hx-space-28);
 	}
 
 	.hs-topbar,
@@ -38,7 +38,7 @@
 /* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Reminders, Agents and More. */
 @media (max-width: 719px) {
 	:root {
-		--hs-tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px));
+		--hs-tabbar-height: calc(var(--hx-layout-phone-tabbar) + env(safe-area-inset-bottom, 0px));
 	}
 
 	/* Room for the tab bar and, while it shows, the agents dock stacked on it. */
@@ -54,7 +54,7 @@
 	.hs-tabbar {
 		position: fixed;
 		inset: auto 0 0 0;
-		z-index: 10;
+		z-index: var(--hx-layer-phone-tabbar);
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--hx-space-2);
@@ -70,8 +70,8 @@
 		position: relative;
 		flex-direction: column;
 		justify-content: center;
-		gap: 2px;
-		padding: 12px var(--hx-space-2) 2px;
+		gap: var(--hx-space-2);
+		padding: var(--hx-space-12) var(--hx-space-2) var(--hx-space-2);
 		font-size: var(--hx-type-size-2xs);
 	}
 
@@ -80,11 +80,11 @@
 		top: 2px;
 		right: 4px;
 		margin: 0;
-		min-width: 16px;
-		height: 16px;
-		line-height: 16px;
-		padding: 0 4px;
-		font-size: 10px;
+		min-width: var(--hx-layout-phone-badge);
+		height: var(--hx-layout-phone-badge);
+		line-height: var(--hx-layout-phone-badge);
+		padding: 0 var(--hx-space-4);
+		font-size: var(--hx-type-size-badge);
 	}
 
 	.hs-more-list {
