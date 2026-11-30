@@ -8,7 +8,8 @@ private struct Command: Decodable {
     let expiresAt: Int64
     let request: VaultApprovalRequest?
     let decision: String?
-    let privateOffer: PrivateBrowserOffer?
+    let offerReply: BrokerClient.PrivateOfferReply?
+    let executorKey: String?
     let privateRequest: PrivateRequest?
 
     struct PrivateRequest: Decodable {
@@ -28,7 +29,9 @@ private struct Command: Decodable {
             }
             return try privateProof(path, payload: BrokerProtocol.decode(privateRequest.payload), sign: sign)
         }
-        if let privateOffer {
+        if let offerReply {
+            let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)
+            guard let privateOffer = pinned else { throw BrokerError.invalidRequest }
             let now = Int64(Date().timeIntervalSince1970 * 1_000)
             let payload = if privateOffer.fields == nil {
                 try privateOffer.seal("7", now: now)

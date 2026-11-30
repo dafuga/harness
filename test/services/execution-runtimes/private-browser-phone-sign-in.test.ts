@@ -1,17 +1,18 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
-import { join } from 'node:path';
 import { generateKeyPair, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
-import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSealAdapter';
 import { privateBrowserPhonePaths } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import {
 	bindRequest,
 	googlePhone,
-	phoneSignature,
 	type GooglePhone
 } from '../../support/credential-vault/googlePhone';
+import {
+	phoneProof,
+	postPhone as post,
+	signInExecutor
+} from '../../support/credential-vault/signInExecutor';
 
 const origin = 'https://browser.example.test';
 const subject = 'google-subject-1';
@@ -26,65 +27,19 @@ beforeEach(() => {
 	state = mkdtempSync('/tmp/pb-signin-');
 });
 afterEach(() => rmSync(state, { recursive: true, force: true }));
-
-async function executor(trusted: object[] = []) {
-	const trust = join(state, 'trust.json');
-	writeFileSync(trust, JSON.stringify({ devices: trusted }));
-	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
-	return serveCredentialBroker({
-		socket: join(state, 'broker', 'broker.sock'),
-		state,
-		trust,
-		origin,
-		privateBrowserExecutor: {
-			phonePort: 0,
-			phoneSignIn: { subject, keys: async () => google.publicKey },
-			cleanup: {
-				revokeInput: async () => undefined,
-				disposeForm: async () => undefined,
-				verifyResult: async () => true
-			},
-			agent: {
-				socketPath: join(state, 'agent.sock'),
-				agentUid,
-				peerUid: () => agentUid,
-				deviceId,
-				reviewedRead: async () => 'ordinary result'
-			},
-			reviewedField: () => undefined,
-			submitField: async () => undefined
-		}
-	});
-}
-
-function post(port: number, path: string, value: object): Promise<[number, object]> {
-	return new Promise((resolve, reject) => {
-		const headers = { 'content-type': 'application/json' };
-		const call = request({ port, path, method: 'POST', host: '127.0.0.1', headers }, (reply) => {
-			let text = '';
-			reply.setEncoding('utf8');
-			reply.on('data', (chunk: string) => (text += chunk));
-			reply.on('end', () => resolve([reply.statusCode!, JSON.parse(text) as object]));
-		});
-		call.once('error', reject);
-		call.end(JSON.stringify(value));
-	});
-}
+const executor = (trusted: object[] = []) =>
+	signInExecutor({ state, origin, subject, deviceId, google: google.publicKey, trusted });
 
 /** A signed request for an offer challenge, which only a trusted phone is given. */
 function offerChallenge(phone: GooglePhone) {
 	const scope = { path: privateBrowserPhonePaths.offer, expiresAt: Date.now() + 20_000 };
-	const unsigned = {
-		deviceId: phone.deviceId,
-		nonce: Buffer.alloc(32, Math.floor(Math.random() * 256)).toString('base64url'),
-		payload: Buffer.from(JSON.stringify(scope)).toString('base64url')
-	};
-	const input = new VaultSealAdapter().deviceSigningInput(
+	const nonce = Buffer.alloc(32, Math.floor(Math.random() * 256)).toString('base64url');
+	return phoneProof(phone, {
 		origin,
-		privateBrowserPhonePaths.challenge,
-		unsigned
-	);
-	return { ...unsigned, signature: phoneSignature(phone, input) };
+		path: privateBrowserPhonePaths.challenge,
+		nonce,
+		body: scope
+	});
 }
 
 const account = () => ({ origin, subject, google: google.privateKey });
