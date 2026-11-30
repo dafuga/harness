@@ -46,7 +46,7 @@ function transcriptRoots({ hostEffects }: TrackerNativeRuntimeOptions) {
 			...(profile ? [join(profile, '.codex', 'sessions')] : []),
 			...(hostEffects?.watchdog?.transcriptRoots ?? [])
 		],
-		gemini: [join(home, '.gemini', 'tmp')]
+		gemini: [join(home, '.gemini', 'tmp'), join(home, '.gemini', 'antigravity-cli', 'brain')]
 	};
 }
 

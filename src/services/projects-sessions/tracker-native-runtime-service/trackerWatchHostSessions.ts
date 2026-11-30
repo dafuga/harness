@@ -1,5 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { finishReportedRuns } from './trackerFinalReports';
@@ -53,7 +55,10 @@ async function scanHostSessions(
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
 	if (!inventory) return new Set<string>();
-	const panes = await sampleTrackerContexts(inventory, options.roots ?? [], signal);
+	const roots = options.roots?.length
+		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
+		: [];
+	const panes = await sampleTrackerContexts(inventory, roots, signal);
 	const rows = options.readItems();
 	const now = options.now();
 	finishObservedRuns(

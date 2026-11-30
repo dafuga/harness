@@ -26,7 +26,7 @@ export interface TrackerTmuxNudge {
 
 export interface TrackerTmuxClose {
 	pane: TrackerTmuxNudge['pane'];
-	cli: WatchdogCli;
+	cli: WatchdogCli | 'gemini';
 	attempt?: string;
 	observed?: boolean;
 	/** Close even without an empty composer: the pane has been silent since its run ended. */

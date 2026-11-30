@@ -116,7 +116,7 @@ function geminiPin(name: string, effort: string | undefined): TrackerModelRung {
 		id: model,
 		cli: 'gemini',
 		model,
-		effort: effort ?? suffix ?? 'high',
+		effort: effort ?? suffix ?? 'medium',
 		price: null,
 		pinned: true
 	};
