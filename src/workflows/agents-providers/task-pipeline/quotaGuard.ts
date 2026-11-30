@@ -15,7 +15,14 @@ export function evaluateQuotaGate(
 		const detail = reading.reason ?? `${reading.provider} quota hold active`;
 		return { allowed: false, reason: `${detail}${suffix} [${reading.source}]`, reading };
 	}
-	if (reading.weeklyUsedPercent !== null && reading.weeklyUsedPercent >= stopPercent) {
+	if (reading.weeklyUsedPercent === null) {
+		return {
+			allowed: false,
+			reason: `${reading.provider} weekly quota reading unavailable [${reading.source}]`,
+			reading
+		};
+	}
+	if (reading.weeklyUsedPercent >= stopPercent) {
 		const suffix = reading.resetsAt ? `, resets ${reading.resetsAt}` : '';
 		const reason = `${reading.provider} weekly quota at ${reading.weeklyUsedPercent}% >= ${stopPercent}% stop${suffix} [${reading.source}]`;
 		return { allowed: false, reason, reading };
@@ -75,7 +82,8 @@ function readWeeklyPercent(
 	const entry = quota?.[provider];
 	if (!entry) return { percent: null };
 	const raw = entry.weekly_used_percent ?? entry.weeklyUsedPercent;
-	const percent = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
 	const resetsAt = typeof entry.resets_at === 'string' ? entry.resets_at : undefined;
+	const currentWindow = !resetsAt || Date.parse(resetsAt) > Date.now();
+	const percent = currentWindow && typeof raw === 'number' && raw >= 0 && raw <= 100 ? raw : null;
 	return { percent, resetsAt };
 }

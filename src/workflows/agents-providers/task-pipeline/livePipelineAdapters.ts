@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { placeLiveHost } from './capacityGuard';
@@ -96,22 +97,46 @@ async function verifyLiveModule(
 	execution: ModuleExecutionResult,
 	signal: AbortSignal
 ): Promise<ModuleVerificationResult> {
-	const cwd = execution.worktree ?? root;
-	const command =
-		module.verificationCommand ??
-		(module.testFiles.length > 0 ? `bun x vitest run ${module.testFiles.join(' ')}` : 'true');
+	const command = module.verificationCommand ?? `bun x vitest run ${module.testFiles.join(' ')}`;
+	const commit = execution.commit;
+	if (!commit || !/^[a-f\d]{7,40}$/i.test(commit)) {
+		return { passed: false, command, outputTail: 'Missing or invalid worker commit.' };
+	}
+	if (!module.verificationCommand?.trim() && module.testFiles.length === 0) {
+		return { passed: false, command, outputTail: 'No verification declared in the contract.' };
+	}
+	const git = new GitAdapter(root);
+	const worktree = await mkdtemp(join(tmpdir(), 'harness-module-proof-'));
 	try {
-		const { stdout, stderr } = await execFileAsync('sh', ['-c', command], {
-			cwd,
-			signal,
-			timeout: 300_000,
-			maxBuffer: 4 * 1024 * 1024
-		});
+		const exactCommit = await fetchModuleCommit(git, commit);
+		await git.run(['worktree', 'add', '--detach', worktree, exactCommit]);
+		const { stdout, stderr } = await executeVerification(module, worktree, signal);
 		return { passed: true, command, outputTail: capText(`${stdout}\n${stderr}`.trim(), 1600) };
 	} catch (error) {
 		const err = error as { stdout?: string; stderr?: string; message?: string };
 		const combined = `${err.stdout ?? ''}\n${err.stderr ?? ''}\n${err.message ?? ''}`.trim();
 		return { passed: false, command, outputTail: capText(combined, 2000) };
+	} finally {
+		await git.run(['worktree', 'remove', '--force', worktree]).catch(() => undefined);
+		await rm(worktree, { recursive: true, force: true });
+	}
+}
+
+function executeVerification(module: PipelineModuleContract, cwd: string, signal: AbortSignal) {
+	const options = { cwd, signal, timeout: 300_000, maxBuffer: 4 * 1024 * 1024 };
+	if (module.verificationCommand?.trim()) {
+		return execFileAsync('sh', ['-c', module.verificationCommand], options);
+	}
+	return execFileAsync('bun', ['x', 'vitest', 'run', '--', ...module.testFiles], options);
+}
+
+async function fetchModuleCommit(git: GitAdapter, commit: string): Promise<string> {
+	const args = ['rev-parse', '--verify', `${commit}^{commit}`];
+	try {
+		return (await git.run(args)).trim();
+	} catch {
+		await git.run(['fetch', 'origin']);
+		return (await git.run(args)).trim();
 	}
 }
 
