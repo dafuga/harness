@@ -8,6 +8,7 @@ test.setTimeout(90_000);
 
 const SIZES = {
 	desktop: { width: 1440, height: 900 },
+	tablet: { width: 820, height: 1180 },
 	phone: { width: 390, height: 844 }
 } as const;
 
@@ -157,6 +158,14 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(home).toHaveText('');
 			const tasks = nav.getByRole('button', { name: /Tasks/ });
 			await checkNavHint(page, tasks, size === 'phone');
+			if (size === 'desktop') {
+				await page.setViewportSize(SIZES.tablet);
+				await expect(home).toBeVisible();
+				await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
+				await assertNoOverflow(page);
+				await shot(page, `home-both-tablet-${scheme}`, false);
+				await page.setViewportSize(SIZES.desktop);
+			}
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
 			await scopeGroup.getByRole('button', { name: 'Personal' }).click();
