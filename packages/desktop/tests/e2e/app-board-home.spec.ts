@@ -178,6 +178,7 @@ test('a Mac that cannot be read says so instead of showing an empty board as cur
 	page
 }) => {
 	await appBoard(page, 'mac', { answers: false });
+	await tasks(page, 'mac').click();
 	await expect(page.getByText('The tasks on this Mac could not be read')).toBeVisible();
 	await expect(page.locator('.hd-launch')).toHaveCount(0);
 });
