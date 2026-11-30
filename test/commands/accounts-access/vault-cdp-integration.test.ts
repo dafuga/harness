@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { afterAll, afterEach, expect, test } from 'vitest';
-import { createTempDirectory } from './support/temporary';
+import { createTempDirectory } from '../../support/temporary';
 
 const execFileAsync = promisify(execFile);
 const root = await createTempDirectory('vault-pwd-e2e-', '/tmp');
