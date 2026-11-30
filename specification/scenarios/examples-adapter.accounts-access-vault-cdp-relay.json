@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.accounts-access-vault-cdp-relay",
+	"title": "adapter.accounts-access-vault-cdp-relay examples",
+	"kind": "headless",
+	"units": ["adapter.accounts-access-vault-cdp-relay"],
+	"builds": [],
+	"states": [
+		{
+			"id": "relay-refuses-overlong-socket-path",
+			"title": "The relay constructor refuses a socket path over 103 bytes",
+			"coverage": "required"
+		},
+		{
+			"id": "relay-listen-needs-searchable-dir-for-other-user",
+			"title": "listen refuses a different requester unless the runtime directory is 0711 and owned by the executor",
+			"coverage": "required"
+		},
+		{
+			"id": "relay-listen-creates-private-socket-and-close-cleans-up",
+			"title": "listen exposes a 0600 socket in a 0700 lease directory and close removes the directory",
+			"coverage": "required"
+		},
+		{
+			"id": "relay-rejects-upgrades-without-valid-token",
+			"title": "The relay answers 403 to an upgrade with no or a malformed bearer token, a wrong path or a denied peer",
+			"coverage": "required"
+		},
+		{
+			"id": "relay-forwards-frames-both-ways-and-allows-one-client",
+			"title": "An admitted websocket client sends CDP requests to the pipe and receives remapped replies; a second client is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "pipe-renumbers-and-drops-unknown-replies",
+			"title": "VaultCdpPipe renumbers outgoing ids, restores them on replies and ignores replies it did not request",
+			"coverage": "required"
+		},
+		{
+			"id": "pipe-rejects-invalid-requests-and-unattached-sends",
+			"title": "VaultCdpPipe.send returns false for invalid requests or when no reader is attached",
+			"coverage": "required"
+		},
+		{
+			"id": "pipe-filters-session-events-and-closes-on-bad-frame",
+			"title": "VaultCdpPipe only forwards events for known sessions and closes the reader on a malformed frame",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.accounts-access-vault-cdp-relay.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"relay-refuses-overlong-socket-path",
+				"relay-listen-needs-searchable-dir-for-other-user",
+				"relay-listen-creates-private-socket-and-close-cleans-up",
+				"relay-rejects-upgrades-without-valid-token",
+				"relay-forwards-frames-both-ways-and-allows-one-client",
+				"pipe-renumbers-and-drops-unknown-replies",
+				"pipe-rejects-invalid-requests-and-unattached-sends",
+				"pipe-filters-session-events-and-closes-on-bad-frame"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"relay-refuses-overlong-socket-path",
+				"relay-listen-needs-searchable-dir-for-other-user",
+				"relay-listen-creates-private-socket-and-close-cleans-up",
+				"relay-rejects-upgrades-without-valid-token",
+				"relay-forwards-frames-both-ways-and-allows-one-client",
+				"pipe-renumbers-and-drops-unknown-replies",
+				"pipe-rejects-invalid-requests-and-unattached-sends",
+				"pipe-filters-session-events-and-closes-on-bad-frame"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"relay-refuses-overlong-socket-path",
+				"relay-listen-needs-searchable-dir-for-other-user",
+				"relay-listen-creates-private-socket-and-close-cleans-up",
+				"relay-rejects-upgrades-without-valid-token",
+				"relay-forwards-frames-both-ways-and-allows-one-client",
+				"pipe-renumbers-and-drops-unknown-replies",
+				"pipe-rejects-invalid-requests-and-unattached-sends",
+				"pipe-filters-session-events-and-closes-on-bad-frame"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
