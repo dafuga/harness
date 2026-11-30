@@ -145,7 +145,7 @@ export class TrackerAdapterPollService {
 			return { ...result, ...sync };
 		} catch (error) {
 			assertTrackerPollActive(signal);
-			const failure = trackerAdapterPollFailure(error);
+			const failure = trackerAdapterPollFailure(error instanceof Error ? error : undefined);
 			if (!dryRun && !commentsOnly) this.sources.recordRun(source.id, this.now(), failure.message);
 			throw failure;
 		}

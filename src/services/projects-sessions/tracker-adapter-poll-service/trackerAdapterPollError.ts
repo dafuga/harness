@@ -12,7 +12,7 @@ export function assertTrackerPollActive(signal: AbortSignal): void {
 	if (signal.aborted) throw new TrackerAdapterPollError('Tracker adapter poll cancelled');
 }
 
-export function trackerAdapterPollFailure(error: unknown): TrackerAdapterPollError {
+export function trackerAdapterPollFailure(error?: Error): TrackerAdapterPollError {
 	const message =
 		error instanceof TrackerAdapterPollError && error.message === githubReconciliationError
 			? githubReconciliationError
