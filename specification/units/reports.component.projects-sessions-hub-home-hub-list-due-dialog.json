@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+	"uid": "u_cxmkpkhqnl",
 	"kind": "component",
 	"title": "HubListDueDialog",
 	"responsibility": "Edit a list due date and reminder in Lisbon time and optionally update Home tracking.",

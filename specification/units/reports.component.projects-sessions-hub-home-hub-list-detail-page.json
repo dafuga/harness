@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+	"uid": "u_ecdacaqpdy",
 	"kind": "component",
 	"title": "HubListDetailPage",
 	"responsibility": "Render one list with item editing, ordering, completion, tracking, and reversible deletion.",
@@ -26,9 +27,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubListDetailPage.svelte"
 		],
-		"symbols": [
-			"HubListDetailPage"
-		]
+		"symbols": ["HubListDetailPage"]
 	},
 	"contract": {
 		"origin": "declared",

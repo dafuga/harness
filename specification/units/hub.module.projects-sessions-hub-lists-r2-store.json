@@ -1,15 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.module.projects-sessions-hub-lists-r2-store",
+	"uid": "u_lstecgbvmg",
 	"kind": "module",
 	"title": "HubListsR2Store",
 	"responsibility": "Persist one private Lists snapshot per owner, verify mutation revisions, and signal refresh after saving.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/lib/projects-sessions/HubListsR2Store.ts"
-		],
+		"source": ["packages/hub/src/lib/projects-sessions/HubListsR2Store.ts"],
 		"symbols": [
 			"listsKey",
 			"HubListsR2Store",

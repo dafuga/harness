@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts"
-		],
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts"],
 		"symbols": [
 			"fail",
 			"findActiveList",

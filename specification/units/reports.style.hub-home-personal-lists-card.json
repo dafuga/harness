@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/styles/hub-home/personal-lists-card.css"
-		],
+		"source": ["packages/reports/src/lib/styles/hub-home/personal-lists-card.css"],
 		"symbols": []
 	},
 	"contract": {

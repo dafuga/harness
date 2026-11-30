@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/hubListsClient.svelte.ts"
-		],
-		"symbols": [
-			"createHubListsClient"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/hubListsClient.svelte.ts"],
+		"symbols": ["createHubListsClient"]
 	},
 	"contract": {
 		"origin": "declared",

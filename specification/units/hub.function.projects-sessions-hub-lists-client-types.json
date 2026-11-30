@@ -8,15 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/components/projects-sessions/hubListsClient.types.ts"
-		],
-		"symbols": [
-			"HubListsClientOptions",
-			"ClientState",
-			"ClientCore",
-			"HubListsClient"
-		]
+		"source": ["packages/hub/src/components/projects-sessions/hubListsClient.types.ts"],
+		"symbols": ["HubListsClientOptions", "ClientState", "ClientCore", "HubListsClient"]
 	},
 	"contract": {
 		"origin": "declared",

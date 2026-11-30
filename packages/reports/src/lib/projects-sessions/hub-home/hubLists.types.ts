@@ -1,4 +1,4 @@
-// @harness-uid u_hl52typesa
+// @harness-uid u_hl52projbc
 import type { HubScope } from './hubScope.types';
 
 export type HubListArea = 'work' | 'personal';

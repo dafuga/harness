@@ -21,12 +21,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte"
-		],
-		"symbols": [
-			"HubListItemRow"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte"],
+		"symbols": ["HubListItemRow"]
 	},
 	"contract": {
 		"origin": "declared",

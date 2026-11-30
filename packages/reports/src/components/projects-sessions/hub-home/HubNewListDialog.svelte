@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<!-- @harness-uid u_hl6newlq2 -->
+<!-- @harness-uid u_wdnch5gndt -->
 <script lang="ts" module>
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import type {

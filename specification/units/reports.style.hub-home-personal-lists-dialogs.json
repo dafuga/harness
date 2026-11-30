@@ -1,15 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.style.hub-home-personal-lists-dialogs",
+	"uid": "u_avx3kw6ve7",
 	"kind": "style",
 	"title": "personal-lists-dialogs",
 	"responsibility": "Style Lists create, edit, and due-date dialogs across desktop and phone layouts.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/styles/hub-home/personal-lists-dialogs.css"
-		],
+		"source": ["packages/reports/src/lib/styles/hub-home/personal-lists-dialogs.css"],
 		"symbols": []
 	},
 	"contract": {

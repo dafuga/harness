@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/HubListPermissionError.ts"
-		],
-		"symbols": [
-			"HubListPermissionError",
-			"HubListPermissionError.constructor"
-		]
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/HubListPermissionError.ts"],
+		"symbols": ["HubListPermissionError", "HubListPermissionError.constructor"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "reports.function.projects-sessions-hub-home-hub-list-detail-helpers",
+	"uid": "u_bgsq3nhqzc",
 	"kind": "function",
 	"title": "hubListDetailHelpers",
 	"responsibility": "Project list detail state and drive its item completion delay, undo toast, ordering, and agent controls.",
