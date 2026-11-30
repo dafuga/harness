@@ -3,7 +3,7 @@ import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home
 import type { Pending, AuthOptions } from './NativeAuthService.types';
 import { NativeSignInError } from './NativeAuthService.types';
 import { NativeSignInService } from '../../../services/accounts-access/NativeSignInService';
-import type { DesignCanvasData } from '../../../../../reports/src/utils/planning-collaboration/designCanvas.types';
+import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { NativeHostedStatus } from '../../../models/projects-sessions/ProjectContext.types';
 import { NativeAccountStatusService } from './NativeAccountStatusService';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
@@ -34,6 +34,25 @@ async function readOverview(options: AuthOptions): Promise<OverviewSnapshot> {
 	} catch {
 		return unavailableOverview;
 	}
+}
+
+/** A fixed route, using only the current native account in the main process. */
+async function outgoingDrafts(
+	{ http, store }: AuthOptions,
+	input: Record<string, unknown>,
+	isCurrent: () => boolean
+): Promise<unknown> {
+	const session = store.generation;
+	const credential = await http.authorize();
+	const sameAccount = () => isCurrent() && store.generation === session;
+	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
+	const request = Object.keys(input).length
+		? { method: 'POST', body: JSON.stringify(input) }
+		: undefined;
+	const response = await http.request(homeOutgoingPath, credential, request);
+	const result: unknown = await response.json();
+	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
+	return result;
 }
 
 export class NativeAuthService {
@@ -90,21 +109,9 @@ export class NativeAuthService {
 			: null;
 	}
 
-	/** A fixed route, using only the current native account in the main process. */
-	async outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
+	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const credential = await http.authorize();
-		const sameAccount = () => this.generation === generation && store.generation === session;
-		if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
-		const request = Object.keys(input).length
-			? { method: 'POST', body: JSON.stringify(input) }
-			: undefined;
-		const response = await http.request(homeOutgoingPath, credential, request);
-		const result: unknown = await response.json();
-		if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
-		return result;
+		return outgoingDrafts(this.options, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

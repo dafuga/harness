@@ -51,7 +51,7 @@ test('projects and journals stage artifacts and sequential promotions', async ()
 	expect(await (await request('/digest?format=text')).text()).toContain('build');
 });
 
-function planningFixture(kind = 'task', chiefReview: 'off' | 'local' = 'off') {
+function planningFixture(kind = 'task', chiefReview?: 'local') {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const now = () => Date.UTC(2026, 10, 21, 12);
@@ -111,8 +111,10 @@ test('the Tracker artifact command merges delivery links without replacing the b
 	).toBe(400);
 });
 
-test('publishing a pinned canvas opens one review and stores feedback on that version of the item', async () => {
-	const { item, request, artifact } = planningFixture('task', 'local');
+async function holdDesignDraft(
+	item: string,
+	request: ReturnType<typeof planningFixture>['request']
+) {
 	const draft = await request(item + '/flag', 'POST', {
 		question: 'The design is ready for review. Approve it?',
 		options: [
@@ -124,6 +126,11 @@ test('publishing a pinned canvas opens one review and stores feedback on that ve
 		needs_daniel: false,
 		review_status: 'awaiting Chief of Staff review'
 	});
+}
+
+test('publishing a pinned canvas opens one review and stores feedback on that version of the item', async () => {
+	const { item, request, artifact } = planningFixture('task', 'local');
+	await holdDesignDraft(item, request);
 	const publish = (ref: string) =>
 		artifact({
 			links: [

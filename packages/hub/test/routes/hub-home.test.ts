@@ -114,6 +114,30 @@ test('a tapped option must name a real option of the open ask, and a confirm ask
 	}
 });
 
+function canvasAsk(attachment: {
+	id: string;
+	kind: string;
+	title: string;
+	url: string;
+	bytes: number;
+}) {
+	return [
+		{
+			itemId: agent.itemId,
+			agentId: agent.id,
+			agentName: agent.name,
+			title: agent.task,
+			question: agent.question,
+			since: agent.since,
+			options: [
+				{ label: 'Approve', effect: 'Record approval', recommended: true },
+				{ label: 'Request changes', effect: 'Return feedback' }
+			],
+			attachments: [attachment]
+		}
+	];
+}
+
 test('only the signed-in owner can read a pinned canvas currently listed on Home', async () => {
 	const { db, close } = await sheets();
 	try {
@@ -142,21 +166,7 @@ test('only the signed-in owner can read a pinned canvas currently listed on Home
 		};
 		const path = `/design?id=${attachment.id}`;
 		expect((await serve(homeRequest('GET', { cookie }, path))).status).toBe(404);
-		const openAsks = [
-			{
-				itemId: agent.itemId,
-				agentId: agent.id,
-				agentName: agent.name,
-				title: agent.task,
-				question: agent.question,
-				since: agent.since,
-				options: [
-					{ label: 'Approve', effect: 'Record approval', recommended: true },
-					{ label: 'Request changes', effect: 'Return feedback' }
-				],
-				attachments: [attachment]
-			}
-		];
+		const openAsks = canvasAsk(attachment);
 		expect((await serve(homeRequest('PUT', { bearer }, '', { ...payload, openAsks }))).status).toBe(
 			200
 		);
