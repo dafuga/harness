@@ -142,16 +142,23 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 export async function appBoard(
 	page: Page,
 	surface: AppSurface,
-	options: { scheme?: 'light' | 'dark'; answers?: boolean; state?: string } = {}
+	options: {
+		scheme?: 'light' | 'dark';
+		answers?: boolean;
+		state?: string;
+		viewport?: { width: number; height: number };
+		home?: OwnerHomeSnapshot;
+	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online' } = options;
-	await page.setViewportSize(sizes[surface]);
+	const { scheme = 'light', answers = true, state = 'online', viewport, home } = options;
+	await page.setViewportSize(viewport ?? sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null] as [
+	const snapshot = answers ? (home ?? sampleHome()) : null;
+	await page.addInitScript(installSample, [surface, snapshot] as [
 		AppSurface,
 		OwnerHomeSnapshot | null
 	]);
