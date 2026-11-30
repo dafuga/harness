@@ -17,6 +17,8 @@ export const handleHome: RequestHandler = ({ request, platform }) => {
 		db: config.DB,
 		accounts: config.ACCOUNT_SYNC ?? null,
 		now: Date.now(),
+		loadDocument: (actor, repo, commit, path) =>
+			hubRuntime(config).connect().projection.attachedDocument(actor, repo, commit, path),
 		loadDesign: (actor, repo, commit, name) =>
 			hubRuntime(config).connect().projection.attachedCanvas(actor, repo, commit, name)
 	});

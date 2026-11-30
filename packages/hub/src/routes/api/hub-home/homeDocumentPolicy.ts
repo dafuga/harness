@@ -1,7 +1,10 @@
 import { z } from 'zod';
+import type { Actor } from 'collaboration';
+import { trackerAttachmentDocumentSchema } from '../../../../../../src/utils/projects-sessions/trackerAttachmentDocumentBytes';
+import { hubHash } from '../../../utils/development-tooling/hubJson';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { readHomeDocument, storeHomeDocument } from './homeDocumentStore';
-import { readHomeSnapshot } from './homeStore';
+import { readHomeSnapshot, readPublishedHome } from './homeStore';
 import type { HomeDeps } from './homePolicy.types';
 
 const documentId = z.string().regex(/^[0-9a-f]{64}$/);
@@ -24,9 +27,26 @@ export async function uploadHomeDocument(request: Request, deps: HomeDeps, actor
 }
 
 /** The signed-in owner reads one document of an open ask. */
-export async function browseHomeDocument(url: URL, deps: HomeDeps, actor: string) {
+export async function browseHomeDocument(url: URL, deps: HomeDeps, actor: Actor) {
 	if (!deps.bucket) return { status: 503, body: { error: 'unavailable' } };
 	const id = documentId.parse(url.searchParams.get('id'));
-	const document = await readHomeDocument(deps.bucket, actor, id);
+	const document =
+		(await readHomeDocument(deps.bucket, actor.id, id)) ??
+		(await recoverHomeDocument(deps, actor, id));
 	return document ? { status: 200, body: document } : { status: 404, body: { error: 'not-found' } };
+}
+
+async function recoverHomeDocument(deps: HomeDeps, actor: Actor, id: string) {
+	if (!deps.bucket || !deps.loadDocument) return null;
+	const home = await readPublishedHome(deps.bucket, actor.id, deps.now);
+	const listing = home?.openAsks
+		?.flatMap((ask) => ask.attachments ?? [])
+		.find((entry) => entry.id === id && entry.bytes > 0 && entry.kind !== 'design');
+	if (!listing?.repo || !listing.path || !listing.ref || !/^[a-f0-9]{40}$/.test(listing.ref))
+		return null;
+
+	const document = await deps.loadDocument(actor, listing.repo, listing.ref, listing.path);
+	const parsed = trackerAttachmentDocumentSchema.safeParse(document);
+	if (!parsed.success || (await hubHash(JSON.stringify(parsed.data))) !== id) return null;
+	return parsed.data;
 }
