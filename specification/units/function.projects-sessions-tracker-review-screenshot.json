@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "function.projects-sessions-tracker-review-screenshot",
+	"uid": "u_l6jptzpgas",
 	"kind": "function",
 	"title": "trackerReviewScreenshot",
 	"responsibility": "Packs a change request’s screenshot with the current Tracker item and records its attachment address in the answer.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/projects-sessions/trackerReviewScreenshot.ts"
-		],
-		"symbols": [
-			"trackerReviewScreenshot"
-		]
+		"source": ["src/utils/projects-sessions/trackerReviewScreenshot.ts"],
+		"symbols": ["trackerReviewScreenshot"]
 	},
 	"contract": {
 		"origin": "declared",

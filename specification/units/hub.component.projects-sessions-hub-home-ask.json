@@ -72,7 +72,8 @@
 				"name": "HubHomeAsk.kicker",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "An optional heading when the surrounding chat already names the agent."
 			},
 			{
 				"name": "HubHomeAsk.viewerUrl",

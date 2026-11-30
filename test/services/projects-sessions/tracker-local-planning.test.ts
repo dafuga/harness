@@ -51,11 +51,11 @@ test('projects and journals stage artifacts and sequential promotions', async ()
 	expect(await (await request('/digest?format=text')).text()).toContain('build');
 });
 
-function planningFixture(kind = 'task') {
+function planningFixture(kind = 'task', chiefReview: 'off' | 'local' = 'off') {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const now = () => Date.UTC(2026, 10, 21, 12);
-	const store = new TrackerPersistenceService(database, 'fixture-mac', { now });
+	const store = new TrackerPersistenceService(database, 'fixture-mac', { now, chiefReview });
 	const api = new TrackerLocalApiService(store, new TrackerItemReadRepository(database), { now });
 	const id = 'olditem001';
 	store.appendLocal({
@@ -112,7 +112,18 @@ test('the Tracker artifact command merges delivery links without replacing the b
 });
 
 test('publishing a pinned canvas opens one review and stores feedback on that version of the item', async () => {
-	const { item, request, artifact } = planningFixture();
+	const { item, request, artifact } = planningFixture('task', 'local');
+	const draft = await request(item + '/flag', 'POST', {
+		question: 'The design is ready for review. Approve it?',
+		options: [
+			{ label: 'Approve', effect: 'Approve the current design', recommended: true },
+			{ label: 'Wait', effect: 'Hold the design' }
+		]
+	});
+	expect(await draft.json()).toMatchObject({
+		needs_daniel: false,
+		review_status: 'awaiting Chief of Staff review'
+	});
 	const publish = (ref: string) =>
 		artifact({
 			links: [
@@ -126,6 +137,8 @@ test('publishing a pinned canvas opens one review and stores feedback on that ve
 		attachments: [{ kind: 'design', title: 'cards', bytes: 0 }],
 		options: [{ label: 'Approve', recommended: true }, { label: 'Request changes' }]
 	});
+	expect(ready.review_status).toBeUndefined();
+	expect(await (await request('/items?flagged=true')).json()).toMatchObject([{ id: ready.id }]);
 	const vote = (body: object) => request(item + '/answer', 'POST', body);
 	expect((await vote({ option: 2, review_question: ready.question })).status).toBe(409);
 	const image =

@@ -25,10 +25,7 @@
 			"packages/reports/src/components/projects-sessions/DeliveryReviewActions.svelte",
 			"packages/reports/src/components/projects-sessions/DeliveryReviewActions.types.ts"
 		],
-		"symbols": [
-			"DeliveryReviewActions",
-			"DeliveryReviewActionsProps"
-		]
+		"symbols": ["DeliveryReviewActions", "DeliveryReviewActionsProps"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -30,47 +30,54 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardDetail.card",
 				"type": "BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "The selected board card and its current Tracker question, when present."
 			},
 			{
 				"name": "HubHomeBoardDetail.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current Unix time in milliseconds for the waiting duration and other dates."
 			},
 			{
 				"name": "HubHomeBoardDetail.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Submits a message or answer for the owner\u2019s current Tracker item."
 			},
 			{
 				"name": "HubHomeBoardDetail.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Reads the receipt for a submitted answer by its message ID."
 			},
 			{
 				"name": "HubHomeBoardDetail.close",
 				"type": "() => void",
-				"required": true
+				"required": true,
+				"description": "Closes the detail or review and restores focus to the board."
 			},
 			{
 				"name": "HubHomeBoardDetail.askChief",
 				"type": "(itemId: string) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the Chief of Staff conversation for this item."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardDetail",
-				"type": "markup"
+				"type": "markup",
+				"description": "The card detail dialog or the ready delivery review with its Tracker answer controls."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

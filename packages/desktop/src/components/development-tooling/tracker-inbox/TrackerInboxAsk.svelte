@@ -6,7 +6,7 @@
 	import { flagQuestion } from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import type { LoadSpecDocument } from '$reports/components/explorer-ui/explorer-kit/SpecDocumentView.types';
-	import { hubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
+	import { hubSpecDocuments } from '../../../../../reports/src/components/projects-sessions/hub-home/hubSpecDocument';
 	import TrackerInboxChoices from './TrackerInboxChoices.svelte';
 
 	let {

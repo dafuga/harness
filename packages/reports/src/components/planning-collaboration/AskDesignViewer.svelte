@@ -5,7 +5,6 @@
 	import type { AskDesignViewerProps } from './AskDesignViewer.types';
 	import { fullScale, maxScale } from '../../utils/planning-collaboration/fitView';
 	import SandboxedArtboard from './design-canvas/SandboxedArtboard.svelte';
-
 	let { canvas, votes }: AskDesignViewerProps = $props();
 	let index = $state(0);
 	let zoom = $state(1);
@@ -72,7 +71,6 @@
 		/>
 	</hx-svg>
 {/snippet}
-
 <hx-section
 	class="ask-design-viewer"
 	aria-label={canvas.title}

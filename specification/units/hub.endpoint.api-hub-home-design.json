@@ -1,29 +1,19 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.endpoint.api-hub-home-design",
+	"uid": "u_sagzgpv7pk",
 	"kind": "endpoint",
 	"title": "/api/hub-home/design",
 	"responsibility": "Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/hub/src/routes/api/hub-home/design/+server.ts"
-		],
-		"symbols": [
-			"GET"
-		]
+		"source": ["packages/hub/src/routes/api/hub-home/design/+server.ts"],
+		"symbols": ["GET"]
 	},
 	"contract": {
 		"origin": "declared",
-		"inputs": [
-			{
-				"name": "GET.request",
-				"type": "Request",
-				"required": true,
-				"description": "The request with an authenticated owner session and the single attachment ID query parameter."
-			}
-		],
+		"inputs": [],
 		"outputs": [
 			{
 				"name": "GET",

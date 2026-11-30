@@ -1,3 +1,4 @@
+// @harness-uid u_gajnvwx5u6
 export type DeliveryReviewActionsProps = {
 	busy: boolean;
 	votes: Map<number, boolean>;

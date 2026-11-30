@@ -24,11 +24,7 @@
 			"packages/reports/src/components/planning-collaboration/AskDesignViewer.svelte",
 			"packages/reports/src/components/planning-collaboration/AskDesignViewer.types.ts"
 		],
-		"symbols": [
-			"AskDesignViewer",
-			"AskDesignViewer.thumb",
-			"AskDesignViewerProps"
-		]
+		"symbols": ["AskDesignViewer", "AskDesignViewer.thumb", "AskDesignViewerProps"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -65,19 +61,17 @@
 					{
 						"name": "AskDesignViewer.thumb.up",
 						"type": "boolean",
-						"required": true,
-						"description": "Whether to show the thumb pointing up."
+						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "AskDesignViewer.thumb",
-						"type": "markup",
-						"description": "The icon for the screen vote button."
+						"type": "markup"
 					}
 				],
 				"errors": [],
-				"errorStatus": "declared"
+				"errorStatus": "none-found"
 			}
 		]
 	},

@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-tracker-local-api-service-ready-tracker-review",
+	"uid": "u_4n2r75wflw",
 	"kind": "service",
 	"title": "readyTrackerReview",
 	"responsibility": "Projects a new published plan or pinned canvas into the same Tracker item’s open delivery review.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/projects-sessions/tracker-local-api-service/readyTrackerReview.ts"
-		],
-		"symbols": [
-			"readyTrackerReview"
-		]
+		"source": ["src/services/projects-sessions/tracker-local-api-service/readyTrackerReview.ts"],
+		"symbols": ["readyTrackerReview"]
 	},
 	"contract": {
 		"origin": "declared",

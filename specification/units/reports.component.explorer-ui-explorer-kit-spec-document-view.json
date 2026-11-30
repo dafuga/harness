@@ -20,11 +20,7 @@
 			"packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.svelte",
 			"packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts"
 		],
-		"symbols": [
-			"SpecDocumentView",
-			"SpecAttachmentContent",
-			"LoadSpecDocument"
-		]
+		"symbols": ["SpecDocumentView", "SpecAttachmentContent", "LoadSpecDocument"]
 	},
 	"contract": {
 		"origin": "declared",

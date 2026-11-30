@@ -1,15 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "function.projects-sessions-tracker-delivery-review",
+	"uid": "u_qtf7auccf6",
 	"kind": "function",
 	"title": "trackerDeliveryReview",
 	"responsibility": "Recognizes versioned delivery reviews, pinned GitHub canvas addresses and bounded review screenshots.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/projects-sessions/trackerDeliveryReview.ts"
-		],
+		"source": ["src/utils/projects-sessions/trackerDeliveryReview.ts"],
 		"symbols": [
 			"reviewScreenshotMax",
 			"isReviewScreenshot",

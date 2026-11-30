@@ -3,7 +3,7 @@ import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home
 import type { Pending, AuthOptions } from './NativeAuthService.types';
 import { NativeSignInError } from './NativeAuthService.types';
 import { NativeSignInService } from '../../../services/accounts-access/NativeSignInService';
-import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
+import type { DesignCanvasData } from '../../../../../reports/src/utils/planning-collaboration/designCanvas.types';
 import type { NativeHostedStatus } from '../../../models/projects-sessions/ProjectContext.types';
 import { NativeAccountStatusService } from './NativeAccountStatusService';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';

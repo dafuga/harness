@@ -1,3 +1,4 @@
+// @harness-uid u_4n2r75wflw
 import { createHash } from 'node:crypto';
 import { trackerAttachmentLimits as limits } from '../../../utils/projects-sessions/trackerAttachmentLimits';
 import { storedTrackerAttachments } from '../../../utils/projects-sessions/storedTrackerAttachments';
@@ -27,11 +28,10 @@ export function readyTrackerReview(
 		(stage !== 'detail' && stage !== 'design') ||
 		(item.kind !== 'task' && item.kind !== 'plan') ||
 		item.next_step ||
-		item.sensitive ||
+		Boolean(Number(item.sensitive)) ||
 		item.status === 'done' ||
 		item.status === 'ignored' ||
-		(item.needs_daniel && !item.resolved && !deliveryReviewKind(item.question)) ||
-		item[`planning_artifact_${stage}`] === artifact
+		(item.needs_daniel && !item.resolved && !deliveryReviewKind(item.question))
 	)
 		return {};
 
@@ -52,6 +52,7 @@ export function readyTrackerReview(
 	if (!attachments.length) return {};
 	const version = createHash('sha256').update(artifact).digest('hex').slice(0, 12);
 	const question = `Review the ${kind} (${version})?`;
+	if (item[`planning_artifact_${stage}`] === artifact && item.question === question) return {};
 	return {
 		question,
 		needs_daniel: 1,
@@ -59,6 +60,10 @@ export function readyTrackerReview(
 		options: JSON.stringify(options),
 		confirm: null,
 		answer_option: null,
+		// Publishing a ready deliverable is the release for this generated decision.
+		chief_review: null,
+		chief_answer: null,
+		...(item.chief_answer && { answer: null, answered_at: null, answered_by: null }),
 		...storedTrackerAttachments(attachments)
 	};
 }

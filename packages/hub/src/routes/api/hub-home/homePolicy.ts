@@ -24,19 +24,16 @@ import {
 import { chatReceipt, claimChat, finishChat, queueChat } from './homeChatStore';
 import { ringAccount } from '../sync/syncAccount';
 import type { HomeDeps } from './homePolicy.types';
-
 const root = '/api/hub-home';
 const chat = root + '/chat';
 const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
 const designPath = root + '/design';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
 const unreadable = { granted: false, snapshot: null };
-
 async function verifiedOwner(request: Request, deps: HomeDeps) {
 	if (!deps.ownerId || !deps.sessions) return null;
 	const session = await deps.sessions.resolve(request);
