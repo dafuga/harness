@@ -2,9 +2,11 @@
 	"name": "tracker-plain-language-asks",
 	"goal": "Prove Tracker sends tool and process questions to Chief of Staff without increasing Daniel’s Needs You list, keeps real decisions answerable, and teaches both launch paths the same plain-language rule.",
 	"createdAt": "2026-11-27T14:37:58.410Z",
-	"updatedAt": "2026-11-27T14:48:49.628Z",
+	"updatedAt": "2026-11-30T16:53:16.097Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -39,12 +41,16 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T16:52:20.089Z",
+			"evidence": "The archived red checkpoint e005cab06c and green checkpoint 4e9b33cf90 preserve the unchanged focused regression. The exact PR head also passed all five isolated Tracker E2Es on harbor-mbp-2, covering Chief of Staff routing, no Daniel flag, and a valid decision."
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T16:53:16.097Z",
+			"evidence": "PR #438 (76fafa1e42) shipped in the combined two-Mac release. Exact-head 081acf14c5 checks recorded 5,659 unit passes (26 skipped), relevant format/lint/typecheck/audit and 5/5 isolated Tracker E2Es on harbor-mbp-2. Installed Tracker refused the process question on 2026-11-28 and routed it to Chief of Staff. On 2026-11-30 the exact flag-refused entry was present once, with zero matching Daniel flags. At 16:46:50Z signed-in production Hub Needs You showed three live decision rows and excluded the question and item 29bmp6psge. Public Hub build 1796044485906. The fresh screenshot was inspected and retained privately at ~/.local/state/tracker/verification-29bmp6/live-hub-needs-you.png. A 16:52:59Z read showed a settled empty list, no matching question and zero uncaught browser exceptions. Manual sibling review traced flag/release validation through the common CLI body and confirmed the Chief of Staff message path leaves Daniel flag state unset."
 		}
 	],
 	"evaluators": [
