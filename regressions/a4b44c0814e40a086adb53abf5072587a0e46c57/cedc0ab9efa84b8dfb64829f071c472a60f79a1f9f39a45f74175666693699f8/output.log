@@ -1,0 +1,60 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-tEiNJg/source
+
+ ❯ test/services/projects-sessions/tracker-codex-draft.test.ts (2 tests | 2 failed) 12270ms
+   × an answer stuck in a Codex composer gets a failed receipt and a watchdog alert 10689ms
+     → expected [ 'send-keys -t %1 Enter', …(2) ] to have a length of 4 but got 3
+   × the watchdog submits a stale draft once only after an attached pane is detached 1581ms
+     → expected [] to deep equally contain ObjectContaining{…}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-codex-draft.test.ts > an answer stuck in a Codex composer gets a failed receipt and a watchdog alert
+AssertionError: expected [ 'send-keys -t %1 Enter', …(2) ] to have a length of 4 but got 3
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 3[39m
+
+ ❯ verifyCodexDraft test/services/projects-sessions/tracker-codex-draft.test.ts:26:51
+     24|   const trace = hub.tmuxInput();
+     25|   expect(trace.match(/Tracker answer for item draftcodex/g)).toHaveLen…
+     26|   expect(trace.match(/send-keys -t %\d+ Enter/g)).toHaveLength(4);
+       |                                                   ^
+     27|   await hub.advance(30_000);
+     28|   expect(hub.tmuxInput().match(/send-keys -t %\d+ Enter/g)).toHaveLeng…
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/services/projects-sessions/tracker-codex-draft.test.ts > the watchdog submits a stale draft once only after an attached pane is detached
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+[32m- Expected:[39m 
+ObjectContaining {
+  "item_id": "staledraft",
+  "kind": "idle-composer-draft",
+}
+
+[31m+ Received:[39m 
+[]
+
+ ❯ verifyDetachedDraft test/services/projects-sessions/tracker-codex-draft.test.ts:70:42
+     68|   await hub.advance(60_000);
+     69|   expect(hub.tmuxInput()).not.toContain(' Enter');
+     70|   expect(hub.runtime.watchdog!.alerts()).toContainEqual(
+       |                                          ^
+     71|    expect.objectContaining({ item_id: item, kind: 'idle-composer-draft…
+     72|   );
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:33:12
+   Duration  15.98s (transform 839ms, setup 107ms, collect 1.24s, tests 12.27s, environment 0ms, prepare 30ms)
+
