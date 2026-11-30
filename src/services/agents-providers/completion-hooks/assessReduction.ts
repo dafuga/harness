@@ -45,6 +45,12 @@ export async function assessReduction(
 ) {
 	const { input, scratch } = candidate;
 	const { proposed, paths, receipt, measure } = assessment;
+	input.context.signal.throwIfAborted();
+	if (!paths.length && proposed === candidate.base && receipt.before?.coverage) {
+		receipt.after = receipt.before;
+		receipt.disposition = 'unchanged';
+		return true;
+	}
 	try {
 		await moduleCompletionMeasurement(
 			measure,
