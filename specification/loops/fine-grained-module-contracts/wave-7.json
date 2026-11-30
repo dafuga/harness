@@ -24,7 +24,18 @@
 					"title": "An in-flight reminder action disables Done and Snooze.",
 					"assert": "Render open=true and busy=true with valid header; assert buttons named `Done: Water the sample plant` and `Snooze: Water the sample plant` are disabled and clicking them does not call tap or toggle snoozing. Capture disabled state across registered desktop, tablet and mobile viewports."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "c812fd45c365c56968710fd7a6e7ebb52afd13b849c869068cea9f64da4b37ec",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "desktop.component.projects-sessions-native-account-menu",
@@ -33,19 +44,31 @@
 				{
 					"id": "mac-menu-shows-devices-settings-and-sign-out",
 					"title": "The Mac menu shows its device action, settings link and sign-out action.",
-					"assert": "Render NativeAccountMenu with surface='mac', devices spy and signOut spy. Assert text `Signed in with Google`, button `Linked devices`, link `Settings` resolving to /settings, and button `Sign out`; assert no link `Needs you inbox` or `Plans and schedule`. Capture open account-menu screenshot at desktop 1440x900 from registered settings visual browser fixture."
+					"assert": "Mount NativeAccountMenu alone: there is no existing preview, scenario or fixture for it (DesktopHome renders it), so write a test-local entry that calls mount from 'svelte' (mount(NativeAccountMenu,{target:document.getElementById('app'),props})), following packages/reports/tests/e2e/support/shell/outgoingEntry.ts; bundle it with vite as an iife the way packages/reports/src/configs/development-tooling/shellViteConfig.ts builds its 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags to native elements; plugins [svelte()]; alias $app/paths to tests/e2e/support/shell/hubPaths.ts), and load the bundle and its CSS into a Playwright page that has <div id='app'>. Spy props push to a window array. Props: surface 'mac', devices spy, signOut spy. Viewport 1440x900. Assert text 'Signed in with Google', button 'Linked devices', link 'Settings' with href '/settings' and button 'Sign out'; no link 'Needs you inbox' or 'Plans and schedule'. Screenshot at 1440x900."
 				},
 				{
 					"id": "phone-menu-shows-connection-and-tracker-links",
 					"title": "The phone menu includes its connection and Tracker links.",
-					"assert": "Render with surface='phone', devices spy. Assert button `Connection`, link `Needs you inbox` href /tracker, link `Plans and schedule` href /tracker?view=work with data-sveltekit-reload, Settings and Sign out. Click Connection calls devices once; click Sign out calls signOut once. Capture component at registered phone 390x844 and desktop 1440x900."
+					"assert": "Mount NativeAccountMenu alone: there is no existing preview, scenario or fixture for it (DesktopHome renders it), so write a test-local entry that calls mount from 'svelte' (mount(NativeAccountMenu,{target:document.getElementById('app'),props})), following packages/reports/tests/e2e/support/shell/outgoingEntry.ts; bundle it with vite as an iife the way packages/reports/src/configs/development-tooling/shellViteConfig.ts builds its 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags to native elements; plugins [svelte()]; alias $app/paths to tests/e2e/support/shell/hubPaths.ts), and load the bundle and its CSS into a Playwright page that has <div id='app'>. Spy props push to a window array. Props: surface 'phone', devices spy, signOut spy. Assert button 'Connection', link 'Needs you inbox' href '/tracker', link 'Plans and schedule' href '/tracker?view=work' with attribute data-sveltekit-reload, link 'Settings' and button 'Sign out'. Clicking Connection calls devices once; clicking Sign out calls signOut once. Screenshot with viewport 390x844 and again with 1440x900."
 				},
 				{
 					"id": "device-action-is-omitted-when-unavailable",
 					"title": "The device action is omitted when no devices callback is provided.",
-					"assert": "Render with surface='mac' and no devices prop; assert no button named Linked devices and Settings and Sign out remain visible. Capture at desktop and phone registered viewports."
+					"assert": "Mount NativeAccountMenu alone: there is no existing preview, scenario or fixture for it (DesktopHome renders it), so write a test-local entry that calls mount from 'svelte' (mount(NativeAccountMenu,{target:document.getElementById('app'),props})), following packages/reports/tests/e2e/support/shell/outgoingEntry.ts; bundle it with vite as an iife the way packages/reports/src/configs/development-tooling/shellViteConfig.ts builds its 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags to native elements; plugins [svelte()]; alias $app/paths to tests/e2e/support/shell/hubPaths.ts), and load the bundle and its CSS into a Playwright page that has <div id='app'>. Spy props push to a window array. Props: surface 'mac', signOut spy, no devices prop. Assert there is no button named 'Linked devices' or 'Connection', while link 'Settings' and button 'Sign out' are visible. Screenshot with viewport 390x844 and again with 1440x900."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "f5038f92167ec26d5b9fe5af0394235425b394524db4b5532c7962ab968a2e7a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "desktop.component.projects-sessions-native-home-shell",
@@ -54,24 +77,36 @@
 				{
 					"id": "renders-page-children",
 					"title": "The shell renders its signed-in page content before any dock content.",
-					"assert": "Render NativeHomeShell with a web Environment and child snippet containing heading `Home fixture`. Assert heading is visible and there is no `dialog.hd-panel` or `.hd-launch` because web runtime does not start native Home reading. Capture desktop and mobile registered Home viewports."
+					"assert": "Mount NativeHomeShell alone with a test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as in shellViteConfig.ts 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; aliases $reports, $shared, $desktop and $app/paths->tests/e2e/support/shell/hubPaths.ts) and loaded in a Playwright page. Props: environment (below) and children=createRawSnippet(()=>({render:()=>'<h1>Home fixture</h1>'})). No account context is set. environment={kind:'web',bridge:undefined,local:false,trackerHome:{read:spy resolving null,send:spy}}. Assert heading 'Home fixture' is visible, there is no '.hd-launch' or 'dialog.hd-panel', and trackerHome.read was never called (web runtime does not start reading). Screenshot at 1440x900 and 390x844."
 				},
 				{
 					"id": "native-home-with-agents-shows-shared-dock",
 					"title": "A native Home reading with listed agents shows the Agents dock.",
-					"assert": "Render with a Mac Environment whose mocked nativeHomeReader provides source.home with one listed agent and provides sync/start/stop spies. After mount assert child heading and button `Agents` visible. Click it and assert dialog `Agents` and agent row visible. Capture dock closed/open screenshots at the Home scenario laptop 1440x900 and phone 390x844 viewports."
+					"assert": "Mount NativeHomeShell alone with a test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as in shellViteConfig.ts 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; aliases $reports, $shared, $desktop and $app/paths->tests/e2e/support/shell/hubPaths.ts) and loaded in a Playwright page. Props: environment (below) and children=createRawSnippet(()=>({render:()=>'<h1>Home fixture</h1>'})). No account context is set. Fake the Environment: {kind:'electron',bridge:undefined,local:true,trackerHome:{read:async()=>snapshot,send:spy}} with snapshot={overview:{status:'ready',projects:[],machines:[],liveSessions:0},agents:[{id:'cos',name:'cos',state:'working',sessions:1,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:null,task:'Fixture task',machine:null,model:null,since:'2026-01-01T00:00:00Z',question:null}],plans:[],scheduled:[],providers:{routines:null,quota:null}}. Assert the child heading and '.hd-launch' (accessible name starting 'Agents') become visible. Click it and assert the dialog 'Agents' shows a row containing 'Chief of Staff'. Screenshot dock closed and open at 1440x900 and 390x844."
 				},
 				{
 					"id": "native-home-without-agent-snapshot-hides-dock",
-					"title": "No listed Home agents leaves the native page without a dock.",
-					"assert": "Render with native Environment whose source.home is null or yields no listed snapshot. Assert child content remains and `.hd-launch` is absent. Capture desktop and phone registered Home viewports."
+					"title": "No Home snapshot leaves the native page without a dock.",
+					"assert": "Mount NativeHomeShell alone with a test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as in shellViteConfig.ts 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; aliases $reports, $shared, $desktop and $app/paths->tests/e2e/support/shell/hubPaths.ts) and loaded in a Playwright page. Props: environment (below) and children=createRawSnippet(()=>({render:()=>'<h1>Home fixture</h1>'})). No account context is set. environment={kind:'electron',bridge:undefined,local:true,trackerHome:{read:spy async returning null,send:spy}}. Wait until read has been called once and its promise settled. Assert heading 'Home fixture' remains and '.hd-launch' is absent. Screenshot at 1440x900 and 390x844."
 				},
 				{
 					"id": "phone-status-syncs-and-unmount-stops-listeners",
 					"title": "Phone connection status triggers a fresh Home read and teardown removes listeners.",
-					"assert": "Use phone Environment fixture with phone.onStatus registration, source.sync and source.start spies. Mount, invoke captured status listener and assert sync called; unmount and assert returned stop callback and phone unsubscribe callback called. Record the Phone dock state at 390x844 and desktop counterpart at 1440x900."
+					"assert": "Mount NativeHomeShell alone with a test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as in shellViteConfig.ts 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; aliases $reports, $shared, $desktop and $app/paths->tests/e2e/support/shell/hubPaths.ts) and loaded in a Playwright page. Props: environment (below) and children=createRawSnippet(()=>({render:()=>'<h1>Home fixture</h1>'})). No account context is set. environment={kind:'capacitor',bridge:undefined,local:false,phone:{status:async()=>({state:'online'}),onStatus:fn(listener){captured=listener;return unsubscribeSpy}},trackerHome:{read:countingSpy resolving snapshot,send:spy}} with snapshot={overview:{status:'ready',projects:[],machines:[],liveSessions:0},agents:[{id:'cos',name:'cos',state:'working',sessions:1,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:null,task:'Fixture task',machine:null,model:null,since:'2026-01-01T00:00:00Z',question:null}],plans:[],scheduled:[],providers:{routines:null,quota:null}}. Keep the value returned by mount and expose unmount from 'svelte' to the page. Wait for read count 1 and '.hd-launch'. Call captured() and assert the count becomes 2. unmount the component; assert unsubscribeSpy was called once; call captured() again, wait a tick, and assert the count stays 2 (the store stopped). Screenshot the dock before unmount at 390x844 and 1440x900."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "9c4a8a1f0c4cc192c8fb859968a95e4d8c64bcfbe53e54260044e440cf44a0ac",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "desktop.store.projects-sessions-desktop-home-reading",
@@ -80,14 +115,26 @@
 				{
 					"id": "late-account-read",
 					"title": "An old account response is dropped after the requested account changes",
-					"assert": "Reuse desktop-home-reading.test.ts. Start with synthetic actor google:ada and async read returning ready empty fixture, call store.read(), switch actor to google:other before awaiting, then assert one read, home null and settled false. Stop after the test."
+					"assert": "In a test under packages/desktop/test/stores/projects-sessions/, import createDesktopHomeReadingStore from '../../../src/lib/stores/projects-sessions/desktopHomeReading.svelte'. snapshot={overview:{status:'ready',projects:[],machines:[],liveSessions:0},agents:[],plans:[],scheduled:[],providers:{routines:null,quota:null}} (typed as OwnerHomeSnapshot, a type from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types'); let account='google:ada'; read=vi.fn(async()=>snapshot); store=createDesktopHomeReadingStore(()=>account,()=>({read})). Call store.start() first (without it read() returns at once and the port is never read), then pending=store.read(), set account='google:other', await pending. Assert read was called once, store.home is null, store.settled is false; then call store.stop()."
 				},
 				{
 					"id": "cached-decision-rechecked",
 					"title": "A cached decision with changed question is refused after refresh",
-					"assert": "Use the cached ask and deferred live read from desktop-home-reading.test.ts. Start with account google:ada and old question \"Ship this change?\"; refresh resolves the same item with \"Defer this change?\". Await send of original answer; assert {id:\"reply\",status:\"refused\"}, no call to port send, and home has refreshed ask. Stop and restore fake localStorage."
+					"assert": "In a test under packages/desktop/test/stores/projects-sessions/, import createDesktopHomeReadingStore from '../../../src/lib/stores/projects-sessions/desktopHomeReading.svelte', homeSnapshotCache from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache', and types HomeChatInput and OwnerHomeSnapshot from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types'. map=new Map<string,string>(); vi.stubGlobal('localStorage',{getItem:(k:string)=>map.get(k),setItem:(k:string,v:string)=>map.set(k,v)}). input: HomeChatInput={id:'reply',kind:'answer',itemId:'task',agentId:'agent',question:'Ship this change?',text:'Yes'}; ask={itemId:'task',agentId:'agent',agentName:'Agent',title:'Review',question:'Ship this change?',options:[],since:'2026-11-29T10:00:00Z'}; snapshot: OwnerHomeSnapshot={overview:{status:'ready',projects:[],machines:[],liveSessions:0},agents:[],plans:[],scheduled:[],providers:{routines:null,quota:null}}. homeSnapshotCache.save({account:'google:ada',at:Date.now(),snapshot:{...snapshot,openAsks:[ask]},controlled:[]}). current={...snapshot,openAsks:[{...ask,question:'Defer this change?'}]}; let release:()=>void=()=>{}; gate=new Promise<void>((resolve)=>(release=resolve)); read=vi.fn(async()=>{await gate;return current}); send=vi.fn(); store=createDesktopHomeReadingStore(()=>'google:ada',()=>({read,send})); store.start(); assert store.home?.openAsks equals [ask]. action=store.send(input); assert send not called; release(); await expect(action).resolves.toEqual({id:'reply',status:'refused'}); assert read was called once, send was not called, and store.home?.openAsks equals current.openAsks. Then store.stop() and vi.unstubAllGlobals()."
 				}
-			]
+			],
+			"lane": "desktop-workspace",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "4bb7e501c9b1459bd6e82f58cc9b66c6a3d13631469bdec0f059deaa0be4cea0",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "desktop.store.projects-sessions-native-home",
@@ -103,7 +150,18 @@
 					"title": "The dock follows the shared scheme while any marked page remains mounted",
 					"assert": "Construct with fake reader. Assert onSchemePage false, call showSchemePage twice, assert true; invoke one returned callback, assert true; invoke the second, assert false. No polling or browser required."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "d12a2965c414070ba1e9b1924312a74f95123b30280f3ebedadd9613a9c10c39",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "hub.component.projects-sessions-delivered-features",
@@ -112,19 +170,31 @@
 				{
 					"id": "loading-and-empty-delivery-list",
 					"title": "The component announces loading and then the empty state for a project with no deliveries.",
-					"assert": "Mount DeliveredFeatures with project='harness' using browserTest and route GET /api/feature-delivery?project=harness to a deferred response. Assert heading `Delivered features`, role=status `Loading delivery videos…`, then after JSON {deliveries:[],cursor:null} assert `No delivery videos yet.` and no Show more button. Capture desktop and phone page screenshots from the delivered-feature preview route after fonts load."
+					"assert": "In a Hub Playwright test (packages/hub/tests/e2e, test from test/support/browserTest) call overviewFixture(page) from ./tracker-overview-fixture, then register a later page.route(/\\/api\\/tracker-overview\\/deliveries\\?/) handler (requests with an 'item' query are video files: fulfill 200 video/webm with an empty body). DeliveredFeatures is rendered by the real Hub page, so open page.goto('/tracker-overview?project=harness') and scope to getByRole('region',{name:'Delivered features'}). Hold the first GET /api/tracker-overview/deliveries?project=harness on a deferred promise. Assert heading 'Delivered features' and role=status 'Loading delivery videos…'. Fulfill {deliveries:[],cursor:null}: assert 'No delivery videos yet.' and no 'Show more' button. Screenshot the page at 1440x900 and 390x844 after document.fonts.ready."
 				},
 				{
 					"id": "delivery-cards-show-date-stage-and-more",
 					"title": "Delivery records render playback cards with Lisbon date, stage, and pagination.",
-					"assert": "Route first page to one valid delivery with stage staging and cursor c2; assert video-evidence title, date formatted with Europe/Lisbon formatter, and text `Staging`, plus button `Show more`. Click Show more, assert request includes cursor=c2 and next page appends its card. Capture initial and paginated states at registered desktop and phone viewports."
+					"assert": "In a Hub Playwright test (packages/hub/tests/e2e, test from test/support/browserTest) call overviewFixture(page) from ./tracker-overview-fixture, then register a later page.route(/\\/api\\/tracker-overview\\/deliveries\\?/) handler (requests with an 'item' query are video files: fulfill 200 video/webm with an empty body). DeliveredFeatures is rendered by the real Hub page, so open page.goto('/tracker-overview?project=harness') and scope to getByRole('region',{name:'Delivered features'}). record={id:'delivery01',project:'harness',title:'Fake delivery one',at:'2026-11-28T14:30:00.000Z',stage:'staging',sha256:'a'.repeat(64),durationSeconds:25}. The project=harness request without cursor returns {deliveries:[record],cursor:'c2'}; the request with cursor=c2 returns {deliveries:[{...record,id:'delivery02',title:'Fake delivery two'}],cursor:null}. Assert heading 'Fake delivery one' inside .video-evidence, a time[datetime='2026-11-28T14:30:00.000Z'] whose text includes '2026' and '28', text 'Staging' and button 'Show more'. Click it: assert the request URL has cursor=c2 and project=harness, both cards show, and 'Show more' is gone. Screenshot initial and paginated states at 1440x900 and 390x844."
 				},
 				{
 					"id": "failed-fetch-can-retry",
 					"title": "A failed delivery fetch exposes a retry action and can load results on retry.",
-					"assert": "Route initial API call to 503. Assert role=status `Delivery videos are unavailable.` and button `Try again`. On click fulfill with valid empty page, assert empty message and retry button disappear. Capture unavailable and recovered states at desktop and phone viewports."
+					"assert": "In a Hub Playwright test (packages/hub/tests/e2e, test from test/support/browserTest) call overviewFixture(page) from ./tracker-overview-fixture, then register a later page.route(/\\/api\\/tracker-overview\\/deliveries\\?/) handler (requests with an 'item' query are video files: fulfill 200 video/webm with an empty body). DeliveredFeatures is rendered by the real Hub page, so open page.goto('/tracker-overview?project=harness') and scope to getByRole('region',{name:'Delivered features'}). The first GET /api/tracker-overview/deliveries?project=harness returns status 503, later ones 200 {deliveries:[],cursor:null}. Declare the expected console resource error with browserErrors.expectError (shape as in refusal() in tracker-overview-fixture.ts, with the deliveries URL as source). Assert role=status 'Delivery videos are unavailable.' and button 'Try again'. Click it: assert 'No delivery videos yet.' and no 'Try again' button. Screenshot unavailable and recovered states at 1440x900 and 390x844."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "553fcc8756d1784de55b3ff0a87583d06fca0c11aa99adfdf0e6be9343f15729",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-agent-dock",
@@ -133,14 +203,26 @@
 				{
 					"id": "snapshot-controls-dock-presence",
 					"title": "The shared Agents dock appears only when a Home snapshot is available.",
-					"assert": "Mount HubAgentDock with hubHomeSource fixture returning snapshot=null; assert `.hd-launch` is absent. Update fixture to return one agent and await reactive update; assert launcher button `Agents` is visible. Capture closed dock at hub-home scenario laptop 1440x900, phone 390x844, and tablet 834x1194 after fonts render."
+					"assert": "In a Hub Playwright test (packages/hub/tests/e2e), const fixture=await hubHomeFixture(page,'loading') from ./hub-home-fixture, then page.goto('/'). While /api/hub-home is held assert page.locator('.hd-launch') has count 0. Call fixture.release(); assert getByRole('button',{name:/^Agents/}) is visible. Screenshot the closed dock at 1440x900, 390x844 and 834x1194 after document.fonts.ready."
 				},
 				{
 					"id": "snapshot-agent-opens-dock-chat",
 					"title": "Selecting an agent in the dock opens its chat view.",
-					"assert": "Use hub-home-fixture with one agent and no asks. Click launcher `Agents`, then agent `.hd-row`; assert `dialog.hd-panel` has heading for agent name and `.hd-chat` is visible. Capture open chat at 1440x900 and 390x844, using reduced motion per existing hub-dock.spec.ts."
+					"assert": "In a Hub Playwright test, page.emulateMedia({reducedMotion:'reduce'}); fixture=await hubHomeFixture(page,'default'); before page.goto('/') set fixture.snapshot.agents=[{id:'cos',name:'Chief of Staff',state:'working',sessions:1,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:null,task:'Fixture task',machine:'Primary Mac',model:null,since:'2026-01-01T00:00:00Z',question:null,messages:[]}] and fixture.snapshot.openAsks=[] (sessions must be above 0: the dock list has rows only for agents with a question or live sessions). Click getByRole('button',{name:/^Agents/}), then click the .hd-row in dialog.hd-panel. Assert the panel has heading 'Chief of Staff' and .hd-chat is visible. Screenshot the open chat at 1440x900 and 390x844."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "06f5f684d474733d171447cde9f6e5d1cf7df9a54d8cdcf2e7b4ae9311b2c6c3",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "hub.page.settings",
@@ -156,7 +238,18 @@
 					"title": "The Settings page and appearance control remain legible in the light theme.",
 					"assert": "Use hubHomeFixture, chooseTheme(page,\"light\"), navigate `/settings`; assert html data-theme light, Appearance and Light mode visible, no horizontal overflow. Capture `hub-settings-light-desktop` and `hub-settings-light-phone` at registered laptop and phone viewports."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "e7f2d9034add9862930246e07ad4e144bcb903e4a2186e1ae4649fdd845de495",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.appearance-settings",
@@ -165,14 +258,26 @@
 				{
 					"id": "light-mode-switch-applies-and-persists-theme",
 					"title": "Switching Light mode applies and saves the device theme.",
-					"assert": "Mount component with appTheme storage fixture initially dark and saveAppTheme resolving true. Assert role=switch name `Light mode` unchecked and helper text `Harness uses dark mode unless you turn this on. Kept on this device.`. Check it; assert switch checked, applyAppTheme called with light, saveAppTheme called with light and document theme light. Capture after mount and switched state at desktop 1440x900 and phone 390x844."
+					"assert": "AppearanceSettings is rendered by the Hub /settings page: in a Hub Playwright test call hubHomeFixture(page,'default') (packages/hub/tests/e2e/hub-home-fixture) and page.goto('/settings') in a fresh context, so localStorage 'harness.theme' is unset (no module spies). Assert role=switch name 'Light mode' is unchecked and the text 'Harness uses dark mode unless you turn this on. Kept on this device.' is visible. Check the switch: assert it is checked, document.documentElement.dataset.theme==='light', localStorage.getItem('harness.theme')==='light' and there is no role=alert in the Appearance section ([data-harness-component='appearance-settings']). Screenshot before and after at 1440x900 and 390x844."
 				},
 				{
 					"id": "failed-save-announces-reset-on-reload",
 					"title": "A failed theme save displays the reset warning.",
-					"assert": "Stub saveAppTheme to return false and mount in dark state. Check Light mode; assert role=alert exact text `Not saved; this choice resets when the page reloads.` and switch remains checked for current page. Capture alert at desktop and phone registered viewports."
+					"assert": "Open the Hub /settings page as above with 'harness.theme' unset. After the page has loaded, page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('fake storage failure') } }) (saveAppTheme then returns false). Check the 'Light mode' switch: assert the role=alert text is exactly 'Not saved; this choice resets when the page reloads.', the switch stays checked and document.documentElement.dataset.theme==='light'. Screenshot the alert at 1440x900 and 390x844."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "c3a597a00c17cd2b451f75d74ec55899f626de8d4a2bdb611b1f1dc1d9829a00",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock",
@@ -198,7 +303,18 @@
 					"title": "New conversation chooses Chief of Staff when multiple agents are reachable.",
 					"assert": "Use fixture with Chief of Staff and another reachable agent. Click `New conversation`, assert heading `New conversation`; click button matching Chief of Staff; assert dialog header and textbox `Message Chief of Staff`. Capture pick and chat states at desktop and phone."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "a59ef41be78007d65caac836137d10cdcd8d15405a3ba3b99de2327a963f3545",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock-chat",
@@ -219,7 +335,18 @@
 					"title": "An agent with no current Tracker item gets explanatory text instead of a composer.",
 					"assert": "Render agent with id not cos and itemId undefined, no messages or asks. Assert text `This agent has no current Tracker item.` and no textbox named Message <agent>. Capture empty chat at desktop and phone."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "3b3a6eb944eee6fca0bb7d62342e5d854cc54dda6423750ae9d1367f2d8ff9f6",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock-list",
@@ -228,14 +355,26 @@
 				{
 					"id": "asks-are-listed-before-working-agents",
 					"title": "Needs-you rows precede Working and show wait duration and question text.",
-					"assert": "Use hub-dock fixture of three asking agents and two working, with fixed now. Assert section heading `Have a question for you`, question text for each asker, wait labels `waiting 2h 14m`, `waiting 46m`, `waiting 12m`, and names before Working rows. Click first ask row and assert pick called with first agent id. Capture list at desktop 1440x900 and phone 390x844."
+					"assert": "Mount HubDockList directly: test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as shellViteConfig.ts builds its 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; $reports alias) and loaded in a Playwright page. agent(id,name)={id,name,state:'working',sessions:1,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:null,task:'Fixture task',machine:null,model:null,since:'2026-01-01T00:00:00Z',question:null}. Fix now=Date.parse('2026-11-28T14:30:00.000Z'). Props: now, pick spy, model={asking:[{agent:agent('a1','Asker One'),line:'First fake question?',since:<now-134 min ISO>},{agent:agent('a2','Asker Two'),line:'Second fake question?',since:<now-46 min>},{agent:agent('a3','Asker Three'),line:'Third fake question?',since:<now-12 min>}],working:[{agent:agent('w1','Builder One'),line:'Building one'},{agent:agent('w2','Builder Two'),line:'Building two'}],reachable:[]}. Assert heading 'Have a question for you', each question line, wait labels 'waiting 2h 14m', 'waiting 46m', 'waiting 12m' in that row order, five .hd-row buttons with the three asker names before heading 'Working' and the two builders. Click the first .hd-row: pick was called with 'a1'. Screenshot at 1440x900 and 390x844."
 				},
 				{
 					"id": "empty-working-state-is-labelled",
 					"title": "An empty working list displays Nothing running.",
-					"assert": "Render model with no asking or working agents. Assert heading `Working` and text `Nothing running`; no `.hd-row` elements. Capture at desktop and phone."
+					"assert": "Mount HubDockList directly: test-local entry calling mount from 'svelte' (pattern packages/reports/tests/e2e/support/shell/outgoingEntry.ts), bundled with vite as shellViteConfig.ts builds its 'outgoing' page (root packages/reports so svelte.config.js compiles hx-* tags; plugins [svelte()]; $reports alias) and loaded in a Playwright page. Props: now:0, pick spy, model={asking:[],working:[],reachable:[]}. Assert heading 'Working' and text 'Nothing running', no '.hd-row' elements and no heading 'Have a question for you'. Screenshot at 1440x900 and 390x844."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "3163a9ed0ebc2fdd2c775fe51186d7742d3f2dca3ba92f1b71ebd8a5b74c2bc8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock-pick",
@@ -251,7 +390,18 @@
 					"title": "Choosing a listed agent invokes the callback with that agent ID.",
 					"assert": "Render a single agent id harness-coder named Harness Coder, click its `.hd-row`, assert pick called once with `harness-coder`. Capture selected target before callback transition at desktop and phone."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "078a35353d275cdf4b9a28b09864680ebe1316267346083dff93a0e188920c61",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
@@ -260,24 +410,36 @@
 				{
 					"id": "cards-are-sorted-labelled-and-input-free",
 					"title": "The Agents section sorts cards, shows status and activity, and keeps one chat action per card.",
-					"assert": "Use agents and fixture from packages/hub/tests/e2e/hub-home-agents.spec.ts with Chief of Staff, Sample Asker, Sample Builder, Sample Idle, Sample Offline. Assert region Agents, count `5 · 1 needs you · 2 working`, names in that exact order, each list item has one button `Open chat with <name>`, no input/textarea/select, and Agents section is above Upcoming reminders. Capture desktop and phone in dark and light themes."
+					"assert": "Hub e2e spec in packages/hub/tests/e2e/. Import {expect,test} from '../../../../test/support/browserTest', chooseTheme from '../../../../test/support/chooseTheme', hubHomeFixture from './hub-home-fixture', homeClock from './hub-home-fixture-data', and type HomeAgent from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types'; test.setTimeout(60_000). For each viewport 1440x900 and 390x844 and each theme dark and light: page.setViewportSize(size); await chooseTheme(page,theme) (before goto); await page.emulateMedia({reducedMotion:'reduce'}); fixture=await hubHomeFixture(page,'default'). Define agent=(id:string,name:string,state:HomeAgent['state'],sessions:number):HomeAgent=>({id,name,state,sessions,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:'item-'+id,task:'Fixture task',machine:'Primary Mac',model:null,since:'2026-01-01T00:00:00Z',question:null,messages:[]}). Set fixture.snapshot.agents=[agent('sample-idle','Sample Idle','idle',0),agent('sample-offline','Sample Offline','offline',0),agent('sample-builder','Sample Builder','working',1),agent('cos','Chief of Staff','working',1),agent('sample-asker','Sample Asker','needs-you',0)]; fixture.controlled.add(id) for each of the four ids other than 'cos'; fixture.snapshot.openAsks=[{itemId:'item-sample-asker',agentId:'sample-asker',agentName:'Sample Asker',title:'Ship?',question:'Ship?',options:[],since:'2026-01-01T00:00:00Z'}]; fixture.snapshot.reminders=[{itemId:'reminder-0',title:'Water the sample plant',at:new Date(homeClock+3600000).toISOString(),repeats:null,group:'personal',project:null,updatedAt:'2026-01-01T00:00:00Z'}]; await page.goto('/'). section=page.getByRole('region',{name:'Agents',exact:true}). Assert: section has heading 'Agents' (level 2) visible; section.locator('.hh-section-count') has text '5 · 1 needs you · 2 working'; cards=section.getByRole('listitem'); cards.locator('.hh-agent-name') has texts ['Chief of Staff','Sample Asker','Sample Builder','Sample Idle','Sample Offline'] in that order; cards.nth(0) contains 'Working', nth(1) 'Needs you', nth(3) 'Idle', nth(4) 'Offline', and cards.nth(2) contains '1 session running · Fixture task'; each card has exactly one button, named 'Open chat with <name>'; section.locator('input, textarea, select') has count 0; page.getByRole('region',{name:'Chief of Staff',exact:true}) has count 0. With reminders=page.getByRole('region',{name:'Upcoming reminders',exact:true}), compare boundingBox() values: reminders.y - (section.y + section.height) is at least 16 (so Agents is above). document.documentElement.scrollWidth is at most the viewport width. Capture the section in each of the four size/theme runs."
 				},
 				{
 					"id": "unavailable-agent-status-is-explicit",
 					"title": "A missing agent record is represented by Status unavailable.",
-					"assert": "Render with cards=true and agents=[]; Chief of Staff fallback card remains with activity `Status unavailable`, and button `Open chat with Chief of Staff`. Assert no extra agent cards."
+					"assert": "Create a test-local wrapper .svelte: its script (lang ts) imports provideHomeCosChat from packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte and HubHomeAgentsSection from HubHomeAgentsSection.svelte in the same folder, takes const props=$props(), and calls const chat=provideHomeCosChat() during init; its markup is <HubHomeAgentsSection {...props} /> plus <button type=\"button\" onclick={(e)=>chat.open(e.currentTarget)}>Open chief</button>. A test-local entry .ts mounts the wrapper with svelte's mount(Wrapper,{target:document.body,props}), where props is cards:true, agents:[], view:{now:0,openAsks:[]} (cast to the view type), open and send spies that record their calls, and receipt, an async spy. Bundle the entry with vite as in packages/reports/src/configs/development-tooling/shellViteConfig.ts: root packages/reports (so svelte.config.js and its preprocessors apply), plugins [svelte()], define process.env.NODE_ENV as '\"production\"', iife library output, and aliases $reports=packages/reports/src, $shared=packages/reports/src/components, $desktop=packages/desktop/src, '$app/forms'=packages/reports/tests/e2e/support/shell/hubForms.ts, '$app/paths'=packages/reports/tests/e2e/support/shell/hubPaths.ts, '$app/navigation' and '$app/state'=packages/reports/tests/e2e/support/component-previews/router.svelte.ts. Load the built script (and stylesheet) into a Playwright page. Assert page.getByRole('region',{name:'Agents',exact:true}) has exactly one listitem, it contains 'Status unavailable', and it has the button 'Open chat with Chief of Staff'."
 				},
 				{
 					"id": "cards-can-be-hidden-while-chief-chat-remains",
-					"title": "With cards false the cards section is absent while Chief of Staff chat component remains mounted.",
-					"assert": "Render cards=false and empty agents; assert region Agents is absent while HubHomeCosChat is mounted without a visible card. Capture surrounding page at desktop and phone viewports."
+					"title": "With cards false the cards are absent while the Chief of Staff chat still opens.",
+					"assert": "Mount HubHomeAgentsSection in a test-local wrapper .svelte that calls const chat=provideHomeCosChat() (from hubHomeChatContext.svelte) during init and renders the section plus a button 'Open chief' with onclick={(e)=>chat.open(e.currentTarget)}; bundle it with vite as in shellViteConfig.ts (root packages/reports; plugins [svelte()]; $reports, $shared, $desktop and $app aliases) and load it in a Playwright page. Props: cards:false, agents:[], view:{now:0,openAsks:[]} (cast), open spy, send spy, receipt async spy. Assert there is no region 'Agents' and no region 'Chief of Staff' (and no dialog 'Chief of Staff' yet). Click 'Open chief' (calls the context's open(button)): assert dialog 'Chief of Staff' is visible with textbox 'Message Chief of Staff'. Screenshot the closed page and the open dialog at 1440x900 and 390x844."
 				},
 				{
 					"id": "chief-and-other-agent-open-their-chat-surfaces",
 					"title": "Chief of Staff opens its chat dialog and another agent opens the Agents dock.",
-					"assert": "Use existing hub-home-agents E2E fixture: click `Open chat with Chief of Staff`, assert dialog Chief of Staff and textbox Message Chief of Staff, close it, click `Open chat with Sample Builder`, assert dialog.hd-panel heading Sample Builder and textbox Message Sample Builder. Capture each dialog at desktop and phone."
+					"assert": "Hub e2e spec in packages/hub/tests/e2e/. Import {expect,test} from '../../../../test/support/browserTest', chooseTheme from '../../../../test/support/chooseTheme', hubHomeFixture from './hub-home-fixture', homeClock from './hub-home-fixture-data', and type HomeAgent from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types'; test.setTimeout(60_000). For each viewport 1440x900 and 390x844: page.setViewportSize(size); await chooseTheme(page,'dark') (before goto); await page.emulateMedia({reducedMotion:'reduce'}); fixture=await hubHomeFixture(page,'default'). Define agent=(id:string,name:string,state:HomeAgent['state'],sessions:number):HomeAgent=>({id,name,state,sessions,tasks:[],subAgents:{sessions:0,tasks:[]},itemId:'item-'+id,task:'Fixture task',machine:'Primary Mac',model:null,since:'2026-01-01T00:00:00Z',question:null,messages:[]}). Set fixture.snapshot.agents=[agent('sample-idle','Sample Idle','idle',0),agent('sample-offline','Sample Offline','offline',0),agent('sample-builder','Sample Builder','working',1),agent('cos','Chief of Staff','working',1),agent('sample-asker','Sample Asker','needs-you',0)]; fixture.controlled.add(id) for each of the four ids other than 'cos'; fixture.snapshot.openAsks=[{itemId:'item-sample-asker',agentId:'sample-asker',agentName:'Sample Asker',title:'Ship?',question:'Ship?',options:[],since:'2026-01-01T00:00:00Z'}]; fixture.snapshot.reminders=[{itemId:'reminder-0',title:'Water the sample plant',at:new Date(homeClock+3600000).toISOString(),repeats:null,group:'personal',project:null,updatedAt:'2026-01-01T00:00:00Z'}]; await page.goto('/'). section=page.getByRole('region',{name:'Agents',exact:true}). Click section.getByRole('button',{name:'Open chat with Chief of Staff'}); chief=page.getByRole('dialog',{name:'Chief of Staff',exact:true}); assert chief.getByRole('textbox',{name:'Message Chief of Staff'}) is visible, and capture the dialog. Click chief.getByRole('button',{name:'Close'}) and assert chief has count 0 before opening the next one. Click section.getByRole('button',{name:'Open chat with Sample Builder'}); dock=page.locator('dialog.hd-panel'); assert dock.getByRole('heading',{name:'Sample Builder'}) and dock.getByRole('textbox',{name:'Message Sample Builder'}) are visible, and capture the dock. Run both viewports."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "4edb98afbf7ec7b9abeb9b82a98ee59217ac864bad07783913445a62a0009906",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
@@ -286,9 +448,21 @@
 				{
 					"id": "waiting-board-desktop-phone",
 					"title": "Waiting and Needs you columns",
-					"assert": "Using hub-home-fixture synthetic linked Mac data, choose Needs you then Waiting at desktop and phone widths; Needs you contains the urgent ask, Waiting shows the waiting reason without Urgent or Answer controls, selecting its title opens the detail panel with the reason and explanation, and the page has no sideways overflow. Capture the board and opened detail at each viewport."
+					"assert": "In a Hub Playwright test (packages/hub/tests/e2e), for size 'desktop' (1440x900) and 'phone' (390x844): await boardHome(page,size) from ./hub-home-board-page (it builds the synthetic linked-Mac board and opens '/'); use showColumn, column and cardPanel from ./hub-home-click-through. After showColumn(page,'Needs you'): column(page,'Needs you').locator('.hb-urgent') has texts ['Urgent']. After showColumn(page,'Waiting'): column(page,'Waiting').locator('.hb-open') has texts ['Connect the sample payment sandbox']; its .hb-reason has text 'Waiting on the sample account from [ab12cd]'; page.locator('.hb-card:not([data-needs]) .hb-urgent') has count 0; the Waiting column has no button named /^Answer /. Click that .hb-open title: cardPanel(page) contains 'Waiting on the sample account from [ab12cd]' and 'Draft is ready; waiting on the sample account' and does not contain 'Blocked'. Then noSidewaysScroll(page,1440) or (page,390). Screenshot board and open panel at each size."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "f64d300c0eee22e3bde9afebdc39be237a0bd7a7357655f075c1b88ff984b446",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
@@ -297,9 +471,20 @@
 				{
 					"id": "waiting-board-card",
 					"title": "Waiting card summary",
-					"assert": "From the existing hub-home-board-waiting fixture, the Waiting card title is Connect the sample payment sandbox, its waiting reason remains fully visible, and it has no Answer action; Needs you alone displays Urgent. Capture desktop and phone board states."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). For size \"desktop\" (1440x900) and \"phone\" (390x844): await boardHome(page,size) from \"./hub-home-board-page\". With column and showColumn from \"./hub-home-click-through\": showColumn(page,\"Needs you\"); region \"Needs you\" .hb-urgent has texts [\"Urgent\"]. showColumn(page,\"Waiting\"); region \"Waiting\" .hb-open texts equal [\"Connect the sample payment sandbox\"], its .hb-reason has text \"Waiting on the sample account from [ab12cd]\", the region has no button with name /^Answer /, and page.locator(\".hb-card:not([data-needs]) .hb-urgent\") has count 0. The reason is fully visible: its \".hb-reason .hb-line\" has scrollWidth<=clientWidth+1 and scrollHeight<=clientHeight+1."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "971997bb1e67c70fb692113a769b6f0cc74539c04600b78624cec987b297a94b",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-cards",
@@ -308,9 +493,25 @@
 				{
 					"id": "needs-you-board-cards",
 					"title": "All Needs you cards visible",
-					"assert": "With the existing synthetic fixture set to six questions, selecting Needs you shows seven visible cards without a more button, keeps Needs you as the first column, and has no sideways page overflow at desktop and phone widths. Capture both widths."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). For size \"desktop\" (1440x900) and \"phone\" (390x844): await boardHome(page,size,\"dark\",{questions:6}) from \"./hub-home-board-page\", then showColumn(page,\"Needs you\") and column from \"./hub-home-click-through\". Assert column(page,\"Needs you\").locator(\".hb-card[data-needs]\").filter({visible:true}) has count 7, the region has no button with name /more$/, page.locator(\".hb-column\").first() has attribute data-column=\"needs\", and document.documentElement.scrollWidth <= the viewport width (1440 or 390)."
+				},
+				{
+					"id": "long-column-is-windowed",
+					"title": "A column over 24 cards mounts only a window with list positions",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). For size \"desktop\" and \"phone\": await boardHome(page,size,\"dark\",{extraTasks:1195}) from \"./hub-home-board-page\"; showColumn(page,\"To do\") from \"./hub-home-click-through\". todo=page.locator('.hb-column[data-column=\"todo\"]'). Assert todo.locator(\".hb-count\") has text \"1202\"; the first todo.locator(\".hb-card\") is visible with aria-posinset=\"1\" and aria-setsize=\"1202\"; the mounted .hb-card count is greater than 0 and less than 22. Then await measureLargeHomeBoard(page,\"web-\"+size) from \"../../../../test/support/measureLargeHomeBoard\", which scrolls to the card with aria-posinset=\"1202\", asserts it is in the viewport with fewer than 22 cards mounted, and opens and closes it with focus returned (leave HARNESS_HOME_BOARD_UNWINDOWED unset)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "b9a334bf988e3d1058e21744087551831f6ce431ccecb18840984e5a76cb853e",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-detail",
@@ -319,9 +520,20 @@
 				{
 					"id": "waiting-card-detail",
 					"title": "Waiting card detail panel",
-					"assert": "Click the Waiting card title in the existing linked-Mac fixture; the opened panel contains the waiting reason and the draft-ready explanation and does not label the item Blocked. Capture the opened panel at desktop and phone widths."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). For size \"desktop\" (1440x900) and \"phone\" (390x844): await boardHome(page,size) from \"./hub-home-board-page\". With showColumn, column and cardPanel from \"./hub-home-click-through\": showColumn(page,\"Waiting\"); click column(page,\"Waiting\").locator(\".hb-open\") (text \"Connect the sample payment sandbox\"). panel=cardPanel(page) (the dialog containing [data-harness-component=\"board-detail\"]). Assert panel contains text \"Waiting on the sample account from [ab12cd]\" and \"Draft is ready; waiting on the sample account\", and does not contain \"Blocked\"."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "bd0909805f9ed7a4bba7f8b512d215547b2306d7a94890e973e7847c6230098a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-nav",
@@ -330,9 +542,20 @@
 				{
 					"id": "home-page-navigation-phone",
 					"title": "Four page buttons fit phone header",
-					"assert": "In the existing empty Home fixture at phone width, all four page buttons remain visible and fit within the header without horizontal overflow; use the shared Home fixture and capture the phone header."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). await page.setViewportSize({width:390,height:844}); await hubHomeFixture(page,\"empty\") from \"./hub-home-fixture\"; await page.goto(\"/\"). nav=page.getByRole(\"navigation\",{name:\"Pages\"}). For each name \"Projects\",\"Scheduled\",\"Plans\",\"Agents\": nav.getByRole(\"button\",{name,exact:true}) expect toBeInViewport({ratio:1}). Assert await nav.evaluate(el=>el.scrollWidth-el.clientWidth) is <= 0."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "9de8daf388ee9792b36fde1e66bbf223719b324dd199e5f4052abcb604f8869f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-strip",
@@ -340,10 +563,26 @@
 			"states": [
 				{
 					"id": "home-computers-and-quota",
-					"title": "Computer names and quota summary",
-					"assert": "With the existing sample Home readings, the phone summary shows each computer name whole with no gap above the overall numbers; the quota warning/details scenario presents its summary when opened. Capture the phone strip and opened quota dialog from existing hub-home-design fixtures."
+					"title": "Phone shows each computer name whole with a small gap above the numbers",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). page.setViewportSize({width:390,height:844}); page.emulateMedia({colorScheme:\"dark\",reducedMotion:\"reduce\"}); const fixture=await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; await page.goto(\"/\"); wait for region \"Agents\" (exact) to be visible. const {overview}=fixture.snapshot (throw unless overview.status===\"ready\"); const [machine]=overview.machines; overview.machines=[\"daniel-primary-mbp\",\"harbor-mbp-2\",\"grok-box\"].map(name=>({...machine,name})); await page.reload(). names=page.getByRole(\"list\",{name:\"Computers\"}).locator(\".hb-meter-head strong\"): count 3, and none has scrollWidth > clientWidth. In page.evaluate: take boxes of \".hh-topbar, .hb-header-extras > *\" with height>0; the first .hb-stat top minus the largest of their bottoms is <= 32."
+				},
+				{
+					"id": "quota-warning-and-details",
+					"title": "The quota button warns about a low limit and opens the Quota dialog",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). page.setViewportSize({width:1440,height:900}); await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; await page.goto(\"/\"). Assert button \"Quota details\" contains text \"Low · 18% left\". Click it; dialog named \"Quota\" (exact) is visible and getByText(\"2 subscriptions · 1 running low\",{exact:true}) inside it is visible."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "1525746e8695c6198e840e965547c716d4f7cacf0d8c1694d98d82473a1cba63",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
@@ -352,14 +591,26 @@
 				{
 					"id": "computer-live-readings",
 					"title": "An online computer shows current resource and session detail",
-					"assert": "Extend the Hub Home board fixture with a Studio Mac computer row providing resources {ramAvailableMB:4096,ramTotalMB:8192,cores:8,loadOne:2,diskFreeGB:64}, agentCount 2 and one session titled Build fixture from Test laptop. Open Studio Mac by its Home computer button. Assert dialog named Studio Mac, RAM \"4 GB free of 8 GB\", CPU \"2 load / 8 cores · 6 estimated free cores\", disk \"64 GB free\", Build fixture, \"From Test laptop\", and \"1 session without listed details\". Capture the dialog in the hub-home viewport projects, then close via the dialog control."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (playwright.config.ts defines no projects). import { expect, test } from '../../../../test/support/browserTest'; { chooseTheme } from '../../../../test/support/chooseTheme'; { hubHomeFixture } from './hub-home-fixture'; { boardClock, boardSample } from './hub-home-board-fixture'; { sizes } from './hub-home-board-page'; { linkedComputersFixture } from './linked-computers-fixture'; { captureNeedsYou } from './hub-home-capture'; { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview'; { buildHomeSnapshot, noProviders } from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection'. Do not call boardHome (it takes no machine override). For each size of ['desktop','phone'] as const (a separate test each), set up inline in this order: await page.setViewportSize(sizes[size]); await chooseTheme(page, 'dark'); await page.emulateMedia({ reducedMotion: 'reduce' }); await hubHomeFixture(page, 'default'); await page.clock.setFixedTime(boardClock); await page.route('**/api/hub-home', (route) => route.fulfill({ json: { granted: false, snapshot: null } })); const sources = boardSample(); const liveOverview = buildHomeLiveOverview(sources, boardClock); liveOverview.machines = [ROW]; const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview }; await linkedComputersFixture(page, answer, []); await page.goto('/'); await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1). const trigger = page.getByRole('list', { name: 'Computers' }).getByRole('button', { name: /^Studio Mac/ }); await trigger.click(); const dialog = page.getByRole('dialog', { name: 'Studio Mac' }); await expect(dialog).toBeVisible(). ROW = { name: 'Studio Mac', status: 'ok' as const, resources: { ramAvailableMB: 4096, ramTotalMB: 8192, cores: 8, loadOne: 2, diskFreeGB: 64 }, agentCount: 2, sessions: [{ key: 'fixture-session', title: 'Build fixture', origin: 'Test laptop' }] }. Assert the dialog contains the texts '4 GB free of 8 GB', '2 load / 8 cores · 6 estimated free cores', '64 GB free', 'Build fixture', 'From Test laptop' and '1 session without listed details'. Then await captureNeedsYou(page, 'computer-live-' + size, dialog) (writes only when TAKE_SCREENSHOT=true); await dialog.getByRole('button', { name: 'Close' }).click(); await expect(dialog).toBeHidden(); await expect(trigger).toBeFocused()."
 				},
 				{
 					"id": "computer-offline",
 					"title": "An offline computer has no current resource reading",
-					"assert": "Use the Hub Home board fixture with an offline Studio Mac row, agentCount 0 and no sessions. Open its detail. Assert \"No current resource reading\" and \"Nothing running\", then capture the dialog in the registered Home viewport projects."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (playwright.config.ts defines no projects). import { expect, test } from '../../../../test/support/browserTest'; { chooseTheme } from '../../../../test/support/chooseTheme'; { hubHomeFixture } from './hub-home-fixture'; { boardClock, boardSample } from './hub-home-board-fixture'; { sizes } from './hub-home-board-page'; { linkedComputersFixture } from './linked-computers-fixture'; { captureNeedsYou } from './hub-home-capture'; { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview'; { buildHomeSnapshot, noProviders } from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection'. Do not call boardHome (it takes no machine override). For each size of ['desktop','phone'] as const (a separate test each), set up inline in this order: await page.setViewportSize(sizes[size]); await chooseTheme(page, 'dark'); await page.emulateMedia({ reducedMotion: 'reduce' }); await hubHomeFixture(page, 'default'); await page.clock.setFixedTime(boardClock); await page.route('**/api/hub-home', (route) => route.fulfill({ json: { granted: false, snapshot: null } })); const sources = boardSample(); const liveOverview = buildHomeLiveOverview(sources, boardClock); liveOverview.machines = [ROW]; const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview }; await linkedComputersFixture(page, answer, []); await page.goto('/'); await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1). const trigger = page.getByRole('list', { name: 'Computers' }).getByRole('button', { name: /^Studio Mac/ }); await trigger.click(); const dialog = page.getByRole('dialog', { name: 'Studio Mac' }); await expect(dialog).toBeVisible(). ROW = { name: 'Studio Mac', status: 'offline' as const, agentCount: 0 } (set directly: no resources, no sessions). Assert the dialog contains 'No current resource reading' and 'Nothing running'. Then await captureNeedsYou(page, 'computer-offline-' + size, dialog) (writes only when TAKE_SCREENSHOT=true); await dialog.getByRole('button', { name: 'Close' }).click(); await expect(dialog).toBeHidden(); await expect(trigger).toBeFocused()."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "1fc154a54a9b4277173c46011d307a5a7a6719afcb32a3268bf030caf2b0e0ae",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card",
@@ -368,9 +619,20 @@
 				{
 					"id": "outgoing-draft-desktop-tablet-phone",
 					"title": "Review, edit, and record draft result",
-					"assert": "Using the existing intercepted /api/outgoing-drafts fixture and synthetic draft, the chat displays its subject and thread link without write calls; Edit opens the Edit draft dialog with the initial message, saving changed text updates the card, then send on desktop/phone or discard on tablet updates the visible status and exact recorded actions; sending exposes the receipt link after reopening chat. Capture card, editor, and result at each existing viewport."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). The helpers outgoingFixture and openChat in hub-home-outgoing-drafts.spec.ts are unexported, so write them in the spec: ID=\"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c\"; initial={id:ID,revision:1,status:\"draft\",delivery:\"idle\",canSend:true,message:{channel:\"gmail\",account:\"sender@example.test\",to:[\"to@example.test\"],cc:[\"cc@example.test\"],subject:\"Friday production notes\",thread:{label:\"November production schedule\",url:\"https://mail.example.test/thread\"},body:\"Could you confirm the next production date?\"}}. const {snapshot}=await hubHomeFixture(page,\"default\",{outgoingDrafts:true}) from \"./hub-home-fixture\"; set messages=[] on snapshot.agents entry id \"cos\". page.route(\"**/api/outgoing-drafts\"): GET fulfills json [draft] (draft starts as a clone of initial); otherwise push request.postDataJSON() to calls and fulfill the updated draft: edit sets revision+1 and merges action.message into message; send sets status \"sent\" and receipt {url:\"https://mail.example.test/receipt\"}; discard sets status \"discarded\". openChat: page.goto(\"/\"), click button \"Open chat with Chief of Staff\", return dialog \"Chief of Staff\" (exact). card=chat.getByRole(\"article\",{name:\"Friday production notes\"}). Run at 1240x830, 820x1180 and 390x844. After openChat: card is visible, calls equals [], link \"November production schedule\" has href \"https://mail.example.test/thread\". Click card button \"Edit\"; in dialog \"Edit draft\" fill textbox \"Message\" with \"Please confirm Thursday.\" and click \"Save changes\"; card contains that text. Click card button (exact) \"Send\" at desktop and phone or \"Discard\" at tablet; card contains \"Sent\" or \"Discarded\". calls equals [{action:\"edit\",id:ID,revision:1,message:{to:[\"to@example.test\"],cc:[\"cc@example.test\"],subject:\"Friday production notes\",body:\"Please confirm Thursday.\"}}, {action:\"send\" (tablet: \"discard\"),id:ID,revision:2}]. Run openChat again: for send, card link \"View receipt\" has href \"https://mail.example.test/receipt\"; for discard, card.getByText(\"Discarded\",{exact:true}) is visible."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "9a7adce734140ccae787be821214932ddf77ffa67732c4eed747d7998afdd235",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-editor",
@@ -379,9 +641,21 @@
 				{
 					"id": "outgoing-draft-edit-dialog",
 					"title": "Edit draft dialog",
-					"assert": "From the existing outgoing draft Playwright fixture, click Edit; the Edit draft dialog shows the original Message value, accepts a revised body, and Save changes updates the draft card text. Capture the open editor at desktop, tablet, and phone widths."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). The helpers outgoingFixture and openChat in hub-home-outgoing-drafts.spec.ts are unexported, so write them in the spec: ID=\"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c\"; initial={id:ID,revision:1,status:\"draft\",delivery:\"idle\",canSend:true,message:{channel:\"gmail\",account:\"sender@example.test\",to:[\"to@example.test\"],cc:[\"cc@example.test\"],subject:\"Friday production notes\",thread:{label:\"November production schedule\",url:\"https://mail.example.test/thread\"},body:\"Could you confirm the next production date?\"}}. const {snapshot}=await hubHomeFixture(page,\"default\",{outgoingDrafts:true}) from \"./hub-home-fixture\"; set messages=[] on snapshot.agents entry id \"cos\". page.route(\"**/api/outgoing-drafts\"): GET fulfills json [draft] (draft starts as a clone of initial); otherwise push request.postDataJSON() to calls and fulfill the updated draft: edit sets revision+1 and merges action.message into message; send sets status \"sent\" and receipt {url:\"https://mail.example.test/receipt\"}; discard sets status \"discarded\". openChat: page.goto(\"/\"), click button \"Open chat with Chief of Staff\", return dialog \"Chief of Staff\" (exact). card=chat.getByRole(\"article\",{name:\"Friday production notes\"}). Run at 1240x830, 820x1180 and 390x844. After openChat click card button \"Edit\". In page dialog \"Edit draft\", textbox \"Message\" has value \"Could you confirm the next production date?\". Fill \"Please confirm Thursday.\" and click button \"Save changes\". Assert card contains \"Please confirm Thursday.\" and calls equals [{action:\"edit\",id:ID,revision:1,message:{to:[\"to@example.test\"],cc:[\"cc@example.test\"],subject:\"Friday production notes\",body:\"Please confirm Thursday.\"}}]."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "1797393605e8ee5db63110e8ca6472230d87856ba2f3a79ecf9cbd6b756a275e",
+				"status": "review-complete",
+				"readyForKits": true,
+				"opusSpotCheck": "pass"
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-preference",
@@ -390,14 +664,26 @@
 				{
 					"id": "provider-preference-active",
 					"title": "An active model preference names its expiry",
-					"assert": "Use the Hub Home fixture with providerPreference {provider:\"claude\",until:\"2026-11-29T20:00:00.000Z\"} and clock \"2026-11-29T19:00:00.000Z\" in a UTC browser context. Assert status named Model provider with \"Claude only until\" and \"Computer use stays on Codex.\", and displayed expiry matching en-GB localized 29 Nov 20:00 UTC. Capture the section in the Home viewport projects."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (playwright.config.ts defines no projects). import { expect, test } from '../../../../test/support/browserTest'; { hubHomeFixture } from './hub-home-fixture'; { sizes } from './hub-home-board-page'; { captureNeedsYou } from './hub-home-capture'. test.use({ timezoneId: 'UTC' }). For each size of ['desktop','phone'] as const (1440x900 and 390x844): await page.setViewportSize(sizes[size]); const f = await hubHomeFixture(page, 'default', { freezeTime: false }). Set f.snapshot.providerPreference = { provider: 'claude', until: '2026-11-29T20:00:00.000Z' }; await page.clock.setFixedTime(Date.parse('2026-11-29T19:00:00.000Z')); await page.goto('/'); const status = page.getByRole('status', { name: 'Model provider' }). const expiry = await page.evaluate(() => new Date('2026-11-29T20:00:00.000Z').toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })) (derived in the same browser; never hard-code it). await expect(status).toContainText('Claude only until ' + expiry + '. Computer use stays on Codex.'). Then await captureNeedsYou(page, 'provider-preference-' + size) (writes only when TAKE_SCREENSHOT=true)."
 				},
 				{
 					"id": "provider-preference-expired",
 					"title": "An expired or missing preference has no status row",
-					"assert": "Use the same fixture at exact expiry and an independent snapshot with no preference. Model provider status has count 0. Capture its containing header in the registered Home viewport projects."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (playwright.config.ts defines no projects). import { expect, test } from '../../../../test/support/browserTest'; { hubHomeFixture } from './hub-home-fixture'; { sizes } from './hub-home-board-page'; { captureNeedsYou } from './hub-home-capture'. test.use({ timezoneId: 'UTC' }). For each size of ['desktop','phone'] as const (1440x900 and 390x844): await page.setViewportSize(sizes[size]); const f = await hubHomeFixture(page, 'default', { freezeTime: false }). Two separate tests per size: (a) f.snapshot.providerPreference = { provider: 'claude', until: '2026-11-29T20:00:00.000Z' } and await page.clock.setFixedTime(Date.parse('2026-11-29T20:00:00.000Z')) (now < until is false at exact expiry); (b) delete f.snapshot.providerPreference and set the clock to Date.parse('2026-11-29T19:00:00.000Z'). In each: await page.goto('/'); await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible() (the snapshot has rendered); await expect(page.getByRole('status', { name: 'Model provider' })).toHaveCount(0); then await captureNeedsYou(page, 'provider-preference-none-' + size)."
 				}
-			]
+			],
+			"lane": "browser",
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "3c5b218ee667a6e9ee58137b32cbc0953f892fb5ae9ccbc5657a7f7b032e2a5a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
@@ -405,10 +691,26 @@
 			"states": [
 				{
 					"id": "reminder-detail-long-title",
-					"title": "Full reminder detail and snooze actions",
-					"assert": "Using the existing reminder fixture with a long title and URL, opening the row displays the full title and linked URL in the detail dialog; Done and the existing snooze choices remain available. Capture the list and detail at desktop, tablet, and phone widths."
+					"title": "The detail dialog shows the full linked text with Done and Snooze choices",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). Run at 1440x900, 920x800 and 390x844. const fixture=await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; homeClock from \"./hub-home-fixture-data\"; fixture.snapshot.reminders=[{itemId:\"reminder-2\",title:\"Book a sample room at https://example.com/rooms\",at:new Date(homeClock+3600000).toISOString(),repeats:null,group:\"personal\",project:null,updatedAt:new Date(homeClock-3600000).toISOString()}]; await page.goto(\"/\"). In region \"Upcoming reminders\" (exact) click button \"Book a sample room at example.com\" (exact). detail=page.getByRole(\"dialog\",{name:\"Book a sample room at example.com\"}). Its link \"https://example.com/rooms\" has href \"https://example.com/rooms\" and rel \"noopener noreferrer\"; button \"Done\" (exact) is visible; group \"Snooze until\" buttons have texts [\"Tomorrow 09:00\",\"Next week\"]."
+				},
+				{
+					"id": "reminder-detail-wraps-long-text",
+					"title": "A very long title is whole and wraps in the detail dialog",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). Run at 1440x900, 920x800 and 390x844. const fixture=await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; homeClock from \"./hub-home-fixture-data\"; title=\"Plan the sample weekend away and book every sample ticket. \".repeat(7).trim(); short=\"Plan the sample weekend away and book every sample ticket\"; fixture.snapshot.reminders=[{itemId:\"reminder-1\",title,at:new Date(homeClock+3600000).toISOString(),repeats:null,group:\"personal\",project:null,updatedAt:new Date(homeClock-3600000).toISOString()}]; await page.goto(\"/\"). In region \"Upcoming reminders\" (exact) click button short (exact). In dialog named short, text=detail.getByText(title,{exact:true}) is visible, text.evaluate(n=>n.scrollWidth-n.clientWidth) <= 1, and document.documentElement.scrollWidth <= viewport width."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "971e91ca83f6220328489d0a8b81860ad850d4ecf69eb15202a37654f40fb424",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-group",
@@ -417,9 +719,25 @@
 				{
 					"id": "reminder-groups-responsive",
 					"title": "Work and Personal reminder groups",
-					"assert": "With existing Work and Personal synthetic reminders, Work and Personal are separately labelled groups with their expected rows and counts; row titles stay concise, due chips and Done/Snooze controls appear, targets are at least 44px and do not overlap, and the page does not overflow horizontally. Capture light and dark themes at desktop, tablet, and phone widths."
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). The reminders array in hub-home-reminders.spec.ts is unexported, so inline it: armed=h=>new Date(homeClock+h*3600000).toISOString() (homeClock from \"./hub-home-fixture-data\"). Personal: titles [\"Water the sample plant\",\"Pick up sample groceries on the way home from the long walk by the river\",\"Book a sample room at https://example.com/rooms\",\"Send the sample follow-up\",\"Charge the sample camera\",\"Renew the sample card\"] mapped (title,i) to {itemId:\"reminder-\"+i,title,at:armed(i*20-3),repeats:i===0?\"Weekly\":null,group:\"personal\",project:null,updatedAt:armed(-24)}, plus a seventh {...personal[1],itemId:\"snacks\",title:\"Get the snacks from Sintra and Porto\",at:armed(166),due:armed(166)}. Work: [[\"work-0\",\"Renew the sample sign-in\",\"sample-hub\",-70],[\"work-1\",\"python3 -I ~/sample/bin/sample-approvals.py --json and report what is pending\",\"sample-chain\",44],[\"work-2\",\"Send the sample invoice\",\"sample-hub\",90]] each {...personal[0],itemId,title,project,at:armed(h),repeats:null,group:\"work\"}. Sort all ten by at ascending. Run at 1440x900, 920x800 and 390x844, each in \"light\" and \"dark\": setViewportSize; chooseTheme(page,scheme) from \"../../../../test/support/chooseTheme\"; emulateMedia({reducedMotion:\"reduce\"}); fixture=await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; fixture.snapshot.reminders=reminders; goto \"/\". section=region \"Upcoming reminders\" (exact); work/mine=section.getByRole(\"region\",{name:\"Work\"/\"Personal\"}). Work has 3 listitems, .hh-reminders-count \"3\" and no heading of level 4; Personal has 7 listitems and count \"7\". Second Work listitem .hh-reminder-title is \"Run sample approvals\"; Work does not contain \"python3\". The first row of each group has .hh-reminder-chip \"Due now\". In the first Personal row, buttons \"Done: Water the sample plant\" and \"Snooze: Water the sample plant\" each have boundingBox width and height >= 44, and snooze.x >= done.x+done.width. document.documentElement.scrollWidth <= viewport width."
+				},
+				{
+					"id": "reminder-group-empty",
+					"title": "An empty group shows its own empty message",
+					"assert": "Playwright spec in packages/hub/tests/e2e/ (test and expect from \"../../../../test/support/browserTest\"; test.setTimeout(60000)). fixture=await hubHomeFixture(page,\"default\") from \"./hub-home-fixture\"; homeClock from \"./hub-home-fixture-data\"; fixture.snapshot.reminders=[{itemId:\"reminder-1\",title:\"Send the sample follow-up\",at:new Date(homeClock+3600000).toISOString(),repeats:null,group:\"personal\",project:null,updatedAt:new Date(homeClock-3600000).toISOString()}]; goto \"/\". In region \"Upcoming reminders\" (exact), region \"Work\" contains text \"No work reminders in the next 14 days.\", its .hh-reminders-count is \"0\" and it has no listitem; region \"Personal\" has 1 listitem."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "31efe2236b67f9ba60aab8a5f9546a5e74c67f41a43bdfde2e1de6758dd680bd",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
@@ -435,7 +753,18 @@
 					"title": "The dock remains available while any instance is mounted",
 					"assert": "Use the reports Svelte-compiled Vitest runner with a clean module instance. Assert available false; attach two docks, assert true. Detach first, remains true. Detach second, false. Always detach both in finally."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "cd67edf9462ecf6d74fa16dba73460e29b31e9a698db525031b46582e05cf9a9",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		}
 	],
 	"skipped": [
