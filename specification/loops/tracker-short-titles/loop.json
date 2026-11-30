@@ -2,7 +2,7 @@
 	"name": "tracker-short-titles",
 	"goal": "Prove every new or renamed Tracker item stores at most 70 characters and saves the full submitted title; prove legacy headers clamp on all clients.",
 	"createdAt": "2026-11-30T08:29:35.519Z",
-	"updatedAt": "2026-11-30T08:41:50.818Z",
+	"updatedAt": "2026-11-30T12:28:29.760Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,17 +39,23 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T12:25:36.716Z",
+			"evidence": "Recorded pair: red 21715748a5 (retried add and fleet duplicate checks missed shortened titles) -> green 278130410c, same tests and command. Earlier red/fix commit pairs kept: f354aa0d50+3321fd4fc8 -> 3ac4707f30; fb3453ac8e -> fabf1c39b5 (not formally recorded: later tests changed the fixture set)."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T12:28:06.290Z",
+			"evidence": "siblings-60bf2d60-1d43-41aa-a86a-943e2257eba1.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T12:28:29.760Z",
+			"evidence": "tracker unit filter at 222775ef4d (only unit reindex after 278130410c): 868 passed, 12 failed; 10 match clean main 1f9323977f, 2 passed 13/13 on rerun. MB2 headless browser at 222775ef4d, synthetic data: Hub 2/2, Mac+iPhone renderer 2/2, screenshots inspected; iPhone heading capture from fb9b840b4b. Not run: full bun run check, shared queue, installed-app specs. Contract guard tests failed identically on clean main 1519ccfcf9."
 		}
 	],
 	"evaluators": [
