@@ -1,9 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { setTimeout } from 'node:timers/promises';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { taskProcess } from '../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { ModuleTaskService } from '../src/services/agents-providers/ModuleTaskService';
 import { runContractPipelineCommand } from '../scripts/contract-pipeline';
+import { reviewBenchmark } from '../scripts/contract-pipeline/reviewBenchmark';
 import { runCompactBuildCommand } from '../scripts/contract-pipeline/compactBuild';
 import { compactTask } from '../scripts/contract-pipeline/compactTask';
 import { streamBuild } from '../scripts/contract-pipeline/streamBuild';
@@ -215,4 +217,19 @@ it('resumes the targeted Sonnet writer session with the same warmed system prefi
 		CLAUDE_CODE_PROMPT_CACHE_TTL: '5m'
 	});
 	expect(input.prompt).toBe('MOCK verify your earlier draft');
+});
+
+it('keeps the Opus audit outside the benchmark clock', async () => {
+	const fixture = await moduleTaskFixture();
+	const record = join(fixture.root, 'in-progress.json');
+	try {
+		vi.mocked(taskProcess).mockClear();
+		await writeFile(record, '{}');
+		await expect(reviewBenchmark(fixture.root, record)).rejects.toThrow(
+			'Wait for the timed benchmark'
+		);
+		expect(taskProcess).not.toHaveBeenCalled();
+	} finally {
+		await fixture.dispose();
+	}
 });

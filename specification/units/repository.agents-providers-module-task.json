@@ -67,7 +67,9 @@
 				"type": "string",
 				"required": true,
 				"description": "Filesystem path passed to GitAdapter as the repository root and used to resolve the shared Git directory for task-owner identity. It must point to the repository whose task ref this instance manages.",
-				"examples": ["/workspace/project"]
+				"examples": [
+					"/workspace/project"
+				]
 			},
 			{
 				"name": "ModuleTaskRepository.update.change",
@@ -81,14 +83,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional source commit supplied as a parent when creating a queue commit; when omitted, the prior queue commit is used, or HEAD seeds the first queue commit. The value must identify a commit Git accepts as a parent.",
-				"examples": ["0123456789abcdef0123456789abcdef01234567"]
+				"examples": [
+					"0123456789abcdef0123456789abcdef01234567"
+				]
 			},
 			{
 				"name": "ModuleTaskRepository.sync.remote",
 				"type": "string",
 				"required": true,
 				"description": "Configured Git remote name used to fetch and push the explicit task ref. It must match the implementation's remote-name pattern and resolve through git remote get-url; pass a name such as origin, not a URL.",
-				"examples": ["origin"]
+				"examples": [
+					"origin"
+				]
 			},
 			{
 				"name": "syncTaskQueue.git",
@@ -101,14 +107,18 @@
 				"type": "string",
 				"required": true,
 				"description": "Git ref whose task queue history is exchanged with the remote. The repository class supplies refs/harness/tasks; the helper passes this string to Git ref commands without validating its format.",
-				"examples": ["refs/harness/tasks"]
+				"examples": [
+					"refs/harness/tasks"
+				]
 			},
 			{
 				"name": "syncTaskQueue.remote",
 				"type": "string",
 				"required": true,
 				"description": "Configured Git remote name used to fetch and push the explicit task ref. It must match the implementation's remote-name pattern and resolve through git remote get-url; pass a name such as origin, not a URL.",
-				"examples": ["origin"]
+				"examples": [
+					"origin"
+				]
 			},
 			{
 				"name": "taskOwner.git",
@@ -136,7 +146,7 @@
 			{
 				"name": "ModuleTaskRepository.update",
 				"type": "Promise<{ value: T; commit: string | undefined }>",
-				"description": "Resolves to the callback return value and resulting task-ref commit; unchanged normalized queue data preserves the previous commit. It retries ref compare-and-swap at most 16 times, then throws if updates keep racing. When no task ref exists and the normalized queue is unchanged, commit is undefined; the JSON example shows a committed result.",
+				"description": "Resolves with the writer result and Git task ref commit after serialization and compare-and-swap checks.",
 				"examples": [
 					{
 						"value": "updated",
@@ -289,14 +299,16 @@
 						"required": false,
 						"default": "undefined (omitted)",
 						"description": "Optional source commit supplied as a parent when creating a queue commit; when omitted, the prior queue commit is used, or HEAD seeds the first queue commit. The value must identify a commit Git accepts as a parent.",
-						"examples": ["0123456789abcdef0123456789abcdef01234567"]
+						"examples": [
+							"0123456789abcdef0123456789abcdef01234567"
+						]
 					}
 				],
 				"outputs": [
 					{
 						"name": "ModuleTaskRepository.update",
 						"type": "Promise<{ value: T; commit: string | undefined }>",
-						"description": "Resolves to the callback return value and resulting task-ref commit; unchanged normalized queue data preserves the previous commit. It retries ref compare-and-swap at most 16 times, then throws if updates keep racing. When no task ref exists and the normalized queue is unchanged, commit is undefined; the JSON example shows a committed result.",
+						"description": "Resolves with the local writer result and immutable Git task ref commit. This process serializes writes sharing the same Git directory and retries external contention.",
 						"examples": [
 							{
 								"value": "updated",
@@ -332,7 +344,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Configured Git remote name used to fetch and push the explicit task ref. It must match the implementation's remote-name pattern and resolve through git remote get-url; pass a name such as origin, not a URL.",
-						"examples": ["origin"]
+						"examples": [
+							"origin"
+						]
 					}
 				],
 				"outputs": [
@@ -397,14 +411,18 @@
 						"type": "string",
 						"required": true,
 						"description": "Git ref whose task queue history is exchanged with the remote. The repository class supplies refs/harness/tasks; the helper passes this string to Git ref commands without validating its format.",
-						"examples": ["refs/harness/tasks"]
+						"examples": [
+							"refs/harness/tasks"
+						]
 					},
 					{
 						"name": "syncTaskQueue.remote",
 						"type": "string",
 						"required": true,
 						"description": "Configured Git remote name used to fetch and push the explicit task ref. It must match the implementation's remote-name pattern and resolve through git remote get-url; pass a name such as origin, not a URL.",
-						"examples": ["origin"]
+						"examples": [
+							"origin"
+						]
 					}
 				],
 				"outputs": [
@@ -472,7 +490,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Filesystem path passed to GitAdapter as the repository root and used to resolve the shared Git directory for task-owner identity. It must point to the repository whose task ref this instance manages.",
-						"examples": ["/workspace/project"]
+						"examples": [
+							"/workspace/project"
+						]
 					}
 				],
 				"outputs": [
@@ -529,7 +549,9 @@
 			}
 		]
 	},
-	"scenarios": ["module-tasks"],
+	"scenarios": [
+		"module-tasks"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

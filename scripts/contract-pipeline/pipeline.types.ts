@@ -160,3 +160,11 @@ export interface ModelCallOptions {
 	resume?: string;
 	onSession?: (sessionId: string | undefined) => void;
 }
+
+export interface PipelineModelContext {
+	options: PipelineOptions;
+	io: PipelineAdapters;
+	record: PipelineRun['record'];
+	prefix(): string | undefined;
+	cache: Map<string, Promise<void>>;
+}

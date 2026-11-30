@@ -19,12 +19,15 @@
 			"scripts/contract-pipeline/draftPhase.ts",
 			"scripts/contract-pipeline/liveAdapters.ts",
 			"scripts/contract-pipeline/loadScope.ts",
+			"scripts/contract-pipeline/modelCalls.ts",
 			"scripts/contract-pipeline/modelPrompts.ts",
 			"scripts/contract-pipeline/peerHandoffs.ts",
 			"scripts/contract-pipeline/pipeline.types.ts",
 			"scripts/contract-pipeline/pipelineArtifacts.ts",
+			"scripts/contract-pipeline/pipelineCosts.ts",
 			"scripts/contract-pipeline/pipelinePool.ts",
 			"scripts/contract-pipeline/pipelineSchemas.ts",
+			"scripts/contract-pipeline/reviewBenchmark.ts",
 			"scripts/contract-pipeline/runPipeline.ts",
 			"scripts/contract-pipeline/shapePhase.ts",
 			"scripts/contract-pipeline/streamBuild.ts",
@@ -42,19 +45,20 @@
 			"compactPool",
 			"compactTask",
 			"draftContracts",
-			"spotCount",
 			"expectedModel",
 			"matchesModel",
 			"liveAdapters",
 			"loadVerificationFiles",
 			"loadScope",
+			"modelCaller",
 			"planPrompt",
 			"ownerPrompt",
 			"ownerBatchPrompt",
 			"writerPrompt",
 			"writerBatchPrompt",
+			"sharedContractPrefix",
 			"arbitrationPrompt",
-			"spotCheckPrompt",
+			"writerSelfReviewPrompt",
 			"incomingBoundaries",
 			"connectionUses",
 			"findShape",
@@ -62,6 +66,7 @@
 			"PlannedModule",
 			"Boundary",
 			"Draft",
+			"WriterEffort",
 			"Stage",
 			"PipelineScope",
 			"PipelineOptions",
@@ -81,6 +86,10 @@
 			"CompactBuildOptions",
 			"CompactPool",
 			"StreamingBuild",
+			"PipelineCostEvent",
+			"PipelineStageCost",
+			"ModelCallOptions",
+			"PipelineModelContext",
 			"beginArtifacts",
 			"saveDraft",
 			"saveShapes",
@@ -88,6 +97,7 @@
 			"appendEvent",
 			"publishTasks",
 			"lockedTask",
+			"writePipelineCosts",
 			"pipelinePool",
 			"pipelineBatches",
 			"orderBatch",
@@ -96,9 +106,9 @@
 			"ownerBatchSchema",
 			"changeRequestSchema",
 			"contractDraftSchema",
-			"contractReviewSchema",
 			"draftBatchSchema",
 			"arbitrationSchema",
+			"reviewBenchmark",
 			"runPipeline",
 			"publishShapes",
 			"streamBuild",
@@ -179,7 +189,7 @@
 			},
 			{
 				"name": "checkedCall.request",
-				"type": "{ stage: Stage; unit: string; unitCount?: number; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+				"type": "{ stage: Stage; unit: string; unitCount?: number; effort?: WriterEffort; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
 				"required": true,
 				"description": "The model stage, target unit, optional batch size, prompt, response schema and deterministic check."
 			},
@@ -239,12 +249,6 @@
 				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
 			},
 			{
-				"name": "spotCount.size",
-				"type": "number",
-				"required": true,
-				"description": "Number of modules in the selected scope."
-			},
-			{
 				"name": "expectedModel.stage",
 				"type": "Stage",
 				"required": true,
@@ -297,6 +301,12 @@
 				"type": "string[]",
 				"required": true,
 				"description": "The distinct active unit identifiers selected for the run."
+			},
+			{
+				"name": "modelCaller.units",
+				"type": "number",
+				"required": true,
+				"description": "Number of scoped units used to reserve the configured model budget."
 			},
 			{
 				"name": "planPrompt.scope",
@@ -365,6 +375,18 @@
 				"description": "The distinct assigned modules with published shapes and arbitration decisions."
 			},
 			{
+				"name": "sharedContractPrefix.modules",
+				"type": "PlannedModule[]",
+				"required": true,
+				"description": "Validated map entries with registered edges and distinct module purposes."
+			},
+			{
+				"name": "sharedContractPrefix.shapes",
+				"type": "PublishedShapes",
+				"required": true,
+				"description": "Owner-published connection shapes keyed by owning unit."
+			},
+			{
 				"name": "arbitrationPrompt.goal",
 				"type": "string",
 				"required": true,
@@ -383,16 +405,10 @@
 				"description": "Published connection definitions used to construct or verify this stage."
 			},
 			{
-				"name": "spotCheckPrompt.writerInput",
-				"type": "string",
+				"name": "writerSelfReviewPrompt.findings",
+				"type": "Array<{ unit: string; reason: string }>",
 				"required": true,
-				"description": "The exact initial source and connection evidence supplied to the writer."
-			},
-			{
-				"name": "spotCheckPrompt.draft",
-				"type": "Draft",
-				"required": true,
-				"description": "The structured wanted contract, state and example declarations, and connection evidence."
+				"description": "Exact first-draft validation findings keyed by unit."
 			},
 			{
 				"name": "incomingBoundaries.modules",
@@ -551,6 +567,12 @@
 				"description": "Zero-based dependency order used in the stable module task ID."
 			},
 			{
+				"name": "writePipelineCosts.out",
+				"type": "string",
+				"required": true,
+				"description": "Private pipeline artifact directory containing the stage event log."
+			},
+			{
 				"name": "pipelinePool.parallel",
 				"type": "number",
 				"required": true,
@@ -579,6 +601,18 @@
 				"type": "T[]",
 				"required": true,
 				"description": "The submitted results keyed by module ID. Their submitted order may differ."
+			},
+			{
+				"name": "reviewBenchmark.directory",
+				"type": "string",
+				"required": true,
+				"description": "The completed timed pipeline output directory."
+			},
+			{
+				"name": "reviewBenchmark.timedReport",
+				"type": "string",
+				"required": true,
+				"description": "The completed benchmark report produced after the combined verification run."
 			},
 			{
 				"name": "runPipeline.scope",
@@ -677,6 +711,12 @@
 				"type": "string",
 				"required": true,
 				"description": "The responsibility label to normalize for duplicate detection."
+			},
+			{
+				"name": "modelCaller.context",
+				"type": "PipelineModelContext",
+				"required": true,
+				"description": "Pinned run options, live effects, event recording and cache state for this run."
 			}
 		],
 		"outputs": [
@@ -843,7 +883,7 @@
 			{
 				"name": "runPipeline",
 				"type": "Promise<void>",
-				"description": "Resolves after one planned scope, all checked drafts and the sampled Opus findings are complete and the task directory is published."
+				"description": "Resolves after shipping checked tasks. Sonnet produces and self-reviews drafts before locked artifacts are published."
 			},
 			{
 				"name": "publishShapes",
@@ -1102,7 +1142,7 @@
 				"inputs": [
 					{
 						"name": "checkedCall.request",
-						"type": "{ stage: Stage; unit: string; unitCount?: number; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
+						"type": "{ stage: Stage; unit: string; unitCount?: number; effort?: WriterEffort; prompt: string; schema: z.ZodType<T>; check: (data: T) => void; }",
 						"required": true,
 						"description": "The model stage, target unit, optional batch size, prompt, response schema and deterministic check."
 					},
@@ -1267,26 +1307,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "spotCount",
-				"inputs": [
-					{
-						"name": "spotCount.size",
-						"type": "number",
-						"required": true,
-						"description": "Number of modules in the selected scope."
-					}
-				],
-				"outputs": [
-					{
-						"name": "spotCount",
-						"type": "number",
-						"description": "The number of spot checks, ten percent rounded up."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "expectedModel",
 				"inputs": [
 					{
@@ -1418,6 +1438,38 @@
 						"name": "Unusable registered scope",
 						"type": "thrown",
 						"description": "Rejects on missing Git or registry data, a dirty registry, missing units, overlapping files or source read errors."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "modelCaller",
+				"inputs": [
+					{
+						"name": "modelCaller.units",
+						"type": "number",
+						"required": true,
+						"description": "Number of scoped units used to reserve the configured model budget."
+					},
+					{
+						"name": "modelCaller.context",
+						"type": "PipelineModelContext",
+						"required": true,
+						"description": "Pinned run options, live effects, event recording and cache state for this run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelCaller",
+						"type": "PipelineRun['call']",
+						"description": "A budgeted model caller that warms a prefix per model and effort and records incremental usage and cost."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "A model call can reject on cancellation, an invalid response or schema failure, or an unexpected reported model."
 					}
 				],
 				"errorStatus": "declared"
@@ -1559,6 +1611,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "sharedContractPrefix",
+				"inputs": [
+					{
+						"name": "sharedContractPrefix.modules",
+						"type": "PlannedModule[]",
+						"required": true,
+						"description": "Validated map entries with registered edges and distinct module purposes."
+					},
+					{
+						"name": "sharedContractPrefix.shapes",
+						"type": "PublishedShapes",
+						"required": true,
+						"description": "Owner-published connection shapes keyed by owning unit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedContractPrefix",
+						"type": "string",
+						"description": "The byte-identical instructions, module map and shapes reused across a publishing pass."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "arbitrationPrompt",
 				"inputs": [
 					{
@@ -1591,26 +1669,20 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "spotCheckPrompt",
+				"name": "writerSelfReviewPrompt",
 				"inputs": [
 					{
-						"name": "spotCheckPrompt.writerInput",
-						"type": "string",
+						"name": "writerSelfReviewPrompt.findings",
+						"type": "Array<{ unit: string; reason: string }>",
 						"required": true,
-						"description": "The exact initial source and connection evidence supplied to the writer."
-					},
-					{
-						"name": "spotCheckPrompt.draft",
-						"type": "Draft",
-						"required": true,
-						"description": "The structured wanted contract, state and example declarations, and connection evidence."
+						"description": "Exact first-draft validation findings keyed by unit."
 					}
 				],
 				"outputs": [
 					{
-						"name": "spotCheckPrompt",
+						"name": "writerSelfReviewPrompt",
 						"type": "string",
-						"description": "The independent spot-check prompt with the draft and the author’s evidence."
+						"description": "A new prompt directing Sonnet to inspect and correct its previous structured draft in the same session."
 					}
 				],
 				"errors": [],
@@ -1967,6 +2039,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "writePipelineCosts",
+				"inputs": [
+					{
+						"name": "writePipelineCosts.out",
+						"type": "string",
+						"required": true,
+						"description": "Private pipeline artifact directory containing the stage event log."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePipelineCosts",
+						"type": "Promise<void>",
+						"description": "Resolves after storing per-stage reported API-equivalent cost and the average per module."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects on unreadable or malformed receipts or a write failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "pipelinePool",
 				"inputs": [
 					{
@@ -2045,6 +2143,38 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "reviewBenchmark",
+				"inputs": [
+					{
+						"name": "reviewBenchmark.directory",
+						"type": "string",
+						"required": true,
+						"description": "The completed timed pipeline output directory."
+					},
+					{
+						"name": "reviewBenchmark.timedReport",
+						"type": "string",
+						"required": true,
+						"description": "The completed benchmark report produced after the combined verification run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewBenchmark",
+						"type": "Promise<void>",
+						"description": "Resolves after publishing separate Opus verdicts, findings and cost receipts."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects on missing timed evidence, invalid pinned inputs or an artifact write failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "runPipeline",
 				"inputs": [
 					{
@@ -2070,7 +2200,7 @@
 					{
 						"name": "runPipeline",
 						"type": "Promise<void>",
-						"description": "Resolves after one planned scope, all checked drafts and the sampled Opus findings are complete and the task directory is published."
+						"description": "Resolves after publishing the checked module task set and optional streamed admissions."
 					}
 				],
 				"errors": [

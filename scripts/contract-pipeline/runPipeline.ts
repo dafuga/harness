@@ -1,11 +1,10 @@
 // @harness-uid u_h2cj5iwl23
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import type { z } from 'zod';
 import { arbitrateChanges } from './arbitrateChanges';
 import { checkDraft, uniqueNames } from './checkDraft';
 import { draftContracts } from './draftPhase';
-import { expectedModel, matchesModel } from './liveAdapters';
+import { modelCaller } from './modelCalls';
 import { moduleMapSchema } from './pipelineSchemas';
 import { planPrompt, sharedContractPrefix } from './modelPrompts';
 import { connectionUses, incomingBoundaries } from './peerHandoffs';
@@ -27,8 +26,7 @@ import type {
 	PipelineRun,
 	PipelineScope,
 	PlannedModule,
-	PublishedShapes,
-	Stage
+	PublishedShapes
 } from './pipeline.types';
 
 export async function runPipeline(
@@ -158,97 +156,17 @@ function pipelineSession(
 			prefix = file;
 			cache.clear();
 		},
-		call: modelCaller(scope.units.length, options, io, record, () => prefix, cache),
+		call: modelCaller(scope.units.length, {
+			options,
+			io,
+			record,
+			prefix: () => prefix,
+			cache
+		}),
 		peer,
 		record,
 		parallel: options.parallel,
 		out: options.out,
 		schedule: pipelinePool(options.parallel)
 	};
-}
-
-function modelCaller(
-	units: number,
-	options: PipelineOptions,
-	io: PipelineAdapters,
-	record: PipelineRun['record'],
-	prefix: () => string | undefined,
-	cache: Map<string, Promise<void>>
-): PipelineRun['call'] {
-	const budget = callBudget(options.budget, units);
-	return async <T>(
-		stage: Stage,
-		schema: z.ZodType<T>,
-		prompt: string,
-		unit?: string,
-		{
-			unitCount = 1,
-			effort,
-			resume,
-			onSession
-		}: NonNullable<Parameters<PipelineRun['call']>[4]> = {}
-	) => {
-		options.signal.throwIfAborted();
-		const model = expectedModel(stage);
-		const sharedPromptFile = stage === 'write' || stage === 'self-review' ? prefix() : undefined;
-		const key = model + ':' + (effort ?? 'medium');
-		const warmed = sharedPromptFile ? cache.get(key) : undefined;
-		if (warmed) await warmed;
-		options.signal.throwIfAborted();
-		const begin = performance.now();
-		record({
-			event: 'start',
-			stage,
-			unit,
-			unitCount,
-			effort,
-			model,
-			sharedPrompt: Boolean(sharedPromptFile)
-		});
-		io.report(`${stage} ${unit ?? options.feature.id} · ${expectedModel(stage)}`);
-		const needed = stage === 'plan' || stage === 'arbitrate' ? units : unitCount;
-		const weight = stage === 'shape' ? needed * 2 : needed;
-		const pending = io.model({
-			stage,
-			schema,
-			prompt,
-			sharedPromptFile,
-			effort,
-			resume,
-			unit,
-			budget: budget * weight,
-			signal: options.signal
-		});
-		if (sharedPromptFile && !warmed)
-			cache.set(
-				key,
-				pending.then(
-					() => undefined,
-					() => undefined
-				)
-			);
-		const result = await pending;
-		if (!matchesModel(result.model, model)) throw new Error('Unexpected model for ' + stage);
-		record({
-			event: 'finish',
-			stage,
-			unit,
-			unitCount,
-			effort,
-			model: result.model,
-			costUsd: result.costUsd,
-			usage: result.usage,
-			sessionId: result.sessionId,
-			durationMs: Math.round(performance.now() - begin)
-		});
-		onSession?.(result.sessionId);
-		return schema.parse(result.data);
-	};
-}
-
-function callBudget(total: number, units: number) {
-	// Two passes, each with a shape and writer attempt plus one correction per unit,
-	// and a spot sample with up to two writer attempts and a repeat review per sampled draft.
-	// Planning and optional arbitration each use one scope-weighted call.
-	return total / (18 * units);
 }

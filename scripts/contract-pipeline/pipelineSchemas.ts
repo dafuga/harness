@@ -53,7 +53,6 @@ export const contractDraftSchema = z.strictObject({
 	requests: z.array(changeRequestSchema)
 });
 
-export const contractReviewSchema = z.strictObject({ approved: z.boolean(), reason: text });
 export const draftBatchSchema = z.strictObject({
 	drafts: z
 		.array(z.strictObject({ id, draft: contractDraftSchema }))

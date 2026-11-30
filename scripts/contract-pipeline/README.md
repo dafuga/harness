@@ -25,7 +25,17 @@ The planner runs once before any owner or writer. The script validates the map a
 
 Owners publish named shapes before writing begins. The script passes those shapes to their consumers and records each handoff in the run receipt. Proposed shape changes and planner decisions also reach the coordinating Tracker run through `tracker alert --peer`. Owners and writers run in disjoint batches of up to 13 units with up to `--parallel` concurrent calls (8 by default). Harness resource admission applies to each call. Claude sessions have no workspace tools.
 
-Each draft is checked for its sections, exact connection shapes, named states and example references, descriptions, duplicates and size. The writer gets one correction attempt with the exact error. A consumer can ask for a different shape. The planner arbitrates one round of requests, affected owners republish approved shapes, and writers reconcile against the revised shapes. Every contract is checked again before the set locks. Opus independently checks a stable sample of 10%, rounded up to at least one, as drafts pass. Planning, shaping, writing and arbitration use Sonnet 5.5.
+Sonnet 5.5 writes the contracts, then receives a separate prompt within the same Claude Code
+session to check and revise its drafts. The prompt includes exact findings from the deterministic
+checker. A valid draft locks after the final deterministic check. A remaining invalid draft
+receives an individual correction so its batchmates can proceed. Non-streaming runs can arbitrate
+one round of proposed connection changes, republish affected owner shapes, and reconcile writers.
+
+Writers and same-session checks use the same system prompt file with instructions, the map and
+owner shapes. One call per effort warms the five-minute cache. Planning, shaping and compact
+Haiku calls disable caching because they use one-shot inputs. Use
+`--compare-writer-effort` to assign equal low- and medium-effort groups, or
+`--writer-effort low|medium` to select one effort.
 
 The new output directory contains the pinned commit, module map, published shapes, checked drafts and `events.ndjson`. Events include peer messages, timings, reported model IDs, provider token counts when available and API-equivalent costs. The budget is split across the maximum possible calls and passed to Claude Code as a per-session API cap. The offline tests use simulated model and Tracker responses and make zero paid calls.
 
@@ -37,16 +47,22 @@ harness task feature placement-contracts \
   --goal 'Refresh placement scoring and ranking contracts without changing behavior' \
   --tldr 'Refresh placement scoring and ranking contracts'
 harness task add --input "$out"/tasks/*.json
-bun scripts/contract-pipeline/compactBuild.ts "$out" 32
+bun scripts/contract-pipeline/compactBuild.ts "$out" 10
 ```
 
-A compact build sends Haiku the locked contract and only its assigned files. The model returns indexed edits without workspace tools. Harness still claims each task, runs its declared tests and completion checks, and stores the resulting review checkpoint. The worker count can range from 1 to 100, with model slots governed by host admission.
+A compact build sends Haiku the locked contract and only its assigned files. The model returns indexed edits without workspace tools. Harness still claims each task, runs its declared tests and completion checks, and stores the resulting review checkpoint. The requested queue width can range from 1 to 100. Up to ten Haiku workers are active, subject to host admission.
 
-Pass `--build-workers 100` with a verification map to admit and build each contract after its
-checks and any sampled review pass. Streaming freezes the owner-published shapes before writers
+Pass `--build-workers 10` with a verification map to admit and build each contract after its
+self-review and deterministic checks pass. Streaming freezes the owner-published shapes before writers
 start. The final set check still covers all selected units. The worker retries a failed task once
 in the same pool and records timestamps for admission, model responses and attempts.
 
 A contract failure retains diagnostics and leaves the completed `tasks` directory absent. In a
 streaming run, already-admitted tasks and their checkpoints remain in the native queue. Use a new
 feature ID and output directory for another run.
+
+Once the timed run and combined tests finish, run `bun scripts/contract-pipeline/reviewBenchmark.ts
+<output-directory> <timed-report.json>` from the pilot checkout. The command asks Opus to audit
+every contract and build with its pinned source, module checkpoint and test outcomes. It writes
+`opus-review.json` separately from the timed stage receipts. The timed `cost.json` records
+API-equivalent cost per requested module and how many calls returned no cost receipt.
