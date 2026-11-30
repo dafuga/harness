@@ -12,6 +12,7 @@
 			"src/services/agents-providers/ModuleTaskWorkerService.ts",
 			"src/services/agents-providers/module-task-worker-service/QuotaFallback.ts",
 			"src/services/agents-providers/module-task-worker-service/WorkerOutsideModuleError.ts",
+			"src/services/agents-providers/module-task-worker-service/formatTaskWrites.ts",
 			"src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
 			"src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
 			"src/services/agents-providers/module-task-worker-service/providerCooldown.types.ts",
@@ -32,6 +33,7 @@
 			"QuotaFallback.claudeOnly",
 			"QuotaFallback.after",
 			"WorkerOutsideModuleError",
+			"formatTaskWrites",
 			"preflightClaim",
 			"defaultQuotaPauseMs",
 			"cooldownFile",
@@ -138,6 +140,21 @@
 				"required": true
 			},
 			{
+				"name": "formatTaskWrites.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatTaskWrites.changedFiles",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "formatTaskWrites.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "preflightClaim.root",
 				"type": "string",
 				"required": true
@@ -179,7 +196,7 @@
 			},
 			{
 				"name": "recordCooldown.provider",
-				"type": "'claude' | 'codex'",
+				"type": "'claude' | 'codex' | 'gemini'",
 				"required": true
 			},
 			{
@@ -1026,6 +1043,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "formatTaskWrites",
+				"inputs": [
+					{
+						"name": "formatTaskWrites.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "formatTaskWrites.changedFiles",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "formatTaskWrites.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTaskWrites",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "preflightClaim",
 				"inputs": [
 					{
@@ -1109,7 +1154,7 @@
 					},
 					{
 						"name": "recordCooldown.provider",
-						"type": "'claude' | 'codex'",
+						"type": "'claude' | 'codex' | 'gemini'",
 						"required": true
 					},
 					{
