@@ -151,7 +151,7 @@ function pipelineSession(
 				? index % 2
 					? 'medium'
 					: 'low'
-				: (options.writerEffort ?? 'low'),
+				: (options.writerEffort ?? 'medium'),
 		setSharedPrompt(file) {
 			prefix = file;
 			cache.clear();

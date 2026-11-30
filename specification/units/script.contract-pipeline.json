@@ -11,6 +11,7 @@
 		"source": [
 			"scripts/contract-pipeline.ts",
 			"scripts/contract-pipeline/arbitrateChanges.ts",
+			"scripts/contract-pipeline/auditBenchmarkEvidence.ts",
 			"scripts/contract-pipeline/checkDraft.ts",
 			"scripts/contract-pipeline/checkedCall.ts",
 			"scripts/contract-pipeline/compactBuild.ts",
@@ -36,6 +37,7 @@
 		"symbols": [
 			"runContractPipelineCommand",
 			"arbitrateChanges",
+			"auditEvidence",
 			"checkShapes",
 			"checkDraft",
 			"uniqueNames",
@@ -90,6 +92,9 @@
 			"PipelineStageCost",
 			"ModelCallOptions",
 			"PipelineModelContext",
+			"BenchmarkAuditEvidence",
+			"BenchmarkAuditResult",
+			"BenchmarkAuditReport",
 			"beginArtifacts",
 			"saveDraft",
 			"saveShapes",
@@ -144,6 +149,24 @@
 				"type": "PipelineRun",
 				"required": true,
 				"description": "The current run with scoped source, model and Tracker adapters, scheduler and receipt writer."
+			},
+			{
+				"name": "auditEvidence.root",
+				"type": "string",
+				"required": true,
+				"description": "Pilot checkout root used to launch isolated Opus sessions."
+			},
+			{
+				"name": "auditEvidence.rows",
+				"type": "BenchmarkAuditEvidence[]",
+				"required": true,
+				"description": "Pinned contracts and source, actual module checkpoints and combined verification evidence for the requested units."
+			},
+			{
+				"name": "auditEvidence.width",
+				"type": "number",
+				"required": true,
+				"description": "Maximum number of module cases supplied to one Opus call."
 			},
 			{
 				"name": "checkShapes.owner",
@@ -307,6 +330,12 @@
 				"type": "number",
 				"required": true,
 				"description": "Number of scoped units used to reserve the configured model budget."
+			},
+			{
+				"name": "modelCaller.context",
+				"type": "PipelineModelContext",
+				"required": true,
+				"description": "Pinned run options, live effects, event recording and cache state for this run."
 			},
 			{
 				"name": "planPrompt.scope",
@@ -615,6 +644,13 @@
 				"description": "The completed benchmark report produced after the combined verification run."
 			},
 			{
+				"name": "reviewBenchmark.retryFailed",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Reissue requests only for modules lacking a verdict, and merge those results into the prior audit."
+			},
+			{
 				"name": "runPipeline.scope",
 				"type": "PipelineScope",
 				"required": true,
@@ -711,12 +747,6 @@
 				"type": "string",
 				"required": true,
 				"description": "The responsibility label to normalize for duplicate detection."
-			},
-			{
-				"name": "modelCaller.context",
-				"type": "PipelineModelContext",
-				"required": true,
-				"description": "Pinned run options, live effects, event recording and cache state for this run."
 			}
 		],
 		"outputs": [
@@ -1033,6 +1063,38 @@
 						"description": "Rejects missing, duplicate or conflicting planner decisions or failure to deliver or republish the result."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "auditEvidence",
+				"inputs": [
+					{
+						"name": "auditEvidence.root",
+						"type": "string",
+						"required": true,
+						"description": "Pilot checkout root used to launch isolated Opus sessions."
+					},
+					{
+						"name": "auditEvidence.rows",
+						"type": "BenchmarkAuditEvidence[]",
+						"required": true,
+						"description": "Pinned contracts and source, actual module checkpoints and combined verification evidence for the requested units."
+					},
+					{
+						"name": "auditEvidence.width",
+						"type": "number",
+						"required": true,
+						"description": "Maximum number of module cases supplied to one Opus call."
+					}
+				],
+				"outputs": [
+					{
+						"name": "auditEvidence",
+						"type": "Promise<BenchmarkAuditResult>",
+						"description": "Independent per-module verdicts, provider receipts and any batches without a returned verdict."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -2156,6 +2218,13 @@
 						"type": "string",
 						"required": true,
 						"description": "The completed benchmark report produced after the combined verification run."
+					},
+					{
+						"name": "reviewBenchmark.retryFailed",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Reissue requests only for modules lacking a verdict, and merge those results into the prior audit."
 					}
 				],
 				"outputs": [

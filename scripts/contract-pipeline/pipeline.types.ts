@@ -168,3 +168,31 @@ export interface PipelineModelContext {
 	prefix(): string | undefined;
 	cache: Map<string, Promise<void>>;
 }
+
+export interface BenchmarkAuditEvidence {
+	id: string;
+	contract: unknown;
+	checkpoint?: string;
+	buildStatus: string;
+	checks: { paths: string[]; combined: (string | undefined)[] };
+}
+
+export interface BenchmarkAuditResult {
+	reviews: Array<{
+		id: string;
+		contract: 'pass' | 'fail' | 'missing';
+		build: 'pass' | 'fail' | 'missing';
+		findings: string[];
+	}>;
+	costUsd: number;
+	receipts: Array<{ usage: ModelResult['usage']; costUsd: number }>;
+	errors: Array<{ units: string[]; error: string }>;
+}
+
+export interface BenchmarkAuditReport extends BenchmarkAuditResult {
+	startedAt: string;
+	durationMs: number;
+	requested: number;
+	costPerModuleUsd: number;
+	unmeteredCalls?: number;
+}
