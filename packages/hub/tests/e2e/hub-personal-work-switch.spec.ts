@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -75,6 +75,40 @@ async function assertNoOverflow(page: Page) {
 	expect(overflow).toBeLessThanOrEqual(2);
 }
 
+async function checkNavHint(page: Page, tasks: Locator, touch: boolean) {
+	const hint = page.getByRole('tooltip').filter({ hasText: /^Tasks$/ });
+	if (touch) {
+		const box = (await tasks.boundingBox())!;
+		const client = await page.context().newCDPSession(page);
+		try {
+			await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+			await client.send('Input.dispatchTouchEvent', {
+				type: 'touchStart',
+				touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+			});
+			await expect(hint).toBeVisible();
+			await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+			await expect(hint).toBeVisible();
+			await expect(tasks).not.toHaveAttribute('aria-current', 'page');
+		} finally {
+			await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+			await client.detach();
+		}
+	} else {
+		await tasks.hover();
+		await expect(hint).toBeVisible();
+		await page.mouse.move(0, 0);
+		await expect(hint).toBeHidden();
+		await tasks.focus();
+		await page.keyboard.press('Shift+Tab');
+		await page.keyboard.press('Tab');
+		await expect(tasks).toBeFocused();
+		await expect(hint).toBeVisible();
+	}
+	await page.keyboard.press('Escape');
+	await expect(hint).toBeHidden();
+}
+
 for (const size of ['desktop', 'phone'] as const) {
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
@@ -105,12 +139,17 @@ for (const size of ['desktop', 'phone'] as const) {
 				await shot(page, `home-more-${size}-${scheme}`, false);
 				await expect(more).toHaveAccessibleName('More');
 				await expect(more.locator('svg[aria-hidden="true"]')).toBeVisible();
+				const menu = (await nav.locator('.hs-more-list').boundingBox())!;
+				const dock = (await page.locator('.hd-bar').boundingBox())!;
+				expect(menu.y + menu.height).toBeLessThanOrEqual(dock.y);
 				await more.click();
 			}
 			const home = nav.getByRole('button', { name: 'Home', exact: true });
 			await expect(home).toHaveAttribute('aria-current', 'page');
 			await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
 			await expect(home).toHaveText('');
+			const tasks = nav.getByRole('button', { name: /Tasks/ });
+			await checkNavHint(page, tasks, size === 'phone');
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
 			await scopeGroup.getByRole('button', { name: 'Personal' }).click();
@@ -121,7 +160,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
 
 			// Navigate to Tasks board and inspect reply card + Reply detail.
-			await nav.getByRole('button', { name: /Tasks/ }).click();
+			await tasks.click();
 			await expect(page.getByText('Reply to Camille')).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);
