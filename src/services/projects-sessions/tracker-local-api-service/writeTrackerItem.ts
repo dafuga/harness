@@ -2,6 +2,7 @@
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
+import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
 import { readActor } from './trackerLocalActor';
@@ -76,9 +77,22 @@ function applyItemWrite(
 	if (!cosOnly && plan.fields)
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
+	return itemWriteResponse(items, plan, action === 'add' ? 201 : 200, cosOnly);
+}
+
+function itemWriteResponse(
+	items: TrackerLocalApiDependencies['items'],
+	plan: { itemId: string; fields: TrackerItemFields | null },
+	status: number,
+	cosOnly: boolean
+): Response {
 	const stored = items.getStored(plan.itemId);
-	return trackerResponse(action === 'add' ? 201 : 200, {
+	const response = trackerResponse(status, {
 		...stored,
 		...(cosOnly && { review_status: 'awaiting Chief of Staff review' })
 	});
+	const title = plan.fields?.title;
+	if (typeof title === 'string' && title !== stored.title)
+		response.headers.set('x-tracker-title-shortened', 'true');
+	return response;
 }

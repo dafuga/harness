@@ -37,8 +37,23 @@ test('add prints the model pick and how to launch a task', () =>
 		]) {
 			expect((await run(...args)).out).not.toContain('model:');
 		}
-		const json = await run('add', 'Order penguin feeding buckets', '--json');
-		expect(JSON.parse(json.out)).toMatchObject({ title: 'Order penguin feeding buckets' });
+		const title =
+			'Order penguin feeding buckets, and include the preferred supplier and shipping instructions';
+		const json = await run('add', title, '--json');
+		expect(json).toMatchObject({
+			code: 0,
+			err: expect.stringContaining('Original title saved in the notes')
+		});
+		const item = JSON.parse(json.out);
+		expect(item).toMatchObject({
+			title: 'Order penguin feeding buckets',
+			notes_log: [{ text: 'Original title: ' + title }]
+		});
+		const renamed = await run('update', item.id, '--title', title, '--json');
+		expect(renamed).toMatchObject({
+			code: 0,
+			err: expect.stringContaining('Original title saved in the notes')
+		});
 	}));
 
 test('add still succeeds when the model pick cannot be read', async () => {

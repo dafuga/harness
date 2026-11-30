@@ -60,7 +60,7 @@
 {#if card.ask?.attachments?.length && deliveryReviewKind(card.ask.question)}
 	<HubHomeAsk ask={card.ask} {send} {receipt} closeReview={close} />
 {:else}
-	<Modal isOpen {title} summary={card.project} variant="section" onClose={close}>
+	<Modal isOpen clampTitle {title} summary={card.project} variant="section" onClose={close}>
 		<hx-div class="hb-detail" data-harness-component="board-detail">
 			<hx-div class="hb-detail-state">
 				{#if card.ask}<Pill tone="hh-tone po-state po-needs-you" state="needs-you"
