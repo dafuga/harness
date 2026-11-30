@@ -6,6 +6,23 @@ import type { WritingField } from '../../../src/components/shared-primitives/dic
 
 afterEach(() => vi.unstubAllGlobals());
 
+function mockRecognition(available?: () => Promise<string>) {
+	const recognition = Object.assign(new EventTarget(), {
+		start: vi.fn(),
+		abort: vi.fn(),
+		processLocally: false
+	});
+	const SpeechRecognition = Object.assign(
+		function () {
+			return recognition;
+		},
+		{ available }
+	);
+	vi.stubGlobal('window', { SpeechRecognition });
+	vi.stubGlobal('navigator', { language: 'en-US' });
+	return recognition;
+}
+
 test('live recognition revises only the dictated selection within the original field limit', () => {
 	const field = Object.assign(new EventTarget(), {
 		value: 'I old today.',
@@ -38,29 +55,17 @@ test('email fields dispatch dictated input without trying to move the caret', ()
 });
 
 test('browser recognition starts with local processing and aborts after disposal', async () => {
-	const start = vi.fn();
-	const abort = vi.fn();
 	const available = vi.fn(async () => 'available');
-	class Recognition extends EventTarget {
-		static available = available;
-		start = start;
-		abort = abort;
-		processLocally = false;
-		constructor() {
-			super();
-			start.mockImplementation(() => {
-				expect(this.processLocally).toBe(true);
-				this.dispatchEvent(new Event('start'));
-				this.dispatchEvent(
-					Object.assign(new Event('result'), {
-						results: [[{ transcript: 'Hello' }], [{ transcript: ' world' }]]
-					})
-				);
-			});
-		}
-	}
-	vi.stubGlobal('window', { SpeechRecognition: Recognition });
-	vi.stubGlobal('navigator', { language: 'en-US' });
+	const recognition = mockRecognition(available);
+	recognition.start.mockImplementation(() => {
+		expect(recognition.processLocally).toBe(true);
+		recognition.dispatchEvent(new Event('start'));
+		recognition.dispatchEvent(
+			Object.assign(new Event('result'), {
+				results: [[{ transcript: 'Hello' }], [{ transcript: ' world' }]]
+			})
+		);
+	});
 	const events = { started: vi.fn(), result: vi.fn(), ended: vi.fn() };
 	const fetch = vi.fn();
 	vi.stubGlobal('fetch', fetch);
@@ -69,17 +74,12 @@ test('browser recognition starts with local processing and aborts after disposal
 	expect(available).toHaveBeenCalledWith({ langs: ['en-US'], processLocally: true });
 	expect(events.result).toHaveBeenCalledExactlyOnceWith('Hello world');
 	dispose();
-	expect(abort).toHaveBeenCalledOnce();
+	expect(recognition.abort).toHaveBeenCalledOnce();
 	expect(fetch).not.toHaveBeenCalled();
 });
 
 test('a network-only browser stays editable without starting recognition', async () => {
-	const start = vi.fn();
-	class Recognition extends EventTarget {
-		start = start;
-	}
-	vi.stubGlobal('window', { SpeechRecognition: Recognition });
-	vi.stubGlobal('navigator', { language: 'en-US' });
+	const { start } = mockRecognition();
 	const events = { started: vi.fn(), result: vi.fn(), ended: vi.fn() };
 	browserDictation(events);
 	await vi.waitFor(() =>
@@ -89,15 +89,8 @@ test('a network-only browser stays editable without starting recognition', async
 });
 
 test('stopping while local capability is checked never activates the microphone later', async () => {
-	const start = vi.fn();
 	const availability = Promise.withResolvers<string>();
-	class Recognition extends EventTarget {
-		static available = () => availability.promise;
-		processLocally = false;
-		start = start;
-	}
-	vi.stubGlobal('window', { SpeechRecognition: Recognition });
-	vi.stubGlobal('navigator', { language: 'en-US' });
+	const { start } = mockRecognition(() => availability.promise);
 	const events = { started: vi.fn(), result: vi.fn(), ended: vi.fn() };
 	browserDictation(events)();
 	availability.resolve('available');
