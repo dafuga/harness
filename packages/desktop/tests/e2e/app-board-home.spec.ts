@@ -1,5 +1,6 @@
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import type { TestInfo } from '@playwright/test';
 import { sampleClock, sampleHome } from './app-board-sample';
 import { projectFixture } from './ui-project-fixture';
 import {
@@ -151,6 +152,17 @@ for (const surface of ['mac', 'phone'] as const)
 		expect(JSON.stringify(await sent(page))).toContain('canvas');
 	});
 
+async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
+	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
+	await page.getByRole('button', { name: /^Open chat with / }).first().click();
+	const chat = page.getByRole('complementary', { name: / chat$/ });
+	await expect(chat).toBeVisible();
+	await captureBoardState(page, info, 'agents-tab-chat');
+	await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
+	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close / }));
+}
+
 for (const surface of ['mac', 'phone'] as const)
 	test(`the dock lists agents with a question first and opens their chat (${surface})`, async ({
 		page
@@ -176,6 +188,11 @@ for (const surface of ['mac', 'phone'] as const)
 		await chat.getByRole('textbox').fill('Show the grid first.');
 		await chat.getByRole('button', { name: /Send/ }).click();
 		await expect.poll(async () => JSON.stringify(await sent(page))).toContain('grid first');
+		if (surface === 'phone') {
+			await page.reload();
+			await emulatePhoneSafeArea(page);
+			await checkPhoneAgentsTabChat(page, info);
+		}
 	});
 
 test('the dock follows the Mac app to its other pages', async ({ page }) => {
