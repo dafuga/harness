@@ -87,7 +87,6 @@ function assertWatchdogEffects(trace: string) {
 		{ operation: 'watchdog-cos', alerts: [{ item_id: itemId, host: node }] }
 	]);
 }
-
 async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string) {
 	const request = nativeTrackerArgs(['watchdog', 'dry-run', '--item', 'abc123']).request;
 	expect(request).toEqual({ method: 'GET', path: '/watchdog/dry-run?item=abc123' });
