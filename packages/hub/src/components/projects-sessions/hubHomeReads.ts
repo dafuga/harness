@@ -1,11 +1,16 @@
 // @harness-uid u_evpsejqo7k
-import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { resolveHomeDecision } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import type {
+	HomeChatInput,
+	HomeChatReceipt
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import { readHome } from './hubHomeClient';
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
+import type { Reading, Readings } from './hubHomeSource.types';
 export type { HubHomeReadOptions, HubHomeReads } from './hubHomeReads.types';
 
 const followMs = 5 * 60_000;
@@ -72,6 +77,40 @@ function homeSender(
 		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
 		if (message.kind === 'answer' && receipt.status !== 'refused') follower.read();
 		return receipt;
+	};
+}
+
+async function freshHomeDecision(
+	message: HomeChatInput,
+	state: Readings,
+	isCurrent: () => boolean,
+	refresh: () => Promise<void>
+) {
+	if (!state.cached || (message.kind !== 'answer' && !message.armed)) return message;
+	if (!state.fresh) await refresh();
+	return state.fresh && isCurrent()
+		? resolveHomeDecision(state.cached?.snapshot ?? null, message)
+		: null;
+}
+
+/** Sends a displayed choice only while its account and reader still match. */
+export function guardedHomeSender(
+	state: Readings,
+	reading: Reading,
+	actor: () => string | undefined,
+	refresh: () => Promise<void>
+): HubHomeReads['send'] {
+	return async (message) => {
+		const reads = reading.reads;
+		const account = state.account;
+		const refused = { id: message.id, status: 'refused' } as const;
+		if (!reads || actor() !== account) return refused;
+		const isCurrent = () => reading.reads === reads && actor() === account;
+		const current = await freshHomeDecision(message, state, isCurrent, refresh);
+		if (!current || !isCurrent()) return refused;
+		const result = await reads.send(current);
+		if (message.kind === 'answer' && result.status === 'refused' && isCurrent()) await refresh();
+		return result;
 	};
 }
 

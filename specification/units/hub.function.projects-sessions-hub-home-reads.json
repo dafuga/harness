@@ -15,6 +15,7 @@
 		"symbols": [
 			"HubHomeReadOptions",
 			"HubHomeReads",
+			"guardedHomeSender",
 			"hubHomeReads",
 			"LinkedHomeSession",
 			"HubHomeReadOptions",
@@ -24,6 +25,26 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "guardedHomeSender.state",
+				"type": "Readings",
+				"required": true
+			},
+			{
+				"name": "guardedHomeSender.reading",
+				"type": "Reading",
+				"required": true
+			},
+			{
+				"name": "guardedHomeSender.actor",
+				"type": "() => string | undefined",
+				"required": true
+			},
+			{
+				"name": "guardedHomeSender.refresh",
+				"type": "() => Promise<void>",
+				"required": true
+			},
 			{
 				"name": "hubHomeReads.options",
 				"type": "HubHomeReadOptions",
@@ -41,6 +62,39 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "guardedHomeSender",
+				"inputs": [
+					{
+						"name": "guardedHomeSender.state",
+						"type": "Readings",
+						"required": true
+					},
+					{
+						"name": "guardedHomeSender.reading",
+						"type": "Reading",
+						"required": true
+					},
+					{
+						"name": "guardedHomeSender.actor",
+						"type": "() => string | undefined",
+						"required": true
+					},
+					{
+						"name": "guardedHomeSender.refresh",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardedHomeSender",
+						"type": "HubHomeReads['send']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "hubHomeReads",
 				"inputs": [
@@ -81,6 +135,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-home-source-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
@@ -92,6 +151,11 @@
 		},
 		{
 			"unit": "reports.component.explorer-ui-explorer-kit-spec-document-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
 			"via": "import",
 			"origin": "derived"
 		},

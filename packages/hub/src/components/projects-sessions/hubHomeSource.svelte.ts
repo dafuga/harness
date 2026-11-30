@@ -1,24 +1,20 @@
 // @harness-uid u_pfflsnhfco
 import { getContext, setContext, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
-import {
-	resolveHomeDecision,
-	listedHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
-	HomeChatInput,
 	HomeChatReceipt,
 	OwnerHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
 import { homeSnapshot } from './hubHomeClient';
-import { hubHomeReads } from './hubHomeReads';
+import { guardedHomeSender, hubHomeReads } from './hubHomeReads';
 import type { HubHomeReads } from './hubHomeReads.types';
 import type { HubHomeSource, Reading, Readings } from './hubHomeSource.types';
 
@@ -41,6 +37,15 @@ function saveReading(state: Readings, snapshot: OwnerHomeSnapshot) {
 	state.cached = record;
 }
 
+function finishRefresh(state: Readings) {
+	const snapshot = liveSnapshot(state);
+	if (snapshot) saveReading(state, snapshot);
+	else if (!state.cached && !state.fallback)
+		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
+	state.fresh = Boolean(snapshot);
+	state.updating = false;
+}
+
 async function refresh(state: Readings, reading: Reading, computersOnly = false) {
 	const reads = reading.reads;
 	if (!reads) return;
@@ -48,13 +53,7 @@ async function refresh(state: Readings, reading: Reading, computersOnly = false)
 	state.fresh = false;
 	state.updating = true;
 	await (computersOnly ? reads.computers() : reads.read());
-	if (reading.reads !== reads || reading.readTurn !== turn) return;
-	const snapshot = liveSnapshot(state);
-	if (snapshot) saveReading(state, snapshot);
-	else if (!state.cached && !state.fallback)
-		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
-	state.fresh = Boolean(snapshot);
-	state.updating = false;
+	if (reading.reads === reads && reading.readTurn === turn) finishRefresh(state);
 }
 
 function refreshAll(state: Readings, reading: Reading) {
@@ -114,26 +113,12 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {
 	return {
-		/** Without a reading there is nothing to send through, so the message is not accepted. */
-		async send(message: HomeChatInput): Promise<HomeChatReceipt> {
-			const reads = reading.reads;
-			const refused = { id: message.id, status: 'refused' } as const;
-			if (!reads || browser.session.actor?.id !== state.account) return refused;
-			const account = state.account;
-			const answer = message.kind === 'answer';
-			if ((answer || message.armed) && state.cached) {
-				if (!state.fresh) await refresh(state, reading);
-				if (reads !== reading.reads || !state.fresh || browser.session.actor?.id !== account)
-					return refused;
-				const resolved = resolveHomeDecision(state.cached?.snapshot ?? null, message);
-				if (!resolved) return refused;
-				message = resolved;
-			}
-			const result = await reads.send(message);
-			if (answer && result.status === 'refused' && reads === reading.reads)
-				await refresh(state, reading);
-			return result;
-		},
+		send: guardedHomeSender(
+			state,
+			reading,
+			() => browser.session.actor?.id,
+			() => refresh(state, reading)
+		),
 		async receipt(id: string) {
 			const reads = reading.reads;
 			const result = await browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id });

@@ -4098,6 +4098,30 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
 			"reason": "Hub validates the displayed option against the latest published Home snapshot."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Hub Home sends choices against the current question using the shared decision resolver."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Hub Home uses the shared snapshot projection for its visible computers."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Hub Home reads and writes the shared Home types."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Hub Home restores and publishes snapshots through the shared cache."
 		}
 	]
 }
