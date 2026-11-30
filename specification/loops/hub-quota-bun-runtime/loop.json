@@ -2,7 +2,7 @@
 	"name": "hub-quota-bun-runtime",
 	"goal": "The installed Tracker, compiled with Bun, counts model usage from local transcripts",
 	"createdAt": "2026-11-30T10:26:30.748Z",
-	"updatedAt": "2026-11-30T10:29:56.740Z",
+	"updatedAt": "2026-11-30T10:31:59.767Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,27 +25,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:30:41.338Z",
+			"evidence": "61c5ab61f5: same test also reads via test/support/trackerQuotaBunProbe.ts under bun 1.2.18; failed 'to deeply equal'. Recorded by loop record."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:30:44.579Z",
+			"evidence": "78621719ef: chunked file.read + StringDecoder replaces FileHandle.readLines in quotaTranscriptFiles.ts; regression test unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:30:49.105Z",
+			"evidence": "78621719ef: unchanged test passed, recorded by loop record --phase green."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:31:30.550Z",
+			"evidence": "siblings-c01e9ad9-329a-4ae7-97fc-9150c5ef6484.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T10:31:59.767Z",
+			"evidence": "tracker-quota-usage and tracker-quota-telemetry 4/4; eslint and prettier clean; units check valid (2667). Real transcripts on primary under Bun 1.2.18: claude+codex, 2.1-2.6 s, longest event-loop gap 9 ms, RSS 243-273 MiB. No UI change."
 		}
 	],
 	"evaluators": [
