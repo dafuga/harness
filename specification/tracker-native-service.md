@@ -300,6 +300,11 @@ operator verifies the stopped database and chooses a rollback.
   GitHub sources. It uses the existing source owner, cursor, and
   `adapter-runner.lock` beside the journal. The GitHub CLI binding uses an
   explicit, private account directory and the existing `tracked` label.
+  Each normal poll also lists all open issues with that label, independent
+  of the intake watermark. Chief of Staff receives one alert per issue
+  without a durable link to an existing, nondeleted Tracker item. Completed
+  items still count. A successful sweep clears the alert when the link
+  becomes valid or the issue leaves the open, tracked set.
 - **Dispatch watchdog.** A dispatch tick has two minutes to finish.
   On timeout the scheduler cancels that tick and resumes polling. The
   next tick reconciles reservations for which a host start may have
