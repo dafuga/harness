@@ -88,3 +88,8 @@ export type {
 	AgentToolScope,
 	PreparedAgentTool
 } from '../services/agents-providers/AgentToolSafetyService.types';
+export { XFeedService, xFeedToolName } from '../services/agents-providers/XFeedService';
+export type {
+	XFeedSnapshot,
+	XFeedSource
+} from '../services/agents-providers/x-feed-service/xFeed.types';

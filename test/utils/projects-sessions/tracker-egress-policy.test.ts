@@ -75,14 +75,14 @@ const request = (provider: 'codex' | 'claude') =>
 		selection: { provider, model: 'm', intelligence: 'high' }
 	}) as never;
 
-test('native launches without a policy keep the November 23 open-access commands', () => {
-	const codex = trackerManagedProviderCommand(
+test('native launches without a policy keep the November 23 open-access commands', async () => {
+	const codex = await trackerManagedProviderCommand(
 		{ native: base },
 		request('codex'),
 		'/b.md',
 		'darwin'
 	);
-	const claude = trackerManagedProviderCommand(
+	const claude = await trackerManagedProviderCommand(
 		{ native: base },
 		request('claude'),
 		'/b.md',
@@ -92,14 +92,24 @@ test('native launches without a policy keep the November 23 open-access commands
 	expect(claudeSettings(claude)).toEqual(modelLimit);
 });
 
-test('native launches with a policy drop the Codex sandbox bypass and add the allowlist', () => {
+test('native launches with a policy drop the Codex sandbox bypass and add the allowlist', async () => {
 	const native = { ...base, egress: { items: ['abc123def4'], policy } };
-	const codex = trackerManagedProviderCommand({ native }, request('codex'), '/b.md', 'darwin');
+	const codex = await trackerManagedProviderCommand(
+		{ native },
+		request('codex'),
+		'/b.md',
+		'darwin'
+	);
 	expect(codex?.argv).not.toContain('--dangerously-bypass-approvals-and-sandbox');
 	expect(codex?.argv).toEqual(
 		expect.arrayContaining(['-a', 'never', ...codexEgressArguments(policy)])
 	);
-	const claude = trackerManagedProviderCommand({ native }, request('claude'), '/b.md', 'darwin');
+	const claude = await trackerManagedProviderCommand(
+		{ native },
+		request('claude'),
+		'/b.md',
+		'darwin'
+	);
 	const egress = claudeEgressArguments(policy);
 	const allowlist = JSON.parse(egress[egress.indexOf('--settings') + 1]);
 	expect(claudeSettings(claude)).toEqual({ ...allowlist, ...modelLimit });
@@ -109,11 +119,21 @@ test('native launches with a policy drop the Codex sandbox bypass and add the al
 	expect(claude?.argv).not.toContain('--remote-control');
 });
 
-test('native launches for items outside the pilot keep open access even when a policy exists', () => {
+test('native launches for items outside the pilot keep open access even when a policy exists', async () => {
 	const native = { ...base, egress: { items: ['zzzzzzzzzz'], policy } };
-	const codex = trackerManagedProviderCommand({ native }, request('codex'), '/b.md', 'darwin');
+	const codex = await trackerManagedProviderCommand(
+		{ native },
+		request('codex'),
+		'/b.md',
+		'darwin'
+	);
 	expect(codex?.argv).toContain('--dangerously-bypass-approvals-and-sandbox');
-	const claude = trackerManagedProviderCommand({ native }, request('claude'), '/b.md', 'darwin');
+	const claude = await trackerManagedProviderCommand(
+		{ native },
+		request('claude'),
+		'/b.md',
+		'darwin'
+	);
 	expect(claudeSettings(claude)).toEqual(modelLimit);
 });
 

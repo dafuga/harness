@@ -49,21 +49,28 @@ function groupLimits(screen: string, now: number, other: boolean): HomeLimit[] {
 	});
 }
 
-function geminiSubscription(screen: string, now: number): HomeSubscription | null {
+/** Both windows of every group on screen, or null while the panel is still partly drawn. */
+function quotaLimits(screen: string, now: number): HomeLimit[] | null {
 	if (!screen.includes(quotaTitle)) return null;
 	const [, groups] = screen.split(/^\s*GEMINI MODELS\s*$/m);
 	if (!groups) return null;
 	const [gemini, others = ''] = groups.split(usageGroup);
 	const main = groupLimits(gemini, now, false);
 	const extra = groupLimits(others, now, true);
-	if (main.length !== 2 || (others && extra.length !== 2)) return null;
+	const complete = main.length === 2 && (!others || extra.length === 2);
+	return complete ? [...main, ...extra] : null;
+}
+
+function geminiSubscription(screen: string, now: number): HomeSubscription | null {
+	const limits = quotaLimits(screen, now);
+	if (!limits) return null;
 	return {
 		id: 'gemini',
 		provider: 'gemini',
 		plan: /\((Google AI (?:Ultra|Pro|Plus))\)/.exec(screen)?.[1] ?? null,
 		account: null,
 		readAt: new Date(now).toISOString(),
-		limits: [...main, ...extra],
+		limits,
 		credits: null,
 		history: [],
 		agents: []

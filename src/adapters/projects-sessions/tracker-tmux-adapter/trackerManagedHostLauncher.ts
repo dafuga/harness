@@ -88,7 +88,7 @@ async function startManagedSession(
 	const briefPath = join(runDirectory, 'brief.md');
 	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
-	const command = trackerManagedProviderCommand(profiles, input, briefPath, platform);
+	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
 	const rejected = existsSync(runDirectory)
 		? undefined

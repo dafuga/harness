@@ -6,7 +6,6 @@ import { CommentOutboxService } from '../../../../services/projects-sessions/Com
 import { ProjectionCacheService } from '../projection-cache-service/ProjectionCacheService';
 import { startTrackerRealtime } from '../tracker-realtime/startTrackerRealtime';
 import { createTrackerOverviewPublisher } from '../tracker-overview-publisher/createTrackerOverviewPublisher';
-import { startQuotaRefresh } from '../tracker-overview-publisher/liveQuotaSources';
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, protocol } from 'electron';
 import { safeStorage, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -110,7 +109,6 @@ function desktopBackend() {
 	const transport = new LocalTransportService();
 	const publisher = createTrackerOverviewPublisher({ authority, env: process.env });
 	publisher?.start();
-	if (app.isPackaged) startQuotaRefresh();
 	const stopRealtime = startTrackerRealtime({
 		publisher,
 		authority,
