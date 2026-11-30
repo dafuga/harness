@@ -170,7 +170,14 @@ export async function appBoard(
 		delayedCard?: string;
 	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online', viewport, home, delayedCard } = options;
+	const {
+		scheme = 'light',
+		answers = true,
+		state = 'online',
+		viewport,
+		home,
+		delayedCard
+	} = options;
 	await page.setViewportSize(viewport ?? sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });

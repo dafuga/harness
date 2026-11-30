@@ -8,6 +8,7 @@ import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
+import type { BrowserApi } from '../../utils/browserApi';
 import { readHome } from './hubHomeClient';
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
 import type { Reading, Readings } from './hubHomeSource.types';
@@ -110,6 +111,20 @@ export function guardedHomeSender(
 		if (!current || !isCurrent()) return refused;
 		const result = await reads.send(current);
 		if (message.kind === 'answer' && result.status === 'refused' && isCurrent()) await refresh();
+		return result;
+	};
+}
+
+/** A refused receipt refreshes the same Home reader that requested it. */
+export function guardedHomeReceipt(
+	api: BrowserApi,
+	reading: Reading,
+	refresh: () => Promise<void>
+) {
+	return async (id: string) => {
+		const reads = reading.reads;
+		const result = await api.get<HomeChatReceipt>('/api/hub-home/chat', { id });
+		if (result.status === 'refused' && reads === reading.reads) await refresh();
 		return result;
 	};
 }

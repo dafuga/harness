@@ -2,10 +2,7 @@
 import { getContext, setContext, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
-import type {
-	HomeChatReceipt,
-	OwnerHomeSnapshot
-} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
@@ -14,7 +11,7 @@ import type { HostedBrowser } from '../../utils/development-tooling/browserConte
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
 import { homeSnapshot } from './hubHomeClient';
-import { guardedHomeSender, hubHomeReads } from './hubHomeReads';
+import { guardedHomeReceipt, guardedHomeSender, hubHomeReads } from './hubHomeReads';
 import type { HubHomeReads } from './hubHomeReads.types';
 import type { HubHomeSource, Reading, Readings } from './hubHomeSource.types';
 
@@ -112,19 +109,10 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 }
 
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {
+	const refreshReading = () => refresh(state, reading);
 	return {
-		send: guardedHomeSender(
-			state,
-			reading,
-			() => browser.session.actor?.id,
-			() => refresh(state, reading)
-		),
-		async receipt(id: string) {
-			const reads = reading.reads;
-			const result = await browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id });
-			if (result.status === 'refused' && reads === reading.reads) await refresh(state, reading);
-			return result;
-		},
+		send: guardedHomeSender(state, reading, () => browser.session.actor?.id, refreshReading),
+		receipt: guardedHomeReceipt(browser.api, reading, refreshReading),
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),

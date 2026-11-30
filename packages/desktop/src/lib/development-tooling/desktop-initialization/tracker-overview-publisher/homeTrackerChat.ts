@@ -70,6 +70,19 @@ function deliveryStatus(response: Response): HomeChatReceipt['status'] {
 	return response.status < 500 ? 'refused' : 'unconfirmed';
 }
 
+function reviewedAsk(input: HomeChatInput, label: string) {
+	if (!input.choice) return {};
+	return {
+		reviewed_ask: {
+			question: input.question,
+			label,
+			effect: input.choice.effect,
+			confirm: input.choice.confirm ?? null,
+			since: input.choice.since
+		}
+	};
+}
+
 function chatBody(input: HomeChatInput, text: string, ask: HomeOpenAsk | undefined) {
 	if (input.kind !== 'answer') return { text: 'Hub message: ' + text };
 	// Only the fresh Tracker item can mark a disposable question as automation-owned.
@@ -87,15 +100,7 @@ function chatBody(input: HomeChatInput, text: string, ask: HomeOpenAsk | undefin
 				confirmed: input.confirmed === true,
 				by,
 				...review,
-				...(input.choice && {
-					reviewed_ask: {
-						question: input.question,
-						label: text,
-						effect: input.choice.effect,
-						confirm: input.choice.confirm ?? null,
-						since: input.choice.since
-					}
-				})
+				...reviewedAsk(input, text)
 			};
 }
 

@@ -97,7 +97,8 @@
 					aria-haspopup="dialog"
 					onclick={(event) => {
 						if (card.ask) askChief(display.row.itemId);
-						else chat?.open(event.currentTarget, { id: display.row.itemId, title: display.row.title });
+						else
+							chat?.open(event.currentTarget, { id: display.row.itemId, title: display.row.title });
 					}}>Open chat</hx-button
 				>
 				{#if card.pr}<hx-a

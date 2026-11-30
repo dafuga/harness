@@ -16,6 +16,7 @@
 			"HubHomeReadOptions",
 			"HubHomeReads",
 			"guardedHomeSender",
+			"guardedHomeReceipt",
 			"hubHomeReads",
 			"LinkedHomeSession",
 			"HubHomeReadOptions",
@@ -42,6 +43,21 @@
 			},
 			{
 				"name": "guardedHomeSender.refresh",
+				"type": "() => Promise<void>",
+				"required": true
+			},
+			{
+				"name": "guardedHomeReceipt.api",
+				"type": "BrowserApi",
+				"required": true
+			},
+			{
+				"name": "guardedHomeReceipt.reading",
+				"type": "Reading",
+				"required": true
+			},
+			{
+				"name": "guardedHomeReceipt.refresh",
 				"type": "() => Promise<void>",
 				"required": true
 			},
@@ -90,6 +106,34 @@
 					{
 						"name": "guardedHomeSender",
 						"type": "HubHomeReads['send']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "guardedHomeReceipt",
+				"inputs": [
+					{
+						"name": "guardedHomeReceipt.api",
+						"type": "BrowserApi",
+						"required": true
+					},
+					{
+						"name": "guardedHomeReceipt.reading",
+						"type": "Reading",
+						"required": true
+					},
+					{
+						"name": "guardedHomeReceipt.refresh",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardedHomeReceipt",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
