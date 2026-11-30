@@ -303,10 +303,11 @@
 				"errors": [
 					{
 						"name": "NativeSignInError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "The native account or credential generation changed while the outgoing draft request was in flight."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -374,14 +375,14 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
-			"origin": "derived"
+			"origin": "declared"
 		}
 	],
 	"runtime": {

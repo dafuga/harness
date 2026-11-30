@@ -20,6 +20,7 @@
 			"HubProjectionService.snapshot",
 			"HubProjectionService.designs",
 			"HubProjectionService.attachedCanvas",
+			"HubProjectionService.attachedDocument",
 			"HubProjectionService.registry",
 			"HubProjectionService.entity",
 			"HubProjectionService.history",
@@ -185,6 +186,30 @@
 				"name": "HubProjectionService.attachedCanvas.name",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "HubProjectionService.attachedDocument.actor",
+				"type": "Actor",
+				"required": true,
+				"description": "Verified Hub actor whose project membership permits the repository read."
+			},
+			{
+				"name": "HubProjectionService.attachedDocument.repo",
+				"type": "string",
+				"required": true,
+				"description": "GitHub owner and repository name recorded on the attachment."
+			},
+			{
+				"name": "HubProjectionService.attachedDocument.ref",
+				"type": "string",
+				"required": true,
+				"description": "Full pinned Git commit recorded by Tracker when the document was attached."
+			},
+			{
+				"name": "HubProjectionService.attachedDocument.path",
+				"type": "string",
+				"required": true,
+				"description": "Repository-relative path of the attached Markdown file."
 			},
 			{
 				"name": "HubProjectionService.registry.actor",
@@ -677,6 +702,11 @@
 						}
 					]
 				]
+			},
+			{
+				"name": "HubProjectionService.attachedDocument",
+				"type": "Promise<TrackerAttachmentDocument>",
+				"description": "Markdown and supported inline images reconstructed from the pinned revision."
 			}
 		],
 		"errors": [
@@ -1137,8 +1167,14 @@
 						"type": "unknown"
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Project or canvas unavailable",
+						"type": "thrown",
+						"description": "Membership is denied, the selected revision or canvas is missing, or the selected canvas cannot be read."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "HubProjectionService.attachedCanvas",
@@ -1170,8 +1206,83 @@
 						"type": "unknown"
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Pinned canvas unavailable",
+						"type": "thrown",
+						"description": "The caller lacks a project for the repository, the pinned canvas is absent, or its manifest cannot be read."
+					},
+					{
+						"name": "Pinned canvas refused",
+						"type": "thrown",
+						"description": "The canvas name or commit is invalid, the source revision does not match, or the manifest or artboard payload exceeds the read limit."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "HubProjectionService.attachedDocument",
+				"inputs": [
+					{
+						"name": "HubProjectionService.attachedDocument.actor",
+						"type": "Actor",
+						"required": true,
+						"description": "Verified Hub actor whose project membership permits the repository read."
+					},
+					{
+						"name": "HubProjectionService.attachedDocument.repo",
+						"type": "string",
+						"required": true,
+						"description": "GitHub owner and repository name recorded on the attachment."
+					},
+					{
+						"name": "HubProjectionService.attachedDocument.ref",
+						"type": "string",
+						"required": true,
+						"description": "Full pinned Git commit recorded by Tracker when the document was attached."
+					},
+					{
+						"name": "HubProjectionService.attachedDocument.path",
+						"type": "string",
+						"required": true,
+						"description": "Repository-relative path of the attached Markdown file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubProjectionService.attachedDocument",
+						"type": "Promise<TrackerAttachmentDocument>",
+						"description": "Markdown and supported inline images reconstructed from the pinned revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "not-found",
+						"type": "thrown",
+						"description": "The attached repository is not listed in an authorized Hub project or the requested document is missing."
+					},
+					{
+						"name": "ref-mismatch",
+						"type": "thrown",
+						"description": "The source adapter did not resolve the requested pinned commit."
+					},
+					{
+						"name": "metadata-too-large",
+						"type": "thrown",
+						"description": "The committed document is larger than the Tracker Markdown limit."
+					},
+					{
+						"name": "artifact-corrupt",
+						"type": "thrown",
+						"description": "The returned Git blob bytes failed the source integrity check."
+					},
+					{
+						"name": "Source service refusal",
+						"type": "thrown",
+						"description": "Membership, repository access, or GitHub source retrieval failed."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "HubProjectionService.registry",
@@ -1682,6 +1793,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.hub-catalog",
 			"via": "import",
 			"origin": "derived"
@@ -1717,6 +1833,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.hub-raw",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.hub-records",
 			"via": "import",
 			"origin": "derived"
@@ -1738,6 +1859,11 @@
 		},
 		{
 			"unit": "hub.service.hub-evidence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-ask-attachments-snapshot-repository-document",
 			"via": "import",
 			"origin": "derived"
 		}

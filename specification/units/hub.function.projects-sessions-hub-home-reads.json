@@ -96,11 +96,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.function.planning-collaboration-canvas-manifest",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
@@ -109,6 +104,11 @@
 			"unit": "reports.module.projects-sessions-realtime-coalesced",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "declared"
 		}
 	],
 	"runtime": {

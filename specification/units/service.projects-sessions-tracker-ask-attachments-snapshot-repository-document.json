@@ -4,8 +4,8 @@
 	"uid": "u_77xldqp546",
 	"kind": "service",
 	"title": "snapshotRepositoryDocument",
-	"responsibility": "Owns the snapshotRepositoryDocument service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Builds a Tracker document snapshot from a pinned repository file and its bounded repository images.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -14,27 +14,36 @@
 		"symbols": ["snapshotRepositoryDocument"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "snapshotRepositoryDocument.source",
 				"type": "TrackerAttachmentSource & { ref: string }",
-				"required": true
+				"required": true,
+				"description": "Repository, document path and pinned ref selected before reading any files."
 			},
 			{
 				"name": "snapshotRepositoryDocument.reader",
-				"type": "TrackerAttachmentReader",
-				"required": true
+				"type": "Pick<TrackerAttachmentReader, 'file'>",
+				"required": true,
+				"description": "File reader bound to the repository and immutable ref, called for the document and supported images."
 			}
 		],
 		"outputs": [
 			{
 				"name": "snapshotRepositoryDocument",
-				"type": "Promise<TrackerAttachmentDocument>"
+				"type": "Promise<TrackerAttachmentDocument>",
+				"description": "The original Markdown and any readable repository images that fit the attachment limits."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Document read failed",
+				"type": "thrown",
+				"description": "The file reader rejected the primary Markdown read. Unreadable optional images are omitted."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "snapshotRepositoryDocument",
@@ -42,22 +51,31 @@
 					{
 						"name": "snapshotRepositoryDocument.source",
 						"type": "TrackerAttachmentSource & { ref: string }",
-						"required": true
+						"required": true,
+						"description": "Repository, document path and pinned ref selected before reading any files."
 					},
 					{
 						"name": "snapshotRepositoryDocument.reader",
-						"type": "TrackerAttachmentReader",
-						"required": true
+						"type": "Pick<TrackerAttachmentReader, 'file'>",
+						"required": true,
+						"description": "File reader bound to the repository and immutable ref, called for the document and supported images."
 					}
 				],
 				"outputs": [
 					{
 						"name": "snapshotRepositoryDocument",
-						"type": "Promise<TrackerAttachmentDocument>"
+						"type": "Promise<TrackerAttachmentDocument>",
+						"description": "The original Markdown and any readable repository images that fit the attachment limits."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Document read failed",
+						"type": "thrown",
+						"description": "The file reader rejected the primary Markdown read. Unreadable optional images are omitted."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
