@@ -12,10 +12,8 @@ import type {
 	PublishedShapes
 } from './pipeline.types';
 
-export async function beginArtifacts(
-	{ out, feature, item, verificationFiles }: PipelineOptions,
-	scope: PipelineScope
-) {
+export async function beginArtifacts(options: PipelineOptions, scope: PipelineScope) {
+	const { out, feature, item, verificationFiles } = options;
 	await mkdir(out, { mode: 0o700 });
 	await mkdir(join(out, 'drafts'), { mode: 0o700 });
 	await saveJson(join(out, 'feature.json'), feature);
@@ -52,10 +50,11 @@ export function appendEvent(out: string, event: object): void {
 }
 
 export async function publishTasks(
-	{ out, feature, verificationFiles }: PipelineOptions,
+	options: PipelineOptions,
 	modules: PlannedModule[],
 	drafts: Draft[]
 ): Promise<void> {
+	const { out, feature, verificationFiles } = options;
 	const staged = join(out, '.reviewed-tasks');
 	await mkdir(staged, { mode: 0o700 });
 	for (const [index, unit] of modules.entries()) {

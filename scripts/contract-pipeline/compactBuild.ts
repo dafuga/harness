@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../src/services/agents-providers/ModuleTaskWorkerService';
+import { TaskQueueContentionError } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { appendEvent } from './pipelineArtifacts';
 import { compactTask } from './compactTask';
 
@@ -29,9 +30,12 @@ async function main() {
 					const worker = new ModuleTaskWorkerService(root, compactTask(task, out, 0.4), run.item, {
 						allowTaskChecks: true
 					});
-					const result = await worker
-						.once('compact-' + (index + 1), [task.module.id], stop.signal)
-						.catch(() => ({ status: 'failed' }));
+					const result = await runCompactWorker(
+						worker,
+						'compact-' + (index + 1),
+						task.module.id,
+						stop.signal
+					).catch(() => ({ status: 'failed' }));
 					if (result.status !== 'review') failures++;
 					appendEvent(out, {
 						event: 'build-result',
@@ -55,11 +59,11 @@ async function queuedContracts(out: string) {
 	const root = process.cwd();
 	const service = new ModuleTaskService(root);
 	const { tasks } = await service.list();
-	const owned = tasks.filter((task) => task.feature.id === feature.id && task.status === 'queued');
+	const admitted = tasks.filter((task) => task.feature.id === feature.id);
 	const units = new Set(run.units);
 	if (
-		owned.length !== units.size ||
-		owned.some(
+		admitted.length !== units.size ||
+		admitted.some(
 			(task) =>
 				!units.delete(task.module.id) ||
 				task.sourceCommit !== run.sourceCommit ||
@@ -67,7 +71,24 @@ async function queuedContracts(out: string) {
 		)
 	)
 		throw new Error('Admit every locked task with its pinned verification files before building.');
-	return { root, run, owned };
+	return { root, run, owned: admitted.filter((task) => task.status === 'queued') };
+}
+
+async function runCompactWorker(
+	worker: ModuleTaskWorkerService,
+	id: string,
+	unit: string,
+	signal: AbortSignal
+) {
+	for (let attempt = 0; ; attempt++) {
+		signal.throwIfAborted();
+		try {
+			return await worker.once(id, [unit], signal);
+		} catch (error) {
+			if (!(error instanceof TaskQueueContentionError) || attempt >= 3) throw error;
+			await Bun.sleep((attempt + 1) * 200);
+		}
+	}
 }
 
 if (import.meta.main)

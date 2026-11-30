@@ -4,7 +4,7 @@
 	"uid": "u_h2cj5iwl23",
 	"kind": "script",
 	"title": "contract-pipeline",
-	"responsibility": "Plans a registered module scope, validates Sonnet-authored contracts against owner-published connections and emits locked Haiku module tasks.",
+	"responsibility": "Plans and checks Sonnet contracts and runs isolated Haiku builds with scoped source and verification.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -13,6 +13,8 @@
 			"scripts/contract-pipeline/arbitrateChanges.ts",
 			"scripts/contract-pipeline/checkDraft.ts",
 			"scripts/contract-pipeline/checkedCall.ts",
+			"scripts/contract-pipeline/compactBuild.ts",
+			"scripts/contract-pipeline/compactTask.ts",
 			"scripts/contract-pipeline/draftPhase.ts",
 			"scripts/contract-pipeline/liveAdapters.ts",
 			"scripts/contract-pipeline/loadScope.ts",
@@ -33,6 +35,7 @@
 			"uniqueNames",
 			"checkedCall",
 			"completeJobs",
+			"compactTask",
 			"draftContracts",
 			"spotCount",
 			"expectedModel",
@@ -174,6 +177,24 @@
 				"type": "Promise<T>[]",
 				"required": true,
 				"description": "Work promises that must all settle before returning or reporting a failure."
+			},
+			{
+				"name": "compactTask.task",
+				"type": "ModuleTask",
+				"required": true,
+				"description": "The admitted module task with its immutable wanted contract, assigned source and any verification files."
+			},
+			{
+				"name": "compactTask.out",
+				"type": "string",
+				"required": true,
+				"description": "The private run directory where model and token receipts are appended."
+			},
+			{
+				"name": "compactTask.budget",
+				"type": "number",
+				"required": true,
+				"description": "The API-equivalent maximum for each exact-model request."
 			},
 			{
 				"name": "draftContracts.phase",
@@ -374,29 +395,10 @@
 				"description": "The published connection name to resolve."
 			},
 			{
-				"name": "beginArtifacts.out",
-				"type": "string",
+				"name": "beginArtifacts.options",
+				"type": "PipelineOptions",
 				"required": true,
-				"description": "The private output directory of this pipeline run."
-			},
-			{
-				"name": "beginArtifacts.feature",
-				"type": "TaskFeature",
-				"required": true,
-				"description": "The module task feature identifier, goal and summary."
-			},
-			{
-				"name": "beginArtifacts.item",
-				"type": "string",
-				"required": true,
-				"description": "The active Tracker item that receives peer messages."
-			},
-			{
-				"name": "beginArtifacts.verificationFiles",
-				"type": "Record<string, string[]> | undefined",
-				"required": false,
-				"description": "Optional verification paths keyed by selected module ID. Omission leaves them absent from the run receipt.",
-				"default": null
+				"description": "The run options with the output path, Tracker item, feature and optional committed verification files."
 			},
 			{
 				"name": "beginArtifacts.scope",
@@ -477,23 +479,10 @@
 				"description": "The timing, model, checker or peer event to append as one JSON record."
 			},
 			{
-				"name": "publishTasks.out",
-				"type": "string",
+				"name": "publishTasks.options",
+				"type": "PipelineOptions",
 				"required": true,
-				"description": "The private output directory of this pipeline run."
-			},
-			{
-				"name": "publishTasks.feature",
-				"type": "TaskFeature",
-				"required": true,
-				"description": "The module task feature identifier, goal and summary."
-			},
-			{
-				"name": "publishTasks.verificationFiles",
-				"type": "Record<string, string[]> | undefined",
-				"required": false,
-				"description": "Optional disjoint verification paths keyed by selected module ID. Omission leaves them absent from the tasks.",
-				"default": null
+				"description": "The run options with the output path, feature and optional disjoint verification files for the locked tasks."
 			},
 			{
 				"name": "publishTasks.modules",
@@ -577,8 +566,8 @@
 				"name": "publishShapes.previous",
 				"type": "PublishedShapes",
 				"required": false,
-				"description": "Connection shapes published before an approved change. Defaults to an empty map.",
-				"default": "new Map()"
+				"default": "new Map()",
+				"description": "Connection shapes published before an approved change. Defaults to an empty map."
 			},
 			{
 				"name": "retainExternalBoundaries.map",
@@ -836,6 +825,11 @@
 				"name": "draftBatchSchema",
 				"type": "Zod schema",
 				"description": "Validates 2 to 13 structured contract drafts keyed by their assigned module IDs."
+			},
+			{
+				"name": "compactTask",
+				"type": "TaskRunner",
+				"description": "A Haiku runner that reads only assigned files, validates all returned edit indexes before writing and exposes model usage to the normal module worker."
 			}
 		],
 		"errors": [
@@ -1043,6 +1037,38 @@
 						"description": "Rejects with a job failure after every submitted job settles."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "compactTask",
+				"inputs": [
+					{
+						"name": "compactTask.task",
+						"type": "ModuleTask",
+						"required": true,
+						"description": "The admitted module task with its immutable wanted contract, assigned source and any verification files."
+					},
+					{
+						"name": "compactTask.out",
+						"type": "string",
+						"required": true,
+						"description": "The private run directory where model and token receipts are appended."
+					},
+					{
+						"name": "compactTask.budget",
+						"type": "number",
+						"required": true,
+						"description": "The API-equivalent maximum for each exact-model request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactTask",
+						"type": "TaskRunner",
+						"description": "A Haiku runner that reads only assigned files, validates all returned edit indexes before writing and exposes model usage to the normal module worker."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -1515,29 +1541,10 @@
 				"name": "beginArtifacts",
 				"inputs": [
 					{
-						"name": "beginArtifacts.out",
-						"type": "string",
+						"name": "beginArtifacts.options",
+						"type": "PipelineOptions",
 						"required": true,
-						"description": "The private output directory of this pipeline run."
-					},
-					{
-						"name": "beginArtifacts.feature",
-						"type": "TaskFeature",
-						"required": true,
-						"description": "The module task feature identifier, goal and summary."
-					},
-					{
-						"name": "beginArtifacts.item",
-						"type": "string",
-						"required": true,
-						"description": "The active Tracker item that receives peer messages."
-					},
-					{
-						"name": "beginArtifacts.verificationFiles",
-						"type": "Record<string, string[]> | undefined",
-						"required": false,
-						"description": "Optional verification paths keyed by selected module ID. Omission leaves them absent from the run receipt.",
-						"default": null
+						"description": "The run options with the output path, Tracker item, feature and optional committed verification files."
 					},
 					{
 						"name": "beginArtifacts.scope",
@@ -1718,23 +1725,10 @@
 				"name": "publishTasks",
 				"inputs": [
 					{
-						"name": "publishTasks.out",
-						"type": "string",
+						"name": "publishTasks.options",
+						"type": "PipelineOptions",
 						"required": true,
-						"description": "The private output directory of this pipeline run."
-					},
-					{
-						"name": "publishTasks.feature",
-						"type": "TaskFeature",
-						"required": true,
-						"description": "The module task feature identifier, goal and summary."
-					},
-					{
-						"name": "publishTasks.verificationFiles",
-						"type": "Record<string, string[]> | undefined",
-						"required": false,
-						"description": "Optional disjoint verification paths keyed by selected module ID. Omission leaves them absent from the tasks.",
-						"default": null
+						"description": "The run options with the output path, feature and optional disjoint verification files for the locked tasks."
 					},
 					{
 						"name": "publishTasks.modules",
@@ -1906,8 +1900,8 @@
 						"name": "publishShapes.previous",
 						"type": "PublishedShapes",
 						"required": false,
-						"description": "Connection shapes published before an approved change. Defaults to an empty map.",
-						"default": "new Map()"
+						"default": "new Map()",
+						"description": "Connection shapes published before an approved change. Defaults to an empty map."
 					}
 				],
 				"outputs": [
@@ -2030,6 +2024,16 @@
 		},
 		{
 			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
 			"via": "import",
 			"origin": "derived"
 		}

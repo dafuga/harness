@@ -19,6 +19,7 @@
 			"ModuleTaskService.constructor",
 			"ModuleTaskService.feature",
 			"ModuleTaskService.add",
+			"ModuleTaskService.addBatch",
 			"ModuleTaskService.list",
 			"ModuleTaskService.schema",
 			"ModuleTaskService.show",
@@ -82,6 +83,12 @@
 					}
 				],
 				"unknownReason": "The task definition is raw input until it passes the task schema."
+			},
+			{
+				"name": "ModuleTaskService.addBatch.inputs",
+				"type": "unknown[]",
+				"required": true,
+				"description": "A nonempty list of task definitions with wanted contracts, each for an active unit at the same committed source revision."
 			},
 			{
 				"name": "ModuleTaskService.show.id",
@@ -834,6 +841,11 @@
 						"intelligence": "medium"
 					}
 				]
+			},
+			{
+				"name": "ModuleTaskService.addBatch",
+				"type": "Promise<{ tasks: ModuleTask[]; commit: string | undefined }>",
+				"description": "Resolves with the admitted tasks in input order and the Git queue commit containing the complete batch."
 			}
 		],
 		"errors": [
@@ -1001,6 +1013,42 @@
 						"name": "SyntaxError",
 						"type": "thrown",
 						"description": "Thrown when committed queue JSON cannot be parsed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ModuleTaskService.addBatch",
+				"inputs": [
+					{
+						"name": "ModuleTaskService.addBatch.inputs",
+						"type": "unknown[]",
+						"required": true,
+						"description": "A nonempty list of task definitions with wanted contracts, each for an active unit at the same committed source revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModuleTaskService.addBatch",
+						"type": "Promise<{ tasks: ModuleTask[]; commit: string | undefined }>",
+						"description": "Resolves with the admitted tasks in input order and the Git queue commit containing the complete batch."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects if the batch is empty or any task has an inactive module, missing goal, unknown feature or duplicate immutable task ID."
+					},
+					{
+						"name": "ZodError",
+						"type": "propagated",
+						"description": "Rejects if a task definition or committed queue fails its schema."
+					},
+					{
+						"name": "TaskQueueContentionError",
+						"type": "propagated",
+						"description": "Rejects if another queue writer prevents the atomic Git update after retries."
 					}
 				],
 				"errorStatus": "declared"

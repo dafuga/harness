@@ -41,7 +41,7 @@ export class ModuleTaskService {
 		const { tasks, commit } = await this.addBatch([input]);
 		return { task: tasks[0], commit };
 	}
-	async addBatch(inputs: unknown[]) {
+	async addBatch(inputs: unknown[]): Promise<{ tasks: ModuleTask[]; commit: string | undefined }> {
 		if (!inputs.length) throw new ExpectedCliError('Provide at least one module task.');
 		const entries = inputs.map((input) => {
 			const parsed = taskInputSchema.parse(input);
