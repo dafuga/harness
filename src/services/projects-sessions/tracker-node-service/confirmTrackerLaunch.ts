@@ -136,7 +136,7 @@ function remoteRunner(runtime: TrackerNativeRuntimeService, node: string) {
 function pendingResponse(reason: string, node: string, id: string, status: number) {
 	return Response.json(
 		{
-			error: `Launch pending: ${reason} on ${node}. Start ETA unavailable. Cancel with tracker unlaunch ${id}.`,
+			error: `Launch pending: ${reason} on ${node}. Start ETA unavailable. Check tracker show ${id}, or cancel with tracker unlaunch ${id}.`,
 			launch_state: 'pending',
 			launch_eta: null,
 			reason,
