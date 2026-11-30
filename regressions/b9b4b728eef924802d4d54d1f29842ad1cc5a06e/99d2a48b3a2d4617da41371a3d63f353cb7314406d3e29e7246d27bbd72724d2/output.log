@@ -1,0 +1,117 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'playwright test "$@"' -- hub-home-live-overview.spec.ts "--workers=1" --grep "recorded Tracker jobs"
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5797"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] (node:839430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:839455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:839426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] (node:839426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:839627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop: recorded Tracker jobs appear as cards on the board (3.7s)
+(node:839777) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/e2e/hub-home-live-overview.spec.ts:28:2 › phone: recorded Tracker jobs appear as cards on the board (4.1s)
+  ✘  3 tests/e2e/hub-home-live-overview.spec.ts:28:2 › tablet: recorded Tracker jobs appear as cards on the board (1.6s)
+(node:840118) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop-dark: recorded Tracker jobs appear as cards on the board (1.3s)
+(node:840242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/e2e/hub-home-live-overview.spec.ts:28:2 › phone-light: recorded Tracker jobs appear as cards on the board (4.1s)
+
+
+  1) tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop: recorded Tracker jobs appear as cards on the board 
+
+    Error: the overloaded computer name fits beside its status and session count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at hub-home-live-fixture.ts:183
+
+      181 | 		.locator('strong')
+      182 | 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
+    > 183 | 	expect(nameFits, 'the overloaded computer name fits beside its status and session count').toBe(
+          | 	                                                                                          ^
+      184 | 		true
+      185 | 	);
+      186 | 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
+        at expectComputerWorkload (/tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-fixture.ts:183:92)
+        at /tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-overview.spec.ts:48:3
+
+    Error Context: test-results/hub-home-live-overview-des-f35b1-ppear-as-cards-on-the-board/error-context.md
+
+  2) tests/e2e/hub-home-live-overview.spec.ts:28:2 › tablet: recorded Tracker jobs appear as cards on the board 
+
+    Error: the overloaded computer name fits beside its status and session count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at hub-home-live-fixture.ts:183
+
+      181 | 		.locator('strong')
+      182 | 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
+    > 183 | 	expect(nameFits, 'the overloaded computer name fits beside its status and session count').toBe(
+          | 	                                                                                          ^
+      184 | 		true
+      185 | 	);
+      186 | 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
+        at expectComputerWorkload (/tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-fixture.ts:183:92)
+        at /tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-overview.spec.ts:48:3
+
+    Error Context: test-results/hub-home-live-overview-tab-2c22a-ppear-as-cards-on-the-board/error-context.md
+
+  3) tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop-dark: recorded Tracker jobs appear as cards on the board 
+
+    Error: the overloaded computer name fits beside its status and session count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at hub-home-live-fixture.ts:183
+
+      181 | 		.locator('strong')
+      182 | 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
+    > 183 | 	expect(nameFits, 'the overloaded computer name fits beside its status and session count').toBe(
+          | 	                                                                                          ^
+      184 | 		true
+      185 | 	);
+      186 | 	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
+        at expectComputerWorkload (/tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-fixture.ts:183:92)
+        at /tmp/harness-snapshot-xdaNLk/source/packages/hub/tests/e2e/hub-home-live-overview.spec.ts:48:3
+
+    Error Context: test-results/hub-home-live-overview-des-f277d-ppear-as-cards-on-the-board/error-context.md
+
+  3 failed
+    tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop: recorded Tracker jobs appear as cards on the board 
+    tests/e2e/hub-home-live-overview.spec.ts:28:2 › tablet: recorded Tracker jobs appear as cards on the board 
+    tests/e2e/hub-home-live-overview.spec.ts:28:2 › desktop-dark: recorded Tracker jobs appear as cards on the board 
+  2 passed (25.1s)
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:e2e" exited with code 1
