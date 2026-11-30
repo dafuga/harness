@@ -1,0 +1,405 @@
+/* @harness-uid u_f3lzkye6ta */
+/* Reminders page: a Monday-start month grid with a selected-day panel and a Next list on desktop
+   (1440 px); a seven-day strip with the selected day's list on iPhone (390 px). Colours come from
+   --hx-* tokens only, so light and dark follow the theme. */
+
+.hc-page {
+	display: block;
+	color: var(--hx-color-text);
+}
+
+.hc-page button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.hc-page button:focus-visible {
+	outline: var(--hx-border-thick) solid var(--hx-color-primary);
+	outline-offset: 2px;
+}
+
+.hc-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+	margin-bottom: var(--hx-space-16);
+}
+
+.hc-title {
+	margin: 0;
+	font-size: var(--hx-type-size-xl);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hc-head-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+}
+
+.hc-card {
+	background: var(--hx-color-surface);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	padding: var(--hx-space-16);
+	min-width: 0;
+}
+
+.hc-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-8);
+	margin-bottom: var(--hx-space-12);
+}
+
+.hc-card-head h3 {
+	margin: 0;
+	font-size: var(--hx-type-size-base);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hc-link {
+	color: var(--hx-color-primary);
+	font-size: var(--hx-type-size-sm);
+	min-height: var(--hx-space-44);
+	padding: 0 var(--hx-space-8);
+}
+
+.hc-secondary,
+.hc-icon {
+	min-height: var(--hx-space-44);
+	min-width: var(--hx-space-44);
+	padding: 0 var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-control);
+	font-size: var(--hx-type-size-sm);
+}
+
+.hc-icon {
+	font-size: var(--hx-type-size-lg);
+	padding: 0;
+}
+
+.hc-primary {
+	min-height: var(--hx-space-44);
+	padding: 0 var(--hx-space-16);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hc-primary:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Desktop and phone layouts share markup; the breakpoint decides which one shows. */
+.hc-phone {
+	display: none;
+}
+
+.hc-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	gap: var(--hx-space-16);
+	align-items: start;
+}
+
+.hc-stack {
+	display: grid;
+	gap: var(--hx-space-16);
+}
+
+.hc-wk,
+.hc-month {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.hc-wk span {
+	padding: var(--hx-space-6) var(--hx-space-8);
+	font-size: var(--hx-type-size-xs);
+	color: var(--hx-color-text-muted);
+}
+
+.hc-day {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--hx-space-2);
+	min-height: 96px;
+	padding: var(--hx-space-6);
+	text-align: left;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	border-left: var(--hx-border-thin) solid var(--hx-color-border);
+	min-width: 0;
+	overflow: hidden;
+}
+
+.hc-day[aria-pressed='true'] {
+	background: var(--hx-color-primary-wash);
+}
+
+.hc-day.hc-out {
+	color: var(--hx-color-text-muted);
+}
+
+.hc-num {
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hc-today .hc-num {
+	color: var(--hx-color-primary);
+}
+
+.hc-ev {
+	display: block;
+	font-size: var(--hx-type-size-2xs);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: 1px var(--hx-space-4);
+	border-radius: var(--hx-radius-small);
+	background: var(--hx-color-info-soft);
+}
+
+.hc-ev-work {
+	background: var(--hx-color-primary-soft);
+}
+
+.hc-more {
+	font-size: var(--hx-type-size-2xs);
+	color: var(--hx-color-text-muted);
+}
+
+.hc-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+}
+
+.hc-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--hx-space-8);
+	min-height: var(--hx-space-44);
+	padding: var(--hx-space-8) 0;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+}
+
+.hc-row:first-child {
+	border-top: 0;
+}
+
+.hc-row-text {
+	min-width: 0;
+	display: grid;
+	gap: var(--hx-space-2);
+}
+
+.hc-row-title {
+	font-weight: var(--hx-style-weight-semibold);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hc-row-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-6);
+	font-size: var(--hx-type-size-xs);
+	color: var(--hx-color-text-supporting);
+	min-width: 0;
+}
+
+.hc-row-context {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hc-chip {
+	font-size: var(--hx-type-size-xs);
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
+}
+
+.hc-chip-due {
+	background: var(--hx-color-error-soft);
+	color: var(--hx-color-error);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hc-done {
+	min-height: var(--hx-space-44);
+	min-width: var(--hx-space-44);
+	color: var(--hx-color-primary);
+	font-size: var(--hx-type-size-sm);
+}
+
+.hc-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-2);
+	padding: 0 var(--hx-space-6);
+	border-radius: var(--hx-radius-pill);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	font-size: var(--hx-type-size-2xs);
+	white-space: nowrap;
+}
+
+.hc-tag svg {
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+.hc-empty {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+	padding: var(--hx-space-8) 0;
+}
+
+.hc-list {
+	display: grid;
+	gap: var(--hx-space-12);
+}
+
+.hc-week-card {
+	padding: var(--hx-space-8);
+	margin-bottom: var(--hx-space-12);
+}
+
+.hc-week {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: var(--hx-space-4);
+}
+
+.hc-wd {
+	display: grid;
+	justify-items: center;
+	gap: var(--hx-space-2);
+	min-height: var(--hx-space-44);
+	border-radius: var(--hx-radius-control);
+	font-size: var(--hx-type-size-xs);
+}
+
+.hc-wd[aria-pressed='true'] {
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+
+.hc-dot {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	border-radius: var(--hx-radius-round);
+}
+
+.hc-dot-on {
+	background: var(--hx-color-text-muted);
+}
+
+.hc-dot-due {
+	background: var(--hx-color-error);
+}
+
+.hc-new-form {
+	display: grid;
+	gap: var(--hx-space-12);
+}
+
+.hc-field {
+	display: grid;
+	gap: var(--hx-space-4);
+}
+
+.hc-label {
+	font-size: var(--hx-type-size-xs);
+	color: var(--hx-color-text-supporting);
+}
+
+.hc-input {
+	min-height: var(--hx-space-44);
+	padding: 0 var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font: inherit;
+	min-width: 0;
+}
+
+.hc-area-picker {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--hx-space-8);
+}
+
+.hc-area-choice {
+	min-height: var(--hx-space-44);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-control);
+}
+
+.hc-area-choice[aria-pressed='true'] {
+	border-color: var(--hx-color-primary);
+	background: var(--hx-color-primary-wash);
+}
+
+.hc-when {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--hx-space-8);
+}
+
+.hc-error {
+	color: var(--hx-color-error);
+	font-size: var(--hx-type-size-sm);
+	margin: 0;
+}
+
+.hc-form-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--hx-space-8);
+}
+
+/* Phone: 390 px wide, 16 px gutters, no horizontal scroll. */
+@media (max-width: 760px) {
+	.hc-desktop {
+		display: none;
+	}
+
+	.hc-phone {
+		display: block;
+		padding: 0 var(--hx-space-16);
+		max-width: 100%;
+		overflow-x: hidden;
+	}
+
+	.hc-page .hc-head {
+		margin-bottom: var(--hx-space-12);
+	}
+
+	.hc-page .hc-title {
+		font-size: var(--hx-type-size-lg);
+	}
+}
