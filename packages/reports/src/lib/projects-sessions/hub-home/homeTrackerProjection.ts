@@ -1,20 +1,22 @@
 // @harness-uid u_3fnmp7mnr4
-import { trackerPersonalAgent } from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
 import { listHomeReminders } from './homeReminders';
 import { homeText, openQuestion } from './homeTrackerText';
-import { projectOverviewSnapshot } from '../project-overview/projectOverviewSnapshot';
+import {
+	projectOverviewOf,
+	projectOverviewSnapshot
+} from '../project-overview/projectOverviewSnapshot';
 import type {
 	TrackerItemRecord,
 	TrackerSources
 } from '../project-overview/projectOverviewTracker.types';
 import type {
-	HomeAgent,
 	HomePlan,
 	HomeProviderReadings,
 	HomeTrackerProject,
 	OwnerHomeSnapshot
 } from './hubHome.types';
 import { buildHomeAgents } from './homeTrackerAgents';
+import { homeItemArea, isOwnerHomeItem } from './homeItemArea';
 import { listHomeSchedule } from './homeSchedule';
 import { buildHomeOpenAsks } from './homeOpenAsks';
 import { homeProviderReadingIsStale } from './homeProviderPayload';
@@ -67,6 +69,21 @@ function planState(item: TrackerItemRecord): HomePlan['state'] {
 	return item.resolved && item.answer ? 'approved' : 'draft';
 }
 
+/** What only a read Tracker can say. Agents also hold the owner's personal ones, marked by area. */
+function trackerLists(
+	sources: TrackerSources,
+	{ shown, work }: { shown: TrackerItemRecord[]; work: TrackerItemRecord[] },
+	now: number
+) {
+	const owned = projectOverviewOf(sources, now, isOwnerHomeItem);
+	return {
+		...(sources.providerPreference && { providerPreference: sources.providerPreference }),
+		projectDirectory: listTrackerProjects(work),
+		reminders: listHomeReminders(shown, now),
+		agents: buildHomeAgents(owned, { ...sources, items: shown })
+	};
+}
+
 export function buildHomeSnapshot(
 	sources: TrackerSources | null,
 	providers: HomeProviderReadings,
@@ -76,23 +93,16 @@ export function buildHomeSnapshot(
 		sources?.items.filter(
 			(item) => !item.deleted && !item.sensitive && item.status !== 'ignored'
 		) ?? [];
-	const items = shown.filter((item) => !trackerPersonalAgent(item.agent));
-	const overview = sources
-		? projectOverviewSnapshot(sources, now)
-		: { status: 'unavailable' as const };
-	const agents: HomeAgent[] = sources ? buildHomeAgents(overview, { ...sources, items }) : [];
+	// Plans, the project directory and the schedule stay work only, as does the overview itself.
+	const work = shown.filter((item) => homeItemArea(item.agent) === 'work');
 	return {
-		overview,
-		...(sources?.providerPreference && { providerPreference: sources.providerPreference }),
-		...(sources && {
-			projectDirectory: listTrackerProjects(items),
-			reminders: listHomeReminders(shown, now)
-		}),
-		agents,
-		openAsks: buildHomeOpenAsks(items),
-		plans: listPlans(items),
+		overview: sources ? projectOverviewSnapshot(sources, now) : { status: 'unavailable' },
+		...(sources ? trackerLists(sources, { shown, work }, now) : { agents: [] }),
+		// Open asks hold the owner's personal ones too, each marked with its area.
+		openAsks: buildHomeOpenAsks(shown),
+		plans: listPlans(work),
 		...listHomeSchedule(
-			{ items, runs: sources?.runs ?? [] },
+			{ items: work, runs: sources?.runs ?? [] },
 			homeProviderReadingIsStale(providers.routinesReadAt, now) ? [] : (providers.routines ?? []),
 			now
 		),

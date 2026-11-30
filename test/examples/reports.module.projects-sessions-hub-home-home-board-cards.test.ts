@@ -148,7 +148,7 @@ test('Caps visible cards without losing totals', () => {
 	const board = buildHomeBoard(works, Date.parse('2026-01-03T00:00:00.000Z'));
 	expect(board.cards).toHaveLength(15);
 	expect(board.counts).toEqual([
-		{ project: 'Project', todo: 16, progress: 0, blocked: 0, done: 0 }
+		{ project: 'Project', area: 'work', todo: 16, progress: 0, blocked: 0, done: 0 }
 	]);
 	expect(board.cards[0]?.row.key).toBe('work-15');
 	record('caps-visible-cards-without-losing-totals', 'buildHomeBoard', {
@@ -172,7 +172,9 @@ test('Keeps only recent finished work', () => {
 	old.item.notes_log = [{ at: '2026-01-02T01:00:00.000Z', text: 'old note' }];
 	const board = buildHomeBoard([recent, old], now);
 	expect(board.cards.map((card) => card.row.key)).toEqual(['recent']);
-	expect(board.counts).toEqual([{ project: 'Project', todo: 0, progress: 0, blocked: 0, done: 1 }]);
+	expect(board.counts).toEqual([
+		{ project: 'Project', area: 'work', todo: 0, progress: 0, blocked: 0, done: 1 }
+	]);
 	expect(board.cards[0]).not.toHaveProperty('notes');
 	record('keeps-only-recent-finished-work', 'buildHomeBoard', {
 		name: 'two day done work remains; eight day work expires without notes',

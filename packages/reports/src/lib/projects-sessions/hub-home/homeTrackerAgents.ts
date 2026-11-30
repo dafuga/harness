@@ -6,6 +6,7 @@ import type {
 } from '../project-overview/projectOverviewTracker.types';
 import type { HomeAgent, HomeAgentTask, HomeMessage } from './hubHome.types';
 import { homeAskFields } from './homeAskOptions';
+import { homeItemArea } from './homeItemArea';
 import { homeText, openQuestion } from './homeTrackerText';
 import { noSubAgents } from './homeDirectAgents';
 import { cosChatItem, homeThreadMessages, liveRunId } from './homeTrackerThread';
@@ -72,6 +73,7 @@ function homeAgent(card: OverviewCard, sources: TrackerSources): HomeAgent {
 	return {
 		id: card.agent,
 		name: card.agent,
+		area: homeItemArea(card.agent),
 		state: agentState(card, isOffline(sources, machine)),
 		sessions: card.liveSessions,
 		tasks: liveTasks(card, sources),
@@ -111,13 +113,15 @@ function liveTasks(card: OverviewCard, sources: TrackerSources): HomeAgentTask[]
 		});
 }
 
+/** At most fifty agents of each area, so personal agents never crowd a work agent out. */
 export function buildHomeAgents(overview: OverviewSnapshot, sources: TrackerSources): HomeAgent[] {
 	if (overview.status !== 'ready') return [];
+	const listed = { work: 0, personal: 0 };
 	return overview.projects
 		.map((card) => homeAgent(card, sources))
 		.sort(
 			(left, right) =>
 				precedence[left.state] - precedence[right.state] || left.name.localeCompare(right.name)
 		)
-		.slice(0, 50);
+		.filter((agent) => listed[agent.area ?? 'work']++ < 50);
 }

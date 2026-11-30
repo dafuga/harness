@@ -6,7 +6,7 @@ import {
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { trackerFleetQuotaUsage } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
-import { parseHomePayload } from './homePayload';
+import { homeArea, parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
 	z
@@ -43,6 +43,7 @@ const row = z.object({
 
 const project = z.object({
 	agent: short,
+	area: homeArea,
 	running: count,
 	totalRows: count.optional(),
 	blockedRows: count.optional(),
@@ -60,6 +61,7 @@ const board = z.object({
 			z.object({
 				column: boardColumn,
 				project: short,
+				area: homeArea,
 				row,
 				priority: z.enum(['urgent', 'normal', 'low']).optional(),
 				due: time.nullish(),
@@ -81,7 +83,16 @@ const board = z.object({
 		)
 		.max(8000),
 	counts: z
-		.array(z.object({ project: short, todo: count, progress: count, blocked: count, done: count }))
+		.array(
+			z.object({
+				project: short,
+				area: homeArea,
+				todo: count,
+				progress: count,
+				blocked: count,
+				done: count
+			})
+		)
 		.max(400)
 });
 
@@ -111,7 +122,14 @@ const liveOverview = z.object({
 					})
 					.optional(),
 				sessions: z
-					.array(z.object({ key: text(300), title: text(500), origin: short.nullable() }))
+					.array(
+						z.object({
+							key: text(300),
+							title: text(500),
+							area: homeArea,
+							origin: short.nullable()
+						})
+					)
 					.max(100)
 					.optional(),
 				utilization: trackerUtilizationSchema.optional()

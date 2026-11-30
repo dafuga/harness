@@ -6,6 +6,7 @@ import type {
 } from '../project-overview/projectOverviewTracker.types';
 import { compareOverviewMachines } from '../project-overview/projectOverviewItems';
 import type { HomeComputer, HomeComputerSession } from './homeLive.types';
+import { homeItemArea } from './homeItemArea';
 import { homeText } from './homeTrackerText';
 
 const maxListedSessions = 100;
@@ -21,7 +22,9 @@ export function buildHomeMachines(
 	listed: ReadonlySet<string>
 ): HomeComputer[] {
 	const titles = new Map(
-		sources.items.filter(({ id }) => listed.has(id)).map(({ id, title }) => [id, title])
+		sources.items
+			.filter(({ id }) => listed.has(id))
+			.map(({ id, title, agent }) => [id, { title, area: homeItemArea(agent) }])
 	);
 	const all = [...runs.values()].flat();
 	const byNode = Map.groupBy(all.filter(isActiveHomeRun), (run) => run.node);
@@ -39,7 +42,7 @@ function homeComputer(
 	machine: TrackerMachineRecord,
 	local: TrackerRunRecord[],
 	known: ReadonlyMap<string, TrackerRunRecord>,
-	titles: ReadonlyMap<string, string>
+	titles: ReadonlyMap<string, Pick<HomeComputerSession, 'title' | 'area'>>
 ): HomeComputer {
 	const { node, status, remoteRuns, remoteRunRefs, resources, utilization } = machine;
 	const reasons = machine.reasons?.flatMap((reason) => homeText(reason, 200) ?? []);
@@ -48,8 +51,12 @@ function homeComputer(
 	const runs = runsOnComputer(local, known, remoteRunRefs);
 	const sessions = [...runs].flatMap(([key, run]): HomeComputerSession[] => {
 		if (!run) return [];
-		const title = homeText(titles.get(run.item_id), 500);
-		return title ? [{ key: homeText(key, 300) ?? '', title, origin: homeText(run.node, 200) }] : [];
+		const shown = titles.get(run.item_id);
+		const title = homeText(shown?.title, 500);
+		if (!title) return [];
+		return [
+			{ key: homeText(key, 300) ?? '', title, area: shown?.area, origin: homeText(run.node, 200) }
+		];
 	});
 	return {
 		name,

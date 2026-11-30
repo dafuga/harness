@@ -8,6 +8,7 @@ import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
 import type { HomeChatInput, HomeChatReceipt } from './homeChat.types';
+import type { HomeArea } from './homeScope.types';
 
 export type * from './homeChat.types';
 
@@ -53,6 +54,8 @@ export type HomeAskConfirm = 'deploy' | 'money' | 'secret';
 export interface HomeAgent {
 	id: string;
 	name: string;
+	/** Work or personal. Older publishers omit it and list only work agents. */
+	area?: HomeArea;
 	state: HomeAgentState;
 	/** Live Tracker runs on computers that are not offline. An agent is working when this is above zero. */
 	sessions: number;
@@ -82,6 +85,8 @@ export interface HomeOpenAsk {
 	/** The Tracker project that asked; the same value as that agent's id. */
 	agentId: string;
 	agentName: string;
+	/** The asking agent's area. Older publishers omit it and send only work asks. */
+	area?: HomeArea;
 	title: string;
 	question: string;
 	options: HomeAskOption[];

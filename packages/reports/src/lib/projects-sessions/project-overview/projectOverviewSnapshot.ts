@@ -8,6 +8,7 @@ import type {
 } from './projectOverview.types';
 import type {
 	IncludedTrackerItem,
+	TrackerItemRecord,
 	TrackerRunRecord,
 	TrackerSources
 } from './projectOverviewTracker.types';
@@ -35,6 +36,18 @@ const STATE_RANK: Record<ProjectState, number> = {
 
 /** Project validated tracker records into the overview. Pure: the same records and time give the same snapshot. */
 export function projectOverviewSnapshot(sources: TrackerSources, now: number): OverviewSnapshot {
+	return projectOverviewOf(sources, now, isIncludedItem);
+}
+
+/**
+ * @pure The same projection over the items `include` keeps. The overview that can be shared always
+ * uses the card rule above; only the owner's own Home passes a wider one.
+ */
+export function projectOverviewOf(
+	sources: TrackerSources,
+	now: number,
+	include: (item: TrackerItemRecord) => item is IncludedTrackerItem
+): OverviewSnapshot {
 	// Labels are sanitized for display only; the offline set and run joins keep the raw node names.
 	const offline = new Set(
 		sources.machines
@@ -49,7 +62,7 @@ export function projectOverviewSnapshot(sources: TrackerSources, now: number): O
 			...(utilization && { utilization })
 		}))
 		.sort(compareOverviewMachines);
-	const items = sources.items.filter(isIncludedItem);
+	const items = sources.items.filter(include);
 	const liveByItem = countLiveRuns(sources.runs, new Set(items.map((item) => item.id)), offline);
 	const cards = [...groupByAgent(items).entries()]
 		.map(([agent, rows]) => buildCard(agent, rows, liveByItem, now))

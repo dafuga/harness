@@ -10,6 +10,7 @@ import type {
 } from '../project-overview/projectOverviewTracker.types';
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
+import type { HomeArea } from './homeScope.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 
 /**
@@ -47,6 +48,8 @@ export interface HomeWorkRow {
 
 export interface HomeWorkProject {
 	agent: string;
+	/** Work or personal. Older publishers omit it and list only work projects. */
+	area?: HomeArea;
 	/** Live runs on computers that are not offline. */
 	running: number;
 	/** Total run and task rows before the response size limit. Absent on older Macs. */
@@ -74,6 +77,8 @@ export interface HomeComputerResources {
 export interface HomeComputerSession {
 	key: string;
 	title: string;
+	/** The item's area. Older publishers omit it and name only work sessions. */
+	area?: HomeArea;
 	origin: string | null;
 }
 
@@ -92,9 +97,9 @@ export interface HomeLiveOverview {
 	readAt: string;
 	projects: HomeWorkProject[];
 	machines: HomeComputer[];
-	/** Live runs of private or ignored items: counted, never described. */
+	/** Live runs of private or ignored items: counted, never described. Personal runs are listed. */
 	hiddenRuns: number;
-	/** Distinct project and owner pairs with visible live runs, before project or row truncation. */
+	/** Distinct project and owner pairs with visible live runs, work and personal, before truncation. */
 	runningAgentCount?: number;
 	/** Every task by column with a week of finished ones. Older Mac apps omit it. */
 	board?: HomeBoard;

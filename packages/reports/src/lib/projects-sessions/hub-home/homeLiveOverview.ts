@@ -1,6 +1,5 @@
 // @harness-uid u_dpe5j4r3is
 import { DAY_MS, isoTime } from '../project-overview/projectOverviewItems';
-import { isIncludedItem } from '../project-overview/projectOverviewPrivacy';
 import type {
 	IncludedTrackerItem,
 	TrackerItemRecord,
@@ -14,10 +13,11 @@ import type {
 	HomeWorkState,
 	ItemWork
 } from './homeLive.types';
+import { homeItemArea, isOwnerHomeItem } from './homeItemArea';
 import { homeText } from './homeTrackerText';
 import { buildHomeMachines, isActiveHomeRun } from './buildHomeMachines';
 import { homeLaunchPause } from './homeSchedule';
-import { queuedReason, workRow } from './homeWorkRows';
+import { workRow } from './homeWorkRows';
 import { buildHomeBoard } from './homeBoardCards';
 
 export const homeLiveLimits = { projects: 200, rows: 100 } as const;
@@ -86,6 +86,7 @@ function workProject(agent: string, works: ItemWork[]) {
 	const rows = works.flatMap(itemRows).sort(byAttention);
 	const project: HomeWorkProject = {
 		agent: homeText(agent, 200) ?? 'No project',
+		area: homeItemArea(agent),
 		running: rows.filter((row) => row.state === 'running').length,
 		blockedRows: rows.filter((row) => row.state === 'blocked').length,
 		waitingRows: rows.filter((row) => row.state === 'queued' || row.state === 'offline').length,
@@ -115,10 +116,13 @@ function runsByItem(runs: TrackerRunRecord[]) {
 	return Map.groupBy(unique.values(), (run) => run.item_id);
 }
 
-/** An item that may be described. One without a project is still work, so it is kept. */
+/**
+ * An item that may be described: the owner's work and personal items. One without a project is
+ * still work, so it is kept.
+ */
 function listed(item: TrackerItemRecord): IncludedTrackerItem | null {
 	const named = { ...item, agent: item.agent || 'No project' };
-	return isIncludedItem(named) ? named : null;
+	return isOwnerHomeItem(named) ? named : null;
 }
 
 function activeAgentCount(
@@ -152,7 +156,8 @@ function boardWork(work: ItemWork) {
 
 /**
  * @pure Every project, session and run these Tracker records hold. Private and ignored items are
- * never described; their live runs are only counted, so the totals stay honest.
+ * never described; their live runs are only counted, so the totals stay honest. Personal items are
+ * described and marked with their area: this overview is answered only to the owner's own devices.
  */
 export function buildHomeLiveOverview(sources: TrackerSources, now: number): HomeLiveOverview {
 	const offline = new Set(

@@ -52,7 +52,7 @@ const plan = { ...weekly, id: 'plan-1', kind: 'plan', remindAt: null, due: null 
 const sources = { items: [weekly, ask, hidden, finished, plan], runs: [], machines: [] };
 const home = () => buildHomeSnapshot(sources, noProviders, now);
 
-test('personal items are listed only as reminders, soonest first', () => {
+test('personal items are reminders, soonest first, and reach only the owner’s agents and asks', () => {
 	const snapshot = home();
 	expect(snapshot.reminders).toEqual([
 		{
@@ -76,12 +76,24 @@ test('personal items are listed only as reminders, soonest first', () => {
 			updatedAt: updated_at
 		}
 	]);
-	expect(snapshot.openAsks).toEqual([]);
-	expect(snapshot.agents).toEqual([]);
+	expect(snapshot.openAsks).toMatchObject([
+		{ itemId: 'hotel-1', agentId: 'dad', area: 'personal' }
+	]);
+	expect(snapshot.agents.map(({ id, area, state }) => ({ id, area, state }))).toEqual([
+		{ id: 'dad', area: 'personal', state: 'needs-you' },
+		{ id: 'personal', area: 'personal', state: 'idle' }
+	]);
+	const live = buildHomeLiveOverview(sources, now);
+	expect(live.projects.map(({ agent, area }) => ({ agent, area }))).toEqual([
+		{ agent: 'dad', area: 'personal' },
+		{ agent: 'personal', area: 'personal' }
+	]);
+	expect(JSON.stringify([snapshot, live])).not.toContain('secret-1');
+	// Everything that is work only, and the overview that can be shared, still leaves them out.
 	expect(snapshot.plans).toEqual([]);
+	expect(snapshot.projectDirectory).toEqual([]);
 	expect([...snapshot.scheduled, ...(snapshot.overdue ?? [])]).toEqual([]);
 	expect(snapshot.overview).toMatchObject({ projects: [] });
-	expect(buildHomeLiveOverview(sources, now).projects).toEqual([]);
 });
 
 test('done and snooze write only to a reminder still armed for the shown time', async () => {
