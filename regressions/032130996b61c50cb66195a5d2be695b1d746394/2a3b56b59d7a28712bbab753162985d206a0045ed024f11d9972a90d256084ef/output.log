@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Ibv5YD/source
+
+ ❯ test/services/projects-sessions/tracker-slot-invariants.test.ts (16 tests | 1 failed | 15 skipped) 2861ms
+   ↓ claude: a done run's live pane is flagged after 5 min for every item status
+   ↓ claude: a blocked run's live pane is flagged after 5 min for every item status
+   ↓ claude: a abandoned run's live pane is flagged after 5 min for every item status
+   ↓ claude: a failed run's live pane is flagged after 5 min for every item status
+   ↓ claude: a timed_out run's live pane is flagged after 5 min for every item status
+   ↓ claude: keep-alive exceptions hold the finished-run alert back
+   ↓ claude: a running run idle at its composer is flagged after 15 min
+   ↓ codex: a done run's live pane is flagged after 5 min for every item status
+   ↓ codex: a blocked run's live pane is flagged after 5 min for every item status
+   ↓ codex: a abandoned run's live pane is flagged after 5 min for every item status
+   ↓ codex: a failed run's live pane is flagged after 5 min for every item status
+   ↓ codex: a timed_out run's live pane is flagged after 5 min for every item status
+   ↓ codex: keep-alive exceptions hold the finished-run alert back
+   ↓ codex: a running run idle at its composer is flagged after 15 min
+   ↓ a run the launcher finishes in the same poll is never reported as idle
+   × the Chief of Staff message lists the held slots for each computer 2823ms
+     → expected '-F -t %1 #{==:#{session_name}|#{sessi…' to contain 'Slots by computer: daniel-primary-mbp…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-slot-invariants.test.ts > the Chief of Staff message lists the held slots for each computer
+AssertionError: expected '-F -t %1 #{==:#{session_name}|#{sessi…' to contain 'Slots by computer: daniel-primary-mbp…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Slots by computer: daniel-primary-mbp: 1/1 launcher slots[39m
+[31m+ -F -t %1 #{==:#{session_name}|#{session_created}|#{pid}|#{pane_id}|#{pane_pid}|#{window_activity}|#{cursor_x}|#{cursor_y}|#{pane_in_mode}|#{pane_dead}|#{pane_input_off}|#{session_attached}|#{session_windows}|#{window_panes}|#{pane_current_command},auto-leak00-r1|1795608000|71|%1|200|1795608005|2|1|0|0|0|0|1|1|claude} send-keys -t %1 -l 'Continue the current task. Flag only true blockers on the Tracker item and keep working on everything else.' ; display-message -p tracker-watchdog-sent[39m
+[31m+ -F -t %900 #{==:#{session_name}|#{session_created}|#{pid}|#{pane_id}|#{pane_pid}|#{window_activity}|#{cursor_x}|#{cursor_y}|#{pane_in_mode}|#{pane_dead}|#{pane_input_off}|#{session_attached}|#{session_windows}|#{window_panes}|#{pane_current_command},cos|1795608000|71|%900|200|0|2|1|0|0|0|0|1|1|claude} send-keys -t %900 -l 'Tracker watchdog alerts for Chief of Staff. Review these items. Watchdog receipts: 0a0934e0f234030136226801,f6b9635a0e98fb2dd5a03a51 || [leak00] Run #1 is still running but auto-leak00-r1 has been idle at its composer for more than 15 minutes. It holds a launcher slot. | [leak00] Run #1 is still running but auto-leak00-r1 has been idle at its composer for more than 15 minutes. It holds a launcher slot.' ; display-message -p tracker-watchdog-sent[39m
+[31m+[39m
+
+ ❯ test/services/projects-sessions/tracker-slot-invariants.test.ts:211:27
+    209|   expect(Buffer.byteLength(message)).toBeGreaterThan(0);
+    210|   expect(Buffer.byteLength(message)).toBeLessThanOrEqual(450);
+    211|   expect(hub.tmuxInput()).toContain('Slots by computer: daniel-primary…
+       |                           ^
+    212|   expect(hub.tmuxInput()).toContain('harbor-mbp-2: 0/8 held');
+    213|   expect(hub.tmuxInput()).toMatch(/Watchdog receipts: [\da-f]{24},[\da…
+ ❯ test/services/projects-sessions/tracker-slot-invariants.test.ts:64:5
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  12:20:13
+   Duration  8.34s (transform 1.28s, setup 135ms, collect 1.72s, tests 2.86s, environment 0ms, prepare 62ms)
+
