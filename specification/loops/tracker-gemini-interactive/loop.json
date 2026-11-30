@@ -1,0 +1,61 @@
+{
+	"name": "tracker-gemini-interactive",
+	"goal": "Keep managed Gemini Tracker chats interactive in tmux, deliver Hub messages and replies, and preserve exit diagnostics.",
+	"createdAt": "2026-11-30T20:30:58.605Z",
+	"updatedAt": "2026-11-30T20:32:23.712Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:32:21.905Z",
+			"evidence": "Tracker runs #1907 #1939 #1944 declared readiness and exited 0; agy help confirms --print exits after one turn and --prompt-interactive continues."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:32:23.712Z",
+			"evidence": "Managed Gemini launcher test requires --print and ends on the first response. Change its mock to distinguish persistent interactive launch, terminal exit diagnostics and model preflight. Existing Hub idle composer tests omit Gemini. Unit mocks replace the provider executable, so no subscription request is possible. One live Neon medium round trip should take about 1–3 minutes and use the existing subscription with G1 credits disabled."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
