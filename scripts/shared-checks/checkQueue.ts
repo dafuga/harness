@@ -36,15 +36,32 @@ export class CheckQueue {
 		this.db.exec(schema);
 	}
 
-	add(request: CheckRequest, superseded?: string): void {
-		this.db
+	add(request: CheckRequest, superseded?: string): string {
+		return this.db
 			.transaction(() => {
 				if (superseded) cancelRequest(this.db, request.repo, superseded, request);
+				else if (request.exact && !request.release && request.item) {
+					const pending = this.pendingExact(request);
+					if (pending) return pending;
+				}
 				this.db
 					.query('INSERT INTO requests (id, priority, request) VALUES (?, ?, ?)')
 					.run(request.id, priority[request.priority], JSON.stringify(request));
+				return request.id;
 			})
 			.immediate();
+	}
+
+	private pendingExact(request: CheckRequest): string | undefined {
+		return this.db
+			.query<{ id: string }, [string, string, string, string | null]>(
+				`SELECT id FROM requests WHERE result IS NULL
+					AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
+					AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
+					AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
+					ORDER BY rowid LIMIT 1`
+			)
+			.get(request.repo, request.commit, request.item!, request.base ?? null)?.id;
 	}
 
 	cancel(repo: string, id: string): CheckResult {
