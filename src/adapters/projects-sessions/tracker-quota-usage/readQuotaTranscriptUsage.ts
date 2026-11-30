@@ -77,13 +77,13 @@ function transcriptReader(
 ) {
 	const session = quotaSession(provider, transcriptId(provider, path));
 	let owner = owners.get(quotaAttempt(path) ?? '');
-	let codex = codexQuotaEvents(session, owner?.model);
+	const codex = codexQuotaEvents(session, owner?.model);
 	return (line: string) => {
 		if (!relevantLine(provider, line)) return;
 		const row = quotaLine(line);
 		owner ??= transcriptOwner(row, owners);
 		if (row.type === 'session_meta') {
-			codex = codexQuotaEvents(session, owner?.model);
+			codex.resetSegment(owner?.model);
 			return;
 		}
 		const event = readEvent(provider, row, session, codex);
@@ -127,5 +127,5 @@ function readEvent(
 ) {
 	if (provider === 'claude') return claudeQuotaEvent(row, session);
 	if (provider === 'gemini') return geminiQuotaEvent(row, session);
-	return codex(row);
+	return codex.read(row);
 }
