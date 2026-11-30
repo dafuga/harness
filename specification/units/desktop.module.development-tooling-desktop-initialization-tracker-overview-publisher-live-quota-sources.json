@@ -11,10 +11,7 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/liveQuotaSources.ts"
 		],
-		"symbols": [
-			"liveQuotaSources",
-			"startQuotaRefresh"
-		]
+		"symbols": ["liveQuotaSources", "startQuotaRefresh"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -27,8 +24,7 @@
 			{
 				"name": "startQuotaRefresh.onReadings",
 				"type": "(readings: HomeSubscription[]) => void",
-				"required": false,
-				"description": "Receives the last successful readings after each successful background probe."
+				"required": false
 			}
 		],
 		"outputs": [
@@ -67,8 +63,7 @@
 					{
 						"name": "startQuotaRefresh.onReadings",
 						"type": "(readings: HomeSubscription[]) => void",
-						"required": false,
-						"description": "Receives the last successful readings after each successful background probe."
+						"required": false
 					}
 				],
 				"outputs": [

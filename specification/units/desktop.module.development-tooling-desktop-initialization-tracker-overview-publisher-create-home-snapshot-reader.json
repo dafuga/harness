@@ -11,9 +11,7 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeSnapshotReader.ts"
 		],
-		"symbols": [
-			"createHomeSnapshotReader"
-		]
+		"symbols": ["createHomeSnapshotReader"]
 	},
 	"contract": {
 		"origin": "declared",
