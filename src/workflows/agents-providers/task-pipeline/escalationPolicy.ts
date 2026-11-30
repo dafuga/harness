@@ -60,7 +60,7 @@ export function buildModulePrompt(input: ModuleExecutionInput): string {
 		`Owner files:\n${input.module.ownerFiles.map((f) => `- ${f}`).join('\n') || '- (see contract)'}`,
 		`Test files:\n${input.module.testFiles.map((f) => `- ${f}`).join('\n') || '- (add focused unit test)'}`,
 		`Wanted contract:\n${JSON.stringify(input.module.wantedContract, null, 2)}`,
-		'Rules: Edit only ownerFiles and testFiles. Keep every file <= 220 lines, functions <= 55 lines, complexity <= 10. Commit your passing work on the current branch.'
+		'Rules: Edit only ownerFiles and testFiles. Keep every file <= 220 lines, functions <= 55 lines, complexity <= 10. Commit and push your passing branch, then run tracker done with "commit: <sha>" in the note.'
 	];
 	if (input.previousFailure) {
 		sections.push(`Previous attempt failure (capped):\n${capText(input.previousFailure, 2400)}`);

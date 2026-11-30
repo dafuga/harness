@@ -31,16 +31,35 @@ export async function runTrackerModuleSession(
 	}
 }
 
+async function detectProjectName(root: string): Promise<string> {
+	try {
+		const { stdout } = await execFileAsync('git', ['remote', 'get-url', 'origin'], {
+			cwd: root,
+			timeout: 5_000
+		});
+		const match = stdout.trim().match(/\/([^/]+?)(?:\.git)?$/);
+		if (match?.[1]) return match[1];
+	} catch {
+		/* fallback to harness */
+	}
+	return 'harness';
+}
+
 async function createAndLaunchChild(
 	root: string,
 	input: ModuleExecutionInput,
 	copy: { title: string; prompt: string }
 ): Promise<string> {
+	const project = await detectProjectName(root);
 	const addArgs = [
 		'add',
 		copy.title,
 		'--parent',
 		input.trackerItem,
+		'--project',
+		project,
+		'--agent',
+		project,
 		'--computer',
 		input.host,
 		'--model',
@@ -55,7 +74,16 @@ async function createAndLaunchChild(
 	if (!childId) throw new Error('tracker add did not return a child item id');
 	await execFileAsync(
 		'tracker',
-		['launch', childId, '--computer', input.host, '--model', input.rung.model],
+		[
+			'launch',
+			childId,
+			'--project',
+			project,
+			'--computer',
+			input.host,
+			'--model',
+			input.rung.model
+		],
 		{ cwd: root, timeout: 30_000 }
 	);
 	return childId;
