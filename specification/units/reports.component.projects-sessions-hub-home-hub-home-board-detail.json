@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bdtl23",
 	"kind": "component",
 	"title": "HubHomeBoardDetail",
-	"responsibility": "Owns the HubHomeBoardDetail Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Opens a Tracker card and presents a ready design or plan directly for review.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -25,7 +25,9 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte"
 		],
-		"symbols": ["HubHomeBoardDetail"]
+		"symbols": [
+			"HubHomeBoardDetail"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -73,6 +75,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-ask",
 			"via": "import",

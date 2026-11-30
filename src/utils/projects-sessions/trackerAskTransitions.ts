@@ -2,6 +2,8 @@
 // @harness-uid u_ask0tr4ns1
 import { chosenTrackerAskOption } from './trackerAskOptions';
 import { trackerItemError } from './trackerItemError';
+import { deliveryReviewKind } from './trackerDeliveryReview';
+import { trackerReviewScreenshot } from './trackerReviewScreenshot';
 import { storedTrackerAttachments } from './storedTrackerAttachments';
 import { trackerResolveItem } from './trackerItemInput';
 import type {
@@ -51,7 +53,20 @@ function trackerAnswerItem(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
+	const review = deliveryReviewKind(item.question);
+	if (
+		body.review_question !== undefined &&
+		(body.review_question !== item.question || !item.needs_daniel || item.resolved)
+	)
+		throw trackerItemError(
+			'The delivery review changed. Open the latest version before voting.',
+			409
+		);
+	if (review && body.option === 2)
+		throw trackerItemError('Include a comment when requesting changes', 409);
 	if (body.option === undefined) return answerWithText(item, body, context);
+	if (body.review_screenshot)
+		throw trackerItemError('A screenshot goes with a written request for changes');
 	const { index, option } = chosenTrackerAskOption(item.options, body.option);
 	if (item.confirm && body.confirmed !== true)
 		throw trackerItemError(`this ${item.confirm} ask needs a confirm step`, 409);
@@ -70,7 +85,8 @@ function answerWithText(
 ): TrackerItemChange {
 	if (!body.answer) throw trackerItemError('answer text required');
 	const change = trackerResolveItem(item, body, context);
-	return { ...change, fields: { ...change.fields, ...clearedChoice(item) } };
+	const screenshot = trackerReviewScreenshot(item, body);
+	return { ...change, fields: { ...change.fields, ...clearedChoice(item), ...screenshot } };
 }
 
 /** The steps of an item transition that deal with an ask's choices. */

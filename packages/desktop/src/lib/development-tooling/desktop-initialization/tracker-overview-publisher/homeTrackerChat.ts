@@ -7,6 +7,7 @@ import type {
 	HomeReminder,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { deliveryReviewKind } from '../../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import { deliverHomeMessage } from './homeTrackerMessage';
 
@@ -78,9 +79,15 @@ function chatBody(input: HomeChatInput, text: string, ask: HomeOpenAsk | undefin
 	if (input.kind !== 'answer') return { text: 'Hub message: ' + text };
 	// Only the fresh Tracker item can mark a disposable question as automation-owned.
 	const by = ask?.title.startsWith('[QA automation] ') ? 'QA automation via Hub' : 'Daniel via Hub';
+	const review = deliveryReviewKind(ask?.question) ? { review_question: ask?.question } : {};
 	return input.option === undefined
-		? { answer: text, by }
-		: { option: input.option, confirmed: input.confirmed === true, by };
+		? {
+				answer: text,
+				by,
+				...review,
+				...(input.reviewScreenshot && { review_screenshot: input.reviewScreenshot })
+			}
+		: { option: input.option, confirmed: input.confirmed === true, by, ...review };
 }
 
 /** A tap names one of the open ask's own options, and a deploy, money or secret ask is confirmed. */

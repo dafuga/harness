@@ -1,0 +1,43 @@
+{
+	"name": "pbxsvb-delivery-review",
+	"goal": "Ready design and plan artifacts create an owner review and record the vote on the same Tracker item",
+	"createdAt": "2026-11-29T23:37:19.202Z",
+	"updatedAt": "2026-11-29T23:54:28.597Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T23:54:28.597Z",
+			"evidence": "Publishing an active plan or pinned canvas raises a versioned Tracker decision. Home opens that artifact in the first column. Votes close the decision, with optional screenshot stored on the same item. Existing Tracker answer delivery resumes the session. Test fixtures cost $0 and use no GitHub requests; installed verification requires signed-in Web, Mac and iPhone."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

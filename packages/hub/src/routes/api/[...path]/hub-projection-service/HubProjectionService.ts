@@ -24,7 +24,7 @@ import { hubThreads } from '../../../../utils/networking-security/hubThreads';
 import { hubPlans } from '../../../../utils/networking-security/hubPlans';
 import { hubDesignImage } from './hubDesigns';
 import { hubSnapshot } from './hubSnapshot';
-import { hubDesignCanvases } from './hubDesignCanvases';
+import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
@@ -65,6 +65,17 @@ export class HubProjectionService {
 	async designs(actor: Actor, projectId: string, query: DesignCanvasQuery) {
 		const project = await this.context.api.getProject(actor, projectId);
 		return hubDesignCanvases({ ...this.context, actor, project }, query);
+	}
+	/** An ask identifies a repository by name, but project membership identifies its installation. */
+	async attachedCanvas(actor: Actor, repo: string, commit: string, name: string) {
+		const matches = ({ owner, name }: { owner: string; name: string }) =>
+			`${owner}/${name}`.toLowerCase() === repo;
+		const projects = await this.context.api.listProjects(actor);
+		const listed = projects.find(({ sourceRepository }) => matches(sourceRepository));
+		if (!listed) return hubFail('not-found');
+		const project = await this.context.api.getProject(actor, listed.id);
+		if (!matches(project.sourceRepository)) return hubFail('not-found');
+		return hubAttachedCanvas({ ...this.context, actor, project }, name, commit);
 	}
 	async registry(actor: Actor, projectId: string, commit: string) {
 		return readRegistry(await this.load(actor, projectId, commit));
