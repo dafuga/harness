@@ -54,7 +54,7 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 			'gemini-4-hydrogen-low',
 			'--settings',
 			'{"useG1Credits":false,"modelProvider":""}',
-			'--print'
+			'--prompt-interactive'
 		]);
 		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
 		await expectUnavailableModelRejected(launcher, input, signal);
