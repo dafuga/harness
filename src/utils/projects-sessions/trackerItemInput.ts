@@ -147,7 +147,9 @@ export function trackerParkNextStep(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
-	requireNextStep(item);
+	if (item.status === 'ignored' || (item.status === 'done' && !item.next_step)) {
+		throw trackerItemError('only open, active, blocked or follow-up items can be parked', 409);
+	}
 	return { fields: { parked_until: normalizeTrackerParkUntil(body.until, context.now) } };
 }
 

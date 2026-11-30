@@ -48,7 +48,7 @@ describe('phoneTrackerInboxSource overview', () => {
 		const reply = await phoneTrackerInboxSource(t).overview();
 		expect(reply.value?.rows.map((row) => [row.header.id, row.bucket])).toEqual([
 			['aaaaaa1', 'needs-you'],
-			['bbbbbb2', 'blocked']
+			['bbbbbb2', 'waiting']
 		]);
 		expect(reply.value?.unresolvedFlags).toBe(1);
 		expect(reply.value?.needsYouCapped).toBe(false);
