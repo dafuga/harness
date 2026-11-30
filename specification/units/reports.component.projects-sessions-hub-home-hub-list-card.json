@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"reports.component.projects-sessions-hub-home-hub-area-tag",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -169,7 +169,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope-types",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -579,7 +579,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope-types",
 			"via": "import",
 			"origin": "derived"
 		}
