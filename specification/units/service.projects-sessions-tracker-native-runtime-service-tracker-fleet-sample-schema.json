@@ -38,6 +38,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-quota-usage-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-machine-repository-tracker-resource-sample",
 			"via": "import",
 			"origin": "derived"

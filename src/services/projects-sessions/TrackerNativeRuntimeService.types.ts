@@ -17,6 +17,7 @@ import type { TrackerNotificationOptions } from './TrackerNotificationService.ty
 import type { TrackerWebPushOptions } from './TrackerWebPushService.types';
 import type { TrackerBoxJobRunner } from './TrackerRecurringService.types';
 import type { TrackerSpokeLoopOptions } from './TrackerSpokeLoopService.types';
+import type { localTrackerQuotaUsage } from './tracker-native-runtime-service/localTrackerQuotaUsage';
 import type { TrackerHostEffects } from './tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { previewDueLaunch } from '../agents-providers/tracker-dispatcher-service/launchIntent';
 
@@ -60,6 +61,8 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 	automaticEnabled?(): boolean;
 	/** Reads this computer's resources. Without it the node reports none. */
 	machineSampler?: TrackerMachineSampler;
+	/** Reads this computer's model transcripts. Only the installed node sets it. */
+	quotaUsage?: typeof localTrackerQuotaUsage;
 	dispatch?: Omit<TrackerDispatchSchedulerOptions, 'policy'> &
 		Pick<TrackerDispatchRepositoryOptions, 'due' | 'sessions'> & {
 			policy: Omit<TrackerDispatchPolicy, 'node' | 'now' | 'hub'>;

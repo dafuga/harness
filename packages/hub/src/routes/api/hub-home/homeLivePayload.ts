@@ -5,6 +5,7 @@ import {
 	trackerMemoryPressureSchema,
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import { trackerFleetQuotaUsage } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -130,5 +131,8 @@ const liveOverview = z.object({
 export function parseLinkedHome(value: unknown) {
 	const snapshot = parseHomePayload(value);
 	const live = z.object({ liveOverview }).safeParse(value);
-	return live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
+	// Usage counts this Hub cannot read are dropped the same way.
+	const usage = z.object({ quotaUsage: trackerFleetQuotaUsage }).safeParse(value);
+	const home = live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
+	return usage.success ? { ...home, quotaUsage: usage.data.quotaUsage } : home;
 }

@@ -120,6 +120,11 @@
 			"unit": "reports.style.hub-home-reminder-detail",
 			"via": "style-import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-usage",
+			"via": "style-import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
