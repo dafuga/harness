@@ -1,4 +1,4 @@
-import { constants } from 'node:fs';
+import { constants, type Stats } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -61,10 +61,7 @@ async function readTranscriptUsage(
 	}
 }
 
-function isOwnedRecentFile(
-	stat: Awaited<ReturnType<FileHandle['stat']>>,
-	startedAt: number
-): boolean {
+function isOwnedRecentFile(stat: Stats, startedAt: number): boolean {
 	return (
 		stat.isFile() &&
 		stat.uid === process.getuid?.() &&
