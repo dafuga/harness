@@ -1,0 +1,227 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-ycal8W/source/packages/reports
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts (40 tests | 3 failed) 668ms
+   ✓ style admission characterizes color: #fff 2ms
+   ✓ style admission characterizes scrollbar-color: #123456 transparent 0ms
+   ✓ style admission characterizes accent-color: var(--gold, #f3c33b) 0ms
+   ✓ style admission characterizes backdrop-filter: blur(3px) 1ms
+   ✓ style admission characterizes filter: brightness(0.95) 0ms
+   ✓ style admission characterizes filter: var(--hx-effect-hover-dim) 0ms
+   ✓ style admission characterizes animation: spinner var(--hx-motion-spin) linear infinite 0ms
+   ✓ style admission characterizes animation: dock-rise var(--hx-motion-reveal) var(--hx-motion-ease-out) 0ms
+   ✓ style admission characterizes --hx-style-weight-bold: 900 0ms
+   ✓ style admission characterizes --hx-nav-gap: var(--hx-space-3) 0ms
+   ✓ style admission characterizes color: RebeccaPurple 0ms
+   ✓ style admission characterizes border: var(--hx-border-thin) solid rebeccapurple 0ms
+   ✓ style admission characterizes fill: url(#c0ffee) 0ms
+   ✓ style admission characterizes color: var(--hx-text) 0ms
+   ✓ style admission characterizes color: var(--hx-text, #fff) 0ms
+   ✓ style admission characterizes color: currentColor 0ms
+   ✓ style admission characterizes padding: 12px 0ms
+   ✓ style admission characterizes padding: 0 var(--hx-space-3) 0ms
+   ✓ style admission characterizes font-size: 0.875rem 0ms
+   ✓ style admission characterizes font: inherit 0ms
+   ✓ style admission characterizes font-family: monospace 0ms
+   ✓ style admission characterizes font-weight: 600 0ms
+   ✓ style admission characterizes font-weight: var(--hx-style-weight-semibold) 0ms
+   ✓ style admission characterizes --hs-tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px)) 0ms
+   ✓ style admission characterizes --hs-tabbar-height: calc(var(--hx-layout-phone-tabbar) + env(safe-area-inset-bottom, 0px)) 0ms
+   ✓ style admission characterizes border: 1px solid var(--hx-line) 0ms
+   ✓ style admission characterizes border-radius: 50% 0ms
+   ✓ style admission characterizes border-radius: var(--hx-radius-small, 8px) 0ms
+   ✓ style admission characterizes border-radius: var(--hx-radius-small) 0ms
+   ✓ style admission characterizes transition: color .15s ease 0ms
+   ✓ style admission characterizes box-shadow: 0 4px 8px black 0ms
+   ✓ style admission characterizes opacity: .5 0ms
+   ✓ style admission characterizes background: color-mix(in srgb, var(--hx-gold) 20%, transparent) 0ms
+   ✓ literal style directives and SVG paints use the same admission rule 3ms
+   ✓ literal inline component colors use the same admission rule 0ms
+   × all Harness component design values use the shared token catalog 381ms
+     → Undocumented design values remain outside the shared token catalog: expected [ …(92) ] to deeply equal []
+   × all public app token references are declared in the canonical catalog 28ms
+     → Every public app token must be documented: expected [ …(4) ] to deeply equal []
+   ✓ every responsive media and container threshold is documented in Styles 222ms
+   × phone tab-bar variants declare their base heights in Styles 1ms
+     → expected {} to deeply equal { …(2) }
+   ✓ shared style roles are real canonical properties consumed by every application 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/config/shared-primitives/app-style-tokens.test.ts > all Harness component design values use the shared token catalog
+AssertionError: Undocumented design values remain outside the shared token catalog: expected [ …(92) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "packages/reports/src/components/projects-sessions/hub-home/HubHomeOutgoingDraftEditor.svelte: opacity: 0.56",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/home.css: font-variant-numeric: tabular-nums",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/outgoing-drafts.css: line-height: 1.25",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/outgoing-drafts.css: line-height: 1.5",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/outgoing-drafts.css: opacity: 0.56",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-agents.css: outline-offset: 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-agents.css: outline-offset: 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-calendar.css: outline-offset: 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-calendar.css: opacity: 0.5",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-calendar.css: padding: 1px var(--hx-space-4)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-calendar.css: padding: var(--hx-space-6) 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-calendar.css: color: var(--hx-color-primary-contrast, #14120e)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-replies.css: transition: opacity 300ms ease,[39m
+[31m+ 		transform 300ms ease",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-replies.css: line-height: 1.45",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-send-chess.css: line-height: 1.45",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-send-chess.css: font-size: clamp(1.25rem, 3.4vw, 2.25rem)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-send-chess.css: line-height: 1",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-send-chess.css: font-size: clamp(1.25rem, 6vw, 2rem)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: margin: -8px 0 0 28px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: --hs-tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px))",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: z-index: 10",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: gap: 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: padding: 12px var(--hx-space-2) 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: line-height: 16px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: padding: 0 4px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css: font-size: 10px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-scope.css: padding: 3px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-scope.css: box-shadow: inset 0 0 0 1px var(--hx-color-border-strong)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell-scope.css: font-size: var(--hx-type-size-lg, 22px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell.css: line-height: 20px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell.css: letter-spacing: 0.04em",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-shell.css: font-size: var(--hx-type-size-lg, 22px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-size: var(--hx-type-size-lg, 1rem)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-weight: 600",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-size: var(--hx-type-size-sm, 0.875rem)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: 0 var(--hx-space-16, 16px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--home-accent, var(--hx-color-primary))",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: color: var(--hx-color-on-primary, #14120e)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-weight: 600",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: 0 var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-8, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: z-index: 60",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-lg, 14px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: box-shadow: var(--hx-shadow-overlay, 0 18px 40px rgba(0, 0, 0, 0.22))",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-12, 12px) var(--hx-space-16, 16px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-bottom: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: 999px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-weight: 700",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: 2px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-size: 0.95rem",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-weight: 600",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-size: 0.8rem",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: 0 var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-16, 16px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 10px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-8, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: gap: var(--hx-space-8, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-top: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: 0 var(--hx-space-12, 12px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: 0 var(--hx-space-16, 16px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-radius: var(--hx-radius-md, 8px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: color: var(--hx-color-on-primary, #fff)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: font-weight: 600",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: z-index: 55",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: background: rgba(0, 0, 0, 0.35)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: border-left: 1px solid var(--hx-color-border)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-24, 24px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: box-shadow: var(--hx-shadow-overlay, 0 18px 40px rgba(0, 0, 0, 0.22))",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding-bottom: 84px",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: padding: var(--hx-space-16, 16px)",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/reminders.css: opacity: 0.5",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/usage.css: font-variant-numeric: tabular-nums",[39m
+[31m+   "packages/desktop/src/lib/styles/remote.css: --hs-tabbar-height: calc(74px + env(safe-area-inset-bottom, 0px))",[39m
+[31m+   "packages/desktop/src/lib/styles/remote.css: z-index: 45",[39m
+[31m+ ][39m
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts:75:91
+     73|   .flatMap(sources)
+     74|   .flatMap((path) => styleTokenViolations(readFileSync(join(root, path…
+     75|  expect(violations, 'Undocumented design values remain outside the sha…
+       |                                                                                           ^
+     76|   []
+     77|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/config/shared-primitives/app-style-tokens.test.ts > all public app token references are declared in the canonical catalog
+AssertionError: Every public app token must be documented: expected [ …(4) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: --hx-radius-md",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: --hx-color-on-primary",[39m
+[31m+   "packages/reports/src/lib/styles/hub-home/personal-workspace.css: --hx-radius-lg",[39m
+[31m+   "packages/desktop/src/routes/settings/+page.svelte: --hx-color-danger",[39m
+[31m+ ][39m
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts:92:77
+     90|    .map((match) => `${path}: ${match[1]}`);
+     91|  });
+     92|  expect([...new Set(unknown)], 'Every public app token must be documen…
+       |                                                                             ^
+     93| });
+     94| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/config/shared-primitives/app-style-tokens.test.ts > phone tab-bar variants declare their base heights in Styles
+AssertionError: expected {} to deeply equal { …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "--hx-layout-native-phone-tabbar": "74px",[39m
+[32m-   "--hx-layout-phone-tabbar": "60px",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts:116:36
+    114|    sizes.set(prop, value);
+    115|   });
+    116|  expect(Object.fromEntries(sizes)).toEqual({
+       |                                    ^
+    117|   '--hx-layout-phone-tabbar': '60px',
+    118|   '--hx-layout-native-phone-tabbar': '74px'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 37 passed (40)
+   Start at  21:07:17
+   Duration  1.71s (transform 472ms, setup 135ms, collect 720ms, tests 668ms, environment 0ms, prepare 39ms)
+
