@@ -7,7 +7,7 @@ import { loadScope } from './contract-pipeline/loadScope';
 import { runPipeline } from './contract-pipeline/runPipeline';
 
 const usage =
-	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] <unit-id>...';
+	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] <unit-id>...';
 
 async function main() {
 	const { values, positionals } = parseArgs({
@@ -19,6 +19,7 @@ async function main() {
 			out: { type: 'string' },
 			'budget-usd': { type: 'string' },
 			parallel: { type: 'string', default: '8' },
+			'from-scratch': { type: 'boolean' },
 			help: { type: 'boolean' }
 		}
 	});
@@ -47,7 +48,7 @@ async function main() {
 		const scope = await loadScope(cwd, positionals);
 		const out = resolve(values.out);
 		await runPipeline(
-			scope,
+			{ ...scope, fromScratch: values['from-scratch'] },
 			{ out, item, feature, parallel, budget, signal: controller.signal },
 			liveAdapters(cwd)
 		);

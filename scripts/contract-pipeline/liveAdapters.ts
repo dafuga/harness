@@ -6,14 +6,23 @@ import { taskProcess } from '../../src/adapters/agents-providers/module-task-run
 import type { ModelRequest, ModelResult, PipelineAdapters, Stage } from './pipeline.types';
 
 const exec = promisify(execFile);
+const tokenCount = z.number().int().nonnegative();
 const claudeEvent = z.object({
 	type: z.string(),
 	subtype: z.string().optional(),
 	model: z.string().optional(),
 	is_error: z.boolean().optional(),
-	structured_output: z.unknown(),
+	structured_output: z.unknown().optional(),
 	modelUsage: z.record(z.string(), z.unknown()).optional(),
 	total_cost_usd: z.number().nonnegative().optional(),
+	usage: z
+		.object({
+			input_tokens: tokenCount,
+			output_tokens: tokenCount,
+			cache_creation_input_tokens: tokenCount.optional(),
+			cache_read_input_tokens: tokenCount.optional()
+		})
+		.optional(),
 	result: z.string().optional(),
 	errors: z.array(z.string()).optional()
 });
@@ -95,7 +104,12 @@ function readClaudeResult(stdout: string, model: string, code: number): ModelRes
 	if (init?.model !== model || Object.keys(result.modelUsage ?? {}).some((used) => used !== model))
 		throw new Error('Claude ran a different model.');
 	if (result.total_cost_usd === undefined) throw new Error('Claude did not report session cost.');
-	return { model, costUsd: result.total_cost_usd, data: result.structured_output };
+	return {
+		model,
+		costUsd: result.total_cost_usd,
+		data: result.structured_output,
+		usage: result.usage
+	};
 }
 
 function parseEvent(line: string) {

@@ -20,8 +20,9 @@ export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'spot-check';
 export interface PipelineScope {
 	revision: string;
 	units: ContractEntry[];
-	externals: Array<Pick<ContractEntry, 'id' | 'responsibility'>>;
+	externals: Array<Pick<ContractEntry, 'id' | 'responsibility'> & { symbols: string[] }>;
 	sources: Map<string, Record<string, string>>;
+	fromScratch?: boolean;
 }
 
 export interface PipelineOptions {
@@ -46,6 +47,12 @@ export interface ModelResult {
 	data: unknown;
 	model: string;
 	costUsd: number;
+	usage?: {
+		input_tokens: number;
+		output_tokens: number;
+		cache_creation_input_tokens?: number;
+		cache_read_input_tokens?: number;
+	};
 }
 
 export interface PipelineAdapters {
@@ -64,10 +71,24 @@ export interface IncomingBoundary extends Boundary {
 	consumer: string;
 }
 
+export interface OwnerWork {
+	id: string;
+	incoming: IncomingBoundary[];
+	approved: ChangeRequest[];
+	previous: Shape[];
+}
+
 export interface PipelineRun {
 	scope: PipelineScope;
 	out: string;
-	call: <T>(stage: Stage, schema: z.ZodType<T>, prompt: string, unit?: string) => Promise<T>;
+	parallel: number;
+	call: <T>(
+		stage: Stage,
+		schema: z.ZodType<T>,
+		prompt: string,
+		unit?: string,
+		unitCount?: number
+	) => Promise<T>;
 	peer: (from: string, to: string, boundary: string, message: string) => Promise<void>;
 	record: (event: object) => void;
 	schedule: ReturnType<typeof pipelinePool>;

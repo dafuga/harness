@@ -6,14 +6,15 @@ export async function checkedCall<T>(
 	request: {
 		stage: Stage;
 		unit: string;
+		unitCount?: number;
 		prompt: string;
 		schema: z.ZodType<T>;
 		check: (data: T) => void;
 	},
 	run: PipelineRun
 ): Promise<T> {
-	const { stage, unit, prompt, schema, check } = request;
-	const first = await run.call(stage, schema, prompt, unit);
+	const { stage, unit, unitCount, prompt, schema, check } = request;
+	const first = await run.call(stage, schema, prompt, unit, unitCount);
 	try {
 		check(first);
 		return first;
@@ -24,7 +25,8 @@ export async function checkedCall<T>(
 			stage,
 			schema,
 			prompt + '\nCorrect this exact checker error: ' + reason,
-			unit
+			unit,
+			unitCount
 		);
 		try {
 			check(revised);

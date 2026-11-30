@@ -3,6 +3,31 @@ import { uniqueNames } from './checkDraft';
 import type { ModuleMap, PlannedModule, PipelineScope } from './pipeline.types';
 import type { ContractEntry } from '../../src/commands/development-tooling/contracts-command/contracts.types';
 
+export function retainExternalBoundaries(map: ModuleMap, scope: PipelineScope): ModuleMap {
+	const external = new Map(scope.externals.map((unit) => [unit.id, unit]));
+	const registered = new Map(scope.units.map(({ id, manifest }) => [id, manifest.dependencies]));
+	return {
+		modules: map.modules.map((unit) => {
+			const covered = new Set(unit.dependencies.map(({ owner }) => owner));
+			const dependencies = unit.dependencies.slice();
+			for (const { unit: id } of registered.get(unit.id) ?? []) {
+				const dependency = external.get(id);
+				if (!dependency || covered.has(id)) continue;
+				covered.add(id);
+				dependencies.push({
+					owner: id,
+					interface: (dependency.symbols.length === 1 ? dependency.symbols[0] : id).slice(0, 100),
+					need: ('Use the registered external dependency. ' + dependency.responsibility).slice(
+						0,
+						400
+					)
+				});
+			}
+			return { ...unit, dependencies };
+		})
+	};
+}
+
 export function validateMap(map: ModuleMap, scope: PipelineScope): PlannedModule[] {
 	const byId = new Map(map.modules.map((unit) => [unit.id, unit]));
 	const catalog = new Map(scope.units.map((unit) => [unit.id, unit]));

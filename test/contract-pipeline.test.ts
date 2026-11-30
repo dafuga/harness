@@ -68,12 +68,10 @@ it('publishes the owner shape first, runs parallel writers and checks each draft
 		fixture.sessions.indexOf('start:write:' + rank)
 	);
 	expect(fixture.sessions.filter((label) => label.startsWith('start:spot-check:'))).toHaveLength(1);
-	expect(fixture.peer.mock.calls.map(([, message]) => message)).toEqual([
-		expect.stringContaining(`${rank} → ${score} [${shape.name}]`),
-		expect.stringContaining(`${score} → ${rank} [${shape.name}] Published`),
-		expect.stringContaining(`${rank} → ${score} [${shape.name}] Accepted`)
-	]);
+	expect(fixture.peer).not.toHaveBeenCalled();
 	const events = await readFile(join(options.out, 'events.ndjson'), 'utf8');
+	expect(events).toContain('"event":"connection-requested","from":"' + rank + '","to":"' + score);
+	expect(events).toContain('"event":"connection-published","from":"' + score + '","to":"' + rank);
 	expect(events).toContain('uses must match this owner-published connection');
 	expect(events.match(/"event":"checker-passed"/g)).toHaveLength(3);
 	const output = join(options.out, 'tasks');
@@ -119,6 +117,15 @@ it('gives the writer the unknown state error and keeps admission closed if the r
 	expect(await readdir(options.out)).not.toContain('tasks');
 });
 
+it('batches disjoint fresh drafts and checks every module before locking', async () => {
+	scope.fromScratch = true;
+	options.parallel = 1;
+	const fixture = mockPipeline('batch');
+	await runPipeline(scope, options, fixture.io);
+	expect(fixture.sessions.filter((label) => label.startsWith('start:write:'))).toHaveLength(1);
+	expect(await readdir(join(options.out, 'tasks'))).toHaveLength(3);
+});
+
 function mockPipeline(mode: string) {
 	let active = 0;
 	let peak = 0;
@@ -155,6 +162,17 @@ function response(stage: string, mode: string, prompt: string) {
 	if (stage === 'spot-check') return { approved: true, reason: 'MOCK review verdict' };
 	const feedback = '\nCorrect this exact checker error: ';
 	const [source, error] = prompt.split(feedback);
+	if (mode === 'batch') {
+		const { modules } = JSON.parse(source.split('Evidence (JSON):\n')[1]) as {
+			modules: { work: WriterWork; existing?: unknown }[];
+		};
+		expect(modules.every(({ existing }) => existing === undefined)).toBe(true);
+		return {
+			drafts: modules
+				.reverse()
+				.map(({ work }) => ({ id: work.unit.id, draft: draft(work, 'pass') }))
+		};
+	}
 	const { work } = JSON.parse(source.split('Evidence (JSON):\n')[1]) as { work: WriterWork };
 	if (error) expect(error).toContain(mode === 'repair' ? shape.returns : '"missing"');
 	return draft(work, work.unit.id === rank ? mode : 'pass', error);

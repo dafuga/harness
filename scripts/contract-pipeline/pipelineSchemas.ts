@@ -29,6 +29,12 @@ const shape = z.strictObject({
 const connection = z.strictObject({ owner: id, shape });
 
 export const ownerShapesSchema = z.strictObject({ shapes: z.array(shape) });
+export const ownerBatchSchema = z.strictObject({
+	owners: z
+		.array(z.strictObject({ id, shapes: z.array(shape) }))
+		.min(2)
+		.max(13)
+});
 export const changeRequestSchema = z.strictObject({ owner: id, shape, reason: text });
 
 export const contractDraftSchema = z.strictObject({
@@ -48,6 +54,12 @@ export const contractDraftSchema = z.strictObject({
 });
 
 export const contractReviewSchema = z.strictObject({ approved: z.boolean(), reason: text });
+export const draftBatchSchema = z.strictObject({
+	drafts: z
+		.array(z.strictObject({ id, draft: contractDraftSchema }))
+		.min(2)
+		.max(13)
+});
 export const arbitrationSchema = z.strictObject({
 	decisions: z.array(
 		z.strictObject({ request: z.number().int().nonnegative(), approved: z.boolean(), reason: text })

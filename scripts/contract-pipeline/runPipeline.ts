@@ -15,7 +15,7 @@ import {
 	saveMap,
 	saveShapes
 } from './pipelineArtifacts';
-import { normalizeResponsibility, validateMap } from './validateMap';
+import { normalizeResponsibility, retainExternalBoundaries, validateMap } from './validateMap';
 import { publishShapes } from './shapePhase';
 import type {
 	Draft,
@@ -35,9 +35,11 @@ export async function runPipeline(
 ) {
 	await beginArtifacts(options, scope);
 	const run = pipelineSession(scope, options, io);
-	const map = await run.call('plan', moduleMapSchema, planPrompt(scope, options.feature.goal));
+	const planned = await run.call('plan', moduleMapSchema, planPrompt(scope, options.feature.goal));
+	const map = retainExternalBoundaries(planned, scope);
 	const modules = validateMap(map, scope);
 	await saveMap(options.out, map, scope);
+	run.record({ event: 'map-checked', modules: modules.length });
 	const { drafts, shapes } = await writeContracts(modules, options.feature.goal, run);
 	checkSet(modules, drafts, shapes);
 	run.record({ event: 'set-checked', contracts: drafts.length });
@@ -92,13 +94,36 @@ function pipelineSession(
 			elapsedMs: Math.round(performance.now() - started),
 			...event
 		});
-	const call = async <T>(stage: Stage, schema: z.ZodType<T>, prompt: string, unit?: string) => {
+	const call = async <T>(
+		stage: Stage,
+		schema: z.ZodType<T>,
+		prompt: string,
+		unit?: string,
+		unitCount = 1
+	) => {
 		options.signal.throwIfAborted();
-		record({ event: 'start', stage, unit, model: expectedModel(stage) });
+		const begin = performance.now();
+		record({ event: 'start', stage, unit, unitCount, model: expectedModel(stage) });
 		io.report(`${stage} ${unit ?? options.feature.id} · ${expectedModel(stage)}`);
-		const result = await io.model({ stage, schema, prompt, unit, budget, signal: options.signal });
+		const weight = stage === 'plan' || stage === 'arbitrate' ? scope.units.length : unitCount;
+		const result = await io.model({
+			stage,
+			schema,
+			prompt,
+			unit,
+			budget: budget * weight,
+			signal: options.signal
+		});
 		if (result.model !== expectedModel(stage)) throw new Error('Unexpected model for ' + stage);
-		record({ event: 'finish', stage, unit, model: result.model, costUsd: result.costUsd });
+		record({
+			event: 'finish',
+			stage,
+			unit,
+			model: result.model,
+			costUsd: result.costUsd,
+			usage: result.usage,
+			durationMs: Math.round(performance.now() - begin)
+		});
 		return schema.parse(result.data);
 	};
 	const peer = async (from: string, to: string, boundary: string, message: string) => {
@@ -107,11 +132,19 @@ function pipelineSession(
 		record({ event: 'peer', from, to, interface: boundary, message });
 		io.report(line);
 	};
-	return { scope, call, peer, record, out: options.out, schedule: pipelinePool(options.parallel) };
+	return {
+		scope,
+		call,
+		peer,
+		record,
+		parallel: options.parallel,
+		out: options.out,
+		schedule: pipelinePool(options.parallel)
+	};
 }
 
 function callBudget(total: number, units: number) {
 	// Two passes, each with a shape and writer attempt plus one correction per unit,
 	// and a spot sample. Planning and optional arbitration each use one call.
-	return total / (2 + 8 * units + 2 * spotCount(units));
+	return total / (10 * units + 2 * spotCount(units));
 }

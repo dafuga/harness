@@ -22,6 +22,7 @@ export async function beginArtifacts(
 	await saveJson(join(out, 'run.json'), {
 		item,
 		sourceCommit: scope.revision,
+		fromScratch: scope.fromScratch === true,
 		units: scope.units.map(({ id }) => id)
 	});
 }

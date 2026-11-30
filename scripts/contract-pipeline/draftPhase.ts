@@ -2,61 +2,105 @@
 import { createHash } from 'node:crypto';
 import { checkDraft } from './checkDraft';
 import { checkedCall, completeJobs } from './checkedCall';
-import { writerPrompt, spotCheckPrompt } from './modelPrompts';
+import { writerBatchPrompt, writerPrompt, spotCheckPrompt } from './modelPrompts';
 import { connectionUses } from './peerHandoffs';
 import { saveDraft } from './pipelineArtifacts';
-import { contractDraftSchema, contractReviewSchema } from './pipelineSchemas';
+import { orderBatch, pipelineBatches } from './pipelinePool';
+import { contractDraftSchema, contractReviewSchema, draftBatchSchema } from './pipelineSchemas';
 import type { Draft, DraftPhase, PipelineRun, PlannedModule, WriterWork } from './pipeline.types';
 
-export function draftContracts(phase: DraftPhase, run: PipelineRun): Promise<Draft[]> {
+export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promise<Draft[]> {
 	const { modules, shapes, decisions } = phase;
 	const sampled = spotChecks(modules, run.scope.revision);
+	const work = modules.map((unit) => ({
+		unit,
+		provides: shapes.get(unit.id) ?? [],
+		uses: connectionUses(unit, shapes),
+		decisions: decisions ?? [],
+		canRequestChanges: decisions === undefined
+	}));
+	const batches = pipelineBatches(work, run.parallel);
+	const results = await completeJobs(batches.map((batch) => draftBatch(batch, sampled, run)));
+	return results.flat();
+}
+
+async function draftBatch(batch: WriterWork[], sampled: Set<string>, run: PipelineRun) {
+	const drafts = await run.schedule(
+		() =>
+			batch.length === 1
+				? writeDraft(batch[0], run).then((draft) => [draft])
+				: writeBatch(batch, run),
+		false
+	);
 	return completeJobs(
-		modules.map(async (unit) => {
-			const work = {
-				unit,
-				provides: shapes.get(unit.id) ?? [],
-				uses: connectionUses(unit, shapes),
-				decisions: decisions ?? [],
-				canRequestChanges: decisions === undefined
-			};
-			const prompt = writerPrompt(run.scope, work);
-			const draft = await run.schedule(() => writeDraft({ ...work, prompt }, run), false);
-			if (sampled.has(unit.id) && !draft.requests.length) {
-				await run.schedule(() => spotCheck(unit.id, spotCheckPrompt(prompt, draft), run), true);
-			}
-			return draft;
-		})
+		batch.map((work, index) => finishDraft(work, drafts[index], sampled.has(work.unit.id), run))
 	);
 }
 
-async function writeDraft(work: WriterWork & { prompt: string }, run: PipelineRun) {
+function writeDraft(work: WriterWork, run: PipelineRun): Promise<Draft> {
 	const { id } = work.unit;
-	const draft = await checkedCall(
+	return checkedCall(
 		{
 			stage: 'write',
 			unit: id,
-			prompt: work.prompt,
+			prompt: writerPrompt(run.scope, work),
 			schema: contractDraftSchema,
 			check: (result) => checkDraft(result, work)
 		},
 		run
 	);
+}
+
+async function writeBatch(batch: WriterWork[], run: PipelineRun): Promise<Draft[]> {
+	const { drafts } = await checkedCall(
+		{
+			stage: 'write',
+			unit: batch[0].unit.id,
+			unitCount: batch.length,
+			prompt: writerBatchPrompt(run.scope, batch),
+			schema: draftBatchSchema,
+			check(result) {
+				orderedDrafts(batch, result.drafts).forEach((draft, index) => {
+					try {
+						checkDraft(draft, batch[index]);
+					} catch (error) {
+						throw new Error(batch[index].unit.id + ': ' + (error as Error).message);
+					}
+				});
+			}
+		},
+		run
+	);
+	return orderedDrafts(batch, drafts);
+}
+
+function orderedDrafts(batch: WriterWork[], drafts: Array<{ id: string; draft: Draft }>): Draft[] {
+	return orderBatch(
+		batch.map(({ unit }) => unit.id),
+		drafts
+	).map(({ draft }) => draft);
+}
+
+async function finishDraft(work: WriterWork, draft: Draft, sampled: boolean, run: PipelineRun) {
+	const { id } = work.unit;
 	await saveDraft(run.out, id, work.canRequestChanges ? 1 : 2, draft);
 	run.record({ event: 'checker-passed', unit: id });
 	await sendHandoffs(id, draft, run);
+	if (sampled && !draft.requests.length) {
+		const review = spotCheckPrompt(writerPrompt(run.scope, work), draft);
+		await run.schedule(() => spotCheck(id, review, run), true);
+	}
 	return draft;
 }
 
 async function sendHandoffs(id: string, draft: Draft, run: PipelineRun) {
-	for (const { owner, shape } of draft.uses) {
-		const request = draft.requests.find(
-			(item) => item.owner === owner && item.shape.name === shape.name
+	for (const request of draft.requests)
+		await run.peer(
+			id,
+			request.owner,
+			request.shape.name,
+			'Change requested: ' + JSON.stringify(request)
 		);
-		if (request)
-			await run.peer(id, owner, shape.name, 'Change requested: ' + JSON.stringify(request));
-		else await run.peer(id, owner, shape.name, 'Accepted the published shape.');
-	}
 }
 
 async function spotCheck(id: string, prompt: string, run: PipelineRun) {

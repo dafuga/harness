@@ -32,8 +32,8 @@ export async function loadScope(root: string, ids: string[]): Promise<PipelineSc
 	const externals = Array.from(dependencies)
 		.filter((id) => !ids.includes(id))
 		.map((id) => {
-			const { responsibility } = requireUnit(registered, id);
-			return { id, responsibility };
+			const { responsibility, manifest } = requireUnit(registered, id);
+			return { id, responsibility, symbols: manifest.owns.symbols };
 		});
 	const sources: PipelineScope['sources'] = new Map();
 	const head = revision.trim();

@@ -26,3 +26,20 @@ export function pipelinePool(parallel: number) {
 		});
 	};
 }
+export function pipelineBatches<T>(work: T[], parallel: number): T[][] {
+	const size = work.length <= parallel * 2 ? 1 : Math.min(13, Math.ceil(work.length / parallel));
+	return Array.from({ length: Math.ceil(work.length / size) }, (_, index) =>
+		work.slice(index * size, (index + 1) * size)
+	);
+}
+
+export function orderBatch<T extends { id: string }>(assigned: string[], results: T[]): T[] {
+	const byId = new Map(results.map((entry) => [entry.id, entry]));
+	if (results.length !== assigned.length || byId.size !== assigned.length)
+		throw new Error('Batch must cover every assigned module exactly once.');
+	return assigned.map((id) => {
+		const result = byId.get(id);
+		if (!result) throw new Error('Batch omits ' + id);
+		return result;
+	});
+}
