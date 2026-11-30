@@ -24,6 +24,8 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerDestination.ts",
@@ -57,6 +59,10 @@
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
+			"CollectTaskOptions",
+			"collectTaskProcess",
+			"geminiTaskCommand",
+			"completeGeminiTask",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
@@ -152,6 +158,47 @@
 				"name": "codexWritableRoots.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
+			},
+			{
+				"name": "collectTaskProcess.child",
+				"type": "TaskChild",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.input",
+				"type": "TaskRunInput",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.meter",
+				"type": "ProviderSessionAdapter",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.options",
+				"type": "CollectTaskOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "geminiTaskCommand.selection",
+				"type": "CodexTaskSelection",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.events",
+				"type": "TaskPublicEvent[]",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.code",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.input",
+				"type": "TaskRunInput",
+				"required": true
 			},
 			{
 				"name": "managedTaskSessions.input",
@@ -739,6 +786,86 @@
 					{
 						"name": "codexWritableRoots",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectTaskProcess",
+				"inputs": [
+					{
+						"name": "collectTaskProcess.child",
+						"type": "TaskChild",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.input",
+						"type": "TaskRunInput",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.meter",
+						"type": "ProviderSessionAdapter",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.options",
+						"type": "CollectTaskOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectTaskProcess",
+						"type": "Promise<TaskProcessResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiTaskCommand",
+				"inputs": [
+					{
+						"name": "geminiTaskCommand.selection",
+						"type": "CodexTaskSelection",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiTaskCommand",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "completeGeminiTask",
+				"inputs": [
+					{
+						"name": "completeGeminiTask.events",
+						"type": "TaskPublicEvent[]",
+						"required": true
+					},
+					{
+						"name": "completeGeminiTask.code",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "completeGeminiTask.input",
+						"type": "TaskRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "completeGeminiTask",
+						"type": "TaskRunResult"
 					}
 				],
 				"errors": [],

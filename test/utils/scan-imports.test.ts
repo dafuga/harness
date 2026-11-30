@@ -39,6 +39,11 @@ test(
 				"const lazy = () => import('./lazy');",
 				"const legacy = require('./legacy');",
 				"const asset = new URL('./asset.wasm', import.meta.url);",
+				"const directory = new URL('.', import.meta.url);",
+				"const sameDirectory = new URL('./', import.meta.url);",
+				"const packages = resolve(import.meta.dirname, '../..');",
+				"await writeFile(resolve(import.meta.dirname, '..', ios), image);",
+				"const checkConfig = new URL('./harness.audit.json', import.meta.url);",
 				"import * as ns from 'node:path';"
 			].join('\n');
 
@@ -52,6 +57,7 @@ test(
 				{ specifier: './lazy', via: 'dynamic-import', typeOnly: false },
 				{ specifier: './legacy', via: 'require', typeOnly: false },
 				{ specifier: './asset.wasm', via: 'url', typeOnly: false },
+				{ specifier: './harness.audit.json', via: 'url', typeOnly: false },
 				{ specifier: 'node:path', via: 'import', typeOnly: false }
 			]);
 			assertColdEntries(

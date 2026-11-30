@@ -194,17 +194,20 @@
 			{
 				"name": "claudePreferenceNote.until",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "End timestamp inserted verbatim into the recorded Claude preference reason."
 			},
 			{
 				"name": "activePreferenceEnd.until",
 				"type": "string | null | undefined",
-				"required": true
+				"required": true,
+				"description": "Configured end timestamp of the Claude preference, if present."
 			},
 			{
 				"name": "activePreferenceEnd.now",
 				"type": "number",
-				"required": false
+				"required": false,
+				"description": "Comparison time in epoch milliseconds. Defaults to Date.now()."
 			},
 			{
 				"name": "namedDuringPreference.item",
@@ -251,17 +254,20 @@
 			{
 				"name": "preferredClaudeRoute.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item classified by task type to pick a configured, fixed or default route."
 			},
 			{
 				"name": "preferredClaudeRoute.ladder",
 				"type": "TrackerModelRung[]",
-				"required": true
+				"required": true,
+				"description": "Ordered model rungs used to build a route while the Claude preference is active."
 			},
 			{
 				"name": "preferredClaudeRoute.restricted",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether the task restrictions rule out the cheapest Claude rung in the default route."
 			},
 			{
 				"name": "preferredClaudeRoute.context",
@@ -273,22 +279,26 @@
 			{
 				"name": "switchedSelection.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item with an earlier model pin and the task metadata used to pick its Claude replacement."
 			},
 			{
 				"name": "switchedSelection.ladder",
 				"type": "TrackerModelRung[]",
-				"required": true
+				"required": true,
+				"description": "Ordered model rungs used to resolve the replacement route."
 			},
 			{
 				"name": "switchedSelection.kind",
 				"type": "TrackerModelSelection['kind']",
-				"required": true
+				"required": true,
+				"description": "Task classification carried through unchanged in the selection."
 			},
 			{
 				"name": "switchedSelection.until",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "End timestamp of the active Claude preference, included in the selection reason."
 			},
 			{
 				"name": "switchedSelection.context",
@@ -311,7 +321,8 @@
 			{
 				"name": "redirectTrackerRung.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose current explicit model or task type may supersede an earlier choice."
 			},
 			{
 				"name": "redirectTrackerRung.choice",
@@ -322,7 +333,8 @@
 			{
 				"name": "redirectTrackerRung.options",
 				"type": "TrackerModelSelectionOptions",
-				"required": true
+				"required": true,
+				"description": "Selection settings such as the clock, provider preference timing and configured model routes."
 			},
 			{
 				"name": "retryTrackerModel.item",
@@ -340,7 +352,8 @@
 				"name": "retryTrackerModel.options",
 				"type": "TrackerRetryOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Retry settings such as the clock, model routes and failure evidence. Defaults to an empty object."
 			},
 			{
 				"name": "geminiOverflowRungs.ladder",
@@ -742,7 +755,8 @@
 					{
 						"name": "claudePreferenceNote.until",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "End timestamp inserted verbatim into the recorded Claude preference reason."
 					}
 				],
 				"outputs": [
@@ -760,12 +774,14 @@
 					{
 						"name": "activePreferenceEnd.until",
 						"type": "string | null | undefined",
-						"required": true
+						"required": true,
+						"description": "Configured end timestamp of the Claude preference, if present."
 					},
 					{
 						"name": "activePreferenceEnd.now",
 						"type": "number",
-						"required": false
+						"required": false,
+						"description": "Comparison time in epoch milliseconds. Defaults to Date.now()."
 					}
 				],
 				"outputs": [
@@ -851,17 +867,20 @@
 					{
 						"name": "preferredClaudeRoute.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item classified by task type to pick a configured, fixed or default route."
 					},
 					{
 						"name": "preferredClaudeRoute.ladder",
 						"type": "TrackerModelRung[]",
-						"required": true
+						"required": true,
+						"description": "Ordered model rungs used to build a route while the Claude preference is active."
 					},
 					{
 						"name": "preferredClaudeRoute.restricted",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Whether the task restrictions rule out the cheapest Claude rung in the default route."
 					},
 					{
 						"name": "preferredClaudeRoute.context",
@@ -886,22 +905,26 @@
 					{
 						"name": "switchedSelection.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item with an earlier model pin and the task metadata used to pick its Claude replacement."
 					},
 					{
 						"name": "switchedSelection.ladder",
 						"type": "TrackerModelRung[]",
-						"required": true
+						"required": true,
+						"description": "Ordered model rungs used to resolve the replacement route."
 					},
 					{
 						"name": "switchedSelection.kind",
 						"type": "TrackerModelSelection['kind']",
-						"required": true
+						"required": true,
+						"description": "Task classification carried through unchanged in the selection."
 					},
 					{
 						"name": "switchedSelection.until",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "End timestamp of the active Claude preference, included in the selection reason."
 					},
 					{
 						"name": "switchedSelection.context",
@@ -950,7 +973,8 @@
 					{
 						"name": "redirectTrackerRung.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose current explicit model or task type may supersede an earlier choice."
 					},
 					{
 						"name": "redirectTrackerRung.choice",
@@ -961,7 +985,8 @@
 					{
 						"name": "redirectTrackerRung.options",
 						"type": "TrackerModelSelectionOptions",
-						"required": true
+						"required": true,
+						"description": "Selection settings such as the clock, provider preference timing and configured model routes."
 					}
 				],
 				"outputs": [
@@ -992,7 +1017,8 @@
 						"name": "retryTrackerModel.options",
 						"type": "TrackerRetryOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Retry settings such as the clock, model routes and failure evidence. Defaults to an empty object."
 					}
 				],
 				"outputs": [

@@ -4,8 +4,8 @@
 	"uid": "u_nns2urq6tm",
 	"kind": "component",
 	"title": "HubHomeReminderGroup",
-	"responsibility": "Owns the HubHomeReminderGroup Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a section of Home reminders with item actions and a way to reveal additional entries.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -26,33 +26,38 @@
 		"symbols": ["HubHomeReminderGroup"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeReminderGroup.group",
 				"type": "ReminderGroup<HomeReminder>",
-				"required": true
+				"required": true,
+				"description": "Reminder group with a display label and its grouped rows."
 			},
 			{
 				"name": "HubHomeReminderGroup.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds for reminder labels and snooze choices."
 			},
 			{
 				"name": "HubHomeReminderGroup.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Submits the selected reminder action and returns its receipt."
 			},
 			{
 				"name": "HubHomeReminderGroup.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Looks up the latest delivery receipt by action message ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeReminderGroup",
-				"type": "markup"
+				"type": "markup",
+				"description": "Section title and grouped reminder rows, with an expansion action when more rows are available."
 			}
 		],
 		"errors": [],

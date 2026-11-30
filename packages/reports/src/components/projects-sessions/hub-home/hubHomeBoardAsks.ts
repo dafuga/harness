@@ -1,7 +1,7 @@
 // @harness-uid u_nyasks2brd
-import { compareHomeBoardCards } from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
-import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
-import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { compareHomeBoardCards } from '../../../lib/projects-sessions/hub-home/homeBoardCards';
+import type { HomeBoardCard } from '../../../lib/projects-sessions/hub-home/homeBoard.types';
+import type { HomeOpenAsk } from '../../../lib/projects-sessions/hub-home/hubHome.types';
 import type * as View from './hubHomeBoardView.types';
 
 /** An ask whose item has no card still has to be answerable from the board. */

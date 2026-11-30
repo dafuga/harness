@@ -1708,6 +1708,12 @@
 			},
 			"previousReviews": [
 				{
+					"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
+					"definition": "95e3083aea795eead205b4bafe1ef3929ef8758b2167055d99c952c6ce2dbbb3",
+					"reason": "Adds the fixed outgoing-drafts route for the current native account and rejects results when the account changes during the request."
+				},
+				{
 					"commit": "69adb962e6fced0faf3c910295bb63b291686d18",
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
 					"definition": "63ba90535b06b8ac3b2a83415d17cd3d045ad739c83dbd72dc94c87b7eee48ff",
@@ -1742,6 +1748,12 @@
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
 					"definition": "dbb0bc320b5f033457136f31c50f5bdf20042f3800c8e70e737093484be823d7",
 					"reason": "Enroll and refresh the native account through the Hub while preserving typed-code fallback."
+				},
+				{
+					"commit": "69adb962e6fced0faf3c910295bb63b291686d18",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
+					"definition": "63ba90535b06b8ac3b2a83415d17cd3d045ad739c83dbd72dc94c87b7eee48ff",
+					"reason": "Link devices under a verified Google session and retain encrypted relay access, unlink and revocation."
 				}
 			]
 		},
@@ -2711,13 +2723,13 @@
 			"unit": "desktop.adapter.electron-environment",
 			"from": "packages/desktop/src/adapters/ElectronEnvironmentAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
-			"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
+			"definition": "54c7aceb361dabc846124a8cebaa44ad8b8a61121aa75399d2a9b3d2e68b1e7e",
 			"relocationDefinition": "da0290089728366cb117aeb9d8c013df801f3ad2bdc391ed95872f71b3af03ce",
 			"review": {
-				"commit": "a834c24e86afe2206ce7435350b59d0f5d7c739a",
+				"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
-				"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
-				"reason": "Exposes the local Home reader and message writer together through the Electron environment."
+				"definition": "54c7aceb361dabc846124a8cebaa44ad8b8a61121aa75399d2a9b3d2e68b1e7e",
+				"reason": "Connects the outgoing-drafts operation from the existing native bridge to the shared Tracker Home source."
 			},
 			"previousReviews": [
 				{
@@ -2737,6 +2749,12 @@
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
 					"definition": "8d7d82daa9134114f57743b33f4405f0e7860762a6cc5a972d24eb778565a4e7",
 					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				},
+				{
+					"commit": "a834c24e86afe2206ce7435350b59d0f5d7c739a",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
+					"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
+					"reason": "Exposes the local Home reader and message writer together through the Electron environment."
 				}
 			]
 		},
@@ -3500,15 +3518,21 @@
 			"unit": "function.verify-plan",
 			"from": "src/services/verification-service/verifyPlan.ts",
 			"to": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
-			"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
+			"definition": "d10d61aeb7dbce32b8f641528b1059f6f0eacd72b980743876b6aaf9f67f3043",
 			"relocationDefinition": "cc38e30b15727c2dd750d0ae3d269be515091dd8d0f675c442f1f6ffbaa9acdf",
 			"review": {
-				"commit": "28a1d24cacec44c0b2dc88871be3a6e42fc6f8d3",
+				"commit": "908703dab8e08a1548877df48e012db2fe6f9a96",
 				"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
-				"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
-				"reason": "Carry declared host resource requirements into verification while preserving Lite selection."
+				"definition": "d10d61aeb7dbce32b8f641528b1059f6f0eacd72b980743876b6aaf9f67f3043",
+				"reason": "Deduplicate a standalone unit check when a runnable scenario covers it while keeping the check when Lite defers the scenario."
 			},
 			"previousReviews": [
+				{
+					"commit": "28a1d24cacec44c0b2dc88871be3a6e42fc6f8d3",
+					"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
+					"definition": "b18e6b92a5c3bd71f49d7dbf0423723782f0118f48cdd3bf4dcab737abea2d7d",
+					"reason": "Carry declared host resource requirements into verification while preserving Lite selection."
+				},
 				{
 					"commit": "aeb3dc02ff4edff5678b323b877ff5dfcfc99111",
 					"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlan.ts",
@@ -3821,13 +3845,13 @@
 			"unit": "workflow.manage-units",
 			"from": "src/workflows/manageUnits.ts",
 			"to": "src/cli/program/manageUnits.ts",
-			"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
+			"definition": "0cb92e11f713b44ed47781622782896bfce5dafd6465f4f45e9d2cd04cfffd6e",
 			"relocationDefinition": "9724dcb63f8d4269c25b93b40fe77fac47ecd44518b088f3f0e8b47a79c03353",
 			"review": {
-				"commit": "664955c2295b36d2fe9e48134af32549a8082a7c",
+				"commit": "2718024c4132d5199ffd870cefd58e1d2eeed2aa",
 				"path": "src/cli/program/manageUnits.ts",
-				"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
-				"reason": "Surface specification storage warnings in units check."
+				"definition": "0cb92e11f713b44ed47781622782896bfce5dafd6465f4f45e9d2cd04cfffd6e",
+				"reason": "Names the uid-backfill command when units are missing identifiers while retaining current registry diagnostics."
 			},
 			"previousReviews": [
 				{
@@ -3853,6 +3877,12 @@
 					"path": "src/cli/program/manageUnits.ts",
 					"definition": "47681cf8af14b3c81b5c7b90b4f4ce019d36795f3961baaddc323baf30c14110",
 					"reason": "Report missing, copied and duplicate unit uids in units check."
+				},
+				{
+					"commit": "664955c2295b36d2fe9e48134af32549a8082a7c",
+					"path": "src/cli/program/manageUnits.ts",
+					"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
+					"reason": "Surface specification storage warnings in units check."
 				}
 			]
 		},
@@ -4482,13 +4512,13 @@
 			"unit": "desktop.adapter.capacitor-environment",
 			"from": "packages/desktop/src/adapters/CapacitorEnvironmentAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-			"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
+			"definition": "cea2b51e8566e68d389a0fbcdf99d05ba665819394e799057e604128705de7ad",
 			"relocationDefinition": "a8686e0c6a99b21cf67d3b48283b7791fe3c0230f56e99b01fb0a072a81d2c94",
 			"review": {
-				"commit": "e5d8b2e82ca0d521f40127e94e074203e6c0a0fa",
+				"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-				"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
-				"reason": "Reads Tracker Home and sends contextual Chief of Staff messages through the paired Mac connection."
+				"definition": "cea2b51e8566e68d389a0fbcdf99d05ba665819394e799057e604128705de7ad",
+				"reason": "Adds the signed-in phone account outgoing-drafts source alongside the paired-computer Tracker Home source."
 			},
 			"previousReviews": [
 				{
@@ -4532,6 +4562,12 @@
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
 					"definition": "ce6d36c3ba09207e29ea0c473ec1e6f253e2ea87063f2c1de0205fe6eedb7c6b",
 					"reason": "Add owner-scoped computer discovery and account pairing while retaining explicit Mac approval and QR pairing."
+				},
+				{
+					"commit": "e5d8b2e82ca0d521f40127e94e074203e6c0a0fa",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
+					"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
+					"reason": "Reads Tracker Home and sends contextual Chief of Staff messages through the paired Mac connection."
 				}
 			]
 		},
@@ -5856,6 +5892,12 @@
 			},
 			"previousReviews": [
 				{
+					"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
+					"path": "packages/desktop/src/lib/development-tooling/preload-initialization/initializePreload.ts",
+					"definition": "2be9935188326180c338bfa6ea383375efa50d38c57579da149b055645f6e4cc",
+					"reason": "Exposes outgoing-drafts reads and writes through the isolated preload bridge."
+				},
+				{
 					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
 					"path": "packages/desktop/src/lib/development-tooling/preload-initialization/initializePreload.ts",
 					"definition": "be6f3dfd585e20feec8f1ef35fa66b10c5c2a6f63ffbedaa4a69369fbbf3b361",
@@ -5938,6 +5980,12 @@
 					"path": "packages/desktop/src/lib/development-tooling/preload-initialization/initializePreload.ts",
 					"definition": "4dea83f1f6823d4ce73d4541049d46eaa76004274441e6fedb65c86821cd6df5",
 					"reason": "Exposes the two fixed Home operations over the isolated Mac preload bridge."
+				},
+				{
+					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+					"path": "packages/desktop/src/lib/development-tooling/preload-initialization/initializePreload.ts",
+					"definition": "be6f3dfd585e20feec8f1ef35fa66b10c5c2a6f63ffbedaa4a69369fbbf3b361",
+					"reason": "Expose the fixed Home read and chat operations over the existing loopback bridge."
 				}
 			]
 		},
@@ -7448,6 +7496,12 @@
 			},
 			"previousReviews": [
 				{
+					"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalClientService.ts",
+					"definition": "8c8f92e3c20324deb0a750e8c8b9da9521290816c55a1cd4c18e8e8905735ab5",
+					"reason": "Adds outgoing drafts to the account-required local operations and binds them to the existing native account service."
+				},
+				{
 					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalClientService.ts",
 					"definition": "a12bbd4ecfd0e0ae2012498b6d7198988c4cc859d0d9565914347fb5321e1115",
@@ -7500,6 +7554,12 @@
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalClientService.ts",
 					"definition": "9eed54fcd36a86a4b63fe78b70ea46765b3610e53725ea1c319dae650add1746",
 					"reason": "Push tracker changes to the window as they happen: the tracker wire channel, the inbox watch bridge and the realtime lifecycle."
+				},
+				{
+					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalClientService.ts",
+					"definition": "a12bbd4ecfd0e0ae2012498b6d7198988c4cc859d0d9565914347fb5321e1115",
+					"reason": "Require an admitted account for the Home operations on the local socket."
 				}
 			]
 		},
@@ -7516,6 +7576,12 @@
 				"reason": "Route validated design IDs to the native account reader."
 			},
 			"previousReviews": [
+				{
+					"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.ts",
+					"definition": "e050ac4894d96cf549b8f686f80fda8f83023ecd090123e572fc01e29ecac049",
+					"reason": "Dispatches outgoing-drafts requests to the configured account operation, with an unavailable result when omitted."
+				},
 				{
 					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.ts",
@@ -7581,6 +7647,12 @@
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.ts",
 					"definition": "b8e4551fb63e5f769b042759547b4180707504d96a676d85780c5d667e93737d",
 					"reason": "Resolves the platform fetch function at Home chat delivery so the Mac local and paired-device paths use the active transport with compatible types."
+				},
+				{
+					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.ts",
+					"definition": "be6de368744e50a61cec354458a827359174b094d205f3cc391731cb866c691f",
+					"reason": "Dispatch Home reads and writes to the fixed Tracker services with bounded inputs."
 				}
 			]
 		},
@@ -7797,6 +7869,12 @@
 			},
 			"previousReviews": [
 				{
+					"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+					"definition": "f12a5253cc92f359e96c8c79671828ff1a8c1172a347edee7ef8f11782826588",
+					"reason": "Adds outgoing-drafts reads and writes using the signed-in phone Hub account and the fixed shared route."
+				},
+				{
 					"commit": "5017e74f1fdebf5fa6cc8c22b5fdffbe6f2da6d8",
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
 					"definition": "3ba0b1879d8f87da7db47e83ff0ea1f3843d902d10ef5f03cf2b93ac29254005",
@@ -7831,6 +7909,12 @@
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
 					"definition": "0f1b7bce3e635b55f5ebd8e8002b7d3d8388007b6fcb4a97d781262d51d559e0",
 					"reason": "Pass the sign-in mode and keep native account status and read authority isolated."
+				},
+				{
+					"commit": "5017e74f1fdebf5fa6cc8c22b5fdffbe6f2da6d8",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+					"definition": "3ba0b1879d8f87da7db47e83ff0ea1f3843d902d10ef5f03cf2b93ac29254005",
+					"reason": "Treat disabled hosted collaboration as an empty shared-project list while preserving the native account."
 				}
 			]
 		},

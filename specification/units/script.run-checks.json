@@ -406,16 +406,10 @@
 				"required": true
 			},
 			{
-				"name": "primaryShardBootstrap.commit",
-				"type": "string",
+				"name": "primaryShardBootstrap.candidate",
+				"type": "CandidateTree",
 				"required": true,
-				"description": "Commit of the exact release candidate assigned to the primary Mac."
-			},
-			{
-				"name": "primaryShardBootstrap.tree",
-				"type": "string",
-				"required": true,
-				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+				"description": "Exact release candidate commit and expected tree assigned to the primary Mac shard."
 			},
 			{
 				"name": "existingProof.cache",
@@ -1363,16 +1357,10 @@
 				"name": "primaryShardBootstrap",
 				"inputs": [
 					{
-						"name": "primaryShardBootstrap.commit",
-						"type": "string",
+						"name": "primaryShardBootstrap.candidate",
+						"type": "CandidateTree",
 						"required": true,
-						"description": "Commit of the exact release candidate assigned to the primary Mac."
-					},
-					{
-						"name": "primaryShardBootstrap.tree",
-						"type": "string",
-						"required": true,
-						"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+						"description": "Exact release candidate commit and expected tree assigned to the primary Mac shard."
 					}
 				],
 				"outputs": [

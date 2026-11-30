@@ -4,26 +4,28 @@
 	"uid": "u_walhhjgm4k",
 	"kind": "function",
 	"title": "hubDockPage",
-	"responsibility": "Owns the hubDockPage shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Determines which signed-in Hub routes are eligible to show the agents dock.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/utils/networking-security/hubDockPage.ts"],
 		"symbols": ["hubDockPage"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "hubDockPage.routeId",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Current SvelteKit route ID, or null if no route is matched."
 			}
 		],
 		"outputs": [
 			{
 				"name": "hubDockPage",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True for a known route outside the public site, native handoff and invitation route groups."
 			}
 		],
 		"errors": [],
@@ -35,13 +37,15 @@
 					{
 						"name": "hubDockPage.routeId",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Current SvelteKit route ID, or null if no route is matched."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubDockPage",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True for a known route outside the public site, native handoff and invitation route groups."
 					}
 				],
 				"errors": [],

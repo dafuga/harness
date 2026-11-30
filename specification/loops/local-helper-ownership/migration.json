@@ -6966,6 +6966,56 @@
 			"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 			"reason": "Ask the planner to estimate real test cost and include the mock-mode checklist in costly app proposals.",
 			"definition": "8bd18d770bb636dbf1ed28c5a0bbe1471d261c8c9e870acf9e22ed74de3a01d3"
+		},
+		{
+			"unit": "function.impact-seeds",
+			"name": "impactSeeds",
+			"to": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"ownerSource": "src/services/reports-media/impact-service/ImpactService.ts",
+			"definition": "dea5235356ad08466ff129730b8255bff785900401da4ce21b415da63524c0fa",
+			"commit": "6879d3afe4f629fe290ee0f877de248a86864805",
+			"reason": "Seeds the importers affected by registry reference changes while retaining the conservative expansion for other configuration changes."
+		},
+		{
+			"unit": "function.unit-identity",
+			"name": "unitIdentity",
+			"to": "src/utils/development-tooling/classify-path/unitIdentity.ts",
+			"ownerSource": "src/utils/development-tooling/classify-path/classifyPath.ts",
+			"definition": "84568e966906764e3fbae6a98f02a865a9797bc96b0bb9fcfca386e3166202ea",
+			"commit": "342d7118788329e74d7795f667e176bde75c671c",
+			"reason": "Classifies native Swift check fixtures under their existing Desktop check unit and recognizes directory locator files."
+		},
+		{
+			"unit": "reports.function.entity-catalog",
+			"name": "catalogFilter",
+			"to": "packages/reports/src/components/explorer-ui/explorer-index/entityCatalog.ts",
+			"ownerSource": "packages/reports/src/components/explorer-ui/explorer-index/ExplorerIndex.svelte",
+			"definition": "4cd84b6887eaa439a6a6166a57364051c4642622426fee6205c77eba4498415b",
+			"commit": "8c63edfbdb25073fd09d2e1dd88735ec8892ac53",
+			"reason": "Skips search text construction when the query is empty, retaining the existing usage and text filters."
+		},
+		{
+			"unit": "function.impact-seeds",
+			"name": "impactSeeds",
+			"to": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"ownerSource": "src/services/reports-media/impact-service/ImpactService.ts",
+			"definition": "dcdc2f4ec158cc2d5b63edf5d2bcc1e9b2c448d7f7bb87146a343da51be3b9ec",
+			"commit": "9a1b35a0eba44b448206721925ba345a78f659e5",
+			"reason": "Uses active registry ownership to classify API companion source and retains broad verification when no owner or dependent check covers a change."
+		},
+		{
+			"unit": "function.verify-plan",
+			"name": "verifyPlan",
+			"commit": "908703dab8e08a1548877df48e012db2fe6f9a96",
+			"reason": "Skips a standalone unit check only when an executable scenario already covers it, preserving unit execution when Lite defers the scenario.",
+			"definition": "b7feae0dc3b8682ae48369c430b6752fe09797c131e65e8858bc89aa76eb6b96"
+		},
+		{
+			"unit": "function.scan-imports",
+			"name": "scanImports",
+			"commit": "26fb6da6444de08c1899848712604063bc8c30fd",
+			"definition": "8ce6e488b7982c900be3136155862854f9979c39fef48286e2a90f5c17393642",
+			"reason": "Exclude import.meta expressions from module declarations so filesystem arguments do not widen dependency checks."
 		}
 	],
 	"retiredOwners": [

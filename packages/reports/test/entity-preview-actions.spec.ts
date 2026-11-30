@@ -19,6 +19,7 @@ import {
 } from './entityPreviewPage';
 import { commits, ids } from './entityUnits';
 import { reviewUsage, reviewRelationPaging } from './entityPreviewUsage';
+import { reviewLargeHelperCatalog } from './entityPreviewHelperCatalog';
 const page = { category: 'pages' as const, entity: ids.page };
 for (const [name, size] of Object.entries(viewports)) {
 	test(`visual overviews lead with screenshots at ${name} width`, async ({ page: tab }) => {
@@ -114,7 +115,7 @@ for (const [name, size] of Object.entries(viewports)) {
 			expect(await where(tab)).toMatchObject({ commit, category: 'components', entity: ids.card });
 		}
 	});
-	test(`page cards show a title, screenshot and shared usage footer at ${name} width`, async ({
+	test(`page cards show a title and screenshot without an empty footer at ${name} width`, async ({
 		page: tab
 	}) => {
 		await tab.setViewportSize(size);
@@ -122,7 +123,7 @@ for (const [name, size] of Object.entries(viewports)) {
 		await ready(tab);
 		await capture(tab, `compact-page-${name}`, moduleCard.units);
 		const card = tab.getByRole('article', { name: 'Orders page', exact: true });
-		await expect(card.getByRole('group', { name: 'Used In', exact: true })).toHaveText('Used In—');
+		await expect(card.getByRole('group', { name: 'Used In', exact: true })).toHaveCount(0);
 		await expect(card.getByRole('heading', { name: 'Orders page', exact: true })).toBeVisible();
 		await expect(card.locator('button, .hx-verdict, .ex-fact')).toHaveCount(0);
 		const action = card.getByRole('link', { name: 'Open Orders page', exact: true });
@@ -157,16 +158,7 @@ for (const [name, size] of Object.entries(viewports)) {
 			.getByRole('tablist', { name: 'Code categories' })
 			.getByRole('tab', { name: 'Helpers', exact: true })
 			.click();
-		await expect(tab.getByRole('status').filter({ hasText: 'helpers shown' })).toHaveText(
-			'1003 of 1003 helpers shown'
-		);
-		const categoryMs = (await tab.evaluate(() => performance.now())) - categoryStart;
-		const searchStart = await tab.evaluate(() => performance.now());
-		await tab.getByRole('searchbox', { name: 'Search helpers' }).fill('generated 999');
-		await expect(tab.getByRole('status').filter({ hasText: 'helpers shown' })).toHaveText(
-			'1 of 1003 helpers shown'
-		);
-		const searchMs = (await tab.evaluate(() => performance.now())) - searchStart;
+		const { categoryMs, searchMs } = await reviewLargeHelperCatalog(tab, name, categoryStart);
 		await tab.evaluate(async () => {
 			await document.fonts.ready;
 		});
@@ -176,8 +168,12 @@ for (const [name, size] of Object.entries(viewports)) {
 			contentType: 'application/json'
 		});
 		expect(retained, 'same-revision tabs retain loaded content').toBe(true);
-		for (const duration of [elapsed, categoryMs, searchMs]) {
-			expect(duration, 'same-revision interactions stay below 500 ms').toBeLessThan(500);
+		for (const [interaction, duration] of Object.entries({
+			'Uses tab': elapsed,
+			'Helpers catalog': categoryMs,
+			'Helpers search': searchMs
+		})) {
+			expect(duration, `${interaction} stays below 500 ms`).toBeLessThan(500);
 		}
 	});
 }

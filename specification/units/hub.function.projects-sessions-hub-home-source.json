@@ -4,35 +4,39 @@
 	"uid": "u_pfflsnhfco",
 	"kind": "function",
 	"title": "hubHomeSource",
-	"responsibility": "Owns the hubHomeSource shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shares one reactive Home reading per signed-in account across Hub pages and the agents dock.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts"],
 		"symbols": ["HubHomeSource", "provideHubHomeSource", "hubHomeSource"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "provideHubHomeSource.browser",
 				"type": "HostedBrowser",
-				"required": true
+				"required": true,
+				"description": "Hosted browser context providing session identity and the API for Home, linked computers and chat."
 			},
 			{
 				"name": "provideHubHomeSource.wanted",
 				"type": "() => string | undefined",
-				"required": true
+				"required": true,
+				"description": "Getter for the current signed-in account ID. Returning undefined stops account reads."
 			}
 		],
 		"outputs": [
 			{
 				"name": "provideHubHomeSource",
-				"type": "HubHomeSource"
+				"type": "HubHomeSource",
+				"description": "Reactive shared Home context with stored and linked readings, status, refresh controls, chat and document actions."
 			},
 			{
 				"name": "hubHomeSource",
-				"type": "HubHomeSource"
+				"type": "HubHomeSource",
+				"description": "Home source registered by the ancestor layout for its descendant components."
 			}
 		],
 		"errors": [],
@@ -44,18 +48,21 @@
 					{
 						"name": "provideHubHomeSource.browser",
 						"type": "HostedBrowser",
-						"required": true
+						"required": true,
+						"description": "Hosted browser context providing session identity and the API for Home, linked computers and chat."
 					},
 					{
 						"name": "provideHubHomeSource.wanted",
 						"type": "() => string | undefined",
-						"required": true
+						"required": true,
+						"description": "Getter for the current signed-in account ID. Returning undefined stops account reads."
 					}
 				],
 				"outputs": [
 					{
 						"name": "provideHubHomeSource",
-						"type": "HubHomeSource"
+						"type": "HubHomeSource",
+						"description": "Reactive shared Home context with stored and linked readings, status, refresh controls, chat and document actions."
 					}
 				],
 				"errors": [],
@@ -67,7 +74,8 @@
 				"outputs": [
 					{
 						"name": "hubHomeSource",
-						"type": "HubHomeSource"
+						"type": "HubHomeSource",
+						"description": "Home source registered by the ancestor layout for its descendant components."
 					}
 				],
 				"errors": [],

@@ -24,7 +24,8 @@ export async function previewIdentity() {
 export async function capture(
 	page: Page,
 	name: string,
-	units = ['reports.component.harness-explorer-content']
+	units = ['reports.component.harness-explorer-content'],
+	fullPage = true
 ): Promise<void> {
 	if (process.env.TAKE_SCREENSHOT !== '1') return;
 	await page.evaluate(async () => {
@@ -36,7 +37,7 @@ export async function capture(
 	await expect(page.locator('.ex-content')).toBeVisible();
 	const directory = process.env.ENTITY_PREVIEW_SHOTS ?? '/tmp/harness-entity-preview-shots';
 	mkdirSync(directory, { recursive: true });
-	const pixels = await page.screenshot({ path: join(directory, `${name}.png`), fullPage: true });
+	const pixels = await page.screenshot({ path: join(directory, `${name}.png`), fullPage });
 	await retain(page, { name, units, pixels });
 	await capturePlatformEvidence(page, name, pixels);
 	const observed = await page.evaluate(() => {

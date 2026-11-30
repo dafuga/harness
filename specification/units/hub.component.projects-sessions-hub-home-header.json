@@ -103,13 +103,15 @@
 				"name": "HubHomeHeader.board",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Whether the board supplies its own heading, statistics and computer status. Defaults to false."
 			},
 			{
 				"name": "HubHomeHeader.open",
 				"type": "OpenHomeSection",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional section opener for board navigation. The navigation is omitted without this callback."
 			}
 		],
 		"outputs": [

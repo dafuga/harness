@@ -325,7 +325,7 @@
 			{
 				"name": "impactSeeds",
 				"type": "ImpactSeeds",
-				"description": "Result of one call: `changed` keeps every input change with its `classification` and, when a unit is found, its `unit`; `seeds` lists the `unit:`, `file:` and `scenario:` node ids of each non-ignored change in input order, without de-duplication; `direct` is the set of units whose unit manifest changed or that actively own a changed file; and `expansions` holds a `global-change` entry per `global` change and an `unclassified-change` entry per `other` change, which select everything. Ignored paths add no seeds or expansions but still appear in `changed` and can still mark a unit as direct."
+				"description": "Result of one call: `changed` keeps every input change with its `classification` and, when a unit is found, its `unit`; `seeds` lists the `unit:`, `file:` and `scenario:` node ids of each non-ignored change in input order, without de-duplication; `direct` is the set of units whose unit manifest changed or that actively own a changed file; and `expansions` requests broad verification for global changes and unclassified paths. An active owner classifies an otherwise unclassified path as source. Reference-only registry edits seed affected importers. Ignored paths still appear in `changed` and can mark a unit as direct. They add no seeds or expansions."
 			}
 		],
 		"errors": [],
@@ -641,7 +641,7 @@
 					{
 						"name": "impactSeeds",
 						"type": "ImpactSeeds",
-						"description": "Result of one call: `changed` keeps every input change with its `classification` and, when a unit is found, its `unit`; `seeds` lists the `unit:`, `file:` and `scenario:` node ids of each non-ignored change in input order, without de-duplication; `direct` is the set of units whose unit manifest changed or that actively own a changed file; and `expansions` holds a `global-change` entry per `global` change and an `unclassified-change` entry per `other` change, which select everything. Ignored paths add no seeds or expansions but still appear in `changed` and can still mark a unit as direct."
+						"description": "Result of one call: `changed` keeps every input change with its `classification` and, when a unit is found, its `unit`; `seeds` lists the `unit:`, `file:` and `scenario:` node ids of each non-ignored change in input order, without de-duplication; `direct` is the set of units whose unit manifest changed or that actively own a changed file; and `expansions` requests broad verification for global changes and unclassified paths. An active owner classifies an otherwise unclassified path as source. Reference-only registry edits seed affected importers. Ignored paths still appear in `changed` and can mark a unit as direct. They add no seeds or expansions."
 					}
 				],
 				"errors": [],
@@ -673,6 +673,11 @@
 		},
 		{
 			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.verify-types",
 			"via": "import",
 			"origin": "derived"
 		}

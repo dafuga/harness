@@ -4,8 +4,8 @@
 	"uid": "u_mbc4eqnvtp",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftEditor",
-	"responsibility": "Owns the HubHomeOutgoingDraftEditor Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Edits the subject and body of an outgoing draft, saves the revision and reports save failures.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -29,28 +29,32 @@
 		"symbols": ["HubHomeOutgoingDraftEditor", "HubHomeOutgoingDraftEditor.footer"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor.draft",
 				"type": "HomeOutgoingDraft",
-				"required": true
+				"required": true,
+				"description": "Current outgoing draft revision used to populate the subject and body."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.save",
 				"type": "HomeOutgoingActions['edit']",
-				"required": true
+				"required": true,
+				"description": "Saves the updated subject and body against the open draft revision."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.close",
 				"type": "(record: HomeOutgoingDraft) => void",
-				"required": true
+				"required": true,
+				"description": "Closes the editor with the saved record, or the current record on cancel."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor",
-				"type": "markup"
+				"type": "markup",
+				"description": "Draft editor dialog with applicable fields, save and cancel controls and an inline save error."
 			}
 		],
 		"errors": [],

@@ -25,7 +25,7 @@
 		rows: CatalogRow[];
 		scope?: string;
 		/** How the listed entities of this kind are drawn: cards for pages, a table otherwise. */
-		list: Snippet<[CatalogRow[]]>;
+		list: Snippet<[CatalogRow[], number?]>;
 	} = $props();
 	/** The kinds whose entities carry a category; any other kind is listed whole. */
 	const grouped = new Set<string>([
@@ -66,6 +66,10 @@
 				)
 			: []
 	);
+	const helperBatchSize = 24;
+	let batchedHelpers = $derived(
+		category === 'functions' && sections.some((section) => section.rows.length > helperBatchSize)
+	);
 	let filtered = $derived(Boolean(filter.search.trim()));
 	let resetKey = $derived(JSON.stringify([scope, category, filter, composition]));
 </script>
@@ -101,7 +105,9 @@
 			<hx-option value="page">Pages</hx-option>
 		</Select>
 	{/if}
-	<hx-p class="ex-hidden" role="status">{listed.length} of {rows.length} {noun} shown</hx-p>
+	<hx-p class="ex-hidden" role="status">
+		{`${listed.length} of ${rows.length} ${noun} ${batchedHelpers ? 'found' : 'shown'}`}
+	</hx-p>
 	{#if rows.length === 0}
 		<EmptyState>No {noun} are in the registry of this revision.</EmptyState>
 	{:else if listed.length === 0}
@@ -132,7 +138,10 @@
 					source={section.source}
 					{resetKey}
 				>
-					{@render list(section.rows)}
+					{@render list(
+						section.rows,
+						batchedHelpers && section.rows.length > helperBatchSize ? helperBatchSize : undefined
+					)}
 				</HarnessGroup>
 			</hx-section>
 		{/each}

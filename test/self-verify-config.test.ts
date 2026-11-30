@@ -66,8 +66,24 @@ test('named check profiles preserve all existing check IDs, commands and effecti
 		command: check.command,
 		timeoutMs: check.timeoutMs ?? config.timeouts.test
 	}));
-	expect(actual).toHaveLength(41);
+	expect(actual).toHaveLength(80);
 	expect(actual).toEqual(checksBaseline);
+});
+
+test('standalone verification selects the shell runner for every Reports shell spec', () => {
+	const config = verifyConfigSchema.parse(JSON.parse(readFileSync('harness.verify.json', 'utf8')));
+	const checks = new Map(config.checks.map(({ path, command }) => [path, command]));
+	const shellSpecs = under('packages/reports/tests/e2e').filter((path) =>
+		/\/explorer-shell[^/]*\.spec\.ts$/.test(path)
+	);
+	expect(shellSpecs.length).toBeGreaterThan(0);
+	const uncovered = shellSpecs.filter(
+		(path) =>
+			!checks
+				.get(path)
+				?.includes('--config src/configs/development-tooling/shellPlaywrightConfig.ts')
+	);
+	expect(uncovered).toEqual([]);
 });
 
 test('every declared build has a tagged setup step; the catalog scope keeps install, kit sync and build:shell', () => {

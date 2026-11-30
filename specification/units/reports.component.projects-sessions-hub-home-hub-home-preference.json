@@ -4,8 +4,8 @@
 	"uid": "u_prfhm7q2kd",
 	"kind": "component",
 	"title": "HubHomePreference",
-	"responsibility": "Owns the HubHomePreference Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the active Claude provider preference and when it ends.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,24 +18,27 @@
 		"symbols": ["HubHomePreference"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomePreference.preference",
 				"type": "HomeProviderPreference",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional provider preference with its end timestamp. The status is omitted when no preference is active."
 			},
 			{
 				"name": "HubHomePreference.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in epoch milliseconds, compared with the preference end time."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomePreference",
-				"type": "markup"
+				"type": "markup",
+				"description": "Provider status line for a future preference end time, or no markup when the preference is absent or expired."
 			}
 		],
 		"errors": [],

@@ -27,7 +27,9 @@ async function fileLink(page: Page, path: string, commit: string) {
 		`https://github.com/example/orders/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`
 	);
 	await expect(link).toHaveAttribute('target', '_blank');
-	await expect(link, 'Source paths stay on one line').toHaveCSS('white-space', 'nowrap');
+	const wraps = page.viewportSize()!.width <= 800;
+	await expect(link).toHaveCSS('white-space', wraps ? 'normal' : 'nowrap');
+	if (wraps) await expect(link.locator('.source-name')).toHaveCSS('overflow-wrap', 'anywhere');
 	await expect(link).toHaveAttribute('title', path);
 	await expect(link, 'Source labels omit only the implied root').toHaveText(
 		path.replace(/^src\/services\//, '')

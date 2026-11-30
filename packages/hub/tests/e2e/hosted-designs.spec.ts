@@ -51,11 +51,12 @@ async function designs(page: Page, boards = committed.boards) {
 	await hostedFixture(page);
 	const asked: string[] = [];
 	await page.route(`**/api/projects/${atlas}/designs**`, (route) => {
-		asked.push(new URL(route.request().url()).search);
+		const url = new URL(route.request().url());
+		asked.push(url.search);
 		return route.fulfill({
 			json: {
 				commit: tip,
-				branch: 'feat/cards',
+				branch: url.searchParams.get('branch') ?? 'feat/cards',
 				branches: ['main', 'feat/cards'],
 				canvases: [{ name: 'needs-you', title: committed.title, artboards: boards.length }],
 				canvas: { ...committed, boards }
@@ -143,6 +144,15 @@ test('artboards stand side by side; pan, zoom, select, open and theme work', asy
 	await page.getByRole('button', { name: 'Dark' }).click();
 	await expect(frame.locator('html')).toHaveAttribute('data-theme', 'light');
 	await shot(page, info, 'canvas-desktop-light');
+
+	const branch = page
+		.locator('[data-harness-component="select"]')
+		.getByRole('combobox', { name: 'Branch' });
+	await expect(branch).toHaveValue('feat/cards');
+	await branch.selectOption('main');
+	await expect(page).toHaveURL(/\/designs\?branch=main$/);
+	await expect.poll(() => asked.at(-1)).toContain('branch=main');
+	await expect(branch).toHaveValue('main');
 });
 
 test('a phone shows the canvas and opens the selected artboard', async ({ page }, info) => {

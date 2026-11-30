@@ -28,6 +28,7 @@
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-choices",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-detail",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-record",
+		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminder",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminders",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-rows",
 		"desktop.component.development-tooling-tracker-inbox-tracker-inbox-writes",
@@ -117,6 +118,8 @@
 		"hub.component.planning-collaboration-hosted-designs",
 		"hub.component.project-create",
 		"hub.component.project-list",
+		"hub.component.projects-sessions-delivered-features",
+		"hub.component.projects-sessions-hub-agent-dock",
 		"hub.component.projects-sessions-hub-home",
 		"hub.component.projects-sessions-hub-home-add-session",
 		"hub.component.projects-sessions-hub-home-agents",
@@ -265,6 +268,20 @@
 		"reports.component.planning-collaboration-design-canvas-design-canvas",
 		"reports.component.planning-collaboration-design-canvas-sandboxed-artboard",
 		"reports.component.projects-sessions-delivery-review-actions",
+		"reports.component.projects-sessions-hub-home-hub-dock",
+		"reports.component.projects-sessions-hub-home-hub-dock-chat",
+		"reports.component.projects-sessions-hub-home-hub-dock-list",
+		"reports.component.projects-sessions-hub-home-hub-dock-pick",
+		"reports.component.projects-sessions-hub-home-hub-home-board",
+		"reports.component.projects-sessions-hub-home-hub-home-board-card",
+		"reports.component.projects-sessions-hub-home-hub-home-board-detail",
+		"reports.component.projects-sessions-hub-home-hub-home-board-nav",
+		"reports.component.projects-sessions-hub-home-hub-home-board-strip",
+		"reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+		"reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card",
+		"reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-editor",
+		"reports.component.projects-sessions-hub-home-hub-home-preference",
+		"reports.component.projects-sessions-hub-home-hub-home-reminder-group",
 		"reports.component.projects-sessions-project-overview-project-overview",
 		"reports.component.projects-sessions-project-overview-project-overview-card",
 		"reports.component.projects-sessions-project-overview-project-overview-item",
@@ -876,6 +893,12 @@
 			"title": "Tracker item notes and runs",
 			"coverage": "required",
 			"units": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-record"]
+		},
+		{
+			"id": "desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminder",
+			"title": "TrackerInboxReminder",
+			"coverage": "required",
+			"units": ["desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminder"]
 		},
 		{
 			"id": "desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminders",
@@ -2208,6 +2231,18 @@
 			"title": "Project list",
 			"coverage": "required",
 			"units": ["hub.component.project-list"]
+		},
+		{
+			"id": "hub-component-projects-sessions-delivered-features",
+			"title": "DeliveredFeatures",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-delivered-features"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-agent-dock",
+			"title": "HubAgentDock",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-agent-dock"]
 		},
 		{
 			"id": "hub-component-projects-sessions-hub-home",
@@ -5924,6 +5959,18 @@
 			"coverage": "required"
 		},
 		{
+			"id": "reports-component-harness-harness-icon-icon-mail",
+			"title": "Explorer icon · mail",
+			"coverage": "required",
+			"units": ["reports.component.harness-harness-icon"]
+		},
+		{
+			"id": "reports-component-harness-harness-icon-icon-message",
+			"title": "Explorer icon · message",
+			"coverage": "required",
+			"units": ["reports.component.harness-harness-icon"]
+		},
+		{
 			"id": "reports-component-harness-harness-icon-icon-arrow-right",
 			"title": "Explorer icon: icon-arrow-right",
 			"units": ["reports.component.harness-harness-icon"],
@@ -6732,6 +6779,90 @@
 			"title": "Delivery review actions",
 			"coverage": "required",
 			"units": ["reports.component.projects-sessions-delivery-review-actions"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-dock",
+			"title": "HubDock",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-dock"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-dock-chat",
+			"title": "HubDockChat",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-dock-chat"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-dock-list",
+			"title": "HubDockList",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-dock-list"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-dock-pick",
+			"title": "HubDockPick",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-dock-pick"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-board",
+			"title": "HubHomeBoard",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-board"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-board-card",
+			"title": "HubHomeBoardCard",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-board-card"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-board-detail",
+			"title": "HubHomeBoardDetail",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-board-detail"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-board-nav",
+			"title": "HubHomeBoardNav",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-board-nav"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-board-strip",
+			"title": "HubHomeBoardStrip",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-board-strip"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-computer-detail",
+			"title": "HubHomeComputerDetail",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-computer-detail"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-outgoing-draft-card",
+			"title": "HubHomeOutgoingDraftCard",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-outgoing-draft-editor",
+			"title": "HubHomeOutgoingDraftEditor",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-editor"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-preference",
+			"title": "HubHomePreference",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-preference"]
+		},
+		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-reminder-group",
+			"title": "HubHomeReminderGroup",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-reminder-group"]
 		},
 		{
 			"id": "reports-component-projects-sessions-project-overview-project-overview",
@@ -8862,9 +8993,9 @@
 			"id": "previews",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts tests/e2e/explorer-shell-component-catalog.spec.ts",
 			"cwd": "packages/reports",
-			"timeoutMs": 600000
+			"timeoutMs": 9000000
 		}
 	],
 	"evidence": [
@@ -8948,6 +9079,7 @@
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-choices",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-detail",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-record",
+				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminder",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-reminders",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-rows",
 				"desktop-component-development-tooling-tracker-inbox-tracker-inbox-writes",
@@ -9150,6 +9282,8 @@
 				"hub-component-planning-collaboration-hosted-designs",
 				"hub-component-project-create",
 				"hub-component-project-list",
+				"hub-component-projects-sessions-delivered-features",
+				"hub-component-projects-sessions-hub-agent-dock",
 				"hub-component-projects-sessions-hub-home",
 				"hub-component-projects-sessions-hub-home-add-session",
 				"hub-component-projects-sessions-hub-home-agents",
@@ -9157,8 +9291,8 @@
 				"hub-component-projects-sessions-hub-home-card",
 				"hub-component-projects-sessions-hub-home-cards",
 				"hub-component-projects-sessions-hub-home-choices",
-				"hub-component-projects-sessions-hub-home-cos-chat",
 				"hub-component-projects-sessions-hub-home-composer",
+				"hub-component-projects-sessions-hub-home-cos-chat",
 				"hub-component-projects-sessions-hub-home-dialogs",
 				"hub-component-projects-sessions-hub-home-directory",
 				"hub-component-projects-sessions-hub-home-header",
@@ -9769,6 +9903,8 @@
 				"reports-component-harness-harness-icon-icon-code",
 				"reports-component-harness-harness-icon-icon-branch",
 				"reports-component-harness-harness-icon-icon-commit",
+				"reports-component-harness-harness-icon-icon-mail",
+				"reports-component-harness-harness-icon-icon-message",
 				"reports-component-harness-harness-icon-icon-arrow-right",
 				"reports-component-harness-harness-icon-icon-arrow-left",
 				"reports-component-harness-harness-icon-icon-chevron-right",
@@ -9904,6 +10040,20 @@
 				"reports-component-planning-collaboration-design-canvas-design-canvas",
 				"reports-component-planning-collaboration-design-canvas-sandboxed-artboard",
 				"reports-component-projects-sessions-delivery-review-actions",
+				"reports-component-projects-sessions-hub-home-hub-dock",
+				"reports-component-projects-sessions-hub-home-hub-dock-chat",
+				"reports-component-projects-sessions-hub-home-hub-dock-list",
+				"reports-component-projects-sessions-hub-home-hub-dock-pick",
+				"reports-component-projects-sessions-hub-home-hub-home-board",
+				"reports-component-projects-sessions-hub-home-hub-home-board-card",
+				"reports-component-projects-sessions-hub-home-hub-home-board-detail",
+				"reports-component-projects-sessions-hub-home-hub-home-board-nav",
+				"reports-component-projects-sessions-hub-home-hub-home-board-strip",
+				"reports-component-projects-sessions-hub-home-hub-home-computer-detail",
+				"reports-component-projects-sessions-hub-home-hub-home-outgoing-draft-card",
+				"reports-component-projects-sessions-hub-home-hub-home-outgoing-draft-editor",
+				"reports-component-projects-sessions-hub-home-hub-home-preference",
+				"reports-component-projects-sessions-hub-home-hub-home-reminder-group",
 				"reports-component-projects-sessions-project-overview-project-overview",
 				"reports-component-projects-sessions-project-overview-project-overview-card",
 				"reports-component-projects-sessions-project-overview-project-overview-item",

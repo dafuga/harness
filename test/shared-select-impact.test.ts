@@ -136,18 +136,18 @@ test('a change of Select reaches its consumers, the pages that show them, and th
 	expect(report.units.indirect).toEqual(
 		expect.arrayContaining(consumers().map((item) => owner(item.from)))
 	);
-	const shown = [
+	const surfaces = [
 		'desktop.page.root',
 		'desktop.page.settings',
+		'hub.page.root',
 		'hub.page.projects-project-id-harness-path',
-		'hub.page.projects'
+		'hub.page.projects',
+		'hub.page.projects-project-id-members',
+		'desktop.component.runtime-evidence',
+		'hub.component.members-panel',
+		'hub.component.projects-sessions-hub-home'
 	];
-	const between = ['desktop.component.runtime-evidence', 'hub.component.members-panel'];
-	expect(report.units.indirect).toEqual(
-		expect.arrayContaining([...shown, 'hub.page.projects-project-id-members', ...between])
-	);
-	expect(report.units.indirect).not.toContain('hub.page.root');
-	// shared-select-reports.spec.ts renders no Select; only false unresolved imports selected it.
+	expect(report.units.indirect).toEqual(expect.arrayContaining(surfaces));
 	const own = ['test/components/select.test.ts'];
 	const theirs = ['runtime-screens', 'runtime-evidence'].map(
 		(name) => `desktop/test/components/${name}.test.ts`

@@ -4,8 +4,8 @@
 	"uid": "u_apuvwehhpw",
 	"kind": "function",
 	"title": "hubHomeOutgoingDraft",
-	"responsibility": "Owns the hubHomeOutgoingDraft shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Names the outgoing drafts endpoint and supported channels, validates queue records and filters message links.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -33,41 +33,49 @@
 			{
 				"name": "outgoingHref.value",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Optional candidate link text from an outgoing message or receipt."
 			},
 			{
 				"name": "readOutgoingDraft.value",
 				"type": "unknown",
 				"required": true,
+				"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema.",
 				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			},
 			{
 				"name": "readOutgoingQueue.value",
 				"type": "unknown",
 				"required": true,
+				"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records.",
 				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			}
 		],
 		"outputs": [
 			{
 				"name": "outgoingChannels",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Display label and icon for each supported outgoing channel."
 			},
 			{
 				"name": "outgoingHref",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Normalized absolute HTTP or HTTPS URL, or undefined for a missing, invalid or unsupported URL."
 			},
 			{
 				"name": "homeOutgoingPath",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Browser API path for reading and updating outgoing drafts."
 			},
 			{
 				"name": "readOutgoingDraft",
-				"type": "HomeOutgoingDraft"
+				"type": "HomeOutgoingDraft",
+				"description": "Validated draft record with its revision, message, delivery state and optional receipt."
 			},
 			{
 				"name": "readOutgoingQueue",
-				"type": "HomeOutgoingDraft[]"
+				"type": "HomeOutgoingDraft[]",
+				"description": "Validated array of outgoing draft records in the supplied order."
 			}
 		],
 		"errors": [],
@@ -79,13 +87,15 @@
 					{
 						"name": "outgoingHref.value",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Optional candidate link text from an outgoing message or receipt."
 					}
 				],
 				"outputs": [
 					{
 						"name": "outgoingHref",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Normalized absolute HTTP or HTTPS URL, or undefined for a missing, invalid or unsupported URL."
 					}
 				],
 				"errors": [],
@@ -98,13 +108,15 @@
 						"name": "readOutgoingDraft.value",
 						"type": "unknown",
 						"required": true,
+						"description": "Unvalidated outgoing draft payload. Throws a ZodError when it violates the draft schema.",
 						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readOutgoingDraft",
-						"type": "HomeOutgoingDraft"
+						"type": "HomeOutgoingDraft",
+						"description": "Validated draft record with its revision, message, delivery state and optional receipt."
 					}
 				],
 				"errors": [],
@@ -117,13 +129,15 @@
 						"name": "readOutgoingQueue.value",
 						"type": "unknown",
 						"required": true,
+						"description": "Unvalidated outgoing queue payload. Throws a ZodError unless it is an array of valid draft records.",
 						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readOutgoingQueue",
-						"type": "HomeOutgoingDraft[]"
+						"type": "HomeOutgoingDraft[]",
+						"description": "Validated array of outgoing draft records in the supplied order."
 					}
 				],
 				"errors": [],
