@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-30T10:36:07.022Z","name":"zab1ft-systemd-keeps-sessions","goal":"Restarting the systemd Tracker service must not end agent sessions it started","template":"bug-fix","templateLineage":["bug-fix"]}
