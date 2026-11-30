@@ -1,10 +1,12 @@
 import { expect, it, vi } from 'vitest';
+import { setTimeout } from 'node:timers/promises';
 import { readFile } from 'node:fs/promises';
 import { taskProcess } from '../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { ModuleTaskService } from '../src/services/agents-providers/ModuleTaskService';
 import { runContractPipelineCommand } from '../scripts/contract-pipeline';
 import { runCompactBuildCommand } from '../scripts/contract-pipeline/compactBuild';
 import { compactTask } from '../scripts/contract-pipeline/compactTask';
+import { streamBuild } from '../scripts/contract-pipeline/streamBuild';
 import { liveAdapters } from '../scripts/contract-pipeline/liveAdapters';
 import { moduleMapSchema } from '../scripts/contract-pipeline/pipelineSchemas';
 import { moduleTaskFixture } from './support/moduleTaskFixture';
@@ -33,7 +35,7 @@ it('rejects invalid concurrency at both command entrypoints before any provider 
 			'example.unit'
 		])
 	).rejects.toThrow('--parallel must be an integer');
-	await expect(runCompactBuildCommand(['unused', '51'])).rejects.toThrow('workers');
+	await expect(runCompactBuildCommand(['unused', '101'])).rejects.toThrow('workers');
 	expect(taskProcess).not.toHaveBeenCalled();
 });
 
@@ -126,3 +128,50 @@ it('sends Haiku only the locked contract and owned source, and rejects extra fil
 		await fixture.dispose();
 	}
 });
+
+it('admits locked work before finish and retries a provider exit in the same pool', async () => {
+	const fixture = await moduleTaskFixture();
+	const service = new ModuleTaskService(fixture.root);
+	const model = 'claude-haiku-5-5';
+	try {
+		const input = JSON.parse(await readFile(await fixture.input(), 'utf8'));
+		const stdout = [
+			{ type: 'system', subtype: 'init', model },
+			{
+				type: 'result',
+				total_cost_usd: 0,
+				structured_output: { status: 'passed', summary: 'MOCK completed', edits: [] }
+			}
+		]
+			.map((event) => JSON.stringify(event))
+			.join('\n');
+		vi.mocked(taskProcess)
+			.mockReset()
+			.mockResolvedValueOnce({ code: 1, stdout: '' })
+			.mockResolvedValue({ code: 0, stdout });
+		const stream = streamBuild(
+			{
+				root: fixture.root,
+				out: fixture.root,
+				item: 'test00',
+				parallel: 1,
+				signal: new AbortController().signal
+			},
+			{ id: input.feature, goal: 'Validate orders', tldr: 'Validate orders' },
+			fixture.source
+		);
+		stream.locked({ ...input, provider: 'claude', model });
+		const deadline = Date.now() + 4_000;
+		while (vi.mocked(taskProcess).mock.calls.length < 1 && Date.now() < deadline)
+			await setTimeout(20);
+		expect(vi.mocked(taskProcess).mock.calls.length).toBeGreaterThan(0);
+		await stream.finish();
+		const { task } = await service.show(input.id);
+		expect(task.status).toBe('review');
+		expect(task.attempts).toHaveLength(1);
+		expect(task.attempts[0].executions.at(-1)?.failureCause).toBe('provider-error');
+		expect(task.sourceCommit).toBe(fixture.source);
+	} finally {
+		await fixture.dispose();
+	}
+}, 12_000);

@@ -252,8 +252,8 @@
 			},
 			{
 				"name": "assessReduction",
-				"type": "unknown",
-				"description": "Confirms an unchanged candidate from the identical measured commit or tests a changed candidate for retained coverage, size reductions and any declared check."
+				"type": "Promise<boolean>",
+				"description": "Confirms an unchanged candidate from its identical measured commit or checks a changed candidate for retained coverage, size reduction and its declared check."
 			},
 			{
 				"name": "verificationOnlyReduction",
@@ -361,8 +361,8 @@
 				"outputs": [
 					{
 						"name": "assessReduction",
-						"type": "unknown",
-						"description": "Confirms an unchanged candidate from the identical measured commit or tests a changed candidate for retained coverage, size reductions and any declared check."
+						"type": "Promise<boolean>",
+						"description": "Confirms an unchanged candidate from its identical measured commit or checks a changed candidate for retained coverage, size reduction and its declared check."
 					}
 				],
 				"errors": [

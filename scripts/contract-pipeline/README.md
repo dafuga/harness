@@ -40,6 +40,13 @@ harness task add --input "$out"/tasks/*.json
 bun scripts/contract-pipeline/compactBuild.ts "$out" 32
 ```
 
-A compact build sends Haiku the locked contract and only its assigned files. The model returns indexed edits without workspace tools. Harness still claims each task, runs its declared tests and completion checks, and stores the resulting review checkpoint. The worker count can range from 1 to 50, with model slots governed by host admission.
+A compact build sends Haiku the locked contract and only its assigned files. The model returns indexed edits without workspace tools. Harness still claims each task, runs its declared tests and completion checks, and stores the resulting review checkpoint. The worker count can range from 1 to 100, with model slots governed by host admission.
 
-A failed run retains diagnostics and leaves the `tasks` directory absent. Use a fresh output directory for another run.
+Pass `--build-workers 100` with a verification map to admit and build each contract after its
+checks and any sampled review pass. Streaming freezes the owner-published shapes before writers
+start. The final set check still covers all selected units. The worker retries a failed task once
+in the same pool and records timestamps for admission, model responses and attempts.
+
+A contract failure retains diagnostics and leaves the completed `tasks` directory absent. In a
+streaming run, already-admitted tasks and their checkpoints remain in the native queue. Use a new
+feature ID and output directory for another run.

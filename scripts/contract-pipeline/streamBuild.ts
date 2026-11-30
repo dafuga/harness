@@ -6,9 +6,13 @@ import type {
 } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { compactPool } from './compactPool';
 import { appendEvent } from './pipelineArtifacts';
-import type { CompactBuildOptions } from './pipeline.types';
+import type { CompactBuildOptions, StreamingBuild } from './pipeline.types';
 
-export function streamBuild(options: CompactBuildOptions, feature: TaskFeature, revision: string) {
+export function streamBuild(
+	options: CompactBuildOptions,
+	feature: TaskFeature,
+	revision: string
+): StreamingBuild {
 	const service = new ModuleTaskService(options.root);
 	const launch = compactPool(options);
 	let admissions = Promise.resolve();

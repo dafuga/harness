@@ -72,42 +72,50 @@ async function reviewFixture() {
 		goal: 'Reliable checkout',
 		tldr: 'Build validated orders.'
 	});
-	await service.add(
-		JSON.parse(await readFile(await f.input({ model: 'gpt-6-luna', intelligence: 'max' }), 'utf8'))
+	const input = JSON.parse(
+		await readFile(await f.input({ model: 'gpt-6-luna', intelligence: 'max' }), 'utf8')
 	);
+	await service.add({ ...input, id: 'another-orders-task' });
+	await service.add(input);
 	let count = 0;
-	const worker = new ModuleTaskWorkerService(f.root, {
-		run: async (input) => {
-			if (count++)
-				expect(await readFile(join(input.cwd, 'src/orders.ts'), 'utf8')).toContain('orders = 2');
-			await writeFile(
-				join(input.cwd, 'src/orders.ts'),
-				// The repair keeps the frozen size budget, so its checkpoint can verify clean.
-				`export const orders = ${count > 1 ? 3 : 2};\n`
-			);
-			return {
-				provider: input.provider,
-				model: input.model,
-				intelligence: input.intelligence,
-				reportedModel: input.model,
-				text: 'Done',
-				usage: {
-					inputTokens: 100,
-					outputTokens: 20,
-					cacheReadTokens: 0,
-					cacheWriteTokens: 0,
-					cacheWriteLongTokens: 0,
-					reportedCostUsd: 0.002
-				}
-			};
-		}
-	});
+	const worker = new ModuleTaskWorkerService(
+		f.root,
+		{
+			run: async (input) => {
+				if (count++)
+					expect(await readFile(join(input.cwd, 'src/orders.ts'), 'utf8')).toContain('orders = 2');
+				await writeFile(
+					join(input.cwd, 'src/orders.ts'),
+					// The repair keeps the frozen size budget, so its checkpoint can verify clean.
+					`export const orders = ${count > 1 ? 3 : 2};\n`
+				);
+				return {
+					provider: input.provider,
+					model: input.model,
+					intelligence: input.intelligence,
+					reportedModel: input.model,
+					text: 'Done',
+					usage: {
+						inputTokens: 100,
+						outputTokens: 20,
+						cacheReadTokens: 0,
+						cacheWriteTokens: 0,
+						cacheWriteLongTokens: 0,
+						reportedCostUsd: 0.002
+					}
+				};
+			}
+		},
+		undefined,
+		{ taskId: input.id }
+	);
 	return { f, service, worker, baseline };
 }
 test('incomplete review commits a repair base, requeues once, and keeps prior work and contract', async () => {
 	const { f, service, worker, baseline } = await reviewFixture();
 	try {
 		await worker.once('owner');
+		expect((await service.show('another-orders-task')).task.status).toBe('queued');
 		const first = (await service.show('orders-validation')).task;
 		const review = {
 			attempt: first.claim!.token,

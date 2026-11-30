@@ -124,3 +124,8 @@ export interface CompactBuildOptions {
 }
 
 export type CompactPool = (task: ModuleTask) => Promise<string>;
+
+export interface StreamingBuild {
+	locked(task: ModuleTaskInput): void;
+	finish(): Promise<void>;
+}

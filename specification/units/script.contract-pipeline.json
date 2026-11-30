@@ -14,6 +14,7 @@
 			"scripts/contract-pipeline/checkDraft.ts",
 			"scripts/contract-pipeline/checkedCall.ts",
 			"scripts/contract-pipeline/compactBuild.ts",
+			"scripts/contract-pipeline/compactPool.ts",
 			"scripts/contract-pipeline/compactTask.ts",
 			"scripts/contract-pipeline/draftPhase.ts",
 			"scripts/contract-pipeline/liveAdapters.ts",
@@ -26,6 +27,7 @@
 			"scripts/contract-pipeline/pipelineSchemas.ts",
 			"scripts/contract-pipeline/runPipeline.ts",
 			"scripts/contract-pipeline/shapePhase.ts",
+			"scripts/contract-pipeline/streamBuild.ts",
 			"scripts/contract-pipeline/validateMap.ts"
 		],
 		"symbols": [
@@ -37,6 +39,7 @@
 			"checkedCall",
 			"completeJobs",
 			"runCompactBuildCommand",
+			"compactPool",
 			"compactTask",
 			"draftContracts",
 			"spotCount",
@@ -75,12 +78,16 @@
 			"PipelineRun",
 			"WriterWork",
 			"DraftPhase",
+			"CompactBuildOptions",
+			"CompactPool",
+			"StreamingBuild",
 			"beginArtifacts",
 			"saveDraft",
 			"saveShapes",
 			"saveMap",
 			"appendEvent",
 			"publishTasks",
+			"lockedTask",
 			"pipelinePool",
 			"pipelineBatches",
 			"orderBatch",
@@ -94,6 +101,7 @@
 			"arbitrationSchema",
 			"runPipeline",
 			"publishShapes",
+			"streamBuild",
 			"retainExternalBoundaries",
 			"validateMap",
 			"normalizeResponsibility"
@@ -193,6 +201,12 @@
 				"required": false,
 				"default": "process.argv.slice(2)",
 				"description": "Arguments after the script name. Defaults to the current process arguments."
+			},
+			{
+				"name": "compactPool.options",
+				"type": "CompactBuildOptions",
+				"required": true,
+				"description": "Repository, artifact directory, Tracker item, worker limit and cancellation signal."
 			},
 			{
 				"name": "compactTask.task",
@@ -513,6 +527,30 @@
 				"description": "The checked drafts in the same order as the admitted module entries."
 			},
 			{
+				"name": "lockedTask.unit",
+				"type": "PlannedModule",
+				"required": true,
+				"description": "One checked module from the pinned dependency map."
+			},
+			{
+				"name": "lockedTask.draft",
+				"type": "Draft",
+				"required": true,
+				"description": "The structurally checked and, when sampled, independently reviewed contract."
+			},
+			{
+				"name": "lockedTask.options",
+				"type": "PipelineOptions",
+				"required": true,
+				"description": "Feature context and the disjoint verification paths for the selected module."
+			},
+			{
+				"name": "lockedTask.index",
+				"type": "number",
+				"required": true,
+				"description": "Zero-based dependency order used in the stable module task ID."
+			},
+			{
 				"name": "pipelinePool.parallel",
 				"type": "number",
 				"required": true,
@@ -558,7 +596,7 @@
 				"name": "runPipeline.io",
 				"type": "PipelineAdapters",
 				"required": true,
-				"description": "The model, peer messaging and progress adapters for this run."
+				"description": "Model, peer, progress and optional checked contract publication adapters."
 			},
 			{
 				"name": "publishShapes.peers",
@@ -586,6 +624,24 @@
 				"description": "Connection shapes published before an approved change. Defaults to an empty map."
 			},
 			{
+				"name": "streamBuild.options",
+				"type": "CompactBuildOptions",
+				"required": true,
+				"description": "Repository, artifact destination, Tracker item, worker limit and cancellation signal."
+			},
+			{
+				"name": "streamBuild.feature",
+				"type": "TaskFeature",
+				"required": true,
+				"description": "The immutable feature declaration for admitted module tasks."
+			},
+			{
+				"name": "streamBuild.revision",
+				"type": "string",
+				"required": true,
+				"description": "The source commit that every streamed task must use."
+			},
+			{
 				"name": "retainExternalBoundaries.map",
 				"type": "ModuleMap",
 				"required": true,
@@ -596,6 +652,13 @@
 				"type": "PipelineScope",
 				"required": true,
 				"description": "The selected units and registered external symbols and dependencies."
+			},
+			{
+				"name": "retainExternalBoundaries.includeSelected",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Include omitted registered links between selected units when the owner shapes must remain fixed."
 			},
 			{
 				"name": "validateMap.map",
@@ -830,7 +893,7 @@
 			{
 				"name": "retainExternalBoundaries",
 				"type": "ModuleMap",
-				"description": "A copy with comma-separated binding names expanded and external dependencies retained from the registry."
+				"description": "A map with expanded binding names and registry-backed dependency edges retained."
 			},
 			{
 				"name": "ownerBatchSchema",
@@ -1117,6 +1180,26 @@
 						"description": "Rejects when worker arguments or the pinned task queue are invalid."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "compactPool",
+				"inputs": [
+					{
+						"name": "compactPool.options",
+						"type": "CompactBuildOptions",
+						"required": true,
+						"description": "Repository, artifact directory, Tracker item, worker limit and cancellation signal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactPool",
+						"type": "CompactPool",
+						"description": "Launches one exact native task with bounded claims and one retry of a failed attempt."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -1840,6 +1923,50 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "lockedTask",
+				"inputs": [
+					{
+						"name": "lockedTask.unit",
+						"type": "PlannedModule",
+						"required": true,
+						"description": "One checked module from the pinned dependency map."
+					},
+					{
+						"name": "lockedTask.draft",
+						"type": "Draft",
+						"required": true,
+						"description": "The structurally checked and, when sampled, independently reviewed contract."
+					},
+					{
+						"name": "lockedTask.options",
+						"type": "PipelineOptions",
+						"required": true,
+						"description": "Feature context and the disjoint verification paths for the selected module."
+					},
+					{
+						"name": "lockedTask.index",
+						"type": "number",
+						"required": true,
+						"description": "Zero-based dependency order used in the stable module task ID."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lockedTask",
+						"type": "ModuleTaskInput",
+						"description": "An immutable Haiku task definition with a stable ID, wanted contract and verification paths."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "Rejects an invalid native module task definition."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "pipelinePool",
 				"inputs": [
 					{
@@ -1936,7 +2063,7 @@
 						"name": "runPipeline.io",
 						"type": "PipelineAdapters",
 						"required": true,
-						"description": "The model, peer messaging and progress adapters for this run."
+						"description": "Model, peer, progress and optional checked contract publication adapters."
 					}
 				],
 				"outputs": [
@@ -2001,6 +2128,44 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "streamBuild",
+				"inputs": [
+					{
+						"name": "streamBuild.options",
+						"type": "CompactBuildOptions",
+						"required": true,
+						"description": "Repository, artifact destination, Tracker item, worker limit and cancellation signal."
+					},
+					{
+						"name": "streamBuild.feature",
+						"type": "TaskFeature",
+						"required": true,
+						"description": "The immutable feature declaration for admitted module tasks."
+					},
+					{
+						"name": "streamBuild.revision",
+						"type": "string",
+						"required": true,
+						"description": "The source commit that every streamed task must use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "streamBuild",
+						"type": "StreamingBuild",
+						"description": "Accepts checked contracts and drains their exact native build attempts through finish()."
+					}
+				],
+				"errors": [
+					{
+						"name": "Incomplete streamed build",
+						"type": "rejected",
+						"description": "Finish rejects a queue admission failure, a cancelled run or a task that exhausts its retry without a review checkpoint."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "retainExternalBoundaries",
 				"inputs": [
 					{
@@ -2014,13 +2179,20 @@
 						"type": "PipelineScope",
 						"required": true,
 						"description": "The selected units and registered external symbols and dependencies."
+					},
+					{
+						"name": "retainExternalBoundaries.includeSelected",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Include omitted registered links between selected units when the owner shapes must remain fixed."
 					}
 				],
 				"outputs": [
 					{
 						"name": "retainExternalBoundaries",
 						"type": "ModuleMap",
-						"description": "A copy with comma-separated binding names expanded and external dependencies retained from the registry."
+						"description": "A map with expanded binding names and registry-backed dependency edges retained."
 					}
 				],
 				"errors": [],

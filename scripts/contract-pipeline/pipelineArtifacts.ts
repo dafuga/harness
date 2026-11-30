@@ -2,6 +2,7 @@
 import { appendFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { ModuleTaskInput } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { taskInputSchema } from '../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import type {
 	Draft,
@@ -69,7 +70,7 @@ export function lockedTask(
 	draft: Draft,
 	options: PipelineOptions,
 	index: number
-) {
+): ModuleTaskInput {
 	const { feature, verificationFiles } = options;
 	return taskInputSchema.parse({
 		id: `${feature.id}.${index + 1}`,

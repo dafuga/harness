@@ -42,7 +42,7 @@ export async function measureBaseline(
 export async function assessReduction(
 	candidate: ModuleCandidate,
 	assessment: ModuleReductionAssessment
-) {
+): Promise<boolean> {
 	const { input, scratch } = candidate;
 	const { proposed, paths, receipt, measure } = assessment;
 	input.context.signal.throwIfAborted();

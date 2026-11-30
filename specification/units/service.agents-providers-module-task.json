@@ -41,7 +41,9 @@
 				"type": "string",
 				"required": false,
 				"description": "Filesystem root passed to ModuleTaskRepository and its Git adapter. Defaults to process.cwd(), the process working directory.",
-				"examples": ["/workspace/project"]
+				"examples": [
+					"/workspace/project"
+				]
 			},
 			{
 				"name": "ModuleTaskService.feature.input",
@@ -92,18 +94,28 @@
 				"unknownReason": "The CLI supplies decoded JSON. Each entry is checked against ModuleTaskInput before reading the registry or writing the queue."
 			},
 			{
+				"name": "ModuleTaskService.addBatch.expectedRevision",
+				"type": "string",
+				"required": false,
+				"description": "An optional exact commit ID. Admission rejects when HEAD differs from this pinned source."
+			},
+			{
 				"name": "ModuleTaskService.show.id",
 				"type": "string",
 				"required": true,
 				"description": "Identifier of the task to find in the shared queue. The method throws when no task with this id exists.",
-				"examples": ["task.module-contracts"]
+				"examples": [
+					"task.module-contracts"
+				]
 			},
 			{
 				"name": "ModuleTaskService.prompt.id",
 				"type": "string",
 				"required": true,
 				"description": "Identifier of the task whose committed worker prompt is requested. The task must exist and its wanted-contract hash must match.",
-				"examples": ["task.module-contracts"]
+				"examples": [
+					"task.module-contracts"
+				]
 			},
 			{
 				"name": "ModuleTaskService.prepare.task",
@@ -122,7 +134,9 @@
 						"module": {
 							"id": "service.agents-providers-module-task",
 							"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-							"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+							"files": [
+								"src/services/agents-providers/ModuleTaskService.ts"
+							]
 						},
 						"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 						"wantedContract": {
@@ -152,7 +166,9 @@
 				"type": "string",
 				"required": true,
 				"description": "Queue commit rendered as the committed task revision in the generated prompt. This string is not validated by prepare.",
-				"examples": ["2222222222222222222222222222222222222222"]
+				"examples": [
+					"2222222222222222222222222222222222222222"
+				]
 			},
 			{
 				"name": "ModuleTaskService.prepare.claudeOnly",
@@ -164,14 +180,18 @@
 				"type": "string",
 				"required": true,
 				"description": "Identifier of the task to return to queued status. Retry is allowed for failed tasks or running tasks whose claim is confirmed abandoned in the same workspace.",
-				"examples": ["task.module-contracts"]
+				"examples": [
+					"task.module-contracts"
+				]
 			},
 			{
 				"name": "ModuleTaskService.review.id",
 				"type": "string",
 				"required": true,
 				"description": "Identifier of the task whose submitted attempt is being reviewed. The task must be awaiting review for the supplied attempt token.",
-				"examples": ["task.module-contracts"]
+				"examples": [
+					"task.module-contracts"
+				]
 			},
 			{
 				"name": "ModuleTaskService.review.input",
@@ -243,8 +263,12 @@
 						"responsibilityOrigin": "declared",
 						"status": "active",
 						"owns": {
-							"source": ["src/services/agents-providers/ModuleTaskService.ts"],
-							"symbols": ["ModuleTaskService"]
+							"source": [
+								"src/services/agents-providers/ModuleTaskService.ts"
+							],
+							"symbols": [
+								"ModuleTaskService"
+							]
 						},
 						"contract": {
 							"origin": "declared",
@@ -277,7 +301,9 @@
 				"type": "string",
 				"required": true,
 				"description": "Forty-character source revision recorded on the task. It anchors the admitted task to the committed module source tree.",
-				"examples": ["1111111111111111111111111111111111111111"]
+				"examples": [
+					"1111111111111111111111111111111111111111"
+				]
 			},
 			{
 				"name": "retryableTask.task",
@@ -296,7 +322,9 @@
 						"module": {
 							"id": "service.agents-providers-module-task",
 							"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-							"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+							"files": [
+								"src/services/agents-providers/ModuleTaskService.ts"
+							]
 						},
 						"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 						"wantedContract": {
@@ -326,7 +354,9 @@
 				"type": "string",
 				"required": true,
 				"description": "UUID of the workspace making the retry eligibility check. A running task's claim must name this workspace before process identity is checked.",
-				"examples": ["00000000-0000-4000-8000-000000000001"]
+				"examples": [
+					"00000000-0000-4000-8000-000000000001"
+				]
 			},
 			{
 				"name": "moduleTaskPrompt.task",
@@ -345,7 +375,9 @@
 						"module": {
 							"id": "service.agents-providers-module-task",
 							"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-							"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+							"files": [
+								"src/services/agents-providers/ModuleTaskService.ts"
+							]
 						},
 						"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 						"wantedContract": {
@@ -375,7 +407,9 @@
 				"type": "string",
 				"required": true,
 				"description": "Task-queue commit shown in the prompt as the committed task revision on refs/harness/tasks. The function renders it without validating its format.",
-				"examples": ["2222222222222222222222222222222222222222"]
+				"examples": [
+					"2222222222222222222222222222222222222222"
+				]
 			},
 			{
 				"name": "taskSelection.task",
@@ -428,7 +462,9 @@
 							"module": {
 								"id": "service.agents-providers-module-task",
 								"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-								"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+								"files": [
+									"src/services/agents-providers/ModuleTaskService.ts"
+								]
 							},
 							"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 							"wantedContract": {
@@ -480,7 +516,9 @@
 								"module": {
 									"id": "service.agents-providers-module-task",
 									"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-									"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+									"files": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									]
 								},
 								"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 								"wantedContract": {
@@ -560,10 +598,20 @@
 								"default": "auto"
 							},
 							"provider": {
-								"enum": ["claude", "codex"]
+								"enum": [
+									"claude",
+									"codex"
+								]
 							},
 							"intelligence": {
-								"enum": ["low", "medium", "high", "xhigh", "max", "ultra"]
+								"enum": [
+									"low",
+									"medium",
+									"high",
+									"xhigh",
+									"max",
+									"ultra"
+								]
 							},
 							"assignee": {
 								"type": "string",
@@ -601,7 +649,9 @@
 							"module": {
 								"id": "service.agents-providers-module-task",
 								"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-								"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+								"files": [
+									"src/services/agents-providers/ModuleTaskService.ts"
+								]
 							},
 							"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 							"wantedContract": {
@@ -668,7 +718,9 @@
 							"module": {
 								"id": "service.agents-providers-module-task",
 								"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-								"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+								"files": [
+									"src/services/agents-providers/ModuleTaskService.ts"
+								]
 							},
 							"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 							"wantedContract": {
@@ -713,7 +765,9 @@
 							"module": {
 								"id": "service.agents-providers-module-task",
 								"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-								"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+								"files": [
+									"src/services/agents-providers/ModuleTaskService.ts"
+								]
 							},
 							"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 							"wantedContract": {
@@ -764,7 +818,9 @@
 								"reportedModel": "gpt-6-luna",
 								"text": "The task contract is implemented and reviewed.",
 								"worktree": "/workspace/project",
-								"changedFiles": ["src/services/agents-providers/ModuleTaskService.ts"],
+								"changedFiles": [
+									"src/services/agents-providers/ModuleTaskService.ts"
+								],
 								"fallback": false,
 								"finishedAt": "2026-11-15T11:58:00.000Z",
 								"attempt": "00000000-0000-4000-8000-000000000002",
@@ -792,7 +848,9 @@
 						"module": {
 							"id": "service.agents-providers-module-task",
 							"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-							"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+							"files": [
+								"src/services/agents-providers/ModuleTaskService.ts"
+							]
 						},
 						"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 						"wantedContract": {
@@ -821,7 +879,9 @@
 				"name": "retryableTask",
 				"type": "boolean",
 				"description": "Boolean indicating whether the task can safely be retried under its status, claim workspace and process identity. A failed task returns true without a process check.",
-				"examples": [true]
+				"examples": [
+					true
+				]
 			},
 			{
 				"name": "moduleTaskPrompt",
@@ -971,7 +1031,9 @@
 									"module": {
 										"id": "service.agents-providers-module-task",
 										"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-										"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+										"files": [
+											"src/services/agents-providers/ModuleTaskService.ts"
+										]
 									},
 									"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 									"wantedContract": {
@@ -1027,6 +1089,12 @@
 						"required": true,
 						"description": "A nonempty list of task definitions with wanted contracts, each for an active unit at the same committed source revision.",
 						"unknownReason": "The CLI supplies decoded JSON. Each entry is checked against ModuleTaskInput before reading the registry or writing the queue."
+					},
+					{
+						"name": "ModuleTaskService.addBatch.expectedRevision",
+						"type": "string",
+						"required": false,
+						"description": "An optional exact commit ID. Admission rejects when HEAD differs from this pinned source."
 					}
 				],
 				"outputs": [
@@ -1040,7 +1108,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Rejects if the batch is empty or any task has an inactive module, missing goal, unknown feature or duplicate immutable task ID."
+						"description": "Rejects a moved source commit, an empty batch, inactive module, missing goal, unknown feature or duplicate immutable task ID."
 					},
 					{
 						"name": "ZodError",
@@ -1084,7 +1152,9 @@
 										"module": {
 											"id": "service.agents-providers-module-task",
 											"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-											"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+											"files": [
+												"src/services/agents-providers/ModuleTaskService.ts"
+											]
 										},
 										"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 										"wantedContract": {
@@ -1188,10 +1258,20 @@
 										"default": "auto"
 									},
 									"provider": {
-										"enum": ["claude", "codex"]
+										"enum": [
+											"claude",
+											"codex"
+										]
 									},
 									"intelligence": {
-										"enum": ["low", "medium", "high", "xhigh", "max", "ultra"]
+										"enum": [
+											"low",
+											"medium",
+											"high",
+											"xhigh",
+											"max",
+											"ultra"
+										]
 									},
 									"assignee": {
 										"type": "string",
@@ -1224,7 +1304,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Identifier of the task to find in the shared queue. The method throws when no task with this id exists.",
-						"examples": ["task.module-contracts"]
+						"examples": [
+							"task.module-contracts"
+						]
 					}
 				],
 				"outputs": [
@@ -1245,7 +1327,9 @@
 									"module": {
 										"id": "service.agents-providers-module-task",
 										"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-										"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+										"files": [
+											"src/services/agents-providers/ModuleTaskService.ts"
+										]
 									},
 									"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 									"wantedContract": {
@@ -1300,7 +1384,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Identifier of the task whose committed worker prompt is requested. The task must exist and its wanted-contract hash must match.",
-						"examples": ["task.module-contracts"]
+						"examples": [
+							"task.module-contracts"
+						]
 					}
 				],
 				"outputs": [
@@ -1352,7 +1438,9 @@
 								"module": {
 									"id": "service.agents-providers-module-task",
 									"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-									"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+									"files": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									]
 								},
 								"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 								"wantedContract": {
@@ -1382,7 +1470,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Queue commit rendered as the committed task revision in the generated prompt. This string is not validated by prepare.",
-						"examples": ["2222222222222222222222222222222222222222"]
+						"examples": [
+							"2222222222222222222222222222222222222222"
+						]
 					},
 					{
 						"name": "ModuleTaskService.prepare.claudeOnly",
@@ -1424,7 +1514,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Identifier of the task to return to queued status. Retry is allowed for failed tasks or running tasks whose claim is confirmed abandoned in the same workspace.",
-						"examples": ["task.module-contracts"]
+						"examples": [
+							"task.module-contracts"
+						]
 					}
 				],
 				"outputs": [
@@ -1445,7 +1537,9 @@
 									"module": {
 										"id": "service.agents-providers-module-task",
 										"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-										"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+										"files": [
+											"src/services/agents-providers/ModuleTaskService.ts"
+										]
 									},
 									"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 									"wantedContract": {
@@ -1500,7 +1594,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Identifier of the task whose submitted attempt is being reviewed. The task must be awaiting review for the supplied attempt token.",
-						"examples": ["task.module-contracts"]
+						"examples": [
+							"task.module-contracts"
+						]
 					},
 					{
 						"name": "ModuleTaskService.review.input",
@@ -1537,7 +1633,9 @@
 									"module": {
 										"id": "service.agents-providers-module-task",
 										"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-										"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+										"files": [
+											"src/services/agents-providers/ModuleTaskService.ts"
+										]
 									},
 									"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 									"wantedContract": {
@@ -1588,7 +1686,9 @@
 										"reportedModel": "gpt-6-luna",
 										"text": "The task contract is implemented and reviewed.",
 										"worktree": "/workspace/project",
-										"changedFiles": ["src/services/agents-providers/ModuleTaskService.ts"],
+										"changedFiles": [
+											"src/services/agents-providers/ModuleTaskService.ts"
+										],
 										"fallback": false,
 										"finishedAt": "2026-11-15T11:58:00.000Z",
 										"attempt": "00000000-0000-4000-8000-000000000002",
@@ -1678,8 +1778,12 @@
 								"responsibilityOrigin": "declared",
 								"status": "active",
 								"owns": {
-									"source": ["src/services/agents-providers/ModuleTaskService.ts"],
-									"symbols": ["ModuleTaskService"]
+									"source": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									],
+									"symbols": [
+										"ModuleTaskService"
+									]
 								},
 								"contract": {
 									"origin": "declared",
@@ -1712,7 +1816,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Forty-character source revision recorded on the task. It anchors the admitted task to the committed module source tree.",
-						"examples": ["1111111111111111111111111111111111111111"]
+						"examples": [
+							"1111111111111111111111111111111111111111"
+						]
 					}
 				],
 				"outputs": [
@@ -1732,7 +1838,9 @@
 								"module": {
 									"id": "service.agents-providers-module-task",
 									"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-									"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+									"files": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									]
 								},
 								"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 								"wantedContract": {
@@ -1781,7 +1889,9 @@
 								"module": {
 									"id": "service.agents-providers-module-task",
 									"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-									"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+									"files": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									]
 								},
 								"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 								"wantedContract": {
@@ -1811,7 +1921,9 @@
 						"type": "string",
 						"required": true,
 						"description": "UUID of the workspace making the retry eligibility check. A running task's claim must name this workspace before process identity is checked.",
-						"examples": ["00000000-0000-4000-8000-000000000001"]
+						"examples": [
+							"00000000-0000-4000-8000-000000000001"
+						]
 					}
 				],
 				"outputs": [
@@ -1819,7 +1931,9 @@
 						"name": "retryableTask",
 						"type": "boolean",
 						"description": "Boolean indicating whether the task can safely be retried under its status, claim workspace and process identity. A failed task returns true without a process check.",
-						"examples": [true]
+						"examples": [
+							true
+						]
 					}
 				],
 				"errors": [],
@@ -1845,7 +1959,9 @@
 								"module": {
 									"id": "service.agents-providers-module-task",
 									"goal": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
-									"files": ["src/services/agents-providers/ModuleTaskService.ts"]
+									"files": [
+										"src/services/agents-providers/ModuleTaskService.ts"
+									]
 								},
 								"instructions": "Describe the implemented module task API, including real defaults and failure cases.",
 								"wantedContract": {
@@ -1875,7 +1991,9 @@
 						"type": "string",
 						"required": true,
 						"description": "Task-queue commit shown in the prompt as the committed task revision on refs/harness/tasks. The function renders it without validating its format.",
-						"examples": ["2222222222222222222222222222222222222222"]
+						"examples": [
+							"2222222222222222222222222222222222222222"
+						]
 					}
 				],
 				"outputs": [
@@ -1951,7 +2069,9 @@
 						"type": "string",
 						"required": false,
 						"description": "Filesystem root passed to ModuleTaskRepository and its Git adapter. Defaults to process.cwd(), the process working directory.",
-						"examples": ["/workspace/project"]
+						"examples": [
+							"/workspace/project"
+						]
 					}
 				],
 				"outputs": [
@@ -2033,7 +2153,9 @@
 			}
 		]
 	},
-	"scenarios": ["module-tasks"],
+	"scenarios": [
+		"module-tasks"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

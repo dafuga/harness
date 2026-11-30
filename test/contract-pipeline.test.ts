@@ -61,8 +61,15 @@ afterEach(async () => {
 
 it('publishes the owner shape first, runs parallel writers and checks each draft before locking', async () => {
 	const fixture = mockPipeline('repair');
-	await runPipeline(scope, options, fixture.io);
-	expect(fixture.sessions.filter((label) => label === 'start:plan')).toHaveLength(1);
+	await runPipeline(scope, options, {
+		...fixture.io,
+		locked: ({ module }) => {
+			fixture.sessions.push('locked:' + module);
+		}
+	});
+	const firstLock = fixture.sessions.findIndex((label) => label.startsWith('locked:'));
+	expect(firstLock).toBeGreaterThan(0);
+	expect(firstLock).toBeLessThan(fixture.sessions.indexOf('end:write:' + clock));
 	expect(fixture.peak()).toBe(2);
 	expect(fixture.sessions.indexOf('end:shape:' + score)).toBeLessThan(
 		fixture.sessions.indexOf('start:write:' + rank)
