@@ -1,3 +1,7 @@
+import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import type { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
+import { noon } from '../../support/trackerCosDeliveryFixture';
 import { recordCapture } from '../../../src/utils/reports-media/record-capture/recordCapture';
 import type {
 	WatchdogItem,
@@ -67,4 +71,40 @@ export function recordWatchdogOutcome(state: string, output: unknown): void {
 		},
 		JSON.stringify(output)
 	);
+}
+
+const signal = new AbortController().signal;
+export function cosChannel(
+	store: TrackerPersistenceService,
+	accept: () => boolean = () => true,
+	beforeReceiptCheck?: () => void
+) {
+	let now = noon;
+	const sent: string[] = [];
+	const driver = {
+		batchLimit: 4,
+		scan: async () => null,
+		nudge: async () => false,
+		async receipts() {
+			beforeReceiptCheck?.();
+			return new Set<string>();
+		},
+		async send(alerts: readonly { reason: string }[]) {
+			if (!accept()) return false;
+			sent.push(...alerts.map(({ reason }) => reason));
+			return true;
+		}
+	};
+	const round = trackerCosRound(store, driver, {
+		now: () => now,
+		local: () => Object.values(readWatchdogAlerts(store))
+	});
+	return {
+		sent,
+		alerts: () => round.alerts().map(({ reason }) => reason),
+		async run(at: number) {
+			now = at;
+			await round.run(signal, true);
+		}
+	};
 }
