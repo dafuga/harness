@@ -168,7 +168,7 @@ export async function appBoard(
 export async function openBoardProjects(page: Page, surface: AppSurface) {
 	const phone = surface === 'phone';
 	const navigation = page.getByRole('navigation', { name: phone ? 'Main tabs' : 'Pages' });
-	if (phone) await navigation.getByText('More', { exact: true }).click();
+	if (phone) await navigation.locator('[aria-label="More"], summary:not([aria-label])').click();
 	await navigation.getByRole('button', { name: 'Projects', exact: true }).click();
 	await page.getByRole('button', { name: 'Open projects', exact: true }).click();
 }
