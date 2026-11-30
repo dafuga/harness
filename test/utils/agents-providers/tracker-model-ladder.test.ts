@@ -2,16 +2,12 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { measureWorkload } from '../../support/measureWorkload';
 import { pickTrackerModel } from '../../../src/utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../src/utils/agents-providers/retryTrackerModel';
-
-// These cases cover the table that applies once the Codex limit has reset.
 beforeAll(() => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(Date.parse('2026-11-27T10:39:00Z'));
 });
 afterAll(() => vi.useRealTimers());
-
 const visualModule = { title: 'Review module screenshots', agent: 'Harness' };
-
 test('picks the cheapest eligible model for the requested activity', () => {
 	const routes = [
 		['Review screenshots', 'gpt-6.2-sol', 'medium'],

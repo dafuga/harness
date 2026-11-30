@@ -1,5 +1,5 @@
 // @harness-uid u_4pgfvaopdt
-import type { TrackerNeonAnswer } from '../agents-providers/trackerExplicitModel';
+import type { TrackerNeonAnswer } from '../agents-providers/pickTrackerModel.types';
 import type { TrackerMatchRow } from './checkTrackerItem.types';
 import type {
 	TrackerItemClock,

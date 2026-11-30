@@ -3,9 +3,16 @@ import type { TrackerTaskRoute, TrackerTaskSize } from './classifyTrackerTask.ty
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
-import type { TrackerNeonAnswer } from './trackerExplicitModel';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
+
+/** The latest item answer is copied from Tracker's decision record, never from notes or a model pin. */
+export interface TrackerNeonAnswer {
+	answer?: string | null;
+	answered_by?: string | null;
+	chief_answer?: string | null;
+	clocks?: string;
+}
 
 export type TrackerModelSelectionItem = TrackerModelItem & TrackerNeonAnswer;
 
