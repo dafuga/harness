@@ -33,10 +33,11 @@ async function showAsk(itemId: string, openAsk: OpenHomeCosAsk, close: (() => vo
 	close?.();
 	await tick();
 	// A card behind "Show more" or a filter has no button; the chat opens all the same.
-	const trigger =
-		document.getElementById(`hh-ask-${itemId}`) ??
-		document.getElementById('hb-column-needs') ??
-		needsShortcut();
+	const trigger = [
+		document.getElementById(`hh-ask-${itemId}`),
+		document.getElementById('hb-column-needs'),
+		needsShortcut()
+	].find((element) => element?.getClientRects().length);
 	if (trigger) openAsk(trigger, itemId);
 }
 

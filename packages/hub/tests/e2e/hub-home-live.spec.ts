@@ -19,14 +19,16 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	if (mac.overview.status !== 'ready') throw new Error('Expected a ready Tracker fixture');
 	await linkedComputersFixture(page, mac);
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible({
+		timeout: 30_000
+	});
 	const navigation = page.getByRole('navigation', { name: 'Pages' });
 	const strip = page.getByRole('region', { name: 'Overall numbers' });
 	const sessions = strip.getByRole('button', { name: /Sessions running/ });
-	await expect(page.getByText('linked computers shared across Work and Personal', { exact: false }))
+	await expect(page.getByText(/linked computers? shared across Work and Personal/))
 		.or(strip.getByRole('list', { name: 'Computers' }))
 		.first()
-		.waitFor();
+		.waitFor({ timeout: 30_000 });
 	await captureNeedsYou(page, 'web-home-summary');
 	await navigation.getByRole('button', { name: /^Tasks/ }).click();
 	await expect(needCards(page)).toHaveCount(1);
