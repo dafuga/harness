@@ -31,11 +31,7 @@ const resumeRequest = /\b(?:resume|restart|retry|relaunch)\b/i;
 const clearingNote =
 	/^(?:\[[^\]]+\]\s*)?(?:resolved\b|unflagged\b|test(?: drill)? complete\b|(?:issue|alert|flag|drill) (?:cleared|resolved)\b)/i;
 
-/**
- * True for an alert its item has already dealt with: the item was finished, ignored, resolved or
- * answered after the alert was raised. A later alert on the same item is new and still goes out.
- * The times are the item's synced clocks, so an acknowledgement on any computer counts.
- */
+/** Return why Tracker should retire an alert, using synced item and receipt state. */
 export function trackerAlertDisposition(store: TrackerPersistenceService, now: number) {
 	const query = store.database.prepare(
 		`SELECT status, resolved, answered_at, clocks, needs_daniel, deleted, priority, chief_review
