@@ -164,7 +164,7 @@ const nucRestrictions = [
 	{ adapter_instructions: 'Follow up with Restricted Contact' }
 ];
 
-test('dcnuc3 defaults to a 6-session cap and refuses Claude admission and fallback', () =>
+test('dcnuc3 defaults to a six-session cap and admits Claude for eligible work', () =>
 	withTempDir('hnt-nuc-cap-', (root) => {
 		const database = new DatabaseSync(':memory:');
 		ensureTrackerRunSchema(database);
@@ -195,7 +195,7 @@ test('dcnuc3 defaults to a 6-session cap and refuses Claude admission and fallba
 				routeFor: () => route,
 				now: () => fixtureNow
 			});
-			expect(admit(item, intent, claudeRung)).toBe('Claude is unavailable on dcnuc3');
+			expect(admit(item, intent, claudeRung)).toBeNull();
 			for (const fields of nucRestrictions)
 				expect(admit({ ...item, ...fields }, intent, codexRung)).toBe(
 					'Work is outside the configured scope for dcnuc3'
@@ -213,7 +213,7 @@ test('dcnuc3 defaults to a 6-session cap and refuses Claude admission and fallba
 				platform: 'linux',
 				ladderConfig: { autolaunch: { modelStatusFile: file } }
 			});
-			expect(models.pickModel(item, 'dcnuc3')).toMatchObject({ rung: { cli: 'codex' } });
+			expect(models.pickModel(item, 'dcnuc3')).toMatchObject({ rung: { cli: 'claude' } });
 		} finally {
 			database.close();
 		}

@@ -99,7 +99,7 @@ test('overflows eligible Gemini and Codex work to dcnuc3 when Macs are full or M
 		await exchangeFleetReport(env.nodes, fleetReport(env.nodes, peerNode, ['harness'], 0));
 		expect(await addAuto('Run queued overflow task')).toMatchObject({ computer: 'dcnuc3' });
 		expect(await addAuto('Claude queued task', '--model', 'sonnet')).toMatchObject({
-			computer: 'auto'
+			computer: 'dcnuc3'
 		});
 	} finally {
 		env.close();
@@ -108,7 +108,6 @@ test('overflows eligible Gemini and Codex work to dcnuc3 when Macs are full or M
 
 async function assertNucExclusions(env: ReturnType<typeof nucFleet>) {
 	const keptOffNuc = [
-		['Review API', '--model', 'sonnet'],
 		['Fix iOS simulator capture'],
 		['Prune primary Mac worktrees'],
 		['Verify signed-in browser OAuth'],
@@ -168,7 +167,7 @@ test('assignTrackerLaunches and chooseTrackerFleetHost overflow queued items to 
 		});
 		expect(
 			choose({ ...dueItem, model: 'sonnet' }, { source: 'due', requestedNode: hubNode })
-		).toMatchObject({ node: null, why: trackerHostCapacityHold });
+		).toMatchObject({ node: 'dcnuc3' });
 	} finally {
 		env.close();
 	}
