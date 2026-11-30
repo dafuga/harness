@@ -1,3 +1,4 @@
+import { chiefReviewSinceKey } from '../../../src/repositories/projects-sessions/tracker-operation-repository/reviewTrackerOperation';
 import { migrateTrackerChiefReviews } from '../../../src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
@@ -79,6 +80,57 @@ test('migrates legacy flags, plumbing and blockers and preserves the receipt acr
 	expect(otherItems.digest(noon).to_unblock).toEqual([]);
 	expect(unsentCosAlerts(current, trackerChiefReviewAlerts(other))).toEqual([]);
 });
+
+test.each(['in one batch', 'answer first'])(
+	'Daniel’s replicated answer clears the earlier launch hold %s',
+	async (order) => {
+		using spokeDatabase = new DatabaseSync(':memory:');
+		using hubDatabase = new DatabaseSync(':memory:');
+		const now = () => noon;
+		const spoke = new TrackerPersistenceService(spokeDatabase, 'spoke', { now });
+		const hub = new TrackerPersistenceService(hubDatabase, 'hub', { now, chiefReview: 'replicas' });
+		hub.writeMeta({ [chiefReviewSinceKey]: String(noon) });
+		const itemId = 'answered01';
+		const block = spoke.appendLocal({
+			itemId,
+			fields: {
+				title: 'Synthetic launch',
+				status: 'blocked',
+				blocked_reason: 'Waiting on Daniel for the fixture'
+			}
+		});
+		const answer = spoke.appendLocal({
+			itemId,
+			actor: 'Daniel',
+			fields: {
+				needs_daniel: 0,
+				resolved: 1,
+				answered_at: new Date(noon).toISOString(),
+				answered_by: 'Daniel',
+				answer: 'Proceed'
+			}
+		});
+		if (order === 'answer first') {
+			hub.applyOps([answer]);
+			hub.applyOps([block]);
+		} else hub.applyOps([block, answer]);
+		const items = new TrackerItemReadRepository(hubDatabase);
+		expect(items.getStored(itemId)).toMatchObject({ resolved: true, needs_daniel: false });
+		expect(trackerChiefReviewAlerts(hub)).toEqual([]);
+		const api = new TrackerLocalApiService(hub, items, {
+			now,
+			manualLaunch: true,
+			planLaunch: (fields) => ({ ...fields, launch_target: 'hub', launch_source: 'manual' })
+		});
+		const response = await api.handle(
+			new Request(`http://tracker.local/items/${itemId}/launch`, {
+				method: 'POST',
+				body: '{}'
+			})
+		);
+		expect(response.status).toBe(200);
+	}
+);
 
 test('holds requests from Daniel and Chief of Staff overnight, then publishes once', () => {
 	using database = new DatabaseSync(':memory:');

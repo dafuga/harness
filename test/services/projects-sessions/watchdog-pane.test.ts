@@ -128,3 +128,18 @@ test('matchesRun requires the exact live pane name on the runner socket', () => 
 		expect(service.matchesRun(capture, run())).toBe(false);
 	}
 });
+
+test('an idle Codex draft is detected with a wrapped cursor, while faded hints and active work are ignored', () => {
+	const text = codex.replace('\u001b[2mAsk a question\u001b[0m', 'Typed message\n  continues here');
+	const draft = pane({ screen: text, x: 16, y: 3 });
+	expect(service.hasIdleCodexDraft(draft)).toBe(true);
+	expect(service.idlePrompt(draft)).toBeNull();
+	expect(service.hasIdleCodexDraft(pane())).toBe(false);
+	expect(
+		service.hasIdleCodexDraft({
+			...draft,
+			screen: text.replace('Worked for a moment', 'Working (esc to interrupt)')
+		})
+	).toBe(false);
+	expect(service.hasIdleCodexDraft({ ...draft, screen: text, ready: false })).toBe(false);
+});

@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	renameSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
@@ -27,6 +34,43 @@ test(
 			pointLink(codex, next);
 			await launcher.start(launchInput(root, 2, 'def123abc4'), signal);
 			expect(readFileSync(log, 'utf8')).toBe('1.0.0\n1.0.1\n');
+		})
+);
+
+test(
+	'trusts only the private Codex worktree and rejects a directory-trust screen',
+	{ timeout: 30_000 },
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			git('commit', '--allow-empty', '-m', 'Fixture source');
+			const paths = managedFixtureBindings(root);
+			const launcher = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
+			const screen = join(root, 'codex-startup-fixture');
+			const signal = new AbortController().signal;
+			writeFileSync(screen, 'Welcome\n\n› \n\n100% context left\n');
+			const owned = launchInput(root, 1, 'abc123def4');
+			expect((await launcher.start(owned, signal)).status).toBe('started');
+			writeFileSync(screen, 'Trust this directory?\n\n› 1. Trust and continue\n  2. Quit\n');
+			const inPlace = { ...launchInput(root, 2, 'def123abc4'), worktree: false };
+			expect(await launcher.start(inPlace, signal)).toMatchObject({
+				status: 'rejected',
+				reason: 'codex-startup-prompt'
+			});
+			expect(await launcher.inspect({ node, keys: [inPlace.key] }, signal)).toEqual([
+				expect.objectContaining({ startupFailure: 'codex-startup-prompt' })
+			]);
+			const log = readFileSync(join(paths.profiles.native, 'invoked.ndjson'), 'utf8')
+				.trim()
+				.split('\n');
+			const [worktree, original] = log.map(
+				(line) => JSON.parse(line) as { argv: string[]; cwd: string }
+			);
+			expect(worktree.argv).toContain(
+				`projects={${JSON.stringify(worktree.cwd)}={trust_level="trusted"}}`
+			);
+			expect(worktree.cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
+			expect(original.argv.some((arg) => arg.startsWith('projects='))).toBe(false);
+			expect(existsSync(join(root, 'trust-keys'))).toBe(false);
 		})
 );
 

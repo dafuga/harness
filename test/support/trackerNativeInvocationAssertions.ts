@@ -9,6 +9,8 @@ export function verifyNativeInvocations(
 	const { node } = client;
 	expect(codex).toMatchObject({
 		argv: [
+			'-c',
+			`projects={${JSON.stringify(codex.cwd)}={trust_level="trusted"}}`,
 			'--dangerously-bypass-approvals-and-sandbox',
 			'-m',
 			'gpt-6.2-sol',

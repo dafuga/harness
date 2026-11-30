@@ -13,9 +13,11 @@ import {
 import { join } from 'node:path';
 import { z } from 'zod';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
-import { claudeStartupFailure } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema';
+import { providerStartupFailure } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema';
 import type { TrackerHostSession } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import { managedCodexStartupPhase } from './trackerCodexStartupPhase';
 import { managedClaudeStartupPhase } from './trackerClaudeStartupPhase';
+import type { TrackerClaudeStartupProbe } from './trackerClaudeStartupPhase.types';
 import { trackerStartupCause } from './trackerStartupCause';
 import { trackerClaudeAquaSocket } from './trackerTmuxPane';
 import type {
@@ -32,7 +34,8 @@ const receiptSchema = z.strictObject({
 	tmux: z.string().regex(/^auto-[a-z0-9]{6}-r[0-9]+$/),
 	socket: z.literal(trackerClaudeAquaSocket).optional(),
 	issuedAt: z.int().nonnegative(),
-	checkClaudeStartup: z.literal(true).optional()
+	checkClaudeStartup: z.literal(true).optional(),
+	checkCodexStartup: z.literal(true).optional()
 });
 
 export function trackerManagedToken(node: string, key: string): string {
@@ -128,8 +131,8 @@ function openTrackerReceipt(path: string): number | undefined {
 	}
 }
 
-/** Keep a new Claude attempt queued until its own pane reaches the composer. */
-export async function confirmManagedClaudeStartup(
+/** Keep the attempt queued until its provider reaches a usable pane. */
+export async function confirmManagedProviderStartup(
 	{
 		path,
 		receipt,
@@ -146,25 +149,34 @@ export async function confirmManagedClaudeStartup(
 	session: TrackerHostSession,
 	signal: AbortSignal
 ): Promise<TrackerHostSession | undefined> {
-	const marker = join(path, 'claude-startup');
-	const recorded = privateRecord(marker);
-	if (recorded === 'ready') return session;
-	const result = recorded
-		? claudeStartupFailure.parse(recorded)
-		: await managedClaudeStartupPhase(
-				// A worker that already failed will never reach the composer.
-				{ tmux, socket, live: live && !session.exitCode, directory: path },
-				receipt,
-				signal
-			);
+	const probe = { tmux, socket, live: live && !session.exitCode, directory: path };
+	const result = await providerStartupPhase(probe, receipt, session.exitCode, signal);
 	if (!result) return undefined;
-	if (!recorded) writeClaudeStartup(marker, result);
 	if (result === 'ready') return session;
-	if (live) await closeClaudeStartupPane(tmux, socket, receipt, signal);
+	if (live) await closeStartupPane(tmux, socket, receipt, signal);
 	return { ...session, startupFailure: result };
 }
 
-function writeClaudeStartup(path: string, phase: string): void {
+async function providerStartupPhase(
+	probe: TrackerClaudeStartupProbe,
+	receipt: TrackerManagedReceipt,
+	exitCode: number | undefined,
+	signal: AbortSignal
+) {
+	const codex = receipt.checkCodexStartup === true;
+	const marker = join(probe.directory, codex ? 'codex-startup' : 'claude-startup');
+	const recorded = privateRecord(marker);
+	if (recorded === 'ready') return recorded;
+	if (recorded) return providerStartupFailure.parse(recorded);
+	// An immediate clean exit has no live pane to inspect.
+	if (codex && !probe.live && exitCode === 0) return 'ready';
+	const probePhase = codex ? managedCodexStartupPhase : managedClaudeStartupPhase;
+	const result = await probePhase(probe, receipt, signal);
+	if (result) writeProviderStartup(marker, result);
+	return result;
+}
+
+function writeProviderStartup(path: string, phase: string): void {
 	const temporary = `${path}.${randomUUID()}.tmp`;
 	try {
 		writeFileSync(temporary, phase, { mode: 0o600, flag: 'wx' });
@@ -174,7 +186,7 @@ function writeClaudeStartup(path: string, phase: string): void {
 	}
 }
 
-async function closeClaudeStartupPane(
+async function closeStartupPane(
 	tmux: string,
 	socket: string,
 	receipt: TrackerManagedReceipt,

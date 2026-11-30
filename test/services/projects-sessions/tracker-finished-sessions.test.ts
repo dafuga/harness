@@ -71,7 +71,7 @@ test('a session idle with a final report finishes its run and is not relaunched'
 async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
 	for (const [item, model, prompt] of [
 		['liveclaude', 'claude-sonnet-5-5:high', composer()],
-		['livecodex0', 'gpt-6.2-sol:medium', codexComposer()]
+		['livecodex0', 'gpt-6.2-sol:medium', codexComposer('fixture echoes submission')]
 	]) {
 		hub.queue(item, model);
 		await hub.advance(5_000);

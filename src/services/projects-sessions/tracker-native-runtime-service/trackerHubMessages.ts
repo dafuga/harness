@@ -6,6 +6,7 @@ import {
 } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 
@@ -35,6 +36,21 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 			const result = await driver.deliver({ session: session.name, message: text }, signal);
 			if (result === 'delivered')
 				recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
+			if (result === 'unsubmitted') {
+				const reason = `Tracker could not submit this Hub message. Chief of Staff, check the Codex composer in ${session.name}.`;
+				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
+				recordWatchdogAlert(
+					store,
+					{
+						itemId,
+						kind: 'pane-delivery',
+						session: session.name,
+						identity: message.id,
+						reason
+					},
+					now()
+				);
+			}
 		}
 	};
 }

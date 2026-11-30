@@ -103,6 +103,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
+		recoverIdleDraft: (pane, signal) => tmux.recoverIdleDraft(pane, signal),
 		inventory: (signal) => tmux.inventory(signal),
 		nudge: (input, signal) => tmux.nudge(input, signal),
 		deliver: (input, signal) => deliverToSession(tmux, input, signal),
@@ -186,7 +187,7 @@ async function deliverToSession(
 	tmux: TrackerTmuxAdapter,
 	{ session, message, expected }: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
 	signal: AbortSignal
-): Promise<'delivered' | 'busy' | 'missing'> {
+): ReturnType<NonNullable<TrackerWatchdogPort['deliver']>> {
 	if (!/^[A-Za-z0-9._-]{1,100}$/.test(session)) return 'missing';
 	const names = new RegExp(`^${session.replace(/[.]/g, '\\.')}$`);
 	const found = await tmux.scan(signal, names);
@@ -194,7 +195,7 @@ async function deliverToSession(
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
 	const cli = panes.idlePrompt(pane);
 	if (!cli || (expected && expected.cli !== cli)) return 'busy';
-	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
+	return tmux.submitNudge({ pane, cli, message, names }, signal);
 }
 
 function matchesAnswerPane(

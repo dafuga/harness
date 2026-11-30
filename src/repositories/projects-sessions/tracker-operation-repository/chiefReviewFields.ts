@@ -20,11 +20,22 @@ export function chiefReviewFields(
 	const { fields } = operation;
 	const { current } = context;
 	if (Object.hasOwn(fields, 'chief_review')) return fields;
+	// Stamp a resolution even when the earlier ask has not arrived from its replica yet.
+	if (isDanielResolution(operation)) return { ...fields, chief_review: null, chief_answer: null };
 	const ask = readAsk(fields);
 	if (!ask.flag && !ask.blocker) return closedReviewFields(fields, current);
 	const restated = restatedFields(fields, ask, current);
 	if (restated) return restated;
 	return reviewedAskFields(operation, ask, context);
+}
+
+function isDanielResolution({ actor, fields }: TrackerOperation): boolean {
+	return (
+		fields.resolved === 1 &&
+		fields.needs_daniel === 0 &&
+		typeof fields.answered_at === 'string' &&
+		trackerReviewer(actor) === 'daniel'
+	);
 }
 
 /** Publish what a reviewer raised in the daytime; hold everything else. */
