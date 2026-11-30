@@ -2,6 +2,7 @@ import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-session
 import { buildHomeSnapshot } from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
 import type {
 	HomeAgent,
+	HomeOpenAsk,
 	OwnerHomeSnapshot
 } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { ago, item, primary, sampleClock, sampleSources, today } from './app-board-sample-work';
@@ -74,5 +75,50 @@ export function sampleHome(extraTasks = 0): OwnerHomeSnapshot {
 		...home,
 		agents: [chiefOfStaff, ...home.agents],
 		liveOverview: buildHomeLiveOverview(sources, sampleClock)
+	};
+}
+
+const takeoverTitle = 'Harness container browser: private takeover for card entry';
+export const nov30SessionSubtitle = `${takeoverTitle} · daniel-primary-mbp`;
+
+/** MOCK DATA. Adds the Nov 30 named session with a long subtitle for safe-area and truncation checks. */
+export function sampleHomeWithLongSession(): OwnerHomeSnapshot {
+	const home = sampleHome();
+	const since = ago(12);
+	const agent: HomeAgent = {
+		id: 'harness-takeover',
+		name: 'harness',
+		state: 'needs-you',
+		sessions: 1,
+		tasks: [{ itemId: 'harness-takeover', title: takeoverTitle, machine: 'daniel-primary-mbp' }],
+		subAgents: { sessions: 0, tasks: [] },
+		itemId: 'harness-takeover',
+		task: takeoverTitle,
+		machine: 'daniel-primary-mbp',
+		model: 'claude-sonnet-5-5',
+		since,
+		question: 'Ready for private card entry takeover?',
+		messages: []
+	};
+	const ask: HomeOpenAsk = {
+		itemId: 'harness-takeover',
+		agentId: 'harness-takeover',
+		agentName: 'harness',
+		title: takeoverTitle,
+		question: 'Ready for private card entry takeover?',
+		options: [
+			{ label: 'Start takeover', effect: 'Opens the private browser session.', recommended: true },
+			{ label: 'Wait', effect: 'Keeps the session paused.' }
+		],
+		since
+	};
+	const chief = {
+		...home.agents[0],
+		task: 'Watching sessions across Harness container browser private takeover and desktop sync'
+	};
+	return {
+		...home,
+		agents: [chief, agent, ...home.agents.slice(1)],
+		openAsks: [ask, ...(home.openAsks ?? [])]
 	};
 }
