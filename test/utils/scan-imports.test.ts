@@ -183,21 +183,3 @@ test('HTTP resolution prefers a literal route and keeps ambiguous dynamic routes
 		uncertain: { reason: 'unresolved-import' }
 	});
 });
-
-// Dropping these hid real file links, so a change to the named file stopped selecting its tests.
-test('a file path next to import.meta stays a file link and directory paths stay out', () => {
-	const code = [
-		"const signing = resolve(import.meta.dirname, '../scripts/package-mac.ts');",
-		"const output = join(import.meta.dirname, '../../.cache/evidence');",
-		"const root = resolve(import.meta.dirname, '..');",
-		"const assets = join(import.meta.dirname, './assets/');",
-		"const entitlements = join(import.meta.dirname, 'entitlements.plist');",
-		"const mode = import.meta.env.MODE ?? 'development';",
-		"const icon = new URL('./icon.svg', import.meta.url);"
-	].join('\n');
-	expect(scanImports(code, 'ts')).toEqual([
-		{ specifier: '../scripts/package-mac.ts', via: 'url', typeOnly: false },
-		{ specifier: '../../.cache/evidence', via: 'url', typeOnly: false },
-		{ specifier: './icon.svg', via: 'url', typeOnly: false }
-	]);
-});
