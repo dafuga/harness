@@ -718,7 +718,9 @@ includes the recorded reason and reports an unavailable start ETA when the host
 has no estimate. After 20 seconds without confirmation the request stays pending.
 Repeating a request can return its existing launch. A new manual launch is refused
 when the local journal and replicated run history show active or pending work on
-its parent or child. Use `tracker launch ITEM --force` for an intentional overlap.
+its parent or child. Tracker checks again before reserving a run and gives the
+earlier request precedence when it sees two linked pending requests. Use
+`tracker launch ITEM --force` for an intentional overlap.
 After an answer, reopen, or unblock releases an item with only finished attempts,
 an explicit launch starts a fresh request and keeps the blocked run in history.
 The CLI points to `tracker show ITEM` for the current outcome and to

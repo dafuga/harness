@@ -88,8 +88,15 @@ function manualPlan(
 	context: Parameters<typeof planTrackerManualLaunch>[3]
 ) {
 	const item = ports.items.resolve(id);
-	if (verb === 'launch') guardTrackerLaunchOverlap(ports, item, body);
-	return planTrackerManualLaunch(verb as never, item, body, context);
+	if (verb !== 'launch') return planTrackerManualLaunch(verb as never, item, body, context);
+	const force = body.force === true;
+	const replace = guardTrackerLaunchOverlap(ports, item, force);
+	return planTrackerManualLaunch(
+		verb,
+		replace ? { ...item, auto: null } : item,
+		body,
+		force ? { ...context, launchNonce: `force-${context.launchNonce}` } : context
+	);
 }
 
 function itemWriteResponse(
