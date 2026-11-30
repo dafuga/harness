@@ -10,7 +10,9 @@ import { ExpectedCliError } from '../../core/development-tooling/errors';
 export { featureSchema, taskInputSchema } from './module-task-repository/taskSchemas';
 /** A Git-committed queue shared by this repository's worktrees; source and index are untouched. */
 export class ModuleTaskRepository {
+	private static readonly writers = new Map<string, Promise<void>>();
 	private readonly git: GitAdapter;
+	private commonDirectory?: Promise<string>;
 	readonly ref = 'refs/harness/tasks';
 	constructor(readonly root: string) {
 		this.git = new GitAdapter(root);
@@ -28,6 +30,26 @@ export class ModuleTaskRepository {
 		return { commit, data: parsed };
 	}
 	async update<T>(change: (data: ModuleTaskQueue) => T, source?: string) {
+		const directory = await (this.commonDirectory ??= this.git.run([
+			'rev-parse',
+			'--path-format=absolute',
+			'--git-common-dir'
+		]));
+		const writers = ModuleTaskRepository.writers;
+		const prior = writers.get(directory) ?? Promise.resolve();
+		const operation = prior.then(() => this.updateRef(change, source));
+		const settled = operation.then(
+			() => undefined,
+			() => undefined
+		);
+		writers.set(directory, settled);
+		try {
+			return await operation;
+		} finally {
+			if (writers.get(directory) === settled) writers.delete(directory);
+		}
+	}
+	private async updateRef<T>(change: (data: ModuleTaskQueue) => T, source?: string) {
 		for (let attempt = 0; attempt < 16; attempt++) {
 			const before = await this.read(),
 				after = JSON.parse(stableJson(before.data)) as ModuleTaskQueue;
