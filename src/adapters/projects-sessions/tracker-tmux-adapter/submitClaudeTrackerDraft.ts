@@ -16,7 +16,7 @@ const limitMs = 12_000;
 const enterLimit = 2;
 
 /**
- * Submit a message already typed into an empty Claude composer. Claude reads text and an Enter that
+ * Submit a message already typed into an empty Claude or Antigravity composer. The CLI may read text and Enter that
  * arrive together as one paste, so Enter goes separately, only once the box shows this message, and
  * again if it is still there after five seconds. Any other text in the box is never submitted.
  */
@@ -26,6 +26,7 @@ export async function submitClaudeTrackerDraft(
 		capture: () => Promise<TrackerTmuxPane | undefined>;
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
+		gemini?: boolean;
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
@@ -36,7 +37,7 @@ export async function submitClaudeTrackerDraft(
 		await delay(pollMs, undefined, { signal });
 		const current = await effects.capture();
 		if (!current) return false;
-		const composer = claudeComposer(current.pane, message);
+		const composer = boxedComposer(current.pane, message, effects.gemini === true);
 		if (enters && accepted(composer, () => effects.working(current.pane))) return true;
 		if (composer !== 'ours' || !enterDue(enters, enteredAt)) continue;
 		// A pane that changed since this capture refuses the key; the next poll looks again.
@@ -64,14 +65,17 @@ function composerBox(lines: readonly string[], y: number, prompt: string) {
 	return top > 0 && bottom > y ? { top, bottom } : null;
 }
 
-function claudeComposer(pane: TrackerTmuxPane['pane'], message: string): ClaudeComposer {
-	const { screen, y, currentCommand } = pane;
+function boxedComposer(
+	pane: TrackerTmuxPane['pane'],
+	message: string,
+	gemini: boolean
+): ClaudeComposer {
+	const { screen, y } = pane;
 	const lines = screen?.replace(control, '').split('\n') ?? [];
-	const gemini = currentCommand === 'agy';
 	const box = composerBox(lines, y, gemini ? '>' : '❯');
 	if (!box) return 'unknown';
 	const { top, bottom } = box;
-	if (emptyComposer(pane, box, lines[top])) return 'empty';
+	if (emptyComposer(pane, box, lines[top], gemini)) return 'empty';
 	const draft = unspaced(lines.slice(top, bottom).join('').slice(1));
 	const expected = unspaced(message);
 	return (gemini ? draft === expected : holdsOnly(draft, expected)) ? 'ours' : 'other';
@@ -79,15 +83,13 @@ function claudeComposer(pane: TrackerTmuxPane['pane'], message: string): ClaudeC
 
 /** An empty box keeps the cursor at its start, even while it shows a suggestion. */
 function emptyComposer(
-	{ x, y, currentCommand }: TrackerTmuxPane['pane'],
+	{ x, y }: TrackerTmuxPane['pane'],
 	{ top, bottom }: { top: number; bottom: number },
-	firstLine: string
+	firstLine: string,
+	gemini: boolean
 ) {
 	return (
-		x === 2 &&
-		y === top &&
-		bottom === top + 1 &&
-		(currentCommand !== 'agy' || geminiPromptPlaceholder(firstLine))
+		x === 2 && y === top && bottom === top + 1 && (!gemini || geminiPromptPlaceholder(firstLine))
 	);
 }
 

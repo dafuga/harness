@@ -94,6 +94,7 @@ function launchEnvironment(
 	];
 }
 
+/** Start a detached worker. Outside the home project, lower priority lets Harbor win contention. */
 export async function launchTmux(
 	target: TrackerManagedTarget,
 	receipt: TrackerManagedReceipt,
@@ -104,8 +105,7 @@ export async function launchTmux(
 	const { node, socket, token } = receipt;
 	const { script, command, cpuBudget } = execution;
 	const environment = launchEnvironment(target, receipt, execution);
-	// Outside the home project, lower priority lets Harbor win contention.
-	const priority = cpuBudget ? ['/usr/bin/nice', '-n', '10'] : [];
+	const gemini = environment.includes('HARNESS_TRACKER_GEMINI=1');
 	const created = await runTrackerHostCommand(
 		tmux,
 		[
@@ -120,6 +120,7 @@ export async function launchTmux(
 			...(windowName ? ['-n', windowName] : []),
 			'-e',
 			`HARNESS_TRACKER_ATTEMPT=${token}`,
+			...(gemini ? ['-e', 'HARNESS_TRACKER_GEMINI=1'] : []),
 			'-c',
 			worktree,
 			'/usr/bin/env',
@@ -129,14 +130,14 @@ export async function launchTmux(
 			script,
 			dirname(script),
 			token,
-			...priority,
+			...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
 			...command.argv
 		],
 		signal
 	);
 	if (created.code !== 0)
 		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
-	if (environment.includes('HARNESS_TRACKER_GEMINI=1'))
+	if (gemini)
 		await confirmGeminiWorktreeTrust(
 			{
 				tmux,
