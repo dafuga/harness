@@ -21,20 +21,30 @@ const lockBusy = 75;
 // The runner argv and shell scripts used by Harness package commands.
 const heavyRunner = /\bplaywright\s+test\b|\btest:(?:e2e|native|package|all)\b/;
 const vitestE2e = /\bvitest\s+run\b[^;\n&|]*\.e2e\.test\./;
-const shellExclusion = /(^|\s)--exclude(?:=|[ \t]+)(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|]+)/g;
+const shellToken = /(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\;&|])+|[\n;&|]/g;
+const shellQuotes = /\\(.)|"((?:\\.|[^"\\])*)"|'([^']*)'/g;
 
 export function isHeavyTestCommand(args: readonly string[]): boolean {
 	if (args[0] === 'bun' && args[1] === 'scripts/run-checks.ts') return true;
 	const shell = (args[0] === 'sh' || args[0] === '/bin/sh') && args[1] === '-c';
-	const command = shell
-		? (args[2] ?? '').replace(shellExclusion, '$1')
-		: args
-				.filter(
-					(arg, index) =>
-						arg !== '--exclude' && !arg.startsWith('--exclude=') && args[index - 1] !== '--exclude'
-				)
-				.join(' ');
+	const words = shell ? shellCommandWords(args[2] ?? '') : args;
+	const command = words
+		.filter(
+			(word, index) =>
+				word !== '--exclude' && !word.startsWith('--exclude=') && words[index - 1] !== '--exclude'
+		)
+		.join(' ');
 	return heavyRunner.test(command) || vitestE2e.test(command);
+}
+
+// Normalize static shell words without evaluating expansions or dropping command separators.
+function shellCommandWords(script: string): string[] {
+	return (script.match(shellToken) ?? []).map((word) =>
+		word.replace(
+			shellQuotes,
+			(_match, escaped, doubleQuoted, singleQuoted) => escaped ?? doubleQuoted ?? singleQuoted
+		)
+	);
 }
 
 /** Apply the same lane budget across worktrees and resource homes for the OS account. */
