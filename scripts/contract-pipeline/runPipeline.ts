@@ -11,6 +11,7 @@ import { pipelinePool } from './pipelinePool';
 import {
 	appendEvent,
 	beginArtifacts,
+	lockedTask,
 	publishTasks,
 	saveMap,
 	saveShapes
@@ -40,6 +41,7 @@ export async function runPipeline(
 	const modules = validateMap(map, scope);
 	await saveMap(options.out, map, scope);
 	run.record({ event: 'map-checked', modules: modules.length });
+	if (io.locked) run.lock = streamLocks(modules, options, run, io.locked);
 	const { drafts, shapes } = await writeContracts(modules, options.feature.goal, run);
 	checkSet(modules, drafts, shapes);
 	run.record({ event: 'set-checked', contracts: drafts.length });
@@ -48,11 +50,29 @@ export async function runPipeline(
 	run.record({ event: 'published', tasks: drafts.length });
 }
 
+function streamLocks(
+	modules: PlannedModule[],
+	options: PipelineOptions,
+	run: PipelineRun,
+	publish: NonNullable<PipelineAdapters['locked']>
+): NonNullable<PipelineRun['lock']> {
+	const positions = new Map(modules.map(({ id }, index) => [id, index]));
+	const purposes = new Set<string>();
+	return (unit, draft) => {
+		const purpose = normalizeResponsibility(draft.contract.responsibility);
+		if (purposes.has(purpose)) throw new Error('Duplicate contract purpose: ' + purpose);
+		purposes.add(purpose);
+		publish(lockedTask(unit, draft, options, positions.get(unit.id)!));
+		run.record({ event: 'contract-locked', unit: unit.id });
+	};
+}
+
 async function writeContracts(modules: PlannedModule[], goal: string, run: PipelineRun) {
 	const peers = incomingBoundaries(modules);
 	const shapes = await publishShapes(peers, [], run);
 	await saveShapes(run.out, 1, shapes);
-	const drafts = await draftContracts({ modules, shapes }, run);
+	const decisions = run.lock ? [] : undefined;
+	const drafts = await draftContracts({ modules, shapes, decisions }, run);
 	const requests = drafts.flatMap((draft, index) =>
 		draft.requests.map((request) => ({ ...request, consumer: modules[index].id }))
 	);
@@ -157,5 +177,5 @@ function callBudget(total: number, units: number) {
 	// Two passes, each with a shape and writer attempt plus one correction per unit,
 	// and a spot sample with up to two writer attempts and a repeat review per sampled draft.
 	// Planning and optional arbitration each use one scope-weighted call.
-	return total / (10 * units + 8 * spotCount(units));
+	return total / (10 * units + 14 * spotCount(units));
 }

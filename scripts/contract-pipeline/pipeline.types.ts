@@ -2,7 +2,11 @@
 import type { z } from 'zod';
 import type { pipelinePool } from './pipelinePool';
 import type { ContractEntry } from '../../src/commands/development-tooling/contracts-command/contracts.types';
-import type { TaskFeature } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
+import type {
+	ModuleTask,
+	ModuleTaskInput,
+	TaskFeature
+} from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import type {
 	arbitrationSchema,
 	changeRequestSchema,
@@ -60,6 +64,7 @@ export interface PipelineAdapters {
 	model(request: ModelRequest): Promise<ModelResult>;
 	peer(item: string, message: string, signal: AbortSignal): Promise<void>;
 	report(line: string): void;
+	locked?: (task: ModuleTaskInput) => void;
 }
 
 export type Shape = z.infer<typeof ownerShapesSchema>['shapes'][number];
@@ -92,6 +97,7 @@ export interface PipelineRun {
 	) => Promise<T>;
 	peer: (from: string, to: string, boundary: string, message: string) => Promise<void>;
 	record: (event: object) => void;
+	lock?: (unit: PlannedModule, draft: Draft) => void;
 	schedule: ReturnType<typeof pipelinePool>;
 }
 
@@ -108,3 +114,13 @@ export interface DraftPhase {
 	shapes: PublishedShapes;
 	decisions?: Decision[];
 }
+
+export interface CompactBuildOptions {
+	root: string;
+	out: string;
+	item: string;
+	parallel: number;
+	signal: AbortSignal;
+}
+
+export type CompactPool = (task: ModuleTask) => Promise<string>;

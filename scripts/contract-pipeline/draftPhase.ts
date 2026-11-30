@@ -93,6 +93,7 @@ async function finishDraft(work: WriterWork, draft: Draft, sampled: boolean, run
 		if (checked !== draft) await saveDraft(run.out, id, round + 2, checked);
 	}
 	await sendHandoffs(id, checked, run);
+	run.lock?.(work.unit, checked);
 	return checked;
 }
 
@@ -101,15 +102,17 @@ async function reviewedDraft(work: WriterWork, draft: Draft, run: PipelineRun) {
 	const evidence = writerPrompt(run.scope, work);
 	const review = (candidate: Draft) =>
 		run.schedule(() => spotCheck(id, spotCheckPrompt(evidence, candidate), run), true);
-	const first = await review(draft);
-	if (first.approved) return draft;
-	const corrected = await run.schedule(
-		() => writeDraft({ ...work, canRequestChanges: false }, run, first.reason),
-		true
-	);
-	if (!(await review(corrected)).approved)
-		throw new Error(`Opus spot-check rejected ${id} after correction. See events.ndjson.`);
-	return corrected;
+	let candidate = draft;
+	for (let attempt = 0; attempt <= 2; attempt++) {
+		const verdict = await review(candidate);
+		if (verdict.approved) return candidate;
+		if (attempt === 2) break;
+		candidate = await run.schedule(
+			() => writeDraft({ ...work, canRequestChanges: false }, run, verdict.reason),
+			true
+		);
+	}
+	throw new Error(`Opus spot-check rejected ${id} after correction. See events.ndjson.`);
 }
 
 async function sendHandoffs(id: string, draft: Draft, run: PipelineRun) {

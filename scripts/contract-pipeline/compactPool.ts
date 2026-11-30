@@ -1,0 +1,104 @@
+// @harness-uid u_h2cj5iwl23
+import {
+	TaskQueueContentionError,
+	type ModuleTask
+} from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
+import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
+import { ModuleTaskWorkerService } from '../../src/services/agents-providers/ModuleTaskWorkerService';
+import { appendEvent } from './pipelineArtifacts';
+import { compactTask } from './compactTask';
+import { pipelinePool } from './pipelinePool';
+import type { CompactBuildOptions, CompactPool } from './pipeline.types';
+
+export function compactPool(options: CompactBuildOptions): CompactPool {
+	const workers = pipelinePool(options.parallel);
+	const claims = pipelinePool(Math.min(options.parallel, 8));
+	const queue = new ModuleTaskService(options.root);
+	let serial = 0;
+	return (task) => {
+		const worker = 'compact-' + ++serial;
+		return workers(() => buildWithRetry(task, worker, options, claims, queue), false);
+	};
+}
+
+async function buildWithRetry(
+	task: ModuleTask,
+	worker: string,
+	options: CompactBuildOptions,
+	claims: ReturnType<typeof pipelinePool>,
+	queue: ModuleTaskService
+): Promise<string> {
+	for (let attempt = 1; attempt <= 2; attempt++) {
+		options.signal.throwIfAborted();
+		const signal = AbortSignal.any([options.signal, AbortSignal.timeout(225_000)]);
+		const started = Date.now();
+		appendEvent(options.out, {
+			event: 'build-attempt-start',
+			unit: task.module.id,
+			attempt,
+			atMs: started
+		});
+		const result = await startClaim(task, worker, options, claims, signal);
+		appendEvent(options.out, {
+			event: 'build-result',
+			unit: task.module.id,
+			attempt,
+			status: result.status,
+			atMs: Date.now(),
+			durationMs: Date.now() - started
+		});
+		if (result.status !== 'failed' || attempt === 2 || options.signal.aborted) return result.status;
+		if ('result' in result && result.result.error?.includes('provider limit'))
+			await Bun.sleep(12_000 + Math.random() * 12_000);
+		await queue.retry(task.id);
+	}
+	throw new Error('Compact build exhausted its retry.');
+}
+
+async function startClaim(
+	task: ModuleTask,
+	id: string,
+	options: CompactBuildOptions,
+	claims: ReturnType<typeof pipelinePool>,
+	signal: AbortSignal
+) {
+	let result: ReturnType<ModuleTaskWorkerService['once']> | undefined;
+	await claims(async () => {
+		signal.throwIfAborted();
+		let release!: () => void;
+		const claimed = new Promise<void>((resolve) => (release = resolve));
+		const model = compactTask(task, options.out, 0.4);
+		const worker = new ModuleTaskWorkerService(
+			options.root,
+			{
+				run: (input) => {
+					release();
+					return model.run(input);
+				}
+			},
+			options.item,
+			{ allowTaskChecks: true, taskId: task.id }
+		);
+		result = runOnce(worker, id, task.module.id, signal);
+		void result.then(release, release);
+		await claimed;
+	}, false);
+	return result!;
+}
+
+async function runOnce(
+	worker: ModuleTaskWorkerService,
+	id: string,
+	unit: string,
+	signal: AbortSignal
+) {
+	for (let attempt = 0; ; attempt++) {
+		signal.throwIfAborted();
+		try {
+			return await worker.once(id, [unit], signal);
+		} catch (error) {
+			if (!(error instanceof TaskQueueContentionError) || attempt >= 3) throw error;
+			await Bun.sleep((attempt + 1) * 200);
+		}
+	}
+}

@@ -4,10 +4,11 @@ import { parseArgs } from 'node:util';
 import { featureSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { liveAdapters } from './contract-pipeline/liveAdapters';
 import { loadScope, loadVerificationFiles } from './contract-pipeline/loadScope';
+import { streamBuild } from './contract-pipeline/streamBuild';
 import { runPipeline } from './contract-pipeline/runPipeline';
 
 const usage =
-	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] <unit-id>...';
+	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] <unit-id>...';
 
 function pipelineArguments(argv: string[]) {
 	const { values, positionals } = parseArgs({
@@ -22,6 +23,7 @@ function pipelineArguments(argv: string[]) {
 			parallel: { type: 'string', default: '8' },
 			'from-scratch': { type: 'boolean' },
 			'verification-map': { type: 'string' },
+			'build-workers': { type: 'string' },
 			help: { type: 'boolean' }
 		}
 	});
@@ -39,15 +41,36 @@ function pipelineArguments(argv: string[]) {
 		positionals.length !== new Set(positionals).size
 	)
 		throw new Error('Specify 1 to 100 distinct registered unit IDs.');
+	const buildWorkers =
+		values['build-workers'] === undefined ? undefined : Number(values['build-workers']);
+	if (
+		buildWorkers !== undefined &&
+		(!Number.isInteger(buildWorkers) ||
+			buildWorkers < 1 ||
+			buildWorkers > 100 ||
+			!values['verification-map'])
+	)
+		throw new Error('--build-workers requires 1–100 workers and --verification-map.');
 	const feature = featureSchema.parse({ id: values.feature, goal: values.goal, tldr: values.goal });
 	if (feature.id.length > 146) throw new Error('--feature must be at most 146 characters.');
-	return { values, positionals, item, budget, parallel, feature, out: resolve(values.out) };
+	return {
+		values,
+		positionals,
+		item,
+		budget,
+		parallel,
+		feature,
+		buildWorkers,
+		out: resolve(values.out)
+	};
 }
 
-export async function runContractPipelineCommand(argv: string[] = process.argv.slice(2)): Promise<void> {
+export async function runContractPipelineCommand(
+	argv: string[] = process.argv.slice(2)
+): Promise<void> {
 	const args = pipelineArguments(argv);
 	if (!args) return console.log(usage);
-	const { values, positionals, item, budget, parallel, feature, out } = args;
+	const { values, positionals, item, budget, parallel, feature, buildWorkers, out } = args;
 	const controller = new AbortController();
 	const stop = () => controller.abort(new Error('Contract pipeline interrupted.'));
 	process.once('SIGINT', stop);
@@ -58,11 +81,27 @@ export async function runContractPipelineCommand(argv: string[] = process.argv.s
 		const verificationFiles = values['verification-map']
 			? await loadVerificationFiles(cwd, scope, values['verification-map'])
 			: undefined;
-		await runPipeline(
-			{ ...scope, fromScratch: values['from-scratch'] },
-			{ out, item, feature, parallel, budget, verificationFiles, signal: controller.signal },
-			liveAdapters(cwd)
-		);
+		const signal = controller.signal;
+		const stream =
+			buildWorkers === undefined
+				? undefined
+				: streamBuild(
+						{ root: cwd, out, item, parallel: buildWorkers, signal },
+						feature,
+						scope.revision
+					);
+		try {
+			await runPipeline(
+				{ ...scope, fromScratch: values['from-scratch'] },
+				{ out, item, feature, parallel, budget, verificationFiles, signal },
+				{ ...liveAdapters(cwd), locked: stream?.locked }
+			);
+		} catch (error) {
+			controller.abort(error);
+			if (stream) await stream.finish().catch(() => undefined);
+			throw error;
+		}
+		await stream?.finish();
 		console.log('Reviewed module tasks: ' + out + '/tasks');
 	} finally {
 		process.removeListener('SIGINT', stop);

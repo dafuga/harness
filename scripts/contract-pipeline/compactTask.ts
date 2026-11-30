@@ -30,10 +30,31 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 				? task.module.files
 				: task.module.files.filter((file) => !task.verificationFiles?.includes(file));
 			const files = await ownedSource(input.cwd, allowed);
-			const model = await runCompact(task, input, files, budget, completion);
+			const started = Date.now();
+			appendEvent(out, {
+				event: 'build-model-start',
+				unit: task.module.id,
+				completion,
+				atMs: started
+			});
+			const model = await runCompact(task, input, files, budget, completion).catch(
+				(error: unknown) => {
+					appendEvent(out, {
+						event: 'build-model-error',
+						unit: task.module.id,
+						completion,
+						atMs: Date.now(),
+						durationMs: Date.now() - started,
+						providerLimit: error instanceof Error && error.message.includes('provider limit')
+					});
+					throw error;
+				}
+			);
 			const result = reply.parse(model.data);
 			appendEvent(out, {
 				event: 'build-model',
+				atMs: Date.now(),
+				durationMs: Date.now() - started,
 				unit: task.module.id,
 				completion,
 				model: model.model,

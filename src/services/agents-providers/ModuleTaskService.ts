@@ -41,7 +41,10 @@ export class ModuleTaskService {
 		const { tasks, commit } = await this.addBatch([input]);
 		return { task: tasks[0], commit };
 	}
-	async addBatch(inputs: unknown[]): Promise<{ tasks: ModuleTask[]; commit: string | undefined }> {
+	async addBatch(
+		inputs: unknown[],
+		expectedRevision?: string
+	): Promise<{ tasks: ModuleTask[]; commit: string | undefined }> {
 		if (!inputs.length) throw new ExpectedCliError('Provide at least one module task.');
 		const entries = inputs.map((input) => {
 			const parsed = taskInputSchema.parse(input);
@@ -49,6 +52,8 @@ export class ModuleTaskService {
 			return parsed;
 		});
 		const tree = await CommitTreeAdapter.open(this.root, 'HEAD');
+		if (expectedRevision && tree.revision !== expectedRevision)
+			throw new ExpectedCliError('The planned task source commit has changed.');
 		const units = await new UnitRegistryRepository(this.root).read(tree);
 		const active = new Map(
 			units.manifests.filter((unit) => unit.status === 'active').map((unit) => [unit.id, unit])

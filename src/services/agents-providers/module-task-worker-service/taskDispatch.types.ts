@@ -5,6 +5,8 @@ import type { taskWorkspace } from './taskWorkspace';
 
 export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
+	/** Restrict the claim to the exact admitted task. */
+	taskId?: string;
 	/** Remove the detached task worktree after a successful review checkpoint is committed. */
 	pruneWorktree?: boolean;
 	/** Whether auto tasks must stay on Claude; defaults to the local Tracker's preference. */

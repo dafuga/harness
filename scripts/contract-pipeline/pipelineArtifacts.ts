@@ -54,27 +54,36 @@ export async function publishTasks(
 	modules: PlannedModule[],
 	drafts: Draft[]
 ): Promise<void> {
-	const { out, feature, verificationFiles } = options;
+	const { out } = options;
 	const staged = join(out, '.reviewed-tasks');
 	await mkdir(staged, { mode: 0o700 });
 	for (const [index, unit] of modules.entries()) {
-		const draft = drafts[index];
-		const task = taskInputSchema.parse({
-			id: `${feature.id}.${index + 1}`,
-			feature: feature.id,
-			title: 'Implement ' + unit.id,
-			module: unit.id,
-			moduleGoal: unit.responsibility,
-			verificationFiles: verificationFiles?.[unit.id],
-			wantedContract: draft.contract,
-			instructions: implementationInstructions(unit, draft),
-			model: 'claude-haiku-5-5',
-			provider: 'claude',
-			intelligence: 'medium'
-		});
+		const task = lockedTask(unit, drafts[index], options, index);
 		await saveJson(join(staged, task.id + '.json'), task);
 	}
 	await rename(staged, join(out, 'tasks'));
+}
+
+export function lockedTask(
+	unit: PlannedModule,
+	draft: Draft,
+	options: PipelineOptions,
+	index: number
+) {
+	const { feature, verificationFiles } = options;
+	return taskInputSchema.parse({
+		id: `${feature.id}.${index + 1}`,
+		feature: feature.id,
+		title: 'Implement ' + unit.id,
+		module: unit.id,
+		moduleGoal: unit.responsibility,
+		verificationFiles: verificationFiles?.[unit.id],
+		wantedContract: draft.contract,
+		instructions: implementationInstructions(unit, draft),
+		model: 'claude-haiku-5-5',
+		provider: 'claude',
+		intelligence: 'medium'
+	});
 }
 
 function implementationInstructions(unit: PlannedModule, draft: Draft) {

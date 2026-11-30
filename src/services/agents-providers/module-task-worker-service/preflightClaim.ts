@@ -13,16 +13,18 @@ export async function preflightClaim(
 	root: string,
 	repository: ModuleTaskRepository,
 	worker: string,
-	options: { modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }
+	options: { modules: string[]; taskId?: string; allowTaskChecks?: boolean; claudeOnly?: boolean }
 ): Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[] }> {
-	const { modules, allowTaskChecks, claudeOnly } = options;
+	const { modules, taskId, allowTaskChecks, claudeOnly } = options;
 	const workspace = await workspacePreflight(root);
 	if (workspace.length) return { blocked: workspace };
 	const cooldowns = await readCooldowns(root);
 	const queue = (await repository.read()).data;
 	const blocked = new Map<string, string[]>();
 	const runnable = new Set<string>();
-	for (const task of queue.tasks.filter((item) => claimable(item, worker, modules))) {
+	for (const task of queue.tasks.filter(
+		(item) => (!taskId || item.id === taskId) && claimable(item, worker, modules)
+	)) {
 		const problems = await taskBlockers(task, cooldowns, { claudeOnly });
 		if (task.check && !allowTaskChecks)
 			problems.push(

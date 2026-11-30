@@ -53,6 +53,7 @@ export class ModuleTaskWorkerService {
 		const claudeOnlyUntil = await preference.claudeOnlyUntil();
 		const { claim, blocked } = await preflightClaim(this.root, this.repository, worker, {
 			modules,
+			taskId: this.options.taskId,
 			allowTaskChecks: this.options.allowTaskChecks,
 			claudeOnly: claudeOnlyUntil !== undefined
 		});
