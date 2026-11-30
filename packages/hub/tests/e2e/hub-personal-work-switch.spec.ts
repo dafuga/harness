@@ -15,6 +15,14 @@ async function shot(page: Page, name: string, fullPage = true) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	const dir = process.env.SCREENSHOT_DIR ?? 'test-results/personal-pr632';
 	mkdirSync(dir, { recursive: true });
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(
+			Array.from(document.images)
+				.filter((image) => image.getClientRects().length > 0)
+				.map((image) => image.decode())
+		);
+	});
 	await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled', fullPage });
 }
 
@@ -86,6 +94,23 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(page.locator('[data-page="personal"]')).toHaveCount(0);
 			await assertNoOverflow(page);
 			await shot(page, `home-both-${size}-${scheme}`);
+			const nav =
+				size === 'phone'
+					? page.getByRole('navigation', { name: 'Main tabs' })
+					: page.getByRole('navigation', { name: 'Pages' });
+			if (size === 'phone') {
+				const more = nav.locator('summary');
+				await more.click();
+				await expect(nav.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+				await shot(page, `home-more-${size}-${scheme}`, false);
+				await expect(more).toHaveAccessibleName('More');
+				await expect(more.locator('svg[aria-hidden="true"]')).toBeVisible();
+				await more.click();
+			}
+			const home = nav.getByRole('button', { name: 'Home', exact: true });
+			await expect(home).toHaveAttribute('aria-current', 'page');
+			await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
+			await expect(home).toHaveText('');
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
 			await scopeGroup.getByRole('button', { name: 'Personal' }).click();
@@ -96,7 +121,6 @@ for (const size of ['desktop', 'phone'] as const) {
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
 
 			// Navigate to Tasks board and inspect reply card + Reply detail.
-			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
 			await nav.getByRole('button', { name: /Tasks/ }).click();
 			await expect(page.getByText('Reply to Camille')).toBeVisible();
 			await assertNoOverflow(page);
