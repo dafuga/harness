@@ -103,7 +103,7 @@ Description=Harness Tracker self-recovery check
 Type=oneshot
 ExecStart=${check}
 SuccessExitStatus=1
-TimeoutStartSec=90
+TimeoutStartSec=180
 `,
 		`[Unit]
 Description=Harness Tracker self-recovery every minute

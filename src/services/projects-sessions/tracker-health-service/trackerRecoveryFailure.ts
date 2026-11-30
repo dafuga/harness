@@ -1,8 +1,8 @@
 // @harness-uid u_aaigqnbfrv
 import type { TrackerRecoveryFailure, TrackerRecoveryStatus } from './recoverTrackerHost.types';
 
-/** A dispatch tick is cut off after two minutes, so three without a completed one is a stall. */
-const stallLimit = 180_000;
+/** A dispatch tick is cut off after two minutes; allow two cut-off ticks and some slack. */
+const stallLimit = 300_000;
 
 /** Whether the node's own launch dispatch loop has stopped completing round-trips. */
 export function trackerRecoveryFailure(
