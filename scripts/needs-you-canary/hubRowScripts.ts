@@ -7,16 +7,33 @@ const marked = (selector: string, question: string, marker: string) =>
 const detailWith = (marker: string) => marked(details, '.hh-ask-question', marker);
 const choices = "[...detail.querySelectorAll('.hh-choices button.hh-choice')]";
 const labelOf = "choice.querySelector('strong')?.textContent.trim()";
+const tasksTab = '.hs-shell button[data-page="tasks"]:not([aria-current="page"])';
 
 /** Open the matching Needs you card, then read its choices on the next poll. */
 export function rowLabelsScript(marker: string): string {
+	// The nonce is in the task title, which the board search indexes.
+	const nonce = /^\[canary-([a-f\d]{6})-web\]$/u.exec(marker)?.[1] ?? '';
 	return `(() => {
 		const detail = ${detailWith(marker)};
 		if (detail) return ${choices}.map((choice) => ${labelOf});
+		if (!document.querySelector('.hb-board')) {
+			const tasks = [...document.querySelectorAll(${JSON.stringify(tasksTab)})]
+				.find((button) => button.getClientRects().length > 0);
+			tasks?.click();
+			return null;
+		}
 		const card = ${marked(cards, '.hb-line', marker)};
-		if (!card) return null;
-		card.querySelector('button[id^="hh-ask-"]')?.click();
-		return [];
+		if (card) {
+			card.querySelector('button[id^="hh-ask-"]')?.click();
+			return [];
+		}
+		const search = document.querySelector('.hb-search');
+		const nonce = ${JSON.stringify(nonce)};
+		if (nonce && search && search.value !== nonce) {
+			search.value = nonce;
+			search.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		return null;
 	})()`;
 }
 
