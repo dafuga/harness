@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-personal-agents-types",
+	"uid": "u_e5gygypayp",
+	"kind": "function",
+	"title": "personalAgents",
+	"responsibility": "Owns the personalAgents shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/personalAgents.types.ts"
+		],
+		"symbols": [
+			"HubScope",
+			"HubArea",
+			"AgentStatusTone",
+			"AgentStatus",
+			"PersonalAgentSummary",
+			"PersonalToolKind",
+			"ToolReadScope",
+			"ChannelPlatform",
+			"ChannelBehavior",
+			"AgentPerson",
+			"AgentChannel",
+			"AgentTask",
+			"AgentTool",
+			"PersonalAgentDetail",
+			"CreatePersonalAgentInput",
+			"NewAgentDraft",
+			"AddAgentToolInput",
+			"AvailableChannelOption",
+			"ChannelDraft",
+			"AddAgentChannelInput"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/personalAgents.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/personalAgents.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

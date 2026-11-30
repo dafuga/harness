@@ -1,0 +1,367 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+	"uid": "u_sg3zuxiaot",
+	"kind": "function",
+	"title": "hubReplyTasks",
+	"responsibility": "Owns the hubReplyTasks shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.types.ts"
+		],
+		"symbols": [
+			"replyListMaxLines",
+			"replyListMaxChars",
+			"replyHelperCopy",
+			"replyAreaLabels",
+			"replyBodyFits",
+			"replyListSummary",
+			"replyTaskColumn",
+			"pairReplyTasks",
+			"scopedReplyPairs",
+			"replyAreaTag",
+			"replyChatLabel",
+			"openReplyChat",
+			"HubReplyArea",
+			"HubReplyScope",
+			"HubReplyAgent",
+			"HubReplyReceived",
+			"HubReplyHistoryEntry",
+			"HubReplyTask",
+			"ReplyListSummary",
+			"ReplyTaskColumn",
+			"ReplyTaskState",
+			"ReplyTaskPair"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "replyBodyFits.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "replyListSummary.task",
+				"type": "HubReplyTask",
+				"required": true
+			},
+			{
+				"name": "replyListSummary.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true
+			},
+			{
+				"name": "replyTaskColumn.task",
+				"type": "HubReplyTask",
+				"required": true
+			},
+			{
+				"name": "replyTaskColumn.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true
+			},
+			{
+				"name": "pairReplyTasks.tasks",
+				"type": "readonly HubReplyTask[]",
+				"required": true
+			},
+			{
+				"name": "pairReplyTasks.drafts",
+				"type": "readonly HomeOutgoingDraft[]",
+				"required": true
+			},
+			{
+				"name": "scopedReplyPairs.pairs",
+				"type": "readonly ReplyTaskPair[]",
+				"required": true
+			},
+			{
+				"name": "scopedReplyPairs.scope",
+				"type": "HubReplyScope",
+				"required": true
+			},
+			{
+				"name": "replyAreaTag.task",
+				"type": "HubReplyTask",
+				"required": true
+			},
+			{
+				"name": "replyAreaTag.scope",
+				"type": "HubReplyScope",
+				"required": true
+			},
+			{
+				"name": "replyChatLabel.task",
+				"type": "HubReplyTask",
+				"required": true
+			},
+			{
+				"name": "openReplyChat.task",
+				"type": "HubReplyTask",
+				"required": true
+			},
+			{
+				"name": "openReplyChat.onOpenChat",
+				"type": "(agentId: string) => void",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "replyListMaxLines",
+				"type": "unknown"
+			},
+			{
+				"name": "replyListMaxChars",
+				"type": "unknown"
+			},
+			{
+				"name": "replyHelperCopy",
+				"type": "unknown"
+			},
+			{
+				"name": "replyAreaLabels",
+				"type": "Record<HubReplyArea, string>"
+			},
+			{
+				"name": "replyBodyFits",
+				"type": "boolean"
+			},
+			{
+				"name": "replyListSummary",
+				"type": "ReplyListSummary"
+			},
+			{
+				"name": "replyTaskColumn",
+				"type": "ReplyTaskState"
+			},
+			{
+				"name": "pairReplyTasks",
+				"type": "ReplyTaskPair[]"
+			},
+			{
+				"name": "scopedReplyPairs",
+				"type": "ReplyTaskPair[]"
+			},
+			{
+				"name": "replyAreaTag",
+				"type": "string | undefined"
+			},
+			{
+				"name": "replyChatLabel",
+				"type": "string"
+			},
+			{
+				"name": "openReplyChat",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "replyBodyFits",
+				"inputs": [
+					{
+						"name": "replyBodyFits.body",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyBodyFits",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyListSummary",
+				"inputs": [
+					{
+						"name": "replyListSummary.task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "replyListSummary.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyListSummary",
+						"type": "ReplyListSummary"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyTaskColumn",
+				"inputs": [
+					{
+						"name": "replyTaskColumn.task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "replyTaskColumn.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyTaskColumn",
+						"type": "ReplyTaskState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "pairReplyTasks",
+				"inputs": [
+					{
+						"name": "pairReplyTasks.tasks",
+						"type": "readonly HubReplyTask[]",
+						"required": true
+					},
+					{
+						"name": "pairReplyTasks.drafts",
+						"type": "readonly HomeOutgoingDraft[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pairReplyTasks",
+						"type": "ReplyTaskPair[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scopedReplyPairs",
+				"inputs": [
+					{
+						"name": "scopedReplyPairs.pairs",
+						"type": "readonly ReplyTaskPair[]",
+						"required": true
+					},
+					{
+						"name": "scopedReplyPairs.scope",
+						"type": "HubReplyScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopedReplyPairs",
+						"type": "ReplyTaskPair[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyAreaTag",
+				"inputs": [
+					{
+						"name": "replyAreaTag.task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "replyAreaTag.scope",
+						"type": "HubReplyScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyAreaTag",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "replyChatLabel",
+				"inputs": [
+					{
+						"name": "replyChatLabel.task",
+						"type": "HubReplyTask",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyChatLabel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "openReplyChat",
+				"inputs": [
+					{
+						"name": "openReplyChat.task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "openReplyChat.onOpenChat",
+						"type": "(agentId: string) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "openReplyChat",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
