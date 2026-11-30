@@ -1,5 +1,6 @@
 // @harness-uid u_djg3cju4tr
 import type { CapacitorAccountAdapterConfig } from './CapacitorAccountAdapter.types';
+import { ownerRoute } from '../CapacitorProjectsService';
 import { browserBridge } from '../../../../adapters/explorer-ui/browser-project-adapter/browserBridge';
 import type { BrowserApi, Query } from '../../../../models/development-tooling/BrowserApi.types';
 import type { DesktopBridge } from '../../../../models/development-tooling/DesktopBridge.types';
@@ -30,6 +31,7 @@ import {
 } from './capacitorAccountCodec';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
+import { HUB_LISTS_PATH } from '$reports/lib/projects-sessions/hub-home/hubLists';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 
 const changed = 'The account on this phone changed. Reload and try again.';
@@ -39,7 +41,7 @@ const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 /** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
 
-/** Only a complete overview is shown; any other answer reads as unavailable, with no rows. */
+/** An incomplete overview reads as unavailable, with no rows. */
 function readableOverview(value: unknown): OverviewSnapshot {
 	const snapshot = value as { status?: unknown; projects?: unknown; machines?: unknown } | null;
 	if (snapshot?.status !== 'ready' || !Array.isArray(snapshot.projects)) return unavailableOverview;
@@ -52,7 +54,7 @@ function deniedBy(cause: unknown): boolean {
 	return typeof status === 'number' && denying.includes(status);
 }
 
-/** A 403 of a project path clears those projects; the overview's own 403 only withdraws its offer. */
+/** A project path's 403 clears those projects; the overview's own only withdraws its offer. */
 function projectDenied(call: AccountNativeCall, status: number): boolean {
 	return (
 		status === 403 && (call.path === '/api/projects' || call.path.startsWith('/api/projects/'))
@@ -97,13 +99,7 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 	}
 }
 
-/**
- * This phone's own Hub account as a product interface. Google sign-in, the session and every
- * credential stay in the native plugin; here each read is one call of the Hub's project API
- * through it. Shared reads, comments, evidence and agent polling are the hosted page's own
- * `browserBridge`. Nothing is kept for offline use: this lane needs a reachable Hub, and a change
- * without one is refused, never saved for later.
- */
+/** This phone's own Hub account: credentials stay native, and nothing is saved for offline use. */
 export class CapacitorAccountAdapter {
 	/** Counts every change of account; an answer asked for before one is not used. */
 	private generation = 0;
@@ -114,15 +110,13 @@ export class CapacitorAccountAdapter {
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
 
 	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
-	readonly outgoing: HomeOutgoingSource = {
-		read: async () => json(await this.send({ method: 'GET', path: homeOutgoingPath })),
-		write: async (body) => json(await this.send({ method: 'POST', path: homeOutgoingPath, body }))
-	};
+	readonly outgoing: HomeOutgoingSource = ownerRoute((call) => this.send(call), homeOutgoingPath);
 
 	connect(): DesktopBridge {
 		const shared = accountBrowserBridge((call) => this.send(call));
 		const bridge: DesktopBridge = {
 			...shared,
+			homeLists: ownerRoute((call) => this.send(call), HUB_LISTS_PATH),
 			onCacheStatus: (listener) => {
 				this.listeners.add(listener);
 				return () => this.listeners.delete(listener);
@@ -141,11 +135,7 @@ export class CapacitorAccountAdapter {
 		});
 	}
 
-	/**
-	 * The owner's overview: one fixed GET with no query, body or credential of its own. A refusal,
-	 * an expired or switched account, or an answer this app cannot read is unavailable, with no rows.
-	 * A denial of this account withdraws the offer; an answer for an earlier account is discarded.
-	 */
+	/** One fixed GET. Any failure reads as unavailable; a denial of this account withdraws the offer. */
 	private async overview(): Promise<OverviewSnapshot> {
 		const asked = this.generation;
 		try {

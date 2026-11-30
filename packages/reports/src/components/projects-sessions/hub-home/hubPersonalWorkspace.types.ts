@@ -1,3 +1,7 @@
+import type {
+	HubListsActions,
+	HubListsSnapshot
+} from '$reports/lib/projects-sessions/hub-home/hubLists.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 import type { HubScope, HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type {
@@ -92,6 +96,19 @@ export interface PersonalWorkspaceSnapshot {
 	chess: PersonalWorkspaceChess | null;
 	messages?: PersonalChatMessage[];
 }
+
+/** The Lists store a host hands to the workspace; both the Hub and native clients satisfy it. */
+export interface PersonalWorkspaceLists {
+	readonly snapshot: HubListsSnapshot | null;
+	readonly offline: boolean;
+	readonly error: string | null;
+	actions: HubListsActions;
+}
+
+/** A Lists request read from a chat message. */
+export type ListChatCommand =
+	| { kind: 'add'; listId: string; texts: string[] }
+	| { kind: 'start'; name: string };
 
 export interface PersonalWorkspaceActions {
 	setScope: (scope: HubScope) => Promise<void>;
