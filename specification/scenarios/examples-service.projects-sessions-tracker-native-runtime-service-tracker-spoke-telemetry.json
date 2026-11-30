@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry",
+	"title": "service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry"],
+	"builds": [],
+	"states": [
+		{
+			"id": "merges-the-resource-reading-into-the-report",
+			"title": "The launcher report gains a resources field",
+			"coverage": "required"
+		},
+		{
+			"id": "omits-resources-when-no-reading-is-available",
+			"title": "An undefined reading leaves the report unchanged",
+			"coverage": "required"
+		},
+		{
+			"id": "a-failing-sampler-does-not-stop-the-report",
+			"title": "A rejected sample still returns the report",
+			"coverage": "required"
+		},
+		{
+			"id": "report-fields-are-copied-not-mutated",
+			"title": "The input report object is not mutated",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"merges-the-resource-reading-into-the-report",
+				"omits-resources-when-no-reading-is-available",
+				"a-failing-sampler-does-not-stop-the-report",
+				"report-fields-are-copied-not-mutated"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"merges-the-resource-reading-into-the-report",
+				"omits-resources-when-no-reading-is-available",
+				"a-failing-sampler-does-not-stop-the-report",
+				"report-fields-are-copied-not-mutated"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"merges-the-resource-reading-into-the-report",
+				"omits-resources-when-no-reading-is-available",
+				"a-failing-sampler-does-not-stop-the-report",
+				"report-fields-are-copied-not-mutated"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
