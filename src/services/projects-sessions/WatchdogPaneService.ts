@@ -159,8 +159,7 @@ export class WatchdogPaneService {
 	}
 
 	deliveryPrompt(pane: WatchdogPane): WatchdogCli | 'gemini' | null {
-		if (pane.currentCommand === 'agy') return geminiPaneComposer(pane, controls, busy);
-		return this.idlePrompt(pane);
+		return geminiPaneComposer(pane, controls, busy) ?? this.idlePrompt(pane);
 	}
 
 	isManual(pane: WatchdogPane): boolean {

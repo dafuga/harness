@@ -88,7 +88,11 @@ export async function sendTrackerTmuxNudge(
 	if (!boxed) return verifyTrackerTmuxSubmission(input, { capture, submit }, signal);
 	const working = ({ y, screen }: TrackerTmuxPane['pane']) =>
 		isWorking(y, screen?.replace(control, '') ?? '', 'claude');
-	return submitClaudeTrackerDraft(input.message, { capture, submit, working }, signal);
+	return submitClaudeTrackerDraft(
+		input.message,
+		{ capture, submit, working, gemini: input.cli === 'gemini' },
+		signal
+	);
 }
 
 export async function trackerTmuxCwd(
