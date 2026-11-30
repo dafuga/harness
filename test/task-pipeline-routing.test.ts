@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,12 +13,16 @@ import {
 	ESCALATED_WORKER_RUNG,
 	shouldOpusSpotCheck
 } from '../src/workflows/agents-providers/task-pipeline/escalationPolicy';
+import { createLivePipelineAdapters } from '../src/workflows/agents-providers/task-pipeline/livePipelineAdapters';
 import {
 	assertMockModeAllowed,
 	createMockPipelineAdapters
 } from '../src/workflows/agents-providers/task-pipeline/mockPipelineAdapters';
 import { runTaskPipeline } from '../src/workflows/agents-providers/task-pipeline/pipelineEngine';
-import { evaluateQuotaGate } from '../src/workflows/agents-providers/task-pipeline/quotaGuard';
+import {
+	evaluateQuotaGate,
+	parseTrackerQuotaStatus
+} from '../src/workflows/agents-providers/task-pipeline/quotaGuard';
 
 const tempDirs: string[] = [];
 
@@ -83,5 +88,52 @@ describe('task pipeline capacity and production mock guards', () => {
 		expect(held.run.status).toBe('held');
 		expect(held.run.holdReason).toMatch(/capacity wait/);
 		expect(held.attempts).toHaveLength(0);
+	});
+});
+
+describe('task pipeline live adapter boundaries', () => {
+	it('uses the worker commit for verification and holds when weekly telemetry is missing', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'harness-pipeline-proof-'));
+		tempDirs.push(root);
+		const git = (...args: string[]) =>
+			execFileSync('git', args, {
+				cwd: root,
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'pipe']
+			}).trim();
+		git('init', '-b', 'integration');
+		git('config', 'user.email', 'pipeline@example.test');
+		git('config', 'user.name', 'Pipeline Test');
+		writeFileSync(join(root, 'proof.txt'), 'pass\n');
+		git('add', 'proof.txt');
+		git('commit', '-m', 'integration base');
+		git('switch', '-c', 'worker');
+		writeFileSync(join(root, 'proof.txt'), 'fail\n');
+		git('commit', '-am', 'worker changed result');
+		const commit = git('rev-parse', 'HEAD');
+		git('switch', 'integration');
+		const result = await createLivePipelineAdapters(root, 'tracker').verifyModule(
+			{
+				id: 'M01',
+				moduleNumber: 1,
+				wave: '1',
+				unit: 'demo.proof',
+				title: 'Proof',
+				dependsOn: [],
+				ownerFiles: ['proof.txt'],
+				testFiles: [],
+				verificationCommand: 'grep -qx pass proof.txt',
+				wantedContract: {}
+			},
+			{ ok: true, commit, summary: 'Worker submitted commit' },
+			new AbortController().signal
+		);
+		expect(git('branch', '--show-current')).toBe('integration');
+		expect(git('worktree', 'list', '--porcelain').match(/^worktree /gm)).toHaveLength(1);
+		const quota = parseTrackerQuotaStatus('claude', '{"quota_holds":{"claude":false}}');
+		expect({ passed: result.passed, allowed: evaluateQuotaGate(quota).allowed }).toEqual({
+			passed: false,
+			allowed: false
+		});
 	});
 });
