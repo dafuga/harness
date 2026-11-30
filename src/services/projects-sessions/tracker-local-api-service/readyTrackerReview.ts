@@ -17,38 +17,34 @@ const options = [
 	{ label: 'Request changes', effect: 'Returns feedback on this item.' }
 ];
 
+function openUnrelatedAsk(item: TrackerItemRow) {
+	return item.needs_daniel && !item.resolved && !deliveryReviewKind(item.question);
+}
+
+function canOpenReview(item: TrackerItemRow, stage: TrackerStage): boolean {
+	return (
+		(stage === 'detail' || stage === 'design') &&
+		(item.kind === 'task' || item.kind === 'plan') &&
+		!item.next_step &&
+		!Number(item.sensitive) &&
+		item.status !== 'done' &&
+		item.status !== 'ignored' &&
+		!openUnrelatedAsk(item)
+	);
+}
+
 /** A newly published review artifact raises a decision as part of the same item write. */
 export function readyTrackerReview(
 	item: TrackerItemRow,
 	stage: TrackerStage,
 	artifact: string | null
 ) {
-	if (
-		!artifact ||
-		(stage !== 'detail' && stage !== 'design') ||
-		(item.kind !== 'task' && item.kind !== 'plan') ||
-		item.next_step ||
-		Boolean(Number(item.sensitive)) ||
-		item.status === 'done' ||
-		item.status === 'ignored' ||
-		(item.needs_daniel && !item.resolved && !deliveryReviewKind(item.question))
-	)
-		return {};
+	if (!artifact || !canOpenReview(item, stage)) return {};
 
 	const delivery = JSON.parse(artifact) as TrackerArtifact;
-	const designs = [
-		...new Set(delivery.links?.map((link) => link.url).filter(pinnedDesignSource))
-	].slice(0, limits.count - 1);
+	const designs = designAttachments(delivery);
 	const kind = designs.length ? 'design' : 'plan';
-	const attachments = designs.length
-		? designs.map((url) => ({
-				kind: 'design',
-				title: pinnedDesignSource(url)?.name ?? 'Design canvas',
-				url
-			}))
-		: item.kind === 'plan' && delivery.summary
-			? [{ kind: 'doc', title: 'Plan', markdown: planMarkdown(delivery) }]
-			: [];
+	const attachments = designs.length ? designs : planAttachments(item, delivery);
 	if (!attachments.length) return {};
 	const version = createHash('sha256').update(artifact).digest('hex').slice(0, 12);
 	const question = `Review the ${kind} (${version})?`;
@@ -66,6 +62,20 @@ export function readyTrackerReview(
 		...(item.chief_answer && { answer: null, answered_at: null, answered_by: null }),
 		...storedTrackerAttachments(attachments)
 	};
+}
+
+function designAttachments(delivery: TrackerArtifact) {
+	const urls = delivery.links?.map((link) => link.url).filter(pinnedDesignSource);
+	return [...new Set(urls)].slice(0, limits.count - 1).map((url) => ({
+		kind: 'design',
+		title: pinnedDesignSource(url)?.name ?? 'Design canvas',
+		url
+	}));
+}
+
+function planAttachments(item: TrackerItemRow, delivery: TrackerArtifact) {
+	if (item.kind !== 'plan' || !delivery.summary) return [];
+	return [{ kind: 'doc', title: 'Plan', markdown: planMarkdown(delivery) }];
 }
 
 function planMarkdown(artifact: TrackerArtifact): string {

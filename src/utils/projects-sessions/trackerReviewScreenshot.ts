@@ -7,15 +7,21 @@ import { deliveryReviewKind, isReviewScreenshot } from './trackerDeliveryReview'
 import type { TrackerItemSnapshot } from './planTrackerItemMutation.types';
 import type { TrackerItemInput } from './normalizeTrackerItemFields.types';
 
+function currentReview(item: TrackerItemSnapshot, version: TrackerItemInput['review_question']) {
+	return (
+		item.needs_daniel &&
+		!item.resolved &&
+		version === item.question &&
+		deliveryReviewKind(item.question)
+	);
+}
+
 /** Keep the screenshot as a document of this item and name it in the recorded feedback. */
 export function trackerReviewScreenshot(item: TrackerItemSnapshot, body: TrackerItemInput) {
 	if (body.review_screenshot === undefined) return {};
 	const { answer, review_screenshot: screenshot, review_question: version } = body;
 	if (
-		!item.needs_daniel ||
-		item.resolved ||
-		version !== item.question ||
-		!deliveryReviewKind(item.question) ||
+		!currentReview(item, version) ||
 		typeof answer !== 'string' ||
 		!answer.startsWith('Request changes\n') ||
 		typeof screenshot !== 'string' ||

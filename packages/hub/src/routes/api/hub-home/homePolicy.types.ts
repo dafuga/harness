@@ -1,5 +1,5 @@
 import type { Actor } from 'collaboration';
-import type { DesignCanvasData } from '../../../../../reports/src/utils/planning-collaboration/designCanvas.types';
+import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { OverviewDeps } from '../tracker-overview/trackerOverviewPolicy.types';
 
 export interface HomeDeps extends OverviewDeps {

@@ -1,12 +1,12 @@
 <!-- @harness-tier organism -->
-<!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-atoms $reports/components/shared-primitives/atoms -->
 <!-- @harness-uid u_eaodnfratq -->
 <script lang="ts">
 	import type { InboxFlag } from '../../../models/development-tooling/TrackerInbox.types';
 	import { flagQuestion } from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import type { LoadSpecDocument } from '$reports/components/explorer-ui/explorer-kit/SpecDocumentView.types';
-	import { hubSpecDocuments } from '../../../../../reports/src/components/projects-sessions/hub-home/hubSpecDocument';
+	import { hubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import TrackerInboxChoices from './TrackerInboxChoices.svelte';
 
 	let {

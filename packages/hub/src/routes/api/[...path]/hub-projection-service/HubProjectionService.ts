@@ -66,15 +66,8 @@ export class HubProjectionService {
 		const project = await this.context.api.getProject(actor, projectId);
 		return hubDesignCanvases({ ...this.context, actor, project }, query);
 	}
-	/** An ask identifies a repository by name, but project membership identifies its installation. */
 	async attachedCanvas(actor: Actor, repo: string, commit: string, name: string) {
-		const matches = ({ owner, name }: { owner: string; name: string }) =>
-			`${owner}/${name}`.toLowerCase() === repo;
-		const projects = await this.context.api.listProjects(actor);
-		const listed = projects.find(({ sourceRepository }) => matches(sourceRepository));
-		if (!listed) return hubFail('not-found');
-		const project = await this.context.api.getProject(actor, listed.id);
-		if (!matches(project.sourceRepository)) return hubFail('not-found');
+		const project = await attachedProject(this.context, actor, repo);
 		return hubAttachedCanvas({ ...this.context, actor, project }, name, commit);
 	}
 	async registry(actor: Actor, projectId: string, commit: string) {
@@ -161,6 +154,18 @@ export class HubProjectionService {
 	messages(actor: Actor, projectId: string, query: MessageQuery): Promise<ThreadMessage[]> {
 		return readMessages(this.context.api, { actor, projectId, query });
 	}
+}
+
+/** An ask identifies a repository by name, but project membership identifies its installation. */
+async function attachedProject(context: Dependencies, actor: Actor, repo: string) {
+	const matches = ({ owner, name }: { owner: string; name: string }) =>
+		`${owner}/${name}`.toLowerCase() === repo;
+	const projects = await context.api.listProjects(actor);
+	const listed = projects.find(({ sourceRepository }) => matches(sourceRepository));
+	if (!listed) return hubFail('not-found');
+	const project = await context.api.getProject(actor, listed.id);
+	if (!matches(project.sourceRepository)) return hubFail('not-found');
+	return project;
 }
 
 async function readMessages(
