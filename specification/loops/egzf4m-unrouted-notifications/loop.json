@@ -1,0 +1,67 @@
+{
+	"name": "egzf4m-unrouted-notifications",
+	"goal": "Prove explicit Chief of Staff fallback delivers unrouted notifications while preserving normal attention batching and configured drops.",
+	"createdAt": "2026-11-29T00:21:54.807Z",
+	"updatedAt": "2026-11-29T00:28:33.563Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:22:43.264Z",
+			"evidence": "Native config accepted explicit cos, but the batched outbox discarded an unmatched recurring wake before delivery. Expected explicit fallback and normal attention batching."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:22:45.492Z",
+			"evidence": "The node routes test checked translation only. Extended that same case to tick a synthetic native notification service and assert named routing, cos fallback and intentional drop with zero paid calls."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:25:36.297Z",
+			"evidence": "The existing route delivered. Both configured cos fallback deliveries were missing at fc8960a354."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:25:38.797Z",
+			"evidence": "Explicit cos fallback reaches the outbox without rerouting scheduled attention."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:28:33.563Z",
+			"evidence": "Harness recorded five passing cases at 50b80a277f using the byte-identical red test and matching runtime and environment. Exact published head repeats the same assertions."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
