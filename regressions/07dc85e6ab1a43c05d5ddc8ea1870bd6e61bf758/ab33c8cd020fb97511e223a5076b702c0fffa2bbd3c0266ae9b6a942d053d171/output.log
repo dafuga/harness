@@ -1,0 +1,71 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-0BbbYw/source
+
+ ❯ test/deliver-feature.test.ts (8 tests | 2 failed) 19ms
+   ✓ records, uploads, attaches, completes, then publishes the delivery (case 0) 7ms
+   ✓ records, uploads, attaches, completes, then publishes the delivery (case 1) 1ms
+   × records, uploads, attaches, completes, then publishes the delivery (case 2) 4ms
+     → [
+  {
+    "origin": "string",
+    "code": "too_big",
+    "maximum": 500,
+    "inclusive": true,
+    "path": [
+      "title"
+    ],
+    "message": "Too big: expected string to have <=500 characters"
+  }
+]
+   × records, uploads, attaches, completes, then publishes the delivery (case 3) 3ms
+     → [
+  {
+    "origin": "string",
+    "code": "too_big",
+    "maximum": 500,
+    "inclusive": true,
+    "path": [
+      "title"
+    ],
+    "message": "Too big: expected string to have <=500 characters"
+  }
+]
+   ✓ blocks feature delivery before storing when the video is outside 20–60 seconds 1ms
+   ✓ does not attach or complete when the private R2 upload fails 0ms
+   ✓ does not publish when Tracker refuses completion 0ms
+   ✓ backfills the original date without completing the same item again 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deliver-feature.test.ts > records, uploads, attaches, completes, then publishes the delivery (case 2)
+ FAIL  test/deliver-feature.test.ts > records, uploads, attaches, completes, then publishes the delivery (case 3)
+ZodError: [
+  {
+    "origin": "string",
+    "code": "too_big",
+    "maximum": 500,
+    "inclusive": true,
+    "path": [
+      "title"
+    ],
+    "message": "Too big: expected string to have <=500 characters"
+  }
+]
+ ❯ deliverFeature scripts/deliver-feature/deliverFeature.ts:22:41
+     21|   id: item.id,
+     22|   project: item.agent,
+     23|   title: sanitizeTrackerText(item.title ?? '').trim(),
+       |                  ^
+     24|   at: input.backfillAt ?? services.now().toISOString(),
+     25|   stage: input.stage,
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:18
+ ❯ test/deliver-feature.test.ts:44:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  21:52:24
+   Duration  4.07s (transform 111ms, setup 147ms, collect 24ms, tests 19ms, environment 0ms, prepare 38ms)
+
