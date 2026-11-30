@@ -118,6 +118,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		/** Documents of the ask; their text is read one at a time. */
 		attachments?: TrackerAttachment[];
 		answer_option?: number;
+		answer_origin?: string;
 		needs_daniel: boolean;
 		resolved: boolean;
 		/** Set while an ask is held from Daniel. */
