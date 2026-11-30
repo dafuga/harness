@@ -142,7 +142,7 @@
 					{/if}
 				</hx-div>
 				{#if platform === 'messenger'}
-					<hx-p class="po-sessions"
+					<hx-p class="po-sessions" role="note"
 						>Messenger supports individual chats with a Facebook Page. Personal groups are
 						unavailable.</hx-p
 					>
