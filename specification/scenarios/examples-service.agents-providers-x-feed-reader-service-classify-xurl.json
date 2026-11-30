@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-x-feed-reader-service-classify-xurl",
+	"title": "service.agents-providers-x-feed-reader-service-classify-xurl examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-x-feed-reader-service-classify-xurl"],
+	"builds": [],
+	"states": [
+		{
+			"id": "feed-pages",
+			"title": "Home and mentions are feeds on every accepted host",
+			"coverage": "required"
+		},
+		{
+			"id": "site-check",
+			"title": "Account verification paths are a site check",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-is-signed-out",
+			"title": "Any other path on X counts as signed out",
+			"coverage": "required"
+		},
+		{
+			"id": "elsewhere",
+			"title": "Other hosts, non-https and unparsable addresses are elsewhere",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-x-feed-reader-service-classify-xurl.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["feed-pages", "site-check", "unknown-is-signed-out", "elsewhere"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["feed-pages", "site-check", "unknown-is-signed-out", "elsewhere"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["feed-pages", "site-check", "unknown-is-signed-out", "elsewhere"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-cos-supervisor-cos-session-command",
+	"title": "service.projects-sessions-tracker-cos-supervisor-cos-session-command examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-cos-supervisor-cos-session-command"],
+	"builds": [],
+	"states": [
+		{
+			"id": "fresh",
+			"title": "Builds the shell line for a fresh session",
+			"coverage": "required"
+		},
+		{
+			"id": "resume",
+			"title": "Resume mode uses --resume and the resume prompt",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-cos-supervisor-cos-session-command.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["fresh", "resume"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["fresh", "resume"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["fresh", "resume"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
