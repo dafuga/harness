@@ -6,7 +6,7 @@ import type { ContractEntry } from '../../src/commands/development-tooling/contr
 export function retainExternalBoundaries(
 	map: ModuleMap,
 	scope: PipelineScope,
-	includeSelected = false
+	includeSelected: boolean = false
 ): ModuleMap {
 	const metadata = [...scope.externals];
 	if (includeSelected)
@@ -39,7 +39,7 @@ function registeredBinding(
 	scope: PipelineScope
 ) {
 	if (owner.symbols.length === 1) return owner.symbols[0].slice(0, 100);
-	const source = [...(scope.sources.get(consumer)?.values() ?? [])].join(' ');
+	const source = Object.values(scope.sources.get(consumer) ?? {}).join(' ');
 	const identifiers = new Set(source.match(/[A-Za-z_$][\w$]*/g));
 	return (owner.symbols.find((name) => identifiers.has(name)) ?? owner.id).slice(0, 100);
 }
