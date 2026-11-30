@@ -7,13 +7,14 @@ import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { isChiefReviewAlert, isCosQuestion, isOutageAlert } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
+import { slotAlertKinds } from './trackerSlotInvariants';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
 /** Inbox alerts live for a week, so forgetting a receipt sooner would send its alert again. */
 const rememberedReceipts = 5000;
 
-/** Find one unsent alert per item and condition, across queue IDs and hosts. */
+/** Find one unsent alert per item and condition, across queue IDs. */
 export function unsentCosAlerts(
 	store: TrackerPersistenceService,
 	alerts: readonly TrackerWatchdogAlert[]
@@ -87,10 +88,11 @@ export function recordCosReceipts(
 }
 
 export function conditionReceiptKey(alert: TrackerWatchdogAlert): string {
-	const { item_id, kind, identity, reason } = alert;
+	const { item_id, kind, identity, reason, host } = alert;
 	const manual = trackerCosInboxKinds.has(kind);
 	const condition = manual ? reason.trim().replace(/\s+/g, ' ') : identity;
-	const digest = createHash('sha256').update(`${kind}\0${condition}`).digest('hex');
+	const scope = slotAlertKinds.has(kind) ? `${host}\0` : '';
+	const digest = createHash('sha256').update(`${kind}\0${scope}${condition}`).digest('hex');
 	return `watchdog_cos_condition:${item_id}:${digest}`;
 }
 

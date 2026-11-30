@@ -6,10 +6,15 @@ import {
 	trackerTimeZone
 } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import { wallClockToEpochMs } from '../../../helpers/attention-timing/wallClockToEpochMs';
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { readChiefReview } from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { pendingAnswers } from './trackerAnswerDelivery';
-import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isChiefReviewAlert,
+	isCosQuestion,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { conditionReceiptKey, cosReceiptReference } from './trackerHostCos';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -26,11 +31,7 @@ const resumeRequest = /\b(?:resume|restart|retry|relaunch)\b/i;
 const clearingNote =
 	/^(?:\[[^\]]+\]\s*)?(?:resolved\b|unflagged\b|test(?: drill)? complete\b|(?:issue|alert|flag|drill) (?:cleared|resolved)\b)/i;
 
-/**
- * True for an alert its item has already dealt with: the item was finished, ignored, resolved or
- * answered after the alert was raised. A later alert on the same item is new and still goes out.
- * The times are the item's synced clocks, so an acknowledgement on any computer counts.
- */
+/** Return why Tracker should retire an alert, using synced item and receipt state. */
 export function trackerAlertDisposition(store: TrackerPersistenceService, now: number) {
 	const query = store.database.prepare(
 		`SELECT status, resolved, answered_at, clocks, needs_daniel, deleted, priority, chief_review
@@ -67,7 +68,36 @@ function conditionChanged(
 	if (request === undefined) return 'review-changed';
 	if (now >= scheduledAlertDeadline(request, at)) return 'time-window-passed';
 	if (!row) return undefined;
+	if (supersededByFinishedRun(store, alert, row)) return 'run-superseded';
 	return itemChange(store, alert, row) ?? supersedingActivity(store, alert);
+}
+
+function supersededByFinishedRun(
+	store: TrackerPersistenceService,
+	alert: TrackerWatchdogAlert,
+	row: TrackerAcknowledgementRow
+) {
+	const { kind, reason, host, item_id, at } = alert;
+	if (
+		kind !== 'alert' ||
+		row.needs_daniel ||
+		row.chief_review ||
+		isCosQuestion(alert) ||
+		chiefReviewEmergency(kind, reason)
+	)
+		return false;
+	const runs = new TrackerRunReadRepository(store.database, store.node).list({ itemId: item_id });
+	return runs.some(
+		({ node, state, outcome, started_at, ended_at }) =>
+			node === host &&
+			state === 'finished' &&
+			started_at != null &&
+			started_at <= at &&
+			ended_at != null &&
+			at < ended_at &&
+			(outcome === 'blocked' ||
+				runs.some(({ started_at: next }) => next != null && next >= ended_at))
+	);
 }
 
 function currentReviewRequest(raw: string | null | undefined, identity: string) {
