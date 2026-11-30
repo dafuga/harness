@@ -52,8 +52,7 @@ export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 }
 
 const contractWork =
-	/^\W*(?:write|draft|author|create|generate|fix|repair|revise|review|verify|audit)\b[^.!?\n]*\bcontracts?\b/i;
-const sampleReview = /^\W*(?:spot[ -]check|sample review)\b[^.!?\n]*\bcontracts?\b/i;
+	/^\W*(?:write|draft|author|create|generate|fix|repair|revise|review|verify|audit|spot[ -]check|sample review)\b[^.!?\n]*\bcontracts?\b/i;
 const pipelineModels = {
 	'module-job': 'claude-haiku-5-5',
 	contract: 'claude-sonnet-5-5',
@@ -88,7 +87,6 @@ function pipelineTaskType(item: TrackerModelItem): TrackerTaskType | undefined {
 	const moduleContract =
 		/\b(?:module|unit) contracts?\b/i.test(title) ||
 		/^harness(?:[- ](?:modules?|integration))?$/i.test(projectOf(item) ?? '');
-	if (moduleContract && sampleReview.test(title)) return 'contract-sample';
 	if (moduleContract && contractWork.test(title)) return 'contract';
 	if (
 		isHarnessModule(item) &&

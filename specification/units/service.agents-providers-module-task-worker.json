@@ -1875,7 +1875,8 @@
 						"description": "Records the reset reported by the provider for a structured quota rejection."
 					}
 				],
-				"errors": []
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		],
 		"initialization": [
