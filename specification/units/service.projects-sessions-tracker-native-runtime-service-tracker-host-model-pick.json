@@ -35,6 +35,11 @@
 				"name": "trackerHostModelPolicy.now",
 				"type": "() => number",
 				"required": false
+			},
+			{
+				"name": "trackerHostModelPolicy.platform",
+				"type": "typeof process.platform",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -67,6 +72,11 @@
 					{
 						"name": "trackerHostModelPolicy.now",
 						"type": "() => number",
+						"required": false
+					},
+					{
+						"name": "trackerHostModelPolicy.platform",
+						"type": "typeof process.platform",
 						"required": false
 					}
 				],
