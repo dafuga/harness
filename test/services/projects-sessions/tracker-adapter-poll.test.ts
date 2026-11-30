@@ -79,7 +79,9 @@ test('poll uses the start watermark and receives each linked human comment once'
 	try {
 		readIssues.mockImplementationOnce(async function* () {
 			feed.now = 50_000;
-			yield adapterIssue();
+			yield adapterIssue({
+				title: 'Replace the leaking fixture valve (GH-17), then run the full overnight bench test'
+			});
 		});
 		const comment = {
 			id: 101,
@@ -102,6 +104,16 @@ test('poll uses the start watermark and receives each linked human comment once'
 		});
 		expect(database.prepare('SELECT event_id FROM adapter_events').all()).toEqual([
 			{ event_id: 'comment:101' }
+		]);
+		expect(store.opsSince(0, 1)).toMatchObject([
+			{
+				fields: {
+					title: 'Replace the leaking fixture valve',
+					notes: expect.stringContaining('https://github.com/example/widgets/issues/17'),
+					'note+':
+						'Original title: example/widgets #17: Replace the leaking fixture valve (GH-17), then run the full overnight bench test'
+				}
+			}
 		]);
 		expect(store.opsSince(1, 10)).toMatchObject([
 			{
