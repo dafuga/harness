@@ -80,16 +80,20 @@ function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 }
 
 function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const summary = cosSummary(alerts);
 	const slots = new Map(
 		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
 	);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = lines.length
-		? `${summary} || Slots by computer: ${lines.join(' || ')}`
-		: summary;
-	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
-	return fitCosPreview(summary, cosMessageLimit);
+	const counts = [...slots].map(([host, line]) => `${host}: ${line.split(/[:.] /, 1)[0]}`);
+	const free = cosMessageLimit - Buffer.byteLength(cosSummary(alerts, 0));
+	const suffix = lines.length
+		? ([lines, counts]
+				.map((rows) => ` || Slots by computer: ${rows.join(' || ')}`)
+				.find((text) => Buffer.byteLength(text) <= free) ?? '')
+		: '';
+	const message = cosSummary(alerts) + suffix;
+	if (Buffer.byteLength(message) <= cosMessageLimit) return message;
+	return cosSummary(alerts, cosMessageLimit - Buffer.byteLength(suffix)) + suffix;
 }
 
 function plain(text: string) {
@@ -144,21 +148,19 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	);
 }
 
-function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
+function cosSummary(alerts: readonly TrackerWatchdogAlert[], budget = Infinity) {
 	const references = alerts.map(cosReceiptReference).join(',');
 	const prefix =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
 		`Watchdog receipts: ${references} || `;
-	return (
-		prefix +
-		alerts
-			.map(
-				(alert) =>
-					cosAlertPrefix(alert) +
-					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
-			)
-			.join(rowSeparator)
-	);
+	const labels = alerts.map((alert) => cosAlertPrefix(alert));
+	const available = budget - Buffer.byteLength(prefix + labels.join(rowSeparator));
+	const previewBytes = Math.max(0, Math.floor(available / alerts.length));
+	const rows = alerts.map(({ reason }, index) => {
+		const preview = Array.from(plain(reason).trim()).slice(0, cosAlertPreviewLength).join('');
+		return labels[index] + fitCosPreview(preview, previewBytes);
+	});
+	return prefix + rows.join(rowSeparator);
 }
 
 function fitCosPreview(summary: string, budget: number) {
