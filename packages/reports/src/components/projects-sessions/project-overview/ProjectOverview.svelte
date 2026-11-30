@@ -178,6 +178,7 @@
 
 <Modal
 	isOpen={selected !== null}
+	clampTitle
 	title={selected && hasWebLink(selected.title) ? 'Tracker item' : (selected?.title ?? '')}
 	variant="text"
 	onClose={closeItem}
