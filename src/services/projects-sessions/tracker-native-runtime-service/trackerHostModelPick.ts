@@ -34,12 +34,17 @@ import { trackerQuotaRemaining } from './trackerQuotaReading';
 export function trackerHostModelPolicy(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	{ ladderConfig, now }: { ladderConfig?: TrackerLadderConfig; now?: () => number }
+	{
+		ladderConfig,
+		now,
+		platform = process.platform
+	}: { ladderConfig?: TrackerLadderConfig; now?: () => number; platform?: typeof process.platform }
 ) {
 	const history = new TrackerRunReadRepository(store.database, store.node);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
-	const selection = hostSelection(store, config, ladderConfig?.autolaunch, now ?? Date.now);
+	const clock = { now: now ?? Date.now, platform };
+	const selection = hostSelection(store, config, ladderConfig?.autolaunch, clock);
 	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
 	const withEvidence = (
 		item: TrackerDispatchItem,
@@ -81,7 +86,7 @@ function hostSelection(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
 	routing: TrackerLadderConfig['autolaunch'],
-	now: () => number
+	{ now, platform }: { now: () => number; platform: typeof process.platform }
 ) {
 	const gemini =
 		'managed' in config && config.managed.native?.agy && routing?.gemini?.enabled !== false;
@@ -91,7 +96,9 @@ function hostSelection(
 		const table = trackerTaskTable(store, routing?.modelStatusFile, at);
 		const local = canonicalNode(target, {}) === store.node;
 		const geminiPlacement =
-			gemini && local ? localGeminiPlacement(store, table?.defaultGemini, at) : undefined;
+			gemini && local
+				? localGeminiPlacement(store, table?.defaultGemini, { now: at, platform })
+				: undefined;
 		return {
 			cfg: {
 				autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: !!geminiPlacement } }
@@ -115,10 +122,14 @@ function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {
 function localGeminiPlacement(
 	store: TrackerPersistenceService,
 	defaultGemini: 'neon' | undefined,
-	now: number
+	{ now, platform }: { now: number; platform: typeof process.platform }
 ) {
 	if (trackerProviderHold(store, 'gemini', now)) return undefined;
-	if (defaultGemini) return trackerQuotaRemaining('gemini', now) === null ? undefined : 'neon';
+	if (defaultGemini) {
+		// Only the Mac app publishes a reading. Elsewhere the launch preflight and quota hold decide.
+		const unread = platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null;
+		return unread ? undefined : 'neon';
+	}
 	const low = (provider: 'claude' | 'codex') =>
 		Boolean(trackerProviderHold(store, provider, now)) ||
 		(trackerQuotaRemaining(provider, now) ?? 100) < 25;
