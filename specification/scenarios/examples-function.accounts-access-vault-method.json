@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-method",
+	"title": "function.accounts-access-vault-method examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-method"],
+	"builds": [],
+	"states": [
+		{
+			"id": "order",
+			"title": "The preference order is fixed",
+			"coverage": "required"
+		},
+		{
+			"id": "selects-preferred",
+			"title": "The API token wins regardless of declaration order",
+			"coverage": "required"
+		},
+		{
+			"id": "blocked-with-reason",
+			"title": "A not-ready preferred method blocks without browser fallback",
+			"coverage": "required"
+		},
+		{
+			"id": "blocked-default-reason",
+			"title": "A missing readiness entry gets a default reason",
+			"coverage": "required"
+		},
+		{
+			"id": "skips-non-covering",
+			"title": "Methods not covering the action are skipped",
+			"coverage": "required"
+		},
+		{
+			"id": "undeclared-action",
+			"title": "An undeclared action is unsupported",
+			"coverage": "required"
+		},
+		{
+			"id": "uncovered-action",
+			"title": "A declared action with no method is unsupported",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-method.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"order",
+				"selects-preferred",
+				"blocked-with-reason",
+				"blocked-default-reason",
+				"skips-non-covering",
+				"undeclared-action",
+				"uncovered-action"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"order",
+				"selects-preferred",
+				"blocked-with-reason",
+				"blocked-default-reason",
+				"skips-non-covering",
+				"undeclared-action",
+				"uncovered-action"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"order",
+				"selects-preferred",
+				"blocked-with-reason",
+				"blocked-default-reason",
+				"skips-non-covering",
+				"undeclared-action",
+				"uncovered-action"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
