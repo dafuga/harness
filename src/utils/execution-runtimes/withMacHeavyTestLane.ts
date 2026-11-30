@@ -21,8 +21,9 @@ const lockBusy = 75;
 // The runner argv and shell scripts used by Harness package commands.
 const heavyRunner = /\bplaywright\s+test\b|\btest:(?:e2e|native|package|all)\b/;
 const vitestE2e = /\bvitest\s+run\b[^;\n&|]*\.e2e\.test\./;
-const shellToken = /(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\;&|])+|[\n;&|]/g;
-const shellQuotes = /\\(.)|"((?:\\.|[^"\\])*)"|'([^']*)'/g;
+const shellToken = /(?:\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|[^\s"'\\;&|])+|[\n;&|]/g;
+const shellQuotes = /\\([\s\S])|"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'/g;
+const shellContinuation = '\\\n';
 
 export function isHeavyTestCommand(args: readonly string[]): boolean {
 	if (args[0] === 'bun' && args[1] === 'scripts/run-checks.ts') return true;
@@ -39,12 +40,23 @@ export function isHeavyTestCommand(args: readonly string[]): boolean {
 
 // Normalize static shell words without evaluating expansions or dropping command separators.
 function shellCommandWords(script: string): string[] {
-	return (script.match(shellToken) ?? []).map((word) =>
-		word.replace(
-			shellQuotes,
-			(_match, escaped, doubleQuoted, singleQuoted) => escaped ?? doubleQuoted ?? singleQuoted
-		)
-	);
+	return (script.match(shellToken) ?? [])
+		.filter((word) => !/^(?:\\\n)+$/.test(word))
+		.map((word) =>
+			word.replace(
+				shellQuotes,
+				(match, escaped, doubleQuoted: string | undefined, singleQuoted) => {
+					if (escaped !== undefined) return escaped === '\n' ? '' : escaped;
+					return (
+						doubleQuoted?.replace(/\\[\s\S]/g, (pair) =>
+							pair === shellContinuation ? '' : pair
+						) ??
+						singleQuoted ??
+						match
+					);
+				}
+			)
+		);
 }
 
 /** Apply the same lane budget across worktrees and resource homes for the OS account. */
