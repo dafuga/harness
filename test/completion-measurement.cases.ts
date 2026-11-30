@@ -5,6 +5,46 @@ import { expect } from './verificationExpect';
 import { moduleTaskFixture } from './support/moduleTaskFixture';
 import { completionReceipt } from './completion-hooks.cases';
 
+test('an unchanged module completion runs coverage once at the same source revision', async () => {
+	const f = await moduleTaskFixture({
+		checks: [],
+		moduleVerification: ['bun', 'measure.ts', '{tests}']
+	});
+	try {
+		const calls = join(f.root, 'coverage-calls');
+		await writeFile(
+			join(f.root, 'measure.ts'),
+			`import { appendFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+appendFileSync(${JSON.stringify(calls)}, 'coverage\\n');
+const report = process.env.HARNESS_COMPLETION_LCOV;
+const run = Bun.spawnSync(['bun', 'test', '--coverage', '--coverage-reporter=lcov',
+	'--coverage-dir', dirname(report), ...process.argv.slice(2)], { stdout: 'inherit', stderr: 'inherit' });
+process.exit(run.exitCode);`
+		);
+		await f.git.run(['add', 'measure.ts']);
+		await f.git.run(['commit', '-qm', 'chore: install the real coverage fixture']);
+		await f.feature();
+		await writeFile(join(f.root, 'mode'), 'completion-no-change');
+		await f.cli([
+			'add',
+			'--input',
+			await f.input({ model: 'claude-haiku-5-5', verificationFiles: ['src/orders.test.ts'] })
+		]);
+		const worker = await f.cli(['worker', '--worker=owner', '--once', '--json']);
+		const { result } = JSON.parse(worker.stdout);
+		const receipt = await completionReceipt(result.text);
+		expect(receipt.checks[0]).toMatchObject({
+			disposition: 'unchanged',
+			before: { testExitCode: 0 }
+		});
+		expect(receipt.checks[0].after).toEqual(receipt.checks[0].before);
+		expect(await readFile(calls, 'utf8')).toBe('coverage\n');
+	} finally {
+		await f.dispose();
+	}
+}, 30000);
+
 test('a passing declared check preserves the original when reduction measurement is unavailable', async () => {
 	const f = await moduleTaskFixture({ checks: [] });
 	try {

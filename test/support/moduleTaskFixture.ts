@@ -84,7 +84,7 @@ const conciseOrders = 'export function orders(valid=true){\\nif(valid)return 2;\
 const conciseTests = "import {test,expect} from 'bun:test';\\nimport {orders} from './orders';\\ntest('orders',()=>{expect(orders(true)).toBe(2);expect(orders(false)).toBe(0)});\\n";
 let summary = 'Implemented order validation.';
 if (mode.startsWith('completion-')) {
-  if (check === 'reduce-module-bytes') {
+  if (check === 'reduce-module-bytes' && mode !== 'completion-no-change') {
     writeFileSync('src/orders.ts', conciseOrders);
     writeFileSync('src/orders.test.ts', mode === 'completion-coverage-loss'
       ? conciseTests.replace('expect(orders(false)).toBe(0)', '') : conciseTests);
