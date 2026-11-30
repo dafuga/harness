@@ -303,7 +303,11 @@
 
 .hc-wd[aria-pressed='true'] {
 	background: var(--hx-color-primary);
-	color: var(--hx-color-primary-contrast);
+	color: var(--hx-color-primary-contrast, #14120e);
+}
+
+.hc-wd[aria-pressed='true'] span {
+	color: inherit;
 }
 
 .hc-dot {

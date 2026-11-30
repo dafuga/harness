@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9agview01 -->
 <script lang="ts">
+	import '$reports/lib/styles/hub-home/personal-agents.css';
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';

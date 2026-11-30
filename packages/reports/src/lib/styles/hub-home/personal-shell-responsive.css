@@ -112,4 +112,13 @@
 	.hs-scope-segment {
 		flex: 1;
 	}
+
+	/* Keep the bottom tab bar unobstructed by the floating agent-dock button on phone widths. */
+	.hs-tabbar {
+		z-index: 45;
+	}
+
+	.home-scheme .hd-launch {
+		bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+	}
 }

@@ -91,18 +91,22 @@
 	{/if}
 
 	{#if selectedPair}
-		<HubReplyDetail
-			task={selectedPair.task}
-			draft={selectedPair.draft}
-			{scope}
-			onEdit={(version, body) => actions.editDraft(version.id, version.revision, body)}
-			onSend={(version) => actions.sendDraft(version.id, version.revision)}
-			onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
-			onOpenChat={(agentId) => {
-				selectedReplyId = null;
-				onOpenChat(agentId);
-			}}
-			onClose={() => (selectedReplyId = null)}
-		/>
+		<hx-div class="hp-reply-drawer" role="dialog" aria-label="Reply task detail">
+			<hx-div class="hp-reply-drawer-sheet">
+				<HubReplyDetail
+					task={selectedPair.task}
+					draft={selectedPair.draft}
+					{scope}
+					onEdit={(version, body) => actions.editDraft(version.id, version.revision, body)}
+					onSend={(version) => actions.sendDraft(version.id, version.revision)}
+					onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
+					onOpenChat={(agentId) => {
+						selectedReplyId = null;
+						onOpenChat(agentId);
+					}}
+					onClose={() => (selectedReplyId = null)}
+				/>
+			</hx-div>
+		</hx-div>
 	{/if}
 </hx-div>

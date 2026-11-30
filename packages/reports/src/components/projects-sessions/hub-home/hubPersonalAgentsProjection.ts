@@ -109,9 +109,13 @@ export function mergedAgentSummaries(
 			followsLabel: ''
 		});
 	}
+	const seenNames = new Set([...byId.values()].map((entry) => entry.name.toLowerCase()));
 	if (personal) {
 		for (const agent of personal.agents) {
-			if (!byId.has(agent.id)) byId.set(agent.id, toPersonalSummary(agent, personal));
+			if (!byId.has(agent.id) && !seenNames.has(agent.name.toLowerCase())) {
+				byId.set(agent.id, toPersonalSummary(agent, personal));
+				seenNames.add(agent.name.toLowerCase());
+			}
 		}
 	}
 	return [...byId.values()];

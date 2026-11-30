@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_m5oqh7ud2r -->
 <script lang="ts">
+	import '$reports/lib/styles/hub-home/personal-calendar.css';
 	import {
 		buildCalendarMonth,
 		buildCalendarWeek,

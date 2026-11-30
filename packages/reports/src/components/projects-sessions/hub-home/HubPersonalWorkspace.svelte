@@ -202,19 +202,23 @@
 </HubPagesShell>
 
 {#if homeReplyPair}
-	<HubReplyDetail
-		task={homeReplyPair.task}
-		draft={homeReplyPair.draft}
-		{scope}
-		onEdit={(version, body) => actions.editDraft(version.id, version.revision, body)}
-		onSend={(version) => actions.sendDraft(version.id, version.revision)}
-		onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
-		onOpenChat={(agentId) => {
-			homeReplyId = null;
-			chatAgentId = agentId;
-		}}
-		onClose={() => (homeReplyId = null)}
-	/>
+	<hx-div class="hp-reply-drawer" role="dialog" aria-label="Reply task detail">
+		<hx-div class="hp-reply-drawer-sheet">
+			<HubReplyDetail
+				task={homeReplyPair.task}
+				draft={homeReplyPair.draft}
+				{scope}
+				onEdit={(version, body) => actions.editDraft(version.id, version.revision, body)}
+				onSend={(version) => actions.sendDraft(version.id, version.revision)}
+				onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
+				onOpenChat={(agentId) => {
+					homeReplyId = null;
+					chatAgentId = agentId;
+				}}
+				onClose={() => (homeReplyId = null)}
+			/>
+		</hx-div>
+	</hx-div>
 {/if}
 
 {#if chatAgent}
