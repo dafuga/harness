@@ -167,6 +167,36 @@
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-cards",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-controls",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

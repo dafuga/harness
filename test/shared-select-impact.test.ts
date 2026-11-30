@@ -139,14 +139,19 @@ test('a change of Select reaches its consumers, the pages that show them, and th
 	const shown = [
 		'desktop.page.root',
 		'desktop.page.settings',
+		'hub.page.root',
 		'hub.page.projects-project-id-harness-path',
 		'hub.page.projects'
 	];
-	const between = ['desktop.component.runtime-evidence', 'hub.component.members-panel'];
+	// Hub Home opens the shared composer from its Agents dialog.
+	const between = [
+		'desktop.component.runtime-evidence',
+		'hub.component.members-panel',
+		'reports.component.projects-sessions-hub-home-hub-home-composer'
+	];
 	expect(report.units.indirect).toEqual(
 		expect.arrayContaining([...shown, 'hub.page.projects-project-id-members', ...between])
 	);
-	expect(report.units.indirect).not.toContain('hub.page.root');
 	// shared-select-reports.spec.ts renders no Select; only false unresolved imports selected it.
 	const own = ['test/components/select.test.ts'];
 	const theirs = ['runtime-screens', 'runtime-evidence'].map(
