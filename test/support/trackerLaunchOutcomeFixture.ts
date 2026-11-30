@@ -219,4 +219,12 @@ function verifyUrgentQueueAlert(runtime: TrackerNativeRuntimeService) {
 	expect(alerts()).toMatchObject([
 		{ kind: 'urgent-launch-queue-stuck', reason: expect.stringContaining('15 minutes') }
 	]);
+	runtime.store.database
+		.prepare(
+			`INSERT INTO remote_runs (node,id,item_id,state,queued_at,started_at,auto_token)
+			VALUES ('harbor-mbp-2',40,?,'running',?,?,'different-launch')`
+		)
+		.run(id, now, now);
+	watchLaunchRequests(runtime.store, now + 15 * 60_000 + 2);
+	expect(alerts()).toEqual([]);
 }
