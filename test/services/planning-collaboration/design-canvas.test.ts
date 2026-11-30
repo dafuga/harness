@@ -102,7 +102,13 @@ test('from a detached checkout the viewer link names the commit, as there is no 
 
 test('only a GitHub remote becomes a link, and never with its credentials', () => {
 	expect(githubRepository('https://user:pw@github.com/a/b')).toBe('https://github.com/a/b');
-	expect(() => githubRepository('https://example.test/a/b')).toThrow(/GitHub/);
+	expect(githubRepository('git@github.com:a/b.git')).toBe('https://github.com/a/b');
+	for (const remote of [
+		'https://example.test/a/b',
+		'https://notgithub.com/a/b',
+		'https://example.test/github.com/a/b'
+	])
+		expect(() => githubRepository(remote)).toThrow(/GitHub/);
 });
 
 test('every committed canvas is readable and each artboard is self-contained', () => {
