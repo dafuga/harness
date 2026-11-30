@@ -2,7 +2,7 @@
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { ladderFrom, parseTrackerModelSpec } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
-import type { TrackerModelSelection } from './pickTrackerModel.types';
+import type { TrackerModelSelection, TrackerNeonAnswer } from './pickTrackerModel.types';
 import { trackerPipelineModel, trackerPipelineModelHold, trackerTaskType } from './trackerTaskType';
 
 /** The item's model was named with --model, so it is the operator's own choice. */
@@ -19,14 +19,6 @@ export function trackerExplicitModel(
 	if (!hasExplicitModel(item)) return undefined;
 	const rung = parseTrackerModelSpec(item.model!, ladder);
 	return { rung, kind, reason: `named on the item (${item.model}); explicit --model wins` };
-}
-
-/** The latest item answer is copied from Tracker's decision record, never from notes or a model pin. */
-export interface TrackerNeonAnswer {
-	answer?: string | null;
-	answered_by?: string | null;
-	chief_answer?: string | null;
-	clocks?: string;
 }
 
 export function trackerNeonHighApproved(item: TrackerNeonAnswer & { title?: string | null }) {

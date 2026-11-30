@@ -1,5 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
-import type { TrackerNeonAnswer } from '../../utils/agents-providers/trackerExplicitModel';
+import type { TrackerNeonAnswer } from '../../utils/agents-providers/pickTrackerModel.types';
 import type {
 	TrackerProvider,
 	TrackerProviderSelection
