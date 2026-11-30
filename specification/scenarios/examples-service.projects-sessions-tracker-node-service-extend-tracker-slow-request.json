@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-node-service-extend-tracker-slow-request",
+	"title": "service.projects-sessions-tracker-node-service-extend-tracker-slow-request examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-node-service-extend-tracker-slow-request"],
+	"builds": [],
+	"states": [
+		{
+			"id": "claim-path-gets-50-seconds",
+			"title": "A coordination claim extends the timeout to 50",
+			"coverage": "required"
+		},
+		{
+			"id": "adapter-run-and-add-get-120-seconds",
+			"title": "Adapter run and add paths extend the timeout to 120",
+			"coverage": "required"
+		},
+		{
+			"id": "job-test-path-disables-the-timeout",
+			"title": "A job test path sets the timeout to 0",
+			"coverage": "required"
+		},
+		{
+			"id": "other-paths-and-query-do-not-extend",
+			"title": "Other paths leave the default timeout alone and the query is ignored",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-node-service-extend-tracker-slow-request.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"claim-path-gets-50-seconds",
+				"adapter-run-and-add-get-120-seconds",
+				"job-test-path-disables-the-timeout",
+				"other-paths-and-query-do-not-extend"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"claim-path-gets-50-seconds",
+				"adapter-run-and-add-get-120-seconds",
+				"job-test-path-disables-the-timeout",
+				"other-paths-and-query-do-not-extend"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"claim-path-gets-50-seconds",
+				"adapter-run-and-add-get-120-seconds",
+				"job-test-path-disables-the-timeout",
+				"other-paths-and-query-do-not-extend"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
