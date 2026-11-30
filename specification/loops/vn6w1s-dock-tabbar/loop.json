@@ -2,7 +2,7 @@
 	"name": "vn6w1s-dock-tabbar",
 	"goal": "On a 390px phone Home the Agents dock button sits above the bottom tab bar, can be tapped, and covers no page content",
 	"createdAt": "2026-11-30T16:57:05.628Z",
-	"updatedAt": "2026-11-30T16:57:05.628Z",
+	"updatedAt": "2026-11-30T17:31:01.561Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -11,27 +11,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T17:29:25.762Z",
+			"evidence": "Live Hub a5d36cd at 390px Home: Playwright click on .hd-launch intercepted by .hs-nav-item[data-page=reminders]. Expected: dock above tab bar and tappable."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T17:29:27.636Z",
+			"evidence": "hub-dock.spec never mounts HubPagesShell (no /api/hub-personal mock) and crashes on main since the shell landed (tracked tc0rxy); hub-personal-work-switch never checks the dock. Added hub-dock-tabbar.spec: shell + dock, geometry and real click."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T17:30:53.000Z",
+			"evidence": "loop record red at 58a161c92f: expect(received).toBeLessThanOrEqual(expected), 844 > 787.5, light and dark"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T17:30:57.075Z",
+			"evidence": "CSS only: offset the fixed .hd-bar (old rule set bottom on static .hd-launch), named tab bar height, dock room reserved once"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T17:31:01.561Z",
+			"evidence": "loop record green passed at 647b4de371; hub-dock-tabbar + hub-personal-work-switch 6/6"
 		},
 		{
 			"id": "siblings",
