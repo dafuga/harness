@@ -15,6 +15,8 @@ const literalPatterns: LiteralPattern[] = [
 		via: 'import',
 		pattern: /\bimport\b(?!\s*\.)(\s+type\b)?[^'"\x60;():=]*?(['"])([^'"\n]*)\2/g
 	},
+	// A path joined to import.meta names a file, not a module: keep its link without requiring it.
+	{ via: 'url', pattern: /\bimport\s*\.\s*meta\b()[^'"\x60;():=]*?(['"])([^'"\n]*)\2/g },
 	{
 		via: 'reexport',
 		pattern: /\bexport\s+(type\s+)?(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*(['"])([^'"\n]*)\2/g
@@ -78,8 +80,10 @@ function relativeFileUrl(specifier: string): boolean {
 	return specifier.startsWith('.') && !/(?:^|\/)\.{1,2}$|\/$/.test(specifier);
 }
 
+/** Characters from the closing quote to the end of the match. */
 function urlTail(text: string): number {
-	return text.length - text.search(/['"]\s*,\s*import\.meta\.url$/);
+	const quote = text.search(/['"]\s*,\s*import\.meta\.url$/);
+	return quote < 0 ? 1 : text.length - quote;
 }
 
 function callReferences(code: string, masked: string, entry: LiteralPattern): Found[] {
