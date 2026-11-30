@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-11-30T12:20:27.386Z","loop":"mj359d-cos-slot-summary","step":"red","evidence":"032130996b, strengthened standard fixture failed on the missing primary held-slot total after asserting the complete prompt size."}
 {"event":"step.completed","timestamp":"2026-11-30T12:20:29.289Z","loop":"mj359d-cos-slot-summary","step":"implement","evidence":"99364b68ea reserved room for slot detail or per-computer totals before clipping each preview, preserving receipts and item labels."}
 {"event":"step.completed","timestamp":"2026-11-30T12:20:56.459Z","loop":"mj359d-cos-slot-summary","step":"green","evidence":"The unchanged standard held-slots case passed with both totals, both receipts and the 450-byte bound."}
+{"event":"step.completed","timestamp":"2026-11-30T12:25:48.077Z","loop":"mj359d-cos-slot-summary","step":"siblings","evidence":"siblings-b5c14c1c-71f7-4116-97be-9ec5e92dae63.json"}
