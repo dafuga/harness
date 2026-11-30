@@ -8,10 +8,7 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
-			"packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts"
-		],
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts"],
 		"symbols": [
 			"HUB_SCOPES",
 			"HUB_AREA_ICON",
@@ -23,11 +20,7 @@
 			"scopedCount",
 			"hubScopeStorageKey",
 			"readStoredScope",
-			"writeStoredScope",
-			"HubScope",
-			"HubArea",
-			"HubScopeCounts",
-			"HubScopeStore"
+			"writeStoredScope"
 		]
 	},
 	"contract": {
@@ -367,7 +360,13 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
