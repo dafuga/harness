@@ -26,7 +26,7 @@ export function trackerGeminiCommand(
 			`${model}-${intelligence || 'medium'}`,
 			'--settings',
 			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
-			'--print',
+			'--prompt-interactive',
 			prompt
 		]
 	};

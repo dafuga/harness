@@ -192,7 +192,7 @@ async function deliverToSession(
 	const found = await tmux.scan(signal, names);
 	const [pane] = found;
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = panes.idlePrompt(pane);
+	const cli = panes.deliveryPrompt(pane);
 	if (!cli || (expected && expected.cli !== cli)) return 'busy';
 	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
 }
