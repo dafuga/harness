@@ -3,21 +3,29 @@ import { uniqueNames } from './checkDraft';
 import type { ModuleMap, PlannedModule, PipelineScope } from './pipeline.types';
 import type { ContractEntry } from '../../src/commands/development-tooling/contracts-command/contracts.types';
 
-export function retainExternalBoundaries(map: ModuleMap, scope: PipelineScope): ModuleMap {
-	const external = new Map(scope.externals.map((unit) => [unit.id, unit]));
+export function retainExternalBoundaries(
+	map: ModuleMap,
+	scope: PipelineScope,
+	includeSelected = false
+): ModuleMap {
+	const metadata = [...scope.externals];
+	if (includeSelected)
+		for (const { id, responsibility, manifest } of scope.units)
+			metadata.push({ id, responsibility, symbols: manifest.owns.symbols });
+	const registeredOwners = new Map(metadata.map((unit) => [unit.id, unit]));
 	const registered = new Map(scope.units.map(({ id, manifest }) => [id, manifest.dependencies]));
 	return {
 		modules: map.modules.map((unit) => {
 			const covered = new Set(unit.dependencies.map(({ owner }) => owner));
 			const dependencies = expandBindingLists(unit.dependencies);
 			for (const { unit: id } of registered.get(unit.id) ?? []) {
-				const dependency = external.get(id);
+				const dependency = registeredOwners.get(id);
 				if (!dependency || covered.has(id)) continue;
 				covered.add(id);
 				dependencies.push({
 					owner: id,
-					interface: (dependency.symbols.length === 1 ? dependency.symbols[0] : id).slice(0, 100),
-					need: ('Use the registered external dependency. ' + dependency.responsibility).slice(
+					interface: registeredBinding(unit.id, dependency, scope),
+					need: ('Use the registered dependency. ' + dependency.responsibility).slice(
 						0,
 						400
 					)
@@ -26,6 +34,15 @@ export function retainExternalBoundaries(map: ModuleMap, scope: PipelineScope): 
 			return { ...unit, dependencies };
 		})
 	};
+}
+
+
+function registeredBinding(consumer: string, owner: PipelineScope['externals'][number], scope: PipelineScope) {
+	if (owner.symbols.length === 1) return owner.symbols[0].slice(0, 100);
+	const source = [...(scope.sources.get(consumer)?.values() ?? [])].join('
+');
+	const identifiers = new Set(source.match(/[A-Za-z_$][\w$]*/g));
+	return (owner.symbols.find((name) => identifiers.has(name)) ?? owner.id).slice(0, 100);
 }
 
 function expandBindingLists(dependencies: PlannedModule['dependencies']) {

@@ -37,7 +37,7 @@ export async function runPipeline(
 	await beginArtifacts(options, scope);
 	const run = pipelineSession(scope, options, io);
 	const planned = await run.call('plan', moduleMapSchema, planPrompt(scope, options.feature.goal));
-	const map = retainExternalBoundaries(planned, scope);
+	const map = retainExternalBoundaries(planned, scope, Boolean(io.locked));
 	const modules = validateMap(map, scope);
 	await saveMap(options.out, map, scope);
 	run.record({ event: 'map-checked', modules: modules.length });
