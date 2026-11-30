@@ -40,12 +40,15 @@ function reviewKind({ mode, fields }: ChiefReview) {
 	return mode === 'chief-only' ? 'chief-only-review' : 'chief-review';
 }
 
-function reviewInstruction(id: string, { mode }: ChiefReview) {
+function reviewInstruction(id: string, { mode, fields }: ChiefReview) {
 	const next =
 		mode === 'chief-only'
 			? 'This is Tracker plumbing: resolve it there.'
 			: 'Then answer it, or release it to Daniel.';
-	return `Awaiting your review. Read with tracker review ${id} --by "Chief of Staff". ${next}`;
+	const command = fields.ask_command
+		? ' Keep the exact command and host when rewriting the question.'
+		: '';
+	return `Awaiting your review. Read with tracker review ${id} --by "Chief of Staff". ${next}${command}`;
 }
 
 /** Publish what Chief of Staff or Daniel raised during the night hold. */

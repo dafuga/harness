@@ -6,7 +6,9 @@ For coordination addressed only to another running Tracker session, use \`tracke
 
 Every draft ask awaits Chief of Staff review. Tracker sends session flags, alerts and blocks waiting on Daniel to Chief of Staff. Tracker plumbing stays in that inbox. An answer from Chief of Staff goes back to the session. Daniel only receives released decisions, flags from Chief of Staff, and decisions he creates himself. Daniel-facing delivery waits from 22:00 to 08:00 Lisbon. The one urgent fallback names only the size of the stalled review queue.
 
-Use \`tracker flag\` when you believe Daniel has a decision to make. Write the question in plain English and say what you want to do and why in one sentence. Leave out internal command or field names such as "move-on", "launched run", and "next-step record". Include run numbers or commit SHAs only when Daniel needs them to decide.`;
+Use \`tracker flag\` when you believe Daniel has a decision to make. Write the question in plain English and say what you want to do and why in one sentence. Leave out internal command or field names such as "move-on", "launched run", and "next-step record". Include run numbers or commit SHAs only when Daniel needs them to decide.
+
+When Daniel needs to run a command, add \`--command '<exact command>'\` and, when known, \`--on <host>\`. Keep credentials out of commands. During flag triage and Chief of Staff rewrites, include the exact command and host. Release preserves a draft's command and host when only the wording or choices change.`;
 
 export const trackerAskOptionsRule = `## Asking Daniel
 

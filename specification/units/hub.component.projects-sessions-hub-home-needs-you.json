@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.projects-sessions-hub-home-ask",
+			"reports.component.explorer-ui-explorer-kit-command-block",
 			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.modal",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -69,7 +70,7 @@
 			{
 				"name": "HubHomeNeedsYou",
 				"type": "markup",
-				"description": "Compact rows for open asks, with a viewer detail dialog for asks that include the protected browser viewer."
+				"description": "Compact rows with optional copyable commands and a detail dialog for asks that include the protected browser viewer."
 			}
 		],
 		"errors": [],
@@ -90,6 +91,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-command-block",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -12,6 +12,8 @@ const decisionOptions = {
 	question: text,
 	force: flag,
 	...askOptions,
+	command: text,
+	on: text,
 	spec: words,
 	doc: words,
 	design: words,

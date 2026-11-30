@@ -93,7 +93,9 @@ test('bootstraps a redacted snapshot and sends a replayable delta for a run with
 async function checkReleaseDelta(fixture: ReturnType<typeof hub>, cursor: string) {
 	const ask = {
 		question: 'Review this',
-		options: [{ label: 'Use existing', recommended: true }, { label: 'Start fresh' }]
+		options: [{ label: 'Use existing', recommended: true }, { label: 'Start fresh' }],
+		ask_command: "  printf '%s\\n' 'first fixture'\n  git status --short  ",
+		ask_host: 'primary-mac'
 	};
 	expect((await fixture.release('fixture001', ask)).status).toBe(200);
 	const release = await (await fixture.pull('&cursor=' + cursor)).json();
@@ -213,15 +215,12 @@ test('commits scoped phone notes and answers with durable receipts and flag comp
 			});
 			const current = await (await fixture.pull()).json();
 			expect(current.rows[0].flag).toMatchObject({ state: 'open', question: 'New question' });
-			expect(
-				await (
-					await fixture.write({
-						...answer,
-						intentId: intentId(4),
-						revision: current.rows[0].attentionRevision
-					})
-				).json()
-			).toMatchObject({ status: 'accepted' });
+			const accepted = await fixture.write({
+				...answer,
+				intentId: intentId(4),
+				revision: current.rows[0].attentionRevision
+			});
+			expect(await accepted.json()).toMatchObject({ status: 'accepted' });
 			const resolved = await (await fixture.pull()).json();
 			expect(resolved.rows[0].flag).toMatchObject({ state: 'resolved', question: 'New question' });
 		} finally {
