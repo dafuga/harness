@@ -182,7 +182,7 @@ function trackerResult(request: CheckRequest, result: CheckResult): string {
 	return [
 		`Shared check ${status} on ${hostname()} for ${request.commit} (request ${request.id}).`,
 		mode ? `Mode ${mode}.` : '',
-		tree ? `Tree ${tree} against main ${base}.` : '',
+		tree ? `Tree ${tree} against main ${base}.` : base ? `Against main ${base}.` : '',
 		status === 'cancelled'
 			? ''
 			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
