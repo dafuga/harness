@@ -58,6 +58,7 @@ export class LocalOperationsService {
 			input: Fields = { ...request.input };
 		delete input.epoch;
 		if (method === 'projectOverview') return overview(input, this.options.hubOverview);
+		if (method === 'homeLists') return this.lists(input);
 		if (method === 'outgoingDrafts' || method === 'homeAskDesign')
 			return this.accountRead(method, input);
 		if (homeMethods.some((name) => name === method)) return this.home(method, input);
@@ -74,6 +75,11 @@ export class LocalOperationsService {
 		}
 		if (typeof input.id !== 'string' || Object.keys(input).length !== 1) return null;
 		return (await this.options.homeAskDesign?.({ id: input.id })) ?? null;
+	}
+	private async lists(input: Fields) {
+		if (!this.options.homeLists)
+			throw new DesktopOperationUnavailableError('Lists are unavailable.');
+		return this.options.homeLists(input);
 	}
 	private async bridge(method: RemoteMethod, input: Fields) {
 		const payload = this.payloads.parse(channels[method as keyof typeof channels], input),

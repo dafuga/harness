@@ -1,5 +1,6 @@
 // @harness-uid u_djg3cju4tr
 import type { CapacitorAccountAdapterConfig } from './CapacitorAccountAdapter.types';
+import { ownerRoute } from '../CapacitorProjectsService';
 import { browserBridge } from '../../../../adapters/explorer-ui/browser-project-adapter/browserBridge';
 import type { BrowserApi, Query } from '../../../../models/development-tooling/BrowserApi.types';
 import type { DesktopBridge } from '../../../../models/development-tooling/DesktopBridge.types';
@@ -30,6 +31,7 @@ import {
 } from './capacitorAccountCodec';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
+import { HUB_LISTS_PATH } from '$reports/lib/projects-sessions/hub-home/hubLists';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 const changed = 'The account on this phone changed. Reload and try again.';
 const notMade = 'This request is not made from this phone.';
@@ -105,15 +107,13 @@ export class CapacitorAccountAdapter {
 	private refusedAt: number | null = null;
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
 	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
-	readonly outgoing: HomeOutgoingSource = {
-		read: async () => json(await this.send({ method: 'GET', path: homeOutgoingPath })),
-		write: async (body) => json(await this.send({ method: 'POST', path: homeOutgoingPath, body }))
-	};
+	readonly outgoing: HomeOutgoingSource = ownerRoute((call) => this.send(call), homeOutgoingPath);
 
 	connect(): DesktopBridge {
 		const shared = accountBrowserBridge((call) => this.send(call));
 		const bridge: DesktopBridge = {
 			...shared,
+			homeLists: ownerRoute((call) => this.send(call), HUB_LISTS_PATH),
 			onCacheStatus: (listener) => {
 				this.listeners.add(listener);
 				return () => this.listeners.delete(listener);
@@ -132,11 +132,7 @@ export class CapacitorAccountAdapter {
 		});
 	}
 
-	/**
-	 * The owner's overview: one fixed GET with no query, body or credential of its own. A refusal,
-	 * an expired or switched account, or an answer this app cannot read is unavailable, with no rows.
-	 * A denial of this account withdraws the offer; an answer for an earlier account is discarded.
-	 */
+	/** One fixed GET. Any failure reads as unavailable; a denial of this account withdraws the offer. */
 	private async overview(): Promise<OverviewSnapshot> {
 		const asked = this.generation;
 		try {

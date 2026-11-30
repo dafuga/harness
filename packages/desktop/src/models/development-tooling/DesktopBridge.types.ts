@@ -34,6 +34,7 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeListsSource } from '$reports/lib/projects-sessions/hub-home/hubLists.types';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { TrackerInboxSource } from './TrackerInbox.types';
 import type { channels } from './DesktopBridgeValues';
@@ -166,6 +167,8 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	homeOutgoing?: HomeOutgoingSource;
+	/** The signed-in owner's Lists on the Hub. */
+	homeLists?: HomeListsSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Direct inbox access on this Mac through the trusted local transport. */
 	trackerInbox?: TrackerInboxSource;
