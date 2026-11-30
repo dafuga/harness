@@ -1,0 +1,220 @@
+/* @harness-uid u_hl6cssq4p */
+/* Lists: the New list / Edit list dialog and the Due date dialog. Colours and spaces come from the
+   --hx-* tokens, so light and dark follow the theme. Phones (560px and under) get full-screen sheets
+   and touch targets of at least 44px. */
+
+.pl-dialog {
+	width: min(36rem, calc(100vw - var(--hx-space-32)));
+	max-height: calc(100dvh - var(--hx-space-32));
+	margin: auto;
+	padding: 0;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-panel);
+	background: var(--hx-color-surface);
+	box-shadow: var(--hx-shadow-dialog);
+	overflow: auto;
+}
+.pl-dialog::backdrop {
+	background: var(--hx-color-scrim);
+}
+.pl-dialog[open] {
+	animation: pl-rise var(--hx-motion-fast) var(--hx-motion-ease);
+}
+@keyframes pl-rise {
+	from {
+		opacity: 0;
+		transform: translateY(var(--hx-space-8));
+	}
+}
+.pl-dialog-body {
+	display: grid;
+	gap: var(--hx-space-16);
+	padding: var(--hx-space-20);
+}
+.pl-dialog-head,
+.pl-dialog-foot,
+.pl-row,
+.pl-chips,
+.pl-segment {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-8);
+}
+.pl-dialog-head,
+.pl-row {
+	justify-content: space-between;
+}
+.pl-dialog-foot {
+	justify-content: flex-end;
+}
+.pl-dialog-title {
+	margin: 0;
+	font-size: var(--hx-type-size-lg);
+}
+.pl-field {
+	display: grid;
+	gap: var(--hx-space-8);
+}
+.pl-when {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--hx-space-12);
+}
+.pl-label {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+/* Buttons, choices and the agent picker share one control look. */
+.pl-btn,
+.pl-icon-btn,
+.pl-option,
+.pl-select {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--hx-space-6);
+	min-height: var(--hx-space-36);
+	padding: var(--hx-space-6) var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	cursor: pointer;
+	transition: background-color var(--hx-motion-fast) var(--hx-motion-ease);
+}
+.pl-icon-btn {
+	width: var(--hx-space-36);
+	padding: 0;
+}
+.pl-btn:hover,
+.pl-icon-btn:hover,
+.pl-option:hover {
+	background: var(--hx-color-hover);
+}
+.pl-btn:focus-visible,
+.pl-icon-btn:focus-visible,
+.pl-option:focus-visible,
+.pl-select:focus-visible,
+.pl-chip-remove:focus-visible {
+	outline: var(--hx-border-medium) solid var(--hx-color-primary);
+	outline-offset: 2px;
+}
+.pl-btn:disabled,
+.pl-select:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.pl-btn-primary {
+	border-color: var(--hx-color-primary-line);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+.pl-btn-danger {
+	color: var(--hx-color-error);
+}
+.pl-option[aria-checked='true'] {
+	border-color: var(--hx-color-primary-line);
+	background: var(--hx-color-primary-soft);
+}
+.pl-select {
+	width: 100%;
+	justify-content: flex-start;
+}
+.pl-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-4);
+	padding: var(--hx-space-4) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+}
+.pl-chip-remove {
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+/* The switch: the knob is centred vertically so the phone-size switch stays aligned. */
+.pl-switch {
+	position: relative;
+	width: var(--hx-space-40);
+	height: var(--hx-space-24);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	cursor: pointer;
+}
+.pl-switch::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: var(--hx-space-2);
+	width: var(--hx-space-16);
+	height: var(--hx-space-16);
+	border-radius: var(--hx-radius-round);
+	background: var(--hx-color-text-muted);
+	transform: translateY(-50%);
+	transition: transform var(--hx-motion-fast) var(--hx-motion-ease);
+}
+.pl-switch[aria-checked='true'] {
+	background: var(--hx-color-primary-soft);
+	border-color: var(--hx-color-primary-line);
+}
+.pl-switch[aria-checked='true']::after {
+	transform: translate(var(--hx-space-16), -50%);
+	background: var(--hx-color-primary);
+}
+
+.pl-error {
+	padding: var(--hx-space-12);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-error-soft);
+	color: var(--hx-color-error);
+	font-size: var(--hx-type-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pl-dialog[open] {
+		animation: none;
+	}
+}
+
+/* Phones: the dialog becomes a full-screen sheet and touch targets reach 44px. */
+@media (max-width: 560px) {
+	.pl-dialog {
+		inset: 0;
+		width: 100%;
+		max-height: none;
+		height: 100%;
+		border: 0;
+		border-radius: 0;
+	}
+	.pl-dialog-body {
+		min-height: 100%;
+		padding: var(--hx-space-16);
+		align-content: start;
+	}
+	.pl-btn,
+	.pl-icon-btn,
+	.pl-option,
+	.pl-select {
+		min-height: var(--hx-space-44);
+	}
+	.pl-switch {
+		width: var(--hx-space-44);
+		height: var(--hx-space-44);
+	}
+	.pl-switch[aria-checked='true']::after {
+		transform: translate(var(--hx-space-24), -50%);
+	}
+	.pl-dialog-foot {
+		position: sticky;
+		bottom: 0;
+		background: var(--hx-color-surface);
+	}
+}
