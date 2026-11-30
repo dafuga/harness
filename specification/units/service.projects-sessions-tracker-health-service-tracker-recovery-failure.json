@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-health-service-tracker-recovery-failure",
+	"uid": "u_aaigqnbfrv",
+	"kind": "service",
+	"title": "trackerRecoveryFailure",
+	"responsibility": "Decide from a status reading whether this node's launch dispatch has stopped completing round-trips.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-health-service/trackerRecoveryFailure.ts"],
+		"symbols": ["trackerRecoveryFailure"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerRecoveryFailure.status",
+				"type": "TrackerRecoveryStatus",
+				"required": true
+			},
+			{
+				"name": "trackerRecoveryFailure.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerRecoveryFailure.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerRecoveryFailure",
+				"type": "TrackerRecoveryFailure | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerRecoveryFailure",
+				"inputs": [
+					{
+						"name": "trackerRecoveryFailure.status",
+						"type": "TrackerRecoveryStatus",
+						"required": true
+					},
+					{
+						"name": "trackerRecoveryFailure.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerRecoveryFailure.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRecoveryFailure",
+						"type": "TrackerRecoveryFailure | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-health-service-recover-tracker-host",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-health-service/trackerRecoveryFailure.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-health-service/trackerRecoveryFailure.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

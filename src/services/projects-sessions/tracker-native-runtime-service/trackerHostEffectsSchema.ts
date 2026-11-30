@@ -89,6 +89,7 @@ const managedLauncher = z
 			.strictObject({
 				codex: absolutePath,
 				claude: absolutePath,
+				agy: absolutePath.optional(),
 				profile: absolutePath,
 				egress: egressPilot.optional()
 			})

@@ -28,8 +28,8 @@ function switchRequest(mode: string, rest: string[]): NativeTrackerRequest | und
 }
 
 function clearQuotaRequest([provider, ...trailing]: string[]): NativeTrackerRequest {
-	if (trailing.length || (provider !== 'codex' && provider !== 'claude'))
-		throw new TypeError('usage: tracker autolaunch clear-quota <codex|claude>');
+	if (trailing.length || !['codex', 'claude', 'gemini'].includes(provider))
+		throw new TypeError('usage: tracker autolaunch clear-quota <codex|claude|gemini>');
 	return { method: 'POST', path: '/autolaunch/clear-quota', body: { provider } };
 }
 

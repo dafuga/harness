@@ -385,6 +385,7 @@
 			"trackerQuotaNotice",
 			"watchTrackerQuota",
 			"observeTrackerQuota",
+			"observeTrackerExitQuota",
 			"readTrackerProviderPreference",
 			"writeTrackerProviderPreference",
 			"trackerClaudePreferredUntil",
@@ -2221,7 +2222,7 @@
 			},
 			{
 				"name": "trackerQuotaNotice.cli",
-				"type": "WatchdogCli",
+				"type": "TrackerProvider",
 				"required": true
 			},
 			{
@@ -2266,6 +2267,26 @@
 			},
 			{
 				"name": "observeTrackerQuota.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.sessions",
+				"type": "readonly TrackerHostSession[]",
+				"required": true
+			},
+			{
+				"name": "observeTrackerExitQuota.now",
 				"type": "number",
 				"required": true
 			},
@@ -6639,7 +6660,7 @@
 				"outputs": [
 					{
 						"name": "heldTrackerProviders",
-						"type": "WatchdogCli[]"
+						"type": "TrackerProvider[]"
 					}
 				],
 				"errors": [],
@@ -6758,7 +6779,7 @@
 					},
 					{
 						"name": "trackerQuotaNotice.cli",
-						"type": "WatchdogCli",
+						"type": "TrackerProvider",
 						"required": true
 					}
 				],
@@ -6836,6 +6857,39 @@
 				"outputs": [
 					{
 						"name": "observeTrackerQuota",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeTrackerExitQuota",
+				"inputs": [
+					{
+						"name": "observeTrackerExitQuota.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.runs",
+						"type": "readonly TrackerRunReceipt[]",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.sessions",
+						"type": "readonly TrackerHostSession[]",
+						"required": true
+					},
+					{
+						"name": "observeTrackerExitQuota.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeTrackerExitQuota",
 						"type": "void"
 					}
 				],
@@ -8250,6 +8304,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-schedule-hold",
 			"via": "import",
 			"origin": "derived"
@@ -8266,11 +8325,6 @@
 		},
 		{
 			"unit": "function.sqlite-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -8380,6 +8434,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-ask-options-rule",
 			"via": "import",
 			"origin": "derived"
@@ -8416,6 +8475,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-run-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
 			"via": "import",
 			"origin": "derived"
 		},

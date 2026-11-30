@@ -1497,7 +1497,7 @@
 				"outputs": [
 					{
 						"name": "trackerManagedProviderCommand",
-						"type": "TrackerManagedCommand | undefined"
+						"type": "Promise<TrackerManagedCommand | undefined>"
 					}
 				],
 				"errors": [],
@@ -2356,6 +2356,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-claude-startup-phase",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-gemini-command",
 			"via": "import",
 			"origin": "derived"
 		},

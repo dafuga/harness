@@ -1,5 +1,4 @@
 // @harness-uid u_fyf7e7kyi5
-import { execFileSync } from 'node:child_process';
 import { realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import {
@@ -19,14 +18,17 @@ import type {
 import { claudeSessionArguments } from './trackerClaudeSessionArguments';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
+import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
 
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
 	const validated = {
 		native: native && {
+			...native,
 			profile: privateTrackerDirectory(native.profile),
 			codex: controlledTrackerExecutable(native.codex),
-			claude: controlledTrackerExecutable(native.claude)
+			claude: controlledTrackerExecutable(native.claude),
+			...(native.agy && { agy: controlledTrackerExecutable(native.agy) })
 		},
 		docker: docker && {
 			profile: privateTrackerDirectory(docker.profile),
@@ -47,37 +49,18 @@ export function privateTrackerDirectory(path: string): string {
 	return directory;
 }
 
-export function trackerManagedProviderCommand(
+export async function trackerManagedProviderCommand(
 	profiles: TrackerManagedProfiles,
 	input: TrackerHostStartRequest,
 	briefPath: string,
 	host: typeof process.platform
-): TrackerManagedCommand | undefined {
+): Promise<TrackerManagedCommand | undefined> {
 	const { native, docker } = profiles;
 	const { platform, backend, itemId, selection, sessionName } = input;
-	if (platform === 'linux' && backend === 'docker' && docker)
-		return {
-			home: docker.profile,
-			image: docker.image,
-			argv: [
-				docker.harness,
-				'task',
-				'orchestrate',
-				'--platform',
-				'linux',
-				'--tracker',
-				itemId,
-				'--brief',
-				briefPath,
-				'--model',
-				selection.model,
-				'--intelligence',
-				selection.intelligence ?? 'medium'
-			]
-		};
-	const nativeHost = platform === 'macos' ? 'darwin' : 'linux';
-	if (backend !== 'native' || host !== nativeHost || !native) return undefined;
+	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
+	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
+	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
@@ -87,22 +70,44 @@ export function trackerManagedProviderCommand(
 	});
 }
 
-function nativeTrackerProviderCommand(
+function dockerTrackerCommand(
+	docker: TrackerManagedProfiles['docker'],
+	{ platform, itemId, selection }: TrackerHostStartRequest,
+	briefPath: string
+): TrackerManagedCommand | undefined {
+	if (!docker || platform !== 'linux' || selection.provider === 'gemini') return undefined;
+	return {
+		home: docker.profile,
+		image: docker.image,
+		argv: [
+			docker.harness,
+			'task',
+			'orchestrate',
+			'--platform',
+			'linux',
+			'--tracker',
+			itemId,
+			'--brief',
+			briefPath,
+			'--model',
+			selection.model,
+			'--intelligence',
+			selection.intelligence ?? 'medium'
+		]
+	};
+}
+
+async function nativeTrackerProviderCommand(
 	profile: NonNullable<TrackerManagedProfiles['native']>,
 	{ provider, model, intelligence }: TrackerHostStartRequest['selection'],
 	launch: TrackerNativeLaunch
-): TrackerManagedCommand {
+): Promise<TrackerManagedCommand> {
 	const { prompt, itemId } = launch;
 	const egress = profile.egress?.items.includes(itemId) ? profile.egress.policy : undefined;
 	if (provider === 'claude')
 		return {
 			home: homedir(),
-			username: execFileSync('/usr/bin/id', ['-un'], {
-				encoding: 'utf8',
-				env: {},
-				stdio: ['ignore', 'pipe', 'ignore'],
-				timeout: 5000
-			}).trim(),
+			username: await trackerAccountName(),
 			argv: [
 				profile.claude,
 				...claudeSessionArguments(model, launch, egress),
@@ -125,6 +130,15 @@ function nativeTrackerProviderCommand(
 			prompt
 		]
 	};
+}
+
+/** Bun reads os.userInfo() from $USER, so ask the system without blocking the Tracker service. */
+async function trackerAccountName(): Promise<string> {
+	const signal = AbortSignal.timeout(5000);
+	const { code, stdout } = await runTrackerHostCommand('/usr/bin/id', ['-un'], signal);
+	const name = stdout.trim();
+	if (code !== 0 || !name) throw new Error('Tracker could not read the launch account name');
+	return name;
 }
 
 export function trackerManagedProviderEnvironment(

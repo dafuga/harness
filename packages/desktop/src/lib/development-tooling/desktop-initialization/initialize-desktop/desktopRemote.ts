@@ -1,5 +1,5 @@
 // @harness-uid u_zbflrtevgf
-import { powerMonitor, safeStorage } from 'electron';
+import { app, powerMonitor, safeStorage } from 'electron';
 import { resolve } from 'node:path';
 import type { DesktopRemoteOptions } from './desktopRemote.types';
 import { RemoteHostService } from '../../../../services/networking-security/remote-host-service/RemoteHostService';
@@ -8,7 +8,10 @@ import { NativeSessionAdapter } from '../../../../adapters/networking-security/N
 import { RelaySocketAdapter } from '../../../../adapters/networking-security/RelaySocketAdapter';
 import { RemoteHostStoreAdapter } from '../../../../adapters/networking-security/RemoteHostStoreAdapter';
 import { RemoteRegistrationAdapter } from '../RemoteRegistrationAdapter';
-import { liveQuotaSources } from '../tracker-overview-publisher/liveQuotaSources';
+import {
+	liveQuotaSources,
+	startQuotaRefresh
+} from '../tracker-overview-publisher/liveQuotaSources';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
@@ -16,6 +19,7 @@ import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAtta
 /** Owns the Mac's relay connection and power events for the lifetime of the main process. */
 export function desktopRemote(options: DesktopRemoteOptions) {
 	const { directory, origin, sessionFile, stores } = options;
+	if (app.isPackaged) startQuotaRefresh();
 	const hosted = new NativeSessionAdapter(sessionFile, safeStorage),
 		registration = new RemoteRegistrationAdapter({ origin, credentials: () => hosted.read() }),
 		sockets = new RelaySocketAdapter(),
