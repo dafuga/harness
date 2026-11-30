@@ -1,7 +1,7 @@
 // @harness-uid u_fyf7e7kyi5
 import { setTimeout as delay } from 'node:timers/promises';
 import { submitClaudeTrackerDraft } from './submitClaudeTrackerDraft';
-import { trackerMessageVisible } from './trackerPaneMessage';
+import { trackerMessageVisible, trackerPaneDraft } from './trackerPaneMessage';
 import { trackerPaneFormat, trackerTmuxKeys } from './trackerTmuxPane';
 import {
 	codexComposer,
@@ -16,7 +16,7 @@ import type {
 
 const claudeWorking = /^\s*[^\w\s]+\s*[^\n]*(?:esc to interrupt|ctrl\+c to interrupt)\b/imu;
 
-type CodexDraftEffects = {
+type DraftEffects = {
 	capture: () => Promise<TrackerTmuxPane | undefined>;
 	submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 };
@@ -24,7 +24,7 @@ type CodexDraftEffects = {
 async function submitCodexTrackerDraft(
 	input: TrackerTmuxNudge,
 	before: TrackerTmuxPane,
-	effects: CodexDraftEffects,
+	effects: DraftEffects,
 	signal: AbortSignal
 ): Promise<TrackerTmuxNudgeResult> {
 	const { message, strictReceipt } = input;
@@ -51,6 +51,23 @@ async function submitCodexTrackerDraft(
 	return state === 'delivered' ? 'delivered' : 'unsubmitted';
 }
 
+async function submitGeminiTrackerDraft(
+	message: string,
+	{ capture, submit }: DraftEffects,
+	signal: AbortSignal
+): Promise<TrackerTmuxNudgeResult> {
+	let entered = false;
+	for (let poll = 0; poll < 16; poll++) {
+		await delay(250, undefined, { signal });
+		const current = await capture();
+		if (!current) break;
+		if (entered && trackerMessageVisible(current.pane, 'gemini', message)) return 'delivered';
+		if (!entered && trackerPaneDraft(current.pane, 'gemini', message) === 'ours')
+			entered = await submit(current);
+	}
+	return 'unsubmitted';
+}
+
 interface CodexDraftObservation {
 	expected: string;
 	marker: string;
@@ -60,7 +77,7 @@ interface CodexDraftObservation {
 }
 
 async function observeCodexDraft(
-	capture: CodexDraftEffects['capture'],
+	capture: DraftEffects['capture'],
 	observation: CodexDraftObservation,
 	signal: AbortSignal
 ): Promise<TrackerTmuxPane | 'delivered' | undefined> {
@@ -141,6 +158,8 @@ export async function sendTrackerTmuxNudge(
 	if (!input.resumeDraft && !(await send(raw, trackerTmuxKeys(id, input.message)))) return 'busy';
 	const submit = (draft: TrackerTmuxPane) => send(draft.raw, trackerTmuxKeys(id));
 	const { capture } = effects;
+	if (input.cli === 'gemini')
+		return submitGeminiTrackerDraft(input.message, { capture, submit }, signal);
 	if (!claude) return submitCodexTrackerDraft(input, before, { capture, submit }, signal);
 	const working = ({ y, screen }: TrackerTmuxPane['pane']) =>
 		isWorking(y, screen?.replace(paneControls, '') ?? '', 'claude');

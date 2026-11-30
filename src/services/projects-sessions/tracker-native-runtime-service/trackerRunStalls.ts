@@ -5,6 +5,7 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
+import { isAddressedTrackerCli } from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import {
@@ -165,7 +166,7 @@ function recordStall(
 			kind: stalledKind,
 			session: run.tmux,
 			identity: `${run.id}:${progress.at}`,
-			reason: `Item ${item.id}, run #${run.id}: ${wait.detail}. Last progress ${last}.`
+			reason: `Run #${run.id} for item ${item.id} is ${wait.detail}. Last progress ${last}.`
 		},
 		at
 	);
@@ -176,7 +177,7 @@ async function promptStalledRun(
 	{ run, pane, at }: { run: Running; pane: WatchdogPane; at: number },
 	signal: AbortSignal
 ) {
-	if (run.cli !== 'claude' && run.cli !== 'codex') return;
+	if (!isAddressedTrackerCli(run.cli)) return;
 	await deliver(
 		{
 			session: pane.name,

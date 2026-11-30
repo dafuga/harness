@@ -12,7 +12,9 @@ export const claudeStartupFailure = z.enum([
 export const providerStartupFailure = z.enum([
 	...claudeStartupFailure.options,
 	'codex-startup-prompt',
-	'codex-not-ready'
+	'codex-not-ready',
+	'gemini-not-ready',
+	'gemini-workspace-trust'
 ]);
 
 export const hostSession = z.strictObject({

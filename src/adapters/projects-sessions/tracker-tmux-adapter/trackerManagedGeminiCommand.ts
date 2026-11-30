@@ -25,8 +25,8 @@ export function trackerGeminiCommand(
 			'--model',
 			`${model}-${intelligence || 'high'}`,
 			'--settings',
-			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
-			'--print',
+			JSON.stringify({ useG1Credits: false, modelProvider: '', queuedMessages: 'queue' }),
+			'-i',
 			prompt
 		]
 	};

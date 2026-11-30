@@ -15,8 +15,7 @@ import { z } from 'zod';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import { providerStartupFailure } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema';
 import type { TrackerHostSession } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
-import { managedCodexStartupPhase } from './trackerCodexStartupPhase';
-import { managedClaudeStartupPhase } from './trackerClaudeStartupPhase';
+import { managedProviderStartup } from './trackerManagedProviderStartup';
 import type { TrackerClaudeStartupProbe } from './trackerClaudeStartupPhase.types';
 import { trackerStartupCause } from './trackerStartupCause';
 import { trackerClaudeAquaSocket } from './trackerTmuxPane';
@@ -35,7 +34,8 @@ const receiptSchema = z.strictObject({
 	socket: z.literal(trackerClaudeAquaSocket).optional(),
 	issuedAt: z.int().nonnegative(),
 	checkClaudeStartup: z.literal(true).optional(),
-	checkCodexStartup: z.literal(true).optional()
+	checkCodexStartup: z.literal(true).optional(),
+	checkGeminiStartup: z.literal(true).optional()
 });
 
 export function trackerManagedToken(node: string, key: string): string {
@@ -163,15 +163,14 @@ async function providerStartupPhase(
 	exitCode: number | undefined,
 	signal: AbortSignal
 ) {
-	const codex = receipt.checkCodexStartup === true;
-	const marker = join(probe.directory, codex ? 'codex-startup' : 'claude-startup');
+	const { provider, probe: readPhase } = managedProviderStartup(receipt);
+	const marker = join(probe.directory, `${provider}-startup`);
 	const recorded = privateRecord(marker);
 	if (recorded === 'ready') return recorded;
 	if (recorded) return providerStartupFailure.parse(recorded);
 	// An immediate clean exit has no live pane to inspect.
-	if (codex && !probe.live && exitCode === 0) return 'ready';
-	const probePhase = codex ? managedCodexStartupPhase : managedClaudeStartupPhase;
-	const result = await probePhase(probe, receipt, signal);
+	if (provider !== 'claude' && !probe.live && exitCode === 0) return 'ready';
+	const result = await readPhase(probe, receipt, signal);
 	if (result) writeProviderStartup(marker, result);
 	return result;
 }

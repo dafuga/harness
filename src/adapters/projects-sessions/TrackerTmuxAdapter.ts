@@ -20,6 +20,7 @@ import {
 	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
+import { geminiComposerIdle } from './tracker-tmux-adapter/trackerGeminiPaneComposer';
 import { trackerMessageVisible, trackerPaneDraft } from './tracker-tmux-adapter/trackerPaneMessage';
 import { trackerTmuxWindows } from './tracker-tmux-adapter/trackerTmuxWindows';
 import {
@@ -47,6 +48,7 @@ function closableScreen(
 	pane: WatchdogPane
 ): boolean {
 	if (keepBackground && (pane.screen === null || paneBackgroundWork(pane))) return false;
+	if (cli === 'gemini') return geminiComposerIdle(pane);
 	return force === true || decisions.idlePrompt(pane) === cli;
 }
 

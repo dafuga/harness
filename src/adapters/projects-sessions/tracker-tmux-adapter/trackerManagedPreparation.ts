@@ -69,6 +69,7 @@ export async function prepareManagedLaunch(
 function prepareLaunchReceipt(input: TrackerHostStartRequest): TrackerManagedReceipt {
 	const codex = input.backend === 'native' && input.selection.provider === 'codex';
 	const claude = input.backend === 'native' && input.selection.provider === 'claude';
+	const gemini = input.backend === 'native' && input.selection.provider === 'gemini';
 	return {
 		node: input.node,
 		key: input.key,
@@ -79,6 +80,7 @@ function prepareLaunchReceipt(input: TrackerHostStartRequest): TrackerManagedRec
 		issuedAt: Date.now(),
 		...(claude && { checkClaudeStartup: true }),
 		...(codex && { checkCodexStartup: true }),
+		...(gemini && { checkGeminiStartup: true }),
 		...(claude && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
 	};
 }

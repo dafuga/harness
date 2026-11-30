@@ -2,7 +2,11 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordedPaneKey, trackerPaneDeliveryAttempt } from './trackerPaneDeliveryAttempt';
+import {
+	isAddressedTrackerCli,
+	recordedPaneKey,
+	trackerPaneDeliveryAttempt
+} from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
@@ -148,13 +152,7 @@ async function submitAnswer(
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
-	if (
-		!live ||
-		!tmux ||
-		startedAt == null ||
-		!driver.deliver ||
-		(cli !== 'codex' && cli !== 'claude')
-	)
+	if (!live || !tmux || startedAt == null || !driver.deliver || !isAddressedTrackerCli(cli))
 		return undefined;
 	return trackerPaneDeliveryAttempt(
 		store,

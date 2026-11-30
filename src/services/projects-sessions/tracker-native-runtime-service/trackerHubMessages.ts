@@ -5,15 +5,20 @@ import {
 	hubPaneMessage
 } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
+import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordedPaneKey, trackerPaneDeliveryAttempt } from './trackerPaneDeliveryAttempt';
+import {
+	isAddressedTrackerCli,
+	recordedPaneKey,
+	trackerPaneDeliveryAttempt
+} from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 
 type Destination = {
 	name: string;
-	expected: { startedAt: number; cli: 'codex' | 'claude'; key?: string };
+	expected: { startedAt: number; cli: TrackerAddressedCli; key?: string };
 };
 
 /**
@@ -81,11 +86,7 @@ function deliverySession(
 	if (run.ended_at !== null || run.state !== 'running')
 		return { refused: `${label} has ended; it was not sent to any other session` };
 	const { tmux, started_at: startedAt, cli } = run;
-	if (!tmux || startedAt == null || !supportedComposer(cli))
+	if (!tmux || startedAt == null || !isAddressedTrackerCli(cli))
 		return { refused: `${label} has no supported terminal composer` };
 	return { name: tmux, expected: { startedAt, cli, key: recordedPaneKey(store, target.runId) } };
-}
-
-function supportedComposer(cli: string): cli is 'codex' | 'claude' {
-	return cli === 'codex' || cli === 'claude';
 }

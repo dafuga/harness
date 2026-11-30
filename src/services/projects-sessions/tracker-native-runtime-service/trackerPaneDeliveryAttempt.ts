@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
@@ -8,6 +9,10 @@ const retainMs = 24 * 60 * 60_000;
 const metaKey = 'tracker_pane_delivery_attempts';
 type Attempt = { firstAt: number; session: string; retriedAt?: number };
 type Deliver = NonNullable<TrackerWatchdogPort['deliver']>;
+
+export function isAddressedTrackerCli(cli: string): cli is TrackerAddressedCli {
+	return cli === 'claude' || cli === 'codex' || cli === 'gemini';
+}
 
 function deliveryAttempts(store: TrackerPersistenceService) {
 	return JSON.parse(store.getMeta(metaKey) ?? '{}') as Record<string, Attempt>;

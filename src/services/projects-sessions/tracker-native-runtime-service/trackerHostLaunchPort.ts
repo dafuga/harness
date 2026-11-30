@@ -164,5 +164,8 @@ const providerStartupMessage: Record<ProviderStartupFailure, string> = {
 	'claude-not-ready': 'Claude Code did not reach its composer on the target host.',
 	'codex-startup-prompt':
 		'Codex stopped at a startup prompt on the target host. Chief of Staff, check the host profile before relaunching.',
-	'codex-not-ready': 'Codex did not reach its composer on the target host.'
+	'codex-not-ready': 'Codex did not reach its composer on the target host.',
+	'gemini-not-ready': 'Antigravity did not reach its composer on the target host.',
+	'gemini-workspace-trust':
+		'Antigravity stopped at workspace trust. Chief of Staff, check the target worktree before relaunching.'
 };

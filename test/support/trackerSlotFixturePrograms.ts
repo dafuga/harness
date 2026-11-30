@@ -29,14 +29,14 @@ else if (command === 'if-shell' && args.join(' ').includes('kill-session')) {
 	if (/Tracker (?:answer|watchdog) for item /.test(keys)) {
 		const draft = keys.split(' -l ')[1].split("' ;")[0].slice(1);
 		if (!keys.includes(' Enter')) {
-			pane.screen = pane.screen.replace(/^([›❯]) .*$/m, '$1 ' + draft);
+			pane.screen = pane.screen.replace(/^([›❯>]) .*$/m, '$1 ' + draft);
 			pane.x = 3;
 		}
 	}
 	if (keys.includes(' Enter') && !pane.screen.includes('fixture ignores Enter')) {
-		const draft = pane.screen.match(/^[›❯] .*$/m)?.[0];
+		const draft = pane.screen.match(/^[›❯>] .*$/m)?.[0];
 		if (draft && pane.screen.includes('esc to interrupt')) {
-			pane.screen = '  ↳ ' + draft.slice(2) + '\\n' + pane.screen.replace(draft, draft[0] + ' ');
+			pane.screen = (pane.command === 'agy' ? '▸ ' : '  ↳ ') + draft.slice(2) + '\\n' + pane.screen.replace(draft, draft[0] + ' ');
 			pane.y++;
 		} else if (draft?.startsWith('›') && pane.screen.includes('fixture echoes submission')) {
 			pane.screen = draft + '\\n' + pane.screen.replace(draft, '› ');
