@@ -45,7 +45,6 @@ export async function verifyCrashRestartResumes(
 	const model = (id: number) =>
 		database.prepare('SELECT cli,model,effort FROM runs WHERE id = ?').get(id);
 	expect(model(restarted)).toEqual(model(1));
-	// The run counts as started before the provider process has finished booting.
 	await expect.poll(() => itemLaunches(root).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
 	const [first, second] = itemLaunches(root);
 	expect(second.cwd).toBe(realpathSync(first.cwd));
