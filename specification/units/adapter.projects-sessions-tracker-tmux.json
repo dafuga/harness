@@ -1258,7 +1258,7 @@
 				"outputs": [
 					{
 						"name": "trackerManagedProviderCommand",
-						"type": "TrackerManagedCommand | undefined"
+						"type": "Promise<TrackerManagedCommand | undefined>"
 					}
 				],
 				"errors": [],
