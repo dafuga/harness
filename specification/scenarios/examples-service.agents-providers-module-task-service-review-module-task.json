@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-module-task-service-review-module-task",
+	"title": "service.agents-providers-module-task-service-review-module-task examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-module-task-service-review-module-task"],
+	"builds": [],
+	"states": [
+		{
+			"id": "accepted-review-needs-evidence-and-marks-task-accepted",
+			"title": "Verifies the evidence, records the accepted review and syncs analytics",
+			"coverage": "required"
+		},
+		{
+			"id": "incomplete-review-requeues-and-keeps-the-work",
+			"title": "Moves the submission to attempts, requeues the task and keeps the checkpoint as the repair commit",
+			"coverage": "required"
+		},
+		{
+			"id": "incomplete-review-preserves-uncommitted-work-first",
+			"title": "Creates a checkpoint from the worktree when the submission has none",
+			"coverage": "required"
+		},
+		{
+			"id": "resending-the-recorded-verdict-returns-it",
+			"title": "Returns the recorded review without writing when the same verdict is sent again",
+			"coverage": "required"
+		},
+		{
+			"id": "conflicting-verdict-for-a-reviewed-attempt-is-refused",
+			"title": "Refuses a different verdict for an attempt that was already reviewed",
+			"coverage": "required"
+		},
+		{
+			"id": "review-needs-a-task-waiting-on-this-attempt",
+			"title": "Refuses a review when the task, claim token, status or result does not match",
+			"coverage": "required"
+		},
+		{
+			"id": "stale-review-does-not-overwrite",
+			"title": "Fails with StaleTaskReviewError when the queue changed between reading and saving",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-review-input-is-rejected-before-reading",
+			"title": "Validates the review input with the schema before touching the queue",
+			"coverage": "required"
+		},
+		{
+			"id": "evidence-refuses-a-submission-without-checkpoint-or-revision",
+			"title": "Rejects acceptanceEvidence when the checkpoint is missing or the revision is not a commit",
+			"coverage": "required"
+		},
+		{
+			"id": "evidence-checks-the-submitted-files-and-the-record",
+			"title": "Accepts a commit that carries the submitted files and has an intact full record; otherwise explains why not",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-module-task-service-review-module-task.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"accepted-review-needs-evidence-and-marks-task-accepted",
+				"incomplete-review-requeues-and-keeps-the-work",
+				"incomplete-review-preserves-uncommitted-work-first",
+				"resending-the-recorded-verdict-returns-it",
+				"conflicting-verdict-for-a-reviewed-attempt-is-refused",
+				"review-needs-a-task-waiting-on-this-attempt",
+				"stale-review-does-not-overwrite",
+				"invalid-review-input-is-rejected-before-reading",
+				"evidence-refuses-a-submission-without-checkpoint-or-revision",
+				"evidence-checks-the-submitted-files-and-the-record"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"accepted-review-needs-evidence-and-marks-task-accepted",
+				"incomplete-review-requeues-and-keeps-the-work",
+				"incomplete-review-preserves-uncommitted-work-first",
+				"resending-the-recorded-verdict-returns-it",
+				"conflicting-verdict-for-a-reviewed-attempt-is-refused",
+				"review-needs-a-task-waiting-on-this-attempt",
+				"stale-review-does-not-overwrite",
+				"invalid-review-input-is-rejected-before-reading",
+				"evidence-refuses-a-submission-without-checkpoint-or-revision",
+				"evidence-checks-the-submitted-files-and-the-record"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"accepted-review-needs-evidence-and-marks-task-accepted",
+				"incomplete-review-requeues-and-keeps-the-work",
+				"incomplete-review-preserves-uncommitted-work-first",
+				"resending-the-recorded-verdict-returns-it",
+				"conflicting-verdict-for-a-reviewed-attempt-is-refused",
+				"review-needs-a-task-waiting-on-this-attempt",
+				"stale-review-does-not-overwrite",
+				"invalid-review-input-is-rejected-before-reading",
+				"evidence-refuses-a-submission-without-checkpoint-or-revision",
+				"evidence-checks-the-submitted-files-and-the-record"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
