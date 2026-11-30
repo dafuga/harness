@@ -164,14 +164,15 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 	});
 
 	test('renders HubPersonalWorkspace with MOCK badge, scope switch, no Personal nav, and reply card', () => {
+		const receipt = { id: 'r1', status: 'sent', messageId: 'm1' } as const;
 		const { body } = render(HubPersonalWorkspace, {
 			props: {
 				view,
 				personal,
 				actions,
 				open: () => {},
-				send: async () => ({ status: 'sent', messageId: 'm1' }),
-				receipt: async () => ({ status: 'sent', messageId: 'm1' })
+				send: async () => receipt,
+				receipt: async () => receipt
 			}
 		});
 		expect(body).toContain('MOCK');
