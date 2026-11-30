@@ -23,7 +23,7 @@ export function trackerGeminiCommand(
 			native.agy,
 			'--dangerously-skip-permissions',
 			'--model',
-			`${model}-${intelligence || 'high'}`,
+			`${model}-${intelligence || 'medium'}`,
 			'--settings',
 			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
 			'--print',

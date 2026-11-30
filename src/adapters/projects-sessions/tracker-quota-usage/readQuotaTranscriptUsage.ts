@@ -93,13 +93,16 @@ function transcriptReader(
 
 function transcriptOwner(row: QuotaJsonRow, owners: ReadonlyMap<string, QuotaAttemptOwner>) {
 	const { cwd } = quotaObject(row.payload);
-	return owners.get(quotaAttempt(row.cwd ?? cwd) ?? '');
+	const hint = row.type === 'USER_INPUT' ? row.content : (row.cwd ?? cwd);
+	return owners.get(quotaAttempt(hint) ?? '');
 }
 
 function transcriptId(provider: Provider, path: string) {
 	const name = basename(path, '.jsonl');
 	if (provider === 'claude' && basename(dirname(path)) === 'subagents')
 		return basename(dirname(dirname(path)));
+	if (provider === 'gemini' && name === 'transcript')
+		return basename(dirname(dirname(dirname(path))));
 	if (provider === 'codex')
 		return /[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.exec(name)?.[0] ?? name;
 	return name;
@@ -107,7 +110,12 @@ function transcriptId(provider: Provider, path: string) {
 
 function relevantLine(provider: Provider, line: string) {
 	if (provider === 'claude') return line.includes('"usage"');
-	if (provider === 'gemini') return line.includes('"tokens"');
+	if (provider === 'gemini')
+		return (
+			line.includes('"tokens"') ||
+			line.includes('"PLANNER_RESPONSE"') ||
+			line.includes('"USER_INPUT"')
+		);
 	return /"(session_meta|turn_context|token_count)"/.test(line);
 }
 

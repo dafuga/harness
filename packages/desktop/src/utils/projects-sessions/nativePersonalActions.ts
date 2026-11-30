@@ -1,6 +1,29 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { writeStoredScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { PersonalWorkspaceActions } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+
+/** Reads the integer pending-request badge count from the native Vault plugin, if present. */
+export async function readVaultPendingCount(): Promise<number> {
+	if (!Capacitor.isPluginAvailable('HarnessVault')) return 0;
+	try {
+		const vault = registerPlugin<{ pendingCount?(): Promise<{ count?: number }> }>('HarnessVault');
+		const count = (await vault.pendingCount?.())?.count;
+		return typeof count === 'number' && count > 0 ? Math.floor(count) : 0;
+	} catch {
+		return 0;
+	}
+}
+
+/** Opens the native Vault and returns an error message on failure, or '' on success. */
+export async function openNativeVault(open?: () => Promise<void>): Promise<string> {
+	try {
+		await open?.();
+		return '';
+	} catch (error) {
+		return error instanceof Error ? error.message : 'The Vault could not open.';
+	}
+}
 
 /** Bridges HubPersonalWorkspace actions onto the native Mac/iPhone outgoing bridge. */
 export function nativePersonalActions(

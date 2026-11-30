@@ -7,16 +7,26 @@
 	let {
 		surface,
 		devices,
+		openVault,
+		vaultPending = 0,
 		signOut
 	}: {
 		surface: 'mac' | 'phone';
 		/** Opens the linked devices on the Mac, or the connection to the computer on the iPhone. */
 		devices?: () => void;
+		/** Opens the native Credential Vault when the shell ships it. */
+		openVault?: () => void;
+		vaultPending?: number;
 		signOut: () => void;
 	} = $props();
 </script>
 
 <hx-p class="native-account-status">Signed in with Google</hx-p>
+{#if openVault}
+	<hx-button type="button" class="po-action" onclick={openVault}>
+		Vault{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
+	</hx-button>
+{/if}
 {#if devices}
 	<hx-button type="button" class="po-action" aria-haspopup="dialog" onclick={devices}>
 		{surface === 'mac' ? 'Linked devices' : 'Connection'}

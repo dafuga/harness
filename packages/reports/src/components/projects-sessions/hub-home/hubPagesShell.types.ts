@@ -15,6 +15,7 @@ export interface HubGlobalAlerts {
 	overloaded: number;
 	needsYou: number;
 	remindersDue: number;
+	vaultPending?: number;
 }
 
 /** One Home summary tile, split by area so the tile can follow the scope. */

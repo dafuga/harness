@@ -18,9 +18,11 @@
 			.startup-status {
 				position: fixed;
 				inset: 0;
+				box-sizing: border-box;
 				display: grid;
 				place-items: center;
-				padding: var(--hx-space-24, 24px);
+				padding: calc(var(--hx-space-24, 24px) + env(safe-area-inset-top, 0px))
+					var(--hx-space-24, 24px) calc(var(--hx-space-24, 24px) + env(safe-area-inset-bottom, 0px));
 				color: var(--hx-color-text-supporting, #e9edf2);
 				font:
 					500 0.875rem system-ui,

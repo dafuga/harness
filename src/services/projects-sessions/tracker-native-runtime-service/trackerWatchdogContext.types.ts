@@ -1,5 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogCli, WatchdogPane } from '../WatchdogPaneService.types';
+import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 export interface TrackerContextSample {
 	cwd: string;
@@ -16,7 +19,7 @@ export type TrackerHandoffTarget = {
 	id: string;
 	requested: number;
 	runId?: number;
-	cli?: WatchdogCli;
+	cli?: WatchdogCli | 'gemini';
 };
 
 export type TrackerCompactionAttempts = { at: number; tries: number };
@@ -27,3 +30,11 @@ export type TrackerHandoffAttempt = {
 	observed?: boolean;
 	runId: number;
 };
+
+export interface TrackerHardStopHost {
+	store: TrackerPersistenceService;
+	driver: TrackerWatchdogPort;
+	items: TrackerItemReadRepository;
+	now: number;
+	canRelaunch?: boolean;
+}

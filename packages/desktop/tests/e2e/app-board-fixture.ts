@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import type { AppSurface, SampleCall } from './app-board-fixture.types';
 import { sampleClock, sampleHome } from './app-board-sample';
@@ -14,6 +14,94 @@ import type { OwnerHomeSnapshot } from '../../../reports/src/lib/projects-sessio
 export const sizes = { mac: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 
 export type { AppSurface, SampleCall };
+
+const phoneSafeAreaTop = 62;
+
+export async function emulatePhoneSafeArea(page: Page) {
+	const session = await page.context().newCDPSession(page);
+	await session.send('Emulation.setSafeAreaInsetsOverride', {
+		insets: { top: phoneSafeAreaTop, bottom: 34 }
+	});
+	await expect(page.locator('body')).toHaveCSS('padding-top', `${phoneSafeAreaTop}px`);
+}
+
+export async function expectClearOfPhoneStatusBar(control: Locator) {
+	await expect(control).toBeVisible();
+	const bounds = (await control.boundingBox())!;
+	expect
+		.soft(bounds.y, 'Control clears the iPhone top safe area')
+		.toBeGreaterThanOrEqual(phoneSafeAreaTop);
+}
+
+export async function captureBoardState(page: Page, info: TestInfo, state: string) {
+	if (process.env.TAKE_SCREENSHOT !== 'true') return;
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all([...document.images].map((image) => image.decode()));
+	});
+	const label = process.env.SCREENSHOT_LABEL ?? 'run';
+	await page.screenshot({ path: info.outputPath(`${label}-${state}.png`) });
+}
+
+export async function noSidewaysScroll(page: Page) {
+	const [wide, view] = await page.evaluate(() => [
+		document.documentElement.scrollWidth,
+		document.documentElement.clientWidth
+	]);
+	expect(wide).toBeLessThanOrEqual(view);
+}
+
+/** A finger moving sideways across the cards. */
+export async function swipe(page: Page, from: number, to: number) {
+	const cards = page.locator('.hb-columns');
+	const box = (await cards.boundingBox())!;
+	for (const [type, x] of [
+		['pointerdown', from],
+		['pointerup', to]
+	] as const)
+		await cards.dispatchEvent(type, {
+			pointerId: 7,
+			pointerType: 'touch',
+			isPrimary: true,
+			clientX: x,
+			clientY: box.y + 40,
+			bubbles: true
+		});
+}
+
+export const tasks = (page: Page, surface: AppSurface) =>
+	page
+		.getByRole('navigation', { name: surface === 'phone' ? 'Main tabs' : 'Pages' })
+		.getByRole('button', { name: /^Tasks/ });
+
+export async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
+	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
+	await page
+		.getByRole('button', { name: /^Open chat with / })
+		.first()
+		.click();
+	const chat = page.getByRole('complementary', { name: / chat$/ });
+	await expect(chat).toBeVisible();
+	await captureBoardState(page, info, 'agents-tab-chat');
+	await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
+	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close / }));
+}
+
+export async function checkPhoneTaskDetail(page: Page, info: TestInfo) {
+	await page
+		.getByRole('region', { name: 'Waiting', exact: true })
+		.locator('.hb-open')
+		.first()
+		.click();
+	const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
+	const close = detail.getByRole('button', { name: 'Close viewer', exact: true });
+	await expect(detail).toBeVisible();
+	await captureBoardState(page, info, 'task-detail');
+	await expectClearOfPhoneStatusBar(detail.getByRole('heading', { level: 2 }).first());
+	await expectClearOfPhoneStatusBar(close);
+	await close.click();
+}
 
 function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) {
 	const host = window as unknown as Record<string, never> & {
@@ -54,20 +142,35 @@ function installSample([surface, home]: [AppSurface, OwnerHomeSnapshot | null]) 
 export async function appBoard(
 	page: Page,
 	surface: AppSurface,
-	options: { scheme?: 'light' | 'dark'; answers?: boolean; state?: string } = {}
+	options: {
+		scheme?: 'light' | 'dark';
+		answers?: boolean;
+		state?: string;
+		viewport?: { width: number; height: number };
+		home?: OwnerHomeSnapshot;
+	} = {}
 ) {
-	const { scheme = 'light', answers = true, state = 'online' } = options;
-	await page.setViewportSize(sizes[surface]);
+	const { scheme = 'light', answers = true, state = 'online', viewport, home } = options;
+	await page.setViewportSize(viewport ?? sizes[surface]);
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	if (surface === 'mac') await projectFixture(page);
 	else await remotePhoneFixture(page, state);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript(installSample, [surface, answers ? sampleHome() : null] as [
+	const snapshot = answers ? (home ?? sampleHome()) : null;
+	await page.addInitScript(installSample, [surface, snapshot] as [
 		AppSurface,
 		OwnerHomeSnapshot | null
 	]);
 	await page.goto('/');
+}
+
+export async function openBoardProjects(page: Page, surface: AppSurface) {
+	const phone = surface === 'phone';
+	const navigation = page.getByRole('navigation', { name: phone ? 'Main tabs' : 'Pages' });
+	if (phone) await navigation.getByText('More', { exact: true }).click();
+	await navigation.getByRole('button', { name: 'Projects', exact: true }).click();
+	await page.getByRole('button', { name: 'Open projects', exact: true }).click();
 }
 
 export const sent = (page: Page) =>

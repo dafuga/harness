@@ -12,6 +12,9 @@ extension VaultRootView {
             let privateOfferFresh = await privateFresh
             let fresh = legacyFresh || privateOfferFresh
             guard !Task.isCancelled else { return }
+            notifications.pendingCount = model.connections.reduce(0) { sum, conn in
+                sum + conn.requests.count + conn.adds.count + conn.imports.count + (conn.privateOffer == nil ? 0 : 1)
+            }
             let openedFromNotification = resolveNotification(target, at: connection)
             if alertsEnabled, fresh, !openedFromNotification {
                 await notifications.notify()
