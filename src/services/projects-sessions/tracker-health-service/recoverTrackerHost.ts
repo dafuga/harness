@@ -14,6 +14,8 @@ import type {
 } from './recoverTrackerHost.types';
 
 const failuresBeforeRestart = 2;
+/** A loaded computer has taken 40 s to answer. Only a longer silence counts as hung. */
+const statusDeadline = 45_000;
 /** The shortest time between restarts. A restart rarely fixes a stall at once, so it waits longer. */
 const restartGap = { unanswered: 120_000, dispatch: 900_000 };
 /** The standing item that collects every self-recovery restart. */
@@ -47,8 +49,8 @@ async function probe(
 	now: number
 ): Promise<TrackerRecoveryFailure | null> {
 	try {
-		const status = (await trackerHealthRequest(config, '/status')) as TrackerRecoveryStatus;
-		return trackerRecoveryFailure(status, config.node, now);
+		const status = await trackerHealthRequest(config, '/status', undefined, statusDeadline);
+		return trackerRecoveryFailure(status as TrackerRecoveryStatus, config.node, now);
 	} catch {
 		return { kind: 'unanswered', reason: 'the status call did not answer' };
 	}

@@ -18,6 +18,16 @@ import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
 import { preferredClaudeRoute } from './preferredClaudeRoute';
 import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
+import { geminiOverflowRungs } from './trackerEscalation';
+
+export function geminiTaskHold(item: TrackerModelItem, repository?: string): string | null {
+	const buildFlexity = [item.project, item.agent, item.title, repository].some((name) =>
+		/buildflexity/i.test(name ?? '')
+	);
+	return buildFlexity && trackerTaskRoute(item) === 'live-deploy'
+		? 'Gemini is unavailable for BuildFlexity preprod or production deploys'
+		: null;
+}
 
 // model-status.md before the reset: the cheapest Claude rung by task type, then Sonnet high, then Opus high.
 function claudeRoute(item: TrackerModelItem, ladder: TrackerModelRung[], restricted: boolean) {
@@ -64,8 +74,9 @@ function codexRoute(item: TrackerModelItem, ids: TrackerModelRung[], type: Track
 export function trackerModelRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ preferred, claude, restrictions, cfg, table }: SelectionContext
+	context: SelectionContext
 ): ClaudeRoute {
+	const { preferred, claude, restrictions, cfg, table } = context;
 	const restricted = restrictions.length > 0;
 	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
 	const type = trackerTaskType(item);
@@ -73,7 +84,34 @@ export function trackerModelRoute(
 		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude }) ??
 		fixedTaskRoute(item, ladder, type, table);
 	if (chosen) return chosen;
-	if (claude) return claudeRoute(item, ladder, restricted);
+	if (claude || (context.geminiClaudeFallback && type !== 'computer-use'))
+		return claudeRoute(item, ladder, restricted);
+	if (geminiForTask(item, type, context))
+		return {
+			steps: geminiOverflowRungs(ladder, context.geminiPlacement === 'neon'),
+			why: 'Gemini automatic placement'
+		};
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
+}
+
+function geminiForTask(
+	item: TrackerModelItem,
+	type: TrackerTaskType,
+	{ geminiPlacement, restrictions }: SelectionContext
+) {
+	if (geminiPlacement === 'neon')
+		return (
+			!restrictions.length &&
+			['simple', 'default', 'hard'].includes(type) &&
+			trackerTaskRoute(item) === 'default'
+		);
+	const allowed =
+		geminiPlacement === 'overflow' || (geminiPlacement === 'simple' && type === 'simple');
+	return (
+		allowed &&
+		!restrictions.length &&
+		type !== 'computer-use' &&
+		trackerTaskRoute(item) === 'default'
+	);
 }

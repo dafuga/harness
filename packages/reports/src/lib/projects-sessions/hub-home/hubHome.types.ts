@@ -157,7 +157,7 @@ export interface HomeLimit {
 
 export interface HomeSubscription {
 	id: string;
-	provider: 'claude' | 'codex';
+	provider: 'claude' | 'codex' | 'gemini';
 	plan: string | null;
 	account: string | null;
 	readAt: string;

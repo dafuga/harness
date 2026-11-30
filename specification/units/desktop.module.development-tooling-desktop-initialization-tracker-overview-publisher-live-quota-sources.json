@@ -11,15 +11,25 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/liveQuotaSources.ts"
 		],
-		"symbols": ["liveQuotaSources"]
+		"symbols": ["liveQuotaSources", "startQuotaRefresh"]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "startQuotaRefresh.sources",
+				"type": "QuotaSource[]",
+				"required": false
+			}
+		],
 		"outputs": [
 			{
 				"name": "liveQuotaSources",
 				"type": "QuotaSource[]"
+			},
+			{
+				"name": "startQuotaRefresh",
+				"type": "()"
 			}
 		],
 		"errors": [],
@@ -36,6 +46,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "startQuotaRefresh",
+				"inputs": [
+					{
+						"name": "startQuotaRefresh.sources",
+						"type": "QuotaSource[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "startQuotaRefresh",
+						"type": "()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -48,6 +76,11 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-codex-quota-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-gemini-quota-source",
 			"via": "import",
 			"origin": "derived"
 		}
