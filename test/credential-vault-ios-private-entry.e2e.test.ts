@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { VaultExecutorKeyRepository } from '../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import type { PrivateBrowserPhoneOffer } from '../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserExecutorFixture, vaultBroker } from './support/credential-vault/broker';
+import type { SignedOffer } from './support/credential-vault/signedOffer.types';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
 
@@ -73,11 +73,6 @@ async function enterPrivately(
 	} finally {
 		await executor.close();
 	}
-}
-
-interface SignedOffer {
-	offer: PrivateBrowserPhoneOffer;
-	signature: string;
 }
 
 /** Signs with the iPhone sources; a requested path makes the payload a challenge request. */

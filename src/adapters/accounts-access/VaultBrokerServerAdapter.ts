@@ -7,6 +7,7 @@ import {
 	privateBrowserPhonePaths,
 	type PrivateBrowserPhoneService
 } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import {
 	VaultWireValidator,
@@ -94,7 +95,7 @@ export class VaultBrokerServerAdapter {
 			port < 0 ||
 			port > 65_535
 		) {
-			throw new Error('Invalid private browser phone listener configuration.');
+			throw new ExpectedCliError('Invalid private browser phone listener configuration.');
 		}
 		const phone = this.createListener(this.phoneRoutes);
 		await new Promise<void>((resolve, reject) => {
@@ -103,7 +104,8 @@ export class VaultBrokerServerAdapter {
 		});
 		this.phone = phone;
 		const address = phone.address();
-		if (!address || typeof address === 'string') throw new Error('Phone listener unavailable.');
+		if (!address || typeof address === 'string')
+			throw new ExpectedCliError('Phone listener unavailable.');
 		return address.port;
 	}
 
@@ -204,9 +206,7 @@ function nativeQueueRoutes(
 function privateRoutes(delivery: PrivateBrowserPhoneService): Record<string, Route> {
 	return {
 		[privateBrowserPhonePaths.challenge]: route(vaultProof, (proof) => delivery.challenge(proof)),
-		[privateBrowserPhonePaths.offer]: route(vaultProof, (proof) => ({
-			offer: delivery.activeOffer(proof) ?? null
-		})),
+		[privateBrowserPhonePaths.offer]: route(vaultProof, (proof) => delivery.signedOffer(proof)),
 		[privateBrowserPhonePaths.submit]: route(vaultProof, async (proof) => ({
 			status: (await delivery.submit(proof)) ? 'completed' : 'unavailable'
 		})),

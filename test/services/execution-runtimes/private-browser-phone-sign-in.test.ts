@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { generateKeyPair, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { privateBrowserPhonePaths } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import {
 	bindRequest,
@@ -25,6 +26,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
 	state = mkdtempSync('/tmp/pb-signin-');
+	new VaultExecutorKeyRepository(state).create();
 });
 afterEach(() => rmSync(state, { recursive: true, force: true }));
 const executor = (trusted: object[] = []) =>

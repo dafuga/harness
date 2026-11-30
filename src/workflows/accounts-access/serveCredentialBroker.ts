@@ -12,12 +12,14 @@ import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerSe
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
 import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
 import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
 import type {
 	CredentialBrokerOptions,
 	PrivateBrowserExecutorOptions,
-	PrivateBrowserRuntime
+	PrivateBrowserRuntime,
+	PrivateBrowserTrust
 } from './serveCredentialBroker.types';
 
 /** Starts the broker on its Unix socket and sweeps leases every second until closed. */
@@ -39,7 +41,11 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	const broker = new VaultBrokerService(devices, audit);
 	const keeper = new VaultLeaseKeeperService(broker, audit, join(options.state, 'run'));
 	const privateBrowser = executor
-		? await preparePrivateBrowser(executor, devices, trusted)
+		? await preparePrivateBrowser(executor, {
+				devices,
+				trusted,
+				signOffer: createOfferSigner(options.state, options.origin)
+			})
 		: undefined;
 	const server = new VaultBrokerServerAdapter({
 		broker,
@@ -74,8 +80,7 @@ function fileTrust(devices: VaultDevice[], executor?: PrivateBrowserExecutorOpti
 
 async function preparePrivateBrowser(
 	options: PrivateBrowserExecutorOptions,
-	devices: VaultDeviceRepository,
-	trusted: VaultDevice[]
+	{ devices, trusted, signOffer }: PrivateBrowserTrust
 ): Promise<PrivateBrowserRuntime> {
 	const pinned = trusted.some(
 		({ id, role }) => id === options.agent.deviceId && role === 'approver'
@@ -97,6 +102,7 @@ async function preparePrivateBrowser(
 	}
 	const delivery = new PrivateBrowserPhoneService({
 		devices,
+		signOffer,
 		gate,
 		viewerGrant: viewer?.grant,
 		submitField: options.submitField

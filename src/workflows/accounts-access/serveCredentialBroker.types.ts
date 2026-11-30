@@ -1,6 +1,7 @@
 // @harness-uid u_ydbpwntlfp
 import type { JWTVerifyGetKey } from 'jose';
 import type { VaultDeviceRepository } from '../../repositories/accounts-access/VaultDeviceRepository';
+import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import type { PrivateBrowserAgentAdapter } from '../../adapters/execution-runtimes/PrivateBrowserAgentAdapter';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
@@ -47,6 +48,12 @@ export interface PrivateBrowserPhoneSignIn {
 	/** Google's stable account id for the one person allowed to bind a phone. */
 	subject: string;
 	keys?: JWTVerifyGetKey;
+}
+
+export interface PrivateBrowserTrust {
+	devices: VaultDeviceRepository;
+	trusted: VaultDevice[];
+	signOffer: PrivateBrowserPhoneConfig['signOffer'];
 }
 
 export interface PhoneSignInHandler {
