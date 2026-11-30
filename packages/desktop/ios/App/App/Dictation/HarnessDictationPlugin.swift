@@ -5,7 +5,7 @@ import UIKit
 public final class HarnessDictationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "HarnessDictationPlugin"
     public let jsName = "HarnessDictation"
-    public let pluginMethods = [
+    public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnCallback),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]

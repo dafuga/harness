@@ -14,7 +14,11 @@ export function macDictationBundleId(): string {
 export function stageMacDictation(app: string): void {
 	const plist = join(app, 'Contents/Info.plist');
 	for (const key of ['NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription'])
-		execFileSync('/usr/libexec/PlistBuddy', ['-c', `Add :${key} string "${plistValue(key)}"`, plist]);
+		execFileSync('/usr/libexec/PlistBuddy', [
+			'-c',
+			`Add :${key} string "${plistValue(key)}"`,
+			plist
+		]);
 
 	execFileSync('/usr/bin/xcrun', [
 		'swiftc',
