@@ -56,16 +56,14 @@ export function trackerWatchdogPort(
 	};
 }
 const minute = 60_000;
-/** One message per half hour, sooner while more alerts than one message holds are waiting. */
+/** Prompt cadence and the byte budget for the 80x24 Chief of Staff pane. */
 const cosInterval = 30 * minute;
 const backlogInterval = 5 * minute;
-/** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
 const cosMessageLimit = 450;
 const cosBatchLimit = 4;
 const cosAlertPreviewLength = 200;
 const rowSeparator = ' | ';
 
-/** Group decisions separately and fit complete previews before reducing the batch. */
 function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	if (!alerts.length) return [];
 	const batch = [alerts[0]];
@@ -136,7 +134,6 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		}
 	};
 }
-/** Decisions and outages cannot wait behind the routine cadence. */
 function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
