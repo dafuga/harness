@@ -16,6 +16,7 @@
 			"vaultChallengeMs",
 			"VaultDeviceRepository",
 			"VaultDeviceRepository.constructor",
+			"VaultDeviceRepository.enroll",
 			"VaultDeviceRepository.issue",
 			"VaultDeviceRepository.issueSigned",
 			"VaultDeviceRepository.authenticate",
@@ -24,6 +25,7 @@
 			"VaultDevice",
 			"VaultDevice",
 			"VaultChallenge",
+			"VaultChallengeEntry",
 			"VaultSignedChallengeScope"
 		]
 	},
@@ -53,6 +55,11 @@
 				"type": "() => number",
 				"required": false,
 				"description": "Clock in Unix milliseconds; defaults to Date.now."
+			},
+			{
+				"name": "VaultDeviceRepository.enroll.device",
+				"type": "VaultDevice",
+				"required": true
 			},
 			{
 				"name": "VaultDeviceRepository.issue.deviceId",
@@ -159,6 +166,24 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "VaultDeviceRepository.enroll",
+				"inputs": [
+					{
+						"name": "VaultDeviceRepository.enroll.device",
+						"type": "VaultDevice",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultDeviceRepository.enroll",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "VaultDeviceRepository.issue",
 				"inputs": [

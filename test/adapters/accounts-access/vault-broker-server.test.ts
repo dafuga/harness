@@ -137,6 +137,7 @@ async function servedPrivateOffer() {
 	let delivery: PrivateBrowserPhoneService | undefined;
 	const run = await served(sessionUid, ({ devices, clock }) => {
 		delivery = new PrivateBrowserPhoneService({
+			signOffer: () => 'synthetic-signature',
 			devices,
 			gate,
 			now: () => clock.now,
@@ -186,7 +187,7 @@ async function verifyPrivateOffer() {
 	await expect(run.client.call(offerPath, {})).rejects.toMatchObject({ status: 400 });
 	const poll = await signRoute(offerPath);
 	const response = await run.client.call<{ offer: PrivateBrowserPhoneOffer }>(offerPath, poll);
-	expect(response).toEqual({ offer });
+	expect(response).toEqual({ offer, signature: 'synthetic-signature' });
 	await expect(run.client.call(offerPath, poll)).rejects.toMatchObject({ status: 401 });
 	const copied = await signRoute(offerPath, { requestId: offer.requestId });
 	await expect(run.client.call(offerPath, copied)).rejects.toMatchObject({ status: 400 });

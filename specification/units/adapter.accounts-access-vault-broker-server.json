@@ -4,7 +4,7 @@
 	"uid": "u_eltmiglca4",
 	"kind": "adapter",
 	"title": "VaultBrokerServerAdapter",
-	"responsibility": "Serves the Credential Vault broker as JSON over an owner-only Unix socket.",
+	"responsibility": "Serves the Credential Vault broker over an owner-only Unix socket and optionally exposes its limited private-browser phone routes on loopback.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -16,6 +16,7 @@
 			"VaultBrokerServerAdapter",
 			"VaultBrokerServerAdapter.constructor",
 			"VaultBrokerServerAdapter.listen",
+			"VaultBrokerServerAdapter.listenPhone",
 			"VaultBrokerServerAdapter.close",
 			"VaultBrokerServerConfig",
 			"VaultBrokerServerConfig",
@@ -30,6 +31,11 @@
 				"type": "VaultBrokerServerConfig",
 				"required": true,
 				"description": "Broker, lease keeper, enrolled device repository, socket path, optional peer UID lookup, and optional private browser delivery sharing the same device repository."
+			},
+			{
+				"name": "VaultBrokerServerAdapter.listenPhone.port",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -39,9 +45,14 @@
 				"description": "The socket path, once listening with mode 0600 in a 0700 directory."
 			},
 			{
+				"name": "VaultBrokerServerAdapter.listenPhone",
+				"type": "Promise<number>",
+				"description": "The bound IPv4 loopback port serving the exact native phone routes."
+			},
+			{
 				"name": "VaultBrokerServerAdapter.close",
 				"type": "Promise<void>",
-				"description": "Resolves after the server closes and the socket file is removed."
+				"description": "Resolves after both listeners close and the Unix socket file is removed."
 			}
 		],
 		"errors": [
@@ -78,13 +89,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "VaultBrokerServerAdapter.listenPhone",
+				"inputs": [
+					{
+						"name": "VaultBrokerServerAdapter.listenPhone.port",
+						"type": "number",
+						"required": true,
+						"description": "Loopback port in the range 0–65535. Zero asks the operating system for an available port."
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultBrokerServerAdapter.listenPhone",
+						"type": "Promise<number>",
+						"description": "The bound IPv4 loopback port serving the exact native phone routes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects if private-browser delivery is absent, the port is invalid or already in use, or a phone listener is already active."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "VaultBrokerServerAdapter.close",
 				"inputs": [],
 				"outputs": [
 					{
 						"name": "VaultBrokerServerAdapter.close",
 						"type": "Promise<void>",
-						"description": "Resolves after the server closes and the socket file is removed."
+						"description": "Resolves after both listeners close and the Unix socket file is removed."
 					}
 				],
 				"errors": [],
@@ -115,6 +152,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "repository.accounts-access-vault-device",
 			"via": "import",

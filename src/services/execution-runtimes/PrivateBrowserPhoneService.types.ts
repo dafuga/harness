@@ -26,6 +26,8 @@ export interface PrivateBrowserPhoneConfig {
 	devices: VaultDeviceRepository;
 	viewerGrant?: { deviceId: string; approve(code: string): boolean };
 	now?: () => number;
+	/** Signs an offer with the executor's installed key, which the phone app pins. */
+	signOffer(deviceId: string, offer: PrivateBrowserPhoneOffer): string;
 	/**
 	 * Recheck the reviewed tab, origin, fields and action before submitting.
 	 * Plaintext is UTF-8 for one field, or a validated ordered JSON string array for several.
