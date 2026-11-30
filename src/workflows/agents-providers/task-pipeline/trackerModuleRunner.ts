@@ -1,0 +1,140 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { buildModulePrompt, capText } from './escalationPolicy';
+import type {
+	ModuleExecutionInput,
+	ModuleExecutionResult,
+	TrackerShowPayload
+} from './taskPipeline.types';
+
+const execFileAsync = promisify(execFile);
+
+export async function runTrackerModuleSession(
+	root: string,
+	input: ModuleExecutionInput,
+	signal: AbortSignal,
+	pollMs = 15_000
+): Promise<ModuleExecutionResult> {
+	const started = Date.now();
+	const title = `${input.feature} ${input.module.id}: ${input.module.title}`.slice(0, 68);
+	const prompt = buildModulePrompt(input);
+	try {
+		const childId = await createAndLaunchChild(root, input, { title, prompt });
+		return await waitForTrackerChild(root, childId, { started, pollMs, signal });
+	} catch (error) {
+		return {
+			ok: false,
+			summary: `Tracker launch failed for ${input.module.id}`,
+			error: error instanceof Error ? capText(error.message, 1500) : 'Tracker launch failed',
+			durationMs: Date.now() - started
+		};
+	}
+}
+
+async function createAndLaunchChild(
+	root: string,
+	input: ModuleExecutionInput,
+	copy: { title: string; prompt: string }
+): Promise<string> {
+	const addArgs = [
+		'add',
+		copy.title,
+		'--parent',
+		input.trackerItem,
+		'--computer',
+		input.host,
+		'--model',
+		input.rung.model,
+		'--notes',
+		copy.prompt,
+		'--json'
+	];
+	const { stdout } = await execFileAsync('tracker', addArgs, { cwd: root, timeout: 30_000 });
+	const created = JSON.parse(stdout) as { id?: string; item?: { id?: string } };
+	const childId = created.id ?? created.item?.id;
+	if (!childId) throw new Error('tracker add did not return a child item id');
+	await execFileAsync(
+		'tracker',
+		['launch', childId, '--computer', input.host, '--model', input.rung.model],
+		{ cwd: root, timeout: 30_000 }
+	);
+	return childId;
+}
+
+async function waitForTrackerChild(
+	root: string,
+	childId: string,
+	opts: { started: number; pollMs: number; signal: AbortSignal }
+): Promise<ModuleExecutionResult> {
+	while (!opts.signal.aborted) {
+		const { stdout } = await execFileAsync('tracker', ['show', childId, '--json'], {
+			cwd: root,
+			timeout: 20_000
+		});
+		const outcome = parseTrackerPoll(
+			childId,
+			JSON.parse(stdout) as TrackerShowPayload,
+			opts.started
+		);
+		if (outcome) return outcome;
+		await delay(opts.pollMs, opts.signal);
+	}
+	return { ok: false, summary: `Aborted waiting for ${childId}`, error: 'aborted' };
+}
+
+function parseTrackerPoll(
+	childId: string,
+	item: TrackerShowPayload,
+	started: number
+): ModuleExecutionResult | null {
+	const latest = item.runs?.at(-1);
+	const metrics = readRunMetrics(latest, started);
+	if (item.status === 'done') {
+		return {
+			ok: true,
+			commit: extractCommit(item.done_note),
+			summary: capText(item.done_note ?? `Tracker child ${childId} done`, 300),
+			...metrics
+		};
+	}
+	if (latest?.state === 'finished' && latest.outcome !== 'done') {
+		const reason = latest.outcome ?? 'failed';
+		return {
+			ok: false,
+			summary: `Tracker child ${childId} finished with ${reason}`,
+			error: `tracker child ${childId} outcome: ${reason}`,
+			...metrics
+		};
+	}
+	return null;
+}
+
+function readRunMetrics(
+	latest: NonNullable<TrackerShowPayload['runs']>[number] | undefined,
+	started: number
+) {
+	return {
+		inputTokens: latest?.input_tokens ?? 0,
+		outputTokens: latest?.output_tokens ?? 0,
+		durationMs: latest?.duration_ms ?? Date.now() - started
+	};
+}
+
+function extractCommit(note?: string): string | undefined {
+	const match = note?.match(/\bcommit[:\s]+([0-9a-f]{7,40})\b/i);
+	return match?.[1];
+}
+
+function delay(ms: number, signal: AbortSignal): Promise<void> {
+	return new Promise((resolve) => {
+		const timer = setTimeout(resolve, ms);
+		signal.addEventListener(
+			'abort',
+			() => {
+				clearTimeout(timer);
+				resolve();
+			},
+			{ once: true }
+		);
+	});
+}

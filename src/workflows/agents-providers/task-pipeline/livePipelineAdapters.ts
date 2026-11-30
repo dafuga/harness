@@ -5,35 +5,38 @@ import { promisify } from 'node:util';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { placeLiveHost } from './capacityGuard';
 import {
-	buildIntegrationReviewPrompt,
-	buildModulePrompt,
-	buildTriagePrompt,
-	capText
-} from './escalationPolicy';
+	extractTokens,
+	runClaudeOneShot,
+	runLiveIntegrationReview,
+	runLiveTriage
+} from './claudeOneShot';
+import { buildModulePrompt, capText } from './escalationPolicy';
 import { readLiveQuota } from './quotaGuard';
 import type {
-	ClaudeJsonOutput,
-	IntegrationReviewResult,
 	ModuleExecutionInput,
 	ModuleExecutionResult,
 	ModuleVerificationResult,
 	PipelineAdapters,
-	PipelineModuleContract,
-	PipelinePlan,
-	TriageDecision
+	PipelineModuleContract
 } from './taskPipeline.types';
+import { runTrackerModuleSession } from './trackerModuleRunner';
 
 const execFileAsync = promisify(execFile);
 
-export function createLivePipelineAdapters(root: string): PipelineAdapters {
+export function createLivePipelineAdapters(
+	root: string,
+	runner: 'local' | 'tracker' = 'local'
+): PipelineAdapters {
 	const git = new GitAdapter(root);
 	const worktreeBase = resolve(root, '.cache', 'harness', 'pipeline-worktrees');
-
 	return {
 		isMock: false,
 		checkQuota: (provider) => readLiveQuota(provider, root),
 		placeHost: (kind, excludeHosts) => placeLiveHost(kind, excludeHosts, root),
-		runModule: (input, signal) => runLiveModule(git, worktreeBase, input, signal),
+		runModule: (input, signal) =>
+			runner === 'tracker'
+				? runTrackerModuleSession(root, input, signal)
+				: runLiveModule(git, worktreeBase, input, signal),
 		verifyModule: (module, execution, signal) => verifyLiveModule(root, module, execution, signal),
 		landModule: (module, execution, targetBranch) =>
 			landLiveModule(git, module, execution, targetBranch),
@@ -54,13 +57,18 @@ async function runLiveModule(
 	const worktree = join(worktreeBase, `${input.runId}-${input.module.id}-a${input.attemptNumber}`);
 	await rm(worktree, { recursive: true, force: true });
 	await git.run(['worktree', 'add', '--detach', worktree, input.baseBranch]);
-	const prompt = buildModulePrompt(input);
 	const started = Date.now();
 	try {
-		const raw = await runClaudeOneShot(worktree, input.rung.model, prompt, signal);
+		const raw = await runClaudeOneShot(
+			worktree,
+			input.rung.model,
+			buildModulePrompt(input),
+			signal
+		);
 		const tokens = extractTokens(raw);
-		const wtGit = new GitAdapter(worktree);
-		const commit = await ensureModuleCommit(wtGit, input.module);
+		const commit = raw.is_error
+			? undefined
+			: await ensureModuleCommit(new GitAdapter(worktree), input.module);
 		return {
 			ok: !raw.is_error && Boolean(commit),
 			commit,
@@ -124,68 +132,6 @@ async function landLiveModule(
 	return { landedCommit };
 }
 
-async function runLiveTriage(
-	root: string,
-	module: PipelineModuleContract,
-	failures: readonly string[],
-	signal: AbortSignal
-): Promise<TriageDecision> {
-	const model = 'claude-sonnet-5-5';
-	const raw = await runClaudeOneShot(root, model, buildTriagePrompt(module, failures), signal);
-	const tokens = extractTokens(raw);
-	const parsed = parseJsonObject(raw.result ?? '');
-	const action =
-		parsed?.action === 'retry-with-hint' || parsed?.action === 'contract-gap'
-			? parsed.action
-			: 'escalate';
-	const hint =
-		typeof parsed?.hint === 'string' && parsed.hint.trim()
-			? parsed.hint.trim()
-			: 'Escalate to next rung and verify all contract invariants.';
-	return { action, hint, model, inputTokens: tokens.input, outputTokens: tokens.output };
-}
-
-async function runLiveIntegrationReview(
-	root: string,
-	plan: PipelinePlan,
-	landedCommits: readonly { moduleId: string; commit: string }[],
-	signal: AbortSignal
-): Promise<IntegrationReviewResult> {
-	const model = 'claude-sonnet-5-5';
-	const raw = await runClaudeOneShot(
-		root,
-		model,
-		buildIntegrationReviewPrompt(plan, landedCommits),
-		signal
-	);
-	const tokens = extractTokens(raw);
-	const parsed = parseJsonObject(raw.result ?? '');
-	return {
-		approved: parsed?.approved !== false,
-		summary:
-			typeof parsed?.summary === 'string' && parsed.summary.trim()
-				? parsed.summary.trim()
-				: capText(raw.result ?? 'Integration review complete.', 240),
-		model,
-		inputTokens: tokens.input,
-		outputTokens: tokens.output
-	};
-}
-
-async function runClaudeOneShot(
-	cwd: string,
-	model: string,
-	prompt: string,
-	signal: AbortSignal
-): Promise<ClaudeJsonOutput> {
-	const { stdout } = await execFileAsync(
-		'claude',
-		['-p', '--model', model, '--output-format', 'json', '--dangerously-skip-permissions', prompt],
-		{ cwd, signal, timeout: 600_000, maxBuffer: 8 * 1024 * 1024 }
-	);
-	return JSON.parse(stdout) as ClaudeJsonOutput;
-}
-
 async function ensureModuleCommit(
 	wtGit: GitAdapter,
 	module: PipelineModuleContract
@@ -195,25 +141,6 @@ async function ensureModuleCommit(
 		await wtGit.run(['commit', '-m', `feat: implement ${module.id} ${module.title.slice(0, 40)}`]);
 	}
 	return (await wtGit.run(['rev-parse', 'HEAD'])).trim();
-}
-
-function extractTokens(raw: ClaudeJsonOutput): { input: number; output: number } {
-	const u = raw.usage;
-	const input =
-		(u?.input_tokens ?? 0) +
-		(u?.cache_creation_input_tokens ?? 0) +
-		(u?.cache_read_input_tokens ?? 0);
-	return { input, output: u?.output_tokens ?? 0 };
-}
-
-function parseJsonObject(text: string): Record<string, unknown> | null {
-	const match = text.match(/\{[\s\S]*\}/);
-	if (!match) return null;
-	try {
-		return JSON.parse(match[0]) as Record<string, unknown>;
-	} catch {
-		return null;
-	}
 }
 
 async function recordLiveNote(root: string, trackerItem: string, message: string): Promise<void> {
