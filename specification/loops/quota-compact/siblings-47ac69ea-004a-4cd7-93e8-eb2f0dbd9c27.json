@@ -1,0 +1,492 @@
+{
+	"schemaVersion": 1,
+	"revision": "a26d012c316f9c01d34328cf34397367e8d29a58",
+	"bugClass": {
+		"id": "inline-hub-quota-history",
+		"title": "Duplicate quota analytics rendered inline on Home",
+		"cause": "A default Home surface duplicates a Hub quota implementation by rendering account history, quota resets, or model analytics inline instead of keeping that content in its intended quota view.",
+		"criteria": "Classify another site when runtime code renders quota reset/history/model analytics within its default Home surface using a duplicate quota subscription or Home-specific usage/pill components or selectors. Any one of those inline content mechanisms qualifies independently; generic quota or usage displays alone do not.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "HubQuotaSubscription",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "HubHomeUsageList",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "HubHomeQuotaPills",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": ".hh-q-history",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hh-q-panels",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hh-usage-columns",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": ".hb-quota",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<HubHomeUsageList",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<HubHomeQuotaPills",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<HubQuotaSubscription",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"hub",
+			"home",
+			"quota",
+			"history",
+			"usage",
+			"analytics"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": ".svelte",
+				"weight": 3
+			},
+			{
+				"contains": "src/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -4
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10536,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "b00ff0a9c7f4a7071825",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeCards.svelte",
+			"line": 149,
+			"lastLine": 149,
+			"score": 26,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubQuotaSubscription",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "<HubQuotaSubscription",
+					"weight": 3
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 3,
+			"evidence": "Lines 145–149 render each quota subscription inside the `HubHomeCard` with `section=\"quota\"`, so the Home card shows quota inline. The excerpt shows a compact subscription summary; it does not establish a runtime incident."
+		},
+		{
+			"id": "18f8bd282cf1e2b0af73",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeUsage.svelte",
+			"line": 43,
+			"lastLine": 44,
+			"score": 26,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubHomeUsageList",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "<HubHomeUsageList",
+					"weight": 3
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 3,
+			"evidence": "Lines 40–44 render Home-specific `HubHomeUsageList` components for model use and top tasks/sessions when `rows.models.length` is nonzero. This is inline usage analytics in the `hub-home` component; the condition limits rendering when there are no model rows."
+		},
+		{
+			"id": "e5916642ca2cf2ea41ae",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeHeader.svelte",
+			"line": 211,
+			"lastLine": 211,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubHomeQuotaPills",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "<HubHomeQuotaPills",
+					"weight": 3
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 2,
+			"evidence": "Line 211 renders `HubHomeQuotaPills` in the Home header whenever `view.quota` has entries, placing Home-specific quota pills inline. The condition limits rendering to nonempty quota data."
+		},
+		{
+			"id": "423d2a82881f1ddc343b",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeUsage.svelte",
+			"line": 6,
+			"lastLine": 6,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubHomeUsageList",
+					"weight": 5
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 2,
+			"evidence": "`HubHomeUsage.svelte` lines 4–7 imports `homeQuotaUsage`, `HubHomeUsageList`, and usage-row helpers; line 15 derives usage from quota usage and the current time. This is a Home-specific usage component path triggered by its `view`; the excerpt does not show its parent render or any limiting condition."
+		},
+		{
+			"id": "2465814081431695dfa9",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeCards.svelte",
+			"line": 31,
+			"lastLine": 31,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubQuotaSubscription",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`HubHomeCards.svelte` lines 19–31 imports `HubQuotaSubscription.svelte`, alongside Home components, establishing a possible Home-related path. The excerpt contains no render site or trigger showing that the subscription is used for inline quota analytics."
+		},
+		{
+			"id": "03e000812782286a4d69",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeHeader.svelte",
+			"line": 18,
+			"lastLine": 18,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubHomeQuotaPills",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`HubHomeHeader.svelte` lines 6–18 imports `HubHomeQuotaPills`, establishing a Home-specific quota-pills dependency, but the excerpt does not show that it renders quota reset/history/model analytics or the conditions under which it is used."
+		},
+		{
+			"id": "7c16e9cea5018e96b944",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeQuota.svelte",
+			"line": 9,
+			"lastLine": 9,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubQuotaSubscription",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`HubHomeQuota.svelte` lines 5–9 imports `HubQuotaSubscription` in a Home-named component, but this excerpt does not show the subscription being rendered or analytics content. Its visible trigger is non-null quota at lines 18–20; the excerpt provides no evidence that the subscription is used on that path."
+		},
+		{
+			"id": "195eaf17b645827c94c3",
+			"path": "packages/reports/src/lib/styles/hub-home/board.css",
+			"line": 105,
+			"lastLine": 110,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`board.css` lines 105–110 style `.hh-home .hb-quota`; this establishes quota styling within a Home selector, but not that runtime Home renders quota reset/history/model analytics or duplicates a quota subscription. The excerpt shows no trigger or limiting condition."
+		},
+		{
+			"id": "560726dd6c564ee63d6b",
+			"path": "packages/reports/src/lib/styles/hub-home/board-phone.css",
+			"line": 34,
+			"lastLine": 34,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`board-phone.css` lines 34–45 styles `.hb-quota` within `.hh-home` at phone widths, showing a Home quota display layout. The excerpt does not establish that it contains reset/history/model analytics or a duplicate quota subscription."
+		},
+		{
+			"id": "85662e3a5104ed3c250c",
+			"path": "packages/reports/src/lib/styles/hub-home/board-phone.css",
+			"line": 45,
+			"lastLine": 45,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e628923b15865177e806",
+			"path": "packages/reports/src/lib/styles/hub-home/board.css",
+			"line": 114,
+			"lastLine": 121,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c747b56c7f481542d12",
+			"path": "packages/reports/src/lib/styles/hub-home/board.css",
+			"line": 124,
+			"lastLine": 124,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "909e05c0ec91d69750e1",
+			"path": "packages/reports/src/lib/styles/hub-home/usage.css",
+			"line": 91,
+			"lastLine": 91,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-usage-columns",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20bcbbfb9c72f5e29274",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeQuota.svelte",
+			"line": 33,
+			"lastLine": 40,
+			"score": 26,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "HubQuotaSubscription",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "<HubQuotaSubscription",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 31–40 render detailed subscriptions and panels inside the quota component’s “Subscription details” disclosure. The evidence places this content in the quota view rather than default Home."
+		},
+		{
+			"id": "4e7952ee3751d667fe23",
+			"path": "packages/hub/tests/e2e/hub-home.spec.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-q-history",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 112–114 show history checks only after opening the `quota` dialog and expanding “Subscription details.” This places history in the quota view, not inline on default Home."
+		},
+		{
+			"id": "d6de7199a4c2d524daa3",
+			"path": "packages/reports/src/lib/styles/hub-home/quota-modal.css",
+			"line": 4,
+			"lastLine": 4,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-q-panels",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–4 identify `.hh-q-panels` as quota modal panels and show only CSS styling. No inline Home rendering mechanism is established."
+		},
+		{
+			"id": "1a1afa1840321df7cdcc",
+			"path": "packages/reports/src/lib/styles/hub-home/quota-modal.css",
+			"line": 110,
+			"lastLine": 118,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-q-history",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`packages/reports/src/lib/styles/hub-home/quota-modal.css` lines 110–118 styles history chart columns under `.hh-home .hh-q-history-col`, but this is CSS only and does not establish runtime rendering of analytics on the default Home surface."
+		},
+		{
+			"id": "aa00dae7f6f2c2d8e93d",
+			"path": "packages/reports/src/lib/styles/hub-home/board-phone.css",
+			"line": 7,
+			"lastLine": 7,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hb-quota",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 3–8 show responsive styling for `.hb-quota`; they establish layout only, with no quota history, analytics, or duplicate subscription rendering."
+		},
+		{
+			"id": "8adc1cfd366933155442",
+			"path": "packages/reports/src/lib/styles/hub-home/usage.css",
+			"line": 34,
+			"lastLine": 34,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-usage-columns",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 29–34 show CSS for `.hh-usage-columns` only. Styling does not establish runtime rendering of inline analytics."
+		},
+		{
+			"id": "4969d7a441fcbf778092",
+			"path": "specification/designs/hub-home/mockup/quota-modal.css",
+			"line": 3,
+			"lastLine": 3,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ".hh-q-panels",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`specification/designs/hub-home/mockup/quota-modal.css` lines 1–8 describes quota modal panels and history chart in a mockup stylesheet. It does not show runtime rendering within the default Home surface."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/inline-hub-quota-history.json"
+}

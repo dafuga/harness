@@ -2,7 +2,7 @@
 	"name": "quota-compact",
 	"goal": "Prove the shared Hub Home quota stays compact and displays weekly, five-hour and credit readings while model usage breakdown stays collapsed.",
 	"createdAt": "2026-11-30T18:48:18.831Z",
-	"updatedAt": "2026-11-30T18:56:55.739Z",
+	"updatedAt": "2026-11-30T19:20:42.313Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,17 +34,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T18:57:42.529Z",
+			"evidence": "Use compact weekly and five-hour readings with formatted credits, and keep subscription details and model usage breakdown closed by default."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T19:15:26.540Z",
+			"evidence": "Same five cases and fixed runtime: red at 607d2a116a, unchanged command passed 5/5 at a26d012c31 on harbor-mbp-2."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T19:20:42.313Z",
+			"evidence": "siblings-47ac69ea-004a-4cd7-93e8-eb2f0dbd9c27.json"
 		},
 		{
 			"id": "verify",

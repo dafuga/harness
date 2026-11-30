@@ -4,7 +4,7 @@
 	"uid": "u_q7wkm4nd2s",
 	"kind": "function",
 	"title": "hubQuotaWindows",
-	"responsibility": "Picks each subscription's weekly limit as its main quota bar, keeps Claude's 5-hour window as a secondary line and words that line.",
+	"responsibility": "Selects the primary and secondary subscription quota windows and formats their labels for the compact summary and detailed view.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -29,7 +29,8 @@
 			{
 				"name": "compactMainLabel.limit",
 				"type": "HomeLimit",
-				"required": true
+				"required": true,
+				"description": "The primary quota window selected for the subscription."
 			},
 			{
 				"name": "shortLine.limit",
@@ -49,6 +50,11 @@
 				"name": "quotaWindows",
 				"type": "{ main: HomeLimit | undefined; short: HomeLimit | undefined; others: HomeLimit[] }",
 				"description": "The weekly limit when known (never the 5-hour window), the 5-hour limit and the remaining limits."
+			},
+			{
+				"name": "compactMainLabel",
+				"type": "string",
+				"description": "Weekly for the account-wide weekly window, or the provider's label for another primary window."
 			},
 			{
 				"name": "shortLine",
@@ -91,17 +97,19 @@
 					{
 						"name": "compactMainLabel.limit",
 						"type": "HomeLimit",
-						"required": true
+						"required": true,
+						"description": "The primary quota window selected for the subscription."
 					}
 				],
 				"outputs": [
 					{
 						"name": "compactMainLabel",
-						"type": "unknown"
+						"type": "string",
+						"description": "Weekly for the account-wide weekly window, or the provider's label for another primary window."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "shortLine",
