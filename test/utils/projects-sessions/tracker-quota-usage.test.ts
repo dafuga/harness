@@ -46,7 +46,7 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 		const project = join(root, 'claude', `-home-tracker-attempts-${attempt}-worktree`);
 		await fixture(join(project, 'session.jsonl'), [claude(1, 2), claude(1, 20)]);
 		await fixture(join(project, 'session', 'subagents', 'agent.jsonl'), [claude(2, 5)]);
-		const cwd = `/private/tracker/attempts/${attempt}/worktree`;
+		const cwd = `/home/tracker/.local/state/tracker/managed/${attempt}/worktree`;
 		await fixture(join(root, 'codex', '2026', '11', '29', 'rollout.jsonl'), [
 			{ type: 'session_meta', payload: { cwd } },
 			codex('gpt-6.2-sol', 2),
