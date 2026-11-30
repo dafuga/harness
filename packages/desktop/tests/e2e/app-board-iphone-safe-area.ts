@@ -1,66 +1,12 @@
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
-import type {
-	HomeAgent,
-	HomeOpenAsk,
-	OwnerHomeSnapshot
-} from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { captureBoardState, noSidewaysScroll, openBoardProjects, tasks } from './app-board-fixture';
-import { sampleHome } from './app-board-sample';
-import { ago } from './app-board-sample-work';
+import { nov30SessionSubtitle, sampleHomeWithLongSession } from './app-board-sample';
+
+export { nov30SessionSubtitle, sampleHomeWithLongSession };
 
 /** iPhone 16 Pro Max logical CSS viewport and Dynamic Island / home indicator insets. */
 export const phoneProMax = { width: 440, height: 956 };
 export const proMaxInsets = { top: 62, bottom: 34 };
-const takeoverTitle = 'Harness container browser: private takeover for card entry';
-export const nov30SessionSubtitle = `${takeoverTitle} · daniel-primary-mbp`;
-
-/** MOCK DATA. Adds the Nov 30 named session with a long subtitle for safe-area and truncation checks. */
-export function sampleHomeWithLongSession(): OwnerHomeSnapshot {
-	const home = sampleHome();
-	const since = ago(12);
-	const agent: HomeAgent = {
-		id: 'harness-takeover',
-		name: 'harness',
-		state: 'needs-you',
-		sessions: 1,
-		tasks: [
-			{
-				itemId: 'harness-takeover',
-				title: takeoverTitle,
-				machine: 'daniel-primary-mbp'
-			}
-		],
-		subAgents: { sessions: 0, tasks: [] },
-		itemId: 'harness-takeover',
-		task: takeoverTitle,
-		machine: 'daniel-primary-mbp',
-		model: 'claude-sonnet-5-5',
-		since,
-		question: 'Ready for private card entry takeover?',
-		messages: []
-	};
-	const ask: HomeOpenAsk = {
-		itemId: 'harness-takeover',
-		agentId: 'harness-takeover',
-		agentName: 'harness',
-		title: takeoverTitle,
-		question: 'Ready for private card entry takeover?',
-		options: [
-			{ label: 'Start takeover', effect: 'Opens the private browser session.', recommended: true },
-			{ label: 'Wait', effect: 'Keeps the session paused.' }
-		],
-		since
-	};
-	const chief = {
-		...home.agents[0],
-		task: 'Watching sessions across Harness container browser private takeover and desktop sync'
-	};
-	return {
-		...home,
-		agents: [chief, agent, ...home.agents.slice(1)],
-		openAsks: [ask, ...(home.openAsks ?? [])]
-	};
-}
 
 /** Asserts that a complete header frame (and every visible child control) clears the top safe area. */
 export async function expectHeaderClearsSafeArea(header: Locator, label: string) {
@@ -138,6 +84,17 @@ async function auditSheetsAndScopes(page: Page, info: TestInfo) {
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 	await expectHeaderClearsSafeArea(page.locator('.hh-topbar'), 'Home topbar');
 	await expectBottomBarClearsIndicator(tabs, 'Home bottom tabbar');
+	const [tabBox, dockBox] = [
+		(await tabs.boundingBox())!,
+		(await page.locator('.hd-bar').boundingBox())!
+	];
+	expect
+		.soft(tabBox.height, 'Bottom tab bar is taller with safe-area padding')
+		.toBeGreaterThanOrEqual(106);
+	expect
+		.soft(dockBox.y + dockBox.height, 'Agents dock sits above bottom tab bar')
+		.toBeLessThanOrEqual(tabBox.y + 1);
+	await captureBoardState(page, info, 'promax-home');
 	for (const scope of ['Work', 'Personal', 'Both']) {
 		await page.getByRole('button', { name: scope, exact: true }).click();
 		await expectHeaderClearsSafeArea(page.locator('.hh-topbar'), `Home (${scope})`);

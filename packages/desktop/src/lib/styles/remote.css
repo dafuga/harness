@@ -171,15 +171,13 @@ html[data-environment='capacitor'] .hp-reply-drawer-sheet {
 	}
 }
 @media (max-width: 719px) {
+	html[data-environment='capacitor'] {
+		--hs-tabbar-height: calc(74px + env(safe-area-inset-bottom, 0px));
+	}
 	html[data-environment='capacitor'] .hs-tabbar {
-		padding-bottom: calc(var(--hx-space-6) + env(safe-area-inset-bottom));
-	}
-	html[data-environment='capacitor'] .hs-shell {
-		padding-bottom: calc(132px + env(safe-area-inset-bottom));
-	}
-	html[data-environment='capacitor'] body:has(.hs-tabbar) .hh-home .hd-bar {
-		bottom: calc(58px + env(safe-area-inset-bottom));
-		padding-block: var(--hx-space-8);
+		z-index: 45;
+		padding: var(--hx-space-10) var(--hx-space-8)
+			calc(var(--hx-space-16) + env(safe-area-inset-bottom, 0px));
 	}
 }
 @media (max-width: 640px) {
