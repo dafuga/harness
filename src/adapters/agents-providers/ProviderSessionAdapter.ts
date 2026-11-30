@@ -49,12 +49,10 @@ export class ProviderSessionAdapter {
 	}
 
 	private observeGemini(line: string): void {
-		try {
-			const parsed = JSON.parse(line) as { conversation_id?: string };
-			if (parsed?.conversation_id) this.state.sessionId ??= parsed.conversation_id;
-		} catch {
-			// Ignore non-JSON lines.
-		}
+		const info = parseGeminiObservation(line);
+		if (!info) return;
+		if (info.sessionId) this.state.sessionId ??= info.sessionId;
+		if (info.peak !== undefined) this.observePeak(info.peak);
 	}
 
 	sample(): SessionObservation {
@@ -118,4 +116,23 @@ function providerEvent(line: string): LiveProviderEvent | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+interface GeminiLine {
+	event?: string;
+	conversation_id?: string;
+	step_update?: { usage?: { input_tokens?: unknown } };
+	result?: { usage?: { input_tokens?: unknown } };
+}
+
+function parseGeminiObservation(line: string): { sessionId?: string; peak?: number } | undefined {
+	const raw = providerEvent(line) as GeminiLine | undefined;
+	if (!raw) return undefined;
+	return { sessionId: raw.conversation_id, peak: geminiPeakTokens(raw) };
+}
+
+function geminiPeakTokens(raw: GeminiLine): number | undefined {
+	const tokens = raw.step_update?.usage?.input_tokens ?? raw.result?.usage?.input_tokens;
+	if (typeof tokens === 'number' && Number.isSafeInteger(tokens) && tokens >= 0) return tokens;
+	return raw.event === 'init' ? 0 : undefined;
 }

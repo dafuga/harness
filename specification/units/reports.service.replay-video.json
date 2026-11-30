@@ -9,9 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"packages/reports/src/routes/api/replay-video/replay-video-service/ReplayVideoService.ts"
+			"packages/reports/src/routes/api/replay-video/replay-video-service/ReplayVideoService.ts",
+			"packages/reports/src/routes/api/replay-video/replay-video-service/ReplayVideoService.types.ts",
+			"packages/reports/src/routes/api/replay-video/replay-video-service/ReplayVideoUnavailableError.ts"
 		],
-		"symbols": ["ReplayVideoService", "ReplayVideoService.constructor", "ReplayVideoService.create"]
+		"symbols": [
+			"ReplayVideoService",
+			"ReplayVideoService.constructor",
+			"ReplayVideoService.create",
+			"ReplayVideoUnavailableError",
+			"ReplayVideoUnavailableError"
+		]
 	},
 	"contract": {
 		"origin": "declared",

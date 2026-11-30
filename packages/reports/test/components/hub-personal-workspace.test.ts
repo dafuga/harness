@@ -1,0 +1,182 @@
+import { describe, expect, test } from 'vitest';
+import { render } from 'svelte/server';
+import {
+	buildAgentDetail,
+	buildDashboardTiles,
+	buildGlobalAlerts,
+	buildReplyPairs,
+	mergedAgentSummaries,
+	mergedCalendarEntries
+} from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace';
+import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
+import type {
+	PersonalWorkspaceActions,
+	PersonalWorkspaceSnapshot
+} from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+
+const now = Date.parse('2026-12-01T12:00:00Z');
+
+const view: HomeView = {
+	overview: null,
+	agents: [
+		{
+			id: 'atlas',
+			name: 'Atlas',
+			state: 'needs-you',
+			sessions: 1,
+			tasks: [],
+			subAgents: { sessions: 0, tasks: [] },
+			itemId: 'item-1',
+			task: 'Approve release',
+			machine: 'mbp',
+			model: 'claude',
+			since: '2026-12-01T11:20:00Z',
+			question: 'Approve the release?',
+			messages: []
+		}
+	],
+	openAsks: [
+		{
+			itemId: 'item-1',
+			agentId: 'atlas',
+			agentName: 'Atlas',
+			title: 'Approve release',
+			question: 'Approve?',
+			options: [],
+			since: '2026-12-01T11:20:00Z'
+		}
+	],
+	reminders: [],
+	controlled: [],
+	plans: [],
+	schedule: [],
+	pastDue: [],
+	quota: [],
+	projects: [],
+	projectsFailed: false,
+	trackerProjects: null,
+	projectSnapshots: {},
+	work: [],
+	owner: true,
+	needsMac: false,
+	linkedComputers: 2,
+	connectMacHref: '/download',
+	computers: null,
+	trackerConnected: true,
+	quotaConnected: true,
+	now
+};
+
+const personal: PersonalWorkspaceSnapshot = {
+	mock: true,
+	scope: 'both',
+	agents: [
+		{
+			id: 'dad',
+			name: 'Dad',
+			kind: 'person',
+			scope: 'personal',
+			follows: ['Dad'],
+			tools: ['imessage', 'email', 'calendar'],
+			channels: ['Family chess']
+		},
+		{
+			id: 'family',
+			name: 'Family',
+			kind: 'agent',
+			scope: 'personal',
+			follows: ['Camille', 'Claire'],
+			tools: ['imessage'],
+			channels: []
+		}
+	],
+	drafts: [
+		{
+			id: '00000000-0000-4000-8000-000000000001',
+			revision: 1,
+			agentId: 'family',
+			channel: 'imessage',
+			to: 'Camille',
+			body: 'The 9th works for us. I will book the train tonight.',
+			originalBody: 'The 9th works for us. I will book the train tonight.',
+			status: 'draft',
+			editedByUser: false,
+			replyTaskId: 'reply-camille',
+			failureReason: null,
+			receipt: null,
+			history: [{ at: '2026-12-01T18:36:00Z', kind: 'created' }]
+		}
+	],
+	replyTasks: [
+		{
+			id: 'reply-camille',
+			title: 'Reply to Camille about the January visit',
+			agentId: 'family',
+			column: 'todo',
+			draftId: '00000000-0000-4000-8000-000000000001'
+		}
+	],
+	reminders: [
+		{ id: 'rem-1', title: 'Renew parking permit', dueAt: '2026-12-01T09:00:00Z', scope: 'personal' }
+	],
+	calendarItems: [
+		{ id: 'cal-1', title: 'Car service', startsAt: '2026-12-15T08:30:00Z', scope: 'personal' }
+	],
+	chess: {
+		agentId: 'dad',
+		fen: 'rnbqkbnr/pppppppp/8/5b2/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 4',
+		lastMove: { from: 'c8', to: 'f5', san: '3…Bf5' }
+	}
+};
+
+const actions: PersonalWorkspaceActions = {
+	setScope: async () => {},
+	createAgent: async () => {},
+	addTool: async () => {},
+	addChannel: async () => {},
+	removeChannel: async () => {},
+	sendChat: async () => {},
+	editDraft: async () => {},
+	sendDraft: async () => {},
+	discardDraft: async () => {}
+};
+
+describe('hubPersonalWorkspace projection and assembly', () => {
+	test('alerts always count both work and personal, and tiles split work and personal counts', () => {
+		const alerts = buildGlobalAlerts(view, personal);
+		expect(alerts.needsYou).toBe(2);
+		expect(alerts.remindersDue).toBe(1);
+		const tiles = buildDashboardTiles(view, personal);
+		const needs = tiles.find((t) => t.id === 'needs-you');
+		expect(needs).toMatchObject({ work: 1, personal: 1 });
+	});
+
+	test('merges work and personal agents, agent detail, calendar entries, and reply pairs', () => {
+		const agents = mergedAgentSummaries(view, personal);
+		expect(agents.map((a) => a.id)).toEqual(['atlas', 'dad', 'family']);
+		expect(agents.find((a) => a.id === 'dad')?.status.label).toBe('Your move');
+		const detail = buildAgentDetail('dad', view, personal);
+		expect(detail?.tools.length).toBe(3);
+		expect(detail?.channels[0]?.title).toBe('Family chess');
+		expect(mergedCalendarEntries(view, personal)).toHaveLength(2);
+		expect(buildReplyPairs(personal)).toHaveLength(1);
+	});
+
+	test('renders HubPersonalWorkspace with MOCK badge, scope switch, no Personal nav, and reply card', () => {
+		const { body } = render(HubPersonalWorkspace, {
+			props: {
+				view,
+				personal,
+				actions,
+				open: () => {},
+				send: async () => ({ status: 'sent', messageId: 'm1' }),
+				receipt: async () => ({ status: 'sent', messageId: 'm1' })
+			}
+		});
+		expect(body).toContain('MOCK');
+		expect(body).toContain('Show work, personal or both');
+		expect(body).toContain('Reply to Camille about the January visit');
+		expect(body).not.toMatch(/data-page="personal"/);
+	});
+});

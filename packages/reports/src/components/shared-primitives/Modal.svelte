@@ -8,6 +8,7 @@
 		open = false,
 		isOpen,
 		title = '',
+		clampTitle = false,
 		summary,
 		actions,
 		variant = 'image',
@@ -20,6 +21,7 @@
 		open?: boolean;
 		isOpen?: boolean;
 		title?: string;
+		clampTitle?: boolean;
 		summary?: string;
 		actions?: import('svelte').Snippet;
 		variant?: 'image' | 'text' | 'lightbox' | 'section';
@@ -96,12 +98,19 @@
 		<hx-header class="viewer-header" class:hh-dialog-head={variant === 'section'}>
 			{#if variant === 'section'}
 				<hx-div class="hh-dialog-titles">
-					<hx-h2 id={titleId} class="hh-dialog-title">{title}</hx-h2>
+					<hx-h2
+						id={titleId}
+						class="hh-dialog-title"
+						class:clamped-title={clampTitle}
+						title={clampTitle ? title : undefined}>{title}</hx-h2
+					>
 					{#if summary}<hx-p class="po-totals">{summary}</hx-p>{/if}
 				</hx-div>
 				{@render actions?.()}
 			{:else}
-				<hx-h2 id={titleId}>{title}</hx-h2>
+				<hx-h2 id={titleId} class:clamped-title={clampTitle} title={clampTitle ? title : undefined}
+					>{title}</hx-h2
+				>
 			{/if}
 			<hx-button
 				class:hh-icon-button={variant === 'section'}
@@ -118,6 +127,15 @@
 {/if}
 
 <style>
+	.clamped-title {
+		display: -webkit-box;
+		min-width: 0;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
 	/* Text dialogs should fit their recorded content instead of inheriting the viewport canvas. */
 	.viewer-dialog.text[open] {
 		box-sizing: border-box;

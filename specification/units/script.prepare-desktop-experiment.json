@@ -58,7 +58,7 @@
 		},
 		{
 			"unit": "service.native-picker-bridge",
-			"via": "import",
+			"via": "url",
 			"origin": "derived"
 		}
 	],

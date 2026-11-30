@@ -63,6 +63,11 @@ export function trackerManagedWorkingDirectory(directory: string, node: string, 
 	return privateRecord(join(attempt, 'working-directory')) ?? join(attempt, 'worktree');
 }
 
+/** The provider conversation an attempt recorded because its id cannot be derived. */
+export function trackerProviderSessionRecord(attempt: string): string | undefined {
+	return privateRecord(join(attempt, 'provider-session'));
+}
+
 export function trackerManagedEvidence(
 	directory: string,
 	receipt: TrackerManagedReceipt,

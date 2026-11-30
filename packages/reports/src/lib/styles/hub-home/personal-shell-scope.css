@@ -1,0 +1,110 @@
+/* @harness-uid u_ghhi57l6t6 */
+/* Scope switch, area tag and Home summary tiles for the Hub Pages shell. Tokens only, light and dark. */
+
+.hs-scope {
+	display: inline-flex;
+	flex: none;
+	gap: var(--hx-space-2);
+	padding: 3px;
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface);
+}
+
+.hs-scope-segment {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--hx-space-6);
+	min-height: 44px;
+	padding: 0 var(--hx-space-14);
+	border: 0;
+	border-radius: var(--hx-radius-small);
+	background: transparent;
+	color: var(--hx-color-text-supporting);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.hs-scope-segment[aria-pressed='true'] {
+	background: var(--hx-color-selected);
+	color: var(--hx-color-text);
+	box-shadow: inset 0 0 0 1px var(--hx-color-border-strong);
+}
+
+.hs-scope-icon,
+.hs-area-icon {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.hs-area-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-4);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	color: var(--hx-color-text-muted);
+}
+
+.hs-dashboard {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-24);
+}
+
+.hs-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: var(--hx-space-12);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hs-tile {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-4);
+	padding: var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface-raised);
+}
+
+.hs-tile-label {
+	font-size: var(--hx-type-size-xs);
+	color: var(--hx-color-text-muted);
+}
+
+.hs-tile-count {
+	font-size: var(--hx-type-size-lg, 22px);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hs-dashboard-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-12);
+}
+
+.hs-tabbar {
+	display: none;
+}
+
+.hs-more summary {
+	list-style: none;
+}
+
+.hs-more summary::-webkit-details-marker {
+	display: none;
+}

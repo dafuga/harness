@@ -8,8 +8,9 @@
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
-	import HubHomeBoard from '$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
+	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import { nativePersonalActions } from '../../utils/projects-sessions/nativePersonalActions';
 	import {
 		homeCosChat,
 		provideHomeCosChat
@@ -62,6 +63,10 @@
 			() => workspace.bridge?.homeOutgoing
 		);
 	if (!shared) setContext(hubSpecDocumentKey, source.loadDocument);
+	const personalActions = nativePersonalActions(
+		() => workspace.bridge?.homeOutgoing,
+		() => void source.sync()
+	);
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string>();
 	let dialog = $state<'create' | 'devices' | null>(null);
@@ -117,7 +122,15 @@
 					<hx-a class="po-action" href={resolve('/tracker')}>All Tracker items</hx-a>
 				</hx-div>
 			{:else}
-				<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />
+				<HubPersonalWorkspace
+					{view}
+					actions={personalActions}
+					{open}
+					send={source.send}
+					receipt={source.receipt}
+				>
+					{#snippet accountPanel()}{@render accountMenu()}{/snippet}
+				</HubPersonalWorkspace>
 				{#if source.settled && !source.home}{@render unread?.()}{/if}
 			{/if}
 		</hx-main>

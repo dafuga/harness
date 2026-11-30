@@ -8,8 +8,16 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts"],
-		"symbols": ["reserveLaunchDirectory", "prepareManagedLaunch"]
+		"source": [
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.types.ts"
+		],
+		"symbols": [
+			"reserveLaunchDirectory",
+			"prepareManagedLaunch",
+			"TrackerManagedPaths",
+			"TrackerCheckoutPlace"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -20,18 +28,8 @@
 				"required": true
 			},
 			{
-				"name": "prepareManagedLaunch.directory",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "prepareManagedLaunch.script",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "prepareManagedLaunch.briefPath",
-				"type": "string",
+				"name": "prepareManagedLaunch.paths",
+				"type": "TrackerManagedPaths",
 				"required": true
 			},
 			{
@@ -90,18 +88,8 @@
 				"name": "prepareManagedLaunch",
 				"inputs": [
 					{
-						"name": "prepareManagedLaunch.directory",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "prepareManagedLaunch.script",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "prepareManagedLaunch.briefPath",
-						"type": "string",
+						"name": "prepareManagedLaunch.paths",
+						"type": "TrackerManagedPaths",
 						"required": true
 					},
 					{

@@ -22,9 +22,12 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxCapture.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorkerClient.ts",
@@ -66,6 +69,7 @@
 			"trackerManagedToken",
 			"checkTrackerManagedReceipt",
 			"trackerManagedWorkingDirectory",
+			"trackerProviderSessionRecord",
 			"trackerManagedEvidence",
 			"hasManagedStartupEvidence",
 			"confirmManagedProviderStartup",
@@ -76,6 +80,9 @@
 			"trackerManagedProviderEnvironment",
 			"trackerClaudeAuthProblem",
 			"trustedCodexWorktree",
+			"trackerManagedResume",
+			"resumedProviderCommand",
+			"TrackerManagedResume",
 			"trackerManagedVerification",
 			"workerScript",
 			"launchTmux",
@@ -86,6 +93,8 @@
 			"listTrackerTmuxPanes",
 			"captureTrackerTmuxPane",
 			"trackerTmuxDraftSettled",
+			"hasClaudeConversation",
+			"findCodexConversation",
 			"closePaneNames",
 			"closePaneCandidate",
 			"killUnchangedPane",
@@ -320,6 +329,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerProviderSessionRecord.attempt",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerManagedEvidence.directory",
 				"type": "string",
 				"required": true
@@ -447,6 +461,36 @@
 			{
 				"name": "trustedCodexWorktree.worktree",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerManagedResume.stateDirectory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerManagedResume.input",
+				"type": "TrackerHostStartRequest",
+				"required": true
+			},
+			{
+				"name": "trackerManagedResume.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resumedProviderCommand.command",
+				"type": "TrackerManagedCommand",
+				"required": true
+			},
+			{
+				"name": "resumedProviderCommand.request",
+				"type": "TrackerHostStartRequest",
+				"required": true
+			},
+			{
+				"name": "resumedProviderCommand.crashed",
+				"type": "{ session: string; briefPath: string }",
 				"required": true
 			},
 			{
@@ -594,6 +638,26 @@
 			{
 				"name": "trackerTmuxDraftSettled.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "hasClaudeConversation.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasClaudeConversation.session",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "findCodexConversation.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findCodexConversation.attempt",
+				"type": "{ prior: string; worktree: string; since: number }",
 				"required": true
 			},
 			{
@@ -1308,6 +1372,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerProviderSessionRecord",
+				"inputs": [
+					{
+						"name": "trackerProviderSessionRecord.attempt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerProviderSessionRecord",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerManagedEvidence",
 				"inputs": [
 					{
@@ -1583,6 +1665,62 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerManagedResume",
+				"inputs": [
+					{
+						"name": "trackerManagedResume.stateDirectory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerManagedResume.input",
+						"type": "TrackerHostStartRequest",
+						"required": true
+					},
+					{
+						"name": "trackerManagedResume.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerManagedResume",
+						"type": "Promise<TrackerManagedResume | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resumedProviderCommand",
+				"inputs": [
+					{
+						"name": "resumedProviderCommand.command",
+						"type": "TrackerManagedCommand",
+						"required": true
+					},
+					{
+						"name": "resumedProviderCommand.request",
+						"type": "TrackerHostStartRequest",
+						"required": true
+					},
+					{
+						"name": "resumedProviderCommand.crashed",
+						"type": "{ session: string; briefPath: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resumedProviderCommand",
+						"type": "TrackerManagedCommand"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerManagedVerification",
 				"inputs": [
 					{
@@ -1846,6 +1984,52 @@
 					{
 						"name": "trackerTmuxDraftSettled",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasClaudeConversation",
+				"inputs": [
+					{
+						"name": "hasClaudeConversation.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasClaudeConversation.session",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasClaudeConversation",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findCodexConversation",
+				"inputs": [
+					{
+						"name": "findCodexConversation.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findCodexConversation.attempt",
+						"type": "{ prior: string; worktree: string; since: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCodexConversation",
+						"type": "Promise<string | undefined>"
 					}
 				],
 				"errors": [],
@@ -2381,6 +2565,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-tmux-windows",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-claude-unattended-resume",
 			"via": "import",
 			"origin": "derived"
 		},

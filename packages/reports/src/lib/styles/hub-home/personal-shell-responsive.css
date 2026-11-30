@@ -1,0 +1,132 @@
+/* @harness-uid u_5wq7ybd3nk */
+/* Responsive shell: tablet rail (720 to 1099px) and phone bottom tab bar (719px and down). */
+
+/* Tablet rail: icons only, the words stay for screen readers. */
+@media (min-width: 720px) and (max-width: 1099px) {
+	.hs-shell {
+		grid-template-columns: 72px minmax(0, 1fr);
+	}
+
+	.hs-brand,
+	.hs-nav-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.hs-nav-item {
+		justify-content: center;
+		padding: 0;
+	}
+
+	.hs-badge {
+		position: absolute;
+		margin: -8px 0 0 28px;
+	}
+
+	.hs-topbar,
+	.hs-page-head,
+	.hs-content {
+		padding-left: var(--hx-space-24);
+		padding-right: var(--hx-space-24);
+	}
+}
+
+/* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Reminders, Agents and More. */
+@media (max-width: 719px) {
+	.hs-shell {
+		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: 72px;
+	}
+
+	.hs-sidebar {
+		display: none;
+	}
+
+	.hs-tabbar {
+		position: fixed;
+		inset: auto 0 0 0;
+		z-index: 10;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--hx-space-2);
+		padding: var(--hx-space-6) var(--hx-space-8);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface-raised);
+	}
+
+	.hs-tabbar .hs-nav-item {
+		position: relative;
+		flex-direction: column;
+		justify-content: center;
+		gap: 2px;
+		padding: 12px var(--hx-space-2) 2px;
+		font-size: var(--hx-type-size-2xs);
+	}
+
+	.hs-tabbar .hs-badge {
+		position: absolute;
+		top: 2px;
+		right: 4px;
+		margin: 0;
+		min-width: 16px;
+		height: 16px;
+		line-height: 16px;
+		padding: 0 4px;
+		font-size: 10px;
+	}
+
+	.hs-more-list {
+		position: absolute;
+		bottom: 100%;
+		right: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--hx-space-4);
+		min-width: 180px;
+		padding: var(--hx-space-8);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-large);
+		background: var(--hx-color-surface-raised);
+	}
+
+	.hs-more {
+		position: relative;
+	}
+
+	.hs-topbar,
+	.hs-page-head,
+	.hs-content {
+		padding-left: var(--hx-space-16);
+		padding-right: var(--hx-space-16);
+	}
+
+	.hs-topbar {
+		padding-top: var(--hx-space-8);
+		padding-bottom: var(--hx-space-8);
+	}
+
+	.hs-page-head {
+		padding-top: var(--hx-space-16);
+	}
+
+	.hs-scope {
+		width: 100%;
+	}
+
+	.hs-scope-segment {
+		flex: 1;
+	}
+
+	/* Keep the bottom tab bar unobstructed by the floating agent-dock button on phone widths. */
+	.hs-tabbar {
+		z-index: 45;
+	}
+
+	.home-scheme .hd-launch {
+		bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+	}
+}

@@ -65,6 +65,8 @@ export type TrackerHostStartRequest = TrackerHostTarget & {
 	cpuBudget?: number;
 	/** "Project: title" for the tmux window and Claude Remote Control. */
 	sessionName?: string;
+	/** The crashed attempt on this computer whose checkout and conversation this one continues. */
+	resume?: { key: string };
 };
 
 export interface TrackerHostLaunchPort {

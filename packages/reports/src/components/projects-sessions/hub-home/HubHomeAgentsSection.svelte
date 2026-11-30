@@ -46,29 +46,32 @@
 </script>
 
 {#snippet card(id: string, name: string, agent: HomeAgent | undefined)}
-	<hx-li class="hh-agent-card" data-agent={id}>
-		<hx-span class="hh-agent-avatar" data-state={agent?.state} aria-hidden="true"
-			>{initials(name)}</hx-span
-		>
-		<hx-div class="hh-agent-who">
-			<hx-div class="hh-agent-line">
-				<hx-span class="hh-agent-name">{name}</hx-span>
-				{#if agent}
-					{@const tone = overviewTone(agent.state)}
-					<Pill tone={`hh-tone po-state po-${tone}`} state={tone}>{agentLabels[agent.state]}</Pill>
-				{/if}
-			</hx-div>
-			<hx-span class="hh-agent-activity" title={agent ? agentActivity(agent) : undefined}
-				>{agent ? agentActivity(agent) : 'Status unavailable'}</hx-span
-			>
-		</hx-div>
+	<hx-li class="hh-agent-card hh-agent-card-link" data-agent={id}>
 		<hx-button
 			type="button"
-			class="po-action hh-agent-chat"
+			class="hh-agent-hit"
 			aria-haspopup="dialog"
 			aria-label={`Open chat with ${name}`}
-			onclick={(event) => chat(id, event.currentTarget)}>Open chat</hx-button
+			onclick={(event) => chat(id, event.currentTarget)}
 		>
+			<hx-span class="hh-agent-avatar" data-state={agent?.state} aria-hidden="true"
+				>{initials(name)}</hx-span
+			>
+			<hx-div class="hh-agent-who">
+				<hx-div class="hh-agent-line">
+					<hx-span class="hh-agent-name">{name}</hx-span>
+					{#if agent}
+						{@const tone = overviewTone(agent.state)}
+						<Pill tone={`hh-tone po-state po-${tone}`} state={tone}>{agentLabels[agent.state]}</Pill
+						>
+					{/if}
+				</hx-div>
+				<hx-span class="hh-agent-activity" title={agent ? agentActivity(agent) : undefined}
+					>{agent ? agentActivity(agent) : 'Status unavailable'}</hx-span
+				>
+			</hx-div>
+			<hx-span class="hh-agent-arrow" aria-hidden="true">›</hx-span>
+		</hx-button>
 	</hx-li>
 {/snippet}
 

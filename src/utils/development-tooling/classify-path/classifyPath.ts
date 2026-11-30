@@ -25,9 +25,12 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 		return { ...base, classification: 'test' };
 	}
 	const identity = unitIdentity(relative, workspace.name);
-	return identity
-		? { ...base, classification: 'source', identity }
-		: { ...base, classification: 'other' };
+	if (identity) return { ...base, classification: 'source', identity };
+	// Route-local modules participate in impact analysis without defining endpoints of their own.
+	if (/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative)) {
+		return { ...base, classification: 'source' };
+	}
+	return { ...base, classification: 'other' };
 }
 
 function owningWorkspace(path: string, config: UnitsConfig): UnitsConfig['workspaces'][number] {
@@ -43,6 +46,7 @@ function isRegistry(path: string): boolean {
 	return (
 		path.startsWith(`${unitsDirectory}/`) ||
 		path.startsWith(`${scenariosDirectory}/`) ||
+		/^specification\/bug-classes\/[a-z0-9-]+\.json$/.test(path) ||
 		path === budgetsLedger
 	);
 }
