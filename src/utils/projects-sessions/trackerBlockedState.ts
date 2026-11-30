@@ -5,7 +5,7 @@ import type { TrackerBlockedState } from './trackerBlockedState.types';
 const itemIdPattern = /(?<![\w/#.-])(?=[a-z]{0,9}\d)(?=\d{0,9}[a-z])[a-z0-9]{6,10}(?![\w-]|\.\w)/gi;
 const nonItemTokens = new Set(['sha256', 'sha512', 'base32', 'base64', 'oauth2']);
 const workDependencyPattern =
-	/\b(?:(?:wait(?:ing|s)?\s+(?:(?:only|just)\s+)?(?:on|for)|blocked\s+(?:on|by)|depends?\s+on|pending)\s+(?:the\s+)?(?:box|harbor|nuc|mbp|mac|computer|machine|host|server|ci|build|deploy|release|pr|item|vendor|registrar|dns|upstream|external|third[- ]party|outside\s+party|support|client)|(?:daniel-primary-mbp|harbor-mbp|offline\s+(?:computer|machine|box|host)))\b/i;
+	/\b(?:(?:wait(?:ing|s)?\s+(?:(?:only|just)\s+)?(?:on|for)|blocked\s+(?:on|by)|depends?\s+on|pending)\s+(?:the\s+)?(?:box|grok-box|harbor|nuc|mbp|mac|computer|machine|host|server|infra|ci|build|deploy|release|pr|item|vendor|registrar|dns|upstream|external|third[- ]party|outside\s+party|support|client)|(?:grok-box|daniel-primary-mbp|harbor-mbp|offline\s+(?:computer|machine|box|host))|once\s+[\w.-]+\s+is\s+(?:back|online|reachable|up))\b/i;
 const prRefPattern = /\b(?:pr|pull|issue)\s*#\d+\b/i;
 
 /** @pure True when an item is parked until a future instant. */

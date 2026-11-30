@@ -11,6 +11,7 @@ import type {
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemInput } from './trackerItemInput';
+import { isBlockedOnWorkReason } from './trackerBlockedState';
 import { trackerItemTransitions } from './trackerItemTransitions';
 
 export type {
@@ -52,11 +53,16 @@ function updateFields(
 	return fields;
 }
 
+function closesNextStep(fields: TrackerItemFields): boolean {
+	return fields.status === 'ignored' || fields.needs_daniel === 0 || fields.deleted === 1;
+}
+
 function guardNextStep(fields: TrackerItemFields, item?: TrackerItemSnapshot): void {
-	if (!(fields.next_step ?? item?.next_step)) return;
+	const nextStep = fields.next_step ?? item?.next_step;
+	if (!nextStep) return;
 	if (fields.every ?? item?.every)
 		throw trackerItemError('recurring items cannot have a next step');
-	if (fields.status === 'ignored' || fields.needs_daniel === 0 || fields.deleted === 1)
+	if (!isBlockedOnWorkReason(String(nextStep)) && closesNextStep(fields))
 		throw trackerItemError('Daniel can close the next step with tracker move-on', 409);
 }
 
