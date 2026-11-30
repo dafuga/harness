@@ -235,8 +235,15 @@ operator verifies the stopped database and chooses a rollback.
   and suppresses delivery on that computer. On the primary Mac it also
   suppresses delivery of the matching receipt from MB2.
   Chief of Staff batches decisions ahead of routine updates, following urgent
-  safety alerts. Each preview starts with up to 200 characters of the original
-  alert, within the pane's composer limit.
+  safety alerts. Each preview shows the age and up to 200 characters of the
+  original alert, within the pane's composer limit. Routine alerts expire after
+  two hours. Urgent items, scheduler recovery failures and security or production
+  outages expire after 24 hours. An explicit resume or check time can end the
+  delivery window earlier. The watchdog rechecks item and condition state after
+  looking for receipts and immediately before submitting to the pane. It logs
+  discarded receipts with their reason and keeps delivery receipts by condition
+  across restarts and queue IDs. Answer-delivery warnings have their own check
+  for the outstanding answer and the run that can receive it.
   Use `tracker alert <id> "<message>" --peer` for session coordination. Tracker
   requires one running session on the target item and pins delivery to that
   run. Monitor alerts and requests for Chief of Staff use `tracker alert`.
@@ -588,7 +595,7 @@ For an explicitly qualified external watchdog bridge, use
 `watchdog-scan` (pane inventory or `null` when unavailable),
 `watchdog-nudge` (compare the supplied pane identity and return
 `{"sent":true|false}`), and `watchdog-cos` (deliver the alert IDs supplied
-in the batch and return the same receipt shape). The bridge owns any
+in the batch, show age from each alert's `at` timestamp, and return the same receipt shape). The bridge owns any
 cross-host reads. The direct tmux binding uses the default socket on the
 primary Mac and the `claude` and default sockets on MB2.
 
