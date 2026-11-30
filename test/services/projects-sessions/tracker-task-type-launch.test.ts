@@ -47,6 +47,14 @@ test('tracker launch --model starts exactly that model under the Claude preferen
 			expect(latestRun(host, id)).toMatchObject({ cli: 'codex', model, effort });
 			expect(latestRun(host, id).reason).toContain('explicit --model wins');
 		}
+		for (const kind of ['module-job', 'contract']) {
+			const job = await create(host, 'Synthetic restricted job', { kind });
+			const wrong = await host.api('POST', `/items/${job}/launch`, {
+				model: 'gpt-6.2-sol:medium',
+				computer: quotaNode
+			});
+			expect.soft(wrong.status).toBe(409);
+		}
 		const id = await create(host, 'Add a synthetic export');
 		const request = { model: 'gemini-4-neon:high', computer: quotaNode };
 		const refused = await host.api('POST', `/items/${id}/launch`, request);
@@ -71,7 +79,11 @@ test('each launch records its task type and chosen rung', () =>
 		for (const [title, type, rung, effort] of [
 			['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
 			['Design mockups for the synthetic view', 'design', 'fable', 'high'],
-			['Add the synthetic export view', 'default', 'sonnet', 'medium']
+			['Add the synthetic export view', 'default', 'sonnet', 'medium'],
+			['Build the synthetic module', 'module-job', 'haiku', 'medium'],
+			['Write the synthetic module contract', 'contract', 'sonnet', 'medium'],
+			['Repair the synthetic module contract', 'contract', 'sonnet', 'medium'],
+			['Review the synthetic module contract', 'contract', 'sonnet', 'medium']
 		]) {
 			const id = await create(host, title);
 			await launch(host, id);
