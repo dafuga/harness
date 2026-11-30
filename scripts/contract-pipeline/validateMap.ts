@@ -25,10 +25,7 @@ export function retainExternalBoundaries(
 				dependencies.push({
 					owner: id,
 					interface: registeredBinding(unit.id, dependency, scope),
-					need: ('Use the registered dependency. ' + dependency.responsibility).slice(
-						0,
-						400
-					)
+					need: ('Use the registered dependency. ' + dependency.responsibility).slice(0, 400)
 				});
 			}
 			return { ...unit, dependencies };
@@ -36,11 +33,13 @@ export function retainExternalBoundaries(
 	};
 }
 
-
-function registeredBinding(consumer: string, owner: PipelineScope['externals'][number], scope: PipelineScope) {
+function registeredBinding(
+	consumer: string,
+	owner: PipelineScope['externals'][number],
+	scope: PipelineScope
+) {
 	if (owner.symbols.length === 1) return owner.symbols[0].slice(0, 100);
-	const source = [...(scope.sources.get(consumer)?.values() ?? [])].join('
-');
+	const source = [...(scope.sources.get(consumer)?.values() ?? [])].join(' ');
 	const identifiers = new Set(source.match(/[A-Za-z_$][\w$]*/g));
 	return (owner.symbols.find((name) => identifiers.has(name)) ?? owner.id).slice(0, 100);
 }
