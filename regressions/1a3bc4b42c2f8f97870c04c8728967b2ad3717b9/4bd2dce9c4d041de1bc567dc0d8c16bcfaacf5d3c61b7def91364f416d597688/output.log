@@ -1,0 +1,34 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-KTbYl6/source
+
+ ❯ test/services/projects-sessions/watchdog-idle.test.ts (4 tests | 1 failed) 11ms
+   × nudges twice, then alerts, with a quota hold taking precedence 7ms
+     → expected 'alert' to be 'nudge' // Object.is equality
+   ✓ protects active, recent, blocked, closed, mismatched or already escalated sessions 1ms
+   ✓ prioritizes orchestrators and hand launches, taking one eligible pane per item 0ms
+   ✓ abandons observed sessions whose item closes or pane ends, while retaining missing items 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/watchdog-idle.test.ts > nudges twice, then alerts, with a quota hold taking precedence
+AssertionError: expected 'alert' to be 'nudge' // Object.is equality
+
+Expected: [32m"nudge"[39m
+Received: [31m"alert"[39m
+
+ ❯ test/services/projects-sessions/watchdog-idle.test.ts:36:41
+     34|  const second = service.plan({ ...input, runs: [run({ idleNudges: 1 })…
+     35|  const next = service.plan({ ...input, runs: [run({ idleNudges: 2 })] …
+     36|  expect.soft(second.actions[0]?.action).toBe('nudge');
+       |                                         ^
+     37|  expect(next.actions[0]?.action).toBe('alert');
+     38|  recordWatchdogOutcome('idle', { initial, second, next });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  22:36:44
+   Duration  3.66s (transform 103ms, setup 133ms, collect 27ms, tests 11ms, environment 0ms, prepare 29ms)
+
