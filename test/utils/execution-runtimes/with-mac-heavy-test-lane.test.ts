@@ -25,7 +25,11 @@ test('recognizes the standard suite commands without queuing routine type checks
 		['/bin/sh', '-c', 'vitest run --exclude "test/**/*.e2e.test.ts" test/queue.test.ts'],
 		['sh', '-c', "vitest run --exclude='test/desktop e2e/*.e2e.test.ts' test/queue.test.ts"],
 		['vitest', 'run', '--exclude', 'test/desktop e2e/*.e2e.test.ts', 'test/queue.test.ts'],
-		['vitest', 'run', '--exclude=test/**/*.e2e.test.ts', 'test/queue.test.ts']
+		['vitest', 'run', '--exclude=test/**/*.e2e.test.ts', 'test/queue.test.ts'],
+		['vitest', 'run', '--exclude', 'test/fixtures/test:e2e/*.test.ts', 'test/queue.test.ts'],
+		['vitest', 'run', '--exclude=test/fixtures/test:e2e/*.test.ts', 'test/queue.test.ts'],
+		['sh', '-c', 'vitest run --exclude "test/fixtures/test:e2e/*.test.ts" test/queue.test.ts'],
+		['/bin/sh', '-c', "vitest run --exclude='test/fixtures/test:e2e/*.test.ts' test/queue.test.ts"]
 	];
 	for (const command of unitCommands)
 		expect(isHeavyTestCommand(command), command.join(' ')).toBe(false);
