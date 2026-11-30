@@ -6,10 +6,15 @@ import {
 	trackerTimeZone
 } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import { wallClockToEpochMs } from '../../../helpers/attention-timing/wallClockToEpochMs';
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { readChiefReview } from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { pendingAnswers } from './trackerAnswerDelivery';
-import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isChiefReviewAlert,
+	isCosQuestion,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { conditionReceiptKey, cosReceiptReference } from './trackerHostCos';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -67,7 +72,36 @@ function conditionChanged(
 	if (request === undefined) return 'review-changed';
 	if (now >= scheduledAlertDeadline(request, at)) return 'time-window-passed';
 	if (!row) return undefined;
+	if (supersededByBlockedRun(store, alert, row)) return 'run-finished-blocked';
 	return itemChange(store, alert, row) ?? supersedingActivity(store, alert);
+}
+
+function supersededByBlockedRun(
+	store: TrackerPersistenceService,
+	alert: TrackerWatchdogAlert,
+	row: TrackerAcknowledgementRow
+) {
+	const { kind, reason, host, item_id, at } = alert;
+	if (
+		kind !== 'alert' ||
+		row.status !== 'blocked' ||
+		row.needs_daniel ||
+		row.chief_review ||
+		isCosQuestion(alert) ||
+		chiefReviewEmergency(kind, reason)
+	)
+		return false;
+	const runs = new TrackerRunReadRepository(store.database, store.node).list({ itemId: item_id });
+	return runs.some(
+		({ node, state, outcome, started_at, ended_at }) =>
+			node === host &&
+			state === 'finished' &&
+			outcome === 'blocked' &&
+			started_at != null &&
+			started_at <= at &&
+			ended_at != null &&
+			at < ended_at
+	);
 }
 
 function currentReviewRequest(raw: string | null | undefined, identity: string) {
