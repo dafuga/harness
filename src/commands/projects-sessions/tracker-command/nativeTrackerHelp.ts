@@ -22,7 +22,7 @@ export function printNativeTrackerHelp(): number {
 			'web-push setup --origin https://<hub> [--rotate]|status\n' +
 			'Watchdog: watchdog alerts | ack <receipt> | dry-run [--item ID]\n' +
 			'Peer coordination: alert <id> "<message>" --peer\n' +
-			'Host commands: health [--alert], supervise, service print|install|uninstall\n' +
+			'Host commands: health [--alert|--recover], supervise, service print|install|uninstall\n' +
 			'Ask review: flag queues a draft with Chief of Staff. Waiting-on-Daniel blocks and alerts go there too.\n' +
 			'Chief of Staff: review [id] --by "Chief of Staff", answer <id> "<answer>" --by "Chief of Staff",\n' +
 			'  or release <id> "<question>" --option "<label>=<effect>" --option "<label>=<effect>" --recommend N --by "Chief of Staff".\n' +
