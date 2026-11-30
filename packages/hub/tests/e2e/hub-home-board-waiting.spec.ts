@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
 import { captureNeedsYou } from './hub-home-capture';
+import { canaryAsk } from '../../../../scripts/needs-you-canary/canaryAsk';
 import {
 	pressOptionScript,
 	rowLabelsScript
@@ -36,11 +37,11 @@ for (const size of ['desktop', 'phone'] as const)
 		expect(await page.evaluate(rowLabelsScript('the sample account'))).toBeNull();
 		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(false);
 		await panel.getByRole('button', { name: 'Close viewer' }).click();
-		await showColumn(page, 'Needs you');
+		await page.goto('/');
+		await expect(page.locator('.hs-shell')).toHaveAttribute('data-page', 'home');
 		const readChoices = () => page.evaluate<string[] | null>(rowLabelsScript(question));
-		await readChoices();
-		await captureNeedsYou(page, `canary-board-${size}`);
 		await expect.poll(readChoices).toContain('List');
+		await captureNeedsYou(page, `canary-board-${size}`);
 		expect(await page.evaluate(pressOptionScript('the sample account', 'List'))).toBe(false);
 		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(true);
 		await expect
@@ -51,11 +52,26 @@ for (const size of ['desktop', 'phone'] as const)
 
 for (const size of ['desktop', 'phone'] as const)
 	test(`Needs you is first and never cut short (${size})`, async ({ page }) => {
-		await boardHome(page, size, 'dark', { questions: 6 });
+		const recentCanary = canaryAsk({
+			surface: 'web',
+			release: 'sample',
+			nonce: 'a0b1c2',
+			expected: 2,
+			byHand: false
+		});
+		const chats = await boardHome(page, size, 'dark', { questions: 30, recentCanary });
 		await showColumn(page, 'Needs you');
-		await expect(needCards(page).filter({ visible: true })).toHaveCount(7);
+		await expect(needCards(page).first()).toBeVisible();
+		await expect(needCards(page).filter({ hasText: recentCanary.marker })).toHaveCount(0);
 		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
 		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
+		await expect
+			.poll(() => page.evaluate(rowLabelsScript(recentCanary.marker)))
+			.toEqual(recentCanary.labels);
+		expect(await page.evaluate(pressOptionScript(recentCanary.marker, 'Canary B'))).toBe(true);
+		await expect
+			.poll(() => chats)
+			.toMatchObject([{ kind: 'answer', itemId: 'catalogue', option: 2, text: 'Canary B' }]);
 		await noSidewaysScroll(page, sizes[size].width);
 	});
 
