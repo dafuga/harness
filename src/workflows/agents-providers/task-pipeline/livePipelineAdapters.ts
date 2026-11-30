@@ -97,13 +97,17 @@ async function verifyLiveModule(
 	execution: ModuleExecutionResult,
 	signal: AbortSignal
 ): Promise<ModuleVerificationResult> {
-	const command = module.verificationCommand ?? `bun x vitest run ${module.testFiles.join(' ')}`;
+	const command = verificationLabel(module);
 	const commit = execution.commit;
 	if (!commit || !/^[a-f\d]{7,40}$/i.test(commit)) {
-		return { passed: false, command, outputTail: 'Missing or invalid worker commit.' };
+		return {
+			passed: false,
+			command: command ?? '',
+			outputTail: 'Missing or invalid worker commit.'
+		};
 	}
-	if (!module.verificationCommand?.trim() && module.testFiles.length === 0) {
-		return { passed: false, command, outputTail: 'No verification declared in the contract.' };
+	if (!command) {
+		return { passed: false, command: '', outputTail: 'No verification declared in the contract.' };
 	}
 	const git = new GitAdapter(root);
 	const worktree = await mkdtemp(join(tmpdir(), 'harness-module-proof-'));
@@ -120,6 +124,12 @@ async function verifyLiveModule(
 		await git.run(['worktree', 'remove', '--force', worktree]).catch(() => undefined);
 		await rm(worktree, { recursive: true, force: true });
 	}
+}
+
+function verificationLabel(module: PipelineModuleContract): string | undefined {
+	const command = module.verificationCommand?.trim();
+	if (command) return command;
+	return module.testFiles.length ? `bun x vitest run -- ${module.testFiles.join(' ')}` : undefined;
 }
 
 function executeVerification(module: PipelineModuleContract, cwd: string, signal: AbortSignal) {

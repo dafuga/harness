@@ -105,9 +105,12 @@ export interface PipelineResumeFlags {
 export interface TrackerShowPayload {
 	readonly status?: string;
 	readonly done_note?: string;
+	readonly notes_log?: readonly { readonly at: string; readonly text: string }[];
 	readonly runs?: readonly {
 		readonly state?: string;
 		readonly outcome?: string;
+		readonly started_at?: number | null;
+		readonly ended_at?: number | null;
 		readonly input_tokens?: number | null;
 		readonly output_tokens?: number | null;
 		readonly duration_ms?: number | null;
