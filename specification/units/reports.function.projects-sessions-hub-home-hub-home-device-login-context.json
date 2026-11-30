@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-home-device-login-context",
+	"uid": "u_k2r2kijevd",
+	"kind": "function",
+	"title": "hubHomeDeviceLoginContext",
+	"responsibility": "Owns the hubHomeDeviceLoginContext shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubHomeDeviceLoginContext.ts"
+		],
+		"symbols": ["provideHomeDeviceLogin", "homeDeviceLogin"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "provideHomeDeviceLogin.start",
+				"type": "HomeDeviceLogin",
+				"required": true
+			},
+			{
+				"name": "provideHomeDeviceLogin.open",
+				"type": "OpenHomeDeviceLogin",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "provideHomeDeviceLogin",
+				"type": "unknown"
+			},
+			{
+				"name": "homeDeviceLogin",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "provideHomeDeviceLogin",
+				"inputs": [
+					{
+						"name": "provideHomeDeviceLogin.start",
+						"type": "HomeDeviceLogin",
+						"required": true
+					},
+					{
+						"name": "provideHomeDeviceLogin.open",
+						"type": "OpenHomeDeviceLogin",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "provideHomeDeviceLogin",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "homeDeviceLogin",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "homeDeviceLogin",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeDeviceLoginContext.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeDeviceLoginContext.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

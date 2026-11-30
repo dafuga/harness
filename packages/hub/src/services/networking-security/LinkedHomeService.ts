@@ -4,6 +4,7 @@ import type { TrackerAttachmentDocument } from '../../../../../src/utils/project
 import { trackerAttachmentDocumentSchema } from '../../../../../src/utils/projects-sessions/trackerAttachmentDocumentBytes';
 import type {
 	HomeChatInput,
+	HomeDeviceLogin,
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -29,6 +30,31 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 		const timer = setTimeout(() => reject(new Error('timeout')), ms);
 		work.then(resolve, reject).finally(() => clearTimeout(timer));
 	});
+}
+
+async function startLinkedDeviceLogin(
+	shown: ReadonlyMap<string, OwnerHomeSnapshot>,
+	connections: ReadonlyMap<string, BrowserComputerService>,
+	intent: Parameters<HomeDeviceLogin>[0]
+) {
+	for (const [hostId, snapshot] of shown) {
+		const link = connections.get(hostId);
+		if (!link || !allowsDeviceLogin(snapshot, intent)) continue;
+		try {
+			if (await within(link.startDeviceLogin(intent), writeMs)) return true;
+		} catch (cause) {
+			if (cause instanceof RemoteFailure && cause.code === 'method-denied') continue;
+			return false;
+		}
+	}
+	return false;
+}
+
+function allowsDeviceLogin(snapshot: OwnerHomeSnapshot, intent: Parameters<HomeDeviceLogin>[0]) {
+	const machine = snapshot.liveOverview?.machines.find(({ name }) => name === intent.node);
+	if (!machine || machine.status === 'offline') return false;
+	const provider = machine.providerSignIns?.find((entry) => entry.provider === intent.provider);
+	return provider?.canStart && provider.status === 'missing';
 }
 
 /**
@@ -93,6 +119,9 @@ export class LinkedHomeService {
 		}
 		return null;
 	}
+
+	startDeviceLogin: HomeDeviceLogin = (intent) =>
+		startLinkedDeviceLogin(this.shown, this.open, intent);
 
 	/** Read from a linked computer that showed this document on an open ask. */
 	async readDocument(id: string): Promise<TrackerAttachmentDocument | null> {

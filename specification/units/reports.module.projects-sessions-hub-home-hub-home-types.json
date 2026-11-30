@@ -31,6 +31,8 @@
 			"HomeTrackerProject",
 			"HomeProviderPreference",
 			"OwnerHomeSnapshot",
+			"HomeDeviceLogin",
+			"OpenHomeDeviceLogin",
 			"TrackerHomeSource",
 			"OpenHomeSection",
 			"SendHomeChat",
@@ -54,6 +56,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
 			"via": "import",
 			"origin": "derived"
 		},

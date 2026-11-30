@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerDeviceSignInRoute } from './trackerDeviceSignInRoute';
 import { outgoingDraftPath } from '../tracker-outgoing-draft-service/outgoingDraftAgentApi';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerSupervisorService } from '../TrackerSupervisorService';
@@ -16,6 +17,8 @@ export function trackerCommandOrItemResponse(
 	runtime: TrackerNativeRuntimeService,
 	supervisor: TrackerSupervisorService
 ) {
+	const signIn = trackerDeviceSignInRoute(request, path, runtime);
+	if (signIn) return signIn;
 	if (path === outgoingDraftPath) return runtime.outgoingDrafts.route(request);
 	if (request.method === 'POST' && commands.has(path))
 		return runTrackerAutolaunchCommand(request, path, runtime);

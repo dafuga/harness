@@ -9,6 +9,8 @@
 	import { boardView } from './hubHomeBoardView';
 	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice, emptyColumn } from './hubHomeBoardText';
+	import HubHomeLoginRequest from './HubHomeLoginRequest.svelte';
+	import { homeLoginRequests } from './homeLoginRequests';
 	import HubHomeBoardStrip from './HubHomeBoardStrip.svelte';
 	import HubHomeBoardCards from './HubHomeBoardCards.svelte';
 	import HubHomeBoardDetail from './HubHomeBoardDetail.svelte';
@@ -30,6 +32,7 @@
 	} = $props();
 	const chat = homeCosChat();
 	const live = $derived(view.computers?.snapshot?.liveOverview);
+	const loginRequests = $derived(homeLoginRequests(live, view.now));
 	let project = $state('');
 	let search = $state('');
 	let chosen = $state<BoardColumnId>();
@@ -48,7 +51,7 @@
 			stored: null,
 			storedAt: null,
 			counts: counts as Record<BoardColumnId, number>,
-			needsYou: counts.needs,
+			needsYou: counts.needs + loginRequests.length,
 			now: view.now
 		});
 	});
@@ -89,7 +92,13 @@
 
 <hx-div class="hb-board" data-harness-component="hub-board">
 	<hx-h1 class="hh-sr" id="hh-title">Home board</hx-h1>
-	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {open} {showColumn} />
+	<HubHomeBoardStrip
+		view={{ ...view, openAsks: asks }}
+		{live}
+		{open}
+		{showColumn}
+		loginRequests={loginRequests.length}
+	/>
 	<hx-div class="hb-toolbar">
 		<hx-div class="hb-chips" role="group" aria-label="Filter by project">
 			<hx-button
@@ -135,7 +144,7 @@
 				aria-pressed={column === entry.id}
 				onclick={() => (chosen = entry.id)}
 			>
-				<hx-strong>{entry.total}</hx-strong>
+				<hx-strong>{entry.total + (entry.id === 'needs' ? loginRequests.length : 0)}</hx-strong>
 				<hx-span>{entry.label}</hx-span>
 			</hx-button>
 		{/each}
@@ -163,13 +172,18 @@
 					<hx-span class="hb-mark" aria-hidden="true"></hx-span>
 					<hx-h2 id={entry.id === 'needs' ? 'hh-needs-title' : undefined}>{entry.label}</hx-h2>
 					<hx-span class="hb-count"
-						>{entry.total}{entry.id === 'done'
+						>{entry.total + (entry.id === 'needs' ? loginRequests.length : 0)}{entry.id === 'done'
 							? board.partial
 								? ' in the last day'
 								: ' this week'
 							: ''}</hx-span
 					>
 				</hx-div>
+				{#if entry.id === 'needs' && loginRequests.length}
+					<hx-ul class="hh-needs-list" aria-label="Login requests">
+						{#each loginRequests as login (login.request.id)}<HubHomeLoginRequest {login} />{/each}
+					</hx-ul>
+				{/if}
 				{#if entry.cards.length}
 					<HubHomeBoardCards
 						cards={entry.cards}
@@ -177,7 +191,9 @@
 						now={view.now}
 						{show}
 					/>
-				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
+				{:else if entry.id !== 'needs' || !loginRequests.length}
+					<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>
+				{/if}
 				{#if entry.total > entry.cards.length}<hx-p class="hb-empty"
 						>{entry.total - entry.cards.length} older tasks are not listed</hx-p
 					>{/if}

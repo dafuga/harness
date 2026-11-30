@@ -1,5 +1,9 @@
 // @harness-uid u_btbtphcoba
 import { z } from 'zod';
+import {
+	deviceProviderInventory,
+	deviceSignInList
+} from '../../../utils/projects-sessions/trackerDeviceSignIn';
 import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWork';
 import { trackerResourceSample } from '../../../repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
 
@@ -27,6 +31,8 @@ export const trackerMachineSample = z.object({
 	node: z.string().min(1).max(128),
 	at: z.iso.datetime(),
 	runner: trackerRunnerSample,
+	device_providers: deviceProviderInventory.optional().catch(undefined),
+	device_sign_ins: deviceSignInList.optional().catch(undefined),
 	host_work: trackerHostWork.report.optional().catch(undefined),
 	// A malformed resource reading must not drop the launcher report beside it.
 	resources: trackerResourceSample.optional().catch(undefined)

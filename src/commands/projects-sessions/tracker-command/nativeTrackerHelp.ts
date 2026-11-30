@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { trackerDeviceSignInUsage } from './runTrackerDeviceSignIn';
 import { nativeTrackerAdapterUsage } from './nativeTrackerAdapterRequest';
 import { nativeTrackerJobHelp } from './nativeTrackerJobRequest';
 import { nativeTrackerCommands } from './nativeTrackerRequest';
@@ -12,6 +13,8 @@ export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
 			'Drafts: draft create <json-file> | draft list\n' +
+			trackerDeviceSignInUsage +
+			'\n' +
 			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
 			'Scheduling: unlaunch <id> [--never], launch on <id>\n' +
 			'Run work on another computer: host-work <ssh|colima> <computer> -- <command> [args...]\n' +

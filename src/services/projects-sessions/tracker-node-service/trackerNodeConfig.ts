@@ -9,6 +9,10 @@ import {
 	statSync
 } from 'node:fs';
 import { isAbsolute } from 'node:path';
+import {
+	deviceSignInProvider,
+	trackerDeviceLoginProvider
+} from '../../../utils/projects-sessions/trackerDeviceSignIn';
 import { z } from 'zod';
 import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
 import type { TrackerHubOptions } from '../TrackerHubSyncService.types';
@@ -30,6 +34,14 @@ const configFields = {
 	syncSecretFile: absolutePath,
 	backupDirectory: absolutePath.optional(),
 	hostEffects: trackerHostEffectsSchema.optional(),
+	providerSignIns: z
+		.array(deviceSignInProvider)
+		.max(deviceSignInProvider.options.length)
+		.optional(),
+	deviceLoginStarts: z
+		.array(trackerDeviceLoginProvider)
+		.max(trackerDeviceLoginProvider.options.length)
+		.optional(),
 	autolaunch: z.strictObject({ enabled: z.boolean() }).optional(),
 	routing: trackerRoutingSchema.optional(),
 	notifications: z

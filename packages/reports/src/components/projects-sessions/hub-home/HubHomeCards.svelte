@@ -28,6 +28,7 @@
 	import HubHomeWorkCards from './HubHomeWorkCards.svelte';
 	import type { HomeCardsProps } from './hubHomeView.types';
 	import HubHomeCard from './HubHomeCard.svelte';
+	import { homeLoginRequests } from './homeLoginRequests';
 	import HubHomeNeedsYou from './HubHomeNeedsYou.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
@@ -54,6 +55,7 @@
 		view.agents?.filter((agent) => !isWorking(agent) && agent.state !== 'needs-you').length ?? 0
 	);
 </script>
+
 {#snippet empty(text: string, action?: string, act?: () => void)}
 	<EmptyState as="div" className="po-empty hh-empty"
 		><hx-p>{text}</hx-p>
@@ -62,6 +64,7 @@
 	</EmptyState>
 {/snippet}
 <HubHomeNeedsYou
+	loginRequests={homeLoginRequests(view.computers?.snapshot?.liveOverview, view.now)}
 	asks={view.openAsks}
 	now={view.now}
 	reading={view.trackerConnected || view.openAsks.length

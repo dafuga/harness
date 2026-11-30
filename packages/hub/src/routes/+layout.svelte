@@ -12,6 +12,8 @@
 	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { provideHubHomeSource } from '../components/projects-sessions/hubHomeSource.svelte';
 	import { homeOutgoing } from '../components/projects-sessions/hubHomeClient';
+	import HubLoginIndicator from '$reports/components/projects-sessions/hub-home/HubLoginIndicator.svelte';
+	import { provideHomeDeviceLogin } from '$reports/components/projects-sessions/hub-home/hubHomeDeviceLoginContext';
 	import HubAgentDock from '../components/projects-sessions/HubAgentDock.svelte';
 	import { hubDockPage } from '../utils/networking-security/hubDockPage';
 	let { children }: { children: Snippet } = $props();
@@ -25,9 +27,13 @@
 		outgoingEnabled && session.actor?.id ? homeOutgoing(browser.api) : undefined
 	);
 	provideHomeCosChat(source.refresh, () => outgoing);
+	provideHomeDeviceLogin(source.startDeviceLogin);
 	onMount(() => void session.refresh());
 </script>
 
+{#if session.actor && docked}
+	<HubLoginIndicator live={source.live?.snapshot?.liveOverview} />
+{/if}
 {@render children()}
 {#if session.actor && docked}
 	{#key session.actor.id}<HubAgentDock />{/key}

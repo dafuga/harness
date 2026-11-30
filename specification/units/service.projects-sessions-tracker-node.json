@@ -1361,6 +1361,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
@@ -1437,6 +1442,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node-service-extend-tracker-slow-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-tracker-device-sign-in-route",
 			"via": "import",
 			"origin": "derived"
 		},

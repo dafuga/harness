@@ -11,7 +11,10 @@ import { trackerHubDuePolicy } from './trackerAutolaunchAdmin';
 import type { composeTrackerDispatch } from './nativeTrackerDispatch';
 
 export function composeTrackerResponder(
-	runtime: Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>,
+	runtime: Pick<
+		TrackerNativeRuntimeService,
+		'store' | 'machines' | 'outgoingDrafts' | 'deviceSignIns' | 'deviceLogin'
+	>,
 	runs: TrackerRunReadRepository,
 	options: TrackerNativeRuntimeOptions,
 	composed: Pick<
@@ -32,13 +35,20 @@ export function composeTrackerResponder(
 		...permits,
 		now,
 		...syncResponder,
-		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
-		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
-		claimAreas: role === 'hub' ? trackerAreaAuthority(store) : undefined,
+		...(role === 'hub' && {
+			reviewIncomingAdds: (ids: string[]) => reviewIncomingAdds(store, ids, now),
+			landing: trackerLandingAuthority(store, now),
+			claimAreas: trackerAreaAuthority(store),
+			deviceLogin: runtime.deviceLogin
+		}),
 		outgoingDrafts: runtime.outgoingDrafts.service,
 		machines:
 			syncResponder.machines &&
-			trackerHubMachines(syncResponder.machines, runs, options, { machines, scheduler }),
+			trackerHubMachines(syncResponder.machines, runs, options, {
+				machines,
+				scheduler,
+				deviceSignIns: runtime.deviceSignIns
+			}),
 		store
 	});
 }

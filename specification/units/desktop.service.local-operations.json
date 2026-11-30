@@ -293,6 +293,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-start-home-device-login",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.validator.ipc-request",
 			"via": "import",
 			"origin": "derived"

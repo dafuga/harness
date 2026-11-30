@@ -1,0 +1,77 @@
+{
+	"name": "ty8h9d",
+	"goal": "Prove a scoped Tracker registration appears on the matching computer across Hub web, Mac and iPhone until verified login or expiry, with no durable credential exposure.",
+	"createdAt": "2026-11-29T16:41:03.675Z",
+	"updatedAt": "2026-11-29T17:59:22.338Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:45:45.583Z",
+			"evidence": "Tracker requirements mapped to provider prompt lifecycle, signed fleet transport, live Home privacy, deterministic fixtures and web/Mac/iPhone release proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		},
+		{
+			"id": "expanded-scope",
+			"title": "Specify target-side login, per-computer provider inventory, and physical iPhone readback.",
+			"status": "complete",
+			"completedAt": "2026-11-29T17:13:49.507Z",
+			"evidence": "Feature spec defines target profile, owner-only intent, target-scoped delivery, provider qualification, network-free fixtures, and physical iPhone proof."
+		},
+		{
+			"id": "provider-qualification",
+			"title": "Qualify each provider flow with an approved target-side runner.",
+			"status": "pending"
+		},
+		{
+			"id": "iphone-proof",
+			"title": "Approve Claude Code and Codex in Hub on Daniel's physical iPhone and verify both CLIs on dcnuc3.",
+			"status": "pending"
+		},
+		{
+			"id": "needs-you-approval",
+			"title": "Prove one item-scoped request appears in Needs you and Computers and wakes the requesting session after CLI readback.",
+			"status": "complete",
+			"completedAt": "2026-11-29T17:59:22.338Z",
+			"evidence": "MOCK npm request appears in both surfaces and clears after readback. Temp Tracker verifies scoped npm whoami and a credential-free item event. Phone renderer calls the Safari bridge."
+		},
+		{
+			"id": "npm-iphone-proof",
+			"title": "Approve the npm CLI sign-in for 584ex6 from Needs you on a physical iPhone before the NUC proofs.",
+			"status": "pending"
+		},
+		{
+			"id": "indicator",
+			"title": "Prove the shared login-needed dot opens pending approvals from web, Mac and iPhone layouts.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

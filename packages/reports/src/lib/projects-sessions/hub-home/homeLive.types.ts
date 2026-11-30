@@ -10,6 +10,10 @@ import type {
 } from '../project-overview/projectOverviewTracker.types';
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
+import type {
+	DeviceProviderStatus,
+	DeviceSignInRecord
+} from '../../../../../../src/utils/projects-sessions/trackerDeviceSignIn.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 
 /**
@@ -85,6 +89,9 @@ export interface HomeComputer extends OverviewMachine {
 	reasons?: string[];
 	resources?: HomeComputerResources;
 	sessions?: HomeComputerSession[];
+	/** Volatile approval prompts, present only on the live linked Home read. */
+	signIns?: DeviceSignInRecord[];
+	providerSignIns?: DeviceProviderStatus[];
 }
 
 /** Every project, session and run one computer's Tracker knows, read when it was asked. */

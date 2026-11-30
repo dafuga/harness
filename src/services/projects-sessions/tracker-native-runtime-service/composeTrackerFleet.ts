@@ -15,6 +15,7 @@ import type { TrackerFleetView } from '../tracker-machine-service/trackerLaunchP
 import type { TrackerDispatchSchedulerService } from '../TrackerDispatchSchedulerService';
 import type { TrackerMachineService } from '../TrackerMachineService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
+import type { trackerDeviceSignInRegistry } from './trackerDeviceSignInRegistry';
 import { composeTrackerTelemetry } from './nativeTrackerTelemetry';
 import { recordingFleetStore } from './trackerFleetTelemetry';
 
@@ -24,15 +25,17 @@ export function composeTrackerFleet(
 	options: TrackerNativeRuntimeOptions,
 	runtime: {
 		machines: TrackerMachineService;
+		deviceSignIns: ReturnType<typeof trackerDeviceSignInRegistry>;
 		scheduler?: TrackerDispatchSchedulerService;
 		now: () => number;
 	}
 ) {
-	const { machines, scheduler, now } = runtime;
+	const { machines, scheduler, now, deviceSignIns } = runtime;
 	const received = options.syncResponder?.machines;
 	const fleet = received && recordingFleetStore(received, machines);
 	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
 		machines,
+		deviceSignIns,
 		fleet,
 		scheduler
 	});

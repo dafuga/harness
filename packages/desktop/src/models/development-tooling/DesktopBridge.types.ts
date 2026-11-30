@@ -1,4 +1,5 @@
 // @harness-uid u_7pcvf7nfhp
+import type { HomeDeviceLogin } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { LiveActivity } from '../../../../../src/core/activityTypes';
 import type { ProjectContext } from '../projects-sessions/ProjectContext.types';
 import type { CacheStatus } from '../projects-sessions/ProjectContext.types';
@@ -160,6 +161,7 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** The local tracker's read-only overview; takes no input. Absent on hosts without a local tracker. */
 	projectOverview?(): Promise<OverviewSnapshot>;
 	homeSnapshot?(): Promise<OwnerHomeSnapshot>;
+	homeDeviceLogin?: HomeDeviceLogin;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Direct inbox access on this Mac through the trusted local transport. */

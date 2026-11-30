@@ -1,4 +1,5 @@
 // @harness-uid u_evpsejqo7k
+import type { HomeDeviceLogin } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type {
 	LinkedHome,
 	LinkedHomeService
@@ -30,6 +31,7 @@ export interface HubHomeReads {
 	read: () => Promise<void>;
 	/** A linked computer that showed the item takes the write itself; otherwise the Hub queues it. */
 	send: (message: HomeChatInput) => Promise<HomeChatReceipt>;
+	startDeviceLogin: HomeDeviceLogin;
 	readDocument: LoadSpecDocument;
 	computers: () => Promise<void>;
 	close: () => void;

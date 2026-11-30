@@ -28,7 +28,7 @@
 			},
 			{
 				"name": "composeTrackerFleet.runtime",
-				"type": "{ machines: TrackerMachineService; scheduler?: TrackerDispatchSchedulerService; now: () => number; }",
+				"type": "{ machines: TrackerMachineService; deviceSignIns: ReturnType<typeof trackerDeviceSignInRegistry>; scheduler?: TrackerDispatchSchedulerService; now: () => number; }",
 				"required": true
 			},
 			{
@@ -70,7 +70,7 @@
 					},
 					{
 						"name": "composeTrackerFleet.runtime",
-						"type": "{ machines: TrackerMachineService; scheduler?: TrackerDispatchSchedulerService; now: () => number; }",
+						"type": "{ machines: TrackerMachineService; deviceSignIns: ReturnType<typeof trackerDeviceSignInRegistry>; scheduler?: TrackerDispatchSchedulerService; now: () => number; }",
 						"required": true
 					}
 				],
@@ -152,6 +152,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-device-sign-in-registry",
 			"via": "import",
 			"origin": "derived"
 		},

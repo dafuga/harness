@@ -47,8 +47,10 @@
 			"TrackerHubPolls.wait",
 			"readTrackerHubBody",
 			"trackerHubResponse",
+			"trackerDeviceLoginPath",
 			"receiveJournalPush",
 			"grantDuePermission",
+			"trackerDeviceLoginStart",
 			"recordFleetTelemetry",
 			"parseBody",
 			"readJournalPage",
@@ -170,6 +172,21 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "trackerDeviceLoginStart.options",
+				"type": "TrackerHubOptions",
+				"required": true
+			},
+			{
+				"name": "trackerDeviceLoginStart.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerDeviceLoginStart.peer",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "recordFleetTelemetry.options",
@@ -493,6 +510,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerDeviceLoginStart",
+				"inputs": [
+					{
+						"name": "trackerDeviceLoginStart.options",
+						"type": "TrackerHubOptions",
+						"required": true
+					},
+					{
+						"name": "trackerDeviceLoginStart.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerDeviceLoginStart.peer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDeviceLoginStart",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "recordFleetTelemetry",
 				"inputs": [
 					{
@@ -740,7 +785,27 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-machine-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-request-tracker-device-login",
 			"via": "import",
 			"origin": "derived"
 		},

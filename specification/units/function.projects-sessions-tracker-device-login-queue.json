@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-device-login-queue",
+	"uid": "u_gogktiobo6",
+	"kind": "function",
+	"title": "trackerDeviceLoginQueue",
+	"responsibility": "Owns the trackerDeviceLoginQueue shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/trackerDeviceLoginQueue.ts"],
+		"symbols": ["trackerDeviceLoginQueue"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerDeviceLoginQueue.now",
+				"type": "() => number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeviceLoginQueue",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "trackerDeviceLoginQueue",
+				"inputs": [
+					{
+						"name": "trackerDeviceLoginQueue.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDeviceLoginQueue",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerDeviceLoginQueue.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerDeviceLoginQueue.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -31,7 +31,12 @@ export class ElectronEnvironmentAdapter {
 			bridge: harness,
 			trackerHome:
 				harness?.homeSnapshot && harness.homeChat
-					? { read: harness.homeSnapshot, send: harness.homeChat, outgoing: harness.homeOutgoing }
+					? {
+							read: harness.homeSnapshot,
+							send: harness.homeChat,
+							outgoing: harness.homeOutgoing,
+							startDeviceLogin: harness.homeDeviceLogin
+						}
 					: undefined,
 			local: true,
 			host: whole ? (harnessRemote as RemoteDesktopControl) : undefined

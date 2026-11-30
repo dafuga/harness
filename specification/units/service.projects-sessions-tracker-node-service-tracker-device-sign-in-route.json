@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-node-service-tracker-device-sign-in-route",
+	"uid": "u_3usn2uwlpw",
+	"kind": "service",
+	"title": "trackerDeviceSignInRoute",
+	"responsibility": "Owns the trackerDeviceSignInRoute service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-node-service/trackerDeviceSignInRoute.ts"],
+		"symbols": ["trackerDeviceSignInRoute"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerDeviceSignInRoute.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerDeviceSignInRoute.route",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerDeviceSignInRoute.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeviceSignInRoute",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerDeviceSignInRoute",
+				"inputs": [
+					{
+						"name": "trackerDeviceSignInRoute.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerDeviceSignInRoute.route",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerDeviceSignInRoute.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDeviceSignInRoute",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-hub-session-messages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-device-sign-in-registry",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-node-service/trackerDeviceSignInRoute.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-node-service/trackerDeviceSignInRoute.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

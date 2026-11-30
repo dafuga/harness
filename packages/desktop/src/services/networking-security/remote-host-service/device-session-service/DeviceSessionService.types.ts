@@ -9,6 +9,7 @@ export interface DeviceSessionOptions extends Omit<ClientProjectsOptions, 'emit'
 	/** The Home view of this computer, offered to the devices of the signed-in account. */
 	home?: () => Promise<unknown>;
 	/** One answer or note from that Home view, offered to the same devices. */
+	homeDeviceLogin?: (input: Record<string, unknown>) => Promise<boolean>;
 	homeChat?: (input: Record<string, unknown>) => Promise<unknown>;
 	/** One document belonging to an open ask on this computer. */
 	homeDocument?: (input: Record<string, unknown>) => Promise<unknown>;

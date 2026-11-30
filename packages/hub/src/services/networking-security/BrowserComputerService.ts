@@ -146,7 +146,14 @@ export class BrowserComputerService {
 		return this.homeRequest('homeDocument', { itemId, id });
 	}
 
-	private async homeRequest(method: 'homeChat' | 'homeDocument', input: Record<string, unknown>) {
+	async startDeviceLogin(input: Record<string, unknown>): Promise<boolean> {
+		return (await this.homeRequest('homeDeviceLogin', input)) === true;
+	}
+
+	private async homeRequest(
+		method: 'homeChat' | 'homeDocument' | 'homeDeviceLogin',
+		input: Record<string, unknown>
+	) {
 		if (!this.ready) throw new RemoteFailure('offline');
 		return (await this.ready).wire.request<unknown>(method, input);
 	}

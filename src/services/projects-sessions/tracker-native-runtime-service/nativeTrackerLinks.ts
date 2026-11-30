@@ -10,6 +10,7 @@ import { TrackerSpokeLoopService } from '../TrackerSpokeLoopService';
 import { observeTrackerDuePolicy } from './nativeTrackerDuePolicy';
 import { observeTrackerProviderPreference } from './trackerProviderPreference';
 import { observeTrackerTaskTable } from './trackerTaskTable';
+import type { trackerDeviceSignInRegistry } from './trackerDeviceSignInRegistry';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 
 export { trackerMachineSample, trackerRunnerSample } from './trackerFleetSampleSchema';
@@ -43,8 +44,13 @@ export function trackerHubMachines(
 	options: TrackerNativeRuntimeOptions,
 	{
 		machines: machineService,
-		scheduler
-	}: { machines: TrackerMachineService; scheduler?: TrackerDispatchSchedulerService }
+		scheduler,
+		deviceSignIns
+	}: {
+		machines: TrackerMachineService;
+		scheduler?: TrackerDispatchSchedulerService;
+		deviceSignIns: ReturnType<typeof trackerDeviceSignInRegistry>;
+	}
 ): TrackerHubMachineStore {
 	const { node, dispatch, now = Date.now } = options;
 	return {
@@ -64,7 +70,9 @@ export function trackerHubMachines(
 					...(sample as object),
 					...(resources && { resources }),
 					node,
-					host_work: machineService.localHostWork()
+					host_work: machineService.localHostWork(),
+					device_sign_ins: deviceSignIns.list(),
+					device_providers: deviceSignIns.inventory()
 				}
 			];
 		}
@@ -97,7 +105,9 @@ export function trackerFleetMachineStore(): TrackerHubMachineStore {
 			const parsed = trackerMachineSample.safeParse(sample).data;
 			if (!parsed) return;
 			if (samples.size >= 100 && !samples.has(parsed.node)) return;
-			samples.set(parsed.node, parsed);
+			const previous = samples.get(parsed.node);
+			if (!previous || Date.parse(parsed.at) >= Date.parse(previous.at))
+				samples.set(parsed.node, parsed);
 		},
 		latestSamples: () => [...samples.values()]
 	};
@@ -110,4 +120,17 @@ export function trackerSpokeStatus(links: readonly TrackerSpokeLoopService[]) {
 		...(hub ? { hub: hub.upstream(), ...hub.status() } : { disabled: true }),
 		...(peer && { peer: peer.status() })
 	};
+}
+
+export function validateTrackerLinks({
+	links = [],
+	role,
+	recurring,
+	notification
+}: TrackerNativeRuntimeOptions): void {
+	if (role === 'hub' && links.length) throw new TypeError('A Tracker hub cannot have spoke links');
+	if (recurring && (role !== 'hub' || !notification?.webhook))
+		throw new TypeError('Tracker recurrence needs a hub with a configured notification outbox');
+	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
+	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
 }

@@ -16,6 +16,7 @@
 			"BrowserComputerService.home",
 			"BrowserComputerService.chat",
 			"BrowserComputerService.readDocument",
+			"BrowserComputerService.startDeviceLogin",
 			"BrowserComputerService.close"
 		]
 	},
@@ -66,6 +67,11 @@
 				"name": "BrowserComputerService.readDocument.id",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "BrowserComputerService.startDeviceLogin.input",
+				"type": "Record<string, unknown>",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -84,6 +90,10 @@
 			{
 				"name": "BrowserComputerService.readDocument",
 				"type": "Promise<unknown>"
+			},
+			{
+				"name": "BrowserComputerService.startDeviceLogin",
+				"type": "Promise<boolean>"
 			},
 			{
 				"name": "BrowserComputerService.close",
@@ -180,6 +190,24 @@
 					{
 						"name": "BrowserComputerService.readDocument",
 						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "BrowserComputerService.startDeviceLogin",
+				"inputs": [
+					{
+						"name": "BrowserComputerService.startDeviceLogin.input",
+						"type": "Record<string, unknown>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "BrowserComputerService.startDeviceLogin",
+						"type": "Promise<boolean>"
 					}
 				],
 				"errors": [],

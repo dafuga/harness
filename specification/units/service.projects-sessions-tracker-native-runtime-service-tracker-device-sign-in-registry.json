@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-device-sign-in-registry",
+	"uid": "u_y5a6lbkgoy",
+	"kind": "service",
+	"title": "trackerDeviceSignInRegistry",
+	"responsibility": "Owns the trackerDeviceSignInRegistry service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerDeviceSignInRegistry.ts"
+		],
+		"symbols": ["trackerDeviceSignInRegistry", "readFleetDeviceSignIns"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerDeviceSignInRegistry.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "trackerDeviceSignInRegistry.options",
+				"type": "RegistryOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "readFleetDeviceSignIns.samples",
+				"type": "readonly unknown[]",
+				"required": true
+			},
+			{
+				"name": "readFleetDeviceSignIns.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeviceSignInRegistry",
+				"type": "unknown"
+			},
+			{
+				"name": "readFleetDeviceSignIns",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerDeviceSignInRegistry",
+				"inputs": [
+					{
+						"name": "trackerDeviceSignInRegistry.now",
+						"type": "() => number",
+						"required": true
+					},
+					{
+						"name": "trackerDeviceSignInRegistry.options",
+						"type": "RegistryOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDeviceSignInRegistry",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readFleetDeviceSignIns",
+				"inputs": [
+					{
+						"name": "readFleetDeviceSignIns.samples",
+						"type": "readonly unknown[]",
+						"required": true
+					},
+					{
+						"name": "readFleetDeviceSignIns.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFleetDeviceSignIns",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-start-tracker-provider-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-device-sign-in",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-provider-login",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerDeviceSignInRegistry.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerDeviceSignInRegistry.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

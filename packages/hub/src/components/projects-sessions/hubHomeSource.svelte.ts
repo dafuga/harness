@@ -4,16 +4,17 @@ import { SvelteSet } from 'svelte/reactivity';
 import {
 	homeShowsDecision,
 	listedHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+} from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
+	HomeDeviceLogin,
 	OwnerHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
@@ -51,10 +52,14 @@ async function refresh(state: Readings, reading: Reading, computersOnly = false)
 	if (reading.reads !== reads || reading.readTurn !== turn) return;
 	const snapshot = liveSnapshot(state);
 	if (snapshot) saveReading(state, snapshot);
-	else if (!state.cached && !state.fallback)
-		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
+	else rememberFallback(state);
 	state.fresh = Boolean(snapshot);
 	state.updating = false;
+}
+
+function rememberFallback(state: Readings) {
+	if (!state.cached && !state.fallback)
+		state.fallback = state.live?.snapshot ?? homeSnapshot(state.home);
 }
 
 function refreshAll(state: Readings, reading: Reading) {
@@ -112,6 +117,10 @@ function readFor(browser: HostedBrowser, state: Readings, reading: Reading, acco
 	};
 }
 
+function currentHomeDecision(state: Readings, message: HomeChatInput) {
+	return state.fresh && homeShowsDecision(state.cached?.snapshot ?? null, message);
+}
+
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {
 	return {
 		/** Without a reading there is nothing to send through, so the message is not accepted. */
@@ -122,16 +131,13 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			const decision = message.kind === 'answer' || Boolean(message.armed);
 			if (decision && state.cached && !state.fresh) {
 				await refresh(state, reading);
-				if (
-					reads !== reading.reads ||
-					!state.fresh ||
-					!homeShowsDecision(state.cached?.snapshot ?? null, message)
-				)
-					return refused;
+				if (reads !== reading.reads || !currentHomeDecision(state, message)) return refused;
 			}
 			return reads.send(message);
 		},
 		receipt: (id: string) => browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id }),
+		startDeviceLogin: (async (intent) =>
+			(await reading.reads?.startDeviceLogin(intent)) === true) satisfies HomeDeviceLogin,
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),

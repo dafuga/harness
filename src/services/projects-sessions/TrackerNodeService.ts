@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerFleetNodes } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 import { openSqlite } from '../../adapters/development-tooling/openSqlite';
 import { tryAcquireTrackerSqliteLease } from '../../adapters/projects-sessions/TrackerAdapterLeaseAdapter';
@@ -27,12 +28,12 @@ export class TrackerNodeService {
 	async start(config: TrackerNodeConfig): Promise<TrackerNodeOwner> {
 		const checkpoint = verifyTrackerLegacyFence(config);
 		verifyTrackerDatabasePath(config.database);
-		const options = trackerNodeRuntime(config);
 		const release = tryAcquireTrackerSqliteLease(config.database + '.supervisor-lock.sqlite');
 		if (!release) throw new TrackerNodeStartupError('Tracker journal is already owned');
 
 		const owner = trackerNodeOwnership(release);
 		try {
+			const options = nodeRuntimeOptions(config, owner.lifetime);
 			const ports = await bindTrackerNode(config, owner, checkpoint);
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
@@ -56,6 +57,17 @@ export class TrackerNodeService {
 			throw error;
 		}
 	}
+}
+
+function nodeRuntimeOptions(config: TrackerNodeConfig, lifetime: AbortSignal) {
+	const options = trackerNodeRuntime(config);
+	options.deviceLoginLifetime = lifetime;
+	if (trackerFleetNodes.includes(config.node) && !options.hostEffectsHeld) {
+		options.providerSignIns = config.providerSignIns ?? ['claude', 'codex', 'github'];
+		if (config.role === 'hub' || config.upstream.nodeScoped)
+			options.deviceLoginStarts = config.deviceLoginStarts;
+	}
+	return options;
 }
 
 async function bindTrackerNode(

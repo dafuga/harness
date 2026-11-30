@@ -90,6 +90,7 @@ export interface RemoteNativeEvents {
  * credential, the encryption and the saved copies; none of them crosses this interface.
  */
 export interface RemoteNativePlugin {
+	openProviderApproval?(input: { url: string }): Promise<void>;
 	computers?(): Promise<{ computers: RemoteAccountComputer[] }>;
 	connectAccountComputer?(input: RemoteAccountComputerInput): Promise<RemoteNativeStatus>;
 	status(): Promise<RemoteNativeStatus>;

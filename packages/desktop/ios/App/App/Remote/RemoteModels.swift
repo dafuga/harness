@@ -57,7 +57,7 @@ enum RemoteMethods {
         "artifact", "homeSnapshot", "messages", "pendingComments", "providers", "trackerReplicaPull"
     ]
     static let changes: Set<String> = [
-        "addComment", "createPlan", "openThread", "approve", "homeChat", "startRun", "cancelRun", "trackerReplicaPush"
+        "addComment", "createPlan", "openThread", "approve", "homeChat", "homeDeviceLogin", "startRun", "cancelRun", "trackerReplicaPush"
     ]
     static func allowed(_ method: String) -> Bool {
         reads.contains(method) || changes.contains(method)

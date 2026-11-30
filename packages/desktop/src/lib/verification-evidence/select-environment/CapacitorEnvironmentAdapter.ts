@@ -50,9 +50,19 @@ function offerAccountComputers(
 }
 
 function phoneHome(plugin: RemoteNativePlugin): TrackerHomeSource {
+	const open = plugin.openProviderApproval?.bind(plugin);
 	return {
 		read: async () =>
 			(await plugin.request({ method: 'homeSnapshot', input: {} })).value as OwnerHomeSnapshot,
+		openDeviceLogin:
+			open &&
+			((url) =>
+				open({ url }).then(
+					() => true,
+					() => false
+				)),
+		startDeviceLogin: async (intent) =>
+			(await plugin.request({ method: 'homeDeviceLogin', input: { ...intent } })).value === true,
 		send: async (message) =>
 			(await plugin.request({ method: 'homeChat', input: { ...message } })).value as HomeChatReceipt
 	};
@@ -97,11 +107,7 @@ export class CapacitorEnvironmentAdapter {
 		} as const;
 		if (!this.account) return { ...local, bridge: mac };
 		const account = new CapacitorAccountAdapter({ plugin: this.account });
-		const cloud = account.connect();
-		const bridge = new CapacitorProjectsService({
-			cloud,
-			mac
-		}).connect();
+		const bridge = new CapacitorProjectsService({ cloud: account.connect(), mac }).connect();
 		return {
 			...local,
 			trackerHome: { ...local.trackerHome, outgoing: account.outgoing },

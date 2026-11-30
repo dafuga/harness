@@ -1,4 +1,5 @@
 // @harness-uid u_657a3wmun2
+import { deviceLoginIntent } from '../../utils/projects-sessions/trackerDeviceSignIn';
 import { z } from 'zod';
 import type { TrackerWireValue } from './TrackerHubSyncService.types';
 import { TrackerSyncAuthService } from '../networking-security/TrackerSyncAuthService';
@@ -163,6 +164,7 @@ const duePermit = z.object({ allowed: z.boolean() });
 const telemetryResponse = z.object({
 	ok: z.literal(true),
 	machines: z.array(z.unknown()),
+	device_login_requests: z.array(deviceLoginIntent).max(2).optional().catch(undefined),
 	run_history: z.array(z.json()).optional()
 });
 const sequence = z.int().nonnegative();
