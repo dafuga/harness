@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.attached-record",
+	"title": "service.attached-record examples",
+	"kind": "headless",
+	"units": ["service.attached-record"],
+	"builds": [],
+	"states": [
+		{
+			"id": "describe-reports-missing-evidence-commit",
+			"title": "Says the evidence commit is not available when the evidence branch lacks it",
+			"coverage": "required"
+		},
+		{
+			"id": "describe-checks-the-pinned-evidence",
+			"title": "Refuses a pointer outside the pinned evidence history",
+			"coverage": "required"
+		},
+		{
+			"id": "describe-checks-the-manifest-hash",
+			"title": "Rejects a manifest that is missing, too small or does not hash to the pointer",
+			"coverage": "required"
+		},
+		{
+			"id": "describe-rejects-an-invalid-manifest",
+			"title": "Reports a manifest that hashes correctly but is not a valid manifest",
+			"coverage": "required"
+		},
+		{
+			"id": "load-reads-each-record-once",
+			"title": "Shares one pending load between callers with the same pointer",
+			"coverage": "required"
+		},
+		{
+			"id": "load-verifies-git-files-against-the-manifest",
+			"title": "Keeps matching git files and reports missing or altered ones",
+			"coverage": "required"
+		},
+		{
+			"id": "load-checks-media-through-its-lfs-object",
+			"title": "Validates an LFS pointer and the local media bytes",
+			"coverage": "required"
+		},
+		{
+			"id": "load-does-not-read-blobs-when-the-descriptor-has-problems",
+			"title": "Returns the descriptor problems without reading any file, and can drop media after checking",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.attached-record.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"describe-reports-missing-evidence-commit",
+				"describe-checks-the-pinned-evidence",
+				"describe-checks-the-manifest-hash",
+				"describe-rejects-an-invalid-manifest",
+				"load-reads-each-record-once",
+				"load-verifies-git-files-against-the-manifest",
+				"load-checks-media-through-its-lfs-object",
+				"load-does-not-read-blobs-when-the-descriptor-has-problems"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"describe-reports-missing-evidence-commit",
+				"describe-checks-the-pinned-evidence",
+				"describe-checks-the-manifest-hash",
+				"describe-rejects-an-invalid-manifest",
+				"load-reads-each-record-once",
+				"load-verifies-git-files-against-the-manifest",
+				"load-checks-media-through-its-lfs-object",
+				"load-does-not-read-blobs-when-the-descriptor-has-problems"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"describe-reports-missing-evidence-commit",
+				"describe-checks-the-pinned-evidence",
+				"describe-checks-the-manifest-hash",
+				"describe-rejects-an-invalid-manifest",
+				"load-reads-each-record-once",
+				"load-verifies-git-files-against-the-manifest",
+				"load-checks-media-through-its-lfs-object",
+				"load-does-not-read-blobs-when-the-descriptor-has-problems"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
