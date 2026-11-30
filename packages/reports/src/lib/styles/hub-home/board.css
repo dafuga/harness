@@ -28,7 +28,7 @@
 }
 .hh-home .hb-strip {
 	display: grid;
-	grid-template-columns: 1fr 1fr 3.2fr 2.1fr;
+	grid-template-columns: 1fr 1fr minmax(min(100%, 33rem), 3.2fr) 2.1fr;
 	gap: var(--hx-space-12);
 }
 .hh-home :is(.hb-stat, .hb-panel) {
@@ -159,7 +159,7 @@
 	background: var(--hx-color-info);
 }
 .hh-home .hb-computers .hb-meters {
-	grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	gap: var(--hx-space-12);
 }
 .hh-home .hb-computer {

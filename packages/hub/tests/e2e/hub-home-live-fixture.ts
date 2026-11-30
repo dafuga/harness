@@ -16,6 +16,7 @@ import { cardPanel, column } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 import {
 	boardComputerName,
 	boardModel
@@ -34,6 +35,7 @@ export async function macAnswer(tracker: RecordedTracker) {
 /** Hub as it runs in production: the owner is signed in and nothing is uploaded or stored. */
 export async function productionHome(page: Page, answer?: object, live = false) {
 	await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	const requests: { method: string; path: string }[] = [];
 	page.on('request', (request) =>
 		requests.push({ method: request.method(), path: new URL(request.url()).pathname })
@@ -173,6 +175,8 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 	const header = trigger.locator('.hb-meter-head');
 	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 sessions/);
 	await expect(computers.getByRole('button', { name: /^dcnuc3/ })).toContainText('0 sessions');
+	await expect(computers.getByRole('button', { name: /^Box\b/ })).toContainText('0 sessions');
+	await expect(computers.locator('.hb-computer-work')).toHaveCount(expectedComputerOrder.length);
 	const nameFits = await header
 		.locator('strong')
 		.evaluate((name) => name.scrollWidth <= name.clientWidth);
