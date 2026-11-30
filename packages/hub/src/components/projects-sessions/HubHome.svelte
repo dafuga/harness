@@ -26,6 +26,7 @@
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
+	import { createHubListsClient } from './hubListsClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
@@ -34,6 +35,7 @@
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
 	const personal = createHubPersonalClient();
+	const lists = createHubListsClient({ userId: session.actor?.id });
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
 	let selected = $state<HomeSection | null>(null);
@@ -109,6 +111,7 @@
 	}
 	onMount(() => {
 		void personal.load();
+		void lists.load();
 		const stop = source.onRefresh(listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
@@ -179,6 +182,7 @@
 					{view}
 					personal={personal.snapshot}
 					actions={personal.actions}
+					{lists}
 					{open}
 					send={source.send}
 					receipt={source.receipt}

@@ -10,6 +10,7 @@
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import { createNativeListsClient } from '../../utils/projects-sessions/nativeListsClient.svelte';
 	import { nativePersonalActions } from '../../utils/projects-sessions/nativePersonalActions';
 	import {
 		homeCosChat,
@@ -67,6 +68,16 @@
 		() => workspace.bridge?.homeOutgoing,
 		() => void source.sync()
 	);
+	// Svelte state proxies cannot cross the Mac's context bridge, so a write sends a plain copy.
+	const lists = createNativeListsClient(() => {
+		const bridge = workspace.bridge?.homeLists;
+		return (
+			bridge && {
+				read: () => bridge.read(),
+				write: (payload) => bridge.write($state.snapshot(payload))
+			}
+		);
+	});
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string>();
 	let dialog = $state<'create' | 'devices' | null>(null);
@@ -93,6 +104,7 @@
 	}
 
 	onMount(() => {
+		void lists.load();
 		const leave = source.showSchemePage();
 		const stop = shared ? (void source.sync(), undefined) : source.start();
 		return () => {
@@ -125,6 +137,7 @@
 				<HubPersonalWorkspace
 					{view}
 					actions={personalActions}
+					{lists}
 					{open}
 					send={source.send}
 					receipt={source.receipt}

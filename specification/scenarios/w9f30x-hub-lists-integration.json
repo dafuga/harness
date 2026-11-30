@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-lists-integration",
+	"title": "Lists integrated into the Hub shell, Home, Reminders and Chat",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-lists-integration"],
+	"builds": [],
+	"states": [
+		{
+			"id": "shell-navigation-and-more-first-row",
+			"title": "Places Lists after Reminders in sidebar and first in iPhone More with 5 bottom tabs",
+			"coverage": "required"
+		},
+		{
+			"id": "workspace-home-reminders-chat-integration",
+			"title": "Integrates tracked lists on Home, due lists in Reminders & alerts, and receipts in Chat",
+			"coverage": "required"
+		},
+		{
+			"id": "e2e-full-acceptance-web-mock",
+			"title": "Passes the mock web acceptance flow at 1440px and 390px light and dark",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-lists-integration.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		},
+		{
+			"id": "e2e",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "env HARNESS_PERSONAL_MOCK=1 bunx playwright test tests/e2e/hub-lists.spec.ts --workers=1",
+			"cwd": "packages/hub",
+			"timeoutMs": 600000
+		}
+	],
+	"evidence": [
+		{
+			"id": "integration-unit-output",
+			"kind": "output",
+			"states": [
+				"shell-navigation-and-more-first-row",
+				"workspace-home-reminders-chat-integration"
+			],
+			"required": true,
+			"viewports": []
+		},
+		{
+			"id": "integration-e2e-output",
+			"kind": "output",
+			"states": ["e2e-full-acceptance-web-mock"],
+			"required": true,
+			"viewports": []
+		}
+	]
+}

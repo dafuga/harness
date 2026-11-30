@@ -10,6 +10,7 @@
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
 	import HubScopeSwitch from './HubScopeSwitch.svelte';
 	import type {
+		HubDashboardWorkspace,
 		HubDashboardTile,
 		HubGlobalAlerts,
 		HubPageId,
@@ -26,7 +27,10 @@
 		onScopeChange,
 		children,
 		computers,
-		quota
+		quota,
+		lists,
+		workspace,
+		hidePageHead = false
 	}: {
 		activePage: HubPageId;
 		scope: HubScope;
@@ -38,6 +42,9 @@
 		children?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
+		lists?: Snippet;
+		workspace?: HubDashboardWorkspace;
+		hidePageHead?: boolean;
 	} = $props();
 
 	// Work and Personal are scopes, never pages: there is no Personal entry in the navigation.
@@ -45,6 +52,7 @@
 		{ id: 'home', label: 'Home' },
 		{ id: 'tasks', label: 'Tasks' },
 		{ id: 'reminders', label: 'Reminders' },
+		{ id: 'lists', label: 'Lists' },
 		{ id: 'agents', label: 'Agents' },
 		{ id: 'projects', label: 'Projects' },
 		{ id: 'scheduled', label: 'Scheduled' },
@@ -52,7 +60,7 @@
 		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
-	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
+	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'lists', 'agents'];
 	const tabPages = PAGES.filter((page) => TAB_IDS.includes(page.id));
 	const morePages = PAGES.filter((page) => !TAB_IDS.includes(page.id));
 
@@ -63,6 +71,7 @@
 	function badgeFor(id: HubPageId): number {
 		if (id === 'tasks') return alerts.needsYou;
 		if (id === 'reminders') return alerts.remindersDue;
+		// Lists never carry a badge: due lists count under Reminders instead.
 		return 0;
 	}
 
@@ -115,27 +124,32 @@
 			{/if}
 		</hx-header>
 
-		<hx-div class="hs-page-head">
-			<hx-h1 class="hs-page-title">{activeLabel}</hx-h1>
-			{#if scoped}<HubScopeSwitch value={scope} onChange={onScopeChange} />{/if}
-		</hx-div>
+		{#if !hidePageHead}
+			<hx-div class="hs-page-head">
+				<hx-h1 class="hs-page-title">{activeLabel}</hx-h1>
+				{#if scoped}<HubScopeSwitch value={scope} onChange={onScopeChange} />{/if}
+			</hx-div>
+		{/if}
 
 		<hx-div class="hs-content">
 			{#if activePage === 'home'}
-				<HubHomeDashboard {scope} {tiles} {computers} {quota} />
+				<HubHomeDashboard {scope} {tiles} {computers} {quota} {lists} {workspace} />
 			{:else}
 				{@render children?.()}
 			{/if}
 		</hx-div>
 	</hx-div>
 
-	<hx-nav class="hs-tabbar" aria-label="Main tabs">
-		{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
-		<hx-details class="hs-more">
-			<hx-summary class="hs-nav-item">More</hx-summary>
-			<hx-div class="hs-more-list">
-				{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
-			</hx-div>
-		</hx-details>
-	</hx-nav>
+	<!-- An open list takes the whole phone screen: its back arrow replaces the tabs. -->
+	{#if !hidePageHead}
+		<hx-nav class="hs-tabbar" aria-label="Main tabs">
+			{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
+			<hx-details class="hs-more">
+				<hx-summary class="hs-nav-item">More</hx-summary>
+				<hx-div class="hs-more-list">
+					{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
+				</hx-div>
+			</hx-details>
+		</hx-nav>
+	{/if}
 </hx-div>

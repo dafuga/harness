@@ -1,9 +1,25 @@
 // @harness-uid u_uuczzcxtxa
+import type { HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
+import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
+import type { HomeView } from './hubHomeView.types';
+import type { PersonalWorkspaceActions } from './hubPersonalWorkspace.types';
+import type { HubReplyTask } from './hubReplyTasks.types';
+
+/** What Home draws for the signed-in workspace: reply tasks, computers and quota. */
+export interface HubDashboardWorkspace {
+	view: HomeView;
+	pairs: readonly { task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }[];
+	actions: Pick<PersonalWorkspaceActions, 'sendDraft' | 'editDraft' | 'discardDraft'>;
+	onOpenTasks: () => void;
+	onOpenChat: (agentId: string) => void;
+}
+
 /** Every Hub Pages destination. Work and Personal are never pages: they are a scope. */
 export type HubPageId =
 	| 'home'
 	| 'tasks'
 	| 'reminders'
+	| 'lists'
 	| 'agents'
 	| 'projects'
 	| 'scheduled'

@@ -1,13 +1,61 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9chatovly -->
+<script lang="ts" module>
+	import type { HubListsSnapshot } from '$reports/lib/projects-sessions/hub-home/hubLists.types';
+	import type { PersonalAgentSummary } from './personalAgents.types';
+	import type { ListChatCommand, PersonalWorkspaceLists } from './hubPersonalWorkspace.types';
+
+	/** Reads "add milk, eggs to Groceries" and "start a list called Trip" from a chat message. */
+	export function parseListChatCommand(
+		text: string,
+		snapshot: HubListsSnapshot,
+		agentId: string
+	): ListChatCommand | null {
+		const start = /^(?:start|make|create) (?:a )?(?:new )?list(?: called| named|:)? (.+)$/i.exec(
+			text.trim()
+		);
+		if (start) return { kind: 'start', name: start[1].trim() };
+		const add = /^add (.+) to (?:the |my )?(.+?)(?: list)?[.!]?$/i.exec(text.trim());
+		if (!add) return null;
+		const wanted = add[2].toLowerCase();
+		const list = snapshot.lists.find(
+			(item) =>
+				!item.deletedAt &&
+				item.name.toLowerCase() === wanted &&
+				item.allowedAgentIds.includes(agentId)
+		);
+		const texts = add[1].split(/,| and /).map((part) => part.trim());
+		return list ? { kind: 'add', listId: list.id, texts: texts.filter(Boolean) } : null;
+	}
+
+	/** In mock mode the chat's agent carries out a Lists request; live agents act for themselves. */
+	export async function runListChatCommand(
+		lists: PersonalWorkspaceLists,
+		agent: PersonalAgentSummary,
+		text: string
+	): Promise<void> {
+		if (!lists.snapshot?.mock) return;
+		const command = parseListChatCommand(text, lists.snapshot, agent.id);
+		const by = { agentId: agent.id, agentName: agent.name };
+		if (command?.kind === 'add')
+			await lists.actions.agentAddItems({
+				...by,
+				listId: command.listId,
+				texts: command.texts
+			});
+		if (command?.kind === 'start')
+			await lists.actions.agentCreateList({ ...by, name: command.name, area: agent.area });
+	}
+</script>
+
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 	import HubChessBoard from './HubChessBoard.svelte';
 	import HubSendCard from './HubSendCard.svelte';
 	import type { PersonalChatMessage, PersonalWorkspaceChess } from './hubPersonalWorkspace.types';
-	import type { PersonalAgentSummary } from './personalAgents.types';
+	import HubListChatReceiptCard from './HubListChatReceiptCard.svelte';
 
 	let {
 		agent,
@@ -17,7 +65,9 @@
 		onSendMessage,
 		onOpenDetail,
 		onClose,
-		draftActions
+		draftActions,
+		lists = null,
+		onOpenList
 	}: {
 		agent: PersonalAgentSummary;
 		drafts: readonly HomeOutgoingDraft[];
@@ -27,7 +77,13 @@
 		onOpenDetail: (agentId: string) => void;
 		onClose: () => void;
 		draftActions: Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>;
+		lists?: PersonalWorkspaceLists | null;
+		onOpenList?: (listId: string) => void;
 	} = $props();
+
+	const receipts = $derived(
+		(lists?.snapshot?.receipts ?? []).filter((receipt) => receipt.agentId === agent.id)
+	);
 
 	let input = $state('');
 	let sending = $state(false);
@@ -47,6 +103,7 @@
 		sending = true;
 		try {
 			await onSendMessage(agent.id, text);
+			if (lists) await runListChatCommand(lists, agent, text);
 			input = '';
 		} finally {
 			sending = false;
@@ -97,6 +154,14 @@
 			</hx-div>
 		{/each}
 
+		{#each receipts as receipt (receipt.id)}
+			<HubListChatReceiptCard
+				{receipt}
+				onUndo={async (id) => void (await lists?.actions.undoAgentReceipt(id))}
+				onOpenList={(id) => onOpenList?.(id)}
+			/>
+		{/each}
+
 		{#each drafts as draft (draft.id)}
 			<hx-div class="hp-chat-draft">
 				<HubSendCard
@@ -108,7 +173,7 @@
 			</hx-div>
 		{/each}
 
-		{#if !messages.length && !drafts.length && !(chess && chess.agentId === agent.id)}
+		{#if !messages.length && !drafts.length && !receipts.length && !(chess && chess.agentId === agent.id)}
 			<hx-p class="hp-chat-empty">No messages yet. Write below to talk with {agent.name}.</hx-p>
 		{/if}
 	</hx-div>
