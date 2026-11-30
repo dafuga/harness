@@ -16,6 +16,7 @@ import {
 } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import {
+	guardTrackerLaunchOverlap,
 	isTrackerLaunchCancellation,
 	isTrackerManualLaunch,
 	planTrackerManualLaunch
@@ -62,7 +63,7 @@ function applyItemWrite(
 	const body = trackerMutationBody(input, action, actor, Boolean(context.planLaunch));
 	const plan = action
 		? planTrackerItemMutation(itemMutation(action, id, body, items), context)
-		: planTrackerManualLaunch(verb as never, items.resolve(id), body, context);
+		: manualPlan(ports, route, body, context);
 	const persist = () => {
 		if (action === 'start') recordTrackerSessionItem(store.database, plan.itemId, body.session_run);
 		if (route.manual && isTrackerLaunchCancellation(verb))
@@ -78,6 +79,17 @@ function applyItemWrite(
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	return itemWriteResponse(items, plan, action === 'add' ? 201 : 200, cosOnly);
+}
+
+function manualPlan(
+	ports: TrackerLocalApiDependencies,
+	{ id, verb }: TrackerItemRoute,
+	body: Parameters<typeof planTrackerManualLaunch>[2],
+	context: Parameters<typeof planTrackerManualLaunch>[3]
+) {
+	const item = ports.items.resolve(id);
+	if (verb === 'launch') guardTrackerLaunchOverlap(ports, item, body);
+	return planTrackerManualLaunch(verb as never, item, body, context);
 }
 
 function itemWriteResponse(

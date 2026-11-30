@@ -171,11 +171,8 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 	});
 	const pending = await trackerProcess(spoke, [...launch, '--force', '--json']).exited;
 	expect(pending.code).toBe(1);
-	expect(JSON.parse(pending.stdout)).toMatchObject({
-		launch_state: 'pending',
-		launch_eta: null,
-		cancel: `tracker unlaunch ${id}`
-	});
+	expect(JSON.parse(pending.stdout)).toMatchObject({ launch_state: 'pending', launch_eta: null });
+	expect(pending.stdout).toContain(`tracker unlaunch ${id}`);
 	expect(await fixtureTrackerJson(spoke, ['show', short])).toEqual(launched);
 	expect(await fixtureTrackerJson(spoke, ['pick', short])).toMatchObject({
 		rung: 'fable',

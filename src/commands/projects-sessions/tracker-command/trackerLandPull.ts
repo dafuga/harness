@@ -74,12 +74,27 @@ async function prepareLanding(
 async function waitForTurn(poll: () => Promise<LandingDecision>, signal: AbortSignal) {
 	for (;;) {
 		signal.throwIfAborted();
-		const decision = await poll();
+		const decision = await pollLandingQueue(poll, signal);
 		if (decision.allowed) return;
 		if (!decision.reason.startsWith('queued behind ')) throw new ExpectedCliError(decision.reason);
 		await delay(5000, undefined, { signal });
 	}
 }
+
+async function pollLandingQueue(poll: () => Promise<LandingDecision>, signal: AbortSignal) {
+	const deadline = Date.now() + 90_000;
+	for (let backoff = 1000; ; backoff = Math.min(backoff * 2, 5000)) {
+		signal.throwIfAborted();
+		try {
+			return await poll();
+		} catch (error) {
+			// A repeated wait with the same ticket cannot create another queue position.
+			if (Date.now() >= deadline) throw error;
+			await delay(backoff, undefined, { signal });
+		}
+	}
+}
+
 function renewSlot(renew: () => Promise<LandingDecision>) {
 	let lost = false;
 	let pending: Promise<void> | undefined;
