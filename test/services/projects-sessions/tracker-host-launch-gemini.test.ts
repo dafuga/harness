@@ -106,6 +106,7 @@ test('the Neon default uses a fresh quota observation and falls back to an avail
 			const at = Date.parse('2026-11-30T08:05:00Z');
 			const neonModels = trackerHostModelPolicy(runtime.store, config, {
 				now: () => at,
+				platform: 'darwin',
 				ladderConfig: { autolaunch: { modelStatusFile: file } }
 			});
 			vi.stubEnv('HOME', root);
@@ -122,6 +123,29 @@ test('the Neon default uses a fresh quota observation and falls back to an avail
 			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
 				rung: { cli: 'claude' }
 			});
+		} finally {
+			vi.unstubAllEnvs();
+			database.close();
+		}
+	}));
+
+test('a Linux host, which has no quota publisher, still takes the Neon default unless held', () =>
+	withTempDir('hnt-gemini-linux-', (root) => {
+		const { database, runtime, config, item } = geminiModelFixture(root);
+		try {
+			const file = join(root, 'model-status.md');
+			writeFileSync(file, '## DEFAULT = GEMINI 4 NEON (current policy)\n');
+			vi.stubEnv('HOME', root);
+			const models = trackerHostModelPolicy(runtime.store, config, {
+				now: () => Date.parse('2026-11-30T08:05:00Z'),
+				platform: 'linux',
+				ladderConfig: { autolaunch: { modelStatusFile: file } }
+			});
+			expect(models.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'low' }
+			});
+			runtime.store.writeMeta({ autolaunch_quota_gemini: 'held' });
+			expect(models.pickModel(item, runtime.store.node)).toMatchObject({ rung: { cli: 'codex' } });
 		} finally {
 			vi.unstubAllEnvs();
 			database.close();
