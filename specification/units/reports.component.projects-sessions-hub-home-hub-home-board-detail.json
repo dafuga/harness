@@ -25,9 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte"
 		],
-		"symbols": [
-			"HubHomeBoardDetail"
-		]
+		"symbols": ["HubHomeBoardDetail"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -48,7 +46,7 @@
 				"name": "HubHomeBoardDetail.send",
 				"type": "SendHomeChat",
 				"required": true,
-				"description": "Submits a message or answer for the owner\u2019s current Tracker item."
+				"description": "Submits a message or answer for the owner’s current Tracker item."
 			},
 			{
 				"name": "HubHomeBoardDetail.receipt",

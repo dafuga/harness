@@ -264,17 +264,26 @@
 					{
 						"name": "NativeAuthService.homeAskDesign.id",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The 64-character ID of the design listed on the current ask."
 					}
 				],
 				"outputs": [
 					{
 						"name": "NativeAuthService.homeAskDesign",
-						"type": "Promise<DesignCanvasData | null>"
+						"type": "Promise<DesignCanvasData | null>",
+						"description": "The pinned canvas, or null for a malformed attachment ID or a changed account."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "HostedFailureValidator",
+						"type": "thrown",
+						"description": "The native session or Hub design request was refused or failed."
+					}
+				],
+				"errorStatus": "declared",
+				"description": "Reads a published ask design over the current native Hub account."
 			},
 			{
 				"name": "NativeAuthService.outgoingDrafts",
@@ -362,6 +371,11 @@
 		},
 		{
 			"unit": "desktop.validator.remote-project-response",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
 			"origin": "derived"
 		},

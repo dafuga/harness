@@ -23,15 +23,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"
-		],
-		"symbols": [
-			"HubHomeAsk",
-			"HubHomeAsk.choices",
-			"HubHomeAsk.answers",
-			"HubHomeAsk.answers"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte"],
+		"symbols": ["HubHomeAsk", "HubHomeAsk.choices", "HubHomeAsk.answers", "HubHomeAsk.answers"]
 	},
 	"contract": {
 		"origin": "declared",
