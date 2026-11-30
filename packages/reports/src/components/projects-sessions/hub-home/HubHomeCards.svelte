@@ -32,6 +32,7 @@
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
+	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubHomeRow from './HubHomeRow.svelte';
 	import HubHomeSkeleton from './HubHomeSkeleton.svelte';
 	import HubQuotaSubscription from './HubQuotaSubscription.svelte';
@@ -77,6 +78,9 @@
 {/if}
 {#if view.reminders && !needsOnly}
 	<HubHomeReminders reminders={view.reminders} now={view.now} {send} {receipt} />
+{/if}
+{#if view.quotaUsage && !needsOnly}
+	<HubHomeUsage {view} />
 {/if}
 {#if !needsOnly}
 	<hx-div class="hh-grid">

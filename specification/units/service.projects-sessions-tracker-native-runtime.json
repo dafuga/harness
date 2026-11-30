@@ -8247,6 +8247,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-schedule-hold",
 			"via": "import",
 			"origin": "derived"
@@ -8368,6 +8373,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
 			"via": "import",
 			"origin": "derived"
 		},
