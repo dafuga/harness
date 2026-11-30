@@ -7,6 +7,7 @@ import { TrackerHostSupervisorService } from '../../../src/services/projects-ses
 import { nextTrackerHealthAt } from '../../../src/services/projects-sessions/tracker-host-supervisor-service/nextTrackerHealthAt';
 import { trackerSupervisorFiles } from '../../../src/services/projects-sessions/tracker-host-supervisor-service/trackerSupervisorFiles';
 import { trackerProcessRows } from '../../../src/services/projects-sessions/tracker-health-service/trackerProcessRows';
+import { TrackerServiceCommand } from '../../../src/commands/projects-sessions/TrackerServiceCommand';
 import { harnessSelfCommand } from '../../../src/commands/projects-sessions/tracker-command/harnessSelfCommand';
 import { withTempDir } from '../../support/temporary';
 
@@ -107,7 +108,19 @@ function hostFixture(
 
 test('systemd gets a restarting service and a persistent 4-hourly health timer', () =>
 	withTempDir('hti-', (root) => {
-		const { service, calls } = hostFixture(root);
+		const { service, calls, input } = hostFixture(root);
+		const command = new TrackerServiceCommand();
+		const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			expect(
+				command.run(['print', '--config', input.config, '--executable', input.executable])
+			).toBe(1);
+			expect(stderr).toHaveBeenLastCalledWith(expect.stringContaining('ENOENT'));
+			expect(command.run(['print', '--config'])).toBe(2);
+			expect(stderr).toHaveBeenLastCalledWith(expect.stringContaining('Usage:'));
+		} finally {
+			stderr.mockRestore();
+		}
 		service.install('systemd');
 		const units = join(root, '.config/systemd/user');
 		const unit = readFileSync(join(units, 'harness-tracker.service'), 'utf8');

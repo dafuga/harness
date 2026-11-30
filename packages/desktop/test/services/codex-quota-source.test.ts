@@ -53,7 +53,11 @@ test('the reader keeps a source’s last good reading when a later read fails', 
 		.mockResolvedValueOnce(good)
 		.mockRejectedValueOnce(new Error('offline'));
 	const read = createHomeProviderReader(undefined, [source]);
-	expect((await read(now)).quota).toEqual([good]);
+	const first = read(now);
+	const concurrent = read(now);
+	await expect(first).resolves.toMatchObject({ quota: [good] });
+	await expect(concurrent).resolves.toMatchObject({ quota: [good] });
+	expect(source).toHaveBeenCalledTimes(1);
 	expect((await read(now + 300_000)).quota).toEqual([good]);
 });
 

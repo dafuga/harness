@@ -35,17 +35,23 @@ describe('RunbookCanvasService', () => {
 			saveState: async (s) => void (state = s),
 			create: async () => (log.push('create'), 'F1'),
 			replace: async () => void log.push('replace'),
-			share: async (_id, channels) => void log.push('share:' + channels.join(','))
+			share: async (id, channels) => {
+				expect(id).toBe('F1');
+				log.push('share:' + channels.join(','));
+				if (log.filter((entry) => entry === 'share:C1').length === 1)
+					throw new Error('share unavailable');
+			}
 		};
 		const service = new RunbookCanvasService(ports, {
 			title: 'QA runbooks',
 			allowedOrigins: [staging],
 			channels: ['C1']
 		});
+		await expect(service.sync()).rejects.toThrow('share unavailable');
 		expect((await service.sync()).status).toBe('created');
 		expect((await service.sync()).status).toBe('unchanged');
 		current = { ...runbook, markdown: runbook.markdown + '\nmore' };
 		expect((await service.sync()).status).toBe('updated');
-		expect(log).toEqual(['create', 'share:C1', 'replace']);
+		expect(log).toEqual(['create', 'share:C1', 'share:C1', 'replace']);
 	});
 });
