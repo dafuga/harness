@@ -177,6 +177,11 @@
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "declared"
 		}
 	],
 	"runtime": {

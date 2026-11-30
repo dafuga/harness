@@ -108,6 +108,7 @@ h1 {
 	min-height: 264px;
 	margin-top: 24px;
 }
+.preview-content:has(> .ask-design-viewer),
 .design-preview-host[data-design='canvas'] {
 	height: 460px;
 }

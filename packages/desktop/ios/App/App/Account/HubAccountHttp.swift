@@ -29,12 +29,17 @@ enum HubAccountPolicy {
     /// path is admitted, so no alias of it (trailing slash, escape, query text) is.
     private static let overview = "/api/tracker-overview"
     private static let outgoing = "/api/outgoing-drafts"
+    private static let askDesign = "/api/hub-home/design"
 
     /// The project list, the reads, media and evidence of one project, and its comments and
     /// agent calls, with the tracker overview. Sign-in, sign-out and every other route of the Hub
     /// are never asked for the page.
     static func allowed(_ call: HubAccountCall) -> Bool {
         if call.path == overview { return call.method == "GET" && call.query.isEmpty && call.body == nil }
+        if call.path == askDesign {
+            return call.method == "GET" && call.body == nil && call.query.count == 1
+                && matches(call.query["id"] ?? "", #"\A[a-f0-9]{64}\z"#)
+        }
         if call.path == outgoing {
             guard call.query.isEmpty else { return false }
             if call.method == "GET" { return call.body == nil }
