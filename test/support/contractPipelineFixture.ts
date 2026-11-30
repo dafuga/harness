@@ -42,7 +42,7 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 				if (stage === 'self-review' && mode === 'repair' && prompt.includes('uses must match'))
 					supplied += '\nCorrect this exact checker error: ' + shape.returns;
 				return {
-					data: response(stage === 'self-review' ? 'write' : stage, mode, supplied),
+					data: response(stage === 'self-review' ? 'write' : stage, mode, supplied, map),
 					costUsd: 0,
 					sessionId,
 					model: 'claude-sonnet-5-5'
@@ -56,7 +56,7 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 	return { io, peer, sessions, sharedPrefixes, peak: () => peak };
 }
 
-function response(stage: string, mode: string, prompt: string) {
+function response(stage: string, mode: string, prompt: string, map: ModuleMap) {
 	if (stage === 'plan') return map;
 	if (stage === 'arbitrate')
 		return { decisions: [{ request: 0, approved: true, reason: 'MOCK approved need.' }] };
