@@ -102,9 +102,6 @@ function normalizeStatus(value: TrackerItemValue): string {
 function normalizeTitle(value: TrackerItemValue): string {
 	const title = String(value).trim();
 	if (!title) throw trackerItemError('title must not be empty');
-	if ([...title].length > 70) {
-		throw trackerItemError('title must be 70 characters or fewer. Put details in the notes.');
-	}
 	return title;
 }
 
