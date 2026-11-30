@@ -100,9 +100,9 @@ function resolveAnswer(
 ): TrackerItemChange {
 	const change = trackerResolveItem(item, body, context);
 	const { by, answer_origin } = body;
-	if (by === 'Daniel via Hub' || by === 'QA automation via Hub')
-		change.fields.answer_origin = answer_origin;
-	return change;
+	return by === 'Daniel via Hub' || by === 'QA automation via Hub'
+		? { ...change, fields: { ...change.fields, answer_origin } }
+		: change;
 }
 
 /** The steps of an item transition that deal with an ask's choices. */
