@@ -95,6 +95,11 @@
 			"unit": "service.projects-sessions-module-status-service-format-module-status",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

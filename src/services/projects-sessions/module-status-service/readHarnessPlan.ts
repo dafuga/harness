@@ -1,25 +1,13 @@
 // @harness-uid u_7loeenu5rm
 import type { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import type { ModulePlan } from './moduleStatus.types';
+import type { ModulePlan, RegisteredContract, Wave } from './moduleStatus.types';
 import { passedContractReview } from './contractReview';
 
 const wavePath = /^specification\/loops\/fine-grained-module-contracts\/wave-\d+\.json$/;
 const unitPath = /^specification\/units\/[^/]+\.json$/;
 const exampleManifest = /^specification\/scenarios\/examples-.+\.json$/;
 const exampleTest = /^(?:packages\/[^/]+\/)?test\/examples\//;
-
-interface RegisteredContract {
-	id: string;
-	status?: string;
-	contract?: { origin?: string; verified_by?: unknown };
-	verified_by?: unknown;
-}
-
-interface Wave {
-	contracts?: Array<{ unit: string; review?: unknown; verified_by?: unknown }>;
-	skipped?: Array<{ unit: string }>;
-}
 
 export async function readHarnessPlan(tree: CommitTreeAdapter): Promise<ModulePlan> {
 	const files = (await tree.list()).map((item) => item.path);
@@ -50,18 +38,24 @@ function readContractStatus(active: RegisteredContract[], waves: Wave[], total: 
 			.filter((unit) => passedContractReview(unit.verified_by ?? unit.contract?.verified_by))
 			.map((unit) => unit.id)
 	);
-	const exempt = new Set<string>();
-	for (const wave of waves) {
-		for (const item of wave.contracts ?? []) {
-			if (!total.has(item.unit)) continue;
-			written.add(item.unit);
-			if (passedContractReview(item.review ?? item.verified_by)) reviewed.add(item.unit);
-		}
-		for (const item of wave.skipped ?? []) {
-			if (total.has(item.unit)) exempt.add(item.unit);
-		}
+	const status = { written, reviewed, exempt: new Set<string>() };
+	for (const wave of waves) addWave(status, wave, total);
+	return status;
+}
+
+function addWave(
+	status: Pick<ModulePlan, 'written' | 'reviewed' | 'exempt'>,
+	wave: Wave,
+	total: Set<string>
+) {
+	for (const item of wave.contracts ?? []) {
+		if (!total.has(item.unit)) continue;
+		status.written.add(item.unit);
+		if (passedContractReview(item.review ?? item.verified_by)) status.reviewed.add(item.unit);
 	}
-	return { written, reviewed, exempt };
+	for (const item of wave.skipped ?? []) {
+		if (total.has(item.unit)) status.exempt.add(item.unit);
+	}
 }
 
 async function readLandedExamples(tree: CommitTreeAdapter, files: string[], total: Set<string>) {

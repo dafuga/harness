@@ -8,15 +8,14 @@ import type {
 	ModuleProject,
 	ModuleProjectStatus,
 	ModuleQueueProgress,
-	ModuleSource,
-	ModuleStatus
+	ModuleSources,
+	ModuleStatus,
+	ResolvedSource
 } from './module-status-service/moduleStatus.types';
 import { readHarnessPlan } from './module-status-service/readHarnessPlan';
 import { readHarborPlan } from './module-status-service/readHarborPlan';
 import { readModuleQueues } from './module-status-service/readModuleQueues';
 
-type ResolvedSource = ModuleSource & { root: string };
-type ModuleSources = Partial<Record<ModuleProject, ModuleSource>>;
 const projects = ['harness', 'harbor'] as const;
 
 /** Read committed plans, source proof and local fleet queue replicas without contacting Git remotes. */

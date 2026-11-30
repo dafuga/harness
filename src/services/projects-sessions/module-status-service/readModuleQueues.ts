@@ -2,16 +2,13 @@
 import { ModuleTaskRepository } from '../../../repositories/agents-providers/ModuleTaskRepository';
 import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import type { ModulePlan, ModuleQueueProgress, ModuleSource } from './moduleStatus.types';
-
-interface Queue {
-	commit: string;
-	at: string;
-	device: string | null;
-	tasks: ModuleTask[];
-}
-
-type RecentBuilds = Map<string, { device: string | null; at: number }>;
+import type {
+	ModulePlan,
+	ModuleQueueProgress,
+	ModuleSource,
+	Queue,
+	RecentBuilds
+} from './moduleStatus.types';
 
 export async function readModuleQueues(
 	source: ModuleSource & { root: string },

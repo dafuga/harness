@@ -1,17 +1,8 @@
 // @harness-uid u_sa3mw6rgd3
 import { Command, CommanderError } from 'commander';
 import { ModuleStatusService } from '../../services/projects-sessions/ModuleStatusService';
+import type { StatusFlags } from '../../services/projects-sessions/module-status-service/moduleStatus.types';
 import { formatModuleStatus } from '../../services/projects-sessions/module-status-service/formatModuleStatus';
-
-interface StatusFlags {
-	json?: boolean;
-	harnessRoot?: string;
-	harborRoot?: string;
-	harnessPlan?: string;
-	harborPlan?: string;
-	harnessQueue?: string[];
-	harborQueue?: string[];
-}
 
 export class ModulesStatusCommand {
 	register(program: Command): void {

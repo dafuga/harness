@@ -15,7 +15,14 @@
 			"ModulePlan",
 			"ModuleQueueProgress",
 			"ModuleStatus",
-			"ModuleProjectStatus"
+			"ModuleProjectStatus",
+			"RegisteredContract",
+			"Wave",
+			"Queue",
+			"RecentBuilds",
+			"ResolvedSource",
+			"ModuleSources",
+			"StatusFlags"
 		]
 	},
 	"contract": {
@@ -28,6 +35,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "service.projects-sessions-module-status-service-module-status-schema",
 			"via": "import",

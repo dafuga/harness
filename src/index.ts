@@ -217,5 +217,3 @@ export { TrackerSupervisorService } from './services/projects-sessions/TrackerSu
 export * from './lib/agents-providers/projectAssistant';
 export { trackerStructuredAsk } from './utils/projects-sessions/trackerStructuredAsk';
 export { hubSessionMessages } from './utils/projects-sessions/hubSessionMessages';
-export { ModulesStatusCommand } from './commands/projects-sessions/ModulesStatusCommand';
-export { ModuleStatusService } from './services/projects-sessions/ModuleStatusService';
