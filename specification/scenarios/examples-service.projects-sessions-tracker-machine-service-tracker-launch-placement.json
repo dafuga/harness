@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-machine-service-tracker-launch-placement",
+	"title": "service.projects-sessions-tracker-machine-service-tracker-launch-placement examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-machine-service-tracker-launch-placement"],
+	"builds": [],
+	"states": [
+		{
+			"id": "local-checkout-or-missing-project-is-not-placed",
+			"title": "A task with a repo or no project returns undefined",
+			"coverage": "required"
+		},
+		{
+			"id": "no-fresh-launcher-with-a-free-slot-means-undefined",
+			"title": "Stale, disabled, errored or full launchers are ignored",
+			"coverage": "required"
+		},
+		{
+			"id": "places-on-the-best-fitting-launcher",
+			"title": "The best ranked fitting node is returned with demand and reason",
+			"coverage": "required"
+		},
+		{
+			"id": "reservations-reduce-free-slots",
+			"title": "Reserved sessions are subtracted from the launcher slots",
+			"coverage": "required"
+		},
+		{
+			"id": "desktop-work-is-pinned-to-the-primary-mac",
+			"title": "trackerDesktopLaunchHost and placement only consider the primary Mac for Chrome work",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-machine-service-tracker-launch-placement.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"local-checkout-or-missing-project-is-not-placed",
+				"no-fresh-launcher-with-a-free-slot-means-undefined",
+				"places-on-the-best-fitting-launcher",
+				"reservations-reduce-free-slots",
+				"desktop-work-is-pinned-to-the-primary-mac"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"local-checkout-or-missing-project-is-not-placed",
+				"no-fresh-launcher-with-a-free-slot-means-undefined",
+				"places-on-the-best-fitting-launcher",
+				"reservations-reduce-free-slots",
+				"desktop-work-is-pinned-to-the-primary-mac"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"local-checkout-or-missing-project-is-not-placed",
+				"no-fresh-launcher-with-a-free-slot-means-undefined",
+				"places-on-the-best-fitting-launcher",
+				"reservations-reduce-free-slots",
+				"desktop-work-is-pinned-to-the-primary-mac"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
