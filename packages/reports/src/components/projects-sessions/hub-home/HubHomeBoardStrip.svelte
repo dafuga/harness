@@ -11,6 +11,8 @@
 	import { shortNames } from './hubQuotaPills';
 	import { shortLine } from './hubQuotaWindows';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
+	import { areaSplit } from './hubHomeScopeView';
+	import type { HomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
 	import type {
 		HomeComputer,
@@ -20,20 +22,28 @@
 	let {
 		view,
 		live,
+		scope = 'both',
 		open,
 		showColumn
 	}: {
+		/** Home as the switch shows it: the two numbers follow it, computers and quota do not. */
 		view: HomeView;
 		live?: HomeLiveOverview;
+		scope?: HomeScope;
 		open: OpenHomeSection;
 		showColumn: (column: 'progress' | 'needs') => void;
 	} = $props();
 	/** An older Mac sends no live overview; its Tracker reading still counts and lists computers. */
 	const read = $derived(view.overview?.status === 'ready' ? view.overview : null);
-	const sessions = $derived(
-		live ? boardSessions(live) : read && { total: read.liveSessions, detail: 'From your Tracker' }
+	/** That older reading names no area, so all of it is work and none of it personal. */
+	const older = $derived(
+		read && { total: scope === 'personal' ? 0 : read.liveSessions, detail: 'From your Tracker' }
 	);
+	const sessions = $derived(live ? boardSessions(live) : older);
 	const oldest = $derived(view.openAsks.map((ask) => ask.since).sort()[0]);
+	const waiting = $derived(
+		oldest ? `Oldest waiting ${waitAge(oldest, view.now)}` : 'Nothing waiting'
+	);
 	const machines: HomeComputer[] = $derived(
 		(live?.machines ?? read?.machines ?? []).slice().sort(compareOverviewMachines)
 	);
@@ -70,9 +80,7 @@
 	>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Needs you</hx-span></hx-span>
 		<hx-strong class="hb-number">{view.openAsks.length}</hx-strong>
-		<hx-span class="hb-sub hb-wide"
-			>{oldest ? `Oldest waiting ${waitAge(oldest, view.now)}` : 'Nothing waiting'}</hx-span
-		>
+		<hx-span class="hb-sub hb-wide">{areaSplit(view.openAsks, scope) || waiting}</hx-span>
 		<hx-span class="hb-sub hb-narrow">Need you</hx-span>
 	</hx-button>
 	<hx-div class="hb-panel hb-computers">

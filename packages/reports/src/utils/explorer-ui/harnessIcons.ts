@@ -103,6 +103,11 @@ export const harnessIcons = {
 	change: 'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4',
 	'check-square':
 		'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12l3 3 5-6',
+	// The two areas of a life: a briefcase for work, a person for everything else.
+	briefcase:
+		'M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z' +
+		'M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18',
+	person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0',
 	// A place where something could be and nothing is.
 	empty:
 		'M4 8V5a1 1 0 0 1 1-1h3M11 4h2M16 4h3a1 1 0 0 1 1 1v3M20 11v2M20 16v3a1 1 0 0 1-1 1h-3' +

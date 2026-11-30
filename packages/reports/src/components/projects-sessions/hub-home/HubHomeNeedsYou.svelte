@@ -14,9 +14,11 @@
 		HomeChatReceipt,
 		HomeOpenAsk
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { areaOf } from '$reports/lib/projects-sessions/hub-home/homeScope';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeAsk from './HubHomeAsk.svelte';
+	import HubHomeScopeTag from './HubHomeScopeTag.svelte';
 
 	let {
 		asks,
@@ -92,7 +94,9 @@
 									: ask.question}
 							/></hx-span
 						>
-						<hx-span class="hh-needs-age">waiting {waitAge(ask.since, now)}</hx-span>
+						<hx-span class="hh-needs-age"
+							><HubHomeScopeTag area={areaOf(ask)} />waiting {waitAge(ask.since, now)}</hx-span
+						>
 						<hx-button
 							id={`hh-ask-${ask.itemId}`}
 							type="button"

@@ -1,0 +1,52 @@
+/* Where the Work, Personal or Both switch sits in the Home header, and the room a Work or
+   Personal tag needs beside the words it comes before. */
+.hh-home .hh-scope {
+	display: flex;
+	flex: none;
+}
+.hh-home .hh-agent-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+	min-width: 0;
+}
+.hh-home .hh-agent-meta .hh-agent-activity {
+	min-width: 0;
+}
+.hh-home .hh-agents-empty {
+	grid-column: 1 / -1;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+}
+.hh-home .hh-needs-age {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+}
+/* A tagged card keeps its project name whole: the time moves to a line of its own when the tag,
+   the name and the time do not fit on one. */
+.hh-home .hb-card-top:has(.hs-tag) {
+	flex-wrap: wrap;
+	row-gap: var(--hx-space-3);
+}
+/* One area has one group of reminders, which then takes the row the pair shared. */
+.hh-home .hh-reminders-groups[data-groups='1'] {
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 700px) {
+	/* On a phone the switch is the first row of the page: under the header's line, edge to edge. */
+	.hh-home .hh-topbar:has(.hh-scope) {
+		flex-wrap: wrap;
+		border-bottom: 0;
+	}
+	.hh-home .hh-topbar .hh-scope {
+		display: block;
+		flex: 1 0 100%;
+		order: 1;
+		grid-row: 3;
+		grid-column: 1 / -1;
+		margin-inline: calc(var(--hx-gutter) * -1);
+		padding: var(--hx-space-12) var(--hx-gutter) 0;
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+}

@@ -3,6 +3,7 @@ import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-
 import type { HomeProviderPreference } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { ProjectSummary } from 'collaboration';
 import type { LinkedHome } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+import type { HomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type {
 	HomeAgent,
@@ -22,7 +23,7 @@ import type { ProjectSnapshot } from '../../../../../desktop/src/models/developm
 import type { DesktopProject } from '../../../../../desktop/src/models/projects-sessions/ProjectContext.types';
 import type { soonestWork } from './hubHomePresentation';
 
-export type { LinkedHome };
+export type { HomeScope, LinkedHome };
 
 export interface HomeView {
 	overview: OverviewSnapshot | null;
@@ -88,6 +89,8 @@ export interface ReadHomeResult {
 	actorId?: string;
 	snapshot: OwnerHomeSnapshot | null;
 	controlled?: string[];
+	/** The account's Work, Personal or Both choice, as the Hub keeps it. */
+	scope?: HomeScope;
 	outgoingDrafts?: boolean;
 	/** The Hub pushes change notices to this account. */
 	live?: boolean;

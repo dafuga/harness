@@ -18,8 +18,9 @@
 	import HubHomeQuotaPills from './HubHomeQuotaPills.svelte';
 	import HubHomePreference from './HubHomePreference.svelte';
 	import HubHomeBoardNav from './HubHomeBoardNav.svelte';
+	import HubHomeScopeSwitch from './HubHomeScopeSwitch.svelte';
 	import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
-	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
+	import type { HomeScope, HomeView, OpenHomeSection } from './hubHomeView.types';
 	let {
 		view,
 		localOverview,
@@ -31,6 +32,8 @@
 		needsOnly = false,
 		notifications,
 		board = false,
+		scope = 'both',
+		onScope,
 		open
 	}: {
 		view: HomeView;
@@ -44,6 +47,8 @@
 		notifications?: Snippet;
 		/** The board draws its own numbers and computers, so the heading is left out. */
 		board?: boolean;
+		scope?: HomeScope;
+		onScope?: (scope: HomeScope) => void;
 		open?: OpenHomeSection;
 	} = $props();
 	const liveSessions = $derived(view.overview?.status === 'ready' ? view.overview.liveSessions : 0);
@@ -62,7 +67,6 @@
 	let chosenComputer = $state<string>();
 	let computerTrigger: HTMLButtonElement | undefined;
 	const selected = $derived(machines.find(({ name }) => name === chosenComputer));
-
 	function closeComputer() {
 		const trigger = computerTrigger;
 		chosenComputer = undefined;
@@ -76,6 +80,7 @@
 		<hx-span class="hh-brand-mark"><BrandMark size={22} /></hx-span>
 	</hx-a>
 	<hx-span class="hh-crumb">{needsOnly ? 'Needs you' : 'Home'}</hx-span>
+	{#if onScope}<hx-div class="hh-scope"><HubHomeScopeSwitch {scope} {onScope} /></hx-div>{/if}
 	{#if board && open}<HubHomeBoardNav {open} />{/if}
 	{#if needsHref && !board}
 		<!-- Both renderers supply the same query on their home route. -->
@@ -107,7 +112,6 @@
 			</hx-div>{/if}
 	</hx-div>
 </hx-header>
-
 {#if (!board && offline.length) || systemNotice || link === 'reconnecting'}
 	<hx-div class="po-page hh-page hh-system-alert">
 		<Notice as="div" className="po-notice" role="status" label="System alerts">
@@ -119,7 +123,6 @@
 		</Notice>
 	</hx-div>
 {/if}
-
 {#if board}
 	{#if view.providerPreference || (view.owner && notifications)}
 		<hx-div class="po-page hh-page hb-header-extras">
@@ -213,5 +216,4 @@
 		</hx-div>
 	</hx-header>
 {/if}
-
 {#if selected}<HubHomeComputerDetail machine={selected} close={closeComputer} />{/if}

@@ -10,19 +10,23 @@
 		HomeChatReceipt,
 		HomeReminder
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HomeArea } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 	import { reminderShortTitle } from '$reports/lib/projects-sessions/hub-home/reminderShortTitle';
 	import { reminderNextTime } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
 	import { tick } from 'svelte';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeReminderDetail from './HubHomeReminderDetail.svelte';
+	import HubHomeScopeTag from './HubHomeScopeTag.svelte';
 
 	let {
 		reminder,
+		tag,
 		now,
 		send,
 		receipt
 	}: {
 		reminder: HomeReminder;
+		tag?: HomeArea;
 		now: number;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
@@ -109,6 +113,7 @@
 			onclick={(event) => (detail = event.currentTarget)}>{title}</hx-button
 		>
 		<hx-span class="hh-reminder-meta">
+			<HubHomeScopeTag area={tag} />
 			<hx-span class="hh-reminder-chip" data-tone={next.tone}>{next.label}</hx-span>
 			{#if facts}<hx-span class="hh-reminder-facts">{facts}</hx-span>{/if}
 		</hx-span>

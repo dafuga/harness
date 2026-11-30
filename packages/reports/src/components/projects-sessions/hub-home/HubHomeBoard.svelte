@@ -4,6 +4,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { showsAreaTags } from '$reports/lib/projects-sessions/hub-home/homeScope';
+	import type { HomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 	import { startColumn } from './hubColumnStart';
 	import type { BoardColumnId } from './hubHomeBoardView.types';
 	import { boardView } from './hubHomeBoardView';
@@ -16,20 +18,27 @@
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
+	import { scopedHomeView } from './hubHomeScopeView';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 
 	let {
-		view,
+		view: all,
+		scope = 'both',
 		open,
 		send,
 		receipt
 	}: {
 		view: HomeView;
+		/** What the switch shows. A host without the switch lists both, each row with its tag. */
+		scope?: HomeScope;
 		open: OpenHomeSection;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
 	} = $props();
 	const chat = homeCosChat();
+	/** Every list below reads the chosen area; only the Chief of Staff chat keeps every question. */
+	const view = $derived(scopedHomeView(all, scope));
+	const tags = $derived(showsAreaTags(scope));
 	const live = $derived(view.computers?.snapshot?.liveOverview);
 	let project = $state('');
 	let search = $state('');
@@ -40,7 +49,7 @@
 	const swipe = boardColumnSwipe(() => column, choose);
 	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
-	const board = $derived(boardView(live, asks, { project, search }));
+	const board = $derived(boardView(live, asks, { project, search, tags }));
 	/** A phone shows one column: the one picked, else Needs you while a question is open. */
 	const column = $derived.by(() => {
 		if (chosen) return chosen;
@@ -54,7 +63,7 @@
 		});
 	});
 	/** The open panel keeps its question, so an answer's confirmation stays beside it. */
-	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '' }));
+	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '', tags }));
 	const detail = $derived(
 		everything.columns.flatMap((entry) => entry.cards).find((card) => card.row.key === opened)
 	);
@@ -90,7 +99,7 @@
 
 <hx-div class="hb-board" data-harness-component="hub-board">
 	<hx-h1 class="hh-sr" id="hh-title">Home board</hx-h1>
-	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {open} {showColumn} />
+	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {scope} {open} {showColumn} />
 	<hx-div class="hb-toolbar">
 		<hx-div class="hb-chips" role="group" aria-label="Filter by project">
 			<hx-button
@@ -178,7 +187,7 @@
 						now={view.now}
 						{show}
 					/>
-				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
+				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search, scope)}</hx-p>{/if}
 				{#if entry.total > entry.cards.length}<hx-p class="hb-empty"
 						>{entry.total - entry.cards.length} older tasks are not listed</hx-p
 					>{/if}
@@ -186,11 +195,12 @@
 		{/each}
 	</hx-div>
 	{#if view.agents && (view.owner || view.linkedComputers)}
-		<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} />
+		<HubHomeAgentsSection agents={view.agents} view={all} {scope} {open} {send} {receipt} />
 	{/if}
 	{#if view.reminders}<HubHomeReminders
 			reminders={view.reminders}
 			now={view.now}
+			{scope}
 			{send}
 			{receipt}
 		/>{/if}

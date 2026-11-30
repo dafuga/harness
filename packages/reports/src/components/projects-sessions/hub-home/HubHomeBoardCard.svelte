@@ -7,6 +7,7 @@
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
 	import { waitingLine } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
+	import HubHomeScopeTag from './HubHomeScopeTag.svelte';
 
 	let {
 		card,
@@ -35,6 +36,7 @@
 	aria-setsize={position?.total}
 >
 	<hx-div class="hb-card-top">
+		<HubHomeScopeTag area={card.tag} />
 		<hx-span class="hb-project">{card.project}</hx-span>
 		{#if card.ask}<hx-span class="hb-age">· waiting {waitAge(card.ask.since, now)}</hx-span>{/if}
 		<hx-span class="hb-time">{boardCardTime(card, now)}</hx-span>

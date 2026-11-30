@@ -9,12 +9,18 @@ import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
+export type BoardAnswer = ReturnType<typeof buildHomeSnapshot> & {
+	liveOverview: ReturnType<typeof buildHomeLiveOverview>;
+};
+/** Changes what the Mac answers before the page opens, and says how many questions it then shows. */
+type BoardPrepare = ((answer: BoardAnswer) => Promise<number> | number) | undefined;
+
 export const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 export async function boardHome(
 	page: Page,
 	size: keyof typeof sizes,
 	scheme: 'light' | 'dark' = 'dark',
-	{ older = false, questions = 0, extraTasks = 0 } = {}
+	{ older = false, questions = 0, extraTasks = 0, prepare = undefined as BoardPrepare } = {}
 ) {
 	await page.setViewportSize(sizes[size]);
 	await chooseTheme(page, scheme);
@@ -41,8 +47,10 @@ export async function boardHome(
 	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
 	const chats: unknown[] = [];
 	await linkedComputersFixture(page, answer, chats);
+	// A spec changes the Mac's answer and adds its routes last, so they win over the ones above.
+	const asked = (await prepare?.(answer)) ?? 1 + questions;
 	await page.goto('/');
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1 + questions);
+	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(asked);
 	return chats;
 }
 

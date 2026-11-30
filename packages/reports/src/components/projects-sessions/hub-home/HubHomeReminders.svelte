@@ -6,6 +6,8 @@
 		HomeChatReceipt,
 		HomeReminder
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { areaTag, inHomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope';
+	import type { HomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 	import { reminderGroups } from '$reports/lib/projects-sessions/hub-home/reminderGroups';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeReminderGroup from './HubHomeReminderGroup.svelte';
@@ -13,15 +15,21 @@
 	let {
 		reminders,
 		now,
+		scope = 'both',
 		send,
 		receipt
 	}: {
+		/** The reminders of the chosen area. */
 		reminders: HomeReminder[];
 		now: number;
+		/** Work or Personal lists one group; Both lists the two, each row with its tag. */
+		scope?: HomeScope;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
 	} = $props();
-	const groups = $derived(reminderGroups(reminders, (reminder) => reminder));
+	const groups = $derived(
+		reminderGroups(reminders, (reminder) => reminder).filter(({ id }) => inHomeScope(scope, id))
+	);
 </script>
 
 <hx-section class="hh-reminders" aria-labelledby="hh-reminders-title">
@@ -31,9 +39,9 @@
 				>{reminders.length} in the next 14 days</hx-span
 			>{/if}
 	</hx-div>
-	<hx-div class="hh-reminders-groups">
+	<hx-div class="hh-reminders-groups" data-groups={groups.length}>
 		{#each groups as group (group.id)}
-			<HubHomeReminderGroup {group} {now} {send} {receipt} />
+			<HubHomeReminderGroup {group} tag={areaTag(scope, group.id)} {now} {send} {receipt} />
 		{/each}
 	</hx-div>
 </hx-section>

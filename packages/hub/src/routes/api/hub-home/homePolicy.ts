@@ -13,20 +13,14 @@ import { browseHomeDocument, uploadHomeDocument } from './homeDocumentPolicy';
 import { browseHomeDesign } from './homeDesignPolicy';
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
-import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
-import {
-	changeControlled,
-	readControlled,
-	readHomeSnapshot,
-	readPublishedHome,
-	storeHome
-} from './homeStore';
+import { chatId, chatInput, chatOutcome, parseHomePayload } from './homePayload';
+import { changeHomePreference, readHomeScope } from './homePreferences';
+import { readControlled, readHomeSnapshot, readPublishedHome, storeHome } from './homeStore';
 import { chatReceipt, claimChat, finishChat, queueChat } from './homeChatStore';
 import { ringAccount } from '../sync/syncAccount';
 import type { HomeDeps } from './homePolicy.types';
 const root = '/api/hub-home';
 const chat = root + '/chat';
-const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
 const designPath = root + '/design';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -85,8 +79,8 @@ async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Ac
 		const found = await browseHomeDocument(url, deps, actor);
 		return json(found.body, found.status);
 	}
-	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor.id);
-	return json({ error: 'not-found' }, 404);
+	const changed = await changeHomePreference(request, url, deps, actor.id);
+	return json(changed.body, changed.status);
 }
 
 async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
@@ -96,6 +90,7 @@ async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
 		actorId: actor,
 		snapshot: deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null,
 		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
+		...(deps.bucket && { scope: await readHomeScope(deps.bucket, actor) }),
 		...(deps.accounts && { live: true }),
 		...(deps.outgoingDrafts && { outgoingDrafts: true })
 	});
@@ -144,23 +139,6 @@ async function browserChat(
 	}
 	if (request.method !== 'POST' || url.search) return json({ error: 'not-found' }, 404);
 	return await postChat(request, deps, actor);
-}
-
-/** Daniel adds or removes a session he controls himself; only those are listed under Agents. */
-async function browserAgents(
-	request: Request,
-	url: URL,
-	deps: HomeDeps,
-	actor: string
-): Promise<Response> {
-	const add = request.method === 'POST';
-	if (!deps.bucket) return json({ error: 'unavailable' }, 503);
-	if ((!add && request.method !== 'DELETE') || url.search) return json({ error: 'not-found' }, 404);
-	const change = controlledChange.parse(JSON.parse(await readOverviewText(request, 1024)));
-	const controlled = await changeControlled(deps.bucket, actor, { id: change.id, add });
-	if (!controlled) return json({ error: 'too-many' }, 409);
-	await ringAccount(deps.accounts, actor, 'home');
-	return json({ controlled });
 }
 
 async function postChat(request: Request, deps: HomeDeps, actor: string) {

@@ -6,17 +6,21 @@
 		HomeChatReceipt,
 		HomeReminder
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HomeArea } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 	import type { ReminderGroup } from '$reports/lib/projects-sessions/hub-home/reminderGroups.types';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeReminder from './HubHomeReminder.svelte';
 
 	let {
 		group,
+		tag,
 		now,
 		send,
 		receipt
 	}: {
 		group: ReminderGroup<HomeReminder>;
+		/** The tag every row carries, where work and personal are listed together. */
+		tag?: HomeArea;
 		now: number;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
@@ -40,7 +44,7 @@
 			<!-- One list in time order; each row names its project. -->
 			<hx-ul class="hh-reminders-list" aria-label={group.label}>
 				{#each group.rows as reminder (reminder.itemId)}
-					<HubHomeReminder {reminder} {now} {send} {receipt} />
+					<HubHomeReminder {reminder} {tag} {now} {send} {receipt} />
 				{/each}
 			</hx-ul>
 		</hx-div>

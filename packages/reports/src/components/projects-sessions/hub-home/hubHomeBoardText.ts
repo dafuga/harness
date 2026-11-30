@@ -1,5 +1,6 @@
 // @harness-uid u_ycw5btxt23
 import { linkSegments } from '$reports/utils/strings/linkSegments';
+import type { HomeScope } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 import { liveNotice, workStateLabel } from './hubHomeLive';
 import type * as View from './hubHomeBoardView.types';
 import type { HomeView } from './hubHomeView.types';
@@ -80,9 +81,15 @@ export function boardTitle(title: string): string {
 		.join('');
 }
 
-/** @pure What an empty column says. */
-export function emptyColumn(column: View.BoardColumnId, search: string): string {
-	if (search) return 'No matching tasks';
+/** @pure What an empty column says. Under Work or Personal it names the area that is empty. */
+export function emptyColumn(
+	column: View.BoardColumnId,
+	search: string,
+	scope: HomeScope = 'both'
+): string {
+	const kind = scope === 'both' ? '' : `${scope} `;
+	if (search) return `No matching ${kind}tasks`;
+	if (kind) return column === 'needs' ? `No ${kind}tasks need you` : `No ${kind}tasks`;
 	return column === 'needs' ? 'Nothing needs you' : 'Nothing here';
 }
 

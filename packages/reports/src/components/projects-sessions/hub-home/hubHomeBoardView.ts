@@ -1,5 +1,6 @@
 // @harness-uid u_ycw5bvew23
 import { homeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
+import { areaOf } from '$reports/lib/projects-sessions/hub-home/homeScope';
 import type {
 	HomeBoard,
 	HomeBoardCard
@@ -33,7 +34,8 @@ function cardsFromRows(live: HomeLiveOverview): HomeBoardCard[] {
 			// A finished run of unfinished work says nothing about where the item is now.
 			if (seen.has(row.itemId) || (row.state === 'finished' && row.status !== 'done')) return [];
 			seen.add(row.itemId);
-			return [{ column: homeBoardColumn(row), project: project.agent, row }];
+			const area = project.area && { area: project.area };
+			return [{ column: homeBoardColumn(row), project: project.agent, ...area, row }];
 		})
 	);
 }
@@ -50,7 +52,10 @@ function unsentTotal(
 	const unsent = board.counts
 		.filter((count) => !project || count.project === project)
 		.reduce((sum, count) => {
-			const sent = board.cards.filter((c) => c.project === count.project && c.column === sentAs);
+			// A project name is counted once per area, so a card is matched on both.
+			const own = (card: HomeBoardCard) =>
+				card.project === count.project && areaOf(card) === areaOf(count);
+			const sent = board.cards.filter((card) => own(card) && card.column === sentAs);
 			return sum + Math.max(0, count[sentAs] - sent.length);
 		}, 0);
 	if (column !== 'waiting') return unsent;
@@ -78,7 +83,7 @@ export function boardView(
 ): View.BoardView {
 	const { project, search } = filter;
 	const full = live?.board;
-	const cards = askedCards(full?.cards ?? (live ? cardsFromRows(live) : []), asks);
+	const cards = askedCards(full?.cards ?? (live ? cardsFromRows(live) : []), asks, filter.tags);
 	const query = search.trim().toLowerCase();
 	const matches = (card: View.BoardViewCard) =>
 		(!project || card.project === project) &&

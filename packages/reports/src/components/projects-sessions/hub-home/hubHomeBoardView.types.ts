@@ -1,6 +1,7 @@
 // @harness-uid u_ycw5bvew23
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeArea } from '$reports/lib/projects-sessions/hub-home/homeScope.types';
 
 /**
  * The columns Home draws. The Mac still sends one 'blocked' column; here it is split into the
@@ -12,12 +13,16 @@ export type BoardColumnId = 'needs' | 'todo' | 'progress' | 'waiting' | 'done';
 export type BoardViewCard = Omit<HomeBoardCard, 'column'> & {
 	column: BoardColumnId;
 	ask?: HomeOpenAsk;
+	/** The Work or Personal tag the card carries, where both kinds are listed together. */
+	tag?: HomeArea;
 };
 
 export interface BoardFilter {
 	/** Empty for every project. */
 	project: string;
 	search: string;
+	/** Each card names its area. Set where work and personal tasks are listed together. */
+	tags?: boolean;
 }
 
 export interface BoardViewColumn {

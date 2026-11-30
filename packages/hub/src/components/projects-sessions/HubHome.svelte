@@ -14,6 +14,7 @@
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
+	import { hubHomeScope } from './hubHomeScope.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
@@ -32,6 +33,9 @@
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
+	const area = hubHomeScope(api, () => source.home?.scope);
+	/** The Needs you destination lists everything that needs the owner, so it draws no switch. */
+	const onScope = $derived(needsOnly ? undefined : area.choose);
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string | undefined>();
 	let list = $state<ProjectSummary[] | null>(null);
@@ -153,7 +157,7 @@
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
+		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} scope={area.scope} {onScope} freshness={source.freshness} accountName={session.actor?.name}>
 			{#snippet accountMenu()}<AccountMenu />{/snippet}
 			{#snippet notifications()}<HubHomeNotifications />{/snippet}
 		</HubHomeHeader>
@@ -170,7 +174,13 @@
 					receipt={source.receipt}
 					{needsOnly}
 				/>
-			{:else}<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />{/if}
+			{:else}<HubHomeBoard
+					{view}
+					scope={area.scope}
+					{open}
+					send={source.send}
+					receipt={source.receipt}
+				/>{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs
