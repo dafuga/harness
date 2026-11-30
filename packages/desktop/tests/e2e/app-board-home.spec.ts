@@ -40,7 +40,9 @@ async function ready(page: Page, surface: AppSurface) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({ page }) => {
+	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({
+		page
+	}, info) => {
 		await appBoard(page, 'mac', { scheme });
 		await ready(page, 'mac');
 		const boxes = [];
@@ -50,7 +52,7 @@ for (const scheme of ['light', 'dark'] as const) {
 		}
 		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
 		await expect(column(page, 'Needs you').locator('.hb-card[data-needs]')).toHaveCount(3);
-		const strip = page.getByRole('region', { name: 'Overall numbers' });
+		const strip = await checkSummaryPlacement(page, 'mac', info);
 		for (const text of ['Primary Mac', 'Overloaded', 'Offline', '64% left', '22% left'])
 			await expect(strip).toContainText(text);
 		await expect(page.locator('.hb-card input, .hb-card textarea')).toHaveCount(0);
@@ -79,7 +81,31 @@ for (const scheme of ['light', 'dark'] as const) {
 		await captureBoardState(page, info, 'settings');
 		await expectClearOfPhoneStatusBar(page.getByRole('link', { name: 'Back to home' }));
 		await expectClearOfPhoneStatusBar(settings);
+		await page.goto('/');
+		await ready(page, 'phone');
+		await emulatePhoneSafeArea(page);
+		const strip = await checkSummaryPlacement(page, 'phone', info);
+		await noSidewaysScroll(page);
+		await strip.locator('.hb-stat').first().click();
+		await expect(column(page, 'In progress')).toBeVisible();
 	});
+}
+
+async function checkSummaryPlacement(
+	page: Page,
+	surface: AppSurface,
+	info: Parameters<typeof captureBoardState>[1]
+) {
+	const strip = page.getByRole('region', { name: 'Overall numbers' });
+	await captureBoardState(page, info, `${surface}-tasks-summary`);
+	await expect.soft(strip, 'Tasks has no overall summary').toHaveCount(0, { timeout: 1000 });
+	await page
+		.getByRole('navigation', { name: surface === 'phone' ? 'Main tabs' : 'Pages' })
+		.getByRole('button', { name: 'Home', exact: true })
+		.click();
+	await captureBoardState(page, info, `${surface}-home-summary`);
+	await expect(strip, 'Home shows the overall summary').toBeVisible();
+	return strip;
 }
 
 test('a swipe moves the iPhone to the next column and back, and stops at the ends', async ({

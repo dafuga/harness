@@ -3,6 +3,7 @@ import { column, needCards, openAsk } from './hub-home-click-through';
 import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture';
 import { homeData, mockup } from './hub-home-fixture-data';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { captureNeedsYou } from './hub-home-capture';
 
 test.setTimeout(90000);
 
@@ -18,12 +19,27 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	if (mac.overview.status !== 'ready') throw new Error('Expected a ready Tracker fixture');
 	await linkedComputersFixture(page, mac);
 	await page.goto('/');
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	const navigation = page.getByRole('navigation', { name: 'Pages' });
+	const strip = page.getByRole('region', { name: 'Overall numbers' });
+	const sessions = strip.getByRole('button', { name: /Sessions running/ });
+	await expect(page.getByText('linked computers shared across Work and Personal', { exact: false }))
+		.or(strip.getByRole('list', { name: 'Computers' }))
+		.first()
+		.waitFor();
+	await captureNeedsYou(page, 'web-home-summary');
+	await navigation.getByRole('button', { name: /^Tasks/ }).click();
 	await expect(needCards(page)).toHaveCount(1);
-	await expect(page.getByRole('button', { name: /Sessions running/ })).toContainText(
+	await captureNeedsYou(page, 'web-tasks-summary');
+	await expect.soft(strip, 'Tasks has no overall summary').toHaveCount(0, { timeout: 1000 });
+	await navigation.getByRole('button', { name: 'Home', exact: true }).click();
+	await expect(sessions, 'Home shows running sessions').toContainText(
 		String(mac.overview.liveSessions)
 	);
-	const computers = page.getByRole('list', { name: 'Computers' }).getByRole('listitem');
+	const computers = strip.getByRole('list', { name: 'Computers' }).getByRole('listitem');
 	await expect(computers).toHaveCount(mac.overview.machines.length);
+	await sessions.click();
+	await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
 	await expect(page.getByText('Connect your Mac')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toHaveCount(0);
 	await page.getByRole('button', { name: /^Agents,/ }).click();
