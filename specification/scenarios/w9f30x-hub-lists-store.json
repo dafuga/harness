@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-lists-store",
+	"title": "Hub Lists Store Port, Deterministic Mock Store (9 PR #679 Fixtures) & R2 Live Store",
+	"kind": "headless",
+	"units": ["hub.adapter.projects-sessions-hub-lists-store"],
+	"builds": [],
+	"states": [
+		{
+			"id": "fixture-matches-pr679-counts",
+			"title": "Initial mock fixture produces 9 lists, 4 on Home, 55 items left, and 1 due now",
+			"coverage": "required"
+		},
+		{
+			"id": "mock-store-mutations-and-logs",
+			"title": "Mutates lists deterministically with fixed clock, [MOCK] logs, and zero real calls",
+			"coverage": "required"
+		},
+		{
+			"id": "mock-store-revision-conflict",
+			"title": "Rejects stale expectedRevision with revision-conflict",
+			"coverage": "required"
+		},
+		{
+			"id": "r2-store-roundtrip-and-isolation",
+			"title": "Persists live lists per owner in R2, isolates owners, and triggers ACCOUNT_SYNC",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/lib/hub-lists-store.test.ts",
+			"cwd": "packages/hub",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "store-output",
+			"kind": "output",
+			"states": [
+				"fixture-matches-pr679-counts",
+				"mock-store-mutations-and-logs",
+				"mock-store-revision-conflict",
+				"r2-store-roundtrip-and-isolation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "store-assertions",
+			"kind": "assertions",
+			"states": [
+				"fixture-matches-pr679-counts",
+				"mock-store-mutations-and-logs",
+				"mock-store-revision-conflict",
+				"r2-store-roundtrip-and-isolation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "store-cases",
+			"kind": "trace",
+			"states": [
+				"fixture-matches-pr679-counts",
+				"mock-store-mutations-and-logs",
+				"mock-store-revision-conflict",
+				"r2-store-roundtrip-and-isolation"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
