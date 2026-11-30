@@ -71,8 +71,13 @@ export function trackerHostModelPolicy(
 					() => history.finished(),
 					withEvidence(item, undefined, target)
 				);
-			} catch {
-				return { error: 'Tracker model cannot be selected for this task' };
+			} catch (error) {
+				return {
+					error:
+						error instanceof RangeError
+							? error.message
+							: 'Tracker model cannot be selected for this task'
+				};
 			}
 		},
 		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>

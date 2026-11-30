@@ -201,6 +201,12 @@ those rows replace the models above. `routing.modelStatusFile` in the hub's node
 config names another file. A missing or unreadable table keeps the last one read,
 and `autolaunch status` shows it as `task_table`. The cheaper rungs are built in.
 
+The current `NEON MEDIUM BY DEFAULT` heading starts eligible Gemini work at
+medium. Tracker requires Daniel's recorded answer `Approve Neon high` on the
+item before it can launch `gemini-4-neon:high`, even with an explicit
+`--model`. Without that answer, a failed automatic Neon medium attempt moves
+to Sol or the applicable Claude task route.
+
 Failed, rejected, redone and timed-out attempts climb a rung. So does a watchdog
 relaunch of a session that disappeared; a context handoff keeps its model. After
 two failed Opus attempts on an item, or one model-quality incident on Opus, the
@@ -1366,17 +1372,15 @@ recorded verdict for an attempt returns it with `replayed: true`, so a driver th
 stopped after Harness recorded a verdict can read it back. A different verdict for
 a reviewed attempt is refused.
 
-A task without an exact model uses `auto`: `gpt-6-luna` at medium for headless
-work, or `claude-haiku-5-5` at medium when `verificationFiles` name a `*.spec.*`
-or `e2e/` file. A confirmed quota rejection retries once on the other provider.
-While the local Tracker prefers Claude only (`tracker autolaunch status` shows
-`provider_preference`), `task worker` runs every `auto` task on
-`claude-haiku-5-5` at medium, and a Claude quota rejection fails the attempt
-without falling back to Codex. The worker reads the preference before each claim
-and again at a Claude quota rejection. The usual choice returns when the
-preference ends. A computer whose Tracker cannot be read also uses the usual
-choice, although a run that began under the preference still stays off Codex until
-that preference's end. An exact task `--model` always wins.
+Module builds and repairs use only `claude-haiku-5-5`. The `auto` choice starts
+Haiku at medium, and an exact Haiku choice can set its effort. The worker records
+a quota cooldown without switching models. Previously queued tasks with a
+different model remain blocked until they are replaced with a Haiku task.
+
+For contract writing, repair and the independent review, use Tracker
+`--kind contract` for Sonnet 5.5. Coordinators select roughly 10% of the reviewed
+contracts for a separate, read-only Opus 5.5 check using `--kind contract-sample`.
+Use the stable per-contract selection in the Harness coordinator skill.
 
 Workers check the machine before they claim. An unwritable task worktree
 directory (EPERM or EACCES), a missing `requiredTools` executable such as

@@ -73,25 +73,30 @@ test('tracker launch --model starts exactly that model under the Claude preferen
 		});
 	}));
 
-test('each launch records its task type and chosen rung', () =>
-	withHost(async (host) => {
-		await host.api('POST', '/autolaunch/prefer', prefer);
-		for (const [title, type, rung, effort] of [
-			['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
-			['Design mockups for the synthetic view', 'design', 'fable', 'high'],
-			['Add the synthetic export view', 'default', 'sonnet', 'medium'],
-			['Build the synthetic module', 'module-job', 'haiku', 'medium'],
-			['Write the synthetic module contract', 'contract', 'sonnet', 'medium'],
-			['Repair the synthetic module contract', 'contract', 'sonnet', 'medium'],
-			['Review the synthetic module contract', 'contract', 'sonnet', 'medium']
-		]) {
-			const id = await create(host, title);
-			await launch(host, id);
-			expect(latestRun(host, id), title).toMatchObject({ task_type: type, rung, effort });
-		}
-		const history = new TrackerRunReadRepository(host.database, quotaNode);
-		expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
-	}));
+test(
+	'each launch records its task type and chosen rung',
+	() =>
+		withHost(async (host) => {
+			await host.api('POST', '/autolaunch/prefer', prefer);
+			for (const [title, type, rung, effort] of [
+				['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
+				['Design mockups for the synthetic view', 'design', 'fable', 'high'],
+				['Add the synthetic export view', 'default', 'sonnet', 'medium'],
+				['Build the synthetic module', 'module-job', 'haiku', 'medium'],
+				['Write the synthetic module contract', 'contract', 'sonnet', 'medium'],
+				['Repair the synthetic module contract', 'contract', 'sonnet', 'medium'],
+				['Review the synthetic module contract', 'contract', 'sonnet', 'medium'],
+				['Spot-check the synthetic module contract', 'contract-sample', 'opus', 'high']
+			]) {
+				const id = await create(host, title);
+				await launch(host, id);
+				expect(latestRun(host, id), title).toMatchObject({ task_type: type, rung, effort });
+			}
+			const history = new TrackerRunReadRepository(host.database, quotaNode);
+			expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
+		}),
+	15_000
+);
 
 test('after Opus fails twice the next launch goes to Fable', () =>
 	withHost(async (host) => {

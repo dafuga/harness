@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerLaunchModelHold } from '../../../utils/agents-providers/trackerExplicitModel';
 import type { AreaPermit } from './trackerAreaDispatch.types';
 import type {
 	TrackerDispatchStore,
@@ -153,17 +154,33 @@ export function areaDispatchServices(
 		guard ? guardedDispatchStore(repository, guard.permit, guard.history) : repository,
 		policy
 	);
-	if (!guard) return { dispatch, runner };
+	const start = policyGuardedStart(repository, runner);
+	if (!guard) return { dispatch, runner: { ...runner, start } };
 	return {
 		dispatch,
 		runner: {
 			...runner,
 			start: (reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) =>
-				runner.start(
+				start(
 					reservation,
 					signal,
 					[guard.briefFor(reservation), instructions].filter(Boolean).join('\n\n')
 				)
 		}
+	};
+}
+
+function policyGuardedStart(
+	repository: TrackerDispatchRepository,
+	runner: TrackerDispatchRunner
+): TrackerDispatchRunner['start'] {
+	return async (reservation, signal, instructions) => {
+		const { model, intelligence: effort } = reservation.selection;
+		const rung = { model, effort };
+		const { item } = repository.readSnapshot(reservation.run.item_id);
+		if (!item) return { type: 'startup-failed', reason: 'Tracker item is no longer available' };
+		const reason = trackerLaunchModelHold(item, rung);
+		if (reason) return { type: 'startup-failed', reason };
+		return runner.start(reservation, signal, instructions);
 	};
 }

@@ -171,7 +171,7 @@ export function failRun(
 		retryDropHold({ ...item, ...reopen }, run, { policy, now })
 	)
 		return recordFailedRun(finished, reopen);
-	const choice = retryRung(item, run, policy, failure.startup);
+	const choice = retryRung(item, run, policy, { startup: failure.startup, runs: snapshot.runs });
 	if (!choice) return recordFailedRun(finished, giveUp(snapshot, finished, reopen));
 	const pick = {
 		rung: choice,

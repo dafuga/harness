@@ -22,6 +22,7 @@ import {
 	startable,
 	trackerReminderTitle
 } from './launchEligibility';
+import { namedTrackerModelHold } from '../../../utils/agents-providers/trackerExplicitModel';
 import { recoveryIntent, unattendedIntent } from './recoveryIntent';
 
 export function requestLaunch(
@@ -52,6 +53,8 @@ function manualIntent(
 	if (item.kind === 'reminder' || trackerReminderTitle(item.title))
 		return skip('held', 'reminders cannot launch');
 	const updated = { ...item, ...options };
+	const refusal = namedTrackerModelHold(updated);
+	if (refusal) return skip('held', refusal);
 	const wanted = (updated.computer ?? 'auto').trim().toLowerCase() || 'auto';
 	const busy = hasOpenSession(snapshot, policy, now);
 	const intent = existingIntent(snapshot, item, { busy, token });
@@ -171,6 +174,8 @@ function selectDueLaunch(
 	owner: string | null,
 	policy: TrackerDispatchPolicy
 ) {
+	const refusal = namedTrackerModelHold(item);
+	if (refusal) return { reason: refusal };
 	const choice = chooseDueTarget(item, owner, policy);
 	if (!choice.node) return { reason: choice.why };
 	const pick = policy.pickModel(item, choice.node);

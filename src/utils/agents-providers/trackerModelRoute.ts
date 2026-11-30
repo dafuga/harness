@@ -16,9 +16,10 @@ import { solEfforts } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
 import { preferredClaudeRoute } from './preferredClaudeRoute';
-import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
-import { trackerTaskType } from './trackerTaskType';
+import { configuredTaskRoute, fixedTaskRoute, parseUnpinned } from './fixedTaskRoute';
+import { trackerPipelineModel, trackerTaskType } from './trackerTaskType';
 import { geminiOverflowRungs } from './trackerEscalation';
+import { trackerNeonHighHold } from './trackerExplicitModel';
 
 export function geminiTaskHold(item: TrackerModelItem, repository?: string): string | null {
 	const buildFlexity = [item.project, item.agent, item.title, repository].some((name) =>
@@ -76,21 +77,53 @@ export function trackerModelRoute(
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ): ClaudeRoute {
-	const { preferred, claude, restrictions, cfg, table } = context;
+	const { preferred, claude, restrictions, cfg, table, neonHighApproved } = context;
 	const restricted = restrictions.length > 0;
-	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
 	const type = trackerTaskType(item);
+	const required = trackerPipelineModel(type);
+	if (required) {
+		const effort = type === 'contract-sample' ? 'high' : 'medium';
+		const rung = parseUnpinned(`${required}:${effort}`, ladder);
+		return { steps: [rung], why: `${type}: ${required} ${effort}` };
+	}
+	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
 	const chosen =
-		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude }) ??
+		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude, neonHighApproved }) ??
 		fixedTaskRoute(item, ladder, type, table);
-	if (chosen) return chosen;
-	if (claude || (context.geminiClaudeFallback && type !== 'computer-use'))
+	const fallback = () => fixedTaskRoute(item, ladder, type) ?? ordinaryRoute(item, ladder, context);
+	if (chosen) return eligibleTaskRoute(chosen, fallback, neonHighApproved);
+	if (!claude && geminiForTask(item, type, context)) {
+		const gemini = geminiOverflowRungs(ladder, context.geminiPlacement === 'neon', {
+			neonHighApproved,
+			neonDefaultEffort: table?.neonDefaultEffort
+		});
+		const next = fallback().steps.filter((step) => step.id !== 'sol' || step.effort !== 'low');
+		return { steps: [...gemini, ...next], why: 'Gemini automatic placement' };
+	}
+	return fallback();
+}
+
+function eligibleTaskRoute(
+	route: ClaudeRoute,
+	fallback: () => ClaudeRoute,
+	neonHighApproved: boolean
+) {
+	if (trackerNeonHighHold(route.steps[0], neonHighApproved)) return fallback();
+	const steps = route.steps.filter((step) => !trackerNeonHighHold(step, neonHighApproved));
+	if (steps.at(-1)?.model === 'gemini-4-neon') steps.push(...fallback().steps);
+	return { ...route, steps };
+}
+
+function ordinaryRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	context: SelectionContext
+) {
+	const { claude, restrictions, geminiClaudeFallback } = context;
+	const restricted = restrictions.length > 0;
+	const type = trackerTaskType(item);
+	if (claude || (geminiClaudeFallback && type !== 'computer-use'))
 		return claudeRoute(item, ladder, restricted);
-	if (geminiForTask(item, type, context))
-		return {
-			steps: geminiOverflowRungs(ladder, context.geminiPlacement === 'neon'),
-			why: 'Gemini automatic placement'
-		};
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
 }

@@ -73,7 +73,9 @@ async function reviewFixture() {
 		tldr: 'Build validated orders.'
 	});
 	await service.add(
-		JSON.parse(await readFile(await f.input({ model: 'gpt-6-luna', intelligence: 'max' }), 'utf8'))
+		JSON.parse(
+			await readFile(await f.input({ model: 'claude-haiku-5-5', intelligence: 'max' }), 'utf8')
+		)
 	);
 	let count = 0;
 	const worker = new ModuleTaskWorkerService(f.root, {
@@ -146,7 +148,7 @@ test('incomplete review commits a repair base, requeues once, and keeps prior wo
 		expect(accepted.attempts[0].changedLines).toBe(2);
 		expect(accepted.result?.changedLines).toBe(2);
 		expect(accepted.result?.executions?.[0]).toMatchObject({
-			model: 'gpt-6-luna',
+			model: 'claude-haiku-5-5',
 			intelligence: 'max',
 			apiCost: { usd: 0.002, basis: 'cli-reported' }
 		});

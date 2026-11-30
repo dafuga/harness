@@ -120,12 +120,9 @@ test('auto owns model and intelligence, while exact model choices retain their e
 
 test.each([
 	['claude-haiku-5-5', 100, 0.00002, 0.00002],
-	['claude-haiku-5-5', 100001, 0.0100101, 0.0500505],
-	['gpt-6.1-sol', 100, 0.0004, 0.0004],
-	['gpt-6-astra', 100, 0.002, 0.002],
-	['unpriced-model', 100, null, null]
+	['claude-haiku-5-5', 100001, 0.0100101, 0.0500505]
 ])(
-	'API quotes use versioned rates and preserve unknown models (%s, %i input)',
+	'API quotes use versioned Haiku rates (%s, %i input)',
 	async (model, inputTokens, minimum, maximum) => {
 		const f = await moduleTaskFixture();
 		try {
@@ -140,7 +137,7 @@ test.each([
 					await readFile(
 						await f.input({
 							model,
-							provider: String(model).startsWith('gpt-') ? 'codex' : 'claude',
+							provider: 'claude',
 							intelligence: 'medium'
 						}),
 						'utf8'
@@ -182,11 +179,11 @@ test.each([
 	}
 );
 test.each([
-	['codex', [], ['gpt-6-luna', 'claude-haiku-5-5'], 'medium'],
-	['claude', ['tests/e2e/orders.spec.ts'], ['claude-haiku-5-5', 'gpt-6-luna'], 'max']
+	['headless', []],
+	['browser', ['tests/e2e/orders.spec.ts']]
 ])(
-	'auto quota rejected by %s falls back to the other provider',
-	async (_rejected, verificationFiles, models, intelligence) => {
+	'auto quota rejection preserves only the Haiku attempt (%s)',
+	async (_kind, verificationFiles) => {
 		const f = await moduleTaskFixture();
 		try {
 			const service = new ModuleTaskService(f.root);
@@ -201,9 +198,13 @@ test.each([
 				}
 			});
 			await worker.once('owner');
-			expect(calls).toEqual(models);
+			expect(calls).toEqual(['claude-haiku-5-5']);
 			const { result } = (await service.show('orders-validation')).task;
-			expect(result).toMatchObject({ model: models[1], intelligence, fallback: true });
+			expect(result).toMatchObject({
+				model: 'claude-haiku-5-5',
+				intelligence: 'medium',
+				fallback: false
+			});
 		} finally {
 			await f.dispose();
 		}

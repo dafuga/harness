@@ -8,8 +8,12 @@ import type {
 } from './pickTrackerModel.types';
 import { ladderFrom } from './parseTrackerModelSpec';
 import { activePreferenceEnd, namedDuringPreference } from './preferredClaudeRoute';
-import { hasExplicitModel } from './trackerExplicitModel';
-import { trackerTaskType } from './trackerTaskType';
+import {
+	hasExplicitModel,
+	trackerNeonHighApproved,
+	trackerNeonHighHold
+} from './trackerExplicitModel';
+import { trackerPipelineModelHold, trackerTaskType } from './trackerTaskType';
 
 /**
  * The replacement for a model chosen earlier (a scheduled pick, a queued retry or a watchdog
@@ -23,6 +27,11 @@ export function redirectTrackerRung(
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
+	if (
+		trackerPipelineModelHold(item, choice.model) ||
+		trackerNeonHighHold(choice, trackerNeonHighApproved(item))
+	)
+		return replaced(choice, pickTrackerModel(item, options));
 	const until = activePreferenceEnd(options.claudePreferredUntil, options.now);
 	if (!until || choice.cli !== 'codex' || trackerTaskType(item) === 'computer-use') return null;
 	const named = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };

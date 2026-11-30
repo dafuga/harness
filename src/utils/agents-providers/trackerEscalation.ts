@@ -1,5 +1,6 @@
 // @harness-uid u_gs5pnxnxt4
 import { parseUnpinned } from './fixedTaskRoute';
+import { trackerNeonHighHold } from './trackerExplicitModel';
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	TrackerGeminiAdapter,
@@ -19,21 +20,27 @@ const astra: TrackerModelRung = {
 /** The ordinary Gemini route starts at the cheapest effort and exhausts it before changing models. */
 export function geminiOverflowRungs(
 	ladder: TrackerModelRung[],
-	neonOnly: boolean = false
+	neonOnly: boolean = false,
+	{
+		neonHighApproved = false,
+		neonDefaultEffort
+	}: {
+		neonHighApproved?: boolean;
+		neonDefaultEffort?: 'medium';
+	} = {}
 ): TrackerModelRung[] {
 	const models = neonOnly ? ['gemini-4-neon'] : ['gemini-4-hydrogen', 'gemini-4-neon'];
-	return models.flatMap((model) =>
-		efforts.slice(0, -1).map((effort) => parseUnpinned(`${model}:${effort}`, ladder))
-	);
+	const levels = efforts.slice(neonOnly && neonDefaultEffort ? 1 : 0, -1);
+	return models
+		.flatMap((model) => levels.map((effort) => parseUnpinned(`${model}:${effort}`, ladder)))
+		.filter((step) => !trackerNeonHighHold(step, neonHighApproved));
 }
 
 /** Only a completed failure or quality incident advances the Gemini route. */
 export function geminiOverflowPick(
-	ladder: TrackerModelRung[],
-	evidence?: TrackerModelEvidence,
-	neonOnly: boolean = false
+	steps: readonly TrackerModelRung[],
+	evidence?: TrackerModelEvidence
 ): TrackerModelRung {
-	const steps = geminiOverflowRungs(ladder, neonOnly);
 	const realEvidence = evidence && { ...evidence, failed: struggles(evidence) };
 	return steps[climbedStep(steps, realEvidence)];
 }
@@ -107,12 +114,18 @@ export function trackerEscalation(
 	{
 		ladder,
 		cfg,
-		claudeOnly
-	}: { ladder: TrackerModelRung[]; cfg?: TrackerLadderConfig; claudeOnly: boolean }
+		claudeOnly,
+		neonHighApproved = false
+	}: {
+		ladder: TrackerModelRung[];
+		cfg?: TrackerLadderConfig;
+		claudeOnly: boolean;
+		neonHighApproved?: boolean;
+	}
 ) {
 	if (!evidence || !opusStruggles(evidence)) return undefined;
 	const eligible = escalationRungs(ladder, cfg).filter(
-		({ cli }) => !claudeOnly || cli === 'claude'
+		(step) => (!claudeOnly || step.cli === 'claude') && !trackerNeonHighHold(step, neonHighApproved)
 	);
 	const rung = eligible.find((candidate) => !struck(candidate, evidence)) ?? eligible.at(-1)!;
 	return { rung, why: `hard escalation after Opus struggled: ${rung.id} ${rung.effort}` };

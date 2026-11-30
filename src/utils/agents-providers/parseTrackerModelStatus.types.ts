@@ -2,6 +2,7 @@
 /** The model:effort for each fixed task type, as model-status.md states them. */
 export interface TrackerTaskTable {
 	defaultGemini?: 'neon';
+	neonDefaultEffort?: 'medium';
 	coordinator?: string;
 	design?: string;
 	deployBuildflexity?: string;

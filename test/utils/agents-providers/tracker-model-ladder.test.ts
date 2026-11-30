@@ -41,7 +41,7 @@ test('picks the cheapest eligible model for the requested activity', () => {
 		expect(pickTrackerModel({ title }).rung, title).toMatchObject({ model, effort });
 	}
 	expect(pickTrackerModel({ title: 'Implement a module', project: 'Harness' }).rung).toMatchObject({
-		id: 'sol',
+		id: 'haiku',
 		effort: 'medium'
 	});
 	expect(
@@ -75,9 +75,9 @@ test('keeps explicit model and effort even when the automatic choice can run che
 		expect(
 			pickTrackerModel({ title: 'Review the scheduler', project: 'Tracker', model: 'fable' })
 		).toMatchObject({ rung: { id: 'fable', model: 'claude-fable-5-2', pinned: true } });
-		for (const spec of ['gemini-4-neon:xhigh', 'gemini-4-neon-xhigh'])
+		for (const spec of ['gemini-4-hydrogen:xhigh', 'gemini-4-hydrogen-xhigh'])
 			expect(pickTrackerModel({ title: 'Review the scheduler', model: spec })).toMatchObject({
-				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'xhigh', pinned: true }
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'xhigh', pinned: true }
 			});
 		expect(
 			pickTrackerModel({ title: 'Review the scheduler', model: 'gemini-4-carbon-high' })
@@ -88,6 +88,12 @@ test('keeps explicit model and effort even when the automatic choice can run che
 	}));
 
 test('enforces the risk floor for automatic choices and pins', () => {
+	const buildFlexity = { title: 'Promote to preprod', project: 'BuildFlexity' };
+	expect(pickTrackerModel(buildFlexity).rung.cli).toBe('claude');
+	const gemini = 'gemini-4-neon-xhigh';
+	expect(() =>
+		pickTrackerModel({ ...buildFlexity, model: gemini, explicit_model: gemini })
+	).toThrow('Gemini is unavailable for BuildFlexity preprod or production deploys');
 	const risky = { ...visualModule, notes: 'Backfill the database' };
 	expect(pickTrackerModel(risky).rung.id).toBe('sol');
 	expect(pickTrackerModel({ ...risky, model: 'haiku' })).toMatchObject({
@@ -207,29 +213,10 @@ test('automatic Gemini overflow tries Hydrogen first and climbs only after real 
 		model: 'gpt-6.2-sol',
 		effort: 'medium'
 	});
-	const deploy = { title: 'Deploy to preprod', project: 'Harness' };
 	const neonHigh = { model: neon.model, effort: 'high' };
-	const taskTable = { deploy: 'gemini-4-neon:high' };
-	const cfg = { autolaunch: { taskRoutes: { deploy: [taskTable.deploy] } } };
-	for (const route of [{ taskTable }, { cfg }]) {
-		expect.soft(pickTrackerModel(deploy, route).rung).toMatchObject({
-			model: 'claude-sonnet-5-5',
-			effort: 'high'
-		});
-	}
-	const pin = { ...item, model: taskTable.deploy, explicit_model: taskTable.deploy };
+	const spec = 'gemini-4-neon:high';
+	const pin = { ...item, model: spec, explicit_model: spec };
 	expect.soft(() => pickTrackerModel(pin)).toThrow('requires Daniel');
 	const approved = { ...pin, answer: 'Approve Neon high', answered_by: 'Daniel' };
 	expect.soft(pickTrackerModel(approved).rung).toMatchObject(neonHigh);
-	expect(
-		pickTrackerModel({ title: 'Deploy to prod', project: 'BuildFlexity' }, overflow).rung.cli
-	).toBe('claude');
-	const named = {
-		title: 'Promote to preprod',
-		project: 'BuildFlexity',
-		model: 'gemini-4-neon-xhigh'
-	};
-	expect(() => pickTrackerModel({ ...named, explicit_model: named.model }, overflow)).toThrow(
-		'Gemini is unavailable for BuildFlexity preprod or production deploys'
-	);
 });

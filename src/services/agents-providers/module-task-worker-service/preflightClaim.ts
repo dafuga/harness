@@ -13,9 +13,9 @@ export async function preflightClaim(
 	root: string,
 	repository: ModuleTaskRepository,
 	worker: string,
-	options: { modules: string[]; allowTaskChecks?: boolean; claudeOnly?: boolean }
+	options: { modules: string[]; allowTaskChecks?: boolean }
 ): Promise<{ claim?: { value: ModuleTask | null; commit?: string }; blocked: string[] }> {
-	const { modules, allowTaskChecks, claudeOnly } = options;
+	const { modules, allowTaskChecks } = options;
 	const workspace = await workspacePreflight(root);
 	if (workspace.length) return { blocked: workspace };
 	const cooldowns = await readCooldowns(root);
@@ -23,7 +23,7 @@ export async function preflightClaim(
 	const blocked = new Map<string, string[]>();
 	const runnable = new Set<string>();
 	for (const task of queue.tasks.filter((item) => claimable(item, worker, modules))) {
-		const problems = await taskBlockers(task, cooldowns, { claudeOnly });
+		const problems = await taskBlockers(task, cooldowns);
 		if (task.check && !allowTaskChecks)
 			problems.push(
 				'This task declares a host check. Use --allow-task-checks for a trusted queue.'

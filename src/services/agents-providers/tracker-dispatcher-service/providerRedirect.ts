@@ -55,7 +55,7 @@ function reroutedRetry(
 			id === run.escalated_from && node === run.node && auto_token === run.auto_token
 	);
 	if (!prior) return null;
-	const rung = retryRung(item, prior, policy, prior.started_at === null);
+	const rung = retryRung(item, prior, policy, { startup: prior.started_at === null, runs });
 	if (!rung || (rung.model === run.model && (rung.effort ?? null) === run.effort)) return null;
 	return { rung, reason: `${run.model} replaced; current routing at dispatch` };
 }

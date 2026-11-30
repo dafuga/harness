@@ -71,7 +71,7 @@ test('tasks share a stable goal-first prompt and keep their wanted contracts aft
 
 test.each([
 	['claude-haiku-5-5', 'high', 'claude'],
-	['gpt-6-luna', 'max', 'codex']
+	['claude-haiku-5-5', 'max', 'claude']
 ])(
 	'assigned worker preserves explicit %s intelligence %s',
 	async (model, intelligence, provider) => {
@@ -80,7 +80,7 @@ test.each([
 			await f.feature();
 			const platform = process.platform === 'darwin' ? 'macos' : undefined;
 			const check =
-				provider === 'codex'
+				intelligence === 'max'
 					? {
 							argv: [
 								'bun',
@@ -98,7 +98,7 @@ test.each([
 			expect(
 				JSON.parse((await f.cli(['show', 'orders-validation', '--json'])).stdout).task.status
 			).toBe('queued');
-			if (provider === 'claude') await writeFile(join(f.root, 'mode'), 'context-worker');
+			if (!check) await writeFile(join(f.root, 'mode'), 'context-worker');
 			await f.cli(['worker', '--worker', 'owner', '--once', '--allow-task-checks', '--json']);
 			const shown = JSON.parse((await f.cli(['show', 'orders-validation', '--json'])).stdout).task;
 			expect(shown.status).toBe('review');
@@ -110,8 +110,8 @@ test.each([
 				.trim()
 				.split('\n')
 				.map((x) => JSON.parse(x));
-			expect(calls).toHaveLength(provider === 'claude' ? 2 : 1);
-			if (provider === 'claude') {
+			expect(calls).toHaveLength(check ? 1 : 2);
+			if (!check) {
 				expect(calls[1].cwd).toBe(calls[0].cwd);
 				expect(shown.result.executions[0].sessions).toMatchObject([
 					{ status: 'rotated', peakContextTokens: 155000 },
@@ -132,34 +132,29 @@ test.each([
 	30000
 );
 
-test.each(['quota', 'codex-quota', 'auth'])(
-	'auto switches providers only for confirmed quota (%s)',
-	async (mode) => {
+test.each([
+	['quota', []],
+	['quota', ['tests/e2e/orders.spec.ts']],
+	['auth', []]
+] as const)(
+	'auto stays on Haiku after %s rejection (%j)',
+	async (mode, verificationFiles) => {
 		const f = await moduleTaskFixture();
 		try {
 			await f.feature();
-			const browserTested = { verificationFiles: ['tests/e2e/orders.spec.ts'] };
-			await f.cli(['add', '--input', await f.input(mode === 'codex-quota' ? {} : browserTested)]);
+			await f.cli(['add', '--input', await f.input({ verificationFiles })]);
 			await writeFile(join(f.root, 'mode'), mode);
-			await f.cli(['worker', '--worker', 'owner', '--once', '--json'], mode !== 'auth');
+			await f.cli(['worker', '--worker', 'owner', '--once', '--json'], false);
 			const task = JSON.parse((await f.cli(['show', 'orders-validation', '--json'])).stdout).task;
 			const calls = (await readFile(join(f.root, 'calls.ndjson'), 'utf8'))
 				.trim()
 				.split('\n')
 				.map((x) => JSON.parse(x));
-			if (mode !== 'auth') {
-				const routed = mode === 'quota' ? ['claude', 'codex'] : ['codex', 'claude'];
-				expect(calls.map((x) => x.provider)).toEqual(routed);
-				expect(task.result).toMatchObject({
-					provider: routed[1],
-					fallback: true,
-					executions: [{ failureCause: 'quota' }, { status: 'succeeded' }]
-				});
-				expect(task.status).toBe('review');
-			} else {
-				expect(calls).toHaveLength(1);
-				expect(task.status).toBe('failed');
-			}
+			expect(calls.map((x) => x.provider)).toEqual(['claude']);
+			expect(task.result).toMatchObject({ provider: 'claude', fallback: false });
+			if (mode === 'quota')
+				expect(task.result.executions).toMatchObject([{ failureCause: 'quota' }]);
+			expect(task.status).toBe('failed');
 		} finally {
 			await f.dispose();
 		}
