@@ -38,6 +38,11 @@ test.each([
 	['font-family: monospace', true],
 	['font-weight: 600', true],
 	['font-weight: var(--hx-style-weight-semibold)', false],
+	['--hs-tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px))', true],
+	[
+		'--hs-tabbar-height: calc(var(--hx-layout-phone-tabbar) + env(safe-area-inset-bottom, 0px))',
+		false
+	],
 	['border: 1px solid var(--hx-line)', true],
 	['border-radius: 50%', true],
 	['border-radius: var(--hx-radius-small, 8px)', true],
@@ -99,6 +104,19 @@ test('every responsive media and container threshold is documented in Styles', (
 			.map((width) => `${path}: ${width}px`)
 	);
 	expect(missing).toEqual([]);
+});
+
+test('phone tab-bar variants declare their base heights in Styles', () => {
+	const sizes = new Map<string, string>();
+	postcss
+		.parse(readFileSync(join(root, config.tokenFile), 'utf8'))
+		.walkDecls(/^--hx-layout-(?:native-)?phone-tabbar$/, ({ prop, value }) => {
+			sizes.set(prop, value);
+		});
+	expect(Object.fromEntries(sizes)).toEqual({
+		'--hx-layout-phone-tabbar': '60px',
+		'--hx-layout-native-phone-tabbar': '74px'
+	});
 });
 
 test('shared style roles are real canonical properties consumed by every application', () => {
