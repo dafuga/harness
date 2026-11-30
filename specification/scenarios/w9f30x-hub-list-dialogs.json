@@ -3,7 +3,10 @@
 	"id": "w9f30x-hub-list-dialogs",
 	"title": "w9f30x Hub list dialogs (New list and Due date)",
 	"kind": "headless",
-	"units": ["reports.component.projects-sessions-hub-home-hub-list-dialogs"],
+	"units": [
+		"reports.component.projects-sessions-hub-home-hub-new-list-dialog",
+		"reports.component.projects-sessions-hub-home-hub-list-due-dialog"
+	],
 	"builds": [],
 	"states": [
 		{

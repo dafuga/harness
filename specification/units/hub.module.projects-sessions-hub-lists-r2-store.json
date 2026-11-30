@@ -1,0 +1,227 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-lists-r2-store",
+	"kind": "module",
+	"title": "HubListsR2Store",
+	"responsibility": "Persist one private Lists snapshot per owner, verify mutation revisions, and signal refresh after saving.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/projects-sessions/HubListsR2Store.ts"
+		],
+		"symbols": [
+			"listsKey",
+			"HubListsR2Store",
+			"HubListsR2Store.constructor",
+			"HubListsR2Store.read",
+			"HubListsR2Store.mutate"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "listsKey.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier that selects one isolated snapshot."
+			},
+			{
+				"name": "HubListsR2Store.constructor.options",
+				"type": "HubListsR2StoreOptions",
+				"required": true,
+				"description": "Bucket, optional account sync namespace, and injectable clock."
+			},
+			{
+				"name": "HubListsR2Store.read.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier that selects one isolated snapshot."
+			},
+			{
+				"name": "HubListsR2Store.mutate.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier that selects one isolated snapshot."
+			},
+			{
+				"name": "HubListsR2Store.mutate.action",
+				"type": "HubListAction",
+				"required": true,
+				"description": "One Lists operation to apply to the current snapshot."
+			},
+			{
+				"name": "HubListsR2Store.mutate.expectedRevision",
+				"type": "number",
+				"required": false,
+				"description": "Caller’s last observed snapshot revision, when it requests conflict detection."
+			}
+		],
+		"outputs": [
+			{
+				"name": "listsKey",
+				"type": "string",
+				"description": "The URL-encoded owner path for its one private R2 object."
+			},
+			{
+				"name": "HubListsR2Store.read",
+				"type": "Promise<HubListsSnapshot>",
+				"description": "The stored snapshot, or an empty revision-zero snapshot for a new owner."
+			},
+			{
+				"name": "HubListsR2Store.mutate",
+				"type": "Promise<HubListsSnapshot>",
+				"description": "The snapshot saved after applying the mutation and attempting account refresh."
+			}
+		],
+		"errors": [
+			{
+				"name": "HubListsStoreError",
+				"type": "thrown",
+				"description": "Lists operation rejected for a revision conflict, invalid action, missing list, permission failure, or unavailable storage."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "listsKey",
+				"inputs": [
+					{
+						"name": "listsKey.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier that selects one isolated snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listsKey",
+						"type": "string",
+						"description": "The URL-encoded owner path for its one private R2 object."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubListsR2Store.read",
+				"inputs": [
+					{
+						"name": "HubListsR2Store.read.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier that selects one isolated snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsR2Store.read",
+						"type": "Promise<HubListsSnapshot>",
+						"description": "The stored snapshot, or an empty revision-zero snapshot for a new owner."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubListsR2Store.mutate",
+				"inputs": [
+					{
+						"name": "HubListsR2Store.mutate.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier that selects one isolated snapshot."
+					},
+					{
+						"name": "HubListsR2Store.mutate.action",
+						"type": "HubListAction",
+						"required": true,
+						"description": "One Lists operation to apply to the current snapshot."
+					},
+					{
+						"name": "HubListsR2Store.mutate.expectedRevision",
+						"type": "number",
+						"required": false,
+						"description": "Caller’s last observed snapshot revision, when it requests conflict detection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsR2Store.mutate",
+						"type": "Promise<HubListsSnapshot>",
+						"description": "The snapshot saved after applying the mutation and attempting account refresh."
+					}
+				],
+				"errors": [
+					{
+						"name": "HubListsStoreError",
+						"type": "thrown",
+						"description": "Lists operation rejected for a revision conflict, invalid action, missing list, permission failure, or unavailable storage."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HubListsR2Store.constructor",
+				"inputs": [
+					{
+						"name": "HubListsR2Store.constructor.options",
+						"type": "HubListsR2StoreOptions",
+						"required": true,
+						"description": "Bucket, optional account sync namespace, and injectable clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsR2Store.constructor",
+						"type": "unknown",
+						"description": "Owner-scoped store backed by the supplied R2 bucket."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists-reducer",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/HubListsR2Store.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/HubListsR2Store.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

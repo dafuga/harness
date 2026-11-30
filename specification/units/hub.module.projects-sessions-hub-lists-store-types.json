@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-lists-store-types",
+	"uid": "u_hl52storet",
+	"kind": "module",
+	"title": "hubListsStore",
+	"responsibility": "Define the owner-scoped Lists store interface, persistence configuration, and error kinds.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/projects-sessions/hubListsStore.types.ts"
+		],
+		"symbols": [
+			"HubListsStoreError",
+			"HubListsStoreErrorKind",
+			"HubListsStorePort",
+			"HubListsMockStoreOptions",
+			"HubListsR2StoreOptions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/hubListsStore.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/hubListsStore.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

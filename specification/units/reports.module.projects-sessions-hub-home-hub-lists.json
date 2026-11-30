@@ -1,0 +1,603 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hub-lists",
+	"uid": "u_hl52projbc",
+	"kind": "module",
+	"title": "hubLists",
+	"responsibility": "Project Lists state into scoped summaries, tracked Home cards, due reminders, and agent-visible selection.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/hubLists.types.ts"
+		],
+		"symbols": [
+			"HUB_LISTS_PATH",
+			"computeListProgress",
+			"sortListsForDisplay",
+			"summarizeListsForScope",
+			"selectHomeLists",
+			"selectListsForAgent",
+			"effectiveDueAt",
+			"projectListsToCalendarEntries",
+			"countDueLists",
+			"formatListDueChip",
+			"computeReminderAt",
+			"parsePastedItemLines",
+			"tokenizeItemText",
+			"countNewAgentItems",
+			"HubListArea",
+			"HubListReminderPreset",
+			"HubListDue",
+			"HubListActorRef",
+			"HubListMember",
+			"HubListSharingMeta",
+			"HubListItem",
+			"HubList",
+			"HubListChatReceipt",
+			"HubListsSnapshot",
+			"HubListCreateInput",
+			"HubListMetaAction",
+			"HubListItemAction",
+			"HubListAction",
+			"HubListWireMutation",
+			"HomeListsSource",
+			"HubListTextSegment",
+			"HubListsSummary",
+			"HubListProgress",
+			"HubListDueChip",
+			"HubListAgentOption",
+			"HubListResult",
+			"HubListsActions",
+			"HubListApplyOptions",
+			"ReduceContext",
+			"ActionReducer",
+			"HubListScope"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "computeListProgress.list",
+				"type": "Pick<HubList, 'items'>",
+				"required": true,
+				"description": "List record used for the projection or change."
+			},
+			{
+				"name": "sortListsForDisplay.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "summarizeListsForScope.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "summarizeListsForScope.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "selectHomeLists.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "selectHomeLists.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "selectHomeLists.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+			},
+			{
+				"name": "selectListsForAgent.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "selectListsForAgent.agentId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the agent whose attribution or permissions are being applied."
+			},
+			{
+				"name": "effectiveDueAt.due",
+				"type": "HubListDue",
+				"required": true,
+				"description": "Persisted due and reminder state."
+			},
+			{
+				"name": "projectListsToCalendarEntries.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "projectListsToCalendarEntries._nowMs",
+				"type": "number",
+				"required": false,
+				"description": "Call-site clock input. The calendar projection uses persisted dates."
+			},
+			{
+				"name": "countDueLists.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists available for the current owner."
+			},
+			{
+				"name": "countDueLists.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+			},
+			{
+				"name": "formatListDueChip.list",
+				"type": "HubList",
+				"required": true,
+				"description": "List record used for the projection or change."
+			},
+			{
+				"name": "formatListDueChip.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+			},
+			{
+				"name": "computeReminderAt.dueAtIso",
+				"type": "string",
+				"required": true,
+				"description": "Absolute due-time instant in ISO format."
+			},
+			{
+				"name": "computeReminderAt.preset",
+				"type": "HubListReminderPreset",
+				"required": true,
+				"description": "Rule for scheduling a reminder relative to the due date."
+			},
+			{
+				"name": "parsePastedItemLines.rawText",
+				"type": "string",
+				"required": true,
+				"description": "Multiline text pasted into the add-items input."
+			},
+			{
+				"name": "tokenizeItemText.text",
+				"type": "string",
+				"required": true,
+				"description": "List item text that may contain HTTP or HTTPS links."
+			},
+			{
+				"name": "countNewAgentItems.list",
+				"type": "Pick<HubList, 'items'>",
+				"required": true,
+				"description": "List record used for the projection or change."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HUB_LISTS_PATH",
+				"type": "unknown",
+				"description": "Relative Lists API path used by the web and native clients."
+			},
+			{
+				"name": "computeListProgress",
+				"type": "HubListProgress",
+				"description": "Done, remaining, and total item counts and the completion ratio."
+			},
+			{
+				"name": "sortListsForDisplay",
+				"type": "HubList[]",
+				"description": "Lists ordered for display by Home tracking, completion, and recency."
+			},
+			{
+				"name": "summarizeListsForScope",
+				"type": "HubListsSummary",
+				"description": "Visible list, tracked list, and remaining item counts for the selected scope."
+			},
+			{
+				"name": "selectHomeLists",
+				"type": "HubList[]",
+				"description": "Lists in the selected scope still eligible to appear on Home."
+			},
+			{
+				"name": "selectListsForAgent",
+				"type": "HubList[]",
+				"description": "Active lists that the selected agent can access."
+			},
+			{
+				"name": "effectiveDueAt",
+				"type": "string",
+				"description": "Snooze expiry when set, otherwise the saved due time."
+			},
+			{
+				"name": "projectListsToCalendarEntries",
+				"type": "HubCalendarEntry[]",
+				"description": "Due list data represented as workspace calendar entries."
+			},
+			{
+				"name": "countDueLists",
+				"type": "number",
+				"description": "Number of unfinished lists whose effective due time has arrived."
+			},
+			{
+				"name": "formatListDueChip",
+				"type": "HubListDueChip | null",
+				"description": "Human-readable due status and label for the list."
+			},
+			{
+				"name": "computeReminderAt",
+				"type": "string | null",
+				"description": "Reminder instant for the selected preset, or null when disabled."
+			},
+			{
+				"name": "parsePastedItemLines",
+				"type": "string[]",
+				"description": "Trimmed nonblank pasted lines in input order."
+			},
+			{
+				"name": "tokenizeItemText",
+				"type": "HubListTextSegment[]",
+				"description": "Text and safe HTTP or HTTPS link segments in display order."
+			},
+			{
+				"name": "countNewAgentItems",
+				"type": "number",
+				"description": "Number of recent attributed agent additions marked as new."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "computeListProgress",
+				"inputs": [
+					{
+						"name": "computeListProgress.list",
+						"type": "Pick<HubList, 'items'>",
+						"required": true,
+						"description": "List record used for the projection or change."
+					}
+				],
+				"outputs": [
+					{
+						"name": "computeListProgress",
+						"type": "HubListProgress",
+						"description": "Done, remaining, and total item counts and the completion ratio."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sortListsForDisplay",
+				"inputs": [
+					{
+						"name": "sortListsForDisplay.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sortListsForDisplay",
+						"type": "HubList[]",
+						"description": "Lists ordered for display by Home tracking, completion, and recency."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "summarizeListsForScope",
+				"inputs": [
+					{
+						"name": "summarizeListsForScope.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					},
+					{
+						"name": "summarizeListsForScope.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "summarizeListsForScope",
+						"type": "HubListsSummary",
+						"description": "Visible list, tracked list, and remaining item counts for the selected scope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectHomeLists",
+				"inputs": [
+					{
+						"name": "selectHomeLists.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					},
+					{
+						"name": "selectHomeLists.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					},
+					{
+						"name": "selectHomeLists.nowMs",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectHomeLists",
+						"type": "HubList[]",
+						"description": "Lists in the selected scope still eligible to appear on Home."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectListsForAgent",
+				"inputs": [
+					{
+						"name": "selectListsForAgent.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					},
+					{
+						"name": "selectListsForAgent.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the agent whose attribution or permissions are being applied."
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectListsForAgent",
+						"type": "HubList[]",
+						"description": "Active lists that the selected agent can access."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "effectiveDueAt",
+				"inputs": [
+					{
+						"name": "effectiveDueAt.due",
+						"type": "HubListDue",
+						"required": true,
+						"description": "Persisted due and reminder state."
+					}
+				],
+				"outputs": [
+					{
+						"name": "effectiveDueAt",
+						"type": "string",
+						"description": "Snooze expiry when set, otherwise the saved due time."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "projectListsToCalendarEntries",
+				"inputs": [
+					{
+						"name": "projectListsToCalendarEntries.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					},
+					{
+						"name": "projectListsToCalendarEntries._nowMs",
+						"type": "number",
+						"required": false,
+						"description": "Call-site clock input. The calendar projection uses persisted dates."
+					}
+				],
+				"outputs": [
+					{
+						"name": "projectListsToCalendarEntries",
+						"type": "HubCalendarEntry[]",
+						"description": "Due list data represented as workspace calendar entries."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "countDueLists",
+				"inputs": [
+					{
+						"name": "countDueLists.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists available for the current owner."
+					},
+					{
+						"name": "countDueLists.nowMs",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+					}
+				],
+				"outputs": [
+					{
+						"name": "countDueLists",
+						"type": "number",
+						"description": "Number of unfinished lists whose effective due time has arrived."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatListDueChip",
+				"inputs": [
+					{
+						"name": "formatListDueChip.list",
+						"type": "HubList",
+						"required": true,
+						"description": "List record used for the projection or change."
+					},
+					{
+						"name": "formatListDueChip.nowMs",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds used for Lisbon-date or due-time comparisons."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatListDueChip",
+						"type": "HubListDueChip | null",
+						"description": "Human-readable due status and label for the list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "computeReminderAt",
+				"inputs": [
+					{
+						"name": "computeReminderAt.dueAtIso",
+						"type": "string",
+						"required": true,
+						"description": "Absolute due-time instant in ISO format."
+					},
+					{
+						"name": "computeReminderAt.preset",
+						"type": "HubListReminderPreset",
+						"required": true,
+						"description": "Rule for scheduling a reminder relative to the due date."
+					}
+				],
+				"outputs": [
+					{
+						"name": "computeReminderAt",
+						"type": "string | null",
+						"description": "Reminder instant for the selected preset, or null when disabled."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parsePastedItemLines",
+				"inputs": [
+					{
+						"name": "parsePastedItemLines.rawText",
+						"type": "string",
+						"required": true,
+						"description": "Multiline text pasted into the add-items input."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parsePastedItemLines",
+						"type": "string[]",
+						"description": "Trimmed nonblank pasted lines in input order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "tokenizeItemText",
+				"inputs": [
+					{
+						"name": "tokenizeItemText.text",
+						"type": "string",
+						"required": true,
+						"description": "List item text that may contain HTTP or HTTPS links."
+					}
+				],
+				"outputs": [
+					{
+						"name": "tokenizeItemText",
+						"type": "HubListTextSegment[]",
+						"description": "Text and safe HTTP or HTTPS link segments in display order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "countNewAgentItems",
+				"inputs": [
+					{
+						"name": "countNewAgentItems.list",
+						"type": "Pick<HubList, 'items'>",
+						"required": true,
+						"description": "List record used for the projection or change."
+					}
+				],
+				"outputs": [
+					{
+						"name": "countNewAgentItems",
+						"type": "number",
+						"description": "Number of recent attributed agent additions marked as new."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

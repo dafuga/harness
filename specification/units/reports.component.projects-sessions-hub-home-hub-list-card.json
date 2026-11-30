@@ -1,0 +1,205 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-list-card",
+	"uid": "u_bu66qj4rsw",
+	"kind": "component",
+	"title": "HubListCard",
+	"responsibility": "Render an accessible list card with its scope, progress, and recent activity, and open it as a single control.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-area-tag",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubListCard.svelte"
+		],
+		"symbols": [
+			"HubListCard",
+			"listCardLabel",
+			"showsNewDot",
+			"barWidth"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListCard.list",
+				"type": "HubList",
+				"required": true,
+				"description": "List record displayed or edited by this view."
+			},
+			{
+				"name": "HubListCard.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "HubListCard.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for due dates and recent activity."
+			},
+			{
+				"name": "HubListCard.onOpen",
+				"type": "(listId: string) => void",
+				"required": true,
+				"description": "Opens this card’s list by identifier."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListCard",
+				"type": "markup",
+				"description": "Render an accessible list card with its scope, progress, and recent activity, and open it as a single control."
+			},
+			{
+				"name": "listCardLabel",
+				"type": "string",
+				"description": "Accessible label describing the list and its progress."
+			},
+			{
+				"name": "showsNewDot",
+				"type": "boolean",
+				"description": "Whether the latest item changes should be marked as new."
+			},
+			{
+				"name": "barWidth",
+				"type": "string",
+				"description": "Completion percentage formatted as a CSS width."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "listCardLabel",
+				"inputs": [
+					{
+						"name": "listCardLabel.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name from which to derive agent initials."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listCardLabel",
+						"type": "string",
+						"description": "Accessible label describing the list and its progress."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "showsNewDot",
+				"inputs": [
+					{
+						"name": "showsNewDot.list",
+						"type": "HubList",
+						"required": true,
+						"description": "List record displayed or edited by this view."
+					}
+				],
+				"outputs": [
+					{
+						"name": "showsNewDot",
+						"type": "boolean",
+						"description": "Whether the latest item changes should be marked as new."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "barWidth",
+				"inputs": [
+					{
+						"name": "barWidth.progress",
+						"type": "HubListProgress",
+						"required": true,
+						"description": "Completion counts and fraction for the displayed list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "barWidth",
+						"type": "string",
+						"description": "Completion percentage formatted as a CSS width."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-area-tag",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-lists-card",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

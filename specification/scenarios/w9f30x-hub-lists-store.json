@@ -3,7 +3,10 @@
 	"id": "w9f30x-hub-lists-store",
 	"title": "Hub Lists Store Port, Deterministic Mock Store (9 PR #679 Fixtures) & R2 Live Store",
 	"kind": "headless",
-	"units": ["hub.adapter.projects-sessions-hub-lists-store"],
+	"units": [
+		"hub.module.projects-sessions-hub-lists-mock-store",
+		"hub.module.projects-sessions-hub-lists-r2-store"
+	],
 	"builds": [],
 	"states": [
 		{
