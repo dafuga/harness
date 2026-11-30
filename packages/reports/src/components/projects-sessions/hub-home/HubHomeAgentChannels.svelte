@@ -56,15 +56,16 @@
 		return () => request.abort();
 	});
 
-	function choosePlatform(value: string) {
-		platform = value;
-		installation = '';
-		roomId = '';
-	}
-	function chooseInstallation(value: string) {
-		installation = value;
-		roomId = '';
-	}
+	$effect(() => {
+		if (platform) {
+			installation = '';
+			roomId = '';
+		}
+	});
+
+	$effect(() => {
+		if (installation) roomId = '';
+	});
 
 	async function update(room: AgentChannelChoice, connect: boolean) {
 		busy = true;
@@ -104,7 +105,7 @@
 		{#if choices}
 			<hx-form class="hh-group" onsubmit={submit}>
 				<hx-div class="hh-quick">
-					<Select label="Platform" bind:value={() => platform, choosePlatform} disabled={busy}>
+					<Select label="Platform" bind:value={platform} disabled={busy}>
 						<hx-option value="">Choose platform</hx-option>
 						<hx-option value="slack">Slack</hx-option>
 						<hx-option value="telegram">Telegram</hx-option>
@@ -114,7 +115,7 @@
 						{#key platform}
 							<Select
 								label={platform === 'slack' ? 'Workspace' : 'Bot'}
-								bind:value={() => installation, chooseInstallation}
+								bind:value={installation}
 								disabled={busy || !installations.length}
 							>
 								<hx-option value=""
