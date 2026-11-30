@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"revision": "c6e69b566d0ea532a9f925f918bd0afe55295654",
+	"bugClass": {
+		"id": "unregistered-design-tokens",
+		"title": "UI styles bypass shared design tokens",
+		"cause": "Application styles hard-code design values for typography, spacing, motion, or stacking, or reference custom properties that are not registered in the shared styles token definitions.",
+		"criteria": "Classify another site if its application UI styles independently use literal typography, spacing, motion, or stacking values instead of named shared tokens, or reference unregistered --hx- custom properties. Either mechanism qualifies on its own. Exclude test, server, and worker code unless it contains runtime application styles.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "font-size:",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "font-family:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "line-height:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "margin:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "padding:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "gap:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "animation-duration:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "transition-duration:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "z-index:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "--hx-",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"styles",
+			"tokens",
+			"typography",
+			"spacing",
+			"motion",
+			"stacking"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 5
+			},
+			{
+				"contains": "styles",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			}
+		]
+	}
+}
