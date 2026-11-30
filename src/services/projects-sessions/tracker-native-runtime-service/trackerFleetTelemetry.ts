@@ -47,7 +47,7 @@ export function hubTelemetryTick({
 		if (now() < next) return;
 		next = now() + interval;
 		// A failed reading must not stop the launcher report or the peers' overload checks.
-		const resources = await machines.sampleLocal().catch(() => undefined);
+		const resources = await machines.sampleLocal(signal).catch(() => undefined);
 		signal.throwIfAborted();
 		const runner = scheduler?.runnerStatus() ?? { enabled: false };
 		const active = runs.activeLocal().filter(({ state }) => state !== 'queued').length;

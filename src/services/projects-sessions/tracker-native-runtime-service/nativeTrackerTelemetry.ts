@@ -84,7 +84,8 @@ function telemetryExchange(
 		});
 		const sample =
 			options.dispatch?.telemetry?.sample() ??
-			(await spokeReport(machines, machineReport(runner, active, now())));
+			(await spokeReport(machines, machineReport(runner, active, now()), signal));
+		signal.throwIfAborted();
 		const quota = quotaUsage?.(now(), signal);
 		const report = {
 			...(sample as object),
