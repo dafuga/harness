@@ -50,7 +50,13 @@ async function swipe(page: Page, from: number, to: number) {
 		});
 }
 
+const tasks = (page: Page, surface: AppSurface) =>
+	page
+		.getByRole('navigation', { name: surface === 'phone' ? 'Main tabs' : 'Pages' })
+		.getByRole('button', { name: /^Tasks/ });
+
 async function ready(page: Page, surface: AppSurface) {
+	await tasks(page, surface).click();
 	/** The first page of a run waits for the preview server to compile the app. */
 	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3, { timeout: 30_000 });
 	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
@@ -60,7 +66,7 @@ async function ready(page: Page, surface: AppSurface) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`the Mac app Home is the board with five columns and the dock (${scheme})`, async ({
+	test(`the Mac app Tasks board has five columns and the dock (${scheme})`, async ({
 		page
 	}) => {
 		await appBoard(page, 'mac', { scheme });
@@ -78,20 +84,28 @@ for (const scheme of ['light', 'dark'] as const) {
 		await expect(page.locator('.hb-card input, .hb-card textarea')).toHaveCount(0);
 	});
 
-	test(`the iPhone Home shows one column at a time above a dock bar (${scheme})`, async ({
+	test(`the iPhone Tasks board shows one column at a time above a dock bar (${scheme})`, async ({
 		page
 	}, info) => {
 		await appBoard(page, 'phone', { scheme });
 		await ready(page, 'phone');
 		await emulatePhoneSafeArea(page);
 		await captureBoardState(page, info, 'board');
-		await expectClearOfPhoneStatusBar(page.getByRole('navigation', { name: 'Pages' }));
+		await expectClearOfPhoneStatusBar(page.getByRole('heading', { name: 'Tasks', exact: true }));
 		/** An open question is what the phone opens on. */
 		await expect(column(page, 'Needs you')).toBeVisible();
 		await expect(column(page, 'In progress')).toBeHidden();
 		await page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
 		await expect(column(page, 'Waiting').locator('.hb-card')).toHaveCount(2);
 		await expect(column(page, 'Needs you')).toBeHidden();
+		await column(page, 'Waiting').locator('.hb-open').first().click();
+		const detail = page.getByRole('dialog').filter({ has: page.locator('.hb-detail') });
+		const close = detail.getByRole('button', { name: 'Close', exact: true });
+		await expect(detail).toBeVisible();
+		await captureBoardState(page, info, 'task-detail');
+		await expectClearOfPhoneStatusBar(detail.getByRole('heading', { level: 2 }).first());
+		await expectClearOfPhoneStatusBar(close);
+		await close.click();
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
 		await noSidewaysScroll(page);
@@ -230,5 +244,6 @@ test('the Mac Home mounts a bounded window of a 1,202-card column', async ({ pag
 		});
 	}, sampleHome(1195));
 	await page.goto('/');
+	await tasks(page, 'mac').click();
 	await measureLargeHomeBoard(page, 'mac-renderer');
 });
