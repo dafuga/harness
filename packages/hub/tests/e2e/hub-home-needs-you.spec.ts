@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
-import { denyDictation, dictate, mockDictation } from '../../../../test/support/dictationMock';
+import * as speech from '../../../../test/support/dictationMock';
 import { captureNeedsYou } from './hub-home-capture';
 import {
 	cardPanel,
@@ -20,7 +20,7 @@ import {
 test.setTimeout(60000);
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home asks go to Chief of Staff without an Agents modal (${size})`, async ({ page }) => {
-		await mockDictation(page);
+		await speech.mockDictation(page);
 		const fixture = await needsYouHome(page, size, 'two-asks');
 		const rows = needCards(page);
 		if (size === 'phone')
@@ -80,22 +80,17 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			latest.getByRole('group', { name: 'Choose an answer' }).getByRole('button'),
 			size === 'phone'
 		);
-
 		await latest.getByRole('button', { name: /Other/ }).click();
 		const modal = page.getByRole('dialog', { name: 'Other answer' });
 		const field = modal.getByRole('textbox', { name: 'Your answer' });
 		await expect(field).toBeFocused();
 		await expect(modal.getByRole('button', { name: 'Send answer' })).toBeDisabled();
-		const mic = modal.getByRole('button', { name: 'Start dictation' });
-		await mic.click();
-		await expect(modal.getByText('Listening…', { exact: false })).toBeVisible();
-		await denyDictation(page);
+		await speech.startMockDictation(modal);
+		await speech.denyDictation(page);
 		await expect(modal.getByText('Allow microphone access to use dictation.')).toBeVisible();
 		await expect(field).toBeEditable();
-		await mic.click();
-		await expect(modal.getByText('Listening…', { exact: false })).toBeVisible();
-		await dictate(page, 'Ship it Friday after the freeze.');
-		await expect(field).toHaveValue('Ship it Friday after the freeze.');
+		await speech.startMockDictation(modal);
+		await speech.expectDictatedText(field, 'Ship it Friday after the freeze.');
 		await captureNeedsYou(page, `hub-other-modal-dictating-${size}`);
 		await modal.getByRole('button', { name: 'Stop dictation' }).click();
 		await field.fill('Ship it Friday,\nafter the freeze.');

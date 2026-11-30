@@ -4,7 +4,7 @@
 <script lang="ts">
 	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import EmptyState from '../../explorer-ui/explorer-kit/EmptyState.svelte';
-	import type { Media } from './EvidenceGrid.types';
+	import type { EvidenceGridProps, Media } from './EvidenceGrid.types';
 	import type { Evidence } from '../../../models/reports-media/Report.types';
 	import { evidenceMedia } from '../../../utils/verification-evidence/evidenceMedia';
 	import { audioPairs } from '../../../utils/reports-media/audioPairs';
@@ -20,16 +20,7 @@
 	import EvidenceViewer from '../EvidenceViewer.svelte';
 	import VideoEvidence from '../VideoEvidence.svelte';
 	import Select from '../../shared-primitives/Select.svelte';
-	let {
-		items,
-		assetBase,
-		idPrefix = ''
-	}: {
-		items: Evidence[];
-		assetBase: string;
-		/** Keeps heading ids unique when a page shows a second gallery. */
-		idPrefix?: string;
-	} = $props();
+	let { items, assetBase, idPrefix = '' }: EvidenceGridProps = $props();
 	let search = $state(''),
 		category = $state(''),
 		status = $state(''),

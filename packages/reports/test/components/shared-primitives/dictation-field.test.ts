@@ -75,6 +75,8 @@ test('browser recognition starts with local processing and aborts after disposal
 	expect(events.result).toHaveBeenCalledExactlyOnceWith('Hello world');
 	dispose();
 	expect(recognition.abort).toHaveBeenCalledOnce();
+	recognition.dispatchEvent(new Event('result'));
+	expect(events.result).toHaveBeenCalledOnce();
 	expect(fetch).not.toHaveBeenCalled();
 });
 

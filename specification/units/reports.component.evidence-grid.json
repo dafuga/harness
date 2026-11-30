@@ -32,7 +32,7 @@
 			"packages/reports/src/components/verification-evidence/evidence-grid/EvidenceGrid.svelte",
 			"packages/reports/src/components/verification-evidence/evidence-grid/EvidenceGrid.types.ts"
 		],
-		"symbols": ["EvidenceGrid", "Media"]
+		"symbols": ["EvidenceGrid", "Media", "EvidenceGridProps"]
 	},
 	"contract": {
 		"origin": "declared",

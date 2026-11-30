@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Replace the platform API before hydration. The app has no production switch for this fixture. */
 export async function mockDictation(page: Page, starting = false) {
@@ -45,4 +45,22 @@ export async function dictate(page: Page, transcript: string) {
 
 export async function denyDictation(page: Page) {
 	await page.evaluate(() => document.dispatchEvent(new Event('mock-dictation-denied')));
+}
+
+export async function startMockDictation(scope: Locator) {
+	await scope.getByRole('button', { name: 'Start dictation' }).click();
+	await expect(scope.getByText(/^Listening…/)).toBeVisible();
+}
+
+export async function expectDictatedText(field: Locator, ...transcripts: string[]) {
+	for (const transcript of transcripts) {
+		await dictate(field.page(), transcript);
+		await expect(field).toHaveValue(transcript);
+	}
+}
+
+export async function captureDictation(scope: Locator, path: string) {
+	if (process.env.TAKE_SCREENSHOT !== 'true') return;
+	await scope.page().evaluate(() => document.fonts.ready);
+	await scope.screenshot({ path });
 }

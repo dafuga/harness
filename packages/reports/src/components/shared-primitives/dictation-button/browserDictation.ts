@@ -36,44 +36,50 @@ export function browserDictation(events: DictationEvents): DictationStop {
 
 	const recognition = new engine();
 	const lang = navigator.language;
-	let disposed = false;
+	const listeners = new AbortController();
+	const { signal } = listeners;
 	let started = false;
 	recognition.lang = lang;
 	recognition.continuous = true;
 	recognition.interimResults = true;
-	recognition.addEventListener('start', () => {
-		if (!disposed) events.started();
+	recognition.addEventListener('start', events.started, { signal });
+	recognition.addEventListener('result', (event) => events.result(readTranscript(event)), {
+		signal
 	});
-	recognition.addEventListener('result', (event) => {
-		const { results } = event as RecognitionResultEvent;
-		const transcript = Array.from(results, (result) => result[0]?.transcript ?? '').join('');
-		if (!disposed) events.result(transcript.trim());
-	});
-	recognition.addEventListener('error', (event) => {
-		if (!disposed) events.ended(errorMessage(event));
-	});
-	recognition.addEventListener('end', () => {
-		started = false;
-		if (!disposed) events.ended();
-	});
+	recognition.addEventListener('error', (event) => events.ended(errorMessage(event)), { signal });
+	recognition.addEventListener(
+		'end',
+		() => {
+			started = false;
+			events.ended();
+		},
+		{ signal }
+	);
 	void (async () => {
 		if (
 			!('processLocally' in recognition) ||
 			!(await prepare(engine, { langs: [lang], processLocally: true }))
 		) {
-			if (!disposed) events.ended(unavailable);
+			if (!signal.aborted) events.ended(unavailable);
 			return;
 		}
-		if (disposed) return;
+		if (signal.aborted) return;
 		recognition.processLocally = true;
 		started = true;
 		recognition.start();
 	})().catch(() => {
-		if (!disposed) events.ended('Could not start dictation. You can keep typing.');
+		if (!signal.aborted) events.ended('Could not start dictation. You can keep typing.');
 	});
 
 	return () => {
-		disposed = true;
+		listeners.abort();
 		if (started) recognition.abort();
 	};
+}
+
+function readTranscript(event: Event): string {
+	const { results } = event as RecognitionResultEvent;
+	return Array.from(results, (result) => result[0]?.transcript ?? '')
+		.join('')
+		.trim();
 }
