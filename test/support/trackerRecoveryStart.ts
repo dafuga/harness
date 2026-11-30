@@ -3,21 +3,14 @@ import { expect } from 'vitest';
 import type { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { managedTrackerItemRequest } from './trackerManagedProcessFixture';
 import { seedTask } from './trackerRecoveryAssertions';
+import type { StartAndDropSteps } from './trackerRecoveryStart.types';
 
 export const recoveryItemId = 'recovr1234';
 
 export async function startAndDrop(
 	runtime: TrackerNativeRuntimeService,
 	database: DatabaseSync,
-	{
-		dispatch,
-		tmux,
-		restart
-	}: {
-		dispatch: () => Promise<void>;
-		tmux: (...args: string[]) => string;
-		restart: () => void;
-	}
+	{ dispatch, tmux, restart, booted }: StartAndDropSteps
 ) {
 	const id = recoveryItemId;
 	seedTask(runtime, Date.now(), id);
@@ -49,6 +42,7 @@ export async function startAndDrop(
 			model: 'gpt-6.2-sol:low'
 		}
 	});
+	await booted();
 	tmux('kill-session', '-t', '=auto-recovr-r1');
 	restart();
 	await dispatch();

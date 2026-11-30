@@ -1,0 +1,64 @@
+{
+	"name": "112pzb-crash-resume",
+	"goal": "A tracker run whose session dies without a done, blocked or stopped note is relaunched in the same worktree, resuming its previous provider conversation on the same model; the Chief of Staff tmux session is recreated and resumed automatically.",
+	"createdAt": "2026-11-30T10:12:06.071Z",
+	"updatedAt": "2026-11-30T10:31:35.514Z",
+	"template": "regression-prevention",
+	"templateLineage": ["regression-prevention"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the regression, prior working behavior, root cause, and evidence.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:31:29.521Z",
+			"evidence": "Regression: Daniel reported 30 Nov that the tmux 'cos' session exited overnight and nothing restarted it until a hand reopen ~08:2x; crashed tracker runs (kill -9, vanished tmux) were relaunched only as blank sessions in a new worktree, and recoveryRung climbed a vanished run to another model. Root causes: no supervisor for the Chief of Staff (it is not a tracker run); TrackerHostStartRequest carried no reference to the crashed attempt; recovery treated a crash like a model failure."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the regression; name the coverage gap and reusable test or shared guard change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:31:35.514Z",
+			"evidence": "test/tracker-node.e2e.test.ts really kills a managed tmux session but asserted only that a replacement run starts (even pinning the climbed model), never what the replacement was launched with. Shared fixture trackerRecoveryFixture now records the provider's argv/cwd and asserts same model, same checkout and 'resume <crashed conversation>' through the new trackerCrashResumeFixture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "propose",
+			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "guard",
+			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
