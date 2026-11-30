@@ -31,7 +31,8 @@
 		<hx-span class="hc-row-meta">
 			{#if scope === 'both'}
 				<hx-span class="hc-tag hc-tag-{item.area}"
-					><svg viewBox="0 0 24 24" aria-hidden="true"><path d={AREA_ICON[item.area]} /></svg
+					><hx-svg viewBox="0 0 24 24" aria-hidden="true"
+						><hx-svg-path d={AREA_ICON[item.area]} /></hx-svg
 					>{AREA_WORD[item.area]}</hx-span
 				>
 			{/if}

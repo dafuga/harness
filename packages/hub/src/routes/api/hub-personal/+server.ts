@@ -10,7 +10,8 @@ const handler: RequestHandler = ({ request, platform, url }) => {
 	return servePersonal(request, {
 		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
 		sessions: overviewSessions(config),
-		store: personalStoreFor(privateEnv, url.hostname)
+		store: personalStoreFor(privateEnv, url.hostname),
+		allowLiveFallback: true
 	});
 };
 export const GET = handler;

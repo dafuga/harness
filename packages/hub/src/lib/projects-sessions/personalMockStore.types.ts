@@ -116,13 +116,4 @@ export interface PersonalMockStoreOptions {
 	onRealAdapterConstructed?: () => never;
 }
 
-/** One error class for the store. `kind` tells the HTTP layer which status to return. */
-export class PersonalMockStoreError extends Error {
-	constructor(
-		readonly kind: 'not-found' | 'revision-conflict',
-		message: string
-	) {
-		super(message);
-		this.name = 'PersonalMockStoreError';
-	}
-}
+export { PersonalMockStoreError } from './PersonalMockStoreError';

@@ -54,11 +54,11 @@
 </script>
 
 <Modal isOpen title="New reminder" variant="section" {onClose}>
-	<form class="hc-new-form" onsubmit={save} data-harness-component="new-reminder">
-		<label class="hc-field">
+	<hx-form class="hc-new-form" onsubmit={save} data-harness-component="new-reminder">
+		<hx-label class="hc-field">
 			<hx-span class="hc-label">Reminder</hx-span>
-			<input class="hc-input" type="text" bind:value={title} required autocomplete="off" />
-		</label>
+			<hx-input class="hc-input" type="text" bind:value={title} required autocomplete="off" />
+		</hx-label>
 		{#if scope === 'both'}
 			<hx-div class="hc-area-picker" role="group" aria-label="Area">
 				<hx-button
@@ -78,19 +78,19 @@
 			<hx-p class="hc-area-fixed">{scope === 'work' ? 'Work' : 'Personal'}</hx-p>
 		{/if}
 		<hx-div class="hc-when">
-			<label class="hc-field">
+			<hx-label class="hc-field">
 				<hx-span class="hc-label">Date</hx-span>
-				<input
+				<hx-input
 					class="hc-input"
 					type="date"
 					value={when}
-					onchange={(e) => (pickedDate = e.currentTarget.value)}
+					onchange={(e: Event) => (pickedDate = (e.currentTarget as HTMLInputElement).value)}
 				/>
-			</label>
-			<label class="hc-field">
+			</hx-label>
+			<hx-label class="hc-field">
 				<hx-span class="hc-label">Time (optional)</hx-span>
-				<input class="hc-input" type="time" bind:value={time} />
-			</label>
+				<hx-input class="hc-input" type="time" bind:value={time} />
+			</hx-label>
 		</hx-div>
 		{#if error}<hx-p class="hc-error" role="alert">{error}</hx-p>{/if}
 		<hx-div class="hc-form-actions">
@@ -99,5 +99,5 @@
 				>Add reminder</hx-button
 			>
 		</hx-div>
-	</form>
+	</hx-form>
 </Modal>

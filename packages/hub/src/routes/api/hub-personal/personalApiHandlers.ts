@@ -1,20 +1,15 @@
 import { z } from 'zod';
-import type { RequestSessionService } from '../../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
 import { PersonalMockStore } from '../../../lib/projects-sessions/personalMockStore';
-import { PersonalMockStoreError } from '../../../lib/projects-sessions/personalMockStore.types';
+import { PersonalMockStoreError } from '../../../lib/projects-sessions/PersonalMockStoreError';
 import {
 	PersonalMockProductionError,
 	resolvePersonalMockMode
 } from '../../../../../../src/utils/projects-sessions/personalMockGuard';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
+import type { PersonalApiDeps } from './personalApiHandlers.types';
 
-export interface PersonalApiDeps {
-	ownerId?: string;
-	sessions: Pick<RequestSessionService, 'resolve'> | null;
-	/** Null unless HARNESS_PERSONAL_MOCK=1 resolved to mock mode. The live backend is not wired yet. */
-	store: PersonalMockStore | null;
-}
+export type { PersonalApiDeps };
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const error = (status: number, code: string) => Response.json({ error: code }, { status, headers });
@@ -101,7 +96,24 @@ export async function servePersonal(request: Request, deps: PersonalApiDeps): Pr
 	const denied = await ownerGate(request, deps, 401);
 	if (denied) return denied;
 	const store = deps.store;
-	if (!store) return error(503, 'personal-unavailable');
+	if (!store) {
+		if (deps.allowLiveFallback && request.method === 'GET') {
+			return Response.json(
+				{
+					mock: false,
+					scope: 'both',
+					agents: [],
+					drafts: [],
+					replyTasks: [],
+					reminders: [],
+					calendarItems: [],
+					chess: null
+				},
+				{ headers }
+			);
+		}
+		return error(503, 'personal-unavailable');
+	}
 	if (request.method === 'GET') return Response.json(store.snapshot(), { headers });
 	if (request.method !== 'POST') return error(405, 'method-not-allowed');
 	const body = await boundedJson(request);
