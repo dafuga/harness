@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.endpoint.api-hub-lists",
+	"kind": "endpoint",
+	"title": "/api/hub-lists",
+	"responsibility": "Read and mutate the signed-in owner’s Lists snapshot through the Hub HTTP route.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/hub-lists/+server.ts"
+		],
+		"symbols": [
+			"GET",
+			"POST"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "GET",
+				"type": "Promise<Response>",
+				"description": "The current Lists snapshot as JSON for the authorized owner, or a structured error response."
+			},
+			{
+				"name": "POST",
+				"type": "Promise<Response>",
+				"description": "The updated snapshot as JSON, or a structured validation, revision, or authorization error."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.config.hub-env",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-lists/+server.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-lists/+server.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

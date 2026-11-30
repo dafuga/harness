@@ -3,7 +3,7 @@
 	"id": "w9f30x-hub-lists-client",
 	"title": "hub.store.projects-sessions-hub-lists-client states",
 	"kind": "headless",
-	"units": ["hub.store.projects-sessions-hub-lists-client"],
+	"units": ["hub.function.projects-sessions-hub-lists-client"],
 	"builds": [],
 	"states": [
 		{

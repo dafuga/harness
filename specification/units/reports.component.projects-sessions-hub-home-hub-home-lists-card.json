@@ -1,0 +1,152 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-home-lists-card",
+	"uid": "u_25dwd7mbnx",
+	"kind": "component",
+	"title": "HubHomeListsCard",
+	"responsibility": "Show the tracked lists that are visible in the selected Home scope and open a list or the full Lists page.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-area-tag",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeListsCard.svelte",
+			"packages/reports/src/lib/styles/hub-home/personal-lists-home.css"
+		],
+		"symbols": [
+			"HubHomeListsCard"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubHomeListsCard.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists data available to the view in the signed-in owner’s workspace."
+			},
+			{
+				"name": "HubHomeListsCard.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "HubHomeListsCard.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for due dates and recent activity."
+			},
+			{
+				"name": "HubHomeListsCard.onOpenList",
+				"type": "(listId: string) => void",
+				"required": true,
+				"description": "Opens the selected list, or returns to the index if the section receives null."
+			},
+			{
+				"name": "HubHomeListsCard.onOpenAllLists",
+				"type": "() => void",
+				"required": true,
+				"description": "Opens the full Lists index from Home."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeListsCard",
+				"type": "markup",
+				"description": "Show the tracked lists that are visible in the selected Home scope and open a list or the full Lists page."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-area-tag",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeListsCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeListsCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-lists-section",
+	"kind": "component",
+	"title": "HubListsSection",
+	"responsibility": "Connect the Lists index, open list, and dialogs to the shared workspace store and selected scope.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-list-detail-page",
+			"reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+			"reports.component.projects-sessions-hub-home-hub-lists-page",
+			"reports.component.projects-sessions-hub-home-hub-new-list-dialog",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte"
+		],
+		"symbols": [
+			"HubListsSection"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListsSection.lists",
+				"type": "PersonalWorkspaceLists",
+				"required": true,
+				"description": "Lists data available to the view in the signed-in owner’s workspace."
+			},
+			{
+				"name": "HubListsSection.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "HubListsSection.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for due dates and recent activity."
+			},
+			{
+				"name": "HubListsSection.agents",
+				"type": "readonly HubListAgentOption[]",
+				"required": true,
+				"description": "Agents available to be assigned given the selected list scope."
+			},
+			{
+				"name": "HubListsSection.openListId",
+				"type": "string | null",
+				"required": true,
+				"description": "Identifier of the open list, or null when showing the Lists index."
+			},
+			{
+				"name": "HubListsSection.onOpenList",
+				"type": "(listId: string | null) => void",
+				"required": true,
+				"description": "Opens the selected list, or returns to the index if the section receives null."
+			},
+			{
+				"name": "HubListsSection.onSwitchScope",
+				"type": "(scope: HubScope) => void",
+				"required": true,
+				"description": "Changes the workspace scope used for the Lists index."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListsSection",
+				"type": "markup",
+				"description": "Connect the Lists index, open list, and dialogs to the shared workspace store and selected scope."
+			}
+		],
+		"errors": [
+			{
+				"name": "save-refused",
+				"type": "Error & { message: string }",
+				"description": "A save returned no snapshot. The dialog keeps its fields open and shows the store error message."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-lists-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-new-list-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-lists-items",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

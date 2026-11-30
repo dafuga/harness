@@ -3,7 +3,10 @@
 	"id": "w9f30x-native-lists-client",
 	"title": "Native Mac & iPhone Lists Bridge and Reactive Offline-Aware Client",
 	"kind": "headless",
-	"units": ["desktop.adapter.projects-sessions-native-lists"],
+	"units": [
+		"desktop.function.projects-sessions-native-lists-client",
+		"desktop.function.projects-sessions-native-lists-bridge"
+	],
 	"builds": [],
 	"states": [
 		{

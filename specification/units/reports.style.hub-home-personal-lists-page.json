@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.style.hub-home-personal-lists-page",
+	"uid": "u_fptyddadff",
+	"kind": "style",
+	"title": "personal-lists-page",
+	"responsibility": "Style the Lists index, scope toolbar, and empty states at wide and narrow widths.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/styles/hub-home/personal-lists-page.css"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/styles/hub-home/personal-lists-page.css",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/styles/hub-home/personal-lists-page.css"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
