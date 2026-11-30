@@ -1,0 +1,144 @@
+{
+	"schemaVersion": 1,
+	"revision": "aee2d2281de87ecda1b8b0c30b28a7e808fad3b7",
+	"bugClass": {
+		"id": "stale-decision-choice-binding",
+		"title": "Decision actions bound to stale row identity or choice state",
+		"cause": "An open decision is bound to a transient row identity, ordinal, or question snapshot. If the view replaces a synthetic card with a live row or refreshes the question while the decision remains open, a valid tap can be lost or refused. Choice writers must resolve the currently displayed choice by its label and effect, confirm it is still available, and reject choices that changed or disappeared.",
+		"criteria": "A site exhibits this cause if an open decision can outlive a row replacement or question refresh and either (a) the decision is keyed by volatile row identity, causing a pointer interaction to be dropped when the row changes between pointer down and up, or (b) a choice writer resolves the selection from a stale ordinal or question instead of the displayed label and effect. A valid still-displayed choice should remain actionable after refresh; a changed or removed option must be rejected. Either failure mode qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "askChoiceKey",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "askedCards",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "resolveHomeAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "resolveHomeDecision",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "reviewed_ask",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "ask.options[",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "askKey(ask)",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "answer_option",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Answer not sent",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "question !== input.question",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "displayedChoice",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "choice.effect",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"decision",
+			"choice",
+			"question",
+			"task",
+			"row",
+			"label",
+			"effect",
+			"ordinal",
+			"identity",
+			"pointer",
+			"synthetic",
+			"displayed"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -4
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			}
+		]
+	}
+}
