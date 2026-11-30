@@ -5,14 +5,14 @@ import { ProviderSessionAdapter } from '../../../src/adapters/agents-providers/P
 import { collectTaskProcess } from '../../../src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess';
 import type { TaskChild } from '../../../src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types';
 
-function fakeChild(): TaskChild {
+function fakeChild(): TaskChild & { stdout: PassThrough } {
 	const emitter = new EventEmitter();
 	return Object.assign(emitter, {
 		pid: undefined,
 		stdin: new PassThrough(),
 		stdout: new PassThrough(),
 		stderr: new PassThrough()
-	}) as unknown as TaskChild;
+	}) as unknown as TaskChild & { stdout: PassThrough };
 }
 
 describe('collectTaskProcess exit-without-close guard and Gemini meter', () => {
