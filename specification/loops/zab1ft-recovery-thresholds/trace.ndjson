@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-30T10:13:30.955Z","name":"zab1ft-recovery-thresholds","goal":"Self-recovery must not restart a hub that is only slow on a loaded computer","template":"bug-fix","templateLineage":["bug-fix"]}

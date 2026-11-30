@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { restartTrackerService } from '../../../src/services/projects-sessions/tracker-health-service/restartTrackerService';
 import { recoverTrackerHost } from '../../../src/services/projects-sessions/tracker-health-service/recoverTrackerHost';
 import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
@@ -93,7 +93,7 @@ inTemp('one failed check between passing checks never restarts', async (root) =>
 });
 
 inTemp('a stalled launch dispatch restarts once, then waits 15 minutes', async (root) => {
-	const { check, clock, restarts, notes } = await recovery(root, dispatching(noon - 4 * minute));
+	const { check, clock, restarts, notes } = await recovery(root, dispatching(noon - 6 * minute));
 	expect((await check()).reason).toContain('launch dispatch has not completed a round-trip');
 	clock.now += minute;
 	expect(await check()).toMatchObject({ restarted: true });
@@ -163,4 +163,16 @@ test('the restart replaces a hung process through the host service manager', asy
 	expect(
 		await restartTrackerService('darwin', 501, () => Promise.reject(new Error('timed out')))
 	).toBe(false);
+});
+
+inTemp('a busy computer is slow, not hung: neither limit is reached', async (root) => {
+	const { api, check, restarts } = await recovery(root, dispatching(noon - 4 * minute));
+	const deadlines = vi.spyOn(AbortSignal, 'timeout');
+	expect(await check()).toEqual({ ok: true, restarted: false });
+	// A loaded hub has taken 40 s to answer; the deadline must outlast that.
+	expect(deadlines.mock.calls).toContainEqual([45_000]);
+	deadlines.mockRestore();
+	api.state.status = dispatching(noon - 6 * minute);
+	expect((await check()).reason).toContain('360 s');
+	expect(restarts).toEqual([]);
 });
