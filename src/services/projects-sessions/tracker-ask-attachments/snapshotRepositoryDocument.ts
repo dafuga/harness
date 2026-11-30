@@ -11,7 +11,7 @@ import type { TrackerAttachmentReader } from './githubAttachmentReader.types';
 /** The file and its repository images as they are at one commit, so later pushes change nothing. */
 export async function snapshotRepositoryDocument(
 	source: TrackerAttachmentSource & { ref: string },
-	reader: TrackerAttachmentReader
+	reader: Pick<TrackerAttachmentReader, 'file'>
 ): Promise<TrackerAttachmentDocument> {
 	const markdown = (await reader.file(source.repo, source.path, source.ref)).toString('utf8');
 	const images: Record<string, string> = {};

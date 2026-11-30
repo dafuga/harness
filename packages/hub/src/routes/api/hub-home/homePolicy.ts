@@ -73,19 +73,19 @@ async function dispatchHome(
 		return json(found.body, found.status);
 	}
 	if (native) return await nativeHome(request, url, deps, actor);
-	if (owner.kind === 'browser') return await browserHome(request, url, deps, actor);
+	if (owner.kind === 'browser') return await browserHome(request, url, deps, owner.actor);
 	return json({ error: 'not-found' }, 404);
 }
 
-async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: string) {
+async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Actor) {
 	if (url.pathname === root && request.method === 'GET')
-		return await browserSnapshot(url, deps, actor);
-	if (url.pathname === chat) return await browserChat(request, url, deps, actor);
+		return await browserSnapshot(url, deps, actor.id);
+	if (url.pathname === chat) return await browserChat(request, url, deps, actor.id);
 	if (url.pathname === documentPath && request.method === 'GET') {
 		const found = await browseHomeDocument(url, deps, actor);
 		return json(found.body, found.status);
 	}
-	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor);
+	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor.id);
 	return json({ error: 'not-found' }, 404);
 }
 
