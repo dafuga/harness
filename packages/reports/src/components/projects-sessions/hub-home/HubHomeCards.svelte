@@ -140,7 +140,7 @@
 						onclick={() => open('agents', recipient.id)}>Message an agent</hx-button
 					>{/if}{/snippet}
 		</HubHomeCard>
-		<HubHomeCard section="quota" open={() => open('quota')}>
+		<HubHomeCard section="quota" total={undefined} summary="" open={() => open('quota')}>
 			{#if view.quota === null}
 				<HubHomeSkeleton rows={2} />
 			{:else if view.quota.length}
