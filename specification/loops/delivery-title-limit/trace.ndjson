@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-11-30T21:49:40.290Z","name":"delivery-title-limit","goal":"Deliver recordings for Tracker items with titles longer than the receipt limit","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T21:50:05.366Z","loop":"delivery-title-limit","step":"spec","evidence":"A title over 500 UTF-16 code units fails receipt validation after successful capture."}
+{"event":"step.completed","timestamp":"2026-11-30T21:50:06.768Z","loop":"delivery-title-limit","step":"coverage","evidence":"Parameterize the existing success flow with short, exact-limit, and over-limit titles, including a split surrogate pair."}
