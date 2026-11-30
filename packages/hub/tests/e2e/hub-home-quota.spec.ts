@@ -124,35 +124,24 @@ for (const width of [1440, 390])
 	});
 
 for (const width of [1440, 390])
-	test(`weekly leads each provider and the 5-hour line sits under its bar at ${width}px`, async ({
-		page
-	}) => {
-		await twoSubscriptions(page, 98, width);
-		await reads(page, 'Claude', /Claude\s+Current week \(all models\)/);
-		await reads(page, 'Claude', /41% left · Resets Tue [\s\S]*5-hour: 62% left, resets /);
-		await reads(page, 'Codex', /Codex\s+Weekly[\s\S]*98% left · Resets Tue/);
-		await expect(meter(page, 'Codex')).not.toContainText('5-hour');
-		const claude = meter(page, 'Claude');
-		const [bar, line] = await Promise.all([
-			claude.locator('.hb-bar').boundingBox(),
-			claude.locator('.hb-short').boundingBox()
-		]);
-		expect(line!.y).toBeGreaterThan(bar!.y + bar!.height);
-		await expect(strip(page).locator('.hb-phrase')).not.toHaveCount(0);
-		for (const phrase of await strip(page).locator('.hb-phrase').all()) {
-			const height = (await phrase.boundingBox())!.height;
-			expect(height, await phrase.innerText()).toBeLessThan(24);
-		}
-		const other = await meter(page, 'Codex').locator('.hb-bar').boundingBox();
-		expect(Math.abs(other!.y - bar!.y)).toBeLessThan(1);
+	test(`weekly quota leads the compact readings at ${width}px`, async ({ page }) => {
+		const fixture = await twoSubscriptions(page, 98, width);
+		fixture.snapshot.providers.quota![1].credits = '23724.9714480000';
+		await page.reload();
+		await expect(strip(page)).toContainText('41%');
+		await page.evaluate(() => document.fonts.ready);
 		await capture(page, `quota-strip-weekly-${width}`);
-		const region = (await openDialog(page)).getByRole('region', { name: 'Claude' });
-		await expect(region.getByRole('meter').first()).toHaveAccessibleName(
-			'Current week (all models) remaining'
-		);
-		await expect(region.getByRole('meter', { name: /5-hour/ })).toHaveCount(0);
-		await expect(region.locator('.hh-q-short')).toHaveText(/^5-hour: 62% left, resets /);
+		await reads(page, 'Claude', /^Claude\s+Weekly 41% left\s+5-hour 62% left$/);
+		await reads(page, 'Codex', /^Codex\s+Weekly 98% left\s+23,725 credits$/);
+		expect((await strip(page).boundingBox())!.height).toBeLessThanOrEqual(84);
+		const dialog = await openDialog(page);
 		await capture(page, `quota-dialog-weekly-${width}`);
+		const claude = dialog.getByRole('region', { name: 'Claude', exact: true });
+		await expect(claude).toHaveText(/^Claude\s+Weekly 41% left\s+5-hour 62% left$/);
+		await expect(dialog.getByRole('region', { name: 'Codex', exact: true })).toContainText(
+			'23,725 credits'
+		);
+		await expect(dialog.getByText('Weekly usage · Last 7 days').first()).toBeHidden();
 	});
 
 test('a spent weekly limit reads out of quota; a single model running out does not', async ({

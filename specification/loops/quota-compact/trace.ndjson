@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-30T18:48:18.831Z","name":"quota-compact","goal":"Prove the shared Hub Home quota stays compact and displays weekly, five-hour and credit readings while model usage breakdown stays collapsed.","template":"bug-fix","templateLineage":["bug-fix"]}
