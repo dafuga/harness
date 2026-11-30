@@ -1,4 +1,5 @@
 import { openHomeProjects } from './support/homeProjects';
+import { tasks } from './app-board-fixture';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import {
 	captureOverview,
@@ -24,16 +25,17 @@ test('the desktop landing reaches the overview, which shows the synthetic states
 }) => {
 	await fakeOverviewBridge(page, 'ready', overviewHomeSnapshot);
 	await page.goto('/');
+	await tasks(page, 'mac').click();
 	const progress = page.getByRole('region', { name: 'In progress', exact: true });
 	const card = progress.locator('.hb-card');
 	await expect(card).toContainText('fixture-active');
 	await expect(card).toContainText('fixture-model');
-	await captureOverview(page, 'mac-home-live-grid');
+	await captureOverview(page, 'mac-tasks-live-grid');
 	const job = card.getByRole('button', { name: 'Synthetic live item', exact: true });
 	await job.click();
 	const detail = page.getByRole('dialog', { name: 'Synthetic live item', exact: true });
 	await expect(detail).toContainText('Synthetic milestone');
-	await detail.getByRole('button', { name: 'Close' }).click();
+	await detail.getByRole('button', { name: 'Close viewer', exact: true }).click();
 	await expect(job).toBeFocused();
 	await openHomeProjects(page);
 	await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
