@@ -28,16 +28,33 @@ export class ProviderSessionAdapter {
 	) {}
 
 	event(line: string): void {
+		if (this.provider === 'gemini') {
+			this.observeGemini(line);
+			return;
+		}
 		const event = providerEvent(line);
 		if (!event) return;
 		if (this.provider === 'codex') {
-			if (event.type === 'thread.started' && event.thread_id && !this.state.sessionId)
-				this.state.sessionId = event.thread_id;
+			if (event.type === 'thread.started' && event.thread_id)
+				this.state.sessionId ??= event.thread_id;
 			return;
 		}
+		this.observeClaudeEvent(event);
+	}
+
+	private observeClaudeEvent(event: LiveProviderEvent): void {
 		if (event.session_id) this.state.sessionId ??= event.session_id;
 		if (event.type === 'assistant') this.observeClaude(event.message);
 		if (event.type === 'stream_event') this.observeClaudeStream(event.event);
+	}
+
+	private observeGemini(line: string): void {
+		try {
+			const parsed = JSON.parse(line) as { conversation_id?: string };
+			if (parsed?.conversation_id) this.state.sessionId ??= parsed.conversation_id;
+		} catch {
+			// Ignore non-JSON lines.
+		}
 	}
 
 	sample(): SessionObservation {

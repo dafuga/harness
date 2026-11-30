@@ -1,0 +1,69 @@
+{
+	"name": "zab1ft-systemd-keeps-sessions",
+	"goal": "Restarting the systemd Tracker service must not end agent sessions it started",
+	"createdAt": "2026-11-30T10:36:07.022Z",
+	"updatedAt": "2026-11-30T10:43:11.512Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:38:29.941Z",
+			"evidence": "On dcnuc3 the 10:32:39Z service restart ended 2 running agent tmux sessions: systemd's default KillMode=control-group kills everything the unit started. Self-recovery restarts the same way. Expected: a restart ends only the Tracker process."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:38:33.424Z",
+			"evidence": "The systemd install test checked Restart and the timers, never what a restart kills. Added a KillMode assertion to that case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:38:43.880Z",
+			"evidence": "456eb5fd16: the systemd install case fails on the missing KillMode=process."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:39:58.062Z",
+			"evidence": "KillMode=process in the generated harness-tracker.service; the live dcnuc3 unit already carries the same line."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:40:07.908Z",
+			"evidence": "Same test, command and environment pass at ec491645f8."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:41:31.677Z",
+			"evidence": "siblings-1a56cec2-0041-46c6-93cf-fc0b4cad9f59.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:43:11.512Z",
+			"evidence": "ec491645f8: tracker-host-supervision 7 passed; eslint and prettier clean; the same line is live on dcnuc3. No UI change."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

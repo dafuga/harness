@@ -77,6 +77,26 @@ function browserApiOf(send: (call: AccountNativeCall) => Promise<AccountNativeRe
 	};
 }
 
+function accountBrowserBridge(
+	send: (call: AccountNativeCall) => Promise<AccountNativeReply>
+): DesktopBridge {
+	return {
+		...browserBridge(browserApiOf(send)),
+		homeAskDesign: async ({ id }) =>
+			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } }))
+	};
+}
+
+async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProject[]> {
+	try {
+		return await shared.listProjects!();
+	} catch (cause) {
+		const { status, code } = (cause ?? {}) as { status?: number; code?: string };
+		if (status === 401 || (status === 503 && code === 'collaboration-disabled')) return [];
+		throw cause;
+	}
+}
+
 /**
  * This phone's own Hub account as a product interface. Google sign-in, the session and every
  * credential stay in the native plugin; here each read is one call of the Hub's project API
@@ -100,7 +120,7 @@ export class CapacitorAccountAdapter {
 	};
 
 	connect(): DesktopBridge {
-		const shared = browserBridge(browserApiOf((call) => this.send(call)));
+		const shared = accountBrowserBridge((call) => this.send(call));
 		const bridge: DesktopBridge = {
 			...shared,
 			onCacheStatus: (listener) => {
@@ -143,14 +163,8 @@ export class CapacitorAccountAdapter {
 		const known = this.known ?? (await this.account(() => this.config.plugin.status()));
 		if (known.state !== 'signed-in') return [];
 		const asked = this.generation;
-		try {
-			const listed = await shared.listProjects!();
-			return asked === this.generation ? listed : [];
-		} catch (cause) {
-			const { status, code } = (cause ?? {}) as { status?: number; code?: string };
-			if (status === 401 || (status === 503 && code === 'collaboration-disabled')) return [];
-			throw cause;
-		}
+		const listed = await listAccountProjects(shared);
+		return asked === this.generation ? listed : [];
 	}
 
 	/** Each status is the last one known; another person or state starts a new generation. */

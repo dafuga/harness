@@ -94,6 +94,9 @@ test('every declared build has a tagged setup step; the catalog scope keeps inst
 		'bun run --cwd packages/reports build:shell'
 	]);
 	expect(scopedSetup(config.setup, new Set()).map((step) => step.command)).toEqual([install, sync]);
+	// A loaded second Mac was still compiling this build when a five-minute limit ended it.
+	const shell = config.setup.find((step) => step.builds?.includes('shell-fixture'));
+	expect(shell?.timeoutMs).toBeGreaterThanOrEqual(900_000);
 });
 
 test('standalone evidence fixtures load outside the test runner', () => {

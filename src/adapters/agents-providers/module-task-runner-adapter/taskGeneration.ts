@@ -66,7 +66,9 @@ function completedGeneration(
 	});
 	const observation = generationObservation(input, process, events);
 	const reportedModel =
-		events.find((e) => e.type === 'system' && e.subtype === 'init')?.model ?? null;
+		events.find((e) => e.type === 'system' && e.subtype === 'init')?.model ??
+		events.find((e) => e.type === 'init')?.init?.model ??
+		null;
 	if (outcome.error) Object.assign(outcome.error, { reportedModel });
 	return {
 		metric: {
@@ -99,10 +101,20 @@ function generationObservation(
 
 function generationSessionId(input: TaskRunInput, events: TaskPublicEvent[]): string | null {
 	if (!input.session) return null;
-	return input.provider === 'codex'
-		? (events.find((event) => event.type === 'thread.started')?.thread_id ?? null)
-		: (events.find((event) => event.type === 'system' && event.subtype === 'init')?.session_id ??
-				null);
+	if (input.provider === 'codex')
+		return events.find((event) => event.type === 'thread.started')?.thread_id ?? null;
+	if (input.provider === 'gemini') return geminiSessionId(events);
+	return (
+		events.find((event) => event.type === 'system' && event.subtype === 'init')?.session_id ?? null
+	);
+}
+
+function geminiSessionId(events: TaskPublicEvent[]): string | null {
+	for (const event of events) {
+		const id = event.conversation_id ?? event.geminiResult?.conversation_id;
+		if (id) return id;
+	}
+	return null;
 }
 
 function generationUsage(
@@ -155,7 +167,19 @@ function generationOutcome(
 function parseEvent(line: string): TaskPublicEvent[] {
 	try {
 		const event = JSON.parse(line);
-		return event && typeof event.type === 'string' ? [event] : [];
+		if (event && typeof event.type === 'string') return [event];
+		if (event && typeof event.event === 'string') {
+			return [
+				{
+					type: event.event,
+					conversation_id: event.conversation_id,
+					init: event.init,
+					geminiResult: event.event === 'result' ? event.result : undefined,
+					usage: event.result?.usage ?? event.step_update?.usage
+				}
+			];
+		}
+		return [];
 	} catch {
 		return [];
 	}

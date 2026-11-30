@@ -62,7 +62,7 @@ async function projectFixture(page: Page, projects: FixtureProject[], held?: Pro
 export async function hubHomeFixture(
 	page: Page,
 	mode: HomeFixtureState,
-	{ live = false, outgoingDrafts = false } = {}
+	{ live = false, outgoingDrafts = false, freezeTime = true } = {}
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
@@ -71,7 +71,7 @@ export async function hubHomeFixture(
 	await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>
 		route.fulfill({ status: 200, contentType: 'text/html', body: '' })
 	);
-	await page.clock.setFixedTime(homeClock);
+	if (freezeTime) await page.clock.setFixedTime(homeClock);
 	const data = mockup(mode);
 	const snapshot = homeData(data);
 	await planArtifacts(page, snapshot.plans[0]);
