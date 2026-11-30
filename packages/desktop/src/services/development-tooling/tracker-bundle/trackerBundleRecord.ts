@@ -1,6 +1,7 @@
 // @harness-uid u_tb5vh2cjta
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { repositoryLease } from '../../../utils/projects-sessions/repositoryLease';
 import type { TrackerBundleRecord } from './TrackerBundleService.types';
 
 const staleLock = 10 * 60 * 1000;
@@ -48,18 +49,36 @@ export async function recordRelease(
 /** One installer at a time; a lock older than ten minutes belongs to a dead process. */
 export async function withLock<T>(file: string, work: () => Promise<T>): Promise<T | null> {
 	await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-	const acquire = async () => (await open(file, 'wx', 0o600)).close();
-	try {
-		await acquire();
-	} catch {
-		const age = Date.now() - (await stat(file).catch(() => ({ mtimeMs: 0 }))).mtimeMs;
-		if (age < staleLock) return null;
-		await rm(file, { force: true });
-		await acquire().catch(() => null);
-	}
+	if (!(await acquireLock(file)) && !(await recoverLock(file))) return null;
 	try {
 		return await work();
 	} finally {
 		await rm(file, { force: true });
+	}
+}
+
+async function acquireLock(file: string): Promise<boolean> {
+	const handle = await open(file, 'wx', 0o600).catch((error: NodeJS.ErrnoException) => {
+		if (error.code === 'EEXIST') return null;
+		throw error;
+	});
+	if (!handle) return false;
+	await handle.close();
+	return true;
+}
+
+async function recoverLock(file: string): Promise<boolean> {
+	const lease = await repositoryLease(file);
+	if (!lease) return false;
+	try {
+		const info = await stat(file).catch((error: NodeJS.ErrnoException) => {
+			if (error.code === 'ENOENT') return undefined;
+			throw error;
+		});
+		if (info && Date.now() - info.mtimeMs < staleLock) return false;
+		if (info) await rm(file, { force: true });
+		return await acquireLock(file);
+	} finally {
+		await lease();
 	}
 }

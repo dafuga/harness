@@ -20,8 +20,9 @@ export function surfaceSummary(results: CanaryResult[]): string {
 }
 
 /** The flag words for a release that did not pass: what is unproven, and the ways forward. */
-export function releaseAskArgs(release: string, results: CanaryResult[]): string[] {
+export function releaseAskArgs(release: string, results: CanaryResult[]): string[] | undefined {
 	const open = results.filter((result) => result.state !== 'passed');
+	if (!open.length) return undefined;
 	const broken = open.some((result) => result.state === 'failed');
 	const options = [tapAll, keepBlocked];
 	if (open.some((result) => result.detail === signedOut)) options.splice(1, 0, signInOnce);

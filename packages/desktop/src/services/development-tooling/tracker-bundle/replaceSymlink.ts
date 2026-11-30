@@ -1,6 +1,6 @@
 // @harness-uid u_tb7nr5eqgf
-import { lstat, mkdir, readlink, rename, symlink } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { lstat, mkdir, mkdtemp, readlink, rename, rm, symlink } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 /** What a path holds right now: nothing, a link (with its target) or something else. */
 export async function inspectLink(
@@ -19,7 +19,12 @@ export async function inspectLink(
 /** Points `path` at `target` in one atomic rename, so no reader ever sees it missing. */
 export async function replaceSymlink(path: string, target: string): Promise<void> {
 	await mkdir(dirname(path), { recursive: true });
-	const temporary = `${path}.${process.pid}.tmp`;
-	await symlink(target, temporary);
-	await rename(temporary, path);
+	const directory = await mkdtemp(join(dirname(path), '.tracker-link-'));
+	const temporary = join(directory, 'link');
+	try {
+		await symlink(target, temporary);
+		await rename(temporary, path);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
 }
