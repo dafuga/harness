@@ -833,7 +833,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "NodeJS.ErrnoException",
 						"type": "propagated",
 						"description": "Rejects if the child cannot be launched."
 					},

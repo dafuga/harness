@@ -834,7 +834,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "Contract pipeline failure",
 				"type": "thrown",
 				"description": "The command fails on invalid arguments, scope, bindings or verification files, model or Tracker failure, unresolved checks, interruption, or an artifact write failure."
 			}
@@ -872,7 +872,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Arbitration failure",
 						"type": "thrown",
 						"description": "Rejects missing, duplicate or conflicting planner decisions or failure to deliver or republish the result."
 					}
@@ -910,7 +910,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Invalid shapes",
 						"type": "thrown",
 						"description": "Throws for missing or duplicate shapes, repeated parameter or event names, or oversized definitions."
 					}
@@ -942,7 +942,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Invalid draft",
 						"type": "thrown",
 						"description": "Throws a correction diagnostic for a contract that fails shape, section, cross-reference or size requirements."
 					}
@@ -974,7 +974,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Duplicate name",
 						"type": "thrown",
 						"description": "Throws when a name occurs more than once."
 					}
@@ -1006,7 +1006,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Provider or checker rejection",
 						"type": "thrown",
 						"description": "Rejects on model failure, schema failure or when the correction fails the checker."
 					}
@@ -1032,7 +1032,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Pipeline job rejection",
 						"type": "thrown",
 						"description": "Rejects with a job failure after every submitted job settles."
 					}
@@ -1096,7 +1096,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Draft or review failure",
 						"type": "thrown",
 						"description": "Rejects on writer, checker, Tracker or spot-check failure after submitted jobs settle."
 					}
@@ -1220,7 +1220,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Invalid verification map",
 						"type": "thrown",
 						"description": "Rejects if the map cannot be read, its JSON or task paths are invalid, module coverage or file ownership overlaps, or a file is not regular at the selected commit."
 					}
@@ -1252,7 +1252,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Unusable registered scope",
 						"type": "thrown",
 						"description": "Rejects on missing Git or registry data, a dirty registry, missing units, overlapping files or source read errors."
 					}
@@ -1498,7 +1498,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Contract execution failure",
 						"type": "thrown",
 						"description": "Throws if an internal dependency names a shape that its owner did not publish."
 					}
@@ -1530,7 +1530,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Missing connection shape",
 						"type": "thrown",
 						"description": "Throws if the requested shape is absent."
 					}
@@ -1562,7 +1562,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Artifact initialization failure",
 						"type": "thrown",
 						"description": "Rejects if the output directory exists or if creating or writing the artifacts fails."
 					}
@@ -1606,7 +1606,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Draft write failure",
 						"type": "thrown",
 						"description": "Rejects if the draft file cannot be created."
 					}
@@ -1644,7 +1644,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Connection write failure",
 						"type": "thrown",
 						"description": "Rejects if the shape artifact cannot be created."
 					}
@@ -1682,7 +1682,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Map write failure",
 						"type": "thrown",
 						"description": "Rejects if the module map artifact cannot be created."
 					}
@@ -1714,7 +1714,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Receipt write failure",
 						"type": "thrown",
 						"description": "Throws if the receipt cannot be appended."
 					}
@@ -1752,7 +1752,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Task output failure",
 						"type": "thrown",
 						"description": "Rejects on task-schema or filesystem failures before publishing the complete task directory."
 					}
@@ -1830,7 +1830,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Invalid batch assignment",
 						"type": "thrown",
 						"description": "Throws when the submitted count or identities differ from the assignments."
 					}
@@ -1868,7 +1868,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Contract pipeline failure",
 						"type": "thrown",
 						"description": "Rejects on an invalid plan, model, peer delivery, checker, review, cancellation or output failure."
 					}
@@ -1913,7 +1913,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Shape publication failure",
 						"type": "thrown",
 						"description": "Rejects on a model, checker or peer delivery failure after the submitted owner jobs settle."
 					}
@@ -1971,7 +1971,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Invalid module map",
 						"type": "thrown",
 						"description": "Throws when the planner omitted or duplicated a unit or dependency, added an unknown one or introduced a cycle."
 					}
