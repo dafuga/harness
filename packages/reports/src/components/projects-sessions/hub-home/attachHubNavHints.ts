@@ -126,9 +126,22 @@ export function positionHubNavHint(control: HTMLElement, tip: HTMLElement): () =
 	const place = () => {
 		const mark = control.getBoundingClientRect();
 		const size = tip.getBoundingClientRect();
-		const view = { width: document.documentElement.clientWidth, height: window.innerHeight };
-		const { left, top } = tooltipPlace(mark, size, view);
 		const rail = Boolean(control.closest('.hs-sidebar'));
+		const dock = control.closest('.hs-tabbar')
+			? document.querySelector('.hh-home .hd-bar')?.getBoundingClientRect()
+			: undefined;
+		const height = dock?.height ? Math.min(dock.top, window.innerHeight) : window.innerHeight;
+		const anchorTop = Math.min(mark.top, height);
+		const anchor = {
+			left: mark.left,
+			width: mark.width,
+			top: anchorTop,
+			height: Math.min(mark.height, height - anchorTop)
+		};
+		const { left, top } = tooltipPlace(anchor, size, {
+			width: document.documentElement.clientWidth,
+			height
+		});
 		tip.style.left = rail ? `calc(${mark.right}px + var(--hx-space-8))` : `${left}px`;
 		tip.style.top = rail ? `${mark.top + (mark.height - size.height) / 2}px` : `${top}px`;
 		tip.style.visibility = mark.width && mark.height ? 'visible' : 'hidden';
