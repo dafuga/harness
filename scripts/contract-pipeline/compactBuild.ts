@@ -7,8 +7,8 @@ import { TaskQueueContentionError } from '../../src/repositories/agents-provider
 import { appendEvent } from './pipelineArtifacts';
 import { compactTask } from './compactTask';
 
-async function main() {
-	const [, , directory, width = '32'] = process.argv;
+export async function runCompactBuildCommand(argv: string[] = process.argv.slice(2)): Promise<void> {
+	const [directory, width = '32'] = argv;
 	const parallel = Number(width);
 	if (!directory || !Number.isInteger(parallel) || parallel < 1 || parallel > 50)
 		throw new Error('Usage: bun compactBuild.ts <pipeline-output> [workers: 1–50]');
@@ -92,7 +92,7 @@ async function runCompactWorker(
 }
 
 if (import.meta.main)
-	void main().catch((error: unknown) => {
+	void runCompactBuildCommand().catch((error: unknown) => {
 		console.error(error instanceof Error ? error.message : 'Compact build failed.');
 		process.exitCode = 1;
 	});

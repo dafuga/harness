@@ -2,6 +2,8 @@ import { expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { taskProcess } from '../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { ModuleTaskService } from '../src/services/agents-providers/ModuleTaskService';
+import { runContractPipelineCommand } from '../scripts/contract-pipeline';
+import { runCompactBuildCommand } from '../scripts/contract-pipeline/compactBuild';
 import { compactTask } from '../scripts/contract-pipeline/compactTask';
 import { liveAdapters } from '../scripts/contract-pipeline/liveAdapters';
 import { moduleMapSchema } from '../scripts/contract-pipeline/pipelineSchemas';
@@ -15,6 +17,25 @@ const draft = {
 	modules: [{ id: 'example.unit', responsibility: 'Format an example.', dependencies: [] }]
 };
 const usage = { input_tokens: 43, output_tokens: 19, cache_read_input_tokens: 7 };
+
+it('rejects invalid concurrency at both command entrypoints before any provider call', async () => {
+	vi.mocked(taskProcess).mockClear();
+	await expect(
+		runContractPipelineCommand([
+			'--item',
+			'test00',
+			'--out',
+			'unused',
+			'--budget-usd',
+			'1',
+			'--parallel',
+			'0',
+			'example.unit'
+		])
+	).rejects.toThrow('--parallel must be an integer');
+	await expect(runCompactBuildCommand(['unused', '51'])).rejects.toThrow('workers');
+	expect(taskProcess).not.toHaveBeenCalled();
+});
 
 function finish(model: string) {
 	const events = [

@@ -9,8 +9,9 @@ import { runPipeline } from './contract-pipeline/runPipeline';
 const usage =
 	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] <unit-id>...';
 
-function pipelineArguments() {
+function pipelineArguments(argv: string[]) {
 	const { values, positionals } = parseArgs({
+		args: argv,
 		allowPositionals: true,
 		options: {
 			item: { type: 'string' },
@@ -43,8 +44,8 @@ function pipelineArguments() {
 	return { values, positionals, item, budget, parallel, feature, out: resolve(values.out) };
 }
 
-async function main() {
-	const args = pipelineArguments();
+export async function runContractPipelineCommand(argv: string[] = process.argv.slice(2)): Promise<void> {
+	const args = pipelineArguments(argv);
 	if (!args) return console.log(usage);
 	const { values, positionals, item, budget, parallel, feature, out } = args;
 	const controller = new AbortController();
@@ -70,7 +71,7 @@ async function main() {
 }
 
 if (import.meta.main) {
-	main().catch((error: unknown) => {
+	runContractPipelineCommand().catch((error: unknown) => {
 		console.error(error instanceof Error ? error.message : 'Contract pipeline failed.');
 		process.exitCode = 1;
 	});

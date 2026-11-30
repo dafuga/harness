@@ -29,12 +29,14 @@
 			"scripts/contract-pipeline/validateMap.ts"
 		],
 		"symbols": [
+			"runContractPipelineCommand",
 			"arbitrateChanges",
 			"checkShapes",
 			"checkDraft",
 			"uniqueNames",
 			"checkedCall",
 			"completeJobs",
+			"runCompactBuildCommand",
 			"compactTask",
 			"draftContracts",
 			"spotCount",
@@ -100,6 +102,13 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "runContractPipelineCommand.argv",
+				"type": "string[]",
+				"required": false,
+				"default": "process.argv.slice(2)",
+				"description": "Arguments after the script name. Defaults to the current process arguments."
+			},
 			{
 				"name": "arbitrateChanges.goal",
 				"type": "string",
@@ -177,6 +186,13 @@
 				"type": "Promise<T>[]",
 				"required": true,
 				"description": "Work promises that must all settle before returning or reporting a failure."
+			},
+			{
+				"name": "runCompactBuildCommand.argv",
+				"type": "string[]",
+				"required": false,
+				"default": "process.argv.slice(2)",
+				"description": "Arguments after the script name. Defaults to the current process arguments."
 			},
 			{
 				"name": "compactTask.task",
@@ -830,6 +846,16 @@
 				"name": "compactTask",
 				"type": "TaskRunner",
 				"description": "A Haiku runner that reads only assigned files, validates all returned edit indexes before writing and exposes model usage to the normal module worker."
+			},
+			{
+				"name": "runContractPipelineCommand",
+				"type": "Promise<void>",
+				"description": "Starts a validated contract pipeline and resolves after writing its checked task artifacts."
+			},
+			{
+				"name": "runCompactBuildCommand",
+				"type": "Promise<void>",
+				"description": "Run the queued compact build assignments from a verified run receipt."
 			}
 		],
 		"errors": [
@@ -841,6 +867,33 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "runContractPipelineCommand",
+				"inputs": [
+					{
+						"name": "runContractPipelineCommand.argv",
+						"type": "string[]",
+						"required": false,
+						"default": "process.argv.slice(2)",
+						"description": "Arguments after the script name. Defaults to the current process arguments."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runContractPipelineCommand",
+						"type": "Promise<void>",
+						"description": "Starts a validated contract pipeline and resolves after writing its checked task artifacts."
+					}
+				],
+				"errors": [
+					{
+						"name": "Invalid command or run",
+						"type": "thrown",
+						"description": "Rejects when CLI arguments, the pinned scope, model checks or artifact writes fail."
+					}
+				],
+				"errorStatus": "declared"
+			},
 			{
 				"name": "arbitrateChanges",
 				"inputs": [
@@ -1035,6 +1088,33 @@
 						"name": "Pipeline job rejection",
 						"type": "thrown",
 						"description": "Rejects with a job failure after every submitted job settles."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runCompactBuildCommand",
+				"inputs": [
+					{
+						"name": "runCompactBuildCommand.argv",
+						"type": "string[]",
+						"required": false,
+						"default": "process.argv.slice(2)",
+						"description": "Arguments after the script name. Defaults to the current process arguments."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCompactBuildCommand",
+						"type": "Promise<void>",
+						"description": "Run the queued compact build assignments from a verified run receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "Invalid command or run",
+						"type": "thrown",
+						"description": "Rejects when worker arguments or the pinned task queue are invalid."
 					}
 				],
 				"errorStatus": "declared"
