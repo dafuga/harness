@@ -172,14 +172,14 @@ describe('the stats strip and card words', () => {
 		expect(boardComputer(machine)).toMatchObject({
 			cpu: null,
 			ram: null,
-			activity: undefined
+			activity: 'Sessions unavailable'
 		});
 		expect(boardComputer({ ...loaded, status: 'offline' })).toMatchObject({
 			word: 'Offline',
 			cpu: null,
 			ram: null,
 			pressure: undefined,
-			activity: undefined
+			activity: '0 sessions'
 		});
 	});
 });

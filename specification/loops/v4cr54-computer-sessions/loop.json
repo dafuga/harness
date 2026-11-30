@@ -1,0 +1,71 @@
+{
+	"name": "v4cr54-computer-sessions",
+	"goal": "Show the running Tracker session count on every Computers row, including zero for an offline computer, and distinguish legacy snapshots whose count is unavailable. Prove the shared UI on web, then Mac and iPhone.",
+	"createdAt": "2026-11-29T19:51:50.712Z",
+	"updatedAt": "2026-11-29T19:59:37.336Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:52:27.193Z",
+			"evidence": "boardComputer produces an empty activity label for every offline row and for older payloads with neither count; expected zero offline and explicit unavailable for missing legacy data."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:52:28.369Z",
+			"evidence": "hub-home-board-view asserted the previous blank labels; hub-home-live-fixture only asserted counts for MB2 and dcnuc3 and never matched activity on every row."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:55.467Z",
+			"evidence": "Recorded red at 5b5a43a5e4: expected Sessions unavailable, received undefined in the existing board view unit test."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:56.948Z",
+			"evidence": "59e0bbd4bb projects zero running Tracker sessions for offline rows and names the absent legacy reading."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:57:03.593Z",
+			"evidence": "Unchanged clean-snapshot regression passed at 59e0bbd4bb: 12/12 tests."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:58:47.157Z",
+			"evidence": "siblings-5ecf67f6-9853-4cd0-9a45-f83317842b62.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:59:37.336Z",
+			"evidence": "MB2 Hub browser fixture 10/10 at one worker; inspected desktop and 390px Computers screenshots in artifacts-k5LHmz. Hub and Desktop typechecks zero errors (two pre-existing warnings), scoped ESLint and Prettier pass. Signed-in production and installed Mac/iPhone acceptance are tracked separately on v4cr54."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

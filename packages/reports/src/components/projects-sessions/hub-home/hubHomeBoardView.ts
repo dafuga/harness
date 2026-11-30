@@ -160,7 +160,7 @@ export function boardComputer(machine: HomeComputer) {
 	const { name, status, agentCount, remoteRuns } = machine;
 	const offline = status === 'offline';
 	const resources = offline ? {} : (machine.resources ?? {});
-	const sessions = agentCount ?? remoteRuns;
+	const sessions = offline ? 0 : (agentCount ?? remoteRuns);
 	return {
 		name,
 		status,
@@ -168,7 +168,7 @@ export function boardComputer(machine: HomeComputer) {
 		cpu: cpuReading(resources),
 		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
-		activity: offline || sessions === undefined ? undefined : count(sessions, 'session')
+		activity: sessions === undefined ? 'Sessions unavailable' : count(sessions, 'session')
 	};
 }
 
