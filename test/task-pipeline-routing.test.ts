@@ -23,6 +23,7 @@ import {
 	evaluateQuotaGate,
 	parseTrackerQuotaStatus
 } from '../src/workflows/agents-providers/task-pipeline/quotaGuard';
+import { parseTrackerPoll } from '../src/workflows/agents-providers/task-pipeline/trackerModuleRunner';
 
 const tempDirs: string[] = [];
 
@@ -88,6 +89,36 @@ describe('task pipeline capacity and production mock guards', () => {
 		expect(held.run.status).toBe('held');
 		expect(held.run.holdReason).toMatch(/capacity wait/);
 		expect(held.attempts).toHaveLength(0);
+	});
+});
+
+describe('task pipeline Tracker receipts', () => {
+	it('reads a commit receipt and measured duration from an installed Tracker completion', () => {
+		const started = Date.parse('2026-11-30T16:00:00Z');
+		const runs = [
+			{
+				state: 'finished',
+				outcome: 'done',
+				started_at: started,
+				ended_at: started + 20_000,
+				input_tokens: 321,
+				output_tokens: 87
+			}
+		];
+		const notes = [{ at: '2026-11-30T15:59:00Z', text: 'Earlier commit: 7654321' }];
+		expect(
+			parseTrackerPoll('sample', { status: 'done', runs, notes_log: notes }, started)
+		).toMatchObject({ ok: false });
+		notes.push({ at: '2026-11-30T16:00:10Z', text: 'Completed module. Commit: `1234567`' });
+		expect(
+			parseTrackerPoll('sample', { status: 'done', runs, notes_log: notes }, started)
+		).toMatchObject({
+			ok: true,
+			commit: '1234567',
+			durationMs: 20_000,
+			inputTokens: 321,
+			outputTokens: 87
+		});
 	});
 });
 

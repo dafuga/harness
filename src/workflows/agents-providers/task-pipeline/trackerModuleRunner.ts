@@ -110,7 +110,7 @@ async function waitForTrackerChild(
 	return { ok: false, summary: `Aborted waiting for ${childId}`, error: 'aborted' };
 }
 
-function parseTrackerPoll(
+export function parseTrackerPoll(
 	childId: string,
 	item: TrackerShowPayload,
 	started: number
@@ -118,10 +118,12 @@ function parseTrackerPoll(
 	const latest = item.runs?.at(-1);
 	const metrics = readRunMetrics(latest, started);
 	if (item.status === 'done') {
+		const note = trackerCommitNote(item, latest?.started_at ?? started);
+		const commit = extractCommit(note);
 		return {
-			ok: true,
-			commit: extractCommit(item.done_note),
-			summary: capText(item.done_note ?? `Tracker child ${childId} done`, 300),
+			ok: Boolean(commit),
+			commit,
+			summary: capText(note ?? `Tracker child ${childId} finished without a worker commit`, 300),
 			...metrics
 		};
 	}
@@ -137,19 +139,30 @@ function parseTrackerPoll(
 	return null;
 }
 
+function trackerCommitNote(item: TrackerShowPayload, startedAt: number): string | undefined {
+	if (extractCommit(item.done_note)) return item.done_note;
+	const receipts = item.notes_log?.filter(
+		({ at, text }) => Date.parse(at) >= startedAt && extractCommit(text)
+	);
+	return receipts?.at(-1)?.text;
+}
+
 function readRunMetrics(
 	latest: NonNullable<TrackerShowPayload['runs']>[number] | undefined,
 	started: number
 ) {
+	if (!latest) return { inputTokens: 0, outputTokens: 0, durationMs: Date.now() - started };
+	const start = latest.started_at ?? started;
+	const end = latest.ended_at ?? Date.now();
 	return {
-		inputTokens: latest?.input_tokens ?? 0,
-		outputTokens: latest?.output_tokens ?? 0,
-		durationMs: latest?.duration_ms ?? Date.now() - started
+		inputTokens: latest.input_tokens ?? 0,
+		outputTokens: latest.output_tokens ?? 0,
+		durationMs: latest.duration_ms ?? end - start
 	};
 }
 
 function extractCommit(note?: string): string | undefined {
-	const match = note?.match(/\bcommit[:\s]+([0-9a-f]{7,40})\b/i);
+	const match = note?.match(/\bcommit[:\s]+`?([0-9a-f]{7,40})\b/i);
 	return match?.[1];
 }
 
