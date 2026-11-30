@@ -2,6 +2,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
 import type { ClaudeComposer } from './submitClaudeTrackerDraft.types';
+import { geminiPromptPlaceholder } from '../../../services/projects-sessions/watchdog-pane-service/geminiPaneComposer';
 
 const escape = '\u001b';
 const control = new RegExp(escape + '\\[[0-9;:]*m', 'g');
@@ -56,25 +57,38 @@ function enterDue(enters: number, enteredAt: number): boolean {
 }
 
 /** Find the lines between the two rules around the cursor. */
-function composerBox(lines: readonly string[], y: number) {
+function composerBox(lines: readonly string[], y: number, prompt: string) {
 	let top = Math.min(y, lines.length - 1);
-	while (top > 0 && !(lines[top].startsWith('❯') && rule.test(lines[top - 1]))) top--;
+	while (top > 0 && !(lines[top].startsWith(prompt) && rule.test(lines[top - 1]))) top--;
 	const bottom = lines.findIndex((line, index) => index > top && rule.test(line));
 	return top > 0 && bottom > y ? { top, bottom } : null;
 }
 
-function claudeComposer(
-	{ screen, x, y }: TrackerTmuxPane['pane'],
-	message: string
-): ClaudeComposer {
+function claudeComposer(pane: TrackerTmuxPane['pane'], message: string): ClaudeComposer {
+	const { screen, y, currentCommand } = pane;
 	const lines = screen?.replace(control, '').split('\n') ?? [];
-	const box = composerBox(lines, y);
+	const gemini = currentCommand === 'agy';
+	const box = composerBox(lines, y, gemini ? '>' : '❯');
 	if (!box) return 'unknown';
 	const { top, bottom } = box;
-	// An empty box keeps the cursor at its start, even while it shows a suggestion.
-	if (x === 2 && y === top && bottom === top + 1) return 'empty';
+	if (emptyComposer(pane, box, lines[top])) return 'empty';
 	const draft = unspaced(lines.slice(top, bottom).join('').slice(1));
-	return holdsOnly(draft, unspaced(message)) ? 'ours' : 'other';
+	const expected = unspaced(message);
+	return (gemini ? draft === expected : holdsOnly(draft, expected)) ? 'ours' : 'other';
+}
+
+/** An empty box keeps the cursor at its start, even while it shows a suggestion. */
+function emptyComposer(
+	{ x, y, currentCommand }: TrackerTmuxPane['pane'],
+	{ top, bottom }: { top: number; bottom: number },
+	firstLine: string
+) {
+	return (
+		x === 2 &&
+		y === top &&
+		bottom === top + 1 &&
+		(currentCommand !== 'agy' || geminiPromptPlaceholder(firstLine))
+	);
 }
 
 /** The box shows the whole message, or pastes with any typed remainder taken from it in order. */
