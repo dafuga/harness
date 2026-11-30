@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-project-assistant-error",
+	"title": "function.agents-providers-project-assistant-error examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-project-assistant-error"],
+	"builds": [],
+	"states": [
+		{
+			"id": "extends-error-and-preserves-safe-message",
+			"title": "Extends Error and preserves the refusal message",
+			"coverage": "required"
+		},
+		{
+			"id": "allows-empty-message-and-cause-option",
+			"title": "Supports default empty message and standard ErrorOptions cause",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-project-assistant-error.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"extends-error-and-preserves-safe-message",
+				"allows-empty-message-and-cause-option"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"extends-error-and-preserves-safe-message",
+				"allows-empty-message-and-cause-option"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"extends-error-and-preserves-safe-message",
+				"allows-empty-message-and-cause-option"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
