@@ -17,8 +17,31 @@ export const ESCALATED_WORKER_RUNG: PipelineRung = {
 	intelligence: 'medium'
 };
 
+export const CONTRACT_WRITER_RUNG: PipelineRung = {
+	provider: 'claude',
+	model: 'claude-sonnet-5-5',
+	intelligence: 'medium'
+};
+
+export const CONTRACT_REVIEWER_RUNG: PipelineRung = {
+	provider: 'claude',
+	model: 'claude-sonnet-5-5',
+	intelligence: 'medium'
+};
+
+export const CONTRACT_SPOT_CHECK_RUNG: PipelineRung = {
+	provider: 'claude',
+	model: 'claude-opus-5-5',
+	intelligence: 'medium'
+};
+
+export const CONTRACT_SPOT_CHECK_EVERY = 10;
 export const MAX_MODULE_ATTEMPTS = 3;
 export const TRIAGE_AFTER_FAILURES = 2;
+
+export function shouldOpusSpotCheck(contractNumber: number): boolean {
+	return contractNumber > 0 && contractNumber % CONTRACT_SPOT_CHECK_EVERY === 0;
+}
 
 export function rungForAttempt(attemptNumber: number): PipelineRung {
 	if (attemptNumber <= TRIAGE_AFTER_FAILURES) return DEFAULT_WORKER_RUNG;

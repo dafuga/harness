@@ -124,7 +124,16 @@ async function landLiveModule(
 	if (!execution.commit) throw new Error(`Cannot land ${module.id}: missing commit SHA.`);
 	const currentBranch = (await git.run(['rev-parse', '--abbrev-ref', 'HEAD'])).trim();
 	if (currentBranch !== targetBranch) await git.run(['checkout', targetBranch]);
-	await git.run(['cherry-pick', execution.commit]);
+	const hasCommit = await git
+		.run(['cat-file', '-e', `${execution.commit}^{commit}`])
+		.then(() => true)
+		.catch(() => false);
+	if (!hasCommit) await git.run(['fetch', 'origin']).catch(() => undefined);
+	const alreadyMerged = await git
+		.run(['merge-base', '--is-ancestor', execution.commit, 'HEAD'])
+		.then(() => true)
+		.catch(() => false);
+	if (!alreadyMerged) await git.run(['cherry-pick', execution.commit]);
 	const landedCommit = (await git.run(['rev-parse', 'HEAD'])).trim();
 	if (execution.worktree) {
 		await git.run(['worktree', 'remove', '--force', execution.worktree]).catch(() => undefined);
