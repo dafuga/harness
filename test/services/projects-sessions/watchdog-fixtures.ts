@@ -1,4 +1,5 @@
 import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
+import { ensureTrackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import type { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { noon } from '../../support/trackerCosDeliveryFixture';
@@ -58,6 +59,18 @@ export function run(overrides: Partial<WatchdogRun> = {}): WatchdogRun {
 
 export function clock(at: number, tick = 0): string {
 	return `${String(at).padStart(15, '0')}-${String(tick).padStart(6, '0')}-fixture`;
+}
+
+export function recordReplayRuns(store: TrackerPersistenceService) {
+	ensureTrackerRunSchema(store.database);
+	store.database.exec(`INSERT INTO runs
+		(item_id,rung,cli,model,state,outcome,queued_at,started_at,ended_at)
+		VALUES ('78ceb9','sol','codex','fixture','finished','abandoned',
+			${noon - 30 * minute},${noon - 30 * minute},${noon - 15 * minute}),
+		('78ceb9','sol','codex','fixture','finished','blocked',
+			${noon - 14 * minute},${noon - 14 * minute},${noon}),
+		('78ceb9','sol','codex','fixture','running',NULL,
+			${noon + 3 * minute},${noon + 3 * minute},NULL)`);
 }
 
 export function recordWatchdogOutcome(state: string, output: unknown): void {
