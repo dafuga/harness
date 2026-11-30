@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub web viewport shell",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Full desktop sidebar and content"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Tablet navigation rail"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Phone tabs below Agents"
+		}
+	]
+}

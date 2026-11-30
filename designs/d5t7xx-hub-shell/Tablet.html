@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="834x1194">
+<title>Hub web on tablet</title>
+<style>
+:root { --page: #fff; --sidebar: #f5f6f8; --ink: #1d2129; --quiet: #586071; --line: #dadee6; --live: #178445; }
+:root[data-theme="dark"] { --page: #171a21; --sidebar: #20242c; --ink: #f4f4f5; --quiet: #b0b8c8; --line: #383e4b; --live: #63cf90; }
+* { box-sizing: border-box; }
+body { height: 100vh; display: grid; grid-template-columns: 232px 1fr; margin: 0; font: 15px system-ui; color: var(--ink); background: var(--page); }
+nav { display: grid; align-content: start; gap: 20px; background: var(--sidebar); border-right: 1px solid var(--line); padding: 24px; }
+section { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+header, main, footer { padding: 16px 32px; }
+header, footer { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; color: var(--quiet); }
+header { border-bottom: 1px solid var(--line); }
+header b { color: var(--live); }
+h1 { font-size: 24px; margin: 0 0 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+article, .pill { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--sidebar); }
+footer { justify-content: end; color: var(--ink); }
+.tabs { display: none; }
+@media (min-width:720px) and (max-width:1099px) { body { grid-template-columns: 72px 1fr; } nav { padding: 12px 8px; font-size: 12px; } }
+@media (max-width:719px) {
+ body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+ nav { display: none; }
+ header, main, footer { padding: 12px 16px; }
+ footer, .tabs { display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+ footer .pill { width: 100%; }
+ .tabs { padding: 20px 16px; font-size: 12px; background: var(--sidebar); }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Pages"><strong>Harness Hub</strong><b>Home</b><span>Tasks</span><span>Reminders</span><span>Agents</span><span>Projects</span><span>Scheduled</span><span>Plans</span><span>Settings</span></nav>
+<section>
+<header><span>Notifications on · quiet 22:00–08:00 Lisbon</span><span>Notification settings</span><b>● Live</b></header>
+<main><h1>Home</h1><div class="cards"><article>Tasks<br><strong>4</strong></article><article>Reminders<br><strong>1</strong></article><article>Agents<br><strong>2</strong></article><article>Projects<br><strong>3</strong></article></div></main>
+<footer><span class="pill">Agents · 1 working</span></footer>
+</section>
+<nav class="tabs" aria-label="Main tabs"><b>Home</b><span>Tasks</span><span>Reminders</span><span>Agents</span><span>More</span></nav>
+</body>
+</html>
