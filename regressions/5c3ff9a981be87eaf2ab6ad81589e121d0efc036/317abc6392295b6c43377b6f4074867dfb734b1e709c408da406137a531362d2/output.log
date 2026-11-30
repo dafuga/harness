@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-rVzvNl/source
+
+ ✓ test/utils/execution-runtimes/with-mac-heavy-test-lane.test.ts (3 tests | 2 skipped) 10ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  16:55:55
+   Duration  11.21s (transform 381ms, setup 429ms, collect 84ms, tests 10ms, environment 0ms, prepare 108ms)
+
