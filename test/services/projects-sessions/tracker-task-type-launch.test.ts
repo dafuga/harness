@@ -47,6 +47,22 @@ test('tracker launch --model starts exactly that model under the Claude preferen
 			expect(latestRun(host, id)).toMatchObject({ cli: 'codex', model, effort });
 			expect(latestRun(host, id).reason).toContain('explicit --model wins');
 		}
+		const id = await create(host, 'Add a synthetic export');
+		const request = { model: 'gemini-4-neon:high', computer: quotaNode };
+		const refused = await host.api('POST', `/items/${id}/launch`, request);
+		expect(refused.status).toBe(409);
+		expect(JSON.stringify(refused.body)).toContain('requires Daniel');
+		expect((await host.api('GET', `/items/${id}`)).body.auto).toBeFalsy();
+		await host.api('POST', `/items/${id}/answer`, {
+			answer: 'Approve Neon high',
+			by: 'Daniel'
+		});
+		const approved = await host.api('POST', `/items/${id}/launch`, request);
+		expect(approved.status).toBe(200);
+		expect((await host.api('GET', `/items/${id}/pick`)).body).toMatchObject({
+			model: 'gemini-4-neon',
+			effort: 'high'
+		});
 	}));
 
 test('each launch records its task type and chosen rung', () =>

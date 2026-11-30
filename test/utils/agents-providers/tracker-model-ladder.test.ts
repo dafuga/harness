@@ -195,6 +195,32 @@ test('automatic Gemini overflow tries Hydrogen first and climbs only after real 
 	expect(
 		retryTrackerModel(item, { rung: top.model, ...top }, { ...overflow, evidence: exhausted })
 	).toMatchObject({ model: 'gemini-4-neon', effort: 'low' });
+	const neon = { model: 'gemini-4-neon', effort: 'medium' };
+	const neonRun = { rung: neon.model, ...neon };
+	const neonFailed = { failed: [neon], incidents: [] };
+	const afterNeon = { ...overflow, geminiPlacement: 'neon' as const, evidence: neonFailed };
+	expect.soft(retryTrackerModel(item, neonRun, afterNeon)).toMatchObject({
+		model: 'gpt-6.2-sol',
+		effort: 'medium'
+	});
+	expect.soft(pickTrackerModel(item, afterNeon).rung).toMatchObject({
+		model: 'gpt-6.2-sol',
+		effort: 'medium'
+	});
+	const deploy = { title: 'Deploy to preprod', project: 'Harness' };
+	const neonHigh = { model: neon.model, effort: 'high' };
+	const taskTable = { deploy: 'gemini-4-neon:high' };
+	const cfg = { autolaunch: { taskRoutes: { deploy: [taskTable.deploy] } } };
+	for (const route of [{ taskTable }, { cfg }]) {
+		expect.soft(pickTrackerModel(deploy, route).rung).toMatchObject({
+			model: 'claude-sonnet-5-5',
+			effort: 'high'
+		});
+	}
+	const pin = { ...item, model: taskTable.deploy, explicit_model: taskTable.deploy };
+	expect.soft(() => pickTrackerModel(pin)).toThrow('requires Daniel');
+	const approved = { ...pin, answer: 'Approve Neon high', answered_by: 'Daniel' };
+	expect.soft(pickTrackerModel(approved).rung).toMatchObject(neonHigh);
 	expect(
 		pickTrackerModel({ title: 'Deploy to prod', project: 'BuildFlexity' }, overflow).rung.cli
 	).toBe('claude');

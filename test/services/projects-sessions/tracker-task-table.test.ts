@@ -55,6 +55,15 @@ test('the top-level Neon directive preserves the named task rows and falls back 
 		model: 'gemini-4-neon',
 		effort: 'low'
 	});
+	const current = parseTrackerModelStatus(
+		`## NO NEON HIGH WITHOUT DANIEL'S OK (Daniel 30 Nov)\n\n` +
+			`## NEON MEDIUM BY DEFAULT (Daniel 30 Nov)\n\n${rules}`
+	);
+	expect(current).toEqual({ ...parsed, defaultGemini: 'neon', neonDefaultEffort: 'medium' });
+	expect(pickTrackerModel(ordinary, { ...options, taskTable: current }).rung).toMatchObject({
+		model: 'gemini-4-neon',
+		effort: 'medium'
+	});
 	expect(pickTrackerModel(ordinary, { taskTable }).rung.cli).toBe('codex');
 	expect(pickTrackerModel({ title: 'Coordinate the release' }, options).rung.cli).toBe('claude');
 });
