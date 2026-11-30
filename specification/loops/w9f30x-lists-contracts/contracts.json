@@ -10,6 +10,8 @@
 	"sharedProtocol": {
 		"apiPath": "/api/hub-lists",
 		"fixedMockNowIso": "2026-11-30T10:00:00.000Z",
+		"actionDiscriminator": "action",
+		"postEnvelope": "HubListAction & { expectedRevision?: number }",
 		"hubListActionWireTypes": [
 			"create-list",
 			"update-list",
@@ -31,7 +33,29 @@
 			"agent-tick-item",
 			"agent-create-list",
 			"undo-agent-receipt"
-		]
+		],
+		"hubListActionPayloads": {
+			"create-list": "{ action: 'create-list'; name: string; area: HubListArea; showOnHome: boolean; due: HubListDue | null; allowedAgentIds: string[] }",
+			"update-list": "{ action: 'update-list'; listId: string; name?: string; area?: HubListArea }",
+			"delete-list": "{ action: 'delete-list'; listId: string }",
+			"restore-list": "{ action: 'restore-list'; list: HubList }",
+			"set-home": "{ action: 'set-home'; listId: string; showOnHome: boolean }",
+			"set-due": "{ action: 'set-due'; listId: string; due: HubListDue | null }",
+			"set-agents": "{ action: 'set-agents'; listId: string; allowedAgentIds: string[] }",
+			"mark-seen": "{ action: 'mark-seen'; listId: string }",
+			"add-items": "{ action: 'add-items'; listId: string; texts: string[] }",
+			"toggle-item": "{ action: 'toggle-item'; listId: string; itemId: string; done?: boolean }",
+			"edit-item": "{ action: 'edit-item'; listId: string; itemId: string; text: string }",
+			"reorder-item": "{ action: 'reorder-item'; listId: string; itemId: string; toIndex: number }",
+			"delete-item": "{ action: 'delete-item'; listId: string; itemId: string }",
+			"restore-item": "{ action: 'restore-item'; listId: string; item: HubListItem }",
+			"clear-done": "{ action: 'clear-done'; listId: string }",
+			"restore-done": "{ action: 'restore-done'; listId: string; items: HubListItem[] }",
+			"agent-add-items": "{ action: 'agent-add-items'; listId: string; agentId: string; agentName: string; texts: string[] }",
+			"agent-tick-item": "{ action: 'agent-tick-item'; listId: string; itemId: string; agentId: string; agentName: string }",
+			"agent-create-list": "{ action: 'agent-create-list'; name: string; area: HubListArea; agentId: string; agentName: string; texts?: string[] }",
+			"undo-agent-receipt": "{ action: 'undo-agent-receipt'; receiptId: string }"
+		}
 	},
 	"contracts": [
 		{
@@ -39,10 +63,13 @@
 			"wave": "1",
 			"unit": "reports.function.projects-sessions-hub-home-hub-lists-domain",
 			"status": "new",
-			"title": "Hub Lists Share-Ready Domain Types, Projections & Pure Reducer",
+			"title": "Hub Lists Share-Ready Domain Types, Projections, Action Factory & Pure Reducer",
 			"ownerFiles": [
 				"packages/reports/src/lib/projects-sessions/hub-home/hubLists.types.ts",
+				"packages/reports/src/lib/projects-sessions/hub-home/HubListPermissionError.ts",
 				"packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts",
+				"packages/reports/src/lib/projects-sessions/hub-home/hubListsActions.ts",
+				"packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts",
 				"packages/reports/src/lib/projects-sessions/hub-home/hubListsReducer.ts"
 			],
 			"testFiles": ["packages/reports/test/lib/hub-lists-domain.test.ts"],
@@ -63,21 +90,28 @@
 				"ListItemStates"
 			],
 			"wantedContract": {
-				"responsibility": "Defines the share-ready HubList domain model (with ownerId, members, E2E sharing metadata, and owner/member/agent actor refs), pure list projections (sorting, scope summary line, Home visibility with end-of-day all-done rule, Reminders/Calendar projection, neutral Due now formatting, URL link tokenization, multi-line paste parsing), and the pure immutable HubLists reducer enforcing owner vs agent permissions and Undo receipts.",
+				"responsibility": "Defines the share-ready HubList domain model (with ownerId, members, E2E sharing metadata, versioned envelope metadata, and owner/member/agent actor refs), shared wire transport types (HomeListsSource, HUB_LISTS_PATH, HubListAction, HubListsActions + createHubListsActions factory), pure list projections (sorting, scope summary line, Home visibility with Lisbon end-of-day all-done rule, Reminders/Calendar projection honoring snoozedUntil, neutral Due now formatting, URL link tokenization, multi-line paste parsing, agent-visible list filtering), and the pure immutable HubLists reducer enforcing owner vs agent permissions and Undo receipts.",
 				"exports": [
-					"hubLists.types.ts: HubListArea ('work'|'personal'), HubListReminderPreset ('at-due'|'evening-before'|'none'), HubListDue ({ dueAt: string; reminder: HubListReminderPreset; reminderAt: string | null; snoozedUntil?: string | null }), HubListActorRef ({ kind: 'owner'|'member'|'agent'; id: string; name: string }), HubListMember ({ actorId: string; email?: string; name?: string; role: 'owner'|'editor'|'viewer'; addedAt: string }), HubListSharingMeta ({ mode: 'private'|'shared-e2e'; keyId: string | null; keyEpoch: number; cipherSuite: 'xchacha20-poly1305'|'aes-256-gcm'|null }), HubListItem ({ id: string; text: string; done: boolean; order: number; createdAt: string; createdBy: HubListActorRef; doneAt?: string | null; doneBy?: HubListActorRef | null; isNewForOwner?: boolean }), HubList ({ id: string; name: string; area: HubListArea; ownerId: string; members: HubListMember[]; sharing: HubListSharingMeta; showOnHome: boolean; homeOrder: number; due: HubListDue | null; allowedAgentIds: string[]; items: HubListItem[]; createdAt: string; updatedAt: string; lastChangeText: string; allDoneAt: string | null; deletedAt?: string | null }), HubListChatReceipt ({ id: string; agentId: string; agentName: string; listId: string; listName: string; kind: 'added-items'|'created-list'|'ticked-item'; itemIds: string[]; itemTexts: string[]; createdAt: string; undone: boolean }), HubListsSnapshot ({ mock: boolean; revision: number; nowIso: string; lists: HubList[]; receipts: HubListChatReceipt[] }), HubListAction (discriminated union of all 20 actions in sharedProtocol.hubListActionWireTypes), HubListTextSegment ({ kind: 'text'|'link'; text: string; href?: string }), HubListsSummary ({ totalLists: number; onHomeCount: number; itemsLeft: number; label: string }), HubListProgress ({ done: number; total: number; remaining: number; percent: number; allDone: boolean; label: string; shortLabel: string }), HubListAgentOption ({ id: string; name: string; area: HubListArea }), HubListsActions (async callback interface for UI components)",
-					"hubLists.ts: computeListProgress(list), sortListsForDisplay(lists), summarizeListsForScope(lists, scope), selectHomeLists(lists, scope, nowMs), projectListsToCalendarEntries(lists, nowMs), countDueLists(lists, nowMs), formatListDueChip(list, nowMs), computeReminderAt(dueAtIso, preset), parsePastedItemLines(rawText), tokenizeItemText(text), countNewAgentItems(list)",
-					"hubListsReducer.ts: HubListPermissionError (class extending Error with code 'agent-forbidden'|'not-found'|'invalid-input'), applyHubListAction(snapshot, action, options: { nowIso: string; idFactory?: () => string }) -> HubListsSnapshot"
+					"hubLists.types.ts: HubListArea ('work'|'personal'), HubListReminderPreset ('at-due'|'evening-before'|'none'), HubListDue ({ dueAt: string; reminder: HubListReminderPreset; reminderAt: string | null; snoozedUntil?: string | null }), HubListActorRef ({ kind: 'owner'|'member'|'agent'; id: string; name: string }), HubListMember ({ actorId: string; email?: string; name?: string; role: 'owner'|'editor'|'viewer'; addedAt: string; revokedAt?: string | null }), HubListSharingMeta ({ mode: 'private'|'shared-e2e'; keyId: string | null; keyEpoch: number; cipherSuite: 'xchacha20-poly1305'|'aes-256-gcm'|null; envelopeVersion?: number }), HubListItem ({ id: string; text: string; done: boolean; order: number; createdAt: string; createdBy: HubListActorRef; doneAt?: string | null; doneBy?: HubListActorRef | null; isNewForOwner?: boolean }), HubList ({ id: string; name: string; area: HubListArea; ownerId: string; members: HubListMember[]; sharing: HubListSharingMeta; showOnHome: boolean; homeOrder: number; due: HubListDue | null; allowedAgentIds: string[]; items: HubListItem[]; createdAt: string; updatedAt: string; lastChangeText: string; allDoneAt: string | null; deletedAt?: string | null }), HubListChatReceipt ({ id: string; agentId: string; agentName: string; listId: string; listName: string; area?: HubListArea; kind: 'added-items'|'created-list'|'ticked-item'; itemIds: string[]; itemTexts: string[]; createdAt: string; undone: boolean }), HubListsSnapshot ({ mock: boolean; revision: number; nowIso: string; lists: HubList[]; receipts: HubListChatReceipt[] }), HubListAction (discriminated union keyed on `action` matching all 20 payloads in sharedProtocol.hubListActionPayloads), HubListWireMutation (HubListAction & { expectedRevision?: number }), HomeListsSource ({ read(): Promise<HubListsSnapshot>; write(payload: HubListWireMutation): Promise<HubListsSnapshot> }), HubListTextSegment ({ kind: 'text'|'link'; text: string; href?: string }), HubListsSummary ({ totalLists: number; onHomeCount: number; itemsLeft: number; label: string }), HubListProgress ({ done: number; total: number; remaining: number; percent: number; allDone: boolean; label: string; shortLabel: string }), HubListAgentOption ({ id: string; name: string; area: HubListArea }), HubListCreateInput ({ name: string; area: HubListArea; showOnHome: boolean; due: HubListDue | null; allowedAgentIds: string[] }), HubListsActions ({ createList(input: HubListCreateInput): Promise<HubListsSnapshot | null>; updateList(listId: string, patch: { name?: string; area?: HubListArea }): Promise<HubListsSnapshot | null>; deleteList(listId: string): Promise<HubListsSnapshot | null>; restoreList(list: HubList): Promise<HubListsSnapshot | null>; setHome(listId: string, showOnHome: boolean): Promise<HubListsSnapshot | null>; setDue(listId: string, due: HubListDue | null): Promise<HubListsSnapshot | null>; setAgents(listId: string, allowedAgentIds: string[]): Promise<HubListsSnapshot | null>; markSeen(listId: string): Promise<HubListsSnapshot | null>; addItems(listId: string, texts: string[]): Promise<HubListsSnapshot | null>; toggleItem(listId: string, itemId: string, done?: boolean): Promise<HubListsSnapshot | null>; editItem(listId: string, itemId: string, text: string): Promise<HubListsSnapshot | null>; reorderItem(listId: string, itemId: string, toIndex: number): Promise<HubListsSnapshot | null>; deleteItem(listId: string, itemId: string): Promise<HubListsSnapshot | null>; restoreItem(listId: string, item: HubListItem): Promise<HubListsSnapshot | null>; clearDone(listId: string): Promise<HubListsSnapshot | null>; restoreDone(listId: string, items: HubListItem[]): Promise<HubListsSnapshot | null>; agentAddItems(input: { listId: string; agentId: string; agentName: string; texts: string[] }): Promise<HubListsSnapshot | null>; agentTickItem(input: { listId: string; itemId: string; agentId: string; agentName: string }): Promise<HubListsSnapshot | null>; agentCreateList(input: { name: string; area: HubListArea; agentId: string; agentName: string; texts?: string[] }): Promise<HubListsSnapshot | null>; undoAgentReceipt(receiptId: string): Promise<HubListsSnapshot | null> })",
+					"HubListPermissionError.ts: class HubListPermissionError extends Error (readonly code: 'agent-forbidden'|'not-found'|'invalid-input') — own PascalCase file honoring 1 class per file",
+					"hubLists.ts: HUB_LISTS_PATH ('/api/hub-lists'), computeListProgress(list), sortListsForDisplay(lists), summarizeListsForScope(lists, scope), selectHomeLists(lists, scope, nowMs), selectListsForAgent(lists, agentId), projectListsToCalendarEntries(lists, nowMs), countDueLists(lists, nowMs), formatListDueChip(list, nowMs), computeReminderAt(dueAtIso, preset), parsePastedItemLines(rawText), tokenizeItemText(text), countNewAgentItems(list)",
+					"hubListsActions.ts: createHubListsActions(mutate: (action: HubListAction) => Promise<HubListsSnapshot | null>): HubListsActions",
+					"hubListsItemReducer.ts: item & agent reducer handlers (add-items, toggle-item, edit-item, reorder-item, delete-item, restore-item, clear-done, restore-done, agent-add-items, agent-tick-item, agent-create-list, undo-agent-receipt) keeping every function <= 55 lines and cyclomatic complexity <= 10",
+					"hubListsReducer.ts: applyHubListAction(snapshot, action, options: { nowIso: string; ownerId?: string; idFactory?: () => string }) -> HubListsSnapshot using a typed handler dispatch table (never a single 20-case switch so complexity stays <= 10)"
 				],
 				"invariants": [
-					"sortListsForDisplay puts active On Home lists first (ascending homeOrder), then other active lists by updatedAt descending, and moves lists with total > 0 && remaining === 0 (allDone) to the end.",
+					"Reuse todayIso(nowMs) and lisbonParts(ms) from './hubCalendarModel' for Europe/Lisbon calendar day boundaries and HH:MM / date formatting.",
+					"computeListProgress returns allDone = total > 0 && remaining === 0; label is 'No items yet' when total === 0, 'All ${total} done' when allDone, else '${done} of ${total} done'; shortLabel is 'All done' when allDone, '0 items' when total === 0, else '${done} of ${total}'.",
+					"sortListsForDisplay excludes deleted lists, puts active On Home lists first (ascending homeOrder), then other active lists by updatedAt descending, and moves all-done lists (total > 0 && remaining === 0) to the end.",
 					"summarizeListsForScope formats exact singular/plural string: e.g. '9 lists · 4 on Home · 55 items left' or '1 list · 1 on Home · 1 item left'.",
-					"selectHomeLists includes only showOnHome lists matching scope; an all-done list stays visible with All done only while nowMs is on or before the end of the Lisbon/UTC calendar day of allDoneAt, then hides until new items are added.",
-					"projectListsToCalendarEntries emits HubCalendarEntry with id `list-due-${list.id}`, title `${list.name} · ${remaining} left`, kind 'reminder', area list.area, at list.due.dueAt, context `List`; skips lists with no due date or 0 items left.",
-					"formatListDueChip returns { label: 'Due now', tone: 'now' } when dueAt <= nowMs && remaining > 0 (never 'overdue Nh', never tone 'error'/'red'); returns { label: 'All done', tone: 'ok' } when allDone; returns { label: 'Today HH:MM', tone: 'today' } when due today; else { label: 'Sat 5 Dec', tone: 'neutral' }.",
+					"selectHomeLists includes only non-deleted showOnHome lists matching scope; an all-done list stays visible with All done only while todayIso(nowMs) <= todayIso(Date.parse(allDoneAt)) in Europe/Lisbon, then hides until new items are added.",
+					"selectListsForAgent(lists, agentId) returns only non-deleted lists where list.allowedAgentIds.includes(agentId) (enforcing Privacy #3: an agent sees only the lists it is named on).",
+					"Effective due instant is effectiveDueAt(due) = due.snoozedUntil ?? due.dueAt; projectListsToCalendarEntries emits HubCalendarEntry with id `list-due-${list.id}`, title `${list.name} · ${remaining} left`, kind 'reminder', area list.area, at effectiveDueAt(list.due), context 'List'; skips deleted lists, lists with no due date, or 0 items left.",
+					"formatListDueChip uses effectiveDueAt(due) and returns { label: 'Due now', tone: 'now' } when effectiveMs <= nowMs && remaining > 0 (never 'overdue Nh', never tone 'error'/'red'); returns { label: 'All done', tone: 'ok' } when allDone; returns { label: 'Today HH:MM', tone: 'today' } when due on todayIso(nowMs); else { label: 'Sat 5 Dec', tone: 'neutral' }. countDueLists counts non-deleted lists with remaining > 0 and effectiveMs <= nowMs.",
 					"tokenizeItemText extracts only safe http:// and https:// URLs as link segments and never creates javascript: or data: links.",
-					"applyHubListAction enforces that an agent must be in list.allowedAgentIds for agent-add-items and agent-tick-item; agent-tick-item only ticks an item the agent is authorized to finish (and never renames, reorders, deletes, or changes tracking); agent-create-list sets showOnHome = false and area = agent's area; undo-agent-receipt removes items added by that receipt (or deletes a list created by it if empty) and marks receipt.undone = true.",
-					"Every list created by applyHubListAction initializes share-ready ownerId, members: [{ actorId: ownerId, role: 'owner', addedAt: nowIso }], and sharing: { mode: 'private', keyId: null, keyEpoch: 0, cipherSuite: null }."
+					"applyHubListAction enforces that an agent must be in list.allowedAgentIds for agent-add-items and agent-tick-item; agent-tick-item ticks only an item that is still open and emits a 'ticked-item' HubListChatReceipt; agent-create-list sets showOnHome = false, area = action.area, allowedAgentIds = [action.agentId], and emits a 'created-list' receipt with area; undo-agent-receipt handles all 3 receipt kinds ('added-items' removes added items, 'created-list' removes the created list if still empty/unchanged, 'ticked-item' unticks the item) and marks receipt.undone = true.",
+					"Every list created by applyHubListAction initializes share-ready ownerId, members: [{ actorId: ownerId, role: 'owner', addedAt: nowIso }], and sharing: { mode: 'private', keyId: null, keyEpoch: 0, cipherSuite: null, envelopeVersion: 1 }, and initializes lastChangeText = 'Add the first item' when created with 0 items.",
+					"Every file stays <= 220 lines, every function <= 55 lines, nesting <= 4, params <= 4, complexity <= 10, max 1 class per file."
 				]
 			},
 			"states": [
@@ -89,17 +123,17 @@
 				{
 					"id": "scope-summary-and-filtering",
 					"title": "Computes scoped list count, on-Home count, and remaining items with singular/plural grammar",
-					"assert": "summarizeListsForScope returns '9 lists · 4 on Home · 55 items left' on the 9-list fixture in both, filters properly in work/personal, and formats '1 list · 1 on Home · 1 item left' for singles."
+					"assert": "summarizeListsForScope returns '9 lists · 4 on Home · 55 items left' on the 9-list fixture in both, '5 lists · 2 on Home · 40 items left' in personal, and formats '1 list · 1 on Home · 1 item left' for singles."
 				},
 				{
 					"id": "home-visibility-end-of-day",
-					"title": "Keeps all-done tracked lists on Home until end of day, then removes until items are added",
+					"title": "Keeps all-done tracked lists on Home until end of Lisbon day, then removes until items are added",
 					"assert": "selectHomeLists includes an all-done tracked list at 2026-11-30T22:00:00Z when allDoneAt is 2026-11-30T10:00:00Z, excludes it at 2026-12-01T00:05:00Z, and re-includes it after add-items."
 				},
 				{
-					"id": "reminders-projection-and-due-now",
-					"title": "Projects due lists with remaining items into Reminders entries and formats neutral Due now",
-					"assert": "projectListsToCalendarEntries emits 'Groceries · 7 left' and omits lists whose last item is ticked; formatListDueChip returns label 'Due now' with tone 'now' (never red/overdue); countDueLists increments when dueAt <= nowMs && remaining > 0."
+					"id": "reminders-projection-snooze-and-due-now",
+					"title": "Projects due lists with remaining items into Reminders entries, honors snoozedUntil, and formats neutral Due now",
+					"assert": "projectListsToCalendarEntries emits 'Groceries · 7 left' and omits lists whose last item is ticked; formatListDueChip returns label 'Due now' with tone 'now' (never red/overdue); setting snoozedUntil into the future removes the list from countDueLists and clears Due now until snoozedUntil passes."
 				},
 				{
 					"id": "multiline-paste-and-link-tokenization",
@@ -112,9 +146,9 @@
 					"assert": "Applying actions updates order, preserves done order by doneAt, sets allDoneAt when last item ticks, clears allDoneAt when unticked, and restores deleted items/done items/lists cleanly."
 				},
 				{
-					"id": "agent-permissions-and-undo-receipt",
-					"title": "Allows listed agents to add/tick and emit receipts, refuses unlisted agents, and supports Undo",
-					"assert": "agent-add-items by allowed agent adds isNewForOwner=true items and emits HubListChatReceipt; mark-seen clears isNewForOwner; unlisted agent throws HubListPermissionError('agent-forbidden'); undo-agent-receipt removes added items and marks receipt.undone=true; agent-create-list forces showOnHome=false."
+					"id": "agent-permissions-visibility-and-undo-receipt",
+					"title": "Allows listed agents to add/tick/create and emit receipts, enforces agent visibility, refuses unlisted agents, and supports Undo for all 3 receipt kinds",
+					"assert": "selectListsForAgent hides lists the agent is not named on; agent-add-items by allowed agent adds isNewForOwner=true items and emits HubListChatReceipt; mark-seen clears isNewForOwner; unlisted agent throws HubListPermissionError('agent-forbidden'); undo-agent-receipt reverses 'added-items', 'created-list', and 'ticked-item' receipts and marks receipt.undone=true; agent-create-list forces showOnHome=false."
 				}
 			]
 		},
@@ -126,6 +160,7 @@
 			"title": "Hub Lists Store Port, Deterministic Mock Store (9 PR #679 Fixtures) & R2 Live Store",
 			"ownerFiles": [
 				"packages/hub/src/lib/projects-sessions/hubListsStore.types.ts",
+				"packages/hub/src/lib/projects-sessions/HubListsStoreError.ts",
 				"packages/hub/src/lib/projects-sessions/listsMockFixtures.ts",
 				"packages/hub/src/lib/projects-sessions/HubListsMockStore.ts",
 				"packages/hub/src/lib/projects-sessions/HubListsR2Store.ts"
@@ -134,16 +169,17 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-lists-store.json",
 			"artboards": ["ListsDesktop", "ListDesktop", "HomeDesktop", "ChatDesktop", "ChatPhone"],
 			"wantedContract": {
-				"responsibility": "Defines HubListsStorePort and implements both HubListsMockStore (9 PR #679 fixture lists, fixed clock 2026-11-30T10:00:00.000Z, fake agent adding 2 items + Undo receipt, [MOCK] log prefix, zero-real-call tripwire, production refusal) and HubListsR2Store (per-owner private R2 persistence at lists/owner/<ownerId>.json with optimistic revision checks and ACCOUNT_SYNC notification).",
+				"responsibility": "Defines HubListsStorePort and HubListsStoreError and implements both HubListsMockStore (9 PR #679 fixture lists, fixed clock 2026-11-30T10:00:00.000Z, fake agent adding 2 items + Undo receipt, [MOCK] log prefix, zero-real-call tripwire) and HubListsR2Store (per-owner private R2 persistence at lists/owner/<ownerId>.json with optimistic revision checks and ACCOUNT_SYNC notification via ringAccount).",
 				"exports": [
-					"hubListsStore.types.ts: HubListsStorePort ({ read(ownerId: string): Promise<HubListsSnapshot>; mutate(ownerId: string, action: HubListAction, expectedRevision?: number): Promise<HubListsSnapshot> }), HubListsStoreErrorKind ('not-found'|'revision-conflict'|'agent-forbidden'|'invalid-input'|'storage-unavailable'), HubListsStoreError (or separate file HubListsStoreError.ts to honor 1 class per file!)",
-					"listsMockFixtures.ts: LISTS_MOCK_NOW_ISO ('2026-11-30T10:00:00.000Z'), createListsMockFixture(ownerId?: string): HubListsSnapshot (all 9 PR #679 lists matching exact titles, counts 5/12, 7/9, 3/4, 3/18, 2/7, 2/14, 0/6, 4/11, 9/9 -> total 55 items left, 4 on Home, 1 due now, 2 new from Family + initial Family chat receipt)",
-					"HubListsMockStore.ts: class HubListsMockStore implements HubListsStorePort (constructor accepts { ownerId?, nowIso?, onLog?, onRealCall? }; logs '[MOCK]' prefix on every mutation; never invokes onRealCall or global fetch; enforces revision conflict when expectedRevision !== snapshot.revision; includes triggerFakeAgentAdd(listId?, agentId?) helper or supports agent-add-items action cleanly)",
-					"HubListsR2Store.ts: class HubListsR2Store implements HubListsStorePort (constructor accepts { bucket: Pick<R2Bucket, 'get'|'put'>; accounts?: DurableObjectNamespace | null; now?: () => number }; stores private owner state under `lists/owner/${encodeURIComponent(ownerId)}.json`, initializes empty live snapshot when missing, checks expectedRevision -> 409 conflict, notifies ACCOUNT_SYNC when configured without failing if sync ring rejects)"
+					"hubListsStore.types.ts: HubListsStorePort ({ read(ownerId: string): Promise<HubListsSnapshot>; mutate(ownerId: string, action: HubListAction, expectedRevision?: number): Promise<HubListsSnapshot> }), HubListsStoreErrorKind ('not-found'|'revision-conflict'|'agent-forbidden'|'invalid-input'|'storage-unavailable'), HubListsMockStoreOptions ({ ownerId?: string; nowIso?: string; onLog?: (line: string) => void; onRealCall?: (kind: string) => void }), HubListsR2StoreOptions ({ bucket: Pick<R2Bucket, 'get'|'put'>; accounts?: DurableObjectNamespace | null; now?: () => number })",
+					"HubListsStoreError.ts: class HubListsStoreError extends Error (readonly kind: HubListsStoreErrorKind) — own PascalCase file honoring 1 class per file",
+					"listsMockFixtures.ts: LISTS_MOCK_NOW_ISO ('2026-11-30T10:00:00.000Z'), createListsMockFixture(ownerId?: string): HubListsSnapshot built with compact helper builders (<= 220 lines) producing all 9 PR #679 lists matching exact titles, counts (5/12, 7/9, 3/4, 3/18, 2/7, 2/14, 0/6, 4/11, 9/9 -> total 55 items left, 4 on Home, 1 due now, 2 new from Family) and agent IDs aligned with personalMockFixtures.ts ('family', 'chores', 'atlas', 'birch', 'cedar', 'delta', 'chief-of-staff') + initial Family chat receipt",
+					"HubListsMockStore.ts: class HubListsMockStore implements HubListsStorePort (logs '[MOCK] ...' prefix via onLog on every mutation; never invokes onRealCall or global fetch; enforces revision conflict when expectedRevision !== undefined && expectedRevision !== snapshot.revision; maps HubListPermissionError to HubListsStoreError; includes triggerFakeAgentAdd(ownerId, listId?, agentId?) helper adding 2 items and emitting a HubListChatReceipt)",
+					"HubListsR2Store.ts: class HubListsR2Store implements HubListsStorePort (stores private owner state under `lists/owner/${encodeURIComponent(ownerId)}.json`, initializes empty live snapshot mock=false when missing, checks expectedRevision -> HubListsStoreError('revision-conflict'), maps HubListPermissionError to HubListsStoreError, notifies ACCOUNT_SYNC using ringAccount(accounts, ownerId, 'home') from '../../routes/api/sync/syncAccount' without failing if sync ring rejects)"
 				],
 				"invariants": [
-					"Strict 1 class per file: if a custom error class is needed, place HubListsStoreError in its own file `packages/hub/src/lib/projects-sessions/HubListsStoreError.ts`.",
-					"Mock fixture totals match PR #679 ListsDesktop.html: 9 lists, 4 on Home, 55 items left, Groceries has 2 new items from Family and due Sat 5 Dec 10:00, Delta invoice checklist is Due now, Cedar cleanup is All 9 done.",
+					"Strict 1 class per file and <= 220 lines per file (use compact item-text array helpers in listsMockFixtures.ts so all 9 lists + 90 items fit cleanly under 220 lines).",
+					"Mock fixture totals match PR #679 ListsDesktop.html & ListsPersonalDesktop.html: 9 lists (5 Personal, 4 Work), 4 on Home (2 Personal, 2 Work), 55 items left (40 Personal, 15 Work), Groceries has 2 new items from Family ('Oat milk', 'Candles for Saturday') and due Sat 5 Dec 10:00 (evening-before Fri 4 Dec 18:00), Atlas release checklist due Today 18:00, Delta invoice checklist dueAt strictly before LISTS_MOCK_NOW_ISO (e.g. '2026-11-30T09:00:00.000Z') so both hubCalendarModel (instant < nowMs) and countDueLists agree it is Due now, Cedar cleanup is All 9 done.",
 					"Zero real network calls, zero real agent invocations, and zero real notifications in HubListsMockStore (asserted via onRealCall tripwire and vi.spyOn(globalThis, 'fetch')).",
 					"HubListsR2Store isolates data strictly by ownerId key; owner A never reads owner B's lists."
 				]
@@ -152,7 +188,7 @@
 				{
 					"id": "fixture-matches-pr679-counts",
 					"title": "Initial mock fixture produces 9 lists, 4 on Home, 55 items left, and 1 due now",
-					"assert": "createListsMockFixture('owner') summarized in both returns '9 lists · 4 on Home · 55 items left', countDueLists is 1, and Groceries has 2 new items from Family."
+					"assert": "createListsMockFixture('owner') summarized in both returns '9 lists · 4 on Home · 55 items left', in personal returns '5 lists · 2 on Home · 40 items left', countDueLists is 1, and Groceries has 2 new items from Family."
 				},
 				{
 					"id": "mock-store-mutations-and-logs",
@@ -167,7 +203,7 @@
 				{
 					"id": "r2-store-roundtrip-and-isolation",
 					"title": "Persists live lists per owner in R2, isolates owners, and triggers ACCOUNT_SYNC",
-					"assert": "Use an in-memory fake R2Bucket + fake ACCOUNT_SYNC; owner-a creates a list and reloads it; owner-b reads empty lists; stale revision throws revision-conflict; ACCOUNT_SYNC receives a notify request."
+					"assert": "Use an in-memory fake R2Bucket + fake ACCOUNT_SYNC; owner-a creates a list and reloads it; owner-b reads empty lists; stale revision throws revision-conflict; ACCOUNT_SYNC receives POST https://sync.internal/changed with { topic: 'home' }."
 				}
 			]
 		},
@@ -179,6 +215,7 @@
 			"title": "Owner-Only /api/hub-lists HTTP Endpoint with Production Mock Guard",
 			"ownerFiles": [
 				"packages/hub/src/routes/api/hub-lists/listsApiHandlers.types.ts",
+				"packages/hub/src/routes/api/hub-lists/listsApiSchema.ts",
 				"packages/hub/src/routes/api/hub-lists/listsApiHandlers.ts",
 				"packages/hub/src/routes/api/hub-lists/+server.ts"
 			],
@@ -186,17 +223,20 @@
 			"scenarioFile": "specification/scenarios/w9f30x-api-hub-lists.json",
 			"artboards": ["ListsDesktop", "ListDesktop", "HomeDesktop", "ChatDesktop"],
 			"wantedContract": {
-				"responsibility": "Serves owner-only GET and POST /api/hub-lists with Zod schema validation, strict owner session gate (401 signed out, 403 non-owner), production mock guard via resolvePersonalMockMode, and delegation to HubListsMockStore (in dev/test mock mode) or HubListsR2Store (in live mode).",
+				"responsibility": "Serves owner-only GET and POST /api/hub-lists with Zod schema validation (in dedicated listsApiSchema.ts), strict owner session gate (401 signed out, 403 non-owner), production mock guard via resolvePersonalMockMode (covering NODE_ENV, HARNESS_HUB_ENV, HARNESS_ENVIRONMENT, isProductionBuild, and non-loopback host), and delegation to HubListsMockStore (in dev/test mock mode) or HubListsR2Store (in live mode when config.CACHE is bound).",
 				"exports": [
-					"listsApiHandlers.types.ts: ListsApiDeps ({ ownerId?: string; sessions?: { resolve(request: Request): Promise<{ actor: { id: string }; resource: string } | null> }; store: HubListsStorePort | null })",
+					"listsApiHandlers.types.ts: ListsApiDeps ({ ownerId?: string; sessions?: { resolve(request: Request): Promise<{ actor: { id: string }; resource: string } | null> } | null; store: HubListsStorePort | null }), ListsStoreEnvConfig ({ CACHE?: Pick<R2Bucket, 'get'|'put'>; ACCOUNT_SYNC?: DurableObjectNamespace; isProductionBuild?: boolean })",
+					"listsApiSchema.ts: parseListsPostBody(raw: unknown): { ok: true; action: HubListAction; expectedRevision?: number } | { ok: false } validating all 20 discriminated action variants in sharedProtocol.hubListActionPayloads with optional expectedRevision (non-negative int) allowed on every strict variant",
 					"listsApiHandlers.ts: sharedListsMockStore(), listsStoreFor(privateEnv, host, config) -> HubListsStorePort | null, serveLists(request, deps) -> Promise<Response>",
 					"+server.ts: GET and POST SvelteKit RequestHandlers wiring hubEnvConfig, overviewSessions, and listsStoreFor(privateEnv, url.hostname, config)"
 				],
 				"invariants": [
+					"Keep listsApiSchema.ts and listsApiHandlers.ts each <= 220 lines, functions <= 55 lines, complexity <= 10.",
 					"All responses carry 'Cache-Control': 'private, no-store' and 'X-Content-Type-Options': 'nosniff'.",
-					"Signed out returns 401 { error: 'unauthorized' }; non-owner or wrong resource returns 403 { error: 'forbidden' } and leaks zero list titles or items.",
-					"Production guard: when HARNESS_PERSONAL_MOCK=1 is set with NODE_ENV='production' or HARNESS_HUB_ENV='production' or HARNESS_ENVIRONMENT='production' or non-loopback host, listsStoreFor refuses mock mode (never returns HubListsMockStore).",
-					"Invalid JSON or Zod mismatch returns 400 { error: 'invalid-request' }; agent permission refusal returns 403 { error: 'agent-forbidden' }; missing list/item returns 404 { error: 'not-found' }; stale revision returns 409 { error: 'revision-conflict' }; unsupported method returns 405; missing store returns 503."
+					"Signed out returns 401 { error: 'unauthorized' }; non-owner or wrong resource (session.resource !== 'projects') returns 403 { error: 'forbidden' } and leaks zero list titles or items.",
+					"Production guard: calls resolvePersonalMockMode(env, { host, isProductionBuild: config.isProductionBuild }). When HARNESS_PERSONAL_MOCK=1 is set with NODE_ENV='production' or HARNESS_HUB_ENV='production' or HARNESS_ENVIRONMENT='production' or isProductionBuild=true or non-loopback host, catches PersonalMockProductionError and returns null (never HubListsMockStore). When HARNESS_PERSONAL_MOCK !== '1' and config.CACHE is bound, returns new HubListsR2Store({ bucket: config.CACHE, accounts: config.ACCOUNT_SYNC ?? null }); otherwise null.",
+					"Every POST action variant accepts optional `expectedRevision: z.int().nonnegative().optional()` alongside its action fields so clients sending `{ ...action, expectedRevision }` always pass Zod strict validation.",
+					"Invalid JSON or Zod mismatch returns 400 { error: 'invalid-request' }; agent permission refusal returns 403 { error: 'agent-forbidden' }; missing list/item returns 404 { error: 'not-found' }; stale revision returns 409 { error: 'revision-conflict' }; unsupported method returns 405 { error: 'method-not-allowed' }; missing store returns 503 { error: 'lists-unavailable' }."
 				]
 			},
 			"states": [
@@ -207,13 +247,13 @@
 				},
 				{
 					"id": "production-mock-guard",
-					"title": "Refuses HubListsMockStore in production environments and non-loopback hosts",
-					"assert": "listsStoreFor({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' }, '127.0.0.1', {}) returns null (not mock); listsStoreFor({ HARNESS_PERSONAL_MOCK: '1' }, 'dafuga-harness.pages.dev', {}) returns null; listsStoreFor({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'test' }, '127.0.0.1', {}) returns HubListsMockStore."
+					"title": "Refuses HubListsMockStore in production environments, production builds, and non-loopback hosts, and selects R2 store in live mode",
+					"assert": "listsStoreFor({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' }, '127.0.0.1', {}) returns null; listsStoreFor({ HARNESS_PERSONAL_MOCK: '1' }, '127.0.0.1', { isProductionBuild: true }) returns null; listsStoreFor({ HARNESS_PERSONAL_MOCK: '1' }, 'dafuga-harness.pages.dev', {}) returns null; listsStoreFor({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'test' }, '127.0.0.1', {}) returns HubListsMockStore; listsStoreFor({}, 'dafuga-harness.pages.dev', { CACHE: fakeBucket }) returns HubListsR2Store."
 				},
 				{
 					"id": "get-and-post-actions-validation",
-					"title": "Validates POST actions with Zod and maps domain errors to 400/403/404/409",
-					"assert": "GET returns snapshot; valid POST create-list/add-items/toggle-item/agent-add-items/undo-agent-receipt returns updated snapshot; malformed JSON/schema returns 400; stale revision returns 409; unlisted agent returns 403; unknown list returns 404."
+					"title": "Validates POST actions + expectedRevision with Zod and maps domain errors to 400/403/404/409",
+					"assert": "GET returns snapshot; valid POST create-list/add-items/toggle-item/agent-add-items/undo-agent-receipt with expectedRevision returns updated snapshot; malformed JSON/schema returns 400; stale revision returns 409; unlisted agent returns 403; unknown list returns 404."
 				}
 			]
 		},
@@ -237,7 +277,7 @@
 				"ListCardStates"
 			],
 			"wantedContract": {
-				"responsibility": "Renders one list card on the Lists page. The entire card is one clickable interactive target (zero nested buttons, inputs, forms, or menus) showing list name, optional due/all-done chip, chevron, progress bar + count, optional Work/Personal tag when scope is Both, optional On Home chip, blue new-dot when agent added unseen items, and last-change line.",
+				"responsibility": "Renders one list card on the Lists page. The entire card is one clickable interactive target (zero nested buttons, inputs, forms, or menus) showing list name, optional due/all-done chip, chevron, progress bar + count ('5 of 12 done', 'All 9 done', or 'No items yet'), optional Work/Personal tag when scope is Both, optional On Home chip, blue new-dot when agent added unseen items, and last-change line ('2 new from Family', 'Changed Sun 29 Nov', or 'Add the first item').",
 				"props": [
 					"list: HubList",
 					"scope: HubScope",
@@ -246,10 +286,11 @@
 				],
 				"invariants": [
 					"Uses @harness-tier molecule, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
-					"NEVER contains nested <button>, <hx-button>, <input>, <form>, or <select> inside the card trigger — the card itself is a single <hx-button type='button' class='hl-card'> (one tab stop, Enter/Space activates onOpen(list.id)).",
-					"Shows HubAreaTag only when scope === 'both'.",
+					"NEVER contains nested <button>, <hx-button>, <input>, <form>, or <select> inside the card trigger — the card itself is a single <hx-button type='button' class='hl-card' data-list-id={list.id}> containing only phrasing atoms (<hx-span>, <hx-svg>) so HTML5 nesting stays valid and Enter/Space activates onOpen(list.id).",
+					"Shows HubAreaTag first in the meta/chips row only when scope === 'both'.",
 					"Shows neutral Due now chip (data-tone='now', gold/accent styling, NEVER red/error) when dueAt <= nowMs && remaining > 0; shows All done chip (data-tone='ok') when allDone.",
-					"Shows blue new-dot (<hx-span class='hl-new-dot' aria-label='New items'>) only when countNewAgentItems(list) > 0."
+					"Shows blue new-dot (<hx-span class='hl-new-dot' aria-label='New items'>) only when countNewAgentItems(list) > 0.",
+					"Provides visible hover, pressed (:active), and keyboard focus (:focus-visible) states matching agent cards, honoring prefers-reduced-motion."
 				]
 			},
 			"states": [
@@ -264,9 +305,9 @@
 					"assert": "Render HubListCard in scope='personal' and assert no area tag chip is rendered."
 				},
 				{
-					"id": "card-due-now-and-all-done-states",
-					"title": "Renders neutral Due now without red/overdue text and All done for completed lists",
-					"assert": "Render Delta invoice checklist -> shows 'Due now' with data-tone='now' and no 'overdue'; render Cedar cleanup -> shows 'All done' and 'All 9 done'."
+					"id": "card-due-now-all-done-and-empty-list",
+					"title": "Renders neutral Due now without red/overdue text, All done for completed lists, and No items yet for brand new lists",
+					"assert": "Render Delta invoice checklist -> shows 'Due now' with data-tone='now' and no 'overdue'; render Cedar cleanup -> shows 'All done' and 'All 9 done'; render empty list -> shows 'No items yet' and 'Add the first item'."
 				}
 			]
 		},
@@ -275,7 +316,7 @@
 			"wave": "2B",
 			"unit": "reports.component.projects-sessions-hub-home-hub-lists-page",
 			"status": "new",
-			"title": "HubListsPage Screen (Scoped Grid, Summary Line, Empty States, Offline Notice)",
+			"title": "HubListsPage Screen (Scoped Grid, Summary Line, Empty States, Deleted-List Undo, Offline Notice)",
 			"ownerFiles": [
 				"packages/reports/src/components/projects-sessions/hub-home/HubListsPage.svelte",
 				"packages/reports/src/lib/styles/hub-home/personal-lists-page.css"
@@ -290,12 +331,13 @@
 				"ListCardStates"
 			],
 			"wantedContract": {
-				"responsibility": "Renders the Lists index page: summary count line ('9 lists · 4 on Home · 55 items left'), New list primary/secondary action button, offline read-only banner when offline=true, responsive 3-column desktop / 1-column phone grid of HubListCard sorted by sortListsForDisplay, and contextual empty states (zero lists overall vs current tab empty with pointer to the other area).",
+				"responsibility": "Renders the Lists index page: summary count line ('9 lists · 4 on Home · 55 items left'), New list action button, optional deleted-list Undo banner (for 6s Undo after deleting a list), offline read-only banner when offline=true, responsive 3-column desktop / 1-column phone grid of HubListCard sorted by sortListsForDisplay, and contextual empty states (zero lists overall vs current tab empty with pointer to the other area).",
 				"props": [
 					"lists: readonly HubList[]",
 					"scope: HubScope",
 					"nowMs: number",
 					"offline?: boolean",
+					"deletedListBanner?: { listName: string; onUndo: () => void } | null",
 					"onOpenList: (listId: string) => void",
 					"onNewList: () => void",
 					"onSwitchScope?: (scope: HubScope) => void"
@@ -304,7 +346,8 @@
 					"Uses @harness-tier organism, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
 					"Summary line counts strictly what the current Work/Personal/Both switch shows.",
 					"When offline is true, renders a visible role='status' offline notice and disables New list.",
-					"When lists.length === 0, renders the global empty state explaining what lists are for + New list button. When scoped lists are empty but the other area has lists, names the other area count and offers a button to view them."
+					"When deletedListBanner is present, renders a role='status' toast/banner 'Deleted \"<listName>\"' with an 'Undo' button.",
+					"When lists.length === 0, renders the global empty state ('No lists yet' — 'Keep anything you want to tick off: groceries, a release checklist, questions for a call.') + 'New list' button. When scoped lists are empty but the other area has lists, renders 'No work lists' / 'No personal lists', states where the other lists are (e.g. 'Your 5 personal lists are under Personal or Both.'), offers a button to switch scope when onSwitchScope is provided, and offers 'New work list' / 'New personal list'."
 				]
 			},
 			"states": [
@@ -316,12 +359,12 @@
 				{
 					"id": "lists-page-empty-global-and-tab",
 					"title": "Renders distinct global empty state and single-tab empty state",
-					"assert": "Render with [] -> explains lists and offers New list; render with only Personal lists while scope='work' -> says no Work lists and mentions Personal lists count."
+					"assert": "Render with [] -> displays 'No lists yet' and 'New list'; render with only Personal lists while scope='work' -> displays 'No work lists', mentions the Personal lists count, and offers 'New work list'."
 				},
 				{
-					"id": "lists-page-offline-banner",
-					"title": "Shows offline read-only notice and disables New list when offline",
-					"assert": "Render with offline=true -> contains offline status banner and disabled New list button."
+					"id": "lists-page-offline-and-deleted-undo",
+					"title": "Shows offline read-only notice, disables New list when offline, and renders deleted-list Undo banner",
+					"assert": "Render with offline=true -> contains offline status banner and disabled New list button; render with deletedListBanner -> shows 'Deleted' notice and 'Undo' button calling onUndo."
 				}
 			]
 		},
@@ -330,7 +373,7 @@
 			"wave": "2A",
 			"unit": "reports.component.projects-sessions-hub-home-hub-list-dialogs",
 			"status": "new",
-			"title": "HubNewListDialog (Create/Edit) & HubListDueDialog (Due Date & Reminder)",
+			"title": "HubNewListDialog (Create/Edit) & HubListDueDialog (Due Date, Reminder & Phone Tracking Sheet)",
 			"ownerFiles": [
 				"packages/reports/src/components/projects-sessions/hub-home/HubNewListDialog.svelte",
 				"packages/reports/src/components/projects-sessions/hub-home/HubListDueDialog.svelte",
@@ -340,15 +383,16 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-list-dialogs.json",
 			"artboards": ["NewListDesktop", "NewListPhone", "ListDueDesktop", "ListDuePhone"],
 			"wantedContract": {
-				"responsibility": "Provides HubNewListDialog (desktop modal / phone full-screen sheet for creating or editing a list: name, area preselected from scope or required in Both, Show on Home switch, optional due date + reminder via shared due fields, and agent checkboxes pre-checked for the chosen area) and HubListDueDialog (shared due date, time, reminder preset 'at-due'|'evening-before'|'none', and Remove date action).",
+				"responsibility": "Provides HubNewListDialog (desktop modal / phone full-screen sheet for creating or editing a list: name, area preselected from scope or required in Both, Show on Home switch, optional due date + reminder reusing HubListDueDialog via 'Add a date'/'Change the date', and agent chips pre-populated for the chosen area with remove × and Add an agent) and HubListDueDialog (shared due date, time, reminder presets 'The evening before'|'At the due time'|'No reminder', optional Show on Home switch for iPhone Tracking sheet, and Remove the date action).",
 				"props": [
-					"HubNewListDialog: open: boolean; mode?: 'create'|'edit'; initialList?: HubList | null; currentScope: HubScope; agents: readonly HubListAgentOption[]; onSubmit: (payload: { name: string; area: HubListArea; showOnHome: boolean; due: HubListDue | null; allowedAgentIds: string[] }) => Promise<void> | void; onClose: () => void",
+					"HubNewListDialog: open: boolean; mode?: 'create'|'edit'; initialList?: HubList | null; currentScope: HubScope; agents: readonly HubListAgentOption[]; onSubmit: (payload: HubListCreateInput) => Promise<void> | void; onClose: () => void",
 					"HubListDueDialog: open: boolean; listName: string; initialDue: HubListDue | null; showOnHome?: boolean; showHomeToggle?: boolean; onSave: (payload: { due: HubListDue | null; showOnHome?: boolean }) => Promise<void> | void; onClose: () => void"
 				],
 				"invariants": [
-					"Uses @harness-tier organism, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
-					"In create mode when currentScope === 'work' or 'personal', area is preselected and agents of that area are pre-selected; when currentScope === 'both', area starts unset and submit button stays disabled until user selects Work or Personal and enters a non-empty name.",
-					"HubListDueDialog offers three reminder presets: 'At due time' ('at-due'), 'Evening before' ('evening-before'), and 'No reminder' ('none'), plus 'Remove date' when initialDue is set.",
+					"Uses @harness-tier organism, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms. Uses $reports/components/Modal.svelte (isOpen prop) or accessible <hx-dialog>/role='dialog' sheet styling matching NewListPhone/ListDuePhone at 390px.",
+					"In create mode when currentScope === 'work' or 'personal', area is preselected and agents of that area are pre-selected; when currentScope === 'both', area starts unset and submit button stays disabled until user selects Work or Personal and enters a non-empty name; choosing an area auto-selects agents of that area unless already customized.",
+					"HubNewListDialog reuses HubListDueDialog when user clicks 'Add a date' / 'Change the date' so New list and existing list share the exact same due-date dialog (hub-lists.md §Tracking #3) while keeping both files <= 220 lines.",
+					"HubListDueDialog computes reminderAt using computeReminderAt(dueAtIso, preset) from M1 hubLists.ts and offers the 3 presets ('The evening before' -> 'evening-before', 'At the due time' -> 'at-due', 'No reminder' -> 'none') plus 'Remove the date' when initialDue is set.",
 					"Reduced motion media query disables dialog/sheet entrance animation while keeping state transitions."
 				]
 			},
@@ -356,7 +400,7 @@
 				{
 					"id": "new-list-preselects-area-or-requires-in-both",
 					"title": "Preselects area from Work/Personal scope and requires explicit choice in Both",
-					"assert": "Render HubNewListDialog with currentScope='personal' -> Personal selected and personal agents checked; render with currentScope='both' -> neither area selected and Create disabled."
+					"assert": "Render HubNewListDialog with currentScope='personal' -> Personal selected and personal agents included; render with currentScope='both' -> neither area selected and 'Create list' disabled."
 				},
 				{
 					"id": "edit-list-prefills-values",
@@ -364,9 +408,9 @@
 					"assert": "Render HubNewListDialog mode='edit' with Groceries -> title says 'Edit list', inputs show Groceries and Personal."
 				},
 				{
-					"id": "due-dialog-presets-and-remove",
-					"title": "Renders date, time, 3 reminder presets, and Remove date button",
-					"assert": "Render HubListDueDialog with initialDue -> shows date/time inputs, 'At due time', 'Evening before', 'No reminder', and 'Remove date'."
+					"id": "due-dialog-presets-home-toggle-and-remove",
+					"title": "Renders date, time, 3 reminder presets, optional Show on Home switch, and Remove the date button",
+					"assert": "Render HubListDueDialog with initialDue and showHomeToggle=true -> shows 'Show on Home' switch, date/time inputs, 'The evening before', 'At the due time', 'No reminder', and 'Remove the date'."
 				}
 			]
 		},
@@ -377,6 +421,7 @@
 			"status": "new",
 			"title": "HubListItemRow Component (Tick, Fade, Edit, Reorder, Links, Delete, Swipe)",
 			"ownerFiles": [
+				"packages/reports/src/components/projects-sessions/hub-home/hubListItemRow.ts",
 				"packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte",
 				"packages/reports/src/lib/styles/hub-home/personal-lists-items.css"
 			],
@@ -384,13 +429,14 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-list-item-row.json",
 			"artboards": ["ListDesktop", "ListMac", "ListPhone", "ListItemStates"],
 			"wantedContract": {
-				"responsibility": "Renders one list item row with >=44px touch targets: drag handle (with HTML5 drag & keyboard Alt+ArrowUp/Alt+ArrowDown reorder), 1-click tick checkbox (immediate strike + pending-done Undo state), click-to-edit inline text (Enter saves, Esc cancels), safe clickable http/https links opening in a new tab, agent attribution ('Family added · 18:36' + New dot or 'Atlas ticked · 09:42'), and hover/focus delete button on desktop plus swipe-left delete reveal on touch.",
+				"responsibility": "Renders one list item row with >=44px touch targets: drag handle (HTML5 drag + drop-landing line indicator + keyboard Alt+ArrowUp/Alt+ArrowDown reorder + Delete key delete when focused), 1-click tick checkbox (immediate strike + pending-done Undo state), click-to-edit inline text (Enter saves, Esc cancels), safe clickable http/https links rendered with <hx-a> opening in a new tab, agent attribution ('Family added · 18:36' + New pill/dot or 'Atlas ticked · 16:20'), and hover/focus delete button on desktop plus swipe-left delete reveal on touch.",
 				"props": [
 					"item: HubListItem",
 					"index: number",
 					"totalActive: number",
 					"pendingDone?: boolean",
 					"isDragging?: boolean",
+					"isDropTarget?: boolean",
 					"readOnly?: boolean",
 					"onToggle: (itemId: string) => void",
 					"onUndoTick?: (itemId: string) => void",
@@ -403,18 +449,20 @@
 					"onDragEnd?: () => void"
 				],
 				"invariants": [
-					"Uses @harness-tier molecule, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
-					"Every row has min-height >= 44px; tick box, drag handle, and delete button each have 44px touch targets on phone.",
+					"Uses @harness-tier molecule, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms. Keep pure attribution-formatting and keyboard/swipe helper functions in hubListItemRow.ts so HubListItemRow.svelte stays <= 220 lines and complexity <= 10.",
+					"Every row has min-height >= 44px; tick box, drag handle, and delete button each have >= 44px touch targets on phone.",
 					"Long text wraps (overflow-wrap: anywhere) and is never truncated with ellipsis.",
-					"Links rendered via tokenizeItemText use target='_blank' rel='noopener noreferrer' and stop propagation so clicking a link does not open inline edit.",
-					"Done rows hide the drag handle and show struck-through muted text; readOnly (offline) disables tick, edit, drag, and delete."
+					"Links rendered via tokenizeItemText use <hx-a href={seg.href} target='_blank' rel='noopener noreferrer'> (renders <a> in DOM) and stop propagation so clicking a link does not open inline edit.",
+					"Keyboard shortcuts when row is focused (and not editing): Alt+ArrowUp / Alt+ArrowDown call onMoveKeyboard; Delete key calls onDelete (matching ListItemStates.html).",
+					"isDropTarget=true renders a visible landing indicator line (.hl-item-drop-target) showing where a dragged row will land.",
+					"Done rows hide the drag handle and show struck-through muted text; readOnly (offline) disables tick, edit, drag, keyboard reorder, and delete."
 				]
 			},
 			"states": [
 				{
 					"id": "item-row-rest-and-links",
 					"title": "Renders rest item with drag handle, checkbox, wrapped text, and real external link",
-					"assert": "Render item with URL 'Check https://example.com/menu' -> renders <a href='https://example.com/menu' target='_blank' rel='noopener noreferrer'>, role='checkbox', and drag handle."
+					"assert": "Render item with URL 'Check https://example.com/menu' -> renders <a href='https://example.com/menu' target='_blank' rel='noopener noreferrer'> (via <hx-a>), role='checkbox', and drag handle."
 				},
 				{
 					"id": "item-row-agent-attribution-and-new",
@@ -422,9 +470,9 @@
 					"assert": "Render item createdBy Family with isNewForOwner=true -> displays 'Family added' and New indicator; render done item with doneBy Atlas -> displays 'Atlas ticked' and struck-through state."
 				},
 				{
-					"id": "item-row-pending-done-undo-and-readonly",
-					"title": "Shows inline Undo button while pending-done and disables controls when readOnly",
-					"assert": "Render pendingDone=true -> displays 'Undo' button and checked state; render readOnly=true -> disables checkbox and hides/disables delete & drag."
+					"id": "item-row-pending-done-drop-target-and-readonly",
+					"title": "Shows inline Undo button while pending-done, drop-target line when targeted, and disables controls when readOnly",
+					"assert": "Render pendingDone=true -> displays 'Undo' button and checked state; render isDropTarget=true -> sets data-drop-target='true'; render readOnly=true -> disables checkbox and hides/disables delete & drag."
 				}
 			]
 		},
@@ -435,6 +483,8 @@
 			"status": "new",
 			"title": "HubListDetailPage Screen (Open List, Add/Paste, Tick Delay, Done Collapse, Tracking & Agents)",
 			"ownerFiles": [
+				"packages/reports/src/components/projects-sessions/hub-home/hubListDetailHelpers.ts",
+				"packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte",
 				"packages/reports/src/components/projects-sessions/hub-home/HubListDetailPage.svelte",
 				"packages/reports/src/lib/styles/hub-home/personal-lists-detail.css"
 			],
@@ -442,47 +492,29 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-list-detail-page.json",
 			"artboards": ["ListDesktop", "ListMac", "ListPhone", "ListItemStates"],
 			"wantedContract": {
-				"responsibility": "Renders the open list detail screen: header breadcrumb 'Lists / Name' on desktop and Back arrow on phone, Edit list & Delete list (asks confirmation once when remaining > 0, then offers Undo), 'Add an item' input (top on desktop, bottom bar on phone; supports Enter, Add button, multi-line paste, autoFocusOnOpen), To do items with drag drop-line & Alt+Arrow keyboard reorder, ~1s pending-done fade with Undo, Done section showing latest 2 + 'Show more' + 'Clear done' (with Undo), right-hand Progress + Tracking ('Show on Home' switch, Due, Reminder, 'Change the date') + 'Agents that can add' cards, 6-second delete Undo toast, and offline read-only banner.",
+				"responsibility": "Renders the open list detail screen across HubListDetailPage (header breadcrumb 'Lists / Name' on desktop and Back arrow + Tracking button on phone, Edit list & Delete list asking confirmation once when remaining > 0, 'Add an item' input at top on desktop / sticky bottom on phone supporting Enter, Add, multi-line paste, autoFocusAdd, To do items with drag drop-line & Alt+Arrow keyboard reorder, ~1s pending-done fade with Undo, Done section showing latest 2 + 'Show N more' + 'Clear done' with Undo, all-done callout, 6-second Undo toast for deleted item / cleared done, and offline read-only banner) and HubListDetailSidebar (right-hand Progress, Tracking with Show on Home switch + Due + Reminder + Change the date, and Agents that can add cards).",
 				"props": [
-					"list: HubList",
-					"agents: readonly HubListAgentOption[]",
-					"nowMs: number",
-					"autoFocusAdd?: boolean",
-					"offline?: boolean",
-					"tickDelayMs?: number",
-					"onBack: () => void",
-					"onEditList: () => void",
-					"onDeleteList: (listId: string) => Promise<void> | void",
-					"onAddItems: (listId: string, texts: string[]) => Promise<void> | void",
-					"onToggleItem: (listId: string, itemId: string) => Promise<void> | void",
-					"onEditItem: (listId: string, itemId: string, text: string) => Promise<void> | void",
-					"onReorderItem: (listId: string, itemId: string, toIndex: number) => Promise<void> | void",
-					"onDeleteItem: (listId: string, itemId: string) => Promise<void> | void",
-					"onRestoreItem: (listId: string, item: HubListItem) => Promise<void> | void",
-					"onClearDone: (listId: string) => Promise<void> | void",
-					"onRestoreDone: (listId: string, items: HubListItem[]) => Promise<void> | void",
-					"onToggleHome: (listId: string, showOnHome: boolean) => Promise<void> | void",
-					"onOpenDueDialog: () => void",
-					"onUpdateAgents: (listId: string, agentIds: string[]) => Promise<void> | void"
+					"HubListDetailPage: list: HubList; agents: readonly HubListAgentOption[]; nowMs: number; autoFocusAdd?: boolean; offline?: boolean; tickDelayMs?: number; onBack: () => void; onEditList: () => void; onDeleteList: (listId: string) => Promise<void> | void; onAddItems: (listId: string, texts: string[]) => Promise<void> | void; onToggleItem: (listId: string, itemId: string) => Promise<void> | void; onEditItem: (listId: string, itemId: string, text: string) => Promise<void> | void; onReorderItem: (listId: string, itemId: string, toIndex: number) => Promise<void> | void; onDeleteItem: (listId: string, itemId: string) => Promise<void> | void; onRestoreItem: (listId: string, item: HubListItem) => Promise<void> | void; onClearDone: (listId: string) => Promise<void> | void; onRestoreDone: (listId: string, items: HubListItem[]) => Promise<void> | void; onToggleHome: (listId: string, showOnHome: boolean) => Promise<void> | void; onOpenDueDialog: (mode?: 'due'|'tracking') => void; onUpdateAgents: (listId: string, agentIds: string[]) => Promise<void> | void",
+					"HubListDetailSidebar: list: HubList; agents: readonly HubListAgentOption[]; nowMs: number; offline?: boolean; onToggleHome: (showOnHome: boolean) => Promise<void> | void; onOpenDueDialog: () => void; onUpdateAgents: (agentIds: string[]) => Promise<void> | void"
 				],
 				"invariants": [
-					"Uses @harness-tier organism, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
-					"Done section shows at most 2 latest ticked items until user clicks 'Show more (N)', and offers 'Clear done'.",
-					"Tracking card displays role='switch' aria-checked for Show on Home, formatted Due & Reminder rows, and 'Change the date' button.",
-					"Agents card lists allowed agents with remove button (×) and an 'Add an agent' control for available agents.",
-					"Keep file <= 220 lines by extracting any non-trivial helper logic into pure functions or sub-snippets cleanly (or helper file `hubListDetailHelpers.ts` if needed within Module 8)."
+					"Both Svelte files use @harness-tier organism, @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms. Splitting HubListDetailSidebar.svelte and hubListDetailHelpers.ts guarantees every file stays <= 220 lines, functions <= 55 lines, complexity <= 10.",
+					"Done section shows at most 2 latest ticked items until user clicks 'Show N more', and offers 'Clear done' (which shows a 6-second Undo toast invoking onRestoreDone).",
+					"Deleting an item collapses the row and shows a 6-second Undo toast ('Deleted \"<text>\"' + 'Undo' button invoking onRestoreItem).",
+					"Desktop Tracking card displays role='switch' aria-checked for Show on Home, formatted Due & Reminder rows, and 'Change the date' button (calling onOpenDueDialog('due')); phone compact header provides 'Tracking' button calling onOpenDueDialog('tracking') so iPhone opens the Tracking sheet with Show on Home + Due + Reminder (ListPhone & ListDuePhone).",
+					"Agents card lists allowed agents with initials, name, remove button (×), and an 'Add an agent' control for available agents, plus footnote 'They add items and tick the ones they finish. Only you rename, reorder or delete.'."
 				]
 			},
 			"states": [
 				{
 					"id": "detail-renders-sections-and-done-cap",
 					"title": "Renders breadcrumb, add input, To do items, Done capped to 2 with Show more, Tracking, and Agents",
-					"assert": "Render HubListDetailPage with Groceries (7 todo, 5 done) -> shows 'Lists /', 'Groceries', 'Personal list · 12 items · 7 left', 'Add an item', 7 active rows, 2 visible done rows, 'Show more', 'Clear done', 'Show on Home' switch, 'Sat 5 Dec', and 'Family' / 'Chores' agent chips."
+					"assert": "Render HubListDetailPage with Groceries (7 todo, 5 done) -> shows 'Lists /', 'Groceries', 'Personal list · 12 items · 7 left', 'Add an item', 7 active rows, 2 visible done rows, 'Show 3 more', 'Clear done', 'Show on Home' switch, 'Sat 5 Dec', and 'Family' / 'Chores' agent chips."
 				},
 				{
 					"id": "detail-delete-list-confirm-only-when-remaining",
 					"title": "Requires one confirmation click to delete a list with items left",
-					"assert": "Render with remaining > 0 -> offers 'Delete list' button and confirms before deleting when remaining > 0."
+					"assert": "Render with remaining > 0 -> offers 'Delete list' button and requires confirmation before calling onDeleteList; when remaining === 0, deletes without extra prompt."
 				},
 				{
 					"id": "detail-offline-readonly",
@@ -506,22 +538,22 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-home-lists-card.json",
 			"artboards": ["HomeDesktop", "HomePhone", "ChatDesktop", "ChatPhone"],
 			"wantedContract": {
-				"responsibility": "Provides HubHomeListsCard (tracked lists card on Home following Work/Personal/Both switch with mini progress bar, '5 of 12' or 'All done', area tag in Both, row click opening the list, and 'All lists' link) and HubListChatReceiptCard (compact card inside agent chat showing 'Added to Groceries' / 'Started list ...', bulleted items, 'Undo' and 'Open list' buttons, and zero form fields).",
+				"responsibility": "Provides HubHomeListsCard (tracked lists card on Home following Work/Personal/Both switch with count badge, 'Open Lists' link, mini progress bar, '5 of 12' or 'All done', area tag in Both, due sub-line, and whole-row click opening the list) and HubListChatReceiptCard (compact card inside agent chat supporting all 3 receipt kinds: 'Added to Groceries', 'New list: ...', and 'Ticked on ...', bulleted items, 'Undo' and 'Open list' buttons, and zero form fields).",
 				"props": [
 					"HubHomeListsCard: lists: readonly HubList[]; scope: HubScope; nowMs: number; onOpenList: (listId: string) => void; onOpenAllLists: () => void",
 					"HubListChatReceiptCard: receipt: HubListChatReceipt; onUndo: (receiptId: string) => Promise<void> | void; onOpenList: (listId: string) => void"
 				],
 				"invariants": [
 					"Uses @harness-tier organism (card) / molecule (receipt), @harness-atoms ../../shared-primitives/atoms, @harness-uid header, and <hx-*> atoms.",
-					"HubHomeListsCard uses selectHomeLists(lists, scope, nowMs) so completed tracked lists show 'All done' until end of day and then disappear.",
-					"HubListChatReceiptCard has ZERO <input>/<textarea>/<form> elements; when receipt.undone is true, shows 'Undone' state and hides/disables Undo while keeping 'Open list' if list exists."
+					"HubHomeListsCard uses selectHomeLists(lists, scope, nowMs) so completed tracked lists show 'All done' until end of Lisbon day and then disappear; header shows 'Lists', count, and 'Open Lists' button (matching HomeDesktop.html and HomePhone.html).",
+					"HubListChatReceiptCard has ZERO <input>/<textarea>/<form> elements; renders 'Added to <listName>' for 'added-items', 'New list: <listName>' (with area · no items yet · not on Home when itemTexts empty) for 'created-list', and 'Ticked on <listName>' for 'ticked-item'; when receipt.undone is true, shows 'Undone' state, hides/disables Undo, and keeps 'Open list' except when a created list was undone."
 				]
 			},
 			"states": [
 				{
 					"id": "home-card-tracked-lists-and-scope",
-					"title": "Renders tracked lists with mini progress bars, counts, area tags in Both, and All lists link",
-					"assert": "Render HubHomeListsCard with 9 fixture lists in scope='both' -> renders 4 tracked lists (Groceries 5 of 12, Atlas 7 of 9, Delta 3 of 4, Packing 3 of 18) with 'All lists' link; in scope='personal' shows only Groceries and Packing without area tags."
+					"title": "Renders tracked lists with mini progress bars, counts, area tags in Both, and Open Lists link",
+					"assert": "Render HubHomeListsCard with 9 fixture lists in scope='both' -> renders 4 tracked lists (Groceries 5 of 12, Atlas 7 of 9, Delta 3 of 4, Packing 3 of 18) with 'Open Lists' link; in scope='personal' shows only Groceries and Packing without area tags."
 				},
 				{
 					"id": "home-card-all-done-and-empty",
@@ -529,9 +561,9 @@
 					"assert": "Render with tracked all-done list same day -> displays 'All done'; next day -> list omitted."
 				},
 				{
-					"id": "chat-receipt-card-and-undone",
-					"title": "Renders Added to Groceries receipt with items, Undo, Open list, zero inputs, and Undone state",
-					"assert": "Render active receipt -> shows 'Added to Groceries', 'Oat milk', 'Candles', 'Undo', 'Open list', and zero <input>; render undone=true -> shows 'Undone'."
+					"id": "chat-receipt-card-kinds-and-undone",
+					"title": "Renders Added to / New list / Ticked on receipts with items, Undo, Open list, zero inputs, and Undone state",
+					"assert": "Render added-items receipt -> shows 'Added to Groceries', 'Oat milk', 'Candles', 'Undo', 'Open list', and zero <input>; render created-list receipt -> shows 'New list: Packing for the January visit'; render undone=true -> shows 'Undone'."
 				}
 			]
 		},
@@ -549,15 +581,16 @@
 			"scenarioFile": "specification/scenarios/w9f30x-hub-lists-client.json",
 			"artboards": ["ListsDesktop", "ListDesktop", "HomeDesktop", "ChatDesktop"],
 			"wantedContract": {
-				"responsibility": "Provides createHubListsClient(options?) reactive Svelte 5 store that fetches GET /api/hub-lists, posts HubListAction mutations to POST /api/hub-lists with expectedRevision, persists the last loaded HubListsSnapshot to localStorage for offline read-only fallback, exposes offline boolean and typed HubListsActions callbacks, and refreshes cleanly on 409 revision conflict.",
+				"responsibility": "Provides createHubListsClient(options?) reactive Svelte 5 store that fetches GET /api/hub-lists (HUB_LISTS_PATH), posts HubListWireMutation payloads to POST /api/hub-lists with expectedRevision, persists the last loaded HubListsSnapshot to localStorage for offline read-only fallback, exposes offline boolean and typed HubListsActions callbacks (built via createHubListsActions from M1), and refreshes cleanly on 409 revision conflict.",
 				"exports": [
 					"hubListsClient.types.ts: HubListsClientOptions ({ userId?: string; endpoint?: string; fetcher?: typeof fetch; storage?: Storage | null }), HubListsClient ({ readonly snapshot: HubListsSnapshot | null; readonly offline: boolean; readonly loading: boolean; readonly error: string | null; load(): Promise<void>; mutate(action: HubListAction): Promise<HubListsSnapshot | null>; actions: HubListsActions })",
 					"hubListsClient.svelte.ts: createHubListsClient(options?: HubListsClientOptions): HubListsClient"
 				],
 				"invariants": [
+					"Imports HUB_LISTS_PATH and createHubListsActions from M1 ($reports/lib/projects-sessions/hub-home/hubLists & hubListsActions) so wire actions stay 100% aligned with M1/M3/M11 and file stays <= 150 lines.",
 					"Uses localStorage key `harness.hub.lists.v1:${userId}`.",
 					"On network failure during load(), hydrates from cached snapshot in localStorage and sets offline = true without throwing.",
-					"When offline is true, mutating actions do not corrupt cached state and set a clear offline message; a successful load() clears offline = false.",
+					"When offline is true or a mutation fails due to network error, mutating actions do not corrupt cached state and set a clear offline message; a successful load() clears offline = false and error = null.",
 					"On HTTP 409 revision conflict, automatically reloads GET /api/hub-lists so the client stays consistent."
 				]
 			},
@@ -575,7 +608,7 @@
 				{
 					"id": "client-mutate-and-409-reload",
 					"title": "Posts typed actions with expectedRevision and reloads on 409 conflict",
-					"assert": "Call actions.addItems -> POSTs { action: 'add-items', ... , expectedRevision } and updates snapshot; mock 409 -> triggers GET reload."
+					"assert": "Call actions.addItems -> POSTs { action: 'add-items', listId, texts, expectedRevision } and updates snapshot; mock 409 -> triggers GET reload."
 				}
 			]
 		},
@@ -594,23 +627,24 @@
 			"scenarioFile": "specification/scenarios/w9f30x-native-lists-client.json",
 			"artboards": ["ListsMac", "ListMac", "ListsPhone", "ListPhone", "HomePhone", "MorePhone"],
 			"wantedContract": {
-				"responsibility": "Provides the native Mac (Electron bridge) and iPhone (Capacitor account adapter) Lists transport contract (HUB_LISTS_PATH = '/api/hub-lists', HomeListsSource { read, write }) and createNativeListsClient() Svelte 5 store that syncs with the owner's Hub Lists API and falls back to the last loaded snapshot in localStorage with offline=true when iPhone or Mac has no connection.",
+				"responsibility": "Provides the native Mac (Electron bridge) and iPhone (Capacitor account adapter) Lists localStorage cache helpers and createNativeListsClient() Svelte 5 store that syncs with the owner's Hub Lists API via HomeListsSource (imported from M1 hubLists.types.ts) and falls back to the last loaded snapshot in localStorage with offline=true when iPhone or Mac has no connection.",
 				"exports": [
-					"nativeListsClient.types.ts: HomeListsSource ({ read(): Promise<HubListsSnapshot>; write(payload: HubListAction & { expectedRevision?: number }): Promise<HubListsSnapshot> }), NativeListsClient ({ readonly snapshot: HubListsSnapshot | null; readonly offline: boolean; readonly error: string | null; load(): Promise<void>; actions: HubListsActions })",
-					"nativeListsBridge.ts: HUB_LISTS_PATH ('/api/hub-lists'), readCachedLists(storage, userId), writeCachedLists(storage, userId, snapshot)",
+					"nativeListsClient.types.ts: re-exports HomeListsSource from $reports/lib/projects-sessions/hub-home/hubLists.types, NativeListsClient ({ readonly snapshot: HubListsSnapshot | null; readonly offline: boolean; readonly error: string | null; load(): Promise<void>; mutate(action: HubListAction): Promise<HubListsSnapshot | null>; actions: HubListsActions })",
+					"nativeListsBridge.ts: re-exports HUB_LISTS_PATH from $reports/lib/projects-sessions/hub-home/hubLists, readCachedLists(storage, userId), writeCachedLists(storage, userId, snapshot)",
 					"nativeListsClient.svelte.ts: createNativeListsClient(getSource: () => HomeListsSource | undefined, options?: { userId?: string; storage?: Storage | null }): NativeListsClient"
 				],
 				"invariants": [
+					"Imports HomeListsSource, HUB_LISTS_PATH, and createHubListsActions from M1 so Mac, iPhone, and Web share one identical HubListsActions contract and stay <= 120 lines per file.",
 					"When getSource() is unavailable or read() rejects (offline iPhone), shows the last cached snapshot from localStorage and sets offline = true.",
-					"All mutations refuse to drop local cached items when offline and keep offline = true until a read() succeeds.",
+					"All mutations pass expectedRevision from the current snapshot, refuse to drop local cached items when offline, and keep offline = true until a read() succeeds.",
 					"Cleanly matches HubListsActions so HubPersonalWorkspace works identically across Hub Web, Mac, and iPhone."
 				]
 			},
 			"states": [
 				{
 					"id": "native-client-syncs-and-caches",
-					"title": "Reads from HomeListsSource, writes mutations, and updates localStorage cache",
-					"assert": "Call load() and actions.toggleItem() with fake HomeListsSource -> calls read/write, updates snapshot and cache, offline=false."
+					"title": "Reads from HomeListsSource, writes mutations with expectedRevision, and updates localStorage cache",
+					"assert": "Call load() and actions.toggleItem() with fake HomeListsSource -> calls read/write with { action: 'toggle-item', listId, itemId, expectedRevision }, updates snapshot and cache, offline=false."
 				},
 				{
 					"id": "native-client-iphone-offline-readonly",
@@ -626,6 +660,7 @@
 			"status": "repaired",
 			"title": "Hub Shell, Home, Reminders, Chat, Web, Mac & iPhone Lists Integration",
 			"ownerFiles": [
+				"packages/reports/src/components/projects-sessions/hub-home/HubListsSection.svelte",
 				"packages/reports/src/components/projects-sessions/hub-home/hubPagesShell.types.ts",
 				"packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
 				"packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
@@ -635,11 +670,17 @@
 				"packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte",
 				"packages/hub/src/components/projects-sessions/HubHome.svelte",
 				"packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
+				"packages/remote/src/models/networking-security/RemoteValues.ts",
 				"packages/desktop/src/models/development-tooling/DesktopBridge.types.ts",
 				"packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
+				"packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.types.ts",
+				"packages/desktop/src/lib/development-tooling/desktop-initialization/LocalOperationsService.ts",
+				"packages/desktop/src/lib/development-tooling/desktop-initialization/LocalClientService.ts",
 				"packages/desktop/src/lib/development-tooling/preload-initialization/initializePreload.ts",
 				"packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
-				"packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts"
+				"packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+				"packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.ts",
+				"packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts"
 			],
 			"testFiles": [
 				"packages/reports/test/components/hub-lists-integration.test.ts",
@@ -667,14 +708,16 @@
 				"ListItemStates"
 			],
 			"wantedContract": {
-				"responsibility": "Integrates Modules 1–11 into HubPagesShell (Lists in sidebar right after Reminders, first row in iPhone More, keeping 5 bottom tabs, Lists scoped with Work/Personal/Both switch, zero badge on Lists), Home (HubHomeListsCard), Reminders & global alerts (due lists merged into calendarEntries and remindersDue alert/badge), Chat overlay (HubListChatReceiptCard with Undo + Open list + agent chat triggers), HubHome.svelte (createHubListsClient), and DesktopHome.svelte + Electron/Capacitor native bridges (homeLists -> /api/hub-lists).",
+				"responsibility": "Integrates Modules 1–11 across Web, Mac (Electron), and iPhone (Capacitor): HubListsSection.svelte (encapsulating Lists index, open list detail, New/Edit list dialog, Due/Tracking dialog, and 6s deleted-list Undo banner so HubPersonalWorkspace.svelte stays well within audit limits), HubPagesShell (Lists in sidebar right after Reminders, first row in iPhone More keeping 5 bottom tabs, Lists scoped with Work/Personal/Both switch, zero badge on Lists, optional hidePageHead when viewing one list, and lists snippet for Home), HubHomeDashboard (renders lists snippet with HubHomeListsCard), Reminders & global alerts (due lists merged into calendarEntries, remindersDue alert/badge, and Reminders Done button completing list due reminders), HubPersonalChatOverlay (renders HubListChatReceiptCard for the open agent with Undo + Open list and handles chat commands to add items / start a list), HubHome.svelte (wires createHubListsClient), DesktopHome.svelte (wires createNativeListsClient), and the full Electron + Capacitor native bridge chain (RemoteValues 'homeLists', NativeAuthService, LocalOperationsService, LocalClientService, initializePreload, ElectronEnvironmentAdapter, CapacitorAccountAdapter, CapacitorProjectsService, CapacitorEnvironmentAdapter).",
 				"invariants": [
 					"iPhone bottom tab bar keeps its exact 5 items: Home, Tasks, Reminders, Agents, More. Lists is the first row inside More.",
 					"Sidebar order on web and Mac: Home, Tasks, Reminders, Lists, Agents, Projects, Scheduled, Plans, Settings.",
-					"Due lists increment remindersDue global alert and Reminders badge; Lists itself has NO badge.",
-					"Creating a new list navigates directly into that list with autoFocusAdd=true so the Add an item input is ready.",
-					"Opening a list calls markSeen so unseen agent new-dots clear.",
-					"All modified files remain within Harness audit limits (<=220 lines, <=55 function lines, <=4 nesting, <=4 params)."
+					"Due lists increment remindersDue global alert and Reminders badge; Lists itself has NO badge. Clicking Done on a `list-due-<id>` entry in HubCalendarPage clears the list's due reminder via listActions.setDue(listId, null).",
+					"HubPagesShell hides its generic page title/scope switch (hidePageHead=true) when an individual list is open in HubListsSection so ListDesktop/ListMac show 'Lists / Name' and ListPhone shows the full-screen back-arrow header cleanly.",
+					"Creating a new list navigates directly into that list with autoFocusAdd=true so the Add an item input is ready; opening a list calls listActions.markSeen(listId) so unseen agent new-dots clear; deleting a list navigates back to Lists and shows a 6-second Undo banner calling listActions.restoreList(deletedList).",
+					"HubPersonalWorkspace sets mockMode={Boolean(personal?.mock || lists?.mock)} so the MOCK badge is always visible whenever Lists mock mode is active.",
+					"Electron + Capacitor native bridge chain is complete end-to-end: 'homeLists' is registered in RemoteValues.ts (localMethods + mutationMethods), authorized in LocalClientService.ts, dispatched in LocalOperationsService.ts to NativeAuthService.homeLists (GET when input empty, POST otherwise, targeting HUB_LISTS_PATH), exposed as bridge.homeLists in initializePreload.ts, and exposed on iPhone via CapacitorAccountAdapter + CapacitorProjectsService.offered() so workspace.bridge?.homeLists works identically on Mac and iPhone.",
+					"Strict Harness audit compliance on already-dense files: keep HubListsSection.svelte <= 220 lines so HubPersonalWorkspace.svelte stays within audit limits; keep class NativeAuthService <= 120 lines (extract shared module-level account request helper outside the class); keep all modified files within <= 220 code lines, <= 55 function lines, <= 35 method lines, <= 4 nesting, <= 4 params, <= 10 complexity."
 				]
 			},
 			"states": [
@@ -686,7 +729,7 @@
 				{
 					"id": "workspace-home-reminders-chat-integration",
 					"title": "Integrates tracked lists on Home, due lists in Reminders & alerts, and receipts in Chat",
-					"assert": "Render HubPersonalWorkspace with lists snapshot -> Home displays tracked lists card, Reminders alert count includes due lists, Reminders page shows 'Delta invoice checklist · 1 left', and Family chat shows HubListChatReceiptCard."
+					"assert": "Render HubPersonalWorkspace with lists snapshot -> Home displays HubHomeListsCard, Reminders alert count includes due lists, Reminders page shows 'Delta invoice checklist · 1 left' (completing it calls setDue(listId, null)), and Family chat shows HubListChatReceiptCard with Undo and Open list."
 				},
 				{
 					"id": "e2e-full-acceptance-web-mock",
