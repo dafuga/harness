@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-guide.development-tooling-ui-design",
+	"title": "guide.development-tooling-ui-design examples",
+	"kind": "headless",
+	"units": ["guide.development-tooling-ui-design"],
+	"builds": [],
+	"states": [
+		{
+			"id": "registered-guide",
+			"title": "The design guide publishes its instructions and examples",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/guide.development-tooling-ui-design.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["registered-guide"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["registered-guide"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["registered-guide"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
