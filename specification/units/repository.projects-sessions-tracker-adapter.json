@@ -428,6 +428,11 @@
 			"unit": "helper.planning-collaboration-plan-github-issue-intake",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-operation",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
