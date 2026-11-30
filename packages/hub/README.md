@@ -102,3 +102,21 @@ injected data can support verification of other release requirements.
 `bun run check:collaboration`, `bun run check:hub` and `bun run check:desktop` are included in the root check. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
 
 The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on `127.0.0.1:5795` and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names another free port from 1024 to 65535.
+
+### Monitor live Home
+
+Run `bun scripts/hub-home-monitor.ts <Tracker item ID>` every two minutes on the
+primary Mac with the signed-in Automation Chrome on loopback. Keep the monitor
+on the production Hub origin. It checks Home's linked-computer notice on the
+Tasks view and closes its own tab after each check. Two minutes of consecutive
+failed readings trigger one Tracker alert to Chief of Staff. A healthy read
+clears the alert state for the next incident. A missing browser session raises
+a separate alert because it cannot confirm the live path.
+
+The primary Mac's `local.harness.hub-home-monitor` LaunchAgent runs a bundle
+built from the verified revision. Build updates with
+`bun build scripts/hub-home-monitor.ts --target=bun --outfile <monitor-path>`.
+Replace the bundle atomically and reload that agent. To stop monitoring, boot
+out the LaunchAgent. Its state is in
+`~/.local/state/harness/hub-home-monitor.json` and contains only the observed
+condition and alert timing.
