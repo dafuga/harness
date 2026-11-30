@@ -5,6 +5,7 @@ import {
 	trackerLaunchHostAllowed,
 	trackerLaunchPlacement
 } from './trackerLaunchPlacement';
+import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerFleetView, TrackerPlacementReservation } from './trackerLaunchPlacement.types';
 
@@ -23,23 +24,41 @@ export function assignTrackerLaunches(view: TrackerFleetView): void {
 		)
 		.all() as { id: string }[];
 	const reserved = new Map<string, TrackerPlacementReservation>();
-	for (const { id } of pending) {
-		const item = items.getStored(id);
-		const current = canonicalNode(item.launch_target ?? item.computer ?? 'auto', {});
-		if (current !== 'auto' && trackerLaunchHostAllowed(item, current)) continue;
-		const placed = trackerLaunchPlacement(item, view, reserved);
-		const node = placed?.node ?? trackerHarnessLaunchHost(item);
-		if (placed) reservePlacement(reserved, placed);
-		if (!node || (current === 'auto' && node === store.node)) continue;
-		store.appendLocal({
-			itemId: id,
-			fields: {
-				computer: node,
-				launch_target: node,
-				'note+': `auto-launch: assigned to ${node} (${placed?.why ?? 'Harness fleet placement'})`
-			}
-		});
+	for (const { id } of pending) assignPendingLaunch(items.getStored(id), view, reserved);
+}
+
+function assignPendingLaunch(
+	item: TrackerItem,
+	view: TrackerFleetView,
+	reserved: Map<string, TrackerPlacementReservation>
+) {
+	const { store } = view.machines;
+	const current = canonicalNode(item.launch_target ?? item.computer ?? 'auto', {});
+	if (current !== 'auto' && trackerLaunchHostAllowed(item, current)) return;
+	const placement = pendingPlacement(item, view, reserved);
+	if (!placement || (current === 'auto' && placement.node === store.node)) return;
+	store.appendLocal({
+		itemId: item.id,
+		fields: {
+			computer: placement.node,
+			launch_target: placement.node,
+			'note+': `auto-launch: assigned to ${placement.node} (${placement.why})`
+		}
+	});
+}
+
+function pendingPlacement(
+	item: TrackerItem,
+	view: TrackerFleetView,
+	reserved: Map<string, TrackerPlacementReservation>
+) {
+	const placed = trackerLaunchPlacement(item, view, reserved);
+	if (placed) {
+		reservePlacement(reserved, placed);
+		return placed;
 	}
+	const node = trackerHarnessLaunchHost(item);
+	return node ? { node, why: 'Harness fleet placement' } : undefined;
 }
 
 function reservePlacement(

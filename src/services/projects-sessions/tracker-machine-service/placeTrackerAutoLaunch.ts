@@ -17,20 +17,19 @@ import {
  */
 export function placeTrackerAutoLaunch(plan: PlanLaunch, view: TrackerFleetView): PlanLaunch {
 	return (fields, current, source) => {
-		const item = launchSubject({ ...current, ...fields });
-		const requested = canonicalNode(item.computer ?? 'auto', {});
-		const fleet = trackerFleetNodes.includes(view.machines.store.node);
 		if (current?.auto && (current.status === 'open' || current.status === 'in_progress'))
 			return plan(fields, current, source);
-		if (requested && requested !== 'auto' && (!fleet || trackerLaunchHostAllowed(item, requested)))
-			return plan(fields, current, source);
-		const placed = automaticLaunchTarget(item, view);
-		return plan(
-			placed || fleet ? { ...fields, computer: placed ?? 'auto' } : fields,
-			current,
-			source
-		);
+		const computer = launchComputer(launchSubject({ ...current, ...fields }), view);
+		return plan(computer ? { ...fields, computer } : fields, current, source);
 	};
+}
+
+function launchComputer(item: ReturnType<typeof launchSubject>, view: TrackerFleetView) {
+	const requested = canonicalNode(item.computer ?? 'auto', {});
+	const fleet = trackerFleetNodes.includes(view.machines.store.node);
+	if (requested && requested !== 'auto' && (!fleet || trackerLaunchHostAllowed(item, requested)))
+		return undefined;
+	return automaticLaunchTarget(item, view) ?? (fleet ? 'auto' : undefined);
 }
 
 function automaticLaunchTarget(item: ReturnType<typeof launchSubject>, view: TrackerFleetView) {
