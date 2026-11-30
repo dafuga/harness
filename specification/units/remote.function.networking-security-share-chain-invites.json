@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-share-chain-invites",
+	"uid": "u_6v76jobjvq",
+	"kind": "function",
+	"title": "Apply share_chain invite lifecycle transitions",
+	"responsibility": "Advance shared resource epochs with roleByEpoch snapshots and apply invite-lifecycle share_chain transitions (invite, bind, accept, decline, cancel) while blocking duplicate pending invites and owner self-mutation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/shareChainInvites.ts"
+		],
+		"symbols": [
+			"advanceShareEpoch",
+			"shareChainInvites"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "advanceShareEpoch.state",
+				"type": "ShareChainState",
+				"required": true,
+				"description": "Current projected ShareChainState whose epoch is advancing by 1."
+			},
+			{
+				"name": "advanceShareEpoch.nextCommitment",
+				"type": "string",
+				"required": true,
+				"description": "Non-empty base64url shareCommitment for epoch + 1."
+			},
+			{
+				"name": "shareChainInvites.state",
+				"type": "ShareChainState",
+				"required": true,
+				"description": "Current verified ShareChainState prior to applying the invite entry."
+			},
+			{
+				"name": "shareChainInvites.entry",
+				"type": "ShareChainEntry",
+				"required": true,
+				"description": "Verified invite, bind, accept, decline, or cancel share_chain entry."
+			},
+			{
+				"name": "shareChainInvites.hash",
+				"type": "string",
+				"required": true,
+				"description": "Verified SHA-256 hex digest of entry."
+			}
+		],
+		"outputs": [
+			{
+				"name": "advanceShareEpoch",
+				"type": "ShareChainState",
+				"description": "Cloned ShareChainState at epoch + 1 with roleByEpoch[epoch + 1] snapshotted for all accepted members and stale = false."
+			},
+			{
+				"name": "shareChainInvites",
+				"type": "ShareChainState",
+				"description": "Next immutable ShareChainState reflecting the invite lifecycle transition."
+			}
+		],
+		"errors": [
+			{
+				"name": "ShareError",
+				"type": "thrown",
+				"description": "Thrown with CHAIN_INVALID or FORBIDDEN on invalid invite transitions, duplicate inviteIds/pending invites, unauthorized signers, or epoch overflow."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "advanceShareEpoch",
+				"inputs": [
+					{
+						"name": "advanceShareEpoch.state",
+						"type": "ShareChainState",
+						"required": true,
+						"description": "Current ShareChainState."
+					},
+					{
+						"name": "advanceShareEpoch.nextCommitment",
+						"type": "string",
+						"required": true,
+						"description": "Non-empty base64url shareCommitment for epoch + 1."
+					}
+				],
+				"outputs": [
+					{
+						"name": "advanceShareEpoch",
+						"type": "ShareChainState",
+						"description": "Updated ShareChainState at epoch + 1 with stale = false."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with CHAIN_INVALID if nextCommitment is empty or epoch + 1 > 0xffffffff."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shareChainInvites",
+				"inputs": [
+					{
+						"name": "shareChainInvites.state",
+						"type": "ShareChainState",
+						"required": true,
+						"description": "Prior projected ShareChainState."
+					},
+					{
+						"name": "shareChainInvites.entry",
+						"type": "ShareChainEntry",
+						"required": true,
+						"description": "Invite lifecycle entry."
+					},
+					{
+						"name": "shareChainInvites.hash",
+						"type": "string",
+						"required": true,
+						"description": "Hex SHA-256 hash of entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareChainInvites",
+						"type": "ShareChainState",
+						"description": "Updated projected ShareChainState."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with CHAIN_INVALID or FORBIDDEN on invalid invite transition or unauthorized caller."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.model.networking-security-share-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/shareChainInvites.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/shareChainInvites.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
