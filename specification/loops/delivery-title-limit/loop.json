@@ -2,7 +2,7 @@
 	"name": "delivery-title-limit",
 	"goal": "Deliver recordings for Tracker items with titles longer than the receipt limit",
 	"createdAt": "2026-11-30T21:49:40.290Z",
-	"updatedAt": "2026-11-30T21:50:06.768Z",
+	"updatedAt": "2026-11-30T21:53:03.025Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -15,29 +15,35 @@
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
 			"status": "complete",
 			"completedAt": "2026-11-30T21:50:05.366Z",
-			"evidence": "A title over 500 UTF-16 code units fails receipt validation after successful capture."
+			"evidence": "A title over 500 Unicode code points fails receipt validation after successful capture."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
 			"status": "complete",
 			"completedAt": "2026-11-30T21:50:06.768Z",
-			"evidence": "Parameterize the existing success flow with short, exact-limit, and over-limit titles, including a split surrogate pair."
+			"evidence": "Parameterize the existing success flow with short, exact-limit, and over-limit titles, including a supplementary character at the boundary."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T21:52:34.413Z",
+			"evidence": "Both 501-code-point cases fail after capture with a title length error."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T21:53:00.381Z",
+			"evidence": "Bound the sanitized title by the schema's Unicode code-point limit before capture."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T21:53:03.025Z",
+			"evidence": "The unchanged eight-case delivery test passes on 2c31443abd."
 		},
 		{
 			"id": "siblings",
