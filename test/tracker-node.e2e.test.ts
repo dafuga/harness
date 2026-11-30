@@ -134,7 +134,7 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 }, 25_000);
 
 test(
-	'a coordination-only hub lands a rebased PR using an exact receipt and pinned GitHub request',
+	'a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt',
 	proveTrackerLandingCli,
 	60000
 );
