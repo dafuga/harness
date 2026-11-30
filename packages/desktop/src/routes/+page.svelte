@@ -22,7 +22,6 @@
 	import ProjectGate from '../components/projects-sessions/ProjectGate.svelte';
 	import DesktopHome from '../components/projects-sessions/DesktopHome.svelte';
 	import RemoteConnection from '../components/networking-security/RemoteConnection.svelte';
-	import RemotePhonePanel from '../components/networking-security/remote-phone-panel/RemotePhonePanel.svelte';
 	import WorkspaceShell from '../components/projects-sessions/WorkspaceShell.svelte';
 	import '../lib/styles/workspace.css';
 	import '../lib/styles/design.css';
@@ -176,7 +175,7 @@
 	<hx-main class="startup-status">
 		<hx-div class="startup-content startup-connection">
 			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
-			<RemotePhonePanel store={remote.phone} />
+			{@render connection()}
 			<hx-details>
 				<hx-summary>Signed in with Google</hx-summary>
 				<hx-button type="button" onclick={account.signOut}>Sign out</hx-button>

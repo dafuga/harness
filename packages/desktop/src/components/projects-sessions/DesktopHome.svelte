@@ -3,20 +3,23 @@
 <!-- @harness-uid u_k36nzpchr3 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount, tick, type Snippet } from 'svelte';
+	import { onMount, setContext, tick, type Snippet } from 'svelte';
 	import Modal from '$shared/Modal.svelte';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
-	import { nativePersonalActions } from '../../utils/projects-sessions/nativePersonalActions';
+	import {
+		nativePersonalActions,
+		openNativeVault,
+		readVaultPendingCount
+	} from '../../utils/projects-sessions/nativePersonalActions';
 	import {
 		homeCosChat,
 		provideHomeCosChat
 	} from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
-	import { setContext } from 'svelte';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
@@ -70,7 +73,10 @@
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string>();
 	let dialog = $state<'create' | 'devices' | null>(null);
+	let vaultIssue = $state('');
+	let vaultPending = $state(0);
 	let opener: HTMLElement | null = null;
+	const canOpenVault = $derived(Boolean(workspace.remote.phone?.openVault));
 	const view = $derived(
 		desktopHomeView(source.home, workspace, {
 			settled: source.settled,
@@ -79,26 +85,31 @@
 		})
 	);
 
-	function open(section: HomeSection, id?: string) {
+	const refreshVault = () =>
+		workspace.remote.phone?.openVault &&
+		void readVaultPendingCount().then((n) => (vaultPending = n));
+	const openVault = async () => {
+		vaultIssue = '';
+		vaultIssue = await openNativeVault(workspace.remote.phone?.openVault);
+		refreshVault();
+	};
+	const open = (section: HomeSection, id?: string) => {
 		if (!selected && document.activeElement instanceof HTMLElement) opener = document.activeElement;
 		agentId = id;
 		selected = section;
-	}
-
-	function close() {
+	};
+	const close = () => {
 		const target = opener;
 		selected = null;
 		opener = null;
 		void tick().then(() => target?.focus());
-	}
-
+	};
 	onMount(() => {
 		const leave = source.showSchemePage();
 		const stop = shared ? (void source.sync(), undefined) : source.start();
-		return () => {
-			leave();
-			stop?.();
-		};
+		refreshVault();
+		window.addEventListener('focus', refreshVault);
+		return () => (window.removeEventListener('focus', refreshVault), leave(), stop?.());
 	});
 </script>
 
@@ -128,6 +139,9 @@
 					{open}
 					send={source.send}
 					receipt={source.receipt}
+					onOpenVault={canOpenVault ? () => void openVault() : undefined}
+					{vaultPending}
+					vaultError={vaultIssue}
 				>
 					{#snippet accountPanel()}{@render accountMenu()}{/snippet}
 				</HubPersonalWorkspace>
@@ -170,7 +184,13 @@
 </hx-div>
 
 {#snippet accountMenu()}
-	<NativeAccountMenu {surface} devices={phone ? () => (dialog = 'devices') : undefined} {signOut} />
+	<NativeAccountMenu
+		{surface}
+		devices={phone ? () => (dialog = 'devices') : undefined}
+		openVault={canOpenVault ? () => void openVault() : undefined}
+		{vaultPending}
+		{signOut}
+	/>
 {/snippet}
 
 {#snippet projectActions()}
