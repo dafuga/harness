@@ -70,7 +70,7 @@ test('a session idle with a final report finishes its run and is not relaunched'
 
 async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
 	for (const [item, model, prompt] of [
-		['liveclaude', 'claude-sonnet-5-5:high', composer()],
+		['liveclaude', 'claude-sonnet-5-5:high', '✻ Working (esc to interrupt)\n' + composer()],
 		['livecodex0', 'gpt-6.2-sol:medium', codexComposer('fixture echoes submission')]
 	]) {
 		hub.queue(item, model);
@@ -88,18 +88,17 @@ async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
 			item === 'liveclaude' ? { answer: 'Synthetic free text' } : { option: 1 },
 			'Chief of Staff'
 		);
-		await hub.advance(3 * minute);
-		expect.soft(hub.runtime.watchdog!.alerts()).toContainEqual(
-			expect.objectContaining({
-				item_id: item,
-				kind: 'answer-delivery'
-			})
-		);
 		const name = hub.panes().find((pane) => pane.startsWith(`auto-${item.slice(0, 6)}-`))!;
 		expect(name).toBeDefined();
+		hub.change(name, {
+			y: item === 'liveclaude' ? 2 : 1,
+			command: item === 'liveclaude' ? 'claude' : 'codex'
+		});
 		hub.screen(name, prompt);
-		await hub.advance(minute);
-		await hub.advance(minute);
+		await hub.advance(15_000);
+		expect
+			.soft(hub.runtime.watchdog!.alerts())
+			.not.toContainEqual(expect.objectContaining({ item_id: item, kind: 'answer-delivery' }));
 		expect
 			.soft(hub.tmuxInput().match(new RegExp(`Tracker answer for item ${item}`, 'g')) ?? [])
 			.toHaveLength(1);
@@ -183,6 +182,27 @@ test('keeps a live background task until the item closes, then closes the pane',
 		expect(hub.runs('later00001')).toEqual([running]);
 		await hub.advance(20 * minute);
 		expect(hub.panes()).toContain('auto-bgwork-r1');
+		await hub.request('/items/later00001/start');
+		hub.screen('auto-later0-r2', '✻ Checking candidate (esc to interrupt)\n' + composer());
+		hub.change('auto-later0-r2', { y: 2 });
+		const progress = new Date(hub.now()).toISOString();
+		await hub.request('/items/later00001/note', { text: 'Waiting on the exact shared check' });
+		await hub.advance(29 * minute);
+		expect(hub.runtime.watchdog!.alerts()).not.toContainEqual(
+			expect.objectContaining({ item_id: 'later00001', kind: 'run-stall' })
+		);
+		await hub.advance(minute);
+		expect.soft(hub.runtime.watchdog!.alerts()).toContainEqual(
+			expect.objectContaining({
+				item_id: 'later00001',
+				kind: 'run-stall',
+				reason: expect.stringContaining(progress)
+			})
+		);
+		expect.soft(hub.tmuxInput()).toContain('standing landing route');
+		await hub.advance(minute);
+		expect.soft(hub.tmuxInput().match(/standing landing route/g)).toHaveLength(1);
+
 		await hub.request('/items/bgwork0001/done');
 		await hub.advance(5_000);
 		expect(hub.panes()).not.toContain('auto-bgwork-r1');

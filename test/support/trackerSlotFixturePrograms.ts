@@ -9,7 +9,7 @@ export const tmuxProgram = `${shared}
 const [,,, socket, command, ...args] = process.argv;
 if (socket !== 'default') process.exit(2);
 const line = (name) => { const pane = panes[name];
-	return [name, pane.created, 71, pane.id, 200, Math.floor(pane.activity), pane.x ?? 2, pane.y ?? 1, 0, 0, 0,\n\t\tpane.attached ? 1 : 0, 1, 1, 'claude'].join('|'); };
+	return [name, pane.created, 71, pane.id, 200, Math.floor(pane.activity), pane.x ?? 2, pane.y ?? 1, 0, 0, 0,\n\t\tpane.attached ? 1 : 0, 1, 1, pane.command ?? 'claude'].join('|'); };
 const byId = (id) => Object.keys(panes).find((name) => panes[name].id === id);
 const target = args[args.indexOf('-t') + 1];
 if (command === 'list-panes') process.stdout.write(Object.keys(panes).map(line).join('\\n') + '\\n');
@@ -22,11 +22,11 @@ else if (command === 'if-shell' && args.join(' ').includes('kill-session')) {
 	fs.writeFileSync(state, JSON.stringify(panes));
 	process.stdout.write('tracker-session-closed\\n');
 } else if (command === 'if-shell' &&
-	(panes[byId(target)]?.x === 3 || args.at(-1).includes('Tracker answer for item '))) {
+	(panes[byId(target)]?.x === 3 || /Tracker (?:answer|watchdog) for item /.test(args.at(-1)))) {
 	const pane = panes[byId(target)];
 	const keys = args.at(-1);
 	fs.appendFileSync(path.join(__dirname, 'input.log'), keys + '\\n');
-	if (keys.includes('Tracker answer for item ')) {
+	if (/Tracker (?:answer|watchdog) for item /.test(keys)) {
 		const draft = keys.split(' -l ')[1].split("' ;")[0].slice(1);
 		if (!keys.includes(' Enter')) {
 			pane.screen = pane.screen.replace(/^([›❯]) .*$/m, '$1 ' + draft);
@@ -34,11 +34,14 @@ else if (command === 'if-shell' && args.join(' ').includes('kill-session')) {
 		}
 	}
 	if (keys.includes(' Enter') && !pane.screen.includes('fixture ignores Enter')) {
-		const draft = pane.screen.match(/^› .*$/m)?.[0];
-		if (draft && pane.screen.includes('fixture echoes submission')) {
+		const draft = pane.screen.match(/^[›❯] .*$/m)?.[0];
+		if (draft && pane.screen.includes('esc to interrupt')) {
+			pane.screen = '  ↳ ' + draft.slice(2) + '\\n' + pane.screen.replace(draft, draft[0] + ' ');
+			pane.y++;
+		} else if (draft?.startsWith('›') && pane.screen.includes('fixture echoes submission')) {
 			pane.screen = draft + '\\n' + pane.screen.replace(draft, '› ');
 			pane.y = 2;
-		} else pane.screen = draft ? 'Working (esc to interrupt)' : pane.screen.replace(/^❯ .*$/m, '❯ ');
+		} else pane.screen = draft?.startsWith('›') ? 'Working (esc to interrupt)' : pane.screen.replace(/^❯ .*$/m, '❯ ');
 		pane.x = 2;
 	}
 	fs.writeFileSync(state, JSON.stringify(panes));

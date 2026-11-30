@@ -6,6 +6,7 @@ export interface TrackerSlotPane {
 	created: number;
 	activity: number;
 	screen: string;
+	command?: string;
 	attached?: boolean;
 	x?: number;
 	/** The closer's kill has no effect, as when a pane outlives the launcher's sweep. */
