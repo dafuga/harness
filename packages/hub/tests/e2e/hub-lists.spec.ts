@@ -35,11 +35,20 @@ const doneBox = (page: Page, name: string) =>
 
 /** Checks for sideways scroll, and saves a capture when TAKE_SCREENSHOT=true. */
 async function settled(page: Page, name: string) {
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			const images = [...document.images].filter((image) => {
+				const box = image.getBoundingClientRect();
+				return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0;
+			});
+			await Promise.all(images.map((image) => image.decode()));
+		});
+		const path = `${process.env.SCREENSHOT_DIR ?? 'test-results/hub-lists'}/${name}.png`;
+		await page.screenshot({ path, animations: 'disabled', fullPage: true });
+	}
 	const root = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
 	expect(await page.evaluate(root)).toBeLessThanOrEqual(0);
-	if (process.env.TAKE_SCREENSHOT !== 'true') return;
-	const path = `${process.env.SCREENSHOT_DIR ?? 'test-results/hub-lists'}/${name}.png`;
-	await page.screenshot({ path, animations: 'disabled', fullPage: true });
 }
 
 /** On a phone, pages beyond the tabs sit under More, and an open list hides the tabs. */
@@ -246,6 +255,16 @@ for (const [size, width, height] of [
 			await addItems(page);
 			await workTheList(page);
 			await settled(page, `list-${label}`);
+			if (size === 'phone') {
+				const title = await page
+					.getByRole('heading', { name: 'E2E work', exact: true })
+					.boundingBox();
+				const subtitle = await page.getByText(/^Work list · 5 items/).boundingBox();
+				expect(subtitle!.y).toBeGreaterThanOrEqual(title!.y + title!.height);
+				const back = await page.getByRole('button', { name: 'Back to Lists' }).boundingBox();
+				const items = await page.getByRole('heading', { name: 'To do 3' }).boundingBox();
+				expect(back?.x).toBe(items?.x);
+			}
 			await scopesAndHome(page, label);
 			await reminders(page, label);
 			await agentReceipt(page, store, label);
