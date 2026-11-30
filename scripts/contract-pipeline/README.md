@@ -35,7 +35,7 @@ Writers and same-session checks use the same system prompt file with instruction
 owner shapes. One call per effort warms the five-minute cache. Planning, shaping and compact
 Haiku calls disable caching because they use one-shot inputs. Use
 `--compare-writer-effort` to assign equal low- and medium-effort groups, or
-`--writer-effort low|medium` to select one effort.
+`--writer-effort low|medium` to select one effort. Low is the default after the 50/50 live comparison.
 
 The new output directory contains the pinned commit, module map, published shapes, checked drafts and `events.ndjson`. Events include peer messages, timings, reported model IDs, provider token counts when available and API-equivalent costs. The budget is split across the maximum possible calls and passed to Claude Code as a per-session API cap. The offline tests use simulated model and Tracker responses and make zero paid calls.
 
