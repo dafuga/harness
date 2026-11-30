@@ -13,12 +13,17 @@ import { completeOrchestration } from '../../services/agents-providers/completio
 import { completionTurn } from '../../services/agents-providers/completion-hooks/completionRun';
 import type { CompletionTurnInput } from '../../services/agents-providers/completion-hooks/completionRun.types';
 import { codexTaskCommand } from './module-task-runner-adapter/codexTaskCommand';
+import {
+	completeGeminiTask,
+	geminiTaskCommand
+} from './module-task-runner-adapter/geminiTaskCommand';
 import type { CodexTaskSelection } from './module-task-runner-adapter/codexTaskCommand.types';
 /** Run the installed CLIs with saved login, exact model/effort and public output only. */
 export class ModuleTaskRunnerAdapter implements TaskRunner {
 	constructor(private readonly execute: TaskProcessExecutor = taskProcess) {}
 	command(selection: CodexTaskSelection): string[] {
 		if (selection.provider === 'claude') return claudeTaskCommand(selection);
+		if (selection.provider === 'gemini') return geminiTaskCommand(selection);
 		return codexTaskCommand(selection);
 	}
 	async run(input: TaskRunInput): Promise<TaskRunResult> {
@@ -34,10 +39,11 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 					completionCommand(this.command(current), current.provider, completion === true),
 					taskImageInput(current)
 				),
-			(events, code, current) =>
-				current.provider === 'claude'
-					? this.claude(events, code, current)
-					: this.codex(events, code, current, completion !== undefined)
+			(events, code, current) => {
+				if (current.provider === 'claude') return this.claude(events, code, current);
+				if (current.provider === 'gemini') return completeGeminiTask(events, code, current);
+				return this.codex(events, code, current, completion !== undefined);
+			}
 		);
 	}
 	private claude(events: TaskPublicEvent[], code: number, input: TaskRunInput): TaskRunResult {

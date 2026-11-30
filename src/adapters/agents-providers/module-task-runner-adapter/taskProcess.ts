@@ -103,7 +103,8 @@ async function runNativeTaskProcess(
 	try {
 		if (input.provider === 'claude') env.ANTHROPIC_BASE_URL = gate.origin;
 		const guarded = guardedProviderCommand(command, input.provider, gate.origin);
-		const child = spawn(guarded[0], guarded.slice(1), {
+		const argv = input.provider === 'gemini' ? [...guarded, '--print', input.prompt] : guarded;
+		const child = spawn(argv[0], argv.slice(1), {
 			cwd: input.cwd,
 			env,
 			stdio: 'pipe',
@@ -163,7 +164,7 @@ function collectTaskProcess(
 					stop
 				});
 		});
-		child.stdin.end(input.prompt);
+		child.stdin.end(input.provider === 'gemini' ? undefined : input.prompt);
 	});
 }
 export function parsePositiveIntegerEnvironmentValue(
