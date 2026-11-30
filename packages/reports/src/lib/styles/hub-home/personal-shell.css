@@ -1,0 +1,121 @@
+/* @harness-uid u_abuoytklyp */
+/* Hub Pages shell for the Work / Personal / Both scope: desktop sidebar (1100px and up), tablet rail
+   (720 to 1099px, icons with the words hidden) and a phone bottom tab bar (719px and down). Every
+   colour comes from a --hx-* token, so light and dark follow the theme. Class selectors only: the
+   hx-* tags compile to native elements, so a tag selector would match nothing. */
+
+.hs-shell {
+	display: grid;
+	grid-template-columns: 232px minmax(0, 1fr);
+	min-height: 100vh;
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+}
+
+.hs-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-4);
+	padding: var(--hx-space-16);
+	border-right: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface-raised);
+}
+
+.hs-brand {
+	padding: var(--hx-space-8) var(--hx-space-12) var(--hx-space-16);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hs-nav-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-8);
+	min-height: 44px;
+	padding: 0 var(--hx-space-12);
+	border: 0;
+	border-radius: var(--hx-radius-small);
+	background: transparent;
+	color: var(--hx-color-text-supporting);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.hs-nav-item[aria-current='page'] {
+	background: var(--hx-color-selected);
+	color: var(--hx-color-text);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hs-badge {
+	min-width: 24px;
+	padding: 0 var(--hx-space-6);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-surface);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: 20px;
+	text-align: center;
+}
+
+.hs-main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.hs-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-12) var(--hx-space-16);
+	padding: var(--hx-space-12) var(--hx-space-32);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+
+.hs-alerts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8) var(--hx-space-16);
+	font-size: var(--hx-type-size-sm);
+	color: var(--hx-color-text-supporting);
+}
+
+.hs-alert[data-kind='overloaded'] {
+	color: var(--hx-color-warning);
+}
+
+.hs-mock {
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border: var(--hx-border-thin) solid var(--hx-color-warning-line);
+	border-radius: var(--hx-radius-small);
+	color: var(--hx-color-warning);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-semibold);
+	letter-spacing: 0.04em;
+}
+
+.hs-page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12) var(--hx-space-16);
+	padding: var(--hx-space-24) var(--hx-space-32) var(--hx-space-16);
+}
+
+.hs-page-title {
+	margin: 0;
+	font-size: var(--hx-type-size-lg, 22px);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hs-content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-24);
+	padding: 0 var(--hx-space-32) var(--hx-space-32);
+}
