@@ -67,8 +67,10 @@ verdict, the source commit it was checked against and the packet `contract_sha25
 - `status: "returned-to-writer"` with `readyForKits: false` lists the exact `repairs` the
   contract writer must make before a fresh review.
 
-The first Opus packet covered 50 contracts in H3 and H4: 47 passed and 3 went back to the writer
-(`serve-tracker-changes`, `tracker-health-fallback` and `outgoing-draft`).
+Opus has reviewed 230 contracts in H1 to H4 against `7fc26f6d8f`: the first 50-contract packet
+and the 180-contract held packet. Each failed contract went back to a Sonnet 5.5 writer. The
+writer replaced it with a repaired contract, which then got a fresh Opus review. A repaired
+contract's `review` adds `repairedBy` and `replaces_contract_sha256`. All 230 are now review-complete and ready for kits. Two of them took three repair rounds.
 
 ## Performance
 

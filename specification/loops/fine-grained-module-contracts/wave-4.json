@@ -2473,21 +2473,21 @@
 				{
 					"id": "discard-keeps-the-draft-but-blocks-sending",
 					"title": "Discards a draft, keeping it in its conversation and preventing delivery",
-					"assert": "Fixture: db = new DatabaseSync(':memory:') from node:sqlite (closed in onTestFinished); repo = new TrackerOutgoingDraftRepository(db) from src/repositories/projects-sessions/TrackerOutgoingDraftRepository; repo.initialize(). message = { channel: 'gmail', account: 'test-sender', to: ['reply@example.test'], cc: [], subject: 'Re: Fixture', thread: { id: 'gmail-thread-1', label: 'Original email' }, body: 'First version' }. draft(id, at, by = 'agent-1', conversationId = 'cos') = { id, itemId: 'item-1', conversationId, by, at, message }. v(revision, at = 5000) = { id: 'd-a', revision, by: 'Daniel', at }. repo.create(draft('d-a', 1000)). Assert repo.discard(v(1)) toMatchObject { status: 'discarded', delivery: 'idle', updatedBy: 'Daniel', updatedAt: 5000, revision: 1 }. Assert repo.reserve(v(1), 'attempt') is undefined; repo.edit(v(1), message) is undefined; repo.list('cos') toMatchObject [{ id: 'd-a', status: 'discarded' }]. Also assert a draft in delivery 'failed' (reserve then finish failed, revision 2) can be discarded with v(2) and edit resets delivery to 'idle'."
+					"assert": "Fixture: db = new DatabaseSync(':memory:') from node:sqlite (closed in onTestFinished); repo = new TrackerOutgoingDraftRepository(db) from src/repositories/projects-sessions/TrackerOutgoingDraftRepository; repo.initialize(). message = { channel: 'gmail', account: 'test-sender', to: ['reply@example.test'], cc: [], subject: 'Re: Fixture', thread: { id: 'gmail-thread-1', label: 'Original email' }, body: 'First version' }. draft(id, at, by = 'agent-1', conversationId = 'cos') = { id, itemId: 'item-1', conversationId, by, at, message }. v(revision, at = 5000) = { id: 'd-a', revision, by: 'Daniel', at }. repo.create(draft('d-a', 1000)). Assert repo.discard(v(1)) toMatchObject { status: 'discarded', delivery: 'idle', updatedBy: 'Daniel', updatedAt: 5000, revision: 1 }. Assert repo.reserve(v(1), 'attempt') is undefined; repo.edit(v(1), message) is undefined; repo.list('cos') toMatchObject [{ id: 'd-a', status: 'discarded' }]. Only after the repo.list('cos') assertion above (so that list still holds exactly one draft), run two sub-cases on separate drafts, since one failed draft cannot be both discarded and edited at revision 2. (a) repo.create(draft('d-b', 1000)); vb = (r) => ({ ...v(r), id: 'd-b' }); repo.reserve(vb(1), 'a'); failed = repo.finish({ ...vb(1), attempt: 'a' }, { kind: 'failed' }) toMatchObject { delivery: 'failed', status: 'draft', revision: 2 }; repo.discard(vb(2)) toMatchObject { status: 'discarded', delivery: 'idle', revision: 2 }. (b) repo.create(draft('d-c', 1000)); vc = (r) => ({ ...v(r), id: 'd-c' }); repo.reserve(vc(1), 'a'); repo.finish({ ...vc(1), attempt: 'a' }, { kind: 'failed' }) has revision 2 and delivery 'failed'; repo.edit(vc(2), message) toMatchObject { delivery: 'idle', status: 'draft', revision: 3 }."
 				}
 			],
 			"review": {
 				"reviewer": "opus",
 				"model": "claude-opus-5-5",
 				"date": "2026-11-29",
-				"verdict": "fail",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
 				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
-				"contract_sha256": "198b3f11bb7d50f4476cfff7dd04c168f0243eb1b14cdb09bbad0a9685debc01",
-				"status": "returned-to-writer",
-				"readyForKits": false,
-				"repairs": [
-					"discard-keeps-the-draft-but-blocks-sending: replace the trailing 'Also assert a draft in delivery failed ... can be discarded with v(2) and edit resets delivery to idle' with two explicit sub-cases on separate drafts, e.g. (a) repo.create(draft('d-b', 1000)); vb = (r) => ({ ...v(r), id: 'd-b' }); repo.reserve(vb(1), 'a'); repo.finish({ ...vb(1), attempt: 'a' }, { kind: 'failed' }) has revision 2 and delivery 'failed'; repo.discard(vb(2)) toMatchObject { status: 'discarded', delivery: 'idle', revision: 2 }. (b) repo.create(draft('d-c', 1000)); same reserve/finish failed with id 'd-c'; repo.edit({ ...v(2), id: 'd-c' }, message) toMatchObject { delivery: 'idle', status: 'draft', revision: 3 }."
-				]
+				"contract_sha256": "16fbcab2ce77758bfe67bb8003d225e90479786f3635ae46cbd574deb5977c02",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "198b3f11bb7d50f4476cfff7dd04c168f0243eb1b14cdb09bbad0a9685debc01",
+				"status": "review-complete",
+				"readyForKits": true
 			}
 		},
 		{
