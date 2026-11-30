@@ -170,13 +170,17 @@ test('invalid model selections persist an abandoned claim and a block without re
 	});
 	expect(await service.claim(sampleId, sampleToken)).toMatchObject({ status: 'held' });
 
+	await proveNeonReservation();
+});
+
+async function proveNeonReservation() {
 	const neon = pickTrackerModel({
 		model: 'gemini-4-neon:high',
 		answer: 'Approve Neon high',
 		answered_by: 'Daniel'
 	});
 	for (const approval of [
-		{ answer: 'Approve Neon high', answered_by: 'Chief of Staff' },
+		{ answer: 'Approve Neon high', answered_by: 'Chief of Staff', alias: true },
 		{
 			answer: 'Approve Neon high',
 			answered_by: 'Daniel',
@@ -188,7 +192,10 @@ test('invalid model selections persist an abandoned claim and a block without re
 			clocks: '{"answer":"a","answered_by":"a"}'
 		}
 	]) {
-		const fixture = dispatcherFixture({ item: approval, policy: { pickModel: () => neon } });
+		const pick = approval.alias
+			? { ...neon, rung: { ...neon.rung, model: 'gemini-4-neon-high' } }
+			: neon;
+		const fixture = dispatcherFixture({ item: approval, policy: { pickModel: () => pick } });
 		const { service: dispatch } = fixture;
 		await dispatch.request(sampleId, { source: 'manual', token: sampleToken });
 		const decision = await dispatch.claim(sampleId, sampleToken);
@@ -207,4 +214,4 @@ test('invalid model selections persist an abandoned claim and a block without re
 				}
 			});
 	}
-});
+}
