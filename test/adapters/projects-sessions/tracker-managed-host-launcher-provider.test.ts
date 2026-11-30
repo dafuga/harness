@@ -84,7 +84,11 @@ function pointLink(link: string, target: string) {
 	renameSync(`${link}.next`, link);
 }
 
-function launchInput(repo: string, runId: number, itemId: string): TrackerHostStartRequest {
+function launchInput(
+	repo: string,
+	runId: number,
+	itemId: string
+): Extract<TrackerHostStartRequest, { repo: string }> {
 	return {
 		node,
 		runId,
