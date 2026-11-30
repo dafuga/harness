@@ -31,6 +31,8 @@ export async function prepareManagedLaunch(
 	const worktree = await prepareTrackerWorkingDirectory(directory, input, signal);
 	if (typeof worktree !== 'string') return worktree;
 	const claude = input.backend === 'native' && input.selection.provider === 'claude';
+	// Claude and agy sign in through the Keychain, which MB2's `claude` tmux server cannot read.
+	const keychain = claude || (input.backend === 'native' && input.selection.provider === 'gemini');
 	const receipt: TrackerManagedReceipt = {
 		node: input.node,
 		key: input.key,
@@ -40,7 +42,7 @@ export async function prepareManagedLaunch(
 		tmux: managedSessionName(input.itemId, input.runId),
 		issuedAt: Date.now(),
 		...(claude && { checkClaudeStartup: true }),
-		...(claude && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
+		...(keychain && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
 	};
 	const detached = worktree === join(directory, 'worktree');
 	if (!detached)
