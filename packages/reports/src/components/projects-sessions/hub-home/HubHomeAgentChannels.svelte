@@ -161,8 +161,10 @@
 				<hx-ul class="po-items">
 					{#each connected as room (room.id)}
 						<hx-li class="po-item">
-							<hx-span class="po-item-title">{room.name}</hx-span>
-							<hx-span class="po-item-meta">{room.installation}</hx-span>
+							<hx-div class="po-item-text">
+								<hx-span class="po-item-title">{room.name}</hx-span>
+								<hx-span class="po-item-meta">{room.installation}</hx-span>
+							</hx-div>
 							<hx-button
 								class="po-action"
 								type="button"
