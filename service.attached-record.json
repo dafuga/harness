@@ -1,0 +1,129 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.attached-record",
+  "contract": {
+    "unit": "service.attached-record",
+    "symbol": "AttachedRecordService",
+    "states": [
+      {
+        "id": "describe-reports-missing-evidence-commit",
+        "title": "Says the evidence commit is not available when the evidence branch lacks it",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. tree.exists resolves false. Assert await service.describe(pointer) equals { pointer, integrity: 'metadata-only', problems: ['evidence commit aaaaaaa is not available; run harness history fetch'] } (the commit is shortened to 7 characters), tree.exists was called with COMMIT and tree.read and tree.git.attempt were not called."
+      },
+      {
+        "id": "describe-checks-the-pinned-evidence",
+        "title": "Refuses a pointer outside the pinned evidence history",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. Expected result is { pointer, integrity: 'metadata-only', problems: ['evidence commit is not part of the pinned evidence'] }. Case 1: new AttachedRecordService('/repo', null) -> that result and tree.contains not called. Case 2: new AttachedRecordService('/repo', 'p'.repeat(40)) with tree.contains resolving false -> that result and tree.contains called once with ('p'.repeat(40), COMMIT). Case 3: same pin with tree.contains resolving true continues to the manifest step (tree.git.attempt is called)."
+      },
+      {
+        "id": "describe-checks-the-manifest-hash",
+        "title": "Rejects a manifest that is missing, too small or does not hash to the pointer",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. Expected result is { pointer, integrity: 'metadata-only', problems: ['manifest does not match the hash in the note'] }. Case 1: tree.git.attempt resolves '16' and tree.read resolves Buffer.from('not the manifest') -> that result; tree.git.attempt was called with ['cat-file', '-s', COMMIT + ':records/r1/manifest.json'] and tree.read with (COMMIT, 'records/r1/manifest.json'). Case 2: tree.git.attempt resolves undefined -> that result and tree.read not called. Case 3: tree.git.attempt resolves '0' -> that result. Case 4: size '134217729' (over 128 MiB) -> that result."
+      },
+      {
+        "id": "describe-rejects-an-invalid-manifest",
+        "title": "Reports a manifest that hashes correctly but is not a valid manifest",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. tree.git.attempt resolves '2'; tree.read resolves Buffer.from('{}') and pointer.manifest = sha256('{}'). Assert describe resolves { pointer, integrity: 'metadata-only', problems: ['manifest is not valid'] } (no manifest or record keys). Repeat with bytes 'xx' (not JSON) and pointer.manifest = sha256('xx'): same result."
+      },
+      {
+        "id": "load-reads-each-record-once",
+        "title": "Shares one pending load between callers with the same pointer",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. tree.exists resolves false. const first = service.load(pointer); const second = service.load({ ...pointer }). Assert first === second (toBe), the awaited result has problems ['evidence commit aaaaaaa is not available; run harness history fetch'] and files equals new Map(), and tree.exists was called exactly once. A pointer with a different path ('records/r2') starts a new read (tree.exists called a second time)."
+      },
+      {
+        "id": "load-verifies-git-files-against-the-manifest",
+        "title": "Keeps matching git files and reports missing or altered ones",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. Create a fresh AttachedRecordService instance (load() caches promises by commit:path:manifest) and a fresh descriptor object with a fresh problems array (read() shallow-copies descriptor and pushes into descriptor.problems) for every case. For load states use a factory making a fresh descriptor = { pointer, integrity: 'metadata-only', problems: [], manifest: { schemaVersion: 1, record: 'rec1', source: { commit: COMMIT, tree: 'b'.repeat(40) }, status: 'passed', files: [FILE...] } } and vi.spyOn(service, 'describe').mockResolvedValue(descriptor) (the descriptor has no record, so no video references are resolved); tree.readMany resolves a Map from 'records/r1/<file path>' to the blob Buffer. Files: ok.txt = { path: 'ok.txt', sha256: sha256('hello'), bytes: 5, storage: 'git' }, bad.txt = { path: 'bad.txt', sha256: sha256('expected'), bytes: 8, storage: 'git' }, gone.txt = { path: 'gone.txt', sha256: sha256('x'), bytes: 1, storage: 'git' }. readMany resolves a Map with 'records/r1/ok.txt' -> Buffer 'hello' and 'records/r1/bad.txt' -> Buffer 'tampered' ('gone.txt' absent). Assert tree.readMany was called once with (COMMIT, ['records/r1/ok.txt', 'records/r1/bad.txt', 'records/r1/gone.txt']); the result problems equal ['bad.txt does not match its manifest', 'gone.txt is missing from the evidence branch'] in that order; result.files has 'ok.txt' -> Buffer 'hello' and 'bad.txt' -> Buffer 'tampered' but no 'gone.txt'. With only ok.txt the result equals { pointer, integrity: 'metadata-only', manifest: descriptor.manifest, problems: [], files: new Map([['ok.txt', Buffer.from('hello')]]) }."
+      },
+      {
+        "id": "load-checks-media-through-its-lfs-object",
+        "title": "Validates an LFS pointer and the local media bytes",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. Create a fresh AttachedRecordService instance (load() caches promises by commit:path:manifest) and a fresh descriptor object with a fresh problems array (read() shallow-copies descriptor and pushes into descriptor.problems) for every case. For load states use a factory making a fresh descriptor = { pointer, integrity: 'metadata-only', problems: [], manifest: { schemaVersion: 1, record: 'rec1', source: { commit: COMMIT, tree: 'b'.repeat(40) }, status: 'passed', files: [FILE...] } } and vi.spyOn(service, 'describe').mockResolvedValue(descriptor) (the descriptor has no record, so no video references are resolved); tree.readMany resolves a Map from 'records/r1/<file path>' to the blob Buffer. media = Buffer.from('video-bytes'); FILE = { path: 'clip.mp4', sha256: sha256(media), bytes: media.length, storage: 'lfs' }; the blob is the pointer text 'version https://git-lfs.github.com/spec/v1\\noid sha256:' + FILE.sha256 + '\\nsize ' + media.length + '\\n'. Case 1: lfsRead resolves media -> problems [], files has 'clip.mp4' -> media, lfsRead called once with FILE.sha256. Case 2: the pointer text names a different size or oid (or the blob is not a pointer) -> problems ['clip.mp4 does not match its manifest'] and lfsRead not called. Case 3: lfsRead resolves undefined -> problems ['media clip.mp4 is not available locally; run harness history fetch'] and no file kept. Case 4: lfsRead resolves Buffer.from('other-bytes') -> problems ['media clip.mp4 does not match its recorded hash']."
+      },
+      {
+        "id": "load-does-not-read-blobs-when-the-descriptor-has-problems",
+        "title": "Returns the descriptor problems without reading any file, and can drop media after checking",
+        "assert": "Test mocks: vi.mock('../../src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository', () => ({ EvidenceBranchRepository: class { tree = tree } })) and vi.mock('../../src/adapters/git-source-history/LfsAdapter', () => ({ LfsAdapter: class { read = lfsRead } })) where tree = { exists: vi.fn(async () => true), contains: vi.fn(async () => true), read: vi.fn(), readMany: vi.fn(), git: { attempt: vi.fn() } } and lfsRead = vi.fn() are declared with vi.hoisted. Import { AttachedRecordService } from '../../src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService'. sha256(x) = createHash('sha256').update(x).digest('hex'). COMMIT = 'a'.repeat(40); MANIFEST_BYTES = Buffer.from('manifest-bytes'); pointer = { commit: COMMIT, path: 'records/r1', manifest: sha256(MANIFEST_BYTES) }. service = new AttachedRecordService('/repo') unless a state says otherwise. Descriptor results are { pointer, integrity: 'metadata-only', problems, manifest?, record? }. Create a fresh AttachedRecordService instance (load() caches promises by commit:path:manifest) and a fresh descriptor object with a fresh problems array (read() shallow-copies descriptor and pushes into descriptor.problems) for every case. For load states use a factory making a fresh descriptor = { pointer, integrity: 'metadata-only', problems: [], manifest: { schemaVersion: 1, record: 'rec1', source: { commit: COMMIT, tree: 'b'.repeat(40) }, status: 'passed', files: [FILE...] } } and vi.spyOn(service, 'describe').mockResolvedValue(descriptor) (the descriptor has no record, so no video references are resolved); tree.readMany resolves a Map from 'records/r1/<file path>' to the blob Buffer. Case 1: describe resolves { pointer, integrity: 'metadata-only', problems: ['manifest is not valid'] } (no manifest) -> load resolves it with files equal to new Map() and tree.readMany not called; the same when the descriptor has a manifest but problems ['x'] (problems stay exactly ['x']). Case 2: new AttachedRecordService('/repo', undefined, { retainMedia: false }) with a good git file 'ok.txt' -> problems [] and result.files.size is 0; with a tampered file the problem 'ok.txt does not match its manifest' is still reported while result.files.size is 0."
+      }
+    ]
+  },
+  "responsibility": "Loads one attached record from Git and validates the manifest and every file it consists of.",
+  "source_paths": [
+    "src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService.ts",
+    "src/services/verification-evidence/history-status-service/attached-record-service/AttachedRecordService.types.ts",
+    "src/services/verification-evidence/history-status-service/attached-record-service/recordDescriptor.ts",
+    "src/services/verification-evidence/history-status-service/attached-record-service/recordReferences.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.lfs",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.evidence-manifest",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.history-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.lfs-pointer",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.seal-record",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.verification-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "reports.function.entity-lens",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.evidence-branch",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.verification-evidence-video-reference",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "validator.verification-record",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.attached-record.test.ts",
+    "specification/scenarios/examples-service.attached-record.json"
+  ],
+  "contract_sha256": "9ab88e7612f5acd95d548f193db2597eb5dbbb69c74e952c347a417b7dfd9d40",
+  "verified_by": [
+    {
+      "unit": "service.attached-record",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "9ab88e7612f5acd95d548f193db2597eb5dbbb69c74e952c347a417b7dfd9d40",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:22:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

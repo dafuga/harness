@@ -1,0 +1,158 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.planning-collaboration-design-canvas-service-design-canvas",
+  "replaces_contract_sha256": "af30d4defb96ceb5bbcda6e5234eaa8548a813216f9e8875e3c170a2ca5cd16a",
+  "contract": {
+    "unit": "service.planning-collaboration-design-canvas-service-design-canvas",
+    "symbol": "DesignCanvasService",
+    "verification_files": [
+      {
+        "path": "test/examples/design-canvas-service-fixtures.ts",
+        "role": "shared-fixture",
+        "max_lines": 200,
+        "states": [],
+        "notes": "Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...')."
+      },
+      {
+        "path": "test/examples/design-canvas-service-lifecycle.test.ts",
+        "role": "test",
+        "max_lines": 200,
+        "states": [
+          "create-writes-an-empty-canvas-manifest",
+          "names-lists-only-real-canvases-sorted",
+          "manifest-reports-missing-and-broken-canvases"
+        ]
+      },
+      {
+        "path": "test/examples/design-canvas-service-add.test.ts",
+        "role": "test",
+        "max_lines": 200,
+        "states": [
+          "add-creates-boards-and-keeps-the-order",
+          "add-refuses-bad-boards-and-leaves-the-canvas-unchanged"
+        ]
+      },
+      {
+        "path": "test/examples/design-canvas-service-update.test.ts",
+        "role": "test",
+        "max_lines": 200,
+        "states": [
+          "update-edits-title-position-and-order",
+          "update-refusals-leave-the-canvas-untouched"
+        ]
+      },
+      {
+        "path": "test/examples/design-canvas-service-read.test.ts",
+        "role": "test",
+        "max_lines": 200,
+        "states": [
+          "read-places-boards-and-reports-problems",
+          "read-refuses-a-linked-artboard-file"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "id": "create-writes-an-empty-canvas-manifest",
+        "title": "Creates the canvas folder with a tab-indented manifest and refuses a duplicate or bad name",
+        "assert": "File: test/examples/design-canvas-service-lifecycle.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards') returns join(root, 'designs/cards') and read('canvas.json') equals '{\\n\\t\"schemaVersion\": 1,\\n\\t\"title\": \"Cards\",\\n\\t\"artboards\": []\\n}\\n'. service.create('plain') uses the name as the title ('\"title\": \"plain\"'). Calling service.create('cards') again throws DesignCanvasError 'Canvas cards already exists.'. service.create('Bad Name'), service.create('../x') and service.create('') throw DesignCanvasError 'A canvas name is lower-case letters, digits and dashes.' and create nothing outside designs/. service.folder('cards') returns join(root, 'designs/cards')."
+      },
+      {
+        "id": "names-lists-only-real-canvases-sorted",
+        "title": "Lists canvas folders that have a canvas.json, sorted, and nothing else",
+        "assert": "File: test/examples/design-canvas-service-lifecycle.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) Before anything exists service.names() is [] (no designs folder). Then create 'zeta' and 'alpha' with service.create, mkdirSync(join(root, 'designs/empty')) (no canvas.json), mkdirSync(join(root, 'designs/Bad_Name')) with a canvas.json inside, and writeFileSync(join(root, 'designs/notes.txt'), 'x'). Assert service.names() equals ['alpha', 'zeta']."
+      },
+      {
+        "id": "manifest-reports-missing-and-broken-canvases",
+        "title": "Reads a manifest and explains a missing canvas, a bad name or an invalid file",
+        "assert": "File: test/examples/design-canvas-service-lifecycle.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards') then service.manifest('cards') equals { schemaVersion: 1, title: 'Cards', artboards: [] }. service.manifest('ghost') throws DesignCanvasError 'No canvas named ghost.'. service.manifest('Bad Name') throws 'A canvas name is lower-case letters, digits and dashes.'. After writeFileSync(join(root, 'designs/cards/canvas.json'), 'nope') manifest throws 'canvas.json is not JSON'; with '{\"schemaVersion\":2,\"title\":\"x\",\"artboards\":[]}' it throws 'schemaVersion must be 1'; with '{\"schemaVersion\":1,\"title\":\"\",\"artboards\":[]}' it throws 'every title needs 1-120 characters'."
+      },
+      {
+        "id": "add-creates-boards-and-keeps-the-order",
+        "title": "Adds a starter board and a sized board, honouring the title and order",
+        "assert": "File: test/examples/design-canvas-service-add.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'). const desktop = service.add('cards', 'Desktop', { title: 'Desktop cards' }) returns join(root, 'designs/cards/Desktop.html'); read('Desktop.html') contains '<meta name=\"artboard-size\" content=\"1440x900\">', '<title>Desktop cards</title>' and '<h1>Desktop cards</h1>'. service.add('cards', 'Mobile', { html: HTML, size: { width: 390, height: 844 }, order: 1 }) writes a file that contains '<head>\\n<meta name=\"artboard-size\" content=\"390x844\">' (the size meta is inserted after <head>). service.manifest('cards').artboards equals [{ file: 'Mobile.html', title: 'Mobile' }, { file: 'Desktop.html', title: 'Desktop cards' }] (a board without a title takes its name). service.names() is ['cards']."
+      },
+      {
+        "id": "add-refuses-bad-boards-and-leaves-the-canvas-unchanged",
+        "title": "Refuses duplicates, bad names, a missing canvas and more than 60 boards without writing",
+        "assert": "File: test/examples/design-canvas-service-add.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'); service.add('cards', 'A', {}); before = [read('canvas.json'), read('A.html')]. Each call throws DesignCanvasError: service.add('cards', 'a', {}) -> 'a.html is already on this canvas; use update.' (the match ignores letter case and the message names the new file name); service.add('cards', '../x', {}) -> 'An artboard name is letters, digits, dashes and underscores.'; service.add('ghost', 'A', {}) -> 'No canvas named ghost.'. After the calls [read('canvas.json'), read('A.html')] equals before and no other file exists in designs/cards. Then overwrite canvas.json with a manifest holding 60 artboards { file: 'b' + i + '.html', title: 'b' + i } (i 0 to 59) and assert service.add('cards', 'extra', {}) throws 'A canvas holds at most 60 artboards.' and no extra.html is written."
+      },
+      {
+        "id": "update-edits-title-position-and-order",
+        "title": "Retitles, places and reorders a board in the manifest",
+        "assert": "File: test/examples/design-canvas-service-update.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'); service.add('cards', 'A', {}); service.add('cards', 'B', {}). service.update('cards', 'B', { title: 'Wide', position: { x: 0, y: 900 } }) returns join(root, 'designs/cards/B.html'); the manifest artboards equal [{ file: 'A.html', title: 'A' }, { file: 'B.html', title: 'Wide', x: 0, y: 900 }]. service.update('cards', 'B', { position: null }) removes the position: artboards[1] equals { file: 'B.html', title: 'Wide' }. service.update('cards', 'B', { order: 1 }) makes the order ['B.html', 'A.html']. B.html's text is unchanged by these edits."
+      },
+      {
+        "id": "update-refusals-leave-the-canvas-untouched",
+        "title": "Refuses an unknown board, an out-of-range order and unsafe or unsized html",
+        "assert": "File: test/examples/design-canvas-service-update.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'); service.add('cards', 'A', {}); before = [read('canvas.json'), read('A.html')]. service.update('cards', 'Nope', {}) throws DesignCanvasError 'No artboard Nope on cards; use add.'. service.update('cards', 'A', { order: 9 }) throws '--order must be from 1 to 1.'. service.update('cards', 'A', { html: '<meta name=\"artboard-size\" content=\"390x844\"><script></script>' }) throws an error whose message matches /script/. service.update('cards', 'A', { html: HTML, order: 9 }) throws an error whose message matches /artboard-size/ (html without a declared size is refused). After all calls [read('canvas.json'), read('A.html')] equals before."
+      },
+      {
+        "id": "read-places-boards-and-reports-problems",
+        "title": "Returns the canvas with boards laid out in a row, hand-placed boards fixed, and a missing file flagged",
+        "assert": "File: test/examples/design-canvas-service-read.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'); service.add('cards', 'A', {}); service.add('cards', 'B', {}). Case 1: service.read('cards') equals { name: 'cards', title: 'Cards', boards: [{ file: 'A.html', title: 'A', width: 1440, height: 900, x: 0, y: 0, html: read('A.html'), problem: null }, { file: 'B.html', title: 'B', width: 1440, height: 900, x: 1520, y: 0, html: read('B.html'), problem: null }] } (the row advances by width + 80). Case 2: after service.update('cards', 'A', { position: { x: 100, y: 200 } }) board A has x 100, y 200 and board B has x 1620, y 0. Case 3: after rmSync(join(root, 'designs/cards/B.html')) board B has problem 'The artboard file is missing.', html '' and the default size 1440x900, while A is unchanged."
+      },
+      {
+        "id": "read-refuses-a-linked-artboard-file",
+        "title": "Never follows a link out of the canvas folder",
+        "assert": "File: test/examples/design-canvas-service-read.test.ts (<=200 lines; Shared fixture in test/examples/design-canvas-service-fixtures.ts (imported as './design-canvas-service-fixtures'): root = await createTempDirectory('design-') (from '../support/temporary') removed in afterEach with rmSync(root, { recursive: true, force: true }); service = new DesignCanvasService(root) (from '../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService'); DesignCanvasError from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError' (name 'DesignCanvasError'); read(name) = readFileSync(join(root, 'designs/cards', name), 'utf8'); HTML = '<!doctype html><html><head><title>t</title></head><body>Hi</body></html>'. Real files in the temp directory are used; there are no fakes (if vi.mock were ever used, paths must be relative to test/examples/, e.g. '../../src/...').) service.create('cards', 'Cards'); service.add('cards', 'A', {}); writeFileSync(join(root, 'secret.html'), 'secret'); rmSync(join(root, 'designs/cards/A.html')); symlinkSync(join(root, 'secret.html'), join(root, 'designs/cards/A.html')). Assert service.read('cards') throws DesignCanvasError whose message ends with 'A.html is not a regular file.' (it starts with the full path) and the text 'secret' is not in the error."
+      }
+    ]
+  },
+  "responsibility": "Reads and changes the canvases committed under a project\u2019s designs folder.",
+  "source_paths": [
+    "src/services/planning-collaboration/design-canvas-service/DesignCanvasService.ts",
+    "src/services/planning-collaboration/design-canvas-service/DesignCanvasService.types.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "reports.function.planning-collaboration-canvas-boards",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "reports.function.planning-collaboration-canvas-manifest",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.planning-collaboration-design-canvas-service-artboard-source",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.planning-collaboration-design-canvas-service-design-files",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.planning-collaboration-design-canvas-service-edit-artboard",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/design-canvas-service-fixtures.ts",
+    "test/examples/design-canvas-service-lifecycle.test.ts",
+    "test/examples/design-canvas-service-add.test.ts",
+    "test/examples/design-canvas-service-update.test.ts",
+    "test/examples/design-canvas-service-read.test.ts",
+    "specification/scenarios/examples-service.planning-collaboration-design-canvas-service-design-canvas.json"
+  ],
+  "verified_by": [
+    {
+      "unit": "service.planning-collaboration-design-canvas-service-design-canvas",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "00ab447e17687b74a22b26d257f79d2385c77cd46d39cce80681a1e86a744243",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T12:18:19Z",
+      "verdict": "pass",
+      "reason": "Independently verified against #624 commit 7fc26f6d8f60351e6740d88484f857116fd56572, held-180.json (af30d4defb96ceb5bbcda6e5234eaa8548a813216f9e8875e3c170a2ca5cd16a), and eligible.py. Unit, symbol, source_commit, source_paths, responsibility, dependencies, and replaces_contract_sha256 match exactly. All 9 state IDs, titles, and behavioral assertions match the original entry and the #624 implementation across DesignCanvasService, DesignCanvasService.types, designFiles, artboardSource, editArtboard, starterArtboard, canvasManifest, canvasBoards, artboardSize, artboardViolations, DesignCanvasError, and test/support/temporary. Tests are cleanly split across 4 kebab-case test files plus 1 shared fixture under test/examples/ (each realistically <=200 lines, all states uniquely assigned with matching File prefixes, all listed in verification_paths with the scenario file, and exact relative import/mock paths from test/examples/). Recomputed contract_sha256 matches 00ab447e17687b74a22b26d257f79d2385c77cd46d39cce80681a1e86a744243.",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "00ab447e17687b74a22b26d257f79d2385c77cd46d39cce80681a1e86a744243"
+}

@@ -1,0 +1,76 @@
+{
+  "unit": "adapter.execution-runtimes-container-cdp-adapter-web-socket-frames",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/adapters/execution-runtimes/container-cdp-adapter/webSocketFrames.ts"
+  ],
+  "verification_paths": [
+    "test/examples/adapter.execution-runtimes-container-cdp-adapter-web-socket-frames.test.ts",
+    "specification/scenarios/examples-adapter.execution-runtimes-container-cdp-adapter-web-socket-frames.json"
+  ],
+  "responsibility": "Encode masked client frames and decode bounded, fragmented server frames.",
+  "dependencies": [
+    {
+      "unit": "adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "adapter.execution-runtimes-container-cdp-adapter-web-socket-frames",
+    "symbol": "clientFrame",
+    "states": [
+      {
+        "id": "client-frame-small-payload-is-masked",
+        "title": "A small payload gets a 2-byte header, 4-byte mask and masked body",
+        "assert": "frame = clientFrame(1, Buffer.from('hello')). frame.length === 2 + 4 + 5; frame[0] === 0x81; frame[1] === 0x80 | 5. Unmask: bytes 6.. XOR frame[2 + (i % 4)] equals Buffer 'hello'. Input payload buffer is not mutated."
+      },
+      {
+        "id": "client-frame-medium-payload-uses-16-bit-length",
+        "title": "126..65535 bytes use marker 126 and a 16-bit length",
+        "assert": "payload = Buffer.alloc(300, 7); frame = clientFrame(2, payload). frame[0] === 0x82; frame[1] === 0x80 | 126; frame.readUInt16BE(2) === 300; frame.length === 4 + 4 + 300. Length exactly 125 uses a 2-byte header (frame[1] === 0x80 | 125); length 126 uses marker 126."
+      },
+      {
+        "id": "client-frame-large-payload-uses-64-bit-length",
+        "title": "65536+ bytes use marker 127 and a 64-bit length",
+        "assert": "payload = Buffer.alloc(65_536, 1); frame = clientFrame(1, payload). frame[1] === 0x80 | 127; frame.readBigUInt64BE(2) === 65536n; frame.length === 10 + 4 + 65536. Length 65535 still uses marker 126."
+      },
+      {
+        "id": "read-frames-delivers-complete-text-messages-and-returns-remainder",
+        "title": "readFrames delivers each complete frame and returns the unread remainder",
+        "assert": "stream = new PassThrough() cast Duplex; handlers = { message: vi.fn(), close: vi.fn() }; closed = vi.fn(). buffer = Buffer.concat([frame1 [0x81,0x02,'h','i'], frame2 [0x81,0x01,'x'], partial [0x81,0x05,'a','b']]). rest = readFrames(buffer, stream, handlers, closed). message called with 'hi' then 'x'; rest equals Buffer [0x81,0x05,'a','b']; closed not called. Server frames of 126-byte (marker 126) and 127-marker length are also decoded (build with a 200-byte payload and assert message receives it)."
+      },
+      {
+        "id": "read-frames-joins-fragmented-messages",
+        "title": "Fragments are buffered until the final frame",
+        "assert": "First call with frame [0x01,0x02,'h','e'] (text, not final) -> message not called. Second call, same stream object, with continuation frame [0x80,0x03,'l','l','o'] (opcode 0, final) -> message called once with 'hello'. A separate stream's fragments are not mixed in."
+      },
+      {
+        "id": "read-frames-answers-ping-and-ignores-control-frames",
+        "title": "A ping is answered with a masked pong; other control frames are ignored",
+        "assert": "stream = { write: vi.fn() } cast Duplex. readFrames(Buffer [0x89,0x02,'p','q'], stream, handlers, closed): stream.write called once with a Buffer whose [0] === 0x8a and [1] === 0x82 and unmasked payload 'pq'; message not called. A pong frame [0x8a,0x00] causes no write and no message."
+      },
+      {
+        "id": "read-frames-signals-close-on-close-frame-or-oversize",
+        "title": "A close frame or an oversized frame calls closed and clears the buffer",
+        "assert": "readFrames(Buffer [0x88,0x00, 0x81,0x01,'x'], stream, handlers, closed) returns an empty Buffer, closed called once and message not called. An oversized frame header Buffer [0x81, 127, ...8-byte big-endian length 20*1024*1024] (no body) calls closed once and returns empty buffer (reported without waiting for the body). A buffer shorter than 2 bytes returns itself and calls nothing."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "adapter.execution-runtimes-container-cdp-adapter-web-socket-frames",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-2.json",
+      "contract_sha256": "c34867488e03a2e0892c64097d5dbf65583be84e8b1197ddba661c8f1cec6e53",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "c34867488e03a2e0892c64097d5dbf65583be84e8b1197ddba661c8f1cec6e53"
+}

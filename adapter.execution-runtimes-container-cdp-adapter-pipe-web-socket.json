@@ -1,0 +1,82 @@
+{
+  "unit": "adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/adapters/execution-runtimes/container-cdp-adapter/pipeWebSocket.ts",
+    "src/adapters/execution-runtimes/container-cdp-adapter/pipeWebSocket.types.ts"
+  ],
+  "verification_paths": [
+    "test/examples/adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket.test.ts",
+    "specification/scenarios/examples-adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket.json"
+  ],
+  "responsibility": "Open a WebSocket client over an existing byte stream and verify its handshake.",
+  "dependencies": [
+    {
+      "unit": "adapter.execution-runtimes-container-cdp-adapter-web-socket-frames",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket",
+    "symbol": "pipeWebSocket",
+    "states": [
+      {
+        "id": "sends-upgrade-request-with-key",
+        "title": "Writes a WebSocket upgrade request for the path",
+        "assert": "stream = custom Duplex that records writes (as in the pipe-http test), handlers = { message: vi.fn(), close: vi.fn() }. Call pipeWebSocket(stream, '/devtools/page/A', handlers) and do not answer. written[0] starts with 'GET /devtools/page/A HTTP/1.1\\r\\nHost: 127.0.0.1:9222\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Key: ' and ends with '\\r\\nSec-WebSocket-Version: 13\\r\\n\\r\\n'; the key matches /^[A-Za-z0-9+\\/]{22}==$/."
+      },
+      {
+        "id": "resolves-socket-after-valid-handshake-and-send-masks-frames",
+        "title": "Resolves after a 101 with the right accept hash, and send writes a masked text frame",
+        "assert": "Parse the key from written[0]; accept = createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64'). stream.push('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nSec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n'). socket = await promise. socket.send('hi') writes a Buffer where [0] === 0x81, [1] === 0x82 (masked, length 2) and unmasking bytes 6..7 with mask bytes 2..5 gives 'hi'."
+      },
+      {
+        "id": "delivers-frames-that-follow-the-handshake-in-same-chunk",
+        "title": "Server frames arriving with or after the handshake reach handlers.message",
+        "assert": "Handshake reply and an unmasked text frame Buffer [0x81, 0x03, 'a','b','c'] pushed as one concatenated chunk. After await promise, handlers.message called once with 'abc'. A second later push of frame [0x81,0x02,'o','k'] calls message with 'ok'."
+      },
+      {
+        "id": "rejects-on-wrong-accept-or-non-101",
+        "title": "Rejects when the status is not 101 or the accept header does not match",
+        "assert": "Push 'HTTP/1.1 200 OK\\r\\n\\r\\n' -> promise rejects ExpectedCliError 'DevTools refused the connection.' and stream destroyed. Fresh stream, push 'HTTP/1.1 101 Switching Protocols\\r\\nSec-WebSocket-Accept: wrong\\r\\n\\r\\n' -> same rejection. handlers.close not called in either case."
+      },
+      {
+        "id": "rejects-on-oversized-handshake",
+        "title": "Rejects when 16 KiB arrive without a header terminator",
+        "assert": "push Buffer.alloc(16*1024+1, 0x61). Rejects ExpectedCliError 'Bad DevTools reply.'; stream destroyed."
+      },
+      {
+        "id": "stream-close-and-error-before-open-reject",
+        "title": "A pipe that closes or errors before the handshake rejects",
+        "assert": "stream.emit('close') -> rejects 'The browser pipe closed.'. Fresh stream: stream.emit('error', new Error('x')) -> rejects 'The browser pipe failed.'."
+      },
+      {
+        "id": "close-after-open-calls-close-handler",
+        "title": "After the socket is open, a closed pipe, error or close frame calls handlers.close instead of rejecting",
+        "assert": "Open the socket via valid handshake. stream.emit('close') -> handlers.close called once, no rejection. Fresh open socket: push close frame Buffer [0x88, 0x00] -> handlers.close called and stream destroyed. Fresh open socket: stream.emit('error', new Error('x')) -> handlers.close called."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "adapter.execution-runtimes-container-cdp-adapter-pipe-web-socket",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-2.json",
+      "contract_sha256": "95294085b89acf7a87a29814d56c97d096588466deaf4b2312d7f60e6ee76276",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "95294085b89acf7a87a29814d56c97d096588466deaf4b2312d7f60e6ee76276"
+}

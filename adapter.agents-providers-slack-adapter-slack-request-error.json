@@ -1,0 +1,47 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "adapter.agents-providers-slack-adapter-slack-request-error",
+  "contract": {
+    "unit": "adapter.agents-providers-slack-adapter-slack-request-error",
+    "symbol": "SlackRequestError",
+    "states": [
+      {
+        "id": "sets-code-and-message-without-retry-after",
+        "title": "Constructor sets code and Error message to the failure code with retryAfterMs undefined when omitted",
+        "assert": "Import { SlackRequestError } from '../../src/adapters/agents-providers/slack-adapter/SlackRequestError'. Construct const err = new SlackRequestError('provider-refused'). Assert err instanceof Error is true, err instanceof SlackRequestError is true, err.code === 'provider-refused', err.message === 'provider-refused', err.name === 'Error', and err.retryAfterMs === undefined."
+      },
+      {
+        "id": "preserves-optional-retry-after-ms",
+        "title": "Constructor preserves optional retryAfterMs alongside code and message",
+        "assert": "Import { SlackRequestError } from '../../src/adapters/agents-providers/slack-adapter/SlackRequestError'. Construct const err = new SlackRequestError('rate-limited', 4500). Assert err instanceof Error is true, err instanceof SlackRequestError is true, err.code === 'rate-limited', err.message === 'rate-limited', and err.retryAfterMs === 4500."
+      }
+    ]
+  },
+  "responsibility": "Owns the SlackRequestError integration boundary.",
+  "source_paths": [
+    "src/adapters/agents-providers/slack-adapter/SlackRequestError.ts"
+  ],
+  "dependencies": [
+    "function.agents-providers-platform-adapter-types"
+  ],
+  "verification_paths": [
+    "test/examples/adapter.agents-providers-slack-adapter-slack-request-error.test.ts",
+    "specification/scenarios/examples-adapter.agents-providers-slack-adapter-slack-request-error.json"
+  ],
+  "contract_sha256": "ac56ba5833927c9205ba9a0d311ae94ec7eaa93b50bac1ca6723320ff09977f8",
+  "verified_by": [
+    {
+      "unit": "adapter.agents-providers-slack-adapter-slack-request-error",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-2.json",
+      "contract_sha256": "ac56ba5833927c9205ba9a0d311ae94ec7eaa93b50bac1ca6723320ff09977f8",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:27:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

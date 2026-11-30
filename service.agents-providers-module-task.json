@@ -1,0 +1,160 @@
+{
+  "source_commit": "33b1063f363f7ed054d852a249e6dc1d10f954b3",
+  "unit": "service.agents-providers-module-task",
+  "replaces_contract_sha256": "c9b0b9c9514aa0695fcd027e583c25d81bda8c01b9ed538725d91e8ce185f34f",
+  "contract": {
+    "unit": "service.agents-providers-module-task",
+    "symbol": "ModuleTaskService",
+    "states": [
+      {
+        "id": "feature-is-immutable-once-committed",
+        "title": "a feature can be repeated unchanged but not changed",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). Assert (await service.feature(checkoutFeature)).value equals checkoutFeature (service.feature returns { value, commit } from repository.update), and calling it a second time with the same object succeeds and (await service.list()).features still has length 1. Then assert await expect(service.feature({ id: 'checkout', goal: 'Changed goal', tldr: 'Changed context' })).rejects.toThrow('Feature context is immutable; use a new feature id.'). Assert a feature with an invalid id or empty goal rejects with a zod error (e.g. service.feature({ id: 'checkout', goal: '', tldr: 'x' }) rejects)."
+      },
+      {
+        "id": "add-admits-task-with-hash-and-module-files",
+        "title": "add records a queued task for an active registered module with its contract hash and source files",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await service.feature(checkoutFeature); const added = await service.add(input). Assert added.task.status is 'queued', added.task.attempts and reviews and claimHistory are [], added.task.feature toEqual checkoutFeature, added.task.module.id is input.module, added.task.module.files toEqual ['src/orders.ts'], added.task.sourceCommit is f.source, added.task.contractHash equals createHash('sha256').update(stableJson(input.wantedContract)).digest('hex') (stableJson from '../../src/utils/development-tooling/stableJson'), added.task.estimatedDifficulty is 'small' (one file), and added.commit is a 40-character hex string. Then (await service.list()).tasks has length 1 and (await service.show(input.id)).task.id is input.id."
+      },
+      {
+        "id": "add-rejects-bad-admissions",
+        "title": "add rejects an unknown module, a duplicate id and a task whose feature was never committed",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). Before any feature exists, assert await expect(service.add(input)).rejects.toThrow('Commit the shared feature goal and TLDR with task feature first.'). Then await service.feature(checkoutFeature) and assert service.add({ ...input, module: 'service.missing' }) rejects with 'Task module must be active and registered at the committed source revision.'. Add the task once, then assert adding the same input again rejects with 'Task id already exists; wanted contracts are immutable.'. Assert service.add({ ...input, wantedContract: undefined }) rejects with a message containing 'wantedContract'."
+      },
+      {
+        "id": "add-verification-only-limits-files",
+        "title": "a verification-only task writes only its verification files and needs a declared check",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await service.feature(checkoutFeature). Assert service.add({ ...input, id: 'orders-examples', verificationOnly: true }) rejects with 'Verification-only tasks require verificationFiles and a declared check.'. Then const files = ['src/orders.test.ts', 'src/orders.test.ts']; const added = await service.add({ ...input, id: 'orders-examples', verificationOnly: true, verificationFiles: files, check: { argv: ['bun', 'test', files[0]] } }); assert added.task.module.files toEqual ['src/orders.test.ts'] (deduplicated, owned source excluded) and added.task not to have property 'verificationOnly'."
+      },
+      {
+        "id": "show-and-prompt-reject-unknown-task",
+        "title": "show and prompt reject an unknown id",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await expect(service.show('nope')).rejects.toThrow('Task nope does not exist.') and the same for service.prompt('nope'). Assert (await service.list()) toEqual { features: [], tasks: [], commit: <value returned by the repository for an empty queue> } by checking list().features and list().tasks are []."
+      },
+      {
+        "id": "prompt-has-goal-brief-and-contract",
+        "title": "prompt starts with the feature goal and TLDR, names the module files and embeds the wanted contract",
+        "assert": "Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await service.feature(checkoutFeature); await service.add(input); const prompt = await service.prompt(input.id). Assert prompt.startsWith('Overall goal: Reliable checkout\\nFeature TLDR: Build validated orders.\\n'), prompt contains 'Allowed task files: src/orders.ts', 'Module: ' + input.module, 'Task: ' + input.title + ' (' + input.id + ')', 'Wanted contract:\\n' + stableJson(input.wantedContract), 'Original source revision: ' + f.source, 'Current repair source revision: ' + f.source, 'contract SHA256: ', and the sentence 'Your only channel is Harness: put questions, blockers and contract doubts in your final message; do not contact anyone or any other service.'. Assert it does not contain 'Latest review feedback:' and (since input has no check) does not contain 'Harness runs the declared check after your turn'."
+      },
+      {
+        "id": "prompt-rejects-tampered-contract-hash",
+        "title": "moduleTaskPrompt refuses a task whose wanted contract no longer matches its hash",
+        "assert": "Import { moduleTaskPrompt } from '../../src/services/agents-providers/module-task-service/taskPrompt', { stableJson } from '../../src/utils/development-tooling/stableJson', and { ExpectedCliError } from '../../src/core/development-tooling/errors'. Build a minimal task cast as ModuleTask: { id: 't1', title: 'T', instructions: 'Do it', feature: { id: 'f', goal: 'G', tldr: 'S' }, module: { id: 'm.one', goal: 'MG', files: ['src/a.ts', 'src/b.ts'] }, wantedContract: { responsibility: 'r', inputs: [], outputs: [{ name: 'o', description: 'd' }], errors: [] }, contractHash: 'f'.repeat(64), sourceCommit: 'a'.repeat(40), reviews: [], check: undefined }. Assert moduleTaskPrompt(task, 'c'.repeat(40)) throws ExpectedCliError with message 'Wanted contract hash does not match the committed task.'. Then set contractHash to createHash('sha256').update(stableJson(task.wantedContract)).digest('hex'), add check: { argv: ['bun','test'] }, repairCommit: 'b'.repeat(40) and reviews: [{ feedback: 'Fix the edge case' }] and assert the prompt contains 'Allowed task files: src/a.ts, src/b.ts', 'Harness runs the declared check after your turn and can return failures for repair.', 'Current repair source revision: ' + 'b'.repeat(40), 'Latest review feedback: Fix the edge case' and 'Committed task: ' + 'c'.repeat(40) + ' on refs/harness/tasks; contract SHA256: ' + contractHash."
+      },
+      {
+        "id": "task-selection-auto-and-exact-models",
+        "title": "taskSelection lets auto pick Luna or Haiku and keeps exact models with their effort",
+        "assert": "Import { taskSelection } from '../../src/services/agents-providers/module-task-service/taskPrompt'. Assert toEqual { provider: 'codex', model: 'gpt-6-luna', intelligence: 'medium' } for ({ model: 'auto' }) and ({ model: 'auto', verificationFiles: ['src/orders.test.ts'] }). Assert toEqual { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' } for ({ model: 'auto', verificationFiles: ['src/orders.spec.ts'] }), for ({ model: 'auto', verificationFiles: ['tests/e2e/orders.ts'] }) and for ({ model: 'auto' }, true) (claudeOnly). Assert ({ model: 'gpt-6-luna', intelligence: 'max' }) toEqual { provider: 'codex', model: 'gpt-6-luna', intelligence: 'max' }; ({ model: 'claude-x' }) toEqual { provider: 'claude', model: 'claude-x', intelligence: 'medium' }; ({ model: 'gemini-4-neon' }) toEqual { provider: 'gemini', model: 'gemini-4-neon', intelligence: 'medium' }; ({ model: 'custom', provider: 'codex' }) gives provider 'codex'."
+      },
+      {
+        "id": "task-selection-rejects-bad-choices",
+        "title": "taskSelection rejects auto with explicit choices, unknown providers and Claude ultra",
+        "assert": "Import { taskSelection } from '../../src/services/agents-providers/module-task-service/taskPrompt' and { ExpectedCliError } from '../../src/core/development-tooling/errors'. Assert taskSelection({ model: 'auto', intelligence: 'high' }) and taskSelection({ model: 'auto', provider: 'claude' }) both throw ExpectedCliError 'Set an explicit model before provider or intelligence; auto owns both choices.'. Assert taskSelection({ model: 'mystery-model' }) throws 'Set provider for this exact model id.'. Assert taskSelection({ model: 'claude-haiku-5-5', intelligence: 'ultra' }) throws 'Claude does not support ultra intelligence.'."
+      },
+      {
+        "id": "retry-requeues-failed-task-and-keeps-history",
+        "title": "retry puts a failed task back in the queue, keeping its result as an attempt and its claim in history",
+        "assert": "Note: ProcessIdentityAdapter is mocked file-wide via vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', ...) with a hoisted findMock whose default implementation delegates to the real ProcessIdentityAdapter (loaded via vi.importActual('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter')) so service.repository.owner() works normally in retry states; only retryable-task-checks-process-identity overrides findMock with mockReturnValueOnce. Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await service.feature(checkoutFeature); await service.add(input). Using service.repository.update((q) => { ... }) set q.tasks[0].status = 'failed', q.tasks[0].result = { provider: 'codex', model: 'gpt-6-luna', intelligence: 'medium', reportedModel: null, text: 'boom', worktree: '/w', changedFiles: [], fallback: false, finishedAt: new Date().toISOString(), executions: [] }, and q.tasks[0].claim = { worker: 'w1', token: '733715ae-dd63-4896-b94b-58a51d693a58', startedAt: new Date().toISOString(), owner: { workspace: (await service.repository.owner()).workspace, pid: 1, startedAt: 'x' } }. await service.retry(input.id). Assert the task read back with show has status 'queued', no claim and no result, attempts.length 1 with attempts[0].text 'boom', claimHistory.length 1 with claimHistory[0].token the token above and claimHistory[0].recoveredAt undefined (the task was failed, not running)."
+      },
+      {
+        "id": "retry-refuses-active-or-unknown-owner",
+        "title": "retry refuses a queued task, an unknown id and a running task owned by a live process",
+        "assert": "Note: ProcessIdentityAdapter is mocked file-wide via vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', ...) with a hoisted findMock whose default implementation delegates to the real ProcessIdentityAdapter (loaded via vi.importActual('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter')) so service.repository.owner() works normally in retry states; only retryable-task-checks-process-identity overrides findMock with mockReturnValueOnce. Fixture: import { moduleTaskFixture } from '../support/moduleTaskFixture' and { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService'; const f = await moduleTaskFixture() (a real temporary git repo with an active orders module and an input() helper that writes a valid task input file; dispose it with await f.dispose() in finally); const service = new ModuleTaskService(f.root); const checkoutFeature = { id: 'checkout', goal: 'Reliable checkout', tldr: 'Build validated orders.' }; const input = JSON.parse(await readFile(await f.input(), 'utf8')). await service.feature(checkoutFeature); await service.add(input). Assert service.retry(input.id) on the queued task rejects with 'Task cannot be retried while its owner is active, unknown or in another clone.', and service.retry('nope') rejects with the same message. Then set the task running with a claim whose owner is await service.repository.owner() (the live test process: same workspace, pid and startedAt) and assert retry rejects with the same message."
+      },
+      {
+        "id": "retryable-task-checks-process-identity",
+        "title": "retryableTask allows failed tasks and running tasks whose owner process is gone or reused",
+        "assert": "Import { retryableTask } from '../../src/services/agents-providers/module-task-service/retryableTask'. File-wide hoisted mock: const { findMock } = vi.hoisted(() => ({ findMock: vi.fn() })); vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', async () => { const actual = await vi.importActual<typeof import('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter')>('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter'); const real = new actual.ProcessIdentityAdapter(); findMock.mockImplementation((pid: number) => real.find(pid)); return { ProcessIdentityAdapter: class { find = findMock } }; }); (delegating to the real adapter by default so service.repository.owner() still works in retry states; clear call history before this state and use synchronous findMock.mockReturnValueOnce(...) \u2014 ProcessIdentityAdapter.find is synchronous, not async). Build tasks cast as ModuleTask: running = { status: 'running', claim: { owner: { workspace: 'ws', pid: 42, startedAt: 'T1' } } }. Assert retryableTask({ status: 'failed' }, 'ws') is true without calling findMock; retryableTask({ status: 'queued' }, 'ws') is false; retryableTask(running, 'other-ws') is false and findMock not called; findMock.mockReturnValueOnce({ exists: false, startedAt: null }) gives true and findMock was called with 42; findMock.mockReturnValueOnce({ exists: true, startedAt: 'T2' }) gives true (PID reused); findMock.mockReturnValueOnce({ exists: true, startedAt: 'T1' }) gives false; findMock.mockReturnValueOnce({ exists: true, startedAt: null }) gives false; findMock.mockReturnValueOnce({ exists: undefined, startedAt: null }) (neither true nor false) gives false."
+      },
+      {
+        "id": "queued-task-builds-record",
+        "title": "queuedTask builds the stored record from input, feature and unit",
+        "assert": "Import { queuedTask } from '../../src/services/agents-providers/module-task-service/queuedTask', { stableJson } from '../../src/utils/development-tooling/stableJson', and { ExpectedCliError } from '../../src/core/development-tooling/errors'. Fake unit = { id: 'service.orders', responsibility: 'Validate orders', owns: { source: ['src/a.ts', 'src/b.ts', 'src/c.ts'] } } cast as ComponentManifest, feature = { id: 'checkout', goal: 'G', tldr: 'T' }, input = { id: 't1', title: 'T', feature: 'checkout', module: 'service.orders', instructions: 'Do it', wantedContract: { responsibility: 'r', inputs: [], outputs: [{ name: 'o', description: 'd' }], errors: [] }, model: 'auto', verificationFiles: ['test/a.test.ts'] }. Call queuedTask(input, feature, unit, 'a'.repeat(40)). Assert module toEqual { id: 'service.orders', goal: 'Validate orders', files: ['src/a.ts', 'src/b.ts', 'src/c.ts', 'test/a.test.ts'] }, estimatedDifficulty 'medium' (4 files), status 'queued', attempts/reviews/claimHistory [], sourceCommit 'a'.repeat(40), feature toEqual feature, createdAt is an ISO string, contractHash is the sha256 hex of stableJson(input.wantedContract). With input.moduleGoal = 'Custom goal' module.goal is 'Custom goal'; with input.estimatedDifficulty = 'large' that value is kept; with verificationOnly: true and no check it throws ExpectedCliError 'Verification-only tasks require verificationFiles and a declared check.'."
+      }
+    ]
+  },
+  "responsibility": "Admit immutable module tasks with wanted contracts, shared feature context and module goals, and recover confirmed abandoned claims.",
+  "source_paths": [
+    "src/services/agents-providers/ModuleTaskService.ts",
+    "src/services/agents-providers/module-task-service/queuedTask.ts",
+    "src/services/agents-providers/module-task-service/retryableTask.ts",
+    "src/services/agents-providers/module-task-service/taskPrompt.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.commit-tree",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.process-identity",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agents-providers-mock-mode-planning-rule",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.stable-json",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.unit-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.agents-providers-module-task",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.unit-registry",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-analytics",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-analytics-service-model-run-record",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-service-review-module-task",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.agents-providers-module-task.test.ts",
+    "specification/scenarios/examples-service.agents-providers-module-task.json"
+  ],
+  "contract_sha256": "dfd74abf8433a507bca47a3312e62a69449a91aa3857cb810f80ab08b75aa748",
+  "verified_by": [
+    {
+      "unit": "service.agents-providers-module-task",
+      "source": "dafuga/harness@33b1063f363f7ed054d852a249e6dc1d10f954b3",
+      "wave": "wave-3.json",
+      "contract_sha256": "dfd74abf8433a507bca47a3312e62a69449a91aa3857cb810f80ab08b75aa748",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T12:57:10Z",
+      "verdict": "pass",
+      "reason": "Independently verified against main 33b1063f363f7ed054d852a249e6dc1d10f954b3: source_commit, replaces_contract_sha256 (c9b0b9c9...), and sorted-key compact JSON contract_sha256 (dfd74abf...) all match; all 13 state IDs are preserved in order and every assertion matches ModuleTaskService, queuedTask, retryableTask, taskPrompt (including the new gemini- prefix mapping in taskSelection), and moduleTaskFixture; all 8 relative import/vi.mock paths resolve from test/examples/ to real .ts files; source_paths, dependencies, responsibility, and verification_paths match specification/units/service.agents-providers-module-task.json. Note: live open PR #621 (fix/tracker-codex-only) will change ModuleTaskService.prepare and taskSelection's second parameter from claudeOnly?: boolean to preferredProvider?: TaskSelection['provider'] if merged, which will require refreshing this contract again.",
+      "repairs": []
+    }
+  ]
+}

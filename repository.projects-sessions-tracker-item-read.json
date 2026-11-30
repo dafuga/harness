@@ -1,0 +1,216 @@
+{
+  "source_commit": "33b1063f363f7ed054d852a249e6dc1d10f954b3",
+  "unit": "repository.projects-sessions-tracker-item-read",
+  "replaces_contract_sha256": "9aabe81dc00787d97dedd1fa8e0f59e740d3a17e3ff8263e2f68ed2940d206bf",
+  "contract": {
+    "unit": "repository.projects-sessions-tracker-item-read",
+    "symbol": "TrackerItemReadRepository",
+    "states": [
+      {
+        "id": "get-resolves-exact-id-and-prefix-with-notes",
+        "title": "get normalizes the id, returns public fields, ordered notes and a redacted callback",
+        "assert": "Fixture (import { trackerReadFixture, insertItem, NOW } from '../repositories/projects-sessions/trackerItemReadFixture'): const fixture = trackerReadFixture() gives { database, repository } where database is new DatabaseSync(':memory:') initialized by new TrackerSchemaAdapter(database, { now: () => NOW }).initialize() and seeded with items abc100 (blocked, needs_daniel 1, question 'Approve?', owner 'operator', parent 'fixture-parent', callback JSON {url: 'https://fixture-user:fixture-pass@callback.example.test:8443/fixture-path?fixture=query#fixture-fragment', node: 'fixture-node'}), abc100more ('Timestamp today', callback {cmd: 'synthetic-command-with-arguments', node: 'worker'}), abc200 (done), abc300 (ignored), abc400 (resolved), def100 (in_progress plan), def200/def300/def400 (recurring), xyz100, xyz200, xyz300 (deleted), xyz400 (null title), plus item_notes rows for abc100 (hlc '000000000002000-000000-beta' Later note, '000000000001000-000001-alpha' First note, 'legacy-invalid' with node null 'Older format') and abc100more. Close the database afterEach. Assert fixture.repository.get('  ABC100 ') has id 'abc100', title 'Blocked item', status 'blocked', stage 'idea', needs_daniel true, resolved false, sensitive true, schedule_off false, due '2026-06-30', owner 'operator', parent 'fixture-parent', blocked_reason 'Needs a plan', question 'Approve?', notes 'Original note', and notes_log toEqual [{ at: '1970-01-01T00:00:01.000Z', node: 'alpha', text: 'First note' }, { at: '1970-01-01T00:00:02.000Z', node: 'beta', text: 'Later note' }, { at: '1970-01-01T00:00:00.000Z', node: null, text: 'Older format' }]; callback toEqual { target: 'webhook callback.example.test:8443', node: 'fixture-node' } (credentials, path, query and fragment are not exposed). get(' ABC100M ').id === 'abc100more' (unique prefix) and its callback toEqual { target: 'command', node: 'worker' }."
+      },
+      {
+        "id": "get-reports-required-ambiguous-missing-and-deleted-ids",
+        "title": "get refuses blank, ambiguous, unknown and deleted ids with legacy statuses",
+        "assert": "Same fixture. For each [input, status, message] of ['  ', 400, 'item id required'], ['AbC1', 400, '\"abc1\" is ambiguous; use more characters'], [' missing ', 404, 'no item \"missing\"'], ['xyz300', 404, 'no item \"xyz300\"']: expect(() => repository.get(input)).toThrow(expect.objectContaining({ status, message })) and the error is a TrackerItemReadError (from '../../src/repositories/projects-sessions/tracker-item-read-repository/TrackerItemReadError') with name 'TrackerItemReadError'. After insertItem(database, { id: 'xyz300more', title: 'Live child of deleted prefix' }) get('xyz300').id === 'xyz300more' (the deleted exact match is skipped in favour of the live prefix match). repository.resolve('abc4').id === 'abc400'."
+      },
+      {
+        "id": "get-redacts-bad-callbacks",
+        "title": "A callback with an invalid URL is shown as webhook, and malformed callback text is an error",
+        "assert": "Same fixture; insertItem(database, { id: 'legacy-callback', title: 'Legacy callback', callback: JSON.stringify({ url: 'invalid-fixture-target', node: 'legacy-node' }) }): repository.get('legacy-callback').callback toEqual { target: 'webhook', node: 'legacy-node' }. insertItem(database, { id: 'malformed-callback', title: 'Malformed callback', callback: 'invalid-synthetic-callback-content' }): expect(() => repository.get('malformed-callback')).toThrow(/^Invalid Tracker callback metadata$/). An item with no callback has callback null."
+      },
+      {
+        "id": "get-stored-reads-tombstones-without-prefix-matching",
+        "title": "getStored reads a deleted item by exact id and never by prefix",
+        "assert": "Same fixture. const item = repository.getStored('xyz300'): item.deleted === true and item.title === 'Deleted'. expect(() => repository.getStored('abc1')).toThrow(expect.objectContaining({ status: 404, message: 'no item \"abc1\"' })) (prefix not matched, not even for the unique 'abc400'-style prefix); getStored('abc400').id === 'abc400'."
+      },
+      {
+        "id": "candidates-are-open-or-waiting-visible-rows",
+        "title": "candidates returns visible rows that are not done, or done with a pending next step",
+        "assert": "Same fixture. repository.candidates().map(row => row.id) toEqual ['abc100','abc100more','abc300','abc400','def100','def200','def300','def400','xyz100','xyz200'] (the done item abc200 without a next step, the deleted xyz300 and the untitled xyz400 are left out). Rows are raw item rows (e.g. row.needs_daniel is a number)."
+      },
+      {
+        "id": "list-defaults-to-active-titled-rows-in-due-order",
+        "title": "list shows active titled items ordered by due, then creation, with no-due last",
+        "assert": "Same fixture. repository.list().map(item => item.id) toEqual ['abc400','abc100','def200','abc100more','def100','xyz100','xyz200','def300','def400'] (done abc200, ignored abc300, deleted xyz300 and untitled xyz400 excluded). repository.list({ limit: '2' }).map(id) toEqual ['abc400','abc100']. repository.list({ status: 'all' }) additionally includes 'abc200' and 'abc300' first, 11 items in total."
+      },
+      {
+        "id": "list-filters-and-status-normalization",
+        "title": "list combines exact filters and normalizes status spellings",
+        "assert": "Same fixture. For status of 'In Progress', 'in-progress' and 'INPROGRESS' with kind 'plan': list({ status, kind: 'plan' }).map(id) toEqual ['def100']. list({ status: 'blocked' }) ids ['abc100']; list({ status: 'done' }) ['abc200']; list({ status: 'ignored' }) ['abc300']. list({ owner: 'operator', agent: 'fixture-agent', kind: 'task', parent: 'fixture-parent', flagged: '1' }) ids ['abc100']. list({ owner: 'operator' }) ids ['abc100','abc100more']; list({ agent: 'nobody' }) []; list({ parent: \"fixture-parent'\" }) [] (values are bound, not interpolated). list({ recurring: 'true' }) ids ['def200','def300','def400']. list({ flagged: 'false', recurring: '0' }) toEqual list()."
+      },
+      {
+        "id": "list-flagged-needs-an-unresolved-ask-that-is-not-ignored",
+        "title": "flagged lists unresolved asks that are not ignored, including done items",
+        "assert": "Same fixture. repository.list({ flagged: '1' }).map(id) toEqual ['abc200','abc100'] (abc200 is done but still flagged; abc400 is resolved; abc300 is ignored). repository.list({ flagged: true, status: 'all' }).map(id) toEqual ['abc200','abc300','abc100'] (explicit status all adds the ignored item). A parked or reminded item is hidden: with insertItem(database, { id: 'later1', title: 'Later', needs_daniel: 1, remind_at: '2999-01-01T00:00:00.000Z' }) it is absent from list({ flagged: '1' }), and with parked_until in the future likewise absent."
+      },
+      {
+        "id": "list-rejects-unknown-status",
+        "title": "An unknown status is a 400 TrackerItemReadError",
+        "assert": "Same fixture. expect(() => repository.list({ status: 'bogus' })).toThrow(expect.objectContaining({ status: 400, message: 'status must be open, in_progress, blocked, done or ignored' })); the same for status 'ALL' (only exact 'all' means everything)."
+      },
+      {
+        "id": "list-limit-defaults-and-caps",
+        "title": "limit defaults to 500, ignores bad values, and -1 reads everything",
+        "assert": "Same fixture plus 501 inserted open rows ('bulk-0' to 'bulk-500', title 'Bulk row'; INSERT INTO items(id,title,status) VALUES (?,?,'open')). repository.list() has length 500; list({ limit: '0' }) 500; list({ limit: 'bad' }) 500; list({ limit: '-1', status: 'all' }) has length 512 (11 seeded visible rows plus 501 bulk rows)."
+      },
+      {
+        "id": "digest-groups-items-by-attention",
+        "title": "digest groups blocked, needs-Daniel, overdue, due-today and recurring items with counts",
+        "assert": "Same fixture (clock NOW = Date.parse('2026-07-01T23:30:00Z')). const digest = repository.digest(NOW) (default zone Europe/Lisbon). Assert digest.generated_at === '2026-07-01T23:30:00.000Z', digest.local_time === '2026-07-02 00:30 Europe/Lisbon', digest.today === '2026-07-02', digest.blocked.map(i => i.id) toEqual ['abc100'], digest.needs_daniel.map(i => i.id) toEqual ['abc100','abc200'], digest.overdue.map(i => i.id) toEqual ['abc100','abc400'], digest.due_today.map(i => i.id) toEqual ['abc100more','def100','xyz100'], digest.recurring_missed.map(i => i.id) toEqual ['def200']; recurring_missed[0] includes every '0 12 * * *', every_tz 'America/New_York', missed_local '2026-06-29 08:00', failed { occurrence: '2026-06-30T12:00:00.000Z', note: 'fixture failed' }, failed_local '2026-06-30 08:00'. digest.counts toEqual { blocked: 1, needs_daniel: 2, daniel_decisions: 0, pings: 0, needs_options: 2, overdue: 2, due_today: 3, recurring_missed: 1, chased_7d: 0, queued: 0, launch_holds: 0, stale_decisions: 0, projects: 1, to_unblock: 0 }. digest.projects toEqual [{ project: 'fixture-agent', in_progress: 1, blocked: 1, open: 7, phase4_workers: { total: 0, in_progress: 0, blocked: 0, open: 0 }, eta: { id: 'def100', due: '2026-07-02', overdue: false }, latest_note: { id: 'abc100more', at: '1970-01-01T00:00:03.000Z', text: 'Other item note' } }]."
+      },
+      {
+        "id": "digest-uses-the-given-time-zone",
+        "title": "The time zone changes local time and today",
+        "assert": "Same fixture. repository.digest(NOW, 'America/New_York') has local_time '2026-07-01 19:30 America/New_York' and today '2026-07-01'. The digest's key set is generated_at, local_time, today, blocked, needs_daniel, daniel_decisions, pings, needs_options, overdue, due_today, recurring_missed, chased_7d, queued, launch_holds, projects, to_unblock, counts."
+      },
+      {
+        "id": "digest-text-follows-the-legacy-section-order",
+        "title": "digestText prints the title and sections in the legacy order",
+        "assert": "Same fixture. const text = repository.digestText(NOW). The lines that do not start with a space toEqual ['Tracker digest - 2026-07-02 00:30 Europe/Lisbon', 'PROJECTS (1)', 'BLOCKED (1)', 'NEEDS OPTIONS (2; for Chief of Staff, not shown to Daniel)', 'CoS/WORKER PINGS (0)', 'QUEUED (0)', 'AUTOMATIC LAUNCH HOLDS (0)', 'Chased (7d) (0)', 'OVERDUE (1)', 'DUE TODAY (3)', 'RECURRING: MISSED OR FAILED (1)', 'To unblock (Daniel) (0; oldest first; 24h+ is STALE)']. text contains '[abc400] Resolved item - due 2026-06-30' and '[def200] Missed and failed - missed 2026-06-29 08:00; failed 2026-06-30 08:00: fixture failed'. digestText(NOW, 'America/New_York') starts with 'Tracker digest - 2026-07-01 19:30 America/New_York'."
+      }
+    ]
+  },
+  "responsibility": "Read Tracker items and digests from SQLite with stage projection and stage filters.",
+  "source_paths": [
+    "src/repositories/projects-sessions/TrackerItemReadRepository.ts",
+    "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/TrackerItemReadError.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.types.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
+    "src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.projects-sessions-tracker-schema",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agents-providers-classify-tracker-task",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-is-tracker-blocked-on-daniel",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-is-tracker-phase4-worker",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-next-tracker-clock",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-normalize-tracker-item-fields",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-plan-tracker-item-mutation",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-ask-options",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-attachment-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-attachments",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-planning",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-schedule-hold",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-structured-ask",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.sqlite-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-item-read-repository-clip-tracker-text",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-item-read-repository-format-tracker-project",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-item-read-repository-split-tracker-asks",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-item-read-repository-stamp-tracker-time",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-item-read-repository-summarize-tracker-projects",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-operation",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-run-read",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/repository.projects-sessions-tracker-item-read.test.ts",
+    "specification/scenarios/examples-repository.projects-sessions-tracker-item-read.json"
+  ],
+  "contract_sha256": "6247bbf29c1c97bcda235379d3fdd9bb69810d2559d85ac2b8ecd7af2874e20d",
+  "verified_by": [
+    {
+      "unit": "repository.projects-sessions-tracker-item-read",
+      "source": "dafuga/harness@33b1063f363f7ed054d852a249e6dc1d10f954b3",
+      "wave": "wave-4.json",
+      "contract_sha256": "6247bbf29c1c97bcda235379d3fdd9bb69810d2559d85ac2b8ecd7af2874e20d",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T12:58:45Z",
+      "verdict": "pass",
+      "reason": "Verified source_commit (33b1063f363f7ed054d852a249e6dc1d10f954b3), replaces_contract_sha256 (9aabe81dc00787d97dedd1fa8e0f59e740d3a17e3ff8263e2f68ed2940d206bf), and recomputed contract_sha256 (6247bbf29c1c97bcda235379d3fdd9bb69810d2559d85ac2b8ecd7af2874e20d). Ownership (source_paths, dependencies, responsibility) matches specification/units/repository.projects-sessions-tracker-item-read.json, and all import paths resolve from test/examples/. Executed all 13 preserved states in-memory against main 33b1063f363f7ed054d852a249e6dc1d10f954b3 and every assertion passed with no stale assumptions. Note: live open PRs #615, #620, #603, #662, #650, and #636 touch these paths and will change behaviour again if merged.",
+      "repairs": []
+    }
+  ]
+}

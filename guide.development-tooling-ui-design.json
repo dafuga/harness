@@ -1,0 +1,51 @@
+{
+  "unit": "guide.development-tooling-ui-design",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/guides/development-tooling/uiDesign.ts"
+  ],
+  "verification_paths": [
+    "test/examples/guide.development-tooling-ui-design.test.ts",
+    "specification/scenarios/examples-guide.development-tooling-ui-design.json"
+  ],
+  "responsibility": "Owns the uiDesign static guidance.",
+  "dependencies": [
+    {
+      "unit": "guide.guide",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "template.development-tooling-ui-design-guidance",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "guide.development-tooling-ui-design",
+    "symbol": "uiDesignGuide",
+    "states": [
+      {
+        "id": "registered-guide",
+        "title": "The design guide publishes its instructions and examples",
+        "assert": "Import uiDesignGuide. Assert topic \"ui-design\", six steps, rule and anti-pattern arrays identical to uiDesignPatternRules and uiDesignAntiPatterns, and exampleCommands exactly [\"harness info ui-design\",\"harness audit .\"]."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "guide.development-tooling-ui-design",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-6.json",
+      "contract_sha256": "2ec31b8d331ddc59f4b0b9687fcab1df3a79c47b471559af74e1f232dd4b4886",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "2ec31b8d331ddc59f4b0b9687fcab1df3a79c47b471559af74e1f232dd4b4886"
+}

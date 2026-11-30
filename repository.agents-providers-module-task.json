@@ -1,0 +1,141 @@
+{
+  "source_commit": "33b1063f363f7ed054d852a249e6dc1d10f954b3",
+  "unit": "repository.agents-providers-module-task",
+  "replaces_contract_sha256": "1b047b3fe5c56e3e555b09418c5fb0c302e2a18a7c107a59d6cc34fb16ee8c08",
+  "contract": {
+    "unit": "repository.agents-providers-module-task",
+    "symbol": "ModuleTaskRepository",
+    "states": [
+      {
+        "id": "read-without-a-ref-is-an-empty-queue",
+        "title": "Reading before any queue exists gives an empty queue and no commit",
+        "assert": "Import { ModuleTaskRepository } from '../../src/repositories/agents-providers/ModuleTaskRepository'. Fixture helper makeRepo(): a real temp git repo (fs.mkdtempSync(join(os.tmpdir(), 'mt-'))) with `git init -q`, `git config user.name Fixture`, `git config user.email f@example.invalid`, a committed file a.txt ('a'), via child_process.execFileSync('git', args, { cwd }). Remove it in afterEach. repo = new ModuleTaskRepository(root); repo.ref === 'refs/harness/tasks'. Assert await repo.read() toEqual { commit: undefined, data: { schemaVersion: 1, features: [], tasks: [] } }. A directory that is not a git repository also reads as the same empty queue."
+      },
+      {
+        "id": "update-commits-queue-without-touching-source",
+        "title": "update commits queue.json to the task ref and leaves HEAD, index and tree alone",
+        "assert": "Same fixture; head = git rev-parse HEAD. const result = await repo.update((queue) => { queue.features.push({ id: 'checkout', goal: 'Goal', tldr: 'Tldr' }); return 'changed'; }). Assert result.value === 'changed', result.commit matches /^[0-9a-f]{40}$/ and equals `git rev-parse refs/harness/tasks`; `git rev-parse HEAD` is still head; `git status --porcelain` is ''; JSON.parse(`git show ${result.commit}:queue.json`) toEqual { schemaVersion: 1, features: [{ id: 'checkout', goal: 'Goal', tldr: 'Tldr' }], tasks: [] }; the first commit's parent (`git log --format=%P -1 refs/harness/tasks`) equals head; its subject is 'chore: record Harness module task queue'; its tree holds only queue.json. `await repo.read()` returns { commit: result.commit, data: <that queue> }."
+      },
+      {
+        "id": "update-chains-onto-the-previous-commit",
+        "title": "A later update has the previous queue commit as parent, plus the source commit when given",
+        "assert": "Same fixture; first = await repo.update(add feature 'one'); second = await repo.update(add feature 'two'). Assert `git log --format=%P -1 ${second.commit}` equals first.commit alone (one parent). Then make a second source commit (write b.txt, git add, git commit) and call const third = await repo.update(add feature 'three', sourceCommit) with sourceCommit = `git rev-parse HEAD`: `git log --format=%P -1 ${third.commit}` is `${second.commit} ${sourceCommit}` (two parents, previous first, no duplicates), and third.commit equals the ref."
+      },
+      {
+        "id": "update-without-change-writes-nothing",
+        "title": "An update that changes nothing returns the current commit and writes no commit",
+        "assert": "Same fixture. On an empty repository queue: const none = await repo.update(() => 'noop'); assert JSON.stringify(none) is '{\"value\":\"noop\"}' (commit undefined) and `git for-each-ref refs/harness/` prints nothing. After adding feature 'one' (commit C): const same = await repo.update((queue) => { queue.features.push({ id: 'x', goal: 'G', tldr: 'T' }); queue.features.pop(); }); assert same.commit === C and `git rev-parse refs/harness/tasks` is still C."
+      },
+      {
+        "id": "update-validates-the-queue-before-committing",
+        "title": "An invalid change throws a schema error and the ref is not moved",
+        "assert": "Same fixture with a queue holding feature 'one' at commit C. await expect(repo.update((queue) => { queue.features.push({ id: 'BAD ID!', goal: '', tldr: 'x' }); })).rejects.toThrow(ZodError) (import { ZodError } from 'zod'). Assert `git rev-parse refs/harness/tasks` is still C and (await repo.read()).data.features.length === 1. After storing a valid task (using the same valid task shape as existing-wanted-contract-is-immutable), setting an unknown field on it ((queue.tasks[0] as Record<string, unknown>).extra = 1) is also rejected with ZodError. Storing a valid task with provider: 'gemini' succeeds (accepted by taskSchemas), whereas setting provider to an unknown value (e.g. 'other' cast as never) is rejected with ZodError."
+      },
+      {
+        "id": "concurrent-updates-are-all-kept",
+        "title": "Six simultaneous updates are all retained by compare-and-swap",
+        "assert": "Same fixture. await Promise.all(Array.from({ length: 6 }, (_, i) => repo.update((queue) => { queue.features.push({ id: `feature-${i}`, goal: 'Build checkout', tldr: 'Shared context' }); }))). Assert (await repo.read()).data.features has length 6 with ids feature-0 to feature-5 each present once, JSON.parse of `git show <commit>:queue.json`.features has length 6, and `git rev-parse HEAD` is unchanged."
+      },
+      {
+        "id": "existing-wanted-contract-is-immutable",
+        "title": "Changing the wanted contract of a stored task is refused",
+        "assert": "Same fixture. Add a stored task via repo.update with task = { id: 'task-one', title: 'T', instructions: 'I', wantedContract: { responsibility: 'R', inputs: [], outputs: [{ name: 'o', type: 'string' }], errors: [] }, model: 'auto', feature: { id: 'checkout', goal: 'G', tldr: 'T' }, module: { id: 'service.orders', goal: 'G', files: ['src/orders.ts'] }, sourceCommit: 'a'.repeat(40), contractHash: 'b'.repeat(64), status: 'queued', createdAt: '2026-01-01T00:00:00.000Z' }. A status change (queue.tasks[0].status = 'running') succeeds and reads back as 'running'. Then await expect(repo.update((queue) => { queue.tasks[0].wantedContract.responsibility = 'Other'; })).rejects.toThrow(ExpectedCliError) with message 'An existing wanted contract cannot be changed. Create a new task.' (ExpectedCliError from '../../src/core/development-tooling/errors'). The stored responsibility is still 'R'."
+      },
+      {
+        "id": "contention-error-names-itself",
+        "title": "TaskQueueContentionError is a named Error",
+        "assert": "Import { TaskQueueContentionError } from '../../src/repositories/agents-providers/ModuleTaskRepository.types' (and TaskQueueSyncError from '../../src/repositories/agents-providers/module-task-repository/TaskQueueSyncError', TaskOwnerIdentityError from '../../src/repositories/agents-providers/module-task-repository/TaskOwnerIdentityError'). const error = new TaskQueueContentionError('Task queue changed repeatedly; retry the operation.'). Assert error.name === 'TaskQueueContentionError', error instanceof Error, error.message equals that text. (update gives up with exactly this error after 16 lost compare-and-swap attempts; that path needs a fake git and is not exercised here.) Same shape for TaskQueueSyncError ('TaskQueueSyncError') and TaskOwnerIdentityError ('TaskOwnerIdentityError')."
+      },
+      {
+        "id": "sync-pushes-local-queue-and-adopts-remote",
+        "title": "sync pushes a local queue to a remote and a fresh clone adopts the remote queue",
+        "assert": "Fixture: remote = bare repo (`git init -q --bare` in a temp dir); repoA and repoB from makeRepo(), each `git remote add origin <remote>`. With no queue anywhere: JSON.stringify(await repoA.sync('origin')) === '{\"remote\":\"origin\"}'. After repoA.update(add feature 'a1'): const synced = await repoA.sync('origin'); synced toEqual { remote: 'origin', commit: <A's commit> } and `git rev-parse refs/harness/tasks` in the bare repo equals that commit. repoB.sync('origin') returns the same commit and (await repoB.read()).data.features.map(f => f.id) toEqual ['a1']. No refs/harness/task-sync/* ref remains afterwards (`git for-each-ref refs/harness/task-sync` is empty)."
+      },
+      {
+        "id": "sync-fast-forwards-and-refuses-diverged-queues",
+        "title": "A queue behind the remote is fast-forwarded, a diverged one is refused",
+        "assert": "Same two-repo fixture (repoA and repoB each with remote 'origin'); repoA adds feature 'a1' and both repos sync, so all three hold the same commit. (1) Behind: repoB adds feature 'b2' and await repoB.sync('origin') (pushes; remote ref = B's commit S). Then await repoA.sync('origin') resolves { remote: 'origin', commit: S }: repoA's task ref moved forward to S and (await repoA.read()).data.features.map(f => f.id) toEqual ['a1', 'b2']. (2) Diverged: make a fresh pair as in the previous state, both synced at a1; repoA adds 'a2' (not synced) and repoB adds 'b2' then syncs successfully. Then await expect(repoA.sync('origin')).rejects.toThrow(TaskQueueSyncError) with message 'Task queues diverged. Keep both histories; coordinate the queue owner before retrying.'. Assert repoA's task ref is unchanged, the remote still holds B's commit, and `git for-each-ref refs/harness/task-sync` is empty in repoA."
+      },
+      {
+        "id": "sync-rejects-unusable-remote-names",
+        "title": "Remote names that are not plain names are refused before git runs",
+        "assert": "Same fixture. For each name of '--upload-pack=x', 'bad name', '', '-x': await expect(repo.sync(name)).rejects.toThrow(TaskQueueSyncError) with message 'Use a configured Git remote name.'. A well-formed but unconfigured name 'nothere' rejects with GitCommandError (from '../../src/adapters/git-source-history/GitAdapter.types') whose message starts with 'git remote get-url nothere failed:'."
+      },
+      {
+        "id": "owner-is-stable-and-private",
+        "title": "owner returns a persisted workspace id with this process's identity",
+        "assert": "Same fixture. const first = await repo.owner(). Assert Object.keys(first).sort() toEqual ['pid', 'startedAt', 'workspace'], first.pid === process.pid, first.workspace matches /^[a-f0-9-]{36}$/, first.startedAt is a non-empty string, (await repo.owner()).workspace === first.workspace (stable), and the file join(root, '.git', 'harness', 'task-owner-id') exists with mode & 0o777 === 0o600 and contents equal to the workspace id."
+      },
+      {
+        "id": "owner-with-invalid-identity-throws",
+        "title": "A corrupt task-owner-id file is refused",
+        "assert": "Same fixture. await repo.owner() once to create the file, then overwrite join(root, '.git', 'harness', 'task-owner-id') with 'not-a-uuid'. await expect(repo.owner()).rejects.toThrow(TaskOwnerIdentityError) with message 'Invalid local task owner identity.' (class from '../../src/repositories/agents-providers/module-task-repository/TaskOwnerIdentityError')."
+      }
+    ]
+  },
+  "responsibility": "Commit module task definitions and claims atomically in a dedicated Git ref while preserving source HEAD and the working index.",
+  "source_paths": [
+    "src/repositories/agents-providers/ModuleTaskRepository.ts",
+    "src/repositories/agents-providers/ModuleTaskRepository.types.ts",
+    "src/repositories/agents-providers/TaskQueueContentionError.ts",
+    "src/repositories/agents-providers/module-task-repository/TaskOwnerIdentityError.ts",
+    "src/repositories/agents-providers/module-task-repository/TaskQueueSyncError.ts",
+    "src/repositories/agents-providers/module-task-repository/syncTaskQueue.ts",
+    "src/repositories/agents-providers/module-task-repository/syncTaskQueue.types.ts",
+    "src/repositories/agents-providers/module-task-repository/taskOwner.ts",
+    "src/repositories/agents-providers/module-task-repository/taskOwner.types.ts",
+    "src/repositories/agents-providers/module-task-repository/taskSchemas.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.git",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.process-identity",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.stable-json",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.unit-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.agents-providers-module-task-repository-task-usage",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/repository.agents-providers-module-task.test.ts",
+    "specification/scenarios/examples-repository.agents-providers-module-task.json"
+  ],
+  "contract_sha256": "537fd7b7a29f110b197fb8237ebf21e22c43c2dbe50dedb3207d5b1e9e29fda5",
+  "verified_by": [
+    {
+      "unit": "repository.agents-providers-module-task",
+      "source": "dafuga/harness@33b1063f363f7ed054d852a249e6dc1d10f954b3",
+      "wave": "wave-4.json",
+      "contract_sha256": "537fd7b7a29f110b197fb8237ebf21e22c43c2dbe50dedb3207d5b1e9e29fda5",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T12:57:16Z",
+      "verdict": "pass",
+      "reason": "Verified against main 33b1063f363f7ed054d852a249e6dc1d10f954b3: source_commit, replaces_contract_sha256, and canonical SHA-256 all match; all 13 state IDs are preserved and assertions accurately reflect ModuleTaskRepository, syncTaskQueue, taskOwner, error classes, and taskSchemas (including gemini provider support from 05bf6a57aa); all test/examples/-relative imports resolve to real modules and ownership matches specification/units/repository.agents-providers-module-task.json. Note: live open PRs #644 (ModuleTaskRepository.ts QueueGuard/AsyncLocalStorage) and #577 (ModuleTaskRepository.types.ts hostAdmitted on TaskRunInput) touch these paths and are not part of main 33b1063f363f7ed054d852a249e6dc1d10f954b3.",
+      "repairs": []
+    }
+  ]
+}

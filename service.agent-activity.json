@@ -1,0 +1,127 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.agent-activity",
+  "contract": {
+    "unit": "service.agent-activity",
+    "symbol": "AgentActivityService",
+    "states": [
+      {
+        "id": "register-stores-statement-and-first-heartbeat",
+        "title": "Register validates the statement, saves it and returns the stored agent",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Call const agent = await service.register({ id: 'agent-1', label: ' Builder ', provider: 'openai', model: 'gpt', task: 'Write tests', units: 'unit.b, unit.a,unit.b', ttl: '120' }). Assert agent toEqual { registration: { schemaVersion: 1, id: 'agent-1', label: 'Builder', provider: 'openai', model: 'gpt', pid: null, processStartedAt: null, registeredAt: '2026-11-14T10:00:00.000Z', ttlSeconds: 120 }, beat: { at: '2026-11-14T10:00:00.000Z', branch: 'feature/x', task: 'Write tests', loop: null, units: ['unit.a', 'unit.b'] }, end: null } and await new AgentRegistryRepository(root).read('agent-1') toEqual the same value. The process finder was not called. Registering without id gives an id matching /^[0-9a-f-]{36}$/ and ttlSeconds 900; with checkouts whose path is not root the beat branch is null."
+      },
+      {
+        "id": "register-refuses-bad-statements",
+        "title": "Register refuses a missing label, a bad id, a bad ttl or a process that is not running",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Assert each call rejects with ExpectedCliError (from '../../src/core/development-tooling/errors') and the exact message: register({}) -> '--label must say who the agent is.'; register({ label: 'A', id: '../x' }) -> '--id must be letters, digits, dots, dashes or underscores, 64 at most.'; register({ label: 'A', ttl: '0' }) -> '--ttl must be a whole number from 1 to 86400.'; register({ label: 'A', units: 'Bad Unit' }) -> '--units must be at most 40 unit ids, separated by commas.'; register({ label: 'x'.repeat(121) }) -> '--label must be one line of at most 120 characters.'; and with find returning { exists: false, startedAt: null }, register({ label: 'A', pid: '4242' }) -> 'No process 4242 is running.' (find called with 4242). Nothing is written: new AgentRegistryRepository(root).used() is false."
+      },
+      {
+        "id": "register-records-the-named-process",
+        "title": "A live named process is stored with when it started",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). find returns { exists: true, startedAt: 'Fri Nov 14 09:00:00 2026' }. Call service.register({ id: 'agent-2', label: 'Runner', pid: '4242' }). Assert find was called with 4242 and the result registration.pid is 4242 and registration.processStartedAt is 'Fri Nov 14 09:00:00 2026'. When find returns { exists: undefined, startedAt: null } the registration still succeeds with processStartedAt null."
+      },
+      {
+        "id": "register-forgets-agents-silent-for-a-week",
+        "title": "Registering removes this checkout agents that said nothing for more than seven days",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Seed with new AgentRegistryRepository(root): register('old' registration with registeredAt '2026-11-01T00:00:00.000Z', beat at '2026-11-07T09:59:59.000Z'), 'edge' (beat at '2026-11-07T10:00:00.000Z', exactly 7 days old) and 'ended' (beat at '2026-11-01T00:00:00.000Z' but end { at: '2026-11-13T00:00:00.000Z', status: 'completed', outcome: null } written with finish). Registration objects use { schemaVersion: 1, id, label: id, provider: null, model: null, pid: null, processStartedAt: null, registeredAt: '2026-11-01T00:00:00.000Z', ttlSeconds: 900 } and beats { at, branch: null, task: null, loop: null, units: [] }. Call service.register({ id: 'new', label: 'New' }). Assert read('old') is undefined and read('edge') and read('ended') and read('new') are defined."
+      },
+      {
+        "id": "heartbeat-replaces-stated-fields-only",
+        "title": "A heartbeat updates task, loop and units when stated and keeps the rest",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Register { id: 'agent-1', label: 'A', task: 'First', loop: 'impl', units: 'unit.a' }. vi.setSystemTime(new Date('2026-11-14T10:05:00.000Z')). Call await service.heartbeat('agent-1', { task: 'Second' }). Assert it equals { at: '2026-11-14T10:05:00.000Z', branch: 'feature/x', task: 'Second', loop: 'impl', units: ['unit.a'] } and read('agent-1').beat equals it. A second heartbeat with { units: 'unit.b' } keeps task 'Second' and sets units ['unit.b']."
+      },
+      {
+        "id": "heartbeat-and-finish-refuse-unknown-or-ended-agents",
+        "title": "Unknown ids and ended agents are refused by heartbeat and finish",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Assert each rejects with ExpectedCliError and exact message: service.heartbeat('missing', {}) and service.finish('missing', false) -> 'missing is not registered in this repository.'; service.heartbeat('../x', {}) -> '../x is not registered in this repository.' (an id with a slash is never looked up); after register({ id: 'a1', label: 'A' }) and finish('a1', false), both service.heartbeat('a1', {}) and service.finish('a1', true) -> 'a1 has finished; register again to go on working.'. Registering 'a1' again clears the end so heartbeat works again."
+      },
+      {
+        "id": "finish-writes-the-end-record",
+        "title": "Finish stores a completed or failed end with a trimmed outcome",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Register 'ok' and 'bad'. vi.setSystemTime(new Date('2026-11-14T10:30:00.000Z')). await service.finish('ok', false, '  Done  ') resolves undefined and read('ok').end equals { at: '2026-11-14T10:30:00.000Z', status: 'completed', outcome: 'Done' }. await service.finish('bad', true) gives end { at: '2026-11-14T10:30:00.000Z', status: 'failed', outcome: null }; a blank outcome '   ' is also null; an outcome of 201 characters rejects with ExpectedCliError '--outcome must be one line of at most 200 characters.'."
+      },
+      {
+        "id": "roster-never-used-without-registry",
+        "title": "A checkout nobody registered in reports never-used",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Do not register anything. Assert await service.roster() toEqual { tracking: 'never-used', working: null, unreadable: 0, roster: [] }."
+      },
+      {
+        "id": "roster-orders-working-first-and-describes-each-agent",
+        "title": "The roster lists working agents first with state, detail, expiry and unknown units",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Create specification/units/unit.a.json (content '{}') under root. At 10:00 register 'a-work' (label 'A', ttl 900, units 'unit.a,unit.zzz', task 'T'), 'b-stale' (label 'B', ttl 60) and 'c-done' (label 'C'). vi.setSystemTime 10:05:00Z: heartbeat 'a-work' with {}, finish 'c-done' with outcome 'All done'. vi.setSystemTime 10:06:00Z. roster = await service.roster(). Assert tracking 'available', working 1, unreadable 0, ids in order ['a-work', 'b-stale', 'c-done']. a-work toMatchObject { state: 'working', detail: 'Last heartbeat at 2026-11-14T10:05:00.000Z', heartbeatAt: '2026-11-14T10:05:00.000Z', expiresAt: '2026-11-14T10:20:00.000Z', worktree: basename(root), branch: 'feature/x', task: 'T', units: ['unit.a', 'unit.zzz'], unknownUnits: ['unit.zzz'] }. b-stale toMatchObject { state: 'stale', detail: 'No heartbeat since 2026-11-14T10:00:00.000Z; it allowed 60 seconds between heartbeats' }. c-done toMatchObject { state: 'completed', detail: 'Finished at 2026-11-14T10:05:00.000Z', finishedAt: '2026-11-14T10:05:00.000Z', outcome: 'All done' }."
+      },
+      {
+        "id": "roster-hides-stopped-agents-after-a-day-and-counts-unreadable",
+        "title": "Agents that are not working are hidden after a day, damaged registrations are counted",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). At 10:00 register 'a-work' (ttl 900) and 'c-done'; at 10:05 heartbeat 'a-work' with {} and finish 'c-done' with no outcome. Also create the folder join(root, '.cache/harness/agents/bad') with a registration.json containing 'not json'. vi.setSystemTime(new Date('2026-11-15T10:04:59.000Z')): roster() has unreadable 1 and ids ['a-work', 'c-done'] with working 0 (a-work is stale but its heartbeat at 10:05 is still within a day, and c-done finished within a day). vi.setSystemTime(new Date('2026-11-15T10:05:01.000Z')): roster() is { tracking: 'available', working: 0, unreadable: 1, roster: [] }."
+      },
+      {
+        "id": "roster-spans-all-checkouts-and-reports-gone-processes",
+        "title": "Agents from every checkout are listed, and a vanished process is gone",
+        "assert": "Fixture: root = a temp directory (fs.mkdtempSync(join(tmpdir(), 'agents-'))), removed after the test; checkouts = [{ path: root, branch: 'feature/x', head: null, primary: true }]; hoisted shared find = vi.hoisted(() => ({ find: vi.fn(() => ({ exists: undefined, startedAt: null })) })).find; vi.mock('../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter', () => ({ ProcessIdentityAdapter: class { find = find } })) (reset find to its default return value in beforeEach); import { AgentActivityService } from '../../src/services/agents-providers/agent-activity-service/AgentActivityService' and { AgentRegistryRepository } from '../../src/services/agents-providers/agent-activity-service/AgentRegistryRepository'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z')); service = new AgentActivityService(root, checkouts). A repository view for assertions: new AgentRegistryRepository(root) (from the same folder). Create a second temp directory other = root2 and checkouts = [{ path: root, branch: 'main', head: null, primary: true }, { path: other, branch: 'feature/y', head: null, primary: false }]; register 'g1' in the first with find returning { exists: true, startedAt: 'S1' } and pid '4242'; register 'o1' directly in the second through new AgentActivityService(other, checkouts).register({ id: 'o1', label: 'Other' }). Then make find return { exists: false, startedAt: null }. roster() lists both: o1 has worktree basename(other) and branch 'feature/y' and state 'working'; g1 has state 'gone' and detail 'Its process 4242 ended without saying it finished'. 'working' entries come before 'gone'."
+      }
+    ]
+  },
+  "responsibility": "Registers agents, records their heartbeats and ends, and lists the agents of a repository with whether each is working now.",
+  "source_paths": [
+    "src/services/agents-providers/agent-activity-service/AgentActivityService.ts",
+    "src/services/agents-providers/agent-activity-service/AgentActivityService.types.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.process-identity",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.activity-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agent-liveness",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agent-statement",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.agent-registry",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.project-work",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.agent-activity.test.ts",
+    "specification/scenarios/examples-service.agent-activity.json"
+  ],
+  "contract_sha256": "cf5aeb9d44f75ec548135375b0707e5647595d92ed1b03f61ae776555856781c",
+  "verified_by": [
+    {
+      "unit": "service.agent-activity",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "cf5aeb9d44f75ec548135375b0707e5647595d92ed1b03f61ae776555856781c",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:23:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "unit": "service.execution-runtimes-container-viewer-gate-service-viewer-pages",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts"
+  ],
+  "verification_paths": [
+    "test/examples/service.execution-runtimes-container-viewer-gate-service-viewer-pages.test.ts",
+    "specification/scenarios/examples-service.execution-runtimes-container-viewer-gate-service-viewer-pages.json"
+  ],
+  "responsibility": "Render the device pairing page and plain refusals.",
+  "dependencies": [
+    {
+      "unit": "function.execution-runtimes-create-viewer-access",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.execution-runtimes-viewer-device",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.execution-runtimes-container-viewer-gate",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.execution-runtimes-container-viewer-gate-service-viewer-request",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "service.execution-runtimes-container-viewer-gate-service-viewer-pages",
+    "symbol": "sendViewerPairing",
+    "states": [
+      {
+        "id": "retry-page-restarts-navigation-from-viewer-origin",
+        "title": "retryViewerNavigation sends a 200 page that refreshes to / immediately",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); retryViewerNavigation(res). Assert res.writeHead was called once with (200, sharedHeaders) and res.end once with a string that starts with '<!doctype html>' and contains '<meta http-equiv=\"refresh\" content=\"0;url=/\">' and '<a href=\"/\">Open viewer</a>' and '<title>Open viewer</title>'."
+      },
+      {
+        "id": "pairing-page-shows-the-code-and-default-instructions",
+        "title": "sendPairingPage renders the code and the send-to-Harness instructions with no cookie",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendPairingPage(res, 'ABCD-1234'). Assert res.writeHead was called once with (200, sharedHeaders) (no 'set-cookie' key) and the end body contains '<title>Approve this device</title>', '<meta http-equiv=\"refresh\" content=\"5\">', '<h1 style=\"font-size:20px\">Approve this device</h1>', 'ABCD-1234' inside the large <p style=\"font-size:44px;letter-spacing:6px;font-variant-numeric:tabular-nums\"> element, and '<p>Send this code to Harness. This page opens the browser once the code is approved.</p>'."
+      },
+      {
+        "id": "pairing-page-vault-instructions-and-cookie",
+        "title": "With vault pairing the instructions point at Harness Vault Settings, and a cookie is set when given",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendPairingPage(res, 'ABCD-1234', 'harness_viewer=abc; Path=/', 'vault'). Assert res.writeHead was called with (200, { ...sharedHeaders, 'set-cookie': 'harness_viewer=abc; Path=/' }) and the end body contains '<p>In Harness Vault Settings, select the paired computer and choose Pair browser viewer.</p>' and does not contain 'Send this code to Harness'."
+      },
+      {
+        "id": "cross-site-document-navigation-is-retried-from-the-viewer-origin",
+        "title": "A cross-site top-level navigation gets the retry page; any other cross-site request is refused with 403",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. access = { status: 'unknown' }. res1 = makeResponse(); sendViewerPairing(res1, { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'document' }, admission, access): assert res1.writeHead was called once with (200, sharedHeaders), the body contains 'content=\"0;url=/\"' and devices.request was not called. res2 = makeResponse(); sendViewerPairing(res2, { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'iframe' }, admission, access): assert res2.writeHead was called once with (403, { 'cache-control': 'no-store', 'content-type': 'text/plain' }), res2.end once with 'Not allowed.', and devices.request was not called. Same for a cross-site request with no sec-fetch-dest header."
+      },
+      {
+        "id": "pending-device-sees-its-existing-code-without-a-new-cookie",
+        "title": "A device that already has a pending code is shown that code and nothing is requested or set",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendViewerPairing(res, {}, admission, { status: 'pending', code: 'PEND-0001' }). Assert devices.request was not called, res.writeHead was called with (200, sharedHeaders) (no set-cookie) and the body contains 'PEND-0001' and the default 'Send this code to Harness.' instructions. With admission.pairing 'vault' the body contains the 'In Harness Vault Settings' instructions instead. A request with sec-fetch-site 'same-origin' or 'none' behaves the same."
+      },
+      {
+        "id": "unknown-device-on-a-local-origin-gets-a-year-long-plain-cookie",
+        "title": "An unknown device on a non-remote admission requests a pairing code and gets a one-year HttpOnly cookie",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendViewerPairing(res, {}, admission, { status: 'unknown' }) with admission.expiresAt undefined and pairing undefined. Assert devices.request was called once with undefined. Assert res.writeHead was called once with (200, { ...sharedHeaders, 'set-cookie': 'harness_viewer=' + 'T'.repeat(43) + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000' }) and the body contains 'ABCD-1234'. The cookie does not contain '; Secure'."
+      },
+      {
+        "id": "unknown-device-on-the-remote-origin-gets-a-short-secure-host-cookie",
+        "title": "With an admission expiry the cookie is __Host- prefixed, Secure and lasts 15 minutes",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); admission2 = { ...admission, expiresAt: Date.now() + 60_000 }; sendViewerPairing(res, {}, admission2, { status: 'unknown' }). Assert devices.request was called once with undefined and res.writeHead was called with (200, { ...sharedHeaders, 'set-cookie': '__Host-harness_viewer=' + 'T'.repeat(43) + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=900; Secure' })."
+      },
+      {
+        "id": "vault-pairing-requests-an-exclusive-code",
+        "title": "A vault-paired admission asks the device repository for an exclusive code and shows the vault instructions",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendViewerPairing(res, {}, { ...admission, pairing: 'vault' }, { status: 'unknown' }). Assert devices.request was called once with 'exclusive', the body contains 'ABCD-1234' and '<p>In Harness Vault Settings, select the paired computer and choose Pair browser viewer.</p>', and the set-cookie header starts with 'harness_viewer=' + 'T'.repeat(43) and ends with 'Max-Age=31536000'."
+      },
+      {
+        "id": "viewer-controls-page-uses-a-fresh-nonce-and-strict-csp",
+        "title": "sendViewerControls sends the viewer shell with a per-response nonce in the CSP, style and script tags",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. res = makeResponse(); sendViewerControls(res). Let headers = res.writeHead.mock.calls[0][1]; assert res.writeHead was called once with status 200, headers including every entry of sharedHeaders, and headers['content-security-policy'] matching /^default-src 'none'; frame-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; script-src 'nonce-([A-Za-z0-9+\\/]{24})'; style-src 'nonce-\\1'$/. Let nonce be that capture. Assert the end body contains `<style nonce=\"${nonce}\">` and `<script nonce=\"${nonce}\">`, '<title>Browser viewer</title>', '<iframe title=\"Remote Chromium\" src=\"/vnc.html?autoconnect=true&amp;reconnect=true&amp;resize=scale&amp;path=websockify\"></iframe>', and the four buttons with values back, forward, reload and home. Call it a second time on a new response and assert the nonce differs."
+      },
+      {
+        "id": "refuse-sends-a-plain-text-refusal",
+        "title": "refuse answers 404 with 'Not found.' and every other status with 'Not allowed.'",
+        "assert": "Fixture: makeResponse() = { writeHead: vi.fn(), end: vi.fn() } cast as unknown as ServerResponse; sharedHeaders = { 'cache-control': 'no-store', 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }; devices = { request: vi.fn(() => ({ token: 'T'.repeat(43), code: 'ABCD-1234' })) }; admission = { devices, origin: 'http://viewer.example.test' } (add expiresAt: Date.now() + 60_000 for a remote/secure admission, pairing: 'vault' for vault pairing). No real sockets are used. For status 404: res = makeResponse(); refuse(res, 404); assert res.writeHead was called once with (404, { 'cache-control': 'no-store', 'content-type': 'text/plain' }) and res.end once with 'Not found.'. For status 403 and for 401 the end body is 'Not allowed.' with the matching status passed to writeHead."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "service.execution-runtimes-container-viewer-gate-service-viewer-pages",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "d569338e164f19ad747a674c85beede7a76fe1572a193dd55e6ce07a27cd61ec",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "d569338e164f19ad747a674c85beede7a76fe1572a193dd55e6ce07a27cd61ec"
+}

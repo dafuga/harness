@@ -1,0 +1,116 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "command.projects-sessions-tracker-command-run-tracker-host-work",
+  "contract": {
+    "unit": "command.projects-sessions-tracker-command-run-tracker-host-work",
+    "symbol": "runTrackerHostWork",
+    "states": [
+      {
+        "id": "runs-command-under-a-lease-and-returns-its-exit-code",
+        "title": "Claims the lease, runs the command, returns its exit code and releases the lease",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves ok() every time. spawn child exits with code 3. Call runTrackerHostWork(['ssh', 'mac-b', '--', 'echo', 'hi'], config). Assert it resolves 3. spawn was called once with ('echo', ['hi'], { stdio: 'inherit' }). fetchNativeTracker was called twice: first with (config, { method: 'POST', path: '/host-work', body: { kind: 'ssh', host: 'mac-b', run: 7, lease: expect.stringMatching(/^[0-9a-f-]{36}$/) } }, 'tracker-run-7@node-a'), then DELETE with the same body (same lease value) and the same actor."
+      },
+      {
+        "id": "signal-exit-maps-to-128-plus-signal-number",
+        "title": "Returns 128 plus the signal number when the child dies from a signal",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves ok(). The child emits exit with (null, 'SIGTERM'). Call runTrackerHostWork(['colima', 'mac-b', '--', 'docker', 'ps'], config). Assert it resolves 143 (128 + os.constants.signals.SIGTERM = 15) and the DELETE release request was still made."
+      },
+      {
+        "id": "usage-error-without-run-id-or-command",
+        "title": "Prints usage and returns 2 when the run id or the command is missing or the kind is unknown",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves ok(). Case 1: TRACKER_RUN_ID = '7', call runTrackerHostWork(['ssh', 'mac-b'], config). Case 2: call runTrackerHostWork(['docker', 'mac-b', '--', 'ls'], config). Case 3: vi.stubEnv('TRACKER_RUN_ID', '') and call runTrackerHostWork(['ssh', 'mac-b', '--', 'ls'], config). Assert each resolves 2, console.error was called with 'Usage in a managed run: tracker host-work <ssh|colima> <computer> -- <command> [args...]', spawn was never called and fetchNativeTracker was never called."
+      },
+      {
+        "id": "refused-lease-stops-before-running",
+        "title": "Returns 1 without running the command when the lease request is refused",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves { ok: false, status: 403, body: { cancel: vi.fn(async () => {}) } }. Call runTrackerHostWork(['ssh', 'mac-b', '--', 'ls'], config). Assert it resolves 1, console.error was called with 'tracker: host work lease request refused (HTTP 403)', spawn was not called and fetchNativeTracker was called exactly once (no release request)."
+      },
+      {
+        "id": "spawn-failure-still-releases-the-lease",
+        "title": "Returns 1 and still releases the lease when the command cannot start",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves ok(). The fake child emits 'error' with new Error('spawn ENOENT') instead of exit. Call runTrackerHostWork(['ssh', 'mac-b', '--', 'nope'], config). Assert it resolves 1, console.error was called with 'tracker: spawn ENOENT' and the last fetchNativeTracker call used method 'DELETE'. Add a second case where the DELETE call rejects: console.error is called with 'tracker: could not release host work. The lease will expire.' and the exit code is unchanged."
+      },
+      {
+        "id": "failed-lease-renewal-terminates-and-fails-the-run",
+        "title": "Terminates the command and returns 1 when a lease renewal is refused",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. (renewMs mocked to 5.) fetchNativeTracker implementation: method 'DELETE' resolves ok(); the first POST resolves ok(); every later POST resolves { ok: false, status: 503, body: { cancel: vi.fn(async () => {}) } }. The fake child emits exit (0, null) after setTimeout 60 ms and its kill is a vi.fn that does nothing. Call runTrackerHostWork(['ssh', 'mac-b', '--', 'sleep', '1'], config). Assert it resolves 1 although the child exited 0, console.error was called with 'tracker: host work lease could not be renewed.' and child.kill was called with 'SIGTERM'."
+      },
+      {
+        "id": "auto-host-runs-heavy-test-locally-when-this-computer-fits",
+        "title": "Routes an auto host to this computer when it fits, wrapping the command in harness resources run",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. fetchNativeTracker resolves { ok: true, status: 200, json: async () => ({ kind: 'build', needs_cores: 1.2, needs_ram_gb: 2, recommended: 'node-a', ranked: [{ node: 'node-a', role: 'primary', status: 'ok', fits: true, score: 5, reasons: [] }] }) } for the placement request. The child exits 0. Call runTrackerHostWork(['ssh', 'auto', '--', 'bun', 'test'], config). Assert it resolves 0, fetchNativeTracker was called once with (config, { method: 'GET', path: '/place?kind=build' }, 'tracker-run-7@node-a'), and spawn was called once with ('harness', ['resources', 'run', '--heavy-test', '--cpus', '2', '--memory-mib', '2048', '--', 'bun', 'test'], { stdio: 'inherit' }) (cpus is ceil(1.2), memory is ceil(2 * 1024)). No POST /host-work lease request is made for a local run."
+      },
+      {
+        "id": "auto-host-routes-to-reachable-remote-mac-over-ssh",
+        "title": "Picks a reachable fitting Mac and runs the quoted command there over ssh under a lease",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. Placement response json: { kind: 'build', needs_cores: 1, needs_ram_gb: 1, recommended: 'node-b', ranked: [{ node: 'node-b', role: 'runner', status: 'ok', fits: true, score: 9, reasons: [] }, { node: 'box', role: 'shared', status: 'ok', fits: true, score: 8, reasons: [] }] } (only primary and runner computers are candidates, so 'box' is ignored). Other fetchNativeTracker calls (POST/DELETE /host-work) resolve ok(). Every child exits 0. Call runTrackerHostWork(['ssh', 'auto', '--', 'bun', \"it's\"], config). Assert it resolves 0. spawn call 1 is ('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '--', 'node-b', '/usr/bin/true'], { stdio: 'inherit' }). spawn call 2 is ('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '--', 'node-b', \"'harness' 'resources' 'run' '--heavy-test' '--cpus' '1' '--memory-mib' '1024' '--' 'bun' 'it'\\\\''s'\"], { stdio: 'inherit' }). A lease POST with body kind 'ssh', host 'node-b' was made before call 2 and a DELETE after it."
+      },
+      {
+        "id": "auto-host-error-messages",
+        "title": "Reports a missing run id, a failed placement, a missing estimate and unreachable computers",
+        "assert": "Shared setup (all mocks hoisted and apply to every state in test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts): vi.mock('node:child_process', () => ({ spawn: vi.fn() })); vi.mock('../../src/commands/projects-sessions/tracker-command/fetchNativeTracker') so fetchNativeTracker is a vi.fn (import { fetchNativeTracker } from '../../src/commands/projects-sessions/tracker-command/fetchNativeTracker' and import { runTrackerHostWork } from '../../src/commands/projects-sessions/tracker-command/runTrackerHostWork'); vi.mock('../../src/utils/projects-sessions/trackerHostWork', async (orig) => ({ trackerHostWork: { ...(await orig()).trackerHostWork, renewMs: 5 } })) (hoisted file-wide so renewMs is 5 in every state). Make the fake child with a helper child(code = 0, signal = null): an EventEmitter with kill = vi.fn() that emits 'exit' (code, signal) from setTimeout(..., 0) once spawn returns it; spawn.mockImplementation(() => child()). Make a fake response ok(status = 200) => ({ ok: true, status, body: { cancel: vi.fn(async () => {}) }, json: async () => ({}) }). config = { node: 'node-a', role: 'spoke', apiPort: 7790 } as TrackerNodeConfig. Mock vi.spyOn(console, 'error').mockImplementation(() => {}). vi.stubEnv('TRACKER_RUN_ID', '7') unless a state says otherwise; vi.unstubAllEnvs() and vi.restoreAllMocks() in afterEach. Case 1: vi.stubEnv('TRACKER_RUN_ID', '') then runTrackerHostWork(['ssh', 'auto', '--', 'x'], config) resolves 1 and console.error got 'tracker: Run this inside a managed session.' (fetchNativeTracker not called). Case 2: TRACKER_RUN_ID '7', placement resolves { ok: false, status: 500 } -> resolves 1 with 'tracker: Heavy test placement failed (HTTP 500).'. Case 3: placement json is { ranked: [] } (no needs_cores/needs_ram_gb) -> 'tracker: This Tracker service did not provide a CPU and RAM estimate.'. Case 4: placement json { kind: 'build', needs_cores: 1, needs_ram_gb: 1, ranked: [{ node: 'node-b', role: 'runner', status: 'ok', fits: true, score: 1, reasons: [] }] } and the ssh true check child exits 255 -> resolves 1 with 'tracker: Eligible test computers are unreachable over SSH.'. In every case spawn is never called with the heavy-test command."
+      }
+    ]
+  },
+  "responsibility": "Owns the runTrackerHostWork command registration.",
+  "source_paths": [
+    "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "command.projects-sessions-tracker",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-host-work",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-machine-status",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.projects-sessions-tracker-machine-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.projects-sessions-tracker-host-work",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.projects-sessions-tracker-node",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/command.projects-sessions-tracker-command-run-tracker-host-work.test.ts",
+    "specification/scenarios/examples-command.projects-sessions-tracker-command-run-tracker-host-work.json"
+  ],
+  "contract_sha256": "b3fef71f2016b9630531d1f3bd37512f73d05ff0449da3e36e3ffaf07b495cbc",
+  "verified_by": [
+    {
+      "unit": "command.projects-sessions-tracker-command-run-tracker-host-work",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "b3fef71f2016b9630531d1f3bd37512f73d05ff0449da3e36e3ffaf07b495cbc",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:22:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "function.agents-providers-qa-sync-error",
+  "contract": {
+    "unit": "function.agents-providers-qa-sync-error",
+    "symbol": "QaSyncError",
+    "states": [
+      {
+        "id": "sets-name-to-qa-sync-error-and-preserves-message",
+        "title": "Extends Error, sets readonly name to QaSyncError, and preserves message",
+        "assert": "Import { QaSyncError } from '../../src/core/agents-providers/QaSyncError'. Construct const err = new QaSyncError('QA sync refused'). Assert err instanceof Error is true, err instanceof QaSyncError is true, err.name === 'QaSyncError', and err.message === 'QA sync refused'."
+      },
+      {
+        "id": "keeps-qa-sync-error-name-with-empty-message-and-cause",
+        "title": "Preserves name QaSyncError with empty message and standard ErrorOptions cause",
+        "assert": "Import { QaSyncError } from '../../src/core/agents-providers/QaSyncError'. Construct const empty = new QaSyncError() and const cause = new Error('raw'); const withCause = new QaSyncError('safe refusal', { cause }). Assert empty.name === 'QaSyncError', empty.message === '', withCause.name === 'QaSyncError', withCause.message === 'safe refusal', and withCause.cause === cause."
+      }
+    ]
+  },
+  "responsibility": "Name QA sync refusals whose messages are safe to print, so callers never handle a bare Error.",
+  "source_paths": [
+    "src/core/agents-providers/QaSyncError.ts"
+  ],
+  "dependencies": [],
+  "verification_paths": [
+    "test/examples/function.agents-providers-qa-sync-error.test.ts",
+    "specification/scenarios/examples-function.agents-providers-qa-sync-error.json"
+  ],
+  "contract_sha256": "041a8b98366aba9dc4e1c8f1d00a4fa55d81362b45718f47010291b802b415a8",
+  "verified_by": [
+    {
+      "unit": "function.agents-providers-qa-sync-error",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-4.json",
+      "contract_sha256": "041a8b98366aba9dc4e1c8f1d00a4fa55d81362b45718f47010291b802b415a8",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:27:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

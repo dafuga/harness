@@ -1,0 +1,45 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "function.agents-providers-project-assistant-error",
+  "contract": {
+    "unit": "function.agents-providers-project-assistant-error",
+    "symbol": "ProjectAssistantError",
+    "states": [
+      {
+        "id": "extends-error-and-preserves-safe-message",
+        "title": "Extends Error and preserves the refusal message",
+        "assert": "Import { ProjectAssistantError } from '../../src/core/agents-providers/ProjectAssistantError'. Construct const err = new ProjectAssistantError('Project is not configured'). Assert err instanceof Error is true, err instanceof ProjectAssistantError is true, err.message === 'Project is not configured', and err.name === 'Error'."
+      },
+      {
+        "id": "allows-empty-message-and-cause-option",
+        "title": "Supports default empty message and standard ErrorOptions cause",
+        "assert": "Import { ProjectAssistantError } from '../../src/core/agents-providers/ProjectAssistantError'. Construct const empty = new ProjectAssistantError() and const cause = new Error('inner'); const withCause = new ProjectAssistantError('refused', { cause }). Assert empty.message === '', withCause.message === 'refused', and withCause.cause === cause."
+      }
+    ]
+  },
+  "responsibility": "Name the refusals and failures the project assistant raises so callers never handle a bare Error.",
+  "source_paths": [
+    "src/core/agents-providers/ProjectAssistantError.ts"
+  ],
+  "dependencies": [],
+  "verification_paths": [
+    "test/examples/function.agents-providers-project-assistant-error.test.ts",
+    "specification/scenarios/examples-function.agents-providers-project-assistant-error.json"
+  ],
+  "contract_sha256": "e7b56c3fa0d05b28758afa76a4612fb54c5a2724e23486abb8b7b25c3b39a5f7",
+  "verified_by": [
+    {
+      "unit": "function.agents-providers-project-assistant-error",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-4.json",
+      "contract_sha256": "e7b56c3fa0d05b28758afa76a4612fb54c5a2724e23486abb8b7b25c3b39a5f7",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:27:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

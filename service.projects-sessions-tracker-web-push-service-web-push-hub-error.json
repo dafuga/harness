@@ -1,0 +1,45 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.projects-sessions-tracker-web-push-service-web-push-hub-error",
+  "contract": {
+    "unit": "service.projects-sessions-tracker-web-push-service-web-push-hub-error",
+    "symbol": "WebPushHubError",
+    "states": [
+      {
+        "id": "formats-status-message-and-preserves-status",
+        "title": "Constructor formats the Hub status message, sets name to WebPushHubError, and exposes readonly status",
+        "assert": "Import { WebPushHubError } from '../../src/services/projects-sessions/tracker-web-push-service/WebPushHubError'. Construct const err = new WebPushHubError(502). Assert err instanceof Error is true, err instanceof WebPushHubError is true, err.name === 'WebPushHubError', err.status === 502, and err.message === 'Hub answered 502'."
+      },
+      {
+        "id": "preserves-distinct-numeric-statuses",
+        "title": "Each constructed instance carries only its own status code in status and message",
+        "assert": "Import { WebPushHubError } from '../../src/services/projects-sessions/tracker-web-push-service/WebPushHubError'. Construct const forbidden = new WebPushHubError(403) and const server = new WebPushHubError(500). Assert forbidden.status === 403, forbidden.message === 'Hub answered 403', forbidden.name === 'WebPushHubError', server.status === 500, server.message === 'Hub answered 500', and server.name === 'WebPushHubError'."
+      }
+    ]
+  },
+  "responsibility": "Names a refused or failed sender request by status only.",
+  "source_paths": [
+    "src/services/projects-sessions/tracker-web-push-service/WebPushHubError.ts"
+  ],
+  "dependencies": [],
+  "verification_paths": [
+    "test/examples/service.projects-sessions-tracker-web-push-service-web-push-hub-error.test.ts",
+    "specification/scenarios/examples-service.projects-sessions-tracker-web-push-service-web-push-hub-error.json"
+  ],
+  "contract_sha256": "61a6af8e694e1f5328f50b7b4e7d588b5121b8d7c2aaac29212dbc0674eec831",
+  "verified_by": [
+    {
+      "unit": "service.projects-sessions-tracker-web-push-service-web-push-hub-error",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "61a6af8e694e1f5328f50b7b4e7d588b5121b8d7c2aaac29212dbc0674eec831",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:27:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

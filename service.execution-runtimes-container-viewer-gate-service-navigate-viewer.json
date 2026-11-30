@@ -1,0 +1,76 @@
+{
+  "unit": "service.execution-runtimes-container-viewer-gate-service-navigate-viewer",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/services/execution-runtimes/container-viewer-gate-service/navigateViewer.ts"
+  ],
+  "verification_paths": [
+    "test/examples/service.execution-runtimes-container-viewer-gate-service-navigate-viewer.test.ts",
+    "specification/scenarios/examples-service.execution-runtimes-container-viewer-gate-service-navigate-viewer.json"
+  ],
+  "responsibility": "Owns the navigateViewer service workflow.",
+  "dependencies": [
+    {
+      "unit": "adapter.execution-runtimes-container-cdp",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.execution-runtimes-container-viewer-gate-service-viewer-pages",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "service.execution-runtimes-container-viewer-gate-service-navigate-viewer",
+    "symbol": "navigateViewer",
+    "states": [
+      {
+        "id": "toolbar-actions-navigate-the-focused-page",
+        "title": "Back, forward and reload are passed to the browser and answer 204",
+        "assert": "Fixture: request = Object.assign(Readable.from([JSON.stringify({ action })]), { headers: { 'content-type': 'application/json' } }) (Readable from node:stream, cast as IncomingMessage); response = { writeHead: vi.fn(() => response), end: vi.fn() } (writeHead returns the response so .end() chains); browser = { navigateFocused: vi.fn(async () => {}) }. For each action of 'back', 'forward', 'reload': await navigateViewer(request, response, browser). Assert browser.navigateFocused was called once with (action, ''), response.writeHead once with (204, { 'cache-control': 'no-store' }) and response.end once with no arguments."
+      },
+      {
+        "id": "home-opens-about-blank",
+        "title": "Home opens about:blank",
+        "assert": "Same fixture with body { action: 'home' }. Assert navigateFocused was called once with ('open', 'about:blank') and writeHead with (204, { 'cache-control': 'no-store' })."
+      },
+      {
+        "id": "open-passes-normalized-http-or-https-url",
+        "title": "Open sends the normalized http(s) address",
+        "assert": "Same fixture with body { action: 'open', url: 'https://example.com' }. Assert navigateFocused was called once with ('open', 'https://example.com/') and the response is 204 with { 'cache-control': 'no-store' }. With url 'http://example.com/a b?q=1' it is called with ('open', 'http://example.com/a%20b?q=1')."
+      },
+      {
+        "id": "open-refuses-unsafe-addresses",
+        "title": "Open refuses non-http schemes, credentials and unparsable addresses",
+        "assert": "Same fixture. For each url of 'javascript:alert(1)', 'file:///etc/passwd', 'about:blank', 'https://user:pw@example.com/', 'https://user@example.com/', 'not a url': navigateViewer(request, response, browser) with body { action: 'open', url }. Assert response.writeHead was called once with (400, { 'cache-control': 'no-store', 'content-type': 'text/plain' }), response.end once with 'Not allowed.', and navigateFocused was never called."
+      },
+      {
+        "id": "invalid-bodies-are-refused-with-400",
+        "title": "Wrong content type, bad JSON, unknown or extra fields and oversize bodies get 400",
+        "assert": "Same fixture. For each of these requests assert writeHead was called with (400, { 'cache-control': 'no-store', 'content-type': 'text/plain' }), end with 'Not allowed.' and navigateFocused not called: header 'content-type' 'text/plain' with a valid body; valid header with body 'not json'; body { action: 'close' }; body { action: 'back', extra: 1 }; body { action: 'open' } (missing url); body { action: 'open', url: 'https://example.com/' + 'a'.repeat(2048) } (url over 2048); a body string of 5000 characters (over the 4096 limit)."
+      },
+      {
+        "id": "browser-failure-propagates-without-a-response",
+        "title": "A failing browser call rejects and writes nothing",
+        "assert": "Same fixture with body { action: 'reload' } and browser.navigateFocused = vi.fn(async () => { throw new Error('cdp down'); }). Assert await expect(navigateViewer(request, response, browser)).rejects.toThrow('cdp down') and response.writeHead and response.end were not called."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "service.execution-runtimes-container-viewer-gate-service-navigate-viewer",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "8b003cd7498c47d241d34136f4b29674290a37701cf7e5d7178cdaa3c8b4ccc7",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "8b003cd7498c47d241d34136f4b29674290a37701cf7e5d7178cdaa3c8b4ccc7"
+}

@@ -1,0 +1,50 @@
+{
+  "unit": "template.game-authoring-game-validator-contracts",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/templates/game-authoring/gameValidatorContracts.ts"
+  ],
+  "verification_paths": [
+    "test/examples/template.game-authoring-game-validator-contracts.test.ts",
+    "specification/scenarios/examples-template.game-authoring-game-validator-contracts.json"
+  ],
+  "responsibility": "Owns the gameValidatorContracts scaffold template.",
+  "dependencies": [],
+  "contract": {
+    "unit": "template.game-authoring-game-validator-contracts",
+    "symbol": "gameValidatorContracts",
+    "states": [
+      {
+        "id": "has-two-manifest-paths",
+        "title": "Holds exactly the two validator manifest paths",
+        "assert": "Assert Object.keys(gameValidatorContracts).sort() toEqual ['specification/units/module.game-validators-game-document.json', 'specification/units/module.game-validators-level-validator.json']."
+      },
+      {
+        "id": "each-text-is-json-with-matching-id",
+        "title": "Each value is JSON whose id matches its path",
+        "assert": "For each [path, text] entry, JSON.parse(text) succeeds, its id equals path.replace('specification/units/', '').replace('.json', ''), schemaVersion is 1, kind 'module', status 'active', and text ends with '\\n'."
+      },
+      {
+        "id": "unknown-inputs-declare-reasons",
+        "title": "Every unknown-typed input declares an unknownReason",
+        "assert": "For both parsed manifests, every entry of contract.inputs with type 'unknown' has a non-empty string unknownReason. The game-document manifest owns symbols ['InvalidGameDocumentError','validateDocument','assertDocument','RecordValue'] and the level-validator manifest's owns.symbols includes 'LevelValidator.layout' and 'LevelValidator.isReady'."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "template.game-authoring-game-validator-contracts",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-1.json",
+      "contract_sha256": "cfc51c955e6fc1c84d574e1fa913c065cc2fe9019e6fd11a84ba7cb5253a638a",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "cfc51c955e6fc1c84d574e1fa913c065cc2fe9019e6fd11a84ba7cb5253a638a"
+}

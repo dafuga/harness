@@ -1,0 +1,89 @@
+{
+  "unit": "adapter.accounts-access-vault-cdp-relay",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+    "src/adapters/accounts-access/VaultCdpRelayAdapter.types.ts",
+    "src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe.ts",
+    "src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe.types.ts"
+  ],
+  "verification_paths": [
+    "test/examples/adapter.accounts-access-vault-cdp-relay.test.ts",
+    "specification/scenarios/examples-adapter.accounts-access-vault-cdp-relay.json"
+  ],
+  "responsibility": "Owns the VaultCdpRelayAdapter integration boundary.",
+  "dependencies": [
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.accounts-access-vault-lease-keeper",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "adapter.accounts-access-vault-cdp-relay",
+    "symbol": "VaultCdpRelayAdapter",
+    "states": [
+      {
+        "id": "relay-refuses-overlong-socket-path",
+        "title": "The relay constructor refuses a socket path over 103 bytes",
+        "assert": "Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). keeper = { relaySocketPath: vi.fn(() => '/' + 'a'.repeat(110)), relaySessionUid: vi.fn(), admit: vi.fn(), relayEvent: vi.fn() }. `expect(() => new VaultCdpRelayAdapter({ keeper, lease: 'l1', peerUid: () => 1, pipe } as never)).toThrow('Vault CDP socket path is too long.')` (ExpectedCliError). keeper.relaySocketPath toHaveBeenCalledWith('l1')."
+      },
+      {
+        "id": "relay-listen-needs-searchable-dir-for-other-user",
+        "title": "listen refuses a different requester unless the runtime directory is 0711 and owned by the executor",
+        "assert": "Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). withTempDir('cdp-relay-', ...) giving dir; path = join(dir, 'run', 'lease1', 'cdp.sock'); keeper = { relaySocketPath: () => path, relaySessionUid: () => process.getuid() + 1, admit: vi.fn(), relayEvent: vi.fn(() => true) }. adapter = new VaultCdpRelayAdapter({ keeper, lease: 'lease1', peerUid: () => 1, pipe } as never). `await expect(adapter.listen()).rejects.toThrow('CDP relay needs a searchable runtime directory (0711) owned by the executor.')`; existsSync(dirname(path)) is false. Then await adapter.close() resolves without throwing."
+      },
+      {
+        "id": "relay-listen-creates-private-socket-and-close-cleans-up",
+        "title": "listen exposes a 0600 socket in a 0700 lease directory and close removes the directory",
+        "assert": "Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). withTempDir giving dir (keep it short, e.g. via mkdtemp under os.tmpdir() so the socket path stays under 103 bytes); path = join(dir, 'run', 'lease1', 'cdp.sock'); keeper = { relaySocketPath: () => path, relaySessionUid: () => process.getuid(), admit: vi.fn(() => ({ allowed: true })), relayEvent: vi.fn(() => true) }. adapter = new VaultCdpRelayAdapter({ keeper, lease: 'lease1', peerUid: () => process.getuid(), pipe } as never). await adapter.listen(); assert statSync(dirname(path)).mode & 0o777 is 0o700 and statSync(path).mode & 0o777 is 0o600. await adapter.close(); assert existsSync(path) and existsSync(dirname(path)) are both false. Calling close() twice returns the same promise (adapter.close() === adapter.close())."
+      },
+      {
+        "id": "relay-rejects-upgrades-without-valid-token",
+        "title": "The relay answers 403 to an upgrade with no or a malformed bearer token, a wrong path or a denied peer",
+        "assert": "Same fixture as the listen state, with the websocket package: import WebSocket from 'ws' and once from node:events; the socket endpoint is 'ws+unix://' + path + ':/devtools/browser'. token = 'T'.repeat(43). Make keeper.admit = vi.fn((lease, uid, tok) => ({ allowed: tok === token })). For each attempt create `new WebSocket(endpoint, { headers })` and `const [, response] = await once(client, 'unexpected-response')`; response.resume(); assert response.statusCode is 403 for: headers { Authorization: 'Bearer copied' } (malformed, so keeper.admit not called), headers {} (no auth), and headers { Authorization: 'Bearer ' + 'X'.repeat(43) } (admit returns allowed false; assert keeper.admit toHaveBeenCalledWith('lease1', <peerUid result>, 'X'.repeat(43))). Always await adapter.close() in finally."
+      },
+      {
+        "id": "relay-forwards-frames-both-ways-and-allows-one-client",
+        "title": "An admitted websocket client sends CDP requests to the pipe and receives remapped replies; a second client is refused",
+        "assert": "Same fixture as the listen state with ws; token = 'T'.repeat(43), keeper.admit returns { allowed: true } for that token and relayEvent returns true. Connect `client = new WebSocket(endpoint, { headers: { Authorization: 'Bearer ' + token } })`, await once(client, 'open'); assert keeper.relayEvent toHaveBeenCalledWith('lease1', 'connect'). Send client.send(JSON.stringify({ id: 23, method: 'Browser.getVersion' })); `const [frame] = await once(toBrowser, 'data')`; request = JSON.parse(frame.toString().slice(0, -1)); assert request.method is 'Browser.getVersion' and request.id is 1 (the pipe renumbers). Then fromBrowser.write(JSON.stringify({ id: request.id, result: { product: 'Synthetic' } }) + '\\0') and `const [reply] = await once(client, 'message')`; assert JSON.parse(reply.toString()) toEqual { id: 23, result: { product: 'Synthetic' } }. A second WebSocket with the same headers gets unexpected-response with status 403. A binary frame (client.send(Buffer.from('x'))) makes the client emit 'close'."
+      },
+      {
+        "id": "pipe-renumbers-and-drops-unknown-replies",
+        "title": "VaultCdpPipe renumbers outgoing ids, restores them on replies and ignores replies it did not request",
+        "assert": "Fixture: Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). reader = { message: vi.fn(), close: vi.fn() }; pipe.listen(reader). Frames from the browser are written to fromBrowser as JSON text followed by '\\0'; frames to the browser are read from toBrowser 'data' events as JSON text ending in '\\0'. Assert pipe.send(JSON.stringify({ id: 9, method: 'A.b' })) returns true and toBrowser emits JSON { id: 1, method: 'A.b' } + '\\0'. Write fromBrowser '{\"id\":1,\"result\":{\"ok\":true}}\\0' and assert reader.message toHaveBeenCalledWith(JSON.stringify({ id: 9, result: { ok: true } })). Write '{\"id\":77,\"result\":{}}\\0' (never requested) and assert reader.message was not called again."
+      },
+      {
+        "id": "pipe-rejects-invalid-requests-and-unattached-sends",
+        "title": "VaultCdpPipe.send returns false for invalid requests or when no reader is attached",
+        "assert": "Fixture: Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). Before pipe.listen, pipe.send(JSON.stringify({ id: 1, method: 'A.b' })) returns false. Then attach reader = { message: vi.fn(), close: vi.fn() } with pipe.listen(reader). pipe.send returns false for 'not json', for '[]', for JSON.stringify({ method: 'A.b' }) (no id), for { id: 1.5, method: 'A.b' } (not a safe integer) and for { id: 1 } (no string method); nothing is written to toBrowser (toBrowser.readableLength is 0). A second pipe.listen({ message: vi.fn(), close: vi.fn() }) throws ExpectedCliError 'The Vault CDP pipe is unavailable.'."
+      },
+      {
+        "id": "pipe-filters-session-events-and-closes-on-bad-frame",
+        "title": "VaultCdpPipe only forwards events for known sessions and closes the reader on a malformed frame",
+        "assert": "Fixture: Fixture: imports VaultCdpRelayAdapter (src/adapters/accounts-access/VaultCdpRelayAdapter), VaultCdpPipe (src/adapters/accounts-access/vault-cdp-relay-adapter/VaultCdpPipe), PassThrough from node:stream, ExpectedCliError. Streams: const toBrowser = new PassThrough(), fromBrowser = new PassThrough(); pipe = new VaultCdpPipe({ writable: toBrowser, readable: fromBrowser }). reader = { message: vi.fn(), close: vi.fn() }; pipe.listen(reader). Frames from the browser are written to fromBrowser as JSON text followed by '\\0'; frames to the browser are read from toBrowser 'data' events as JSON text ending in '\\0'. Write '{\"method\":\"Network.x\",\"sessionId\":\"s1\"}\\0': reader.message not called (unknown session). Write '{\"method\":\"Target.attachedToTarget\",\"params\":{\"sessionId\":\"s1\"}}\\0': reader.message called with that JSON text re-stringified. Then '{\"method\":\"Network.x\",\"sessionId\":\"s1\"}\\0' is forwarded. After '{\"method\":\"Target.detachedFromTarget\",\"params\":{\"sessionId\":\"s1\"}}\\0' the next Network.x event for s1 is dropped. Finally write 'garbage\\0': reader.close toHaveBeenCalledTimes(1) and pipe.send(JSON.stringify({ id: 1, method: 'A.b' })) returns false. Await a tick (await new Promise(r => setImmediate(r))) after each write so the data event is processed."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "adapter.accounts-access-vault-cdp-relay",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-2.json",
+      "contract_sha256": "016f96dba645cf83e80e559274c24b90093f959d992f9940fa907e761c033afa",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "016f96dba645cf83e80e559274c24b90093f959d992f9940fa907e761c033afa"
+}

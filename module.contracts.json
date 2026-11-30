@@ -1,0 +1,58 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "module.contracts",
+  "contract": {
+    "unit": "module.contracts",
+    "symbol": "contracts",
+    "states": [
+      {
+        "id": "reexports-all-runtime-schemas-constants-validators-and-helpers",
+        "title": "Re-exports the exact 23 runtime schemas, constants, validators, and helpers without side effects",
+        "assert": "Import * as contracts from '../../src/lib/contracts'. Assert Object.keys(contracts).sort() toEqual ['ComponentManifestValidator', 'ScenarioManifestValidator', 'VerificationRecordValidator', 'budgetFindingSchema', 'captureSchema', 'componentManifestSchema', 'componentVersion', 'componentVersionSchema', 'contractItemSchema', 'dependencyVias', 'executionTargetSchema', 'measurementSchema', 'performanceBudgetSchema', 'performanceMetrics', 'performanceTolerance', 'profileSchema', 'runtimeKinds', 'scenarioManifestSchema', 'scenarioResultSchema', 'unitDependencySchema', 'unitIdPattern', 'unitsConfigSchema', 'verificationRecordSchema']."
+      },
+      {
+        "id": "exposes-exact-constants-and-unit-id-pattern",
+        "title": "Re-exported constant arrays, tolerance number, and unitIdPattern match the underlying definitions",
+        "assert": "Import { dependencyVias, performanceMetrics, performanceTolerance, runtimeKinds, unitIdPattern } from '../../src/lib/contracts'. Assert dependencyVias toEqual ['import', 'reexport', 'dynamic-import', 'require', 'url', 'style-import', 'process', 'http', 'wasm', 'contract'], performanceMetrics toEqual ['latency-cold-ms', 'latency-warm-ms', 'latency-floor-ms', 'throughput-ops', 'memory-bytes'], performanceTolerance === 0.05, runtimeKinds toEqual ['module', 'wasm', 'process', 'http'], unitIdPattern.test('module.contracts') === true, and unitIdPattern.test('Bad_Id') === false."
+      },
+      {
+        "id": "reexported-validators-schemas-and-component-version-work",
+        "title": "Re-exported validators, schemas, and componentVersion execute deterministically",
+        "assert": "Import { ComponentManifestValidator, ScenarioManifestValidator, VerificationRecordValidator, unitsConfigSchema, componentVersion } from '../../src/lib/contracts'. Assert new ComponentManifestValidator().validate({}, 'test.json').errors.length > 0, new ScenarioManifestValidator().validate({}, 'test.json').errors.length > 0, new VerificationRecordValidator().validate({}).errors.length > 0, and unitsConfigSchema.safeParse({}).success === false. Call const ver = componentVersion({ id: 'unit.a', owns: { source: ['a.ts'] }, contract: {}, runtime: {} } as never, new Map([['a.ts', { hash: 'h1' }]])). Assert ver.unit === 'unit.a', ver.files toEqual [{ path: 'a.ts', hash: 'h1' }], and ver.manifest, ver.source, ver.contract, and ver.runtime each match /^[0-9a-f]{64}$/."
+      }
+    ]
+  },
+  "responsibility": "Public, side-effect-free package entry for contract schemas, types and validators.",
+  "source_paths": [
+    "src/lib/contracts.ts"
+  ],
+  "dependencies": [
+    "function.component-version",
+    "function.unit-types",
+    "function.units-config",
+    "function.verification-types",
+    "validator.component-manifest",
+    "validator.scenario-manifest",
+    "validator.verification-record"
+  ],
+  "verification_paths": [
+    "test/examples/module.contracts.test.ts",
+    "specification/scenarios/examples-module.contracts.json"
+  ],
+  "contract_sha256": "afd4b65f7d35c24aadd3596db3441e0a1f3ee69d861c8a03a1752a5ba2e06912",
+  "verified_by": [
+    {
+      "unit": "module.contracts",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-4.json",
+      "contract_sha256": "afd4b65f7d35c24aadd3596db3441e0a1f3ee69d861c8a03a1752a5ba2e06912",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:28:40Z",
+      "verdict": "pass",
+      "reason": "All 3 states accurately verify the 23 runtime re-exports, exact constants/regex, and deterministic validator, schema, and componentVersion signatures and return values.",
+      "repairs": []
+    }
+  ]
+}

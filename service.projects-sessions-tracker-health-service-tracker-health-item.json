@@ -1,0 +1,111 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.projects-sessions-tracker-health-service-tracker-health-item",
+  "contract": {
+    "unit": "service.projects-sessions-tracker-health-service-tracker-health-item",
+    "symbol": "raiseTrackerHealthItem",
+    "states": [
+      {
+        "id": "raise-creates-a-structured-item-when-none-exists",
+        "title": "with no known item, raise creates one asking Daniel, saves its id and marks it open",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. request resolves { id: 'health0001' }. const r = report([f('webhook', '3 event(s) failing'), f('disk', 'low space'), f('backup', 'stale')]); await raiseTrackerHealthItem(config, r, state). Assert request was called once with (config, '/items', { question: 'Tracker health on n1 is failing: webhook: 3 event(s) failing | disk: low space', options, force: true, title: 'Tracker health on n1 (automatic check)', agent: 'tracker', owner: 'tracker health', needs_daniel: true, later: true }) (the backup failure is left out of the question), state.item_id is 'health0001' and state.item_open is true."
+      },
+      {
+        "id": "raise-truncates-the-question",
+        "title": "a very long failure list is cut to 1500 characters",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. request resolves { id: 'health0001' }. await raiseTrackerHealthItem(config, report([f('webhook', 'x'.repeat(3000))]), state). Assert the body passed to request has question.length 1500 and the question starts with 'Tracker health on n1 is failing: webhook: xxx'."
+      },
+      {
+        "id": "raise-refuses-an-item-without-an-id",
+        "title": "if the Tracker does not return an id the raise throws and nothing is marked open",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. request resolves {}. await expect(raiseTrackerHealthItem(config, report([f('disk', 'low')]), state)).rejects.toThrow(new TypeError('Tracker health item was refused')). Assert state.item_id is undefined and state.item_open is undefined."
+      },
+      {
+        "id": "raise-flags-the-existing-open-item",
+        "title": "an existing open item is flagged again with the new question instead of creating another",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'health0001' }; request resolves { status: 'open' } for the read. await raiseTrackerHealthItem(config, report([f('disk', 'low')]), state). Assert request calls toEqual [[config, '/items/health0001', undefined], [config, '/items/health0001/flag', { question: 'Tracker health on n1 is failing: disk: low', options, force: true }]] and state.item_open is true; no POST to '/items'."
+      },
+      {
+        "id": "raise-reopens-a-done-item-before-flagging",
+        "title": "a finished item is reopened and then flagged",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'health0001' }; request resolves { status: 'done' } for the read. await raiseTrackerHealthItem(config, report([f('disk', 'low')]), state). Assert the request paths in order are '/items/health0001' (read), '/items/health0001/reopen' (body {}), '/items/health0001/flag' (body with question, options, force: true) and state.item_open is true."
+      },
+      {
+        "id": "raise-leaves-an-ignored-item-alone",
+        "title": "an ignored item is never raised again and the open flag is not set",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'health0001', item_open: false }; request resolves { status: 'ignored' }. await raiseTrackerHealthItem(config, report([f('disk', 'low')]), state). Assert request was called exactly once (the read of '/items/health0001') and state.item_open is still false and state.item_id is still 'health0001'."
+      },
+      {
+        "id": "raise-replaces-a-vanished-item",
+        "title": "if the remembered item no longer exists a new one is created and remembered",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'gone0001' }; request resolves {} (no status) for the first read and { id: 'health0002' } for the create. await raiseTrackerHealthItem(config, report([f('disk', 'low')]), state). Assert the second request was a create at '/items' (body includes title 'Tracker health on n1 (automatic check)'), state.item_id is 'health0002' and state.item_open is true."
+      },
+      {
+        "id": "raise-propagates-api-errors",
+        "title": "a failing Tracker request rejects so the caller can fall back",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. request rejects with new Error('HTTP 500'). await expect(raiseTrackerHealthItem(config, report([f('disk', 'low')]), state)).rejects.toThrow('HTTP 500') and state.item_open is undefined."
+      },
+      {
+        "id": "recover-notes-unflags-and-completes-an-open-item",
+        "title": "recover posts a note, unflags and completes the item, then marks it closed",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'health0001', item_open: true }; request resolves { status: 'open' } for the read and {} for the writes. await recoverTrackerHealthItem(config, report([], true), state). Assert request calls toEqual [[config, '/items/health0001', undefined], [config, '/items/health0001/note', { text: 'recovered at 2026-01-15T12:00:00.000Z: all checks pass' }], [config, '/items/health0001/unflag', {}], [config, '/items/health0001/done', { note: 'recovered at 2026-01-15T12:00:00.000Z: all checks pass', force: true }]] and state.item_open is false."
+      },
+      {
+        "id": "recover-mentions-backup-when-report-not-ok",
+        "title": "when the report still fails (only the backup check) the note says the backup alert covers the rest",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. state = { checks: {}, item_id: 'health0001', item_open: true }; request resolves { status: 'in_progress' } for the read. await recoverTrackerHealthItem(config, report([f('backup', 'stale')], false), state). Assert the note text and the done note are 'recovered at 2026-01-15T12:00:00.000Z: the checks asked here pass; the backup alert covers what still fails' and state.item_open is false."
+      },
+      {
+        "id": "recover-skips-done-ignored-or-missing-items",
+        "title": "an item that is already done, ignored or without a status is not written to, but the open flag is cleared",
+        "assert": "Fixture: vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({ trackerHealthRequest: vi.fn() })) (import { trackerHealthRequest } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthApi' as request, and import { raiseTrackerHealthItem, recoverTrackerHealthItem } from '../../src/services/projects-sessions/tracker-health-service/trackerHealthItem') whose resolved value is chosen per test; const config = { node: 'n1', role: 'hub', apiPort: 1 } as TrackerNodeConfig; const report = (failing, ok = false) => ({ at: '2026-01-15T12:00:00.000Z', node: 'n1', ok, checks: failing, failing, alertProblems: [] }); const f = (name, detail) => ({ name, ok: false, severity: 'fail', detail }); const options = [{ label: 'Send a session to fix it', effect: 'Chief of Staff launches a session to find the cause and restore Tracker health', recommended: true }, { label: 'Leave it for now', effect: 'The failure stays; this repeats daily until it passes' }]; let state = { checks: {} }. Calls on the mock are compared as (config, path, body); a read passes body undefined. For each read result in [{ status: 'done' }, { status: 'ignored' }, {}]: state = { checks: {}, item_id: 'health0001', item_open: true }; request resolves that value; await recoverTrackerHealthItem(config, report([], true), state). Assert request was called exactly once (the read of '/items/health0001') and state.item_open is false."
+      }
+    ]
+  },
+  "responsibility": "Owns the trackerHealthItem service workflow.",
+  "source_paths": [
+    "src/services/projects-sessions/tracker-health-service/trackerHealthItem.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "service.projects-sessions-tracker-health",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.projects-sessions-tracker-health-service-tracker-health-api",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.projects-sessions-tracker-health-service-tracker-health-state",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.projects-sessions-tracker-node",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.projects-sessions-tracker-health-service-tracker-health-item.test.ts",
+    "specification/scenarios/examples-service.projects-sessions-tracker-health-service-tracker-health-item.json"
+  ],
+  "contract_sha256": "f49b4f12273180fb5b92eb825b0b961ec71d62cb58f963a6be3c1a25804070b1",
+  "verified_by": [
+    {
+      "unit": "service.projects-sessions-tracker-health-service-tracker-health-item",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "f49b4f12273180fb5b92eb825b0b961ec71d62cb58f963a6be3c1a25804070b1",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:22:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

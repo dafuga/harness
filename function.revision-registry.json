@@ -1,0 +1,109 @@
+{
+  "unit": "function.revision-registry",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/utils/revision-registry/revisionRegistry.ts",
+    "src/utils/revisionRegistry.ts",
+    "src/utils/verification-evidence/revision-registry/revisionRegistry.ts",
+    "src/utils/verification-evidence/revision-registry/revisionRegistry.types.ts"
+  ],
+  "verification_paths": [
+    "test/examples/function.revision-registry.test.ts",
+    "specification/scenarios/examples-function.revision-registry.json"
+  ],
+  "responsibility": "Projects a revision\u2019s declared units and scenarios with their graph, version identities and reviewed limits.",
+  "dependencies": [
+    {
+      "unit": "function.budget-findings",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.budget-reviews",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.canonical-json",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.unit-documentation",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.unit-metadata",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.unit-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.verification-types",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "function.revision-registry",
+    "symbol": "revisionRegistry",
+    "states": [
+      {
+        "id": "empty-revision-has-no-registry",
+        "title": "A revision with no manifests reports no registry and a gap",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Call revisionRegistry([], []). Assert toEqual { available: false, gap: 'no unit registry is stored at this revision', units: [], scenarios: [], graph: { nodes: [], edges: [] } }."
+      },
+      {
+        "id": "units-sorted-by-id-with-plain-view",
+        "title": "Units come back sorted by id with the fields the manifest declares and nothing optional that is absent",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Call revisionRegistry([manifest('b.unit'), manifest('a.unit', { composition: 'single' })], []). Assert available is true and has no gap key (Object.hasOwn(result, 'gap') false); units.map(u => u.id) equals ['a.unit', 'b.unit']. For units[0] assert it toMatchObject { id: 'a.unit', kind: 'service', composition: 'single', status: 'active', title: 'a.unit title', responsibility: 'Does a.unit', dependencies: [], scenarios: [], owns: { source: ['src/a.unit.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {} }. For units[1] assert none of the keys composition, helpers, catalog, configControls, preview, documentation, emitted, limits exist (Object.hasOwn false) and that its contract has exactly the keys inputs, outputs, errors."
+      },
+      {
+        "id": "graph-has-dependency-and-coverage-edges",
+        "title": "The graph holds one node per unit and scenario, dependency edges and covers edges",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Call revisionRegistry([manifest('a.unit', { dependencies: [{ unit: 'b.unit', via: 'imports' }] }), manifest('b.unit')], [scenario('z-scenario', ['a.unit']), scenario('m-scenario', ['a.unit', 'b.unit'])]). Assert scenarios.map(s => s.id) equals ['m-scenario', 'z-scenario']. Assert graph.nodes toEqual [{ id: 'unit:a.unit', kind: 'unit' }, { id: 'unit:b.unit', kind: 'unit' }, { id: 'scenario:m-scenario', kind: 'scenario' }, { id: 'scenario:z-scenario', kind: 'scenario' }]. Assert graph.edges toEqual [{ from: 'unit:a.unit', to: 'unit:b.unit', via: 'imports' }, { from: 'scenario:m-scenario', to: 'unit:a.unit', via: 'covers' }, { from: 'scenario:m-scenario', to: 'unit:b.unit', via: 'covers' }, { from: 'scenario:z-scenario', to: 'unit:a.unit', via: 'covers' }]. Assert units[0].dependencies toEqual [{ unit: 'b.unit', via: 'imports' }]."
+      },
+      {
+        "id": "scenario-view-keeps-declared-fields",
+        "title": "A scenario keeps its states, viewports, tests and evidence in the stored shape",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Call revisionRegistry([], [scenario('s1', ['a.unit'])]). Assert available is false (no units) and scenarios[0] toMatchObject { id: 's1', title: 's1', kind: 'ui', units: ['a.unit'], states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'] }] }. Assert scenarios[0].tests[0] has no target key, scenarios[0].evidence[0] has no required key and scenarios[0] has no video key."
+      },
+      {
+        "id": "version-is-a-short-hash-of-manifest-and-files",
+        "title": "The unit version is a 16-character hash that changes with the manifest or an owned file",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Let base = revisionRegistry([manifest('a.unit')], [], new Map([['src/a.unit.ts', 'blob1']])).units[0].version. Assert base matches /^[a-f0-9]{16}$/. Assert the same inputs give the same version; a different blob ('blob2') gives a different version; a changed title (manifest('a.unit', { title: 'other' })) gives a different version; an empty blobs map gives the same version as new Map([['src/a.unit.ts', 'absent']]); and a unit with documentation: 'docs/a.md' and blobs mapping 'docs/a.md' to 'doc1' has a different version from the same unit with blobs mapping 'docs/a.md' to 'doc2'."
+      },
+      {
+        "id": "documentation-and-optional-parts-are-carried",
+        "title": "Documentation, helpers, catalog and preview appear only when the manifest declares them",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). Call revisionRegistry([manifest('a.unit', { documentation: 'docs/a.md', helperContracts: [{ name: 'h' }], catalog: { group: 'g' }, preview: { kind: 'none' }, configControls: [{ id: 'c' }] })], []). Assert units[0].documentation toEqual { path: 'docs/a.md', examples: [], gap: 'Document not loaded.' }; units[0].helpers toEqual [{ name: 'h' }]; units[0].catalog toEqual { group: 'g' }; units[0].preview toEqual { kind: 'none' }; units[0].configControls toEqual [{ id: 'c' }]. (The values are passed through untouched, so the arbitrary objects above are fine with a cast.)"
+      },
+      {
+        "id": "baselines-add-limits-and-emitted-limits",
+        "title": "A unit with a baseline gets frozen limits, and a unit that emits an output gets emitted limits",
+        "assert": "Fixture: const manifest = (id, over = {}) => ({ id, kind: 'service', status: 'active', title: id + ' title', responsibility: 'Does ' + id, dependencies: [], scenarios: [], owns: { source: ['src/' + id + '.ts'], symbols: [] }, contract: { inputs: [], outputs: [], errors: [] }, runtime: { kind: 'module', targets: [] }, budgets: {}, ...over }) as unknown as ComponentManifest; const scenario = (id, units) => scenarioManifestSchema.parse({ schemaVersion: 1, id, title: id, kind: 'ui', units, states: [{ id: 'main', title: 'Main', coverage: 'required' }], viewports: [{ id: 'desktop', width: 1440, height: 900 }], tests: [{ id: 'flow', kind: 'e2e', runner: 'playwright', target: 'tests/e2e/flow.spec.ts' }], evidence: [{ id: 'screens', kind: 'screenshot', states: ['main'], viewports: ['desktop'], required: true }] }) (scenarioManifestSchema from src/core/unitTypes; revisionRegistry from src/utils/verification-evidence/revision-registry/revisionRegistry). import { emittedKey } from src/utils/development-tooling/emittedSizes. baselines = new Map([['a.unit', { metrics: { 'source-bytes': 100, complexity: 7, unrelated: 5, [emittedKey('wasm')]: 4096 }, unmeasured: { dependencies: 'not measured' } }]]) cast as Map<string, BudgetBaseline>. Call revisionRegistry([manifest('a.unit', { runtime: { kind: 'module', targets: [{ kind: 'wasm', entry: 'src/a.wasm.ts' }] } }), manifest('b.unit')], [], new Map(), baselines). Assert units[0].limits toEqual { metrics: { 'source-bytes': 100, complexity: 7 }, unmeasured: { dependencies: 'not measured' } } and units[0].emitted toEqual { limits: { wasm: 4096 } }. Assert units[1] has neither emitted nor limits keys. Also call with the wasm unit and no baselines: units[0].emitted toEqual { limits: {} } and no limits key."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "function.revision-registry",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-4.json",
+      "contract_sha256": "9d96f28830fae2bc19a7b349e4c3faa31ba6ed8ee09fdb0dae724eae352f2139",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "9d96f28830fae2bc19a7b349e4c3faa31ba6ed8ee09fdb0dae724eae352f2139"
+}

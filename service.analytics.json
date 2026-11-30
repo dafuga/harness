@@ -1,0 +1,142 @@
+{
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "unit": "service.analytics",
+  "contract": {
+    "unit": "service.analytics",
+    "symbol": "AnalyticsService",
+    "states": [
+      {
+        "id": "import-requires-a-root",
+        "title": "The import operation without --root fails before touching anything",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. await expect(new AnalyticsService().execute('import', {})).rejects.toThrow(ExpectedCliError) with message '--root is required.'. Assert importAnalytics was not called and log was not called."
+      },
+      {
+        "id": "import-prints-the-scanned-count",
+        "title": "The import operation scans the root and prints a one-line JSON result",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. importAnalytics resolves 5. await new AnalyticsService().execute('import', { root: '/data/root' }). Assert importAnalytics was called once with '/data/root', log was called once with '{\"scannedEvents\":5,\"duplicatesIgnored\":true}', and ModuleTaskAnalyticsService, AnalyticsRepository.open and analyticsSnapshot were never called."
+      },
+      {
+        "id": "normalize-filter-keeps-only-known-truthy-keys",
+        "title": "normalizeFilter copies project, loop, task, model, since and until when set and drops everything else",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. Assert await normalizeFilter({ loop: 'l1', task: 't1', model: 'm1' }) toEqual { loop: 'l1', task: 't1', model: 'm1' }. Assert await normalizeFilter({ loop: '', task: undefined, json: true, site: '/x', output: 'o' } cast as never) toEqual {} (empty values and unrelated keys dropped). Assert projectIdentity was not called when no project is given."
+      },
+      {
+        "id": "normalize-filter-resolves-the-project-and-dates",
+        "title": "The project is resolved to its primary checkout and dates become ISO strings, with an inclusive end date",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. Assert await normalizeFilter({ project: '/repo/a' }) toEqual { project: '/primary/repo/a' } and projectIdentity was called with '/repo/a'. await normalizeFilter({ since: '2026-10-06' }) toEqual { since: '2026-10-06T00:00:00.000Z' }. await normalizeFilter({ until: '2026-10-06' }) toEqual { until: '2026-10-06T23:59:59.999Z' } (a date-only until covers the whole UTC day). await normalizeFilter({ until: '2026-10-06T12:00:00Z' }) toEqual { until: '2026-10-06T12:00:00.000Z' } (a full timestamp is not widened)."
+      },
+      {
+        "id": "normalize-filter-rejects-invalid-dates",
+        "title": "An unparseable since or until throws an ExpectedCliError naming the flag",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. await expect(normalizeFilter({ since: 'invalid' })).rejects.toThrow('Invalid --since date.') and await expect(normalizeFilter({ until: 'nope' })).rejects.toThrow('Invalid --until date.'); both errors are instances of ExpectedCliError."
+      },
+      {
+        "id": "analytics-syncs-module-tasks-for-site-project-or-cwd",
+        "title": "Before reading, module tasks are synced for the site, else the project, else the working directory",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. For execute('summary', { site: '/repo/a', project: '/repo/b' }) assert syncMock was called once with '/repo/a'. For execute('summary', { project: '/repo/b' }) it is called with '/repo/b' (the raw option, not the resolved identity). For execute('summary', {}) it is called with process.cwd(). In each case AnalyticsRepository.open was called once afterwards and repo.close was called once."
+      },
+      {
+        "id": "site-option-limits-events-to-that-site",
+        "title": "A site filter passes only that site's events to the snapshot; otherwise all events",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. With execute('summary', { site: '/repo/a' }): sameSite was called for each event with ('/repo/a', event.project), and analyticsSnapshot was called with ([{ id: 'e1', project: '/repo/a' }], {}, false). With execute('tasks', { project: '/repo/b' }) analyticsSnapshot was called with (allEvents, { project: '/primary/repo/b' }, true) (third argument is true only for the 'tasks' operation) and sameSite was not called. repo.close was called once in both cases."
+      },
+      {
+        "id": "repository-is-closed-when-the-snapshot-fails",
+        "title": "If building the snapshot throws, the repository is still closed and the error propagates",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. analyticsSnapshot.mockImplementationOnce(() => { throw new Error('bad events'); }). await expect(new AnalyticsService().execute('summary', {})).rejects.toThrow('bad events'). Assert repo.close was called once and out (stdout write) was not called."
+      },
+      {
+        "id": "export-writes-a-private-html-report",
+        "title": "The export operation writes the HTML report with mode 0600 and prints the path and event count",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. await new AnalyticsService().execute('export', { output: 'reports/out.html' }). Assert writeFile was called once with (resolve('reports/out.html'), '<html>report</html>', { mode: 0o600 }), analyticsHtml was called with snapshot, and log was called once with JSON.stringify({ output: resolve('reports/out.html'), events: 2 }). Assert out was not called."
+      },
+      {
+        "id": "export-requires-an-output-path",
+        "title": "Export without --output fails after the snapshot is built and writes nothing",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. await expect(new AnalyticsService().execute('export', {})).rejects.toThrow(ExpectedCliError) with message '--output is required.'. Assert writeFile was not called and repo.close was called once."
+      },
+      {
+        "id": "result-operations-print-their-section-to-stdout",
+        "title": "A report operation prints its own section as JSON, with a heading line unless --json is given",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. snapshot.summary = { events: 2 }. await execute('summary', {}): out was called once with (`SUMMARY\\n${JSON.stringify({ summary: { events: 2 } }, null, 2)}\\n`, expect.any(Function)). await execute('summary', { json: true }): out text is `${JSON.stringify({ summary: { events: 2 } }, null, 2)}\\n` with no heading. For each operation of 'loops', 'jev', 'models', 'tasks', 'benchmarks' the printed object has the single key of that name holding the matching snapshot field. await execute('events', { json: true }) prints the whole snapshot object (JSON.stringify(snapshot, null, 2) + newline). Assert log was not called for these."
+      },
+      {
+        "id": "stdout-write-failure-rejects",
+        "title": "If writing to stdout reports an error, execute rejects with that error",
+        "assert": "Fixture: import { AnalyticsService, normalizeFilter } from '../../src/cli/program/AnalyticsService' and { ExpectedCliError } from '../../src/core/errors'; vi.mock every collaborator relative to test/examples: '../../src/workflows/reports-media/importAnalytics' -> { importAnalytics: vi.fn(async () => 5) }; '../../src/workflows/reports-media/analyticsRecord' -> { projectIdentity: vi.fn(async (p) => '/primary' + p) }; '../../src/services/agents-providers/ModuleTaskAnalyticsService' -> { ModuleTaskAnalyticsService: vi.fn(function () { return { sync: syncMock }; }) } with syncMock = vi.fn(async () => {}); '../../src/repositories/reports-media/AnalyticsRepository' -> { AnalyticsRepository: { open: vi.fn(async () => repo) } } with repo = { events: vi.fn(() => allEvents), close: vi.fn() } and allEvents = [{ id: 'e1', project: '/repo/a' }, { id: 'e2', project: '/repo/b' }]; '../../src/cli/program/analyticsMetrics' -> { analyticsSnapshot: vi.fn(() => snapshot) } with snapshot = { summary: { events: 2 }, loops: [], jev: [], models: [], tasks: [], benchmarks: [], events: [{ id: 'e1' }, { id: 'e2' }] }; '../../src/cli/program/analyticsHtml' -> { analyticsHtml: vi.fn(() => '<html>report</html>') }; '../../src/utils/accounts-access/repository-identity/repositoryIdentity' -> { sameSite: vi.fn((site, project) => project === site) }; 'node:fs/promises' -> { writeFile: vi.fn(async () => {}) }. Spy log = vi.spyOn(console, 'log').mockImplementation(() => {}) and out = vi.spyOn(process.stdout, 'write').mockImplementation((text, cb) => { cb?.(); return true; }). Use vi.clearAllMocks() in beforeEach. out.mockImplementationOnce((text, cb) => { cb?.(new Error('EPIPE')); return false; }). await expect(new AnalyticsService().execute('summary', {})).rejects.toThrow('EPIPE')."
+      }
+    ]
+  },
+  "responsibility": "Owns the AnalyticsService service workflow.",
+  "source_paths": [
+    "src/cli/program/AnalyticsService.ts",
+    "src/cli/program/AnalyticsService.types.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "function.analytics-types",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.repository-identity",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.analytics",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-analytics",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "workflow.analytics-html",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "workflow.analytics-metrics",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "workflow.analytics-record",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "workflow.import-analytics",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.analytics.test.ts",
+    "specification/scenarios/examples-service.analytics.json"
+  ],
+  "contract_sha256": "7cd42549b96dada2da48e50ad858cb76bcb5f009515a613147dba2f0907a033a",
+  "verified_by": [
+    {
+      "unit": "service.analytics",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-3.json",
+      "contract_sha256": "7cd42549b96dada2da48e50ad858cb76bcb5f009515a613147dba2f0907a033a",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:23:00Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ]
+}

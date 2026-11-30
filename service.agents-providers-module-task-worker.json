@@ -1,0 +1,173 @@
+{
+  "source_commit": "33b1063f363f7ed054d852a249e6dc1d10f954b3",
+  "unit": "service.agents-providers-module-task-worker",
+  "replaces_contract_sha256": "6f0b1fc5878527c4052d352a1d148be00fc9633ac90e69402d4c8e57f7520383",
+  "contract": {
+    "unit": "service.agents-providers-module-task-worker",
+    "symbol": "QuotaFallback",
+    "states": [
+      {
+        "id": "claude-only-follows-the-claim-time-preference",
+        "title": "claudeOnly is true exactly when a Claude-only end time was passed",
+        "assert": "Import { QuotaFallback } from '../../src/services/agents-providers/module-task-worker-service/QuotaFallback'. const preference = { claudeOnlyUntil: vi.fn(async () => undefined) }. new QuotaFallback('/repo', preference, '2026-12-01T00:00:00.000Z').claudeOnly === true; new QuotaFallback('/repo', preference, undefined).claudeOnly === false; new QuotaFallback('/repo', preference).claudeOnly === false. The preference reader is never called by the getter."
+      },
+      {
+        "id": "non-quota-rejections-do-nothing",
+        "title": "Anything but a structured quota rejection records no cooldown and offers no fallback",
+        "assert": "File-wide hoisted mock: vi.mock('../../src/services/agents-providers/module-task-worker-service/providerCooldown', () => ({ recordCooldown: vi.fn(async () => {}) })). Import { QuotaFallback } from '../../src/services/agents-providers/module-task-worker-service/QuotaFallback' and { recordCooldown } from '../../src/services/agents-providers/module-task-worker-service/providerCooldown'. fallback = new QuotaFallback('/repo', { claudeOnlyUntil: vi.fn(async () => undefined) }). For each error in [ new Error('boom'), null, {}, { quotaRejected: false, quotaResetsAt: 5 }, { quotaRejected: 'true' } ] assert await fallback.after(error, 'claude', true) is undefined and recordCooldown was not called."
+      },
+      {
+        "id": "quota-without-retry-records-cooldown-only",
+        "title": "A quota rejection with no retry allowed records the provider's cooldown and returns nothing",
+        "assert": "Same mock. fallback = new QuotaFallback('/repo', { claudeOnlyUntil: vi.fn(async () => undefined) }). Assert await fallback.after({ quotaRejected: true, quotaResetsAt: 4_000_000_000 }, 'codex', false) is undefined and recordCooldown toHaveBeenCalledWith('/repo', 'codex', 4_000_000_000). After vi.clearAllMocks(), await fallback.after(Object.assign(new Error('quota'), { quotaRejected: true, quotaResetsAt: '5' }), 'claude', false) is undefined and recordCooldown toHaveBeenCalledWith('/repo', 'claude', undefined) (a non-number reset time is dropped)."
+      },
+      {
+        "id": "codex-quota-falls-back-to-claude-haiku",
+        "title": "A Codex or Gemini quota rejection with retry allowed switches to Claude Haiku at medium intelligence",
+        "assert": "Same mock. preference = { claudeOnlyUntil: vi.fn(async () => undefined) }; fallback = new QuotaFallback('/repo', preference). Assert await fallback.after({ quotaRejected: true }, 'codex', true) toEqual { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }, recordCooldown toHaveBeenCalledWith('/repo', 'codex', undefined) and preference.claudeOnlyUntil was not called. After vi.clearAllMocks(), assert await fallback.after({ quotaRejected: true }, 'gemini', true) toEqual { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }, recordCooldown toHaveBeenCalledWith('/repo', 'gemini', undefined) and preference.claudeOnlyUntil was not called."
+      },
+      {
+        "id": "claude-quota-falls-back-to-codex-luna-when-not-held",
+        "title": "A Claude quota rejection with retry allowed switches to Codex Luna at max intelligence when Codex is not held",
+        "assert": "Same mock. vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-29T12:00:00Z')) (restore with vi.useRealTimers() in afterEach). preference = { claudeOnlyUntil: vi.fn(async () => undefined) }; fallback = new QuotaFallback('/repo', preference, undefined). Assert await fallback.after({ quotaRejected: true, quotaResetsAt: 4_000_000_000 }, 'claude', true) toEqual { provider: 'codex', model: 'gpt-6-luna', intelligence: 'max' }, recordCooldown toHaveBeenCalledWith('/repo', 'claude', 4_000_000_000), and preference.claudeOnlyUntil was called once. The same holds when the claim-time end '2026-11-29T06:00:00.000Z' (already past) is passed as the third constructor argument."
+      },
+      {
+        "id": "claude-quota-stays-off-codex-while-preference-active",
+        "title": "Codex stays off while the Claude-only preference is active, whether seen at the claim or started during the run",
+        "assert": "Same mock and fake time 2026-11-29T12:00:00Z (restore with vi.useRealTimers() in afterEach). (1) fallback = new QuotaFallback('/repo', preference, '2026-11-29T18:00:00.000Z') with preference = { claudeOnlyUntil: vi.fn(async () => undefined) }: after({ quotaRejected: true }, 'claude', true) is undefined, recordCooldown was still called with ('/repo', 'claude', undefined), and preference.claudeOnlyUntil was not called. (2) fallback = new QuotaFallback('/repo', preference, undefined) with preference.claudeOnlyUntil resolving '2026-11-30T00:00:00.000Z' (the preference began during the run): after({ quotaRejected: true }, 'claude', true) is undefined and preference.claudeOnlyUntil was called once. (3) An expired claim-time end '2026-11-29T06:00:00.000Z' with the Tracker now answering a future end also returns undefined."
+      },
+      {
+        "id": "record-cooldown-writes-until-and-recorded-at",
+        "title": "recordCooldown writes the provider's reset time, or a 15 minute pause when none is usable, keeping other live entries",
+        "assert": "Because '../../src/services/agents-providers/module-task-worker-service/providerCooldown' is mocked file-wide for the QuotaFallback states, load the real functions with const { recordCooldown: realRecordCooldown, readCooldowns, cooldownFile } = await vi.importActual<typeof import('../../src/services/agents-providers/module-task-worker-service/providerCooldown')>('../../src/services/agents-providers/module-task-worker-service/providerCooldown'). File-wide hoisted mock: vi.mock('../../src/adapters/git-source-history/GitAdapter', () => ({ GitAdapter: class { constructor(public root: string) {} run = vi.fn(async () => '.git'); } })) so await cooldownFile(root) resolves to join(root, '.cache/harness/task-provider-cooldowns.json'). root = mkdtempSync(join(tmpdir(), 'cooldown-')) (remove after). const now = Date.parse('2026-11-29T12:00:00Z'). const file = await cooldownFile(root). await realRecordCooldown(root, 'codex', now / 1000 + 3600, now): JSON.parse(readFileSync(file, 'utf8')) toEqual { codex: { until: '2026-11-29T13:00:00.000Z', recordedAt: '2026-11-29T12:00:00.000Z' } } and the file ends with a newline, no '.tmp' file is left in the directory. Then await realRecordCooldown(root, 'claude', undefined, now): file toEqual { codex: {as before}, claude: { until: '2026-11-29T12:15:00.000Z', recordedAt: '2026-11-29T12:00:00.000Z' } } (defaultQuotaPauseMs = 900000). A reset time already past (now / 1000 - 10) also gives the 15 minute pause. Writing codex again replaces only the codex entry. Calling realRecordCooldown(root, 'gemini', undefined, now) likewise records gemini: { until: '2026-11-29T12:15:00.000Z', recordedAt: '2026-11-29T12:00:00.000Z' } while keeping live codex and claude entries."
+      },
+      {
+        "id": "read-cooldowns-drops-expired-and-tolerates-missing-file",
+        "title": "readCooldowns returns only unexpired entries and {} for a missing or malformed file",
+        "assert": "Same GitAdapter mock, temp root, and real recordCooldown/readCooldowns/cooldownFile loaded via await vi.importActual('../../src/services/agents-providers/module-task-worker-service/providerCooldown'). const file = await cooldownFile(root). With no file: await readCooldowns(root, now) toEqual {}. After mkdir of dirname(file) and writing '{\"codex\":{\"until\":\"2026-11-29T13:00:00.000Z\",\"recordedAt\":\"x\"},\"claude\":{\"until\":\"2026-11-29T11:00:00.000Z\",\"recordedAt\":\"x\"}}' with now = Date.parse('2026-11-29T12:00:00Z'): await readCooldowns(root, now) toEqual { codex: { until: '2026-11-29T13:00:00.000Z', recordedAt: 'x' } } (claude expired; the boundary until === now is also dropped). With file content 'not json' it returns {}. realRecordCooldown for 'claude' at that now also removes the expired entries it read from the file."
+      },
+      {
+        "id": "claimable-filters-queued-unassigned-matching-tasks",
+        "title": "claimable accepts only queued, plain-module tasks for this worker and module filter",
+        "assert": "Import { claimable } from '../../src/services/agents-providers/module-task-worker-service/taskClaim'. task = { id: 't1', status: 'queued', model: 'auto', module: { id: 'orders', files: ['src/o.ts'] } }. claimable(task, 'w', []) is true; claimable(task, 'w', ['orders']) true; claimable(task, 'w', ['users']) false; claimable({ ...task, assignee: 'w' }, 'w', []) true; claimable({ ...task, assignee: 'other' }, 'w', []) false; claimable({ ...task, status: 'running' }, 'w', []) false; each of { ...task, role: 'r' }, { ...task, assignedFiles: [] }, { ...task, dependsOn: [] } is false (those keys mark non-module tasks, even when empty)."
+      },
+      {
+        "id": "claimed-task-takes-first-eligible-and-marks-running",
+        "title": "claimedTask claims the first claimable task whose module is idle and passed preflight",
+        "assert": "Import { claimedTask } from '../../src/services/agents-providers/module-task-worker-service/taskClaim'. const base = { status: 'queued', model: 'auto' }; queue = { tasks: [ { ...base, id: 'a', status: 'running', module: { id: 'orders', files: [] } }, { ...base, id: 'b', module: { id: 'orders', files: [] } }, { ...base, id: 'c', module: { id: 'users', files: [] } }, { ...base, id: 'd', module: { id: 'billing', files: [] } } ] } (cast). const owner = { host: 'h' }. const claimed = claimedTask(queue, 'w', [], { owner, runnable: new Set(['d']) }): claimed.id === 'd' (b is skipped because its module is busy, c because it is not in runnable), claimed.status === 'running' and the queue object is mutated in place, claimed.claim has worker 'w', owner toEqual { host: 'h' }, a startedAt ISO string and a token matching /^[0-9a-f-]{36}$/. On a fresh copy of the same queue and with no runnable option the first idle claimable task ('c') is returned. When every claimable task is busy or filtered out, claimedTask returns null and changes nothing."
+      },
+      {
+        "id": "finish-task-records-review-or-failed-and-guards-claim",
+        "title": "finishTask stores the result and status, and refuses when the claim or definition changed",
+        "assert": "Import { finishTask } from '../../src/services/agents-providers/module-task-worker-service/taskClaim' and { ExpectedCliError } from '../../src/core/development-tooling/errors'. const running = () => ({ id: 't1', status: 'running', claim: { token: 'k' }, contractHash: 'h', sourceCommit: 's', repairCommit: undefined, result: undefined }). queue = { tasks: [running()] }; finishTask(queue, running(), { text: 'x' }) sets queue.tasks[0].status 'review' and result { text: 'x' }. With result { error: 'bad' } the status is 'failed'. For each mutation of the queued task (status 'review', claim.token 'z', contractHash 'n', sourceCommit 'n', repairCommit 'n') finishTask throws an ExpectedCliError with message 'Task definition or claim changed; result was not overwritten.' and does not touch result. An empty queue throws the same error."
+      },
+      {
+        "id": "task-blockers-report-cooldown-and-missing-tools",
+        "title": "taskBlockers lists an exhausted provider quota and required tools that are not executable on PATH",
+        "assert": "Import { taskBlockers } from '../../src/services/agents-providers/module-task-worker-service/taskPreflight'. dir = mkdtempSync(join(tmpdir(), 'path-')) containing 'mytool' (writeFileSync + chmodSync(..., 0o755)) and 'plain' (writeFileSync + chmodSync(..., 0o644), using chmodSync so umask 077 does not strip execute bits). task = { id: 't1', status: 'queued', model: 'auto', module: { id: 'orders', files: [] }, requiredTools: ['mytool', 'plain', 'missing'] }. cooldowns = { codex: { until: '2026-12-01T00:00:00.000Z', recordedAt: 'x' } }. await taskBlockers(task, cooldowns, { path: dir + ':/nonexistent' }) toEqual ['The codex quota is exhausted until 2026-12-01T00:00:00.000Z.', 'Required tool plain is not on PATH.', 'Required tool missing is not on PATH.'] (auto resolves to codex gpt-6-luna). With { path: dir, claudeOnly: true } the auto task resolves to claude and the cooldown line disappears, leaving only the two tool lines. A task without requiredTools and no cooldown gives []."
+      }
+    ]
+  },
+  "responsibility": "Check machine readiness before claiming queued module work, run each claim in an isolated worktree with quota-only fallback that stays off Codex while the Tracker prefers Claude only, and preserve its result for review.",
+  "source_paths": [
+    "src/services/agents-providers/ModuleTaskWorkerService.ts",
+    "src/services/agents-providers/module-task-worker-service/QuotaFallback.ts",
+    "src/services/agents-providers/module-task-worker-service/WorkerOutsideModuleError.ts",
+    "src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
+    "src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
+    "src/services/agents-providers/module-task-worker-service/providerCooldown.types.ts",
+    "src/services/agents-providers/module-task-worker-service/taskCheck.ts",
+    "src/services/agents-providers/module-task-worker-service/taskCheckLoop.ts",
+    "src/services/agents-providers/module-task-worker-service/taskClaim.ts",
+    "src/services/agents-providers/module-task-worker-service/taskClaim.types.ts",
+    "src/services/agents-providers/module-task-worker-service/taskDispatch.types.ts",
+    "src/services/agents-providers/module-task-worker-service/taskPreflight.ts"
+  ],
+  "dependencies": [
+    {
+      "unit": "adapter.agents-providers-module-task-runner",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.agents-providers-module-task-worktree",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.agents-providers-tracker-provider-preference",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.execution-runtimes-bounded-command",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "adapter.git",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agents-providers-pick-tracker-model",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.agents-providers-redact-secrets",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "function.errors",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "repository.agents-providers-module-task",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-analytics",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-worker-service-dispatch-task-attempt",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "service.agents-providers-module-task-worker-service-task-workspace",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "verification_paths": [
+    "test/examples/service.agents-providers-module-task-worker.test.ts",
+    "specification/scenarios/examples-service.agents-providers-module-task-worker.json"
+  ],
+  "contract_sha256": "48d6d6359087e5f9a0d07b102941bc8010ed240e7abf0c7f3fa13286930e5a0c",
+  "verified_by": [
+    {
+      "unit": "service.agents-providers-module-task-worker",
+      "source": "dafuga/harness@33b1063f363f7ed054d852a249e6dc1d10f954b3",
+      "wave": "wave-3.json",
+      "contract_sha256": "48d6d6359087e5f9a0d07b102941bc8010ed240e7abf0c7f3fa13286930e5a0c",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T12:57:15Z",
+      "verdict": "pass",
+      "reason": "Verified all 5 criteria against main 33b1063f363f7ed054d852a249e6dc1d10f954b3: source_commit, replaces_contract_sha256 (6f0b1fc5878527c4052d352a1d148be00fc9633ac90e69402d4c8e57f7520383), and computed sorted-key compact SHA-256 (48d6d6359087e5f9a0d07b102941bc8010ed240e7abf0c7f3fa13286930e5a0c) all match; all 12 state ids are preserved and every assertion matches current source including Gemini quota fallback to claude-haiku-5-5 and gemini cooldown recording; all 6 import/vi.mock paths resolve from test/examples/ to real files; responsibility, source_paths, dependencies, and verification_paths match specification/units/service.agents-providers-module-task-worker.json with no stale #624 assumptions. Note: live open PR #621 (fix/tracker-codex-only, changing claudeOnlyUntil/claudeOnly to active()/preferredProvider) and PR #577 (feat/h5j9gs-adaptive-concurrency, adding tryAdmission/hostAdmitted/signal.throwIfAborted()) will change behaviour again if merged.",
+      "repairs": []
+    }
+  ]
+}

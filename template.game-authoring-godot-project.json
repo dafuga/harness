@@ -1,0 +1,71 @@
+{
+  "unit": "template.game-authoring-godot-project",
+  "source_commit": "7fc26f6d8f60351e6740d88484f857116fd56572",
+  "source_paths": [
+    "src/templates/game-authoring/godotProject.ts"
+  ],
+  "verification_paths": [
+    "test/examples/template.game-authoring-godot-project.test.ts",
+    "specification/scenarios/examples-template.game-authoring-godot-project.json"
+  ],
+  "responsibility": "Plans the Godot scene, headless check and export files used by the Harness game scaffold.",
+  "dependencies": [
+    {
+      "unit": "function.files",
+      "via": "import",
+      "origin": "derived"
+    },
+    {
+      "unit": "template.project",
+      "via": "import",
+      "origin": "derived"
+    }
+  ],
+  "contract": {
+    "unit": "template.game-authoring-godot-project",
+    "symbol": "godotProjectFiles",
+    "states": [
+      {
+        "id": "lists-the-ten-project-files-in-order",
+        "title": "Plans the ten files in order",
+        "assert": "const files = godotProjectFiles({ kind: 'game', name: 'terrain-demo', dimension: '3d', engine: 'godot' } as never). Assert files.map((f) => f.path) toEqual ['package.json','project.godot','game.tscn','tests/smoke.gd','export_presets.cfg','scripts/godot.ts','.gitignore','README.md','AGENTS.md','.codex/skills/harness/SKILL.md']. Assert the '.gitignore' contents === '.godot/\\nbuild/\\nnode_modules/\\n'."
+      },
+      {
+        "id": "three-d-uses-node3d-root",
+        "title": "Uses a Node3D root for a 3d game",
+        "assert": "With the 3d input above: game.tscn contents === '[gd_scene format=3]\\n\\n[node name=\"Game\" type=\"Node3D\"]\\n'; tests/smoke.gd contains 'if not game is Node3D:'; project.godot contains 'config/name=\"terrain-demo\"' and 'run/main_scene=\"res://game.tscn\"'; JSON.parse(package.json contents).harness toEqual { kind: 'game', engine: 'godot', dimension: '3d' }."
+      },
+      {
+        "id": "dimension-defaults-to-2d",
+        "title": "Defaults to a 2d Node2D game",
+        "assert": "With { kind: 'game', name: 'plain', engine: 'godot' } (no dimension): game.tscn contents === '[gd_scene format=3]\\n\\n[node name=\"Game\" type=\"Node2D\"]\\n'; JSON.parse(package.json).harness.dimension === '2d'; smoke test contains 'if not game is Node2D:'."
+      },
+      {
+        "id": "package-json-scripts-and-format",
+        "title": "Writes package.json with scripts, tab indent and trailing newline",
+        "assert": "const pkg = JSON.parse(contents of package.json). Assert pkg.name 'terrain-demo', pkg.private true, pkg.type 'module', pkg.scripts toEqual { test: 'bun scripts/godot.ts test', build: 'bun run build:native && bun run build:web', 'build:native': 'bun scripts/godot.ts native', 'build:web': 'bun scripts/godot.ts web', check: 'bun run test && harness audit .' }. Assert the raw text ends with '\\n' and its second line starts with a tab."
+      },
+      {
+        "id": "export-presets-and-runner-are-fixed",
+        "title": "Keeps export presets and runner script independent of the name",
+        "assert": "Call with two different names. Assert the export_presets.cfg, scripts/godot.ts, AGENTS.md and SKILL.md contents are identical between the two results, export_presets.cfg contains 'export_path=\"build/native/game.zip\"' and 'export_path=\"build/web/index.html\"', and scripts/godot.ts contains 'Choose test, native, or web.'. README.md contains the name as its first line '# <name>' and differs between names."
+      }
+    ]
+  },
+  "verified_by": [
+    {
+      "unit": "template.game-authoring-godot-project",
+      "source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+      "wave": "wave-1.json",
+      "contract_sha256": "a71bb07f25fe5da1246b510ef04aad02c6b9478fce2f6a563aba03f23e0a3a67",
+      "reviewer": "neon",
+      "model": "gemini-4-neon",
+      "date": "2026-11-30",
+      "reviewed_at": "2026-11-30T11:54:39Z",
+      "verdict": "pass",
+      "reason": "meets all five criteria",
+      "repairs": []
+    }
+  ],
+  "contract_sha256": "a71bb07f25fe5da1246b510ef04aad02c6b9478fce2f6a563aba03f23e0a3a67"
+}
