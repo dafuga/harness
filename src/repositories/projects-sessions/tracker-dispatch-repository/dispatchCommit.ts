@@ -106,7 +106,7 @@ function reusesLaunch(match: ReturnType<typeof launchRelations>[number], startTo
 	return startToken !== undefined || Boolean(match.auto && match.status !== 'done');
 }
 
-function liveLaunchRun(run: TrackerListedRun, node: string, now: number) {
+export function liveLaunchRun(run: TrackerListedRun, node: string, now: number) {
 	const seenAt = run.resumed_at ?? run.started_at ?? run.queued_at ?? 0;
 	return (
 		run.state !== 'finished' &&
