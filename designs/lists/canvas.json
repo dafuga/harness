@@ -1,0 +1,78 @@
+{
+	"schemaVersion": 1,
+	"title": "Lists: create and track lists, with Work, Personal and Both",
+	"artboards": [
+		{
+			"file": "ListsDesktop.html",
+			"title": "Lists: work and personal lists together (web)"
+		},
+		{
+			"file": "ListsPersonalDesktop.html",
+			"title": "Lists: Personal only (web)"
+		},
+		{
+			"file": "ListDesktop.html",
+			"title": "A list: add, tick, reorder and delete items (web)"
+		},
+		{
+			"file": "NewListDesktop.html",
+			"title": "New list: name, area, Home and agents (web and Mac)"
+		},
+		{
+			"file": "ListDueDesktop.html",
+			"title": "Due date and reminder for a list (web and Mac)"
+		},
+		{
+			"file": "HomeDesktop.html",
+			"title": "Home: tracked lists with their progress (web)"
+		},
+		{
+			"file": "ChatDesktop.html",
+			"title": "An agent adds items and starts a list from the chat (web)"
+		},
+		{
+			"file": "ListsMac.html",
+			"title": "Lists: Work only (Mac)"
+		},
+		{
+			"file": "ListMac.html",
+			"title": "A work list an agent keeps up to date (Mac)"
+		},
+		{
+			"file": "ListCardStates.html",
+			"title": "List card: states and empty pages"
+		},
+		{
+			"file": "ListItemStates.html",
+			"title": "List items: tick, add, edit, reorder, delete"
+		},
+		{
+			"file": "ListsPhone.html",
+			"title": "Lists: Both (iPhone)"
+		},
+		{
+			"file": "ListPhone.html",
+			"title": "A list on iPhone: add at the bottom, tick with one tap"
+		},
+		{
+			"file": "NewListPhone.html",
+			"title": "New list (iPhone)"
+		},
+		{
+			"file": "ListDuePhone.html",
+			"title": "Tracking sheet: Home, due date and reminder (iPhone)"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home, scrolled to the Lists card (iPhone)"
+		},
+		{
+			"file": "MorePhone.html",
+			"title": "More: where Lists opens on iPhone"
+		},
+		{
+			"file": "ChatPhone.html",
+			"title": "An agent adds items and starts a list from the chat (iPhone)"
+		}
+	]
+}
