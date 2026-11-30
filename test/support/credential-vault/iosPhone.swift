@@ -75,8 +75,14 @@ enum TestPhone {
         }
         let key = P256.Signing.PrivateKey()
         send(["signingKey": RemoteCoding.base64url(key.publicKey.x963Representation)])
+        var signIn = TestSignIn(key: key)
         while let line = readLine() {
             do {
+                if let step = try TestSignIn.step(line) {
+                    print(try signIn.answer(step))
+                    fflush(stdout)
+                    continue
+                }
                 let command = try JSONDecoder().decode(Command.self, from: Data(line.utf8))
                 let proof = try command.proof { try key.signature(for: $0).rawRepresentation }
                 send(proof)
