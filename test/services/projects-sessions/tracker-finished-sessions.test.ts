@@ -2,12 +2,12 @@ import { expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
 import {
-	codexComposer,
 	composer,
 	protectedPanes,
 	trackerSlotFixture,
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
+import { verifyBusyRunStall, verifyLiveAnswerDelivery } from '../../support/trackerSlotStall';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
@@ -67,49 +67,6 @@ test('a session idle with a final report finishes its run and is not relaunched'
 		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
 		expect(hub.runs('report0001')).toEqual([finished('abandoned')]);
 	}));
-
-async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
-	for (const [item, model, prompt] of [
-		['liveclaude', 'claude-sonnet-5-5:high', '✻ Working (esc to interrupt)\n' + composer()],
-		['livecodex0', 'gpt-6.2-sol:medium', codexComposer('fixture echoes submission')]
-	]) {
-		hub.queue(item, model);
-		await hub.advance(5_000);
-		await hub.request(`/items/${item}/start`);
-		await hub.request(`/items/${item}/flag`, {
-			question: 'Choose the synthetic region',
-			options: [
-				{ label: 'First region', detail: 'Use the first synthetic region' },
-				{ label: 'Second region', detail: 'Use the second synthetic region' }
-			]
-		});
-		await hub.request(
-			`/items/${item}/answer`,
-			item === 'liveclaude' ? { answer: 'Synthetic free text' } : { option: 1 },
-			'Chief of Staff'
-		);
-		const name = hub.panes().find((pane) => pane.startsWith(`auto-${item.slice(0, 6)}-`))!;
-		expect(name).toBeDefined();
-		hub.change(name, {
-			y: item === 'liveclaude' ? 2 : 1,
-			command: item === 'liveclaude' ? 'claude' : 'codex'
-		});
-		hub.screen(name, prompt);
-		await hub.advance(15_000);
-		expect
-			.soft(hub.runtime.watchdog!.alerts())
-			.not.toContainEqual(expect.objectContaining({ item_id: item, kind: 'answer-delivery' }));
-		expect
-			.soft(hub.tmuxInput().match(new RegExp(`Tracker answer for item ${item}`, 'g')) ?? [])
-			.toHaveLength(1);
-		const notes = hub.database.prepare('SELECT text FROM item_notes WHERE item_id = ?').all(item);
-		expect
-			.soft(notes.map(({ text }) => text))
-			.toContainEqual(expect.stringContaining(`delivered to ${name}`));
-		await hub.request(`/items/${item}/done`);
-		await hub.advance(minute);
-	}
-}
 
 async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
 	const id = 'resumetest';
@@ -182,26 +139,7 @@ test('keeps a live background task until the item closes, then closes the pane',
 		expect(hub.runs('later00001')).toEqual([running]);
 		await hub.advance(20 * minute);
 		expect(hub.panes()).toContain('auto-bgwork-r1');
-		await hub.request('/items/later00001/start');
-		hub.screen('auto-later0-r2', '✻ Checking candidate (esc to interrupt)\n' + composer());
-		hub.change('auto-later0-r2', { y: 2 });
-		const progress = new Date(hub.now()).toISOString();
-		await hub.request('/items/later00001/note', { text: 'Waiting on the exact shared check' });
-		await hub.advance(29 * minute);
-		expect(hub.runtime.watchdog!.alerts()).not.toContainEqual(
-			expect.objectContaining({ item_id: 'later00001', kind: 'run-stall' })
-		);
-		await hub.advance(minute);
-		expect.soft(hub.runtime.watchdog!.alerts()).toContainEqual(
-			expect.objectContaining({
-				item_id: 'later00001',
-				kind: 'run-stall',
-				reason: expect.stringContaining(progress)
-			})
-		);
-		expect.soft(hub.tmuxInput()).toContain('standing landing route');
-		await hub.advance(minute);
-		expect.soft(hub.tmuxInput().match(/standing landing route/g)).toHaveLength(1);
+		await verifyBusyRunStall(hub);
 
 		await hub.request('/items/bgwork0001/done');
 		await hub.advance(5_000);

@@ -20,6 +20,7 @@ import {
 	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
+import { trackerMessageVisible, trackerPaneDraft } from './tracker-tmux-adapter/trackerPaneMessage';
 import { trackerTmuxWindows } from './tracker-tmux-adapter/trackerTmuxWindows';
 import {
 	closePaneCandidate,
@@ -47,6 +48,43 @@ function closableScreen(
 ): boolean {
 	if (keepBackground && (pane.screen === null || paneBackgroundWork(pane))) return false;
 	return force === true || decisions.idlePrompt(pane) === cli;
+}
+
+function nudgeCandidate(input: TrackerTmuxNudge, layouts: TrackerTmuxPane[]) {
+	const { pane, delivery } = input;
+	return layouts.find(({ pane: observed }) => {
+		if (observed.name !== pane.name) return false;
+		if (!delivery) return matchesTrackerTmuxPane(observed, pane);
+		return observed.key === pane.key && observed.createdAt === pane.createdAt;
+	});
+}
+
+function nudgeAction(input: TrackerTmuxNudge, pane: WatchdogPane) {
+	const idle = decisions.idlePrompt(pane) === input.cli;
+	if (!input.delivery) return idle ? input : 'busy';
+	const mode = trackerMessageMode(pane, input, idle);
+	if (mode === 'delivered' || mode === 'busy') return mode;
+	return { ...input, strictReceipt: !idle, resumeDraft: mode === 'resume' };
+}
+
+function trackerMessageMode(
+	pane: WatchdogPane,
+	{ cli, message, delivery }: TrackerTmuxNudge,
+	idle: boolean
+) {
+	if (trackerMessageVisible(pane, cli, message)) return 'delivered';
+	if (
+		delivery === 'observe' ||
+		!pane.ready ||
+		!pane.live ||
+		!pane.screen ||
+		decisions.startupPrompt(pane)
+	)
+		return 'busy';
+	if (idle) return 'type';
+	const draft = trackerPaneDraft(pane, cli, message);
+	if (draft === 'ours') return 'resume';
+	return draft === 'empty' ? 'type' : 'busy';
 }
 
 /** Observe the legacy sockets without opening a tmux server, and send only after a fresh identity check. */
@@ -90,17 +128,16 @@ export class TrackerTmuxAdapter {
 	}
 
 	async submitNudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<TrackerTmuxNudgeResult> {
-		const { pane, cli, message } = input;
+		const { pane, message } = input;
 		if (!message || message.length > 5000 || unsafeInput.test(message)) return 'busy';
 		const names = input.names ?? (pane.name === 'cos' ? /^cos$/ : trackerSessionName);
-		const candidate = (await this.layouts(signal, names)).find(
-			({ pane: observed }) => observed.name === pane.name && matchesTrackerTmuxPane(observed, pane)
-		);
+		const candidate = nudgeCandidate(input, await this.layouts(signal, names));
 		if (!candidate) return 'busy';
 		const observed = await this.capture(candidate, signal);
-		if (decisions.idlePrompt(observed.pane) !== cli) return 'busy';
+		const action = nudgeAction(input, observed.pane);
+		if (typeof action === 'string') return action;
 		return sendTrackerTmuxNudge(
-			input,
+			action,
 			observed,
 			{
 				command: (args) => this.command(observed.socket, args, signal),

@@ -24,6 +24,10 @@ export interface TrackerTmuxNudge {
 	message: string;
 	/** Which sessions may match; defaults to Chief of Staff or Tracker worker names. */
 	names?: RegExp;
+	/** A run-addressed message may use an available composer while its turn is in progress. */
+	delivery?: 'submit' | 'observe';
+	strictReceipt?: boolean;
+	resumeDraft?: boolean;
 }
 
 export interface TrackerTmuxClose {

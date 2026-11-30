@@ -31,11 +31,12 @@ export interface TrackerWatchdogPort {
 		signal: AbortSignal,
 		queue?: { backlog: boolean }
 	): Promise<boolean>;
-	/** Type one message into the named session's idle prompt and confirm it was submitted. */
+	/** Deliver an addressed message through the named session's composer, including during a turn. */
 	deliver?(
 		input: {
 			session: string;
 			message: string;
+			observeOnly?: boolean;
 			expected?: { startedAt: number; cli: WatchdogCli; key?: string };
 		},
 		signal: AbortSignal

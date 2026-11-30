@@ -7,6 +7,7 @@ import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema
 import {
 	isChiefReviewAlert,
 	isCosQuestion,
+	isRunInterventionAlert,
 	staleDispatchHeartbeatKind
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -138,6 +139,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
 		kind === urgentQueueAlertKind ||
+		isRunInterventionAlert(kind) ||
 		kind === staleDispatchHeartbeatKind ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||
@@ -182,10 +184,15 @@ function cosAlertPrefix({ item_id, kind, host }: TrackerWatchdogAlert, includeHo
 	return `[${label}] ${scheduler || includeHost ? `${host}: ` : ''}`;
 }
 
-/** Only one pane of exactly that name, and only while its prompt is empty and waiting. */
+/** Only one pane of exactly that name and owned by this run. */
 async function deliverToSession(
 	tmux: TrackerTmuxAdapter,
-	{ session, message, expected }: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
+	{
+		session,
+		message,
+		expected,
+		observeOnly
+	}: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
 	signal: AbortSignal
 ): ReturnType<NonNullable<TrackerWatchdogPort['deliver']>> {
 	if (!/^[A-Za-z0-9._-]{1,100}$/.test(session)) return 'missing';
@@ -193,9 +200,10 @@ async function deliverToSession(
 	const found = await tmux.scan(signal, names);
 	const [pane] = found;
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = panes.idlePrompt(pane);
-	if (!cli || (expected && expected.cli !== cli)) return 'busy';
-	return tmux.submitNudge({ pane, cli, message, names }, signal);
+	const cli = expected?.cli ?? panes.idlePrompt(pane);
+	if (!cli) return 'busy';
+	const delivery = expected && (observeOnly ? 'observe' : 'submit');
+	return tmux.submitNudge({ pane, cli, message, names, delivery }, signal);
 }
 
 function matchesAnswerPane(

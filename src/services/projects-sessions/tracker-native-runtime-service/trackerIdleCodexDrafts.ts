@@ -8,6 +8,7 @@ import type {
 	WatchdogRun,
 	WatchdogScan
 } from '../WatchdogPaneService.types';
+import { addressedDraftInFlight } from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
@@ -51,7 +52,12 @@ async function recoverOrAlertDraft(
 		? snapshot.items.find(({ id }) => id === run.itemId)
 		: panes.manualItem(pane, snapshot.items);
 	if (!item || item.deleted || item.status === 'done' || item.status === 'ignored') return false;
-	if (mayRecoverDraft(pane, item, run, snapshot.host) && (await recover(pane, run))) return true;
+	if (
+		mayRecoverDraft(pane, item, run, snapshot.host) &&
+		!addressedDraftInFlight(store, pane.name, snapshot.now) &&
+		(await recover(pane, run))
+	)
+		return true;
 	recordDraftAlert(store, pane, item.id, snapshot.now);
 	return false;
 }

@@ -25,6 +25,7 @@ export async function submitClaudeTrackerDraft(
 		capture: () => Promise<TrackerTmuxPane | undefined>;
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
+		confirmed?: (pane: TrackerTmuxPane['pane']) => boolean;
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
@@ -35,8 +36,14 @@ export async function submitClaudeTrackerDraft(
 		await delay(pollMs, undefined, { signal });
 		const current = await effects.capture();
 		if (!current) return false;
-		const composer = claudeComposer(current.pane, message);
-		if (enters && accepted(composer, () => effects.working(current.pane))) return true;
+		const composer = claudeDraft(current.pane, message);
+		if (
+			enters &&
+			(effects.confirmed
+				? effects.confirmed(current.pane)
+				: accepted(composer, () => effects.working(current.pane)))
+		)
+			return true;
 		if (composer !== 'ours' || !enterDue(enters, enteredAt)) continue;
 		// A pane that changed since this capture refuses the key; the next poll looks again.
 		if (!(await effects.submit(current))) continue;
@@ -56,25 +63,37 @@ function enterDue(enters: number, enteredAt: number): boolean {
 }
 
 /** Find the lines between the two rules around the cursor. */
-function composerBox(lines: readonly string[], y: number) {
+export function claudeComposerBox(lines: readonly string[], y: number) {
 	let top = Math.min(y, lines.length - 1);
 	while (top > 0 && !(lines[top].startsWith('❯') && rule.test(lines[top - 1]))) top--;
 	const bottom = lines.findIndex((line, index) => index > top && rule.test(line));
 	return top > 0 && bottom > y ? { top, bottom } : null;
 }
 
-function claudeComposer(
+export function claudeDraft(
 	{ screen, x, y }: TrackerTmuxPane['pane'],
-	message: string
+	message: string,
+	allowCollapsed = true
 ): ClaudeComposer {
 	const lines = screen?.replace(control, '').split('\n') ?? [];
-	const box = composerBox(lines, y);
+	const box = claudeComposerBox(lines, y);
 	if (!box) return 'unknown';
 	const { top, bottom } = box;
-	// An empty box keeps the cursor at its start, even while it shows a suggestion.
-	if (x === 2 && y === top && bottom === top + 1) return 'empty';
+	if (emptyClaudeDraft(lines, { x, y }, box, allowCollapsed)) return 'empty';
 	const draft = unspaced(lines.slice(top, bottom).join('').slice(1));
-	return holdsOnly(draft, unspaced(message)) ? 'ours' : 'other';
+	const expected = unspaced(message);
+	return (allowCollapsed ? holdsOnly(draft, expected) : draft === expected) ? 'ours' : 'other';
+}
+
+function emptyClaudeDraft(
+	lines: readonly string[],
+	{ x, y }: { x: number; y: number },
+	{ top, bottom }: { top: number; bottom: number },
+	allowHint: boolean
+): boolean {
+	if (x !== 2 || y !== top || bottom !== top + 1) return false;
+	const prompt = lines[top].slice(1).trim();
+	return allowHint || !prompt || /^Press up to edit (?:your )?queued messages?$/i.test(prompt);
 }
 
 /** The box shows the whole message, or pastes with any typed remainder taken from it in order. */

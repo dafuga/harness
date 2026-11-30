@@ -9,6 +9,7 @@ export interface TrackerSlotPane {
 	command?: string;
 	attached?: boolean;
 	x?: number;
+	y?: number;
 	/** The closer's kill has no effect, as when a pane outlives the launcher's sweep. */
 	unkillable?: boolean;
 	/** The provider process exited while its tmux session stayed. */

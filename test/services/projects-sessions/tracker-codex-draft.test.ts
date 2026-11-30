@@ -23,13 +23,17 @@ async function verifyCodexDraft(root: string) {
 		await hub.advance(30_000);
 		const trace = hub.tmuxInput();
 		expect(trace.match(/Tracker answer for item draftcodex/g)).toHaveLength(1);
-		expect(trace.match(/send-keys -t %\d+ Enter/g)).toHaveLength(4);
+		expect(trace.match(/send-keys -t %\d+ Enter/g)).toHaveLength(1);
+		expect(hub.runtime.watchdog!.alerts()).not.toContainEqual(
+			expect.objectContaining({ item_id: item, kind: 'answer-delivery' })
+		);
+		await hub.advance(90_000);
 		await hub.advance(30_000);
-		expect(hub.tmuxInput().match(/send-keys -t %\d+ Enter/g)).toHaveLength(4);
+		expect(hub.tmuxInput().match(/send-keys -t %\d+ Enter/g)).toHaveLength(2);
 		const alerts = hub.runtime.watchdog!.alerts();
 		expect(alerts).toEqual(
 			expect.arrayContaining([
-				expect.objectContaining({ item_id: item, kind: 'pane-delivery' }),
+				expect.objectContaining({ item_id: item, kind: 'answer-delivery' }),
 				expect.objectContaining({ item_id: item, kind: 'idle-composer-draft' })
 			])
 		);

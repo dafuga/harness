@@ -1,6 +1,7 @@
 // @harness-uid u_fyf7e7kyi5
 import { setTimeout as delay } from 'node:timers/promises';
 import { submitClaudeTrackerDraft } from './submitClaudeTrackerDraft';
+import { trackerMessageVisible } from './trackerPaneMessage';
 import { trackerPaneFormat, trackerTmuxKeys } from './trackerTmuxPane';
 import {
 	codexComposer,
@@ -21,11 +22,13 @@ type CodexDraftEffects = {
 };
 
 async function submitCodexTrackerDraft(
-	message: string,
+	input: TrackerTmuxNudge,
 	before: TrackerTmuxPane,
 	effects: CodexDraftEffects,
 	signal: AbortSignal
 ): Promise<TrackerTmuxNudgeResult> {
+	const { message, strictReceipt } = input;
+	const enterLimit = input.delivery ? 1 : 3;
 	const expected = message.trim();
 	const marker = `[Pasted Content ${Array.from(message).length} chars]`;
 	const workingBefore = isWorking(
@@ -37,11 +40,11 @@ async function submitCodexTrackerDraft(
 	const observe = (sent: boolean) =>
 		observeCodexDraft(
 			effects.capture,
-			{ expected, marker, canConfirm: sent && !workingBefore, sent },
+			{ expected, marker, canConfirm: sent && !workingBefore, sent, strictReceipt },
 			signal
 		);
 	let state = await observe(false);
-	for (let attempt = 0; attempt < 3 && state !== 'delivered' && state; attempt++) {
+	for (let attempt = 0; attempt < enterLimit && state !== 'delivered' && state; attempt++) {
 		if (!(await effects.submit(state))) return 'unsubmitted';
 		state = await observe(true);
 	}
@@ -53,6 +56,7 @@ interface CodexDraftObservation {
 	marker: string;
 	canConfirm: boolean;
 	sent: boolean;
+	strictReceipt?: boolean;
 }
 
 async function observeCodexDraft(
@@ -75,11 +79,14 @@ async function observeCodexDraft(
 
 function codexPaneState(
 	pane: TrackerTmuxPane['pane'],
-	{ expected, marker, canConfirm, sent }: CodexDraftObservation
+	{ expected, marker, canConfirm, sent, strictReceipt }: CodexDraftObservation
 ): 'draft' | 'delivered' | undefined {
 	const text = codexComposer(pane.screen?.split('\n') ?? [], pane.y)?.draft;
 	if (text?.trim() === marker || matchesVisiblePrompt(text, expected)) return 'draft';
-	return sent && codexAccepted(pane, text, canConfirm) ? 'delivered' : undefined;
+	const confirmed = strictReceipt
+		? trackerMessageVisible(pane, 'codex', expected)
+		: codexAccepted(pane, text, canConfirm);
+	return sent && confirmed ? 'delivered' : undefined;
 }
 
 export function codexAccepted(
@@ -131,15 +138,22 @@ export async function sendTrackerTmuxNudge(
 	const send = (layout: string, keys: string) =>
 		guardTrackerPaneKeys(id, layout, keys, effects.command);
 	const claude = input.cli === 'claude';
-	if (!(await send(raw, trackerTmuxKeys(id, input.message)))) return 'busy';
+	if (!input.resumeDraft && !(await send(raw, trackerTmuxKeys(id, input.message)))) return 'busy';
 	const submit = (draft: TrackerTmuxPane) => send(draft.raw, trackerTmuxKeys(id));
 	const { capture } = effects;
-	if (!claude) return submitCodexTrackerDraft(input.message, before, { capture, submit }, signal);
+	if (!claude) return submitCodexTrackerDraft(input, before, { capture, submit }, signal);
 	const working = ({ y, screen }: TrackerTmuxPane['pane']) =>
 		isWorking(y, screen?.replace(paneControls, '') ?? '', 'claude');
-	return (await submitClaudeTrackerDraft(input.message, { capture, submit, working }, signal))
+	const confirmed = input.strictReceipt
+		? (pane: TrackerTmuxPane['pane']) => trackerMessageVisible(pane, 'claude', input.message)
+		: undefined;
+	return (await submitClaudeTrackerDraft(
+		input.message,
+		{ capture, submit, working, confirmed },
+		signal
+	))
 		? 'delivered'
-		: 'busy';
+		: 'unsubmitted';
 }
 
 export async function guardTrackerPaneKeys(

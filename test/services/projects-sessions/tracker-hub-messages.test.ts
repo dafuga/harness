@@ -106,10 +106,15 @@ test('a session message goes only to that exact live run, on the computer that r
 	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
 
 	const live = port();
-	now += 60_000;
+	now += 2 * 60_000;
 	await trackerHubMessageDelivery({ store, driver: live.driver, now: () => now })(signal);
 	expect(live.deliver).toHaveBeenCalledExactlyOnceWith(
-		{ session: `auto-${itemId}-r7`, message: expect.stringContaining('Rebase first') },
+		{
+			session: `auto-${itemId}-r7`,
+			message: expect.stringContaining('Rebase first'),
+			observeOnly: false,
+			expected: { startedAt: now - 2 * 60_000, cli: 'claude', key: undefined }
+		},
 		signal
 	);
 	expect(thread(itemId)).toMatchObject([{ id, status: 'delivered', session: `auto-${itemId}-r7` }]);
@@ -177,7 +182,7 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 	now += 60_000;
 	await poll(signal);
 	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(1);
-	expect(thread(itemId)).toMatchObject([{ id, status: 'pending' }]);
+	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
 	now += 60_000;
 	await poll(signal);
 	now += 60_000;

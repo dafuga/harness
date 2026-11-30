@@ -12,5 +12,7 @@ export type LocalRun = {
 	item_id: string;
 	state: string;
 	ended_at: number | null;
+	started_at: number | null;
+	cli: string;
 	tmux: string | null;
 };

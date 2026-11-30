@@ -2,6 +2,7 @@
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
+import { watchTrackerRunStalls } from './trackerRunStalls';
 import { finishReportedRuns } from './trackerFinalReports';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogPaneService } from '../WatchdogPaneService';
@@ -70,6 +71,7 @@ async function scanHostSessions(
 		{ rows, snapshot, launch: canLaunch ? options.launch : undefined, settle: options.settle },
 		signal
 	);
+	await watchTrackerRunStalls(hosts, { rows, snapshot }, signal);
 	// After settling, so a run the launcher just finished is never reported as idle.
 	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
 		now: snapshot.now,
