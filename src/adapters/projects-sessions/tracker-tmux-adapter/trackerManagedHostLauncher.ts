@@ -16,6 +16,7 @@ import {
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
 import type {
+	TrackerManagedCommand,
 	TrackerManagedLauncherOptions,
 	TrackerManagedStartBindings
 } from './trackerManagedHostLauncher.types';
@@ -30,10 +31,12 @@ import {
 	trackerSocket
 } from './trackerManagedWorkerProcess';
 import { stopManagedRun } from './trackerTmuxClose';
+import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
 	trackerClaudeAuthProblem,
 	trackerManagedProviderCommand,
+	trackerManagedProviderEnvironment,
 	validateManagedProfiles
 } from './trackerManagedProviderCommands';
 
@@ -85,12 +88,12 @@ async function startManagedSession(
 	const briefPath = join(runDirectory, 'brief.md');
 	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
-	const command = trackerManagedProviderCommand(profiles, input, briefPath, platform);
+	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
-	if (needsClaudeAuth(input, runDirectory)) {
-		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
-		if (reason) return { status: 'rejected', reason };
-	}
+	const rejected = existsSync(runDirectory)
+		? undefined
+		: await managedProviderRejection(input, { trackerBin, command }, signal);
+	if (rejected) return rejected;
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
 		const plan = await prepareManagedLaunch(
@@ -127,8 +130,23 @@ function managedStartReply(session: TrackerHostSession | undefined): TrackerHost
 	return session ? { status: 'started', session } : { status: 'pending' };
 }
 
-function needsClaudeAuth({ backend, selection }: TrackerHostStartRequest, runDirectory: string) {
-	return backend === 'native' && selection.provider === 'claude' && !existsSync(runDirectory);
+async function managedProviderRejection(
+	{ backend, selection }: TrackerHostStartRequest,
+	{ trackerBin, command }: { trackerBin: string; command: TrackerManagedCommand },
+	signal: AbortSignal
+): Promise<TrackerHostStartReply | undefined> {
+	if (backend !== 'native') return undefined;
+	if (selection.provider === 'claude') {
+		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
+		return reason ? { status: 'rejected', reason } : undefined;
+	}
+	if (selection.provider !== 'gemini') return undefined;
+	const environment = trackerManagedProviderEnvironment(trackerBin, command);
+	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
+	return {
+		status: 'rejected',
+		detail: 'Antigravity sign-in or the requested Gemini model is unavailable on this host'
+	};
 }
 
 function validStartInput(input: TrackerHostStartRequest): boolean {

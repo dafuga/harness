@@ -2,6 +2,7 @@
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
+const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
 const effort = '(low|medium|high|xhigh|max)';
 // A model cell names a model id in backticks, or a family and version, then its effort.
 const modelId = new RegExp(`\`(claude-[a-z0-9.-]+)\`\\)?,?\\s+${effort}\\b`, 'i');
@@ -15,11 +16,11 @@ const labelled = (cell: string, label: string) =>
 	spec(new RegExp(`\\b${label}:\\s*(?:Claude\\s+)?${family}`, 'i').exec(cell));
 
 /**
- * The coordinator, design and deploy rows of the "Task-type rules" table in model-status.md.
+ * The current Gemini default and the fixed routes in the "Task-type rules" table.
  * Rows it cannot read are left out, so those task types keep the built-in model.
  */
 export function parseTrackerModelStatus(text: string): TrackerTaskTable {
-	const table: TrackerTaskTable = {};
+	const table: TrackerTaskTable = neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
 	for (const [task, cell] of ruleRows(text)) {
 		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
 		else if (/^design\b/i.test(task)) table.design = named(cell);

@@ -10,6 +10,7 @@ export const TRACKER_GET_URLS = {
 	runs: `${TRACKER_ORIGIN}/runs?limit=500`,
 	machines: `${TRACKER_ORIGIN}/machines`,
 	status: `${TRACKER_ORIGIN}/status`,
+	quotaUsage: `${TRACKER_ORIGIN}/quota-usage`,
 	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`
 } as const;
 

@@ -72,6 +72,7 @@ export const localMethods = [
 	'disconnectHosted',
 	'projectOverview',
 	'outgoingDrafts',
+	'homeAskDesign',
 	'trackerInboxRead',
 	'trackerInboxWrite'
 ] as const;

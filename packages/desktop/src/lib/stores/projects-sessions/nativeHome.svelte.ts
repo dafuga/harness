@@ -22,7 +22,11 @@ function documentLoader(
 	reader: () => NativeHomeReader,
 	home: () => OwnerHomeSnapshot | null
 ): LoadSpecDocument {
-	return async ({ id }) => {
+	return async ({ id, kind }) => {
+		if (kind === 'design') {
+			const canvas = await reader().design?.({ id });
+			return canvas ? { canvas } : null;
+		}
 		const attached = (entry: { id: string }) => entry.id === id;
 		const ask = (home()?.openAsks ?? []).find((entry) => (entry.attachments ?? []).some(attached));
 		return ask ? askDocument(reader().inbox, ask.itemId, attached) : null;

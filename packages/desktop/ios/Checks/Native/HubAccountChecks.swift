@@ -3,19 +3,6 @@ import Foundation
 // The rules of the Hub account on the real `HubAccountSession`, `HubAccountPolicy` and `HubAccountHttp`.
 // The vault is memory and the Hub is played here: no network but loopback fixtures, no real keychain.
 
-/// Where a check keeps an account session: memory only.
-final class MemoryAccountVault: HubAccountVault {
-    var credential: HubAccountCredential?
-    var wipes = 0
-    init(_ credential: HubAccountCredential? = nil) { self.credential = credential }
-    func load() -> HubAccountCredential? { credential }
-    func save(_ credential: HubAccountCredential) throws { self.credential = credential }
-    func wipe() {
-        credential = nil
-        wipes += 1
-    }
-}
-
 final class FakeHub: HubAccountTransport {
     var routes: [String: (URLRequest) -> HubAccountReply] = [:]
     var seen: [URLRequest] = []
@@ -34,14 +21,6 @@ final class FakeHub: HubAccountTransport {
 
 extension Result {
     var refusal: Failure? { if case .failure(let failure) = self { return failure } else { return nil } }
-}
-
-/// Waits until what was asked answers, a few seconds at most.
-func awaited<T>(_ ask: (@escaping (T) -> Void) -> Void) -> T? {
-    var result: T?
-    ask { result = $0 }
-    wait { result != nil }
-    return result
 }
 
 private let hubOrigin = URL(string: "https://hub.example.invalid")!
@@ -108,6 +87,12 @@ func accountPolicyChecks() {
     check(disabled && unset.request("/api/projects")?.refusal == .notConfigured && unset.hub.seen.isEmpty && unset.opened.isEmpty, "account: a build without an origin is not configured, sends nothing and opens nothing")
     let asked = [("GET", "/api/projects"), ("GET", "\(hubProject)/snapshot"), ("GET", "\(hubProject)/artifact"), ("POST", "\(hubProject)/comments"), ("POST", "\(hubProject)/agent")]
     check(asked.allSatisfy { HubAccountPolicy.allowed(HubAccountCall(method: $0.0, path: $0.1)) }, "account: project reads, media, comments and agent calls may be asked")
+    let design = "/api/hub-home/design"
+    let attachmentId = String(repeating: "a", count: 64)
+    check(HubAccountPolicy.allowed(HubAccountCall(method: "GET", path: design, query: ["id": attachmentId])), "account: the owner can ask for one published design attachment")
+    let refusedDesign = [HubAccountCall(method: "POST", path: design, query: ["id": attachmentId]),
+        HubAccountCall(method: "GET", path: design, query: ["id": attachmentId, "ref": "main"]), HubAccountCall(method: "GET", path: design, query: ["id": "../other"])]
+    check(refusedDesign.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the attachment read refuses extra routes, refs and methods")
     let drafts = "/api/outgoing-drafts"
     let action = Data(#"{"action":"send","id":"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c","revision":2}"#.utf8)
     let outgoing = [

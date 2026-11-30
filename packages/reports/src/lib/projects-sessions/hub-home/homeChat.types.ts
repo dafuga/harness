@@ -13,6 +13,8 @@ export interface HomeChatInput {
 	/** A tapped option's 1-based number. The text then carries that option's label. */
 	option?: number;
 	confirmed?: boolean;
+	/** Optional screenshot attached to a request for changes on a ready artifact. */
+	reviewScreenshot?: string;
 	/** A reminder tap: the armed time the button showed, and for a snooze the new time. */
 	armed?: string;
 	until?: string;

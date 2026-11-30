@@ -160,21 +160,21 @@ test('the task-type table can be changed by the Tracker routing setting', () => 
 	expect(chosen('Update the README', { ...on, cfg })).toBe('simple claude-haiku-5-5:low');
 });
 
-test('Gemini joins only when enabled and a launch adapter exists', () => {
+test('Carbon joins hard escalation only when the Gemini lane is enabled', () => {
 	const ladder = ladderFrom();
 	const cfg = { autolaunch: { gemini: { enabled: true } } };
 	const carbon = () => ({
-		id: 'gemini',
-		cli: 'codex' as const,
-		model: 'synthetic-gemini',
+		id: 'gemini-4-carbon',
+		cli: 'gemini' as const,
+		model: 'gemini-4-carbon',
 		effort: 'high',
 		price: null
 	});
 	const ids = (...args: Parameters<typeof escalationRungs>) =>
 		escalationRungs(...args).map(({ id }) => id);
-	expect(ids(ladder, cfg)).toEqual(['fable', 'astra']);
+	expect(ids(ladder, cfg)).toEqual(['fable', 'astra', 'gemini-4-carbon']);
 	expect(ids(ladder, undefined, carbon)).toEqual(['fable', 'astra']);
-	expect(ids(ladder, cfg, carbon)).toEqual(['fable', 'astra', 'gemini']);
+	expect(ids(ladder, cfg, carbon)).toEqual(['fable', 'astra', 'gemini-4-carbon']);
 });
 
 test('an explicit --model beats the preference, the floor, climbing and escalation', () => {

@@ -4,6 +4,10 @@
 <!-- @harness-uid u_gnhmm7tirz -->
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
+	import { SvelteMap } from 'svelte/reactivity';
+	import { deliveryReviewKind } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
+	import ViewSpecModal from '../../explorer-ui/explorer-kit/ViewSpecModal.svelte';
+	import DeliveryReviewActions from '../DeliveryReviewActions.svelte';
 	import type { Snippet } from 'svelte';
 	import type {
 		HomeChatInput,
@@ -24,7 +28,8 @@
 		submitted,
 		present,
 		kicker,
-		viewerUrl
+		viewerUrl,
+		closeReview
 	}: {
 		ask: HomeOpenAsk;
 		send: SendHomeChat;
@@ -36,11 +41,25 @@
 		kicker?: string;
 		/** Replaces the viewer address in the question with a top-level action in the item detail. */
 		viewerUrl?: string;
+		closeReview?: () => void;
 	} = $props();
 	const questionText = $derived(
 		viewerUrl ? ask.question.replace(viewerUrl, '').trim() || ask.title : ask.question
 	);
 	const load = hubSpecDocuments();
+	const reviewKind = $derived(deliveryReviewKind(ask.question));
+	const review = $derived(
+		ask.attachments?.find(({ kind }) =>
+			reviewKind === 'design' ? kind === 'design' : reviewKind === 'plan' && kind === 'doc'
+		)
+	);
+	let showingReview = $state(false);
+	const votes = new SvelteMap<number, boolean>();
+	function hideReview() {
+		showingReview = false;
+		votes.clear();
+		closeReview?.();
+	}
 	const feedback: Record<HomeChatStatus | 'sending', string> = {
 		sending: 'Sending answer…',
 		queued: 'Answer queued',
@@ -57,7 +76,11 @@
 	const open = $derived(!shared?.dismissed && (phase !== 'sent' || Boolean(present && shared)));
 	const feedbackText = $derived(shared?.status ?? (phase ? feedback[phase] : null));
 
-	async function answerWith(text: string, tap?: { number: number; confirmed: boolean }) {
+	async function answerWith(
+		text: string,
+		tap?: { number: number; confirmed: boolean },
+		reviewScreenshot?: string
+	) {
 		if (!text.trim() || busy) return;
 		const message: HomeChatInput = {
 			id: crypto.randomUUID(),
@@ -66,6 +89,7 @@
 			kind: 'answer',
 			question: ask.question,
 			text: text.trim(),
+			...(reviewScreenshot && { reviewScreenshot }),
 			...(tap && { option: tap.number, ...(tap.confirmed && { confirmed: true as const }) })
 		};
 		const question = ask;
@@ -112,7 +136,10 @@
 		if (result.status === 'queued') report(question, message, 'unconfirmed');
 		if (result.status === 'sent') {
 			await new Promise((done) => setTimeout(done, 900));
-			if (version === reviewed) report(question, message, 'sent', true);
+			if (version === reviewed) {
+				report(question, message, 'sent', true);
+				if (review) hideReview();
+			}
 		}
 	}
 </script>
@@ -137,7 +164,23 @@
 	{/key}
 {/snippet}
 
-{#if open}
+{#if review && (closeReview || showingReview)}
+	<ViewSpecModal attachment={review} question={ask.title} {load} {votes} onclose={hideReview}>
+		{#snippet answers()}
+			<DeliveryReviewActions
+				{busy}
+				{votes}
+				feedback={feedbackText}
+				onapprove={() => void answerWith('Approve', { number: 1, confirmed: false })}
+				onsubmit={(text, screenshot) => void answerWith(text, undefined, screenshot)}
+			/>
+		{/snippet}
+	</ViewSpecModal>
+{:else if open && review}
+	<hx-button type="button" class="view-spec-button" onclick={() => (showingReview = true)}
+		>Review {reviewKind}</hx-button
+	>
+{:else if open}
 	{#if present}
 		{@render choices()}
 	{:else}

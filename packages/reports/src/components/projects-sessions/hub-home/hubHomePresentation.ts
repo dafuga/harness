@@ -39,10 +39,15 @@ export const planLabels: Record<HomePlanState, string> = {
 };
 export const planStates = Object.keys(planLabels) as HomePlanState[];
 
-export const providerNames = { claude: 'Claude Code', codex: 'Codex' } as const;
+export const providerNames = {
+	claude: 'Claude Code',
+	codex: 'Codex',
+	gemini: 'Google Antigravity'
+} as const;
 export const usageLinks = {
 	claude: 'https://claude.ai/settings/usage',
-	codex: 'https://chatgpt.com/codex/settings/usage'
+	codex: 'https://chatgpt.com/codex/settings/usage',
+	gemini: 'https://antigravity.google/docs/cli/commands/usage'
 } as const;
 
 export function count(value: number, singular: string, plural: string = `${singular}s`) {
@@ -144,6 +149,14 @@ export function missingQuotaProviders(subscriptions: HomeSubscription[]): string
 	return (['claude', 'codex'] as const)
 		.filter((provider) => !subscriptions.some((subscription) => subscription.provider === provider))
 		.map((provider) => providerNames[provider]);
+}
+
+export function quotaProvidersFor(
+	subscriptions: HomeSubscription[]
+): HomeSubscription['provider'][] {
+	const providers: HomeSubscription['provider'][] = ['claude', 'codex'];
+	if (subscriptions.some(({ provider }) => provider === 'gemini')) providers.push('gemini');
+	return providers;
 }
 
 export function warningLabel(limit: HomeLimit) {

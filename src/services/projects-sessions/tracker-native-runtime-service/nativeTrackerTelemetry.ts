@@ -19,10 +19,10 @@ export function composeTrackerTelemetry(
 	options: TrackerNativeRuntimeOptions,
 	parts: TrackerTelemetryParts
 ) {
-	const { machines, fleet, scheduler } = parts;
+	const { machines, fleet, scheduler, quotaUsage } = parts;
 	if (fleet)
 		return {
-			tick: hubTelemetryTick({ fleet, machines, runs, scheduler, options }),
+			tick: hubTelemetryTick({ fleet, machines, runs, scheduler, options, quotaUsage }),
 			samples: () => fleet.latestSamples()
 		};
 	const { links = [] } = options;
@@ -30,7 +30,7 @@ export function composeTrackerTelemetry(
 	if (!hub) return { tick: undefined, samples: undefined };
 	let samples: readonly unknown[] = [];
 	const exchanges = links.map((link) =>
-		telemetryExchange({ store, runs, options, machines, scheduler, link }, (received) => {
+		telemetryExchange({ store, runs, options, ...parts, link }, (received) => {
 			// Only the hub has the fleet view; a Mac peer answers with run history alone.
 			if (link !== hub) return;
 			samples = received;
@@ -54,6 +54,7 @@ function telemetryExchange(
 		options,
 		machines,
 		scheduler,
+		quotaUsage,
 		link
 	}: {
 		store: TrackerPersistenceService;
@@ -61,6 +62,7 @@ function telemetryExchange(
 		options: TrackerNativeRuntimeOptions;
 		machines: TrackerMachineService;
 		scheduler?: TrackerDispatchSchedulerService;
+		quotaUsage?: TrackerTelemetryParts['quotaUsage'];
 		link: NonNullable<TrackerNativeRuntimeOptions['links']>[number];
 	},
 	onMachines: (machines: readonly unknown[]) => void
@@ -82,8 +84,14 @@ function telemetryExchange(
 		});
 		const sample =
 			options.dispatch?.telemetry?.sample() ??
-			(await spokeReport(machines, machineReport(runner, active, now())));
-		const report = { ...(sample as object), host_work: hostWork } as unknown as TrackerWireValue;
+			(await spokeReport(machines, machineReport(runner, active, now()), signal));
+		signal.throwIfAborted();
+		const quota = quotaUsage?.(now(), signal);
+		const report = {
+			...(sample as object),
+			host_work: hostWork,
+			...(quota && { quota_usage: quota })
+		} as unknown as TrackerWireValue;
 		const received = await client.exchangeMachine(report, runs.exportLocal());
 		signal.throwIfAborted();
 		if (received.run_history) runs.importLinkHistory(received.run_history);

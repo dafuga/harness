@@ -1,7 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { z } from 'zod';
-import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type {
+	TrackerLadderConfig,
+	TrackerProviderSelection
+} from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerDispatchRunner } from '../TrackerDispatchSchedulerService.types';
 import type {
@@ -10,7 +13,6 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
-import type { TaskSelection } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
 
 export type ClaudeStartupFailure = z.infer<typeof claudeStartupFailure>;
@@ -47,7 +49,7 @@ export type TrackerHostStartRequest = TrackerHostTarget & {
 	itemId: string;
 	runId: number;
 	key: string;
-	selection: TaskSelection;
+	selection: TrackerProviderSelection;
 	brief: string;
 	backend: 'native' | 'docker';
 	queuedAt: number;

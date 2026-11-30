@@ -113,3 +113,73 @@ test('a tapped option must name a real option of the open ask, and a confirm ask
 		await close();
 	}
 });
+
+function canvasAsk(attachment: {
+	id: string;
+	kind: string;
+	title: string;
+	url: string;
+	bytes: number;
+}) {
+	return [
+		{
+			itemId: agent.itemId,
+			agentId: agent.id,
+			agentName: agent.name,
+			title: agent.task,
+			question: agent.question,
+			since: agent.since,
+			options: [
+				{ label: 'Approve', effect: 'Record approval', recommended: true },
+				{ label: 'Request changes', effect: 'Return feedback' }
+			],
+			attachments: [attachment]
+		}
+	];
+}
+
+test('only the signed-in owner can read a pinned canvas currently listed on Home', async () => {
+	const { db, close } = await sheets();
+	try {
+		const hub = overviewFixture();
+		const canvas = { name: 'cards', title: 'Cards', boards: [] };
+		const calls: unknown[] = [];
+		const serve = (request: Request) =>
+			serveHubHome(request, {
+				...hub.homeDeps(),
+				db,
+				loadDesign: async (actor, repo, ref, name) => {
+					calls.push([actor.id, repo, ref, name]);
+					return canvas;
+				}
+			});
+		const cookie = await hub.browser();
+		const outsider = await hub.browser(OTHER);
+		const bearer = await hub.native();
+		const ref = 'c'.repeat(40);
+		const attachment = {
+			id: 'd'.repeat(64),
+			kind: 'design',
+			title: 'Design canvas',
+			url: `https://github.com/Example/Private/tree/${ref}/designs/cards`,
+			bytes: 0
+		};
+		const path = `/design?id=${attachment.id}`;
+		expect((await serve(homeRequest('GET', { cookie }, path))).status).toBe(404);
+		const openAsks = canvasAsk(attachment);
+		expect((await serve(homeRequest('PUT', { bearer }, '', { ...payload, openAsks }))).status).toBe(
+			200
+		);
+		expect((await serve(homeRequest('GET', { cookie: outsider }, path))).status).toBe(404);
+		expect((await serve(homeRequest('GET', { cookie }, path + '&ref=main'))).status).toBe(400);
+		const authorized = await serve(homeRequest('GET', { cookie }, path));
+		expect(authorized.headers.get('cache-control')).toBe('private, no-store');
+		expect(await authorized.json()).toEqual(canvas);
+		expect(await (await serve(homeRequest('GET', { bearer }, path))).json()).toEqual(canvas);
+		expect(calls).toEqual(Array(2).fill([OWNER.id, 'example/private', ref, 'cards']));
+		await serve(homeRequest('PUT', { bearer }, '', { ...payload, openAsks: [] }));
+		expect((await serve(homeRequest('GET', { cookie }, path))).status).toBe(404);
+	} finally {
+		await close();
+	}
+});

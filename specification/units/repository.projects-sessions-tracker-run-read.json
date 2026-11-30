@@ -21,6 +21,7 @@
 			"TrackerRunReadRepository.finished",
 			"TrackerRunReadRepository.latestLocalRunId",
 			"TrackerRunReadRepository.activeLocal",
+			"TrackerRunReadRepository.localQuotaAttempts",
 			"TrackerRunReadRepository.pendingEvents",
 			"TrackerRunReadRepository.exportLocal",
 			"TrackerRunReadRepository.historyRowsFor",
@@ -68,6 +69,11 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "TrackerRunReadRepository.localQuotaAttempts.since",
+				"type": "number",
+				"required": true
 			},
 			{
 				"name": "TrackerRunReadRepository.historyRowsFor.peer",
@@ -144,6 +150,10 @@
 			},
 			{
 				"name": "TrackerRunReadRepository.activeLocal",
+				"type": "unknown"
+			},
+			{
+				"name": "TrackerRunReadRepository.localQuotaAttempts",
 				"type": "unknown"
 			},
 			{
@@ -260,6 +270,24 @@
 				"outputs": [
 					{
 						"name": "TrackerRunReadRepository.activeLocal",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerRunReadRepository.localQuotaAttempts",
+				"inputs": [
+					{
+						"name": "TrackerRunReadRepository.localQuotaAttempts.since",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerRunReadRepository.localQuotaAttempts",
 						"type": "unknown"
 					}
 				],

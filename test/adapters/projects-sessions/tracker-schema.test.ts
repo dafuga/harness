@@ -82,6 +82,22 @@ test('initialize restores the previous schema if operation replay fails', () => 
 	});
 });
 
+test.each(['a new store', 'an older store'])(
+	'reading claimed areas in %s never scans the whole journal for each claim',
+	(store) => {
+		if (store === 'an older store') seedOlderStore();
+		schema.initialize();
+		const steps = database
+			.prepare('EXPLAIN QUERY PLAN SELECT * FROM tracker_item_areas')
+			.all()
+			.map(({ detail }) => String(detail));
+		// Alias e is the lookup, run once per claim, for the event that ended it.
+		expect(steps.filter((step) => /^(SCAN|SEARCH) e\b/u.test(step))).toEqual([
+			expect.stringMatching(/^SEARCH e USING .*\(item_id=\? AND hlc>\?\)$/u)
+		]);
+	}
+);
+
 test('sync metadata preserves independent cursors across initialization', () => {
 	schema.initialize();
 	expect(schema.getMeta('pushed_seq')).toBeNull();

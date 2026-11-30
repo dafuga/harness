@@ -44,7 +44,17 @@
 					"title": "Rejects a script when the recipe method declares no scriptSha256",
 					"assert": "Same fixture helpers and now, but input = syntheticRecipe() (no scriptSha256 on any method). verified = vaultRecipe(input, review, reviewers, now). approved = { recipeDigest: verified.digest, method: 'api-token', action: 'read-usage' }. Assert verifyVaultRecipeScript(verified, approved, Buffer.from('anything')) throws ExpectedCliError with message 'Script bytes do not match the reviewed script digest.' because choice.method.scriptSha256 is undefined. Also assert that mutating verified.recipe.origins.push('https://evil.example.test') on a fresh verified object makes the call throw 'The approved recipe digest changed before script execution.'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8340b7603d868ab57b67bc0faf8f38ef0609d2ca0e5c143f13ce07e2b7c169f0",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.case",
@@ -80,7 +90,17 @@
 					"title": "src/core/case re-exports the helper implementations",
 					"assert": "Import * as core from src/core/case and * as helpers from src/helpers/strings/case. Assert core.toKebabCase === helpers.toKebabCase, and the same identity for toPascalCase, toCamelCase and toSnakeCase."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "24b162e5a7f1c1d7101f6e69f2c0a0124cbfa2c4a76a3474b2010864b8b5782d",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.note-lines",
@@ -121,7 +141,17 @@
 					"title": "noteCommit returns source.commit for verification entries and commit for others",
 					"assert": "Assert noteCommit(verification entry whose source.commit is 'a'.repeat(40)) === 'a'.repeat(40) and noteCommit({ schemaVersion: 1, kind: 'regression', commit: 'b'.repeat(40), loop: 'l', phase: 'red', record: 'c'.repeat(64), evidence: { commit: 'd'.repeat(40), path: 'p', manifest: 'e'.repeat(64) } }) === 'b'.repeat(40). A legacy-report entry ({ schemaVersion: 1, kind: 'legacy-report', commit: 'f'.repeat(40), id: 'old', status: 'passed', startedAt: '2026-01-01T00:00:00.000Z', evidence as above }) also returns its commit, and readNoteLines of its canonical JSON line for commit 'f'.repeat(40) returns it in entries."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6f354282ab08890bff8df1ae3a39e3d2c3e7a7ed51c998340a148fa0c0cec45b",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-is-web-push-endpoint",
@@ -147,7 +177,17 @@
 					"title": "Rejects empty, unparseable and over-long values",
 					"assert": "Assert false for '' and 'not a url'. Assert isWebPushEndpoint('https://fcm.googleapis.com/' + 'a'.repeat(2048)) is false (longer than 2048 characters), while 'https://fcm.googleapis.com/' + 'a'.repeat(100) is true."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "a394151478d0db0f0c6d4e65df93c3024778ddb5112f254943711abd30e50756",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-tracker-session-names",
@@ -654,7 +694,17 @@
 					"title": "A length of 1 leaves just the ellipsis",
 					"assert": "Assert clipTrackerText('abc', 1) === '…' (slice(0, 0) is empty). Assert clipTrackerText('a', 1) === 'a' (it fits)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "9925503f6bb4d065d373110c5ae7c78d6892c0a713c7a5c9d4ee61e184bbf9d9",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-notification-source",
@@ -751,7 +801,17 @@
 					"title": "write creates the scenarios directory and writes the manifest as stable JSON, returning its relative path",
 					"assert": "Fixture: import ScenarioRepository from src/repositories/verification-evidence/ScenarioRepository. valid = { schemaVersion: 1, id: 'package-api', title: 'Typed public API imported from the packed package', kind: 'headless', units: ['module.contracts', 'module.runtime'], builds: ['reports'], states: [{ id: 'packed', title: 'Packed tarball installed in an empty consumer project', coverage: 'required' }], viewports: [], tests: [{ id: 'packed-consumer', kind: 'e2e', runner: 'vitest', target: 'test/packaged-api.e2e.test.ts' }], evidence: [{ id: 'consumer-output', kind: 'output', states: ['packed'], viewports: [], required: true }, { id: 'packed-assertions', kind: 'assertions', states: ['packed'], viewports: [], required: true }] } (a headless scenario without video that passes validation). Fake SourceTree factory tree(files) where files is a Record<string, string> of path -> text: { revision: 'r1', list: vi.fn(async () => Object.keys(files).map((path) => ({ path, hash: 'h' }))), read: vi.fn(async (path) => files[path]) }. repo = new ScenarioRepository('/repo'). vi.mock('node:fs/promises') so mkdir and writeFile are vi.fn(async () => undefined). Import stableJson from src/utils/development-tooling/stableJson. path = await repo.write(valid). Assert path === 'specification/scenarios/package-api.json'. Assert mkdir was called once with ('/repo/specification/scenarios', { recursive: true }) and writeFile once with ('/repo/specification/scenarios/package-api.json', stableJson(valid)). Assert the written text starts with '{\\n\\t\"schemaVersion\": 1,\\n\\t\"id\": \"package-api\",\\n' (tab indented keys in the order given), contains '\\t\"units\": [\"module.contracts\", \"module.runtime\"],\\n' (short primitive arrays stay on one line) and ends with '}\\n'. Assert mkdir was awaited before writeFile (mock.invocationCallOrder)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6d6d9b981750ea444500f08dd61c84e43b7462469aa1630414af3a931660ef2f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.agents-providers-mock-mode-planning-rule",
@@ -777,7 +837,17 @@
 					"title": "Ends by telling the planner to carry the checklist into briefs and name the skill",
 					"assert": "Import mockModePlanningRule. Assert it ends with (toMatch / endsWith) 'Carry the applicable checklist into module-job and launch briefs and name the `mock-mode` skill.' and that the string contains the substring '`mock-mode`' exactly twice (split on '`mock-mode`' yields 3 parts)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "0fe4d43f25366551744b41a1c2c81efffaafd2cf4648fe47d3bac9a9be28430a",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.evidence-manifest",
@@ -818,7 +888,17 @@
 					"title": "Appends the retained artifact and keeps only the first file for a repeated path",
 					"assert": "Fixture helpers: const sha = (ch: string) => ch.repeat(64); const sample = (over: object) => ({ id: 'rec-1', source: { commit: 'c'.repeat(40), tree: 't'.repeat(40) }, status: 'passed', scenarios: [], tests: [], ...over }) as unknown as VerificationRecord; const cap = (path: string, ch: string, extra: object = {}) => ({ evidence: 'shot', kind: 'screenshot', state: 'default', status: 'passed', path, sha256: sha(ch), bytes: 10, mediaType: 'image/png', capturedAt: '2026-10-10T00:00:00.000Z', ...extra }); const scenario = (status: string, captures: object[]) => ({ id: 's', status, testedRevision: 'a'.repeat(40), states: [{ id: 'default', coverage: 'required', captures }] }); const test1 = (path: string, ch: string, bytes: number) => ({ id: 'unit', kind: 'unit', runner: 'vitest', target: 'test/a.test.ts', status: 'passed', durationMs: 1, log: { path, sha256: sha(ch), bytes } }). Import evidenceManifest from src/services/verification-evidence/evidence-attach-service/evidenceManifest and recordFiles from src/utils/verification-evidence/evidenceManifest. record = sample({ scenarios: [scenario('passed', [cap('shared/file.png', 'd')])], tests: [test1('shared/file.png', 'e', 2), test1('logs/two.log', 'f', 3)], retainedArtifact: { path: 'artifacts/kept.zip', bytes: 99, sha256: sha('1') } }). Call recordFiles(record) and assert it toEqual [{ path: 'shared/file.png', sha256: sha('d'), bytes: 10, mediaType: 'image/png' }, { path: 'logs/two.log', sha256: sha('f'), bytes: 3 }, { path: 'artifacts/kept.zip', bytes: 99, sha256: sha('1') }] (the duplicate log with sha 'e' is dropped; order is captures, logs, retained artifact)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "645e379ea4b10da4c39185938de6ce59c9de2cb640f7563974329ca7e14f33f8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.pinned-toolchain",
@@ -864,7 +944,17 @@
 					"title": "Reports a rustup failure with its stderr and an empty answer separately",
 					"assert": "Test uses real temp directories: dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-')) removed in afterEach. Vitest runs on Node, so stub the Bun global before calling: vi.stubGlobal('Bun', { TOML: { parse: (text: string) => { if (text.includes('not toml')) throw new Error('bad toml'); const m = /channel\\s*=\\s*\"([^\"]*)\"/.exec(text); return m ? { toolchain: { channel: m[1] } } : {}; } } }) and vi.unstubAllGlobals() in afterEach. Write rust-toolchain.toml with fs.writeFileSync(path.join(dir, 'rust-toolchain.toml'), '[toolchain]\\nchannel = \"1.80.0\"\\n'). Fake runner: const calls: unknown[][] = []; const run = vi.fn((command, args, cwd, env) => { calls.push([command, args, cwd, env]); return { status: 0, stdout: '/home/u/.rustup/toolchains/1.80.0/bin/cargo\\n', stderr: '', failed: false }; }). env = { PATH: '/usr/bin', RUSTC: 'evil', RUSTC_WRAPPER: 'sccache' }. Import pinnedToolchain from scripts/build-kernel/pinnedToolchain and ExpectedCliError from src/core/development-tooling/errors. Case 1: run returns { status: 1, stdout: '', stderr: ' no such toolchain \\n', failed: false }. Assert ExpectedCliError with message 'rustup could not select cargo of the toolchain pinned in rust-toolchain.toml: no such toolchain\\nInstall it with \"rustup toolchain install\" in this directory.'. Case 2: run returns { status: 0, stdout: '  \\n', stderr: '', failed: false }. Assert ExpectedCliError with message 'rustup named no cargo for the toolchain pinned in rust-toolchain.toml.'"
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "4f8bc4de5487e311b09d8c3ccaba3c5174c72fd0de94439294df9200c86b43f8",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-normalize-tracker-item-fields",
@@ -1007,7 +1097,17 @@
 					"title": "Caps a browser at 20 subscriptions",
 					"assert": "Import webPushContract. Assert webPushContract.maxSubscriptions toBe 20. Also assert Object.keys(webPushContract).sort() toEqual ['defaultQuietHours', 'maxSubscriptions', 'quietTimeZone', 'senderSubject', 'senderTokenType'] so an added or removed field fails the test."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "e19a95e3b032dcfd10073c0d5defaff99f13f7c9020fa6e8eda6144219e2d228",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "relay.adapter.host-storage",
@@ -1462,7 +1562,17 @@
 					"title": "A line that is not JSON makes reads reject with a SyntaxError",
 					"assert": "Fixture: dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-ledger-')) (removed in afterEach); file = path.join(dir, 'ledger.jsonl'); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-29T10:00:00.000Z')) (restore with vi.useRealTimers() in afterEach); const lines = () => fs.readFileSync(file, 'utf8').split('\\n').filter(Boolean).map((l) => JSON.parse(l)). Import { QaLedgerRepository } from src/repositories/agents-providers/QaLedgerRepository. The ledger file does not exist until the first append. fs.writeFileSync(file, 'not json\\n'); const ledger = new QaLedgerRepository(file). Assert ledger.reserve('evt-1', 1) rejects with SyntaxError, ledger.unresolved() rejects with SyntaxError, and the file content is still exactly 'not json\\n' (nothing was appended)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "cae70d5be98aac04eca00c49cf6e3c2cacfc44eed750f73d823bb0e4537d5692",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter",
@@ -1554,7 +1664,17 @@
 					"title": "listTrackerUnblocks returns an empty list when nothing waits on Daniel",
 					"assert": "Fixture: const ask = (id: string, over: object = {}) => ({ id, needs_daniel: 1, resolved: 0, status: 'in_progress', question: 'Ship it?', options: [{ label: 'Ship', recommended: true }, { label: 'Wait' }], waiting_minutes: 10, blocked_reason: null, ...over }) as unknown as TrackerDigestItem; const groups = (over: object = {}) => ({ blocked: [], needs_daniel: [], daniel_decisions: [], pings: [], needs_options: [], overdue: [], due_today: [], recurring_missed: [], chased_7d: [], launch_holds: [], queued: [], ...over }) as unknown as TrackerDigestGroups. Import { splitTrackerAsks, isStaleDecision, listTrackerUnblocks, trackerStaleDecisionMinutes } from src/repositories/projects-sessions/tracker-item-read-repository/splitTrackerAsks and the types TrackerDigestItem, TrackerDigestGroups from src/repositories/projects-sessions/TrackerItemReadRepository.types. A ping question: 'Session auto-x is idle again after a watchdog check-in.'; a needs-options flag: question 'Blocked on a dependency' with options null. Assert listTrackerUnblocks(groups()) toEqual [] and listTrackerUnblocks(groups({ blocked: [ask('B', { needs_daniel: 0, blocked_reason: 'sudo requires a password' })] })) has one item, 'B' (a password prompt counts as waiting on Daniel)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "f18dbf3409e806c4bd6efe34f2c9249b5f19747620de4e64e46f2089eeebaacf",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-operation",
@@ -1845,7 +1965,17 @@
 					"title": "Checks that a referenced video clip matches a passing, sound original record",
 					"assert": "Fixture helpers: idOf = (l) => l.repeat(64); commitOf = (l) => l.repeat(40); rec(l, source = {}, scenarios = []) returns ({ id: idOf(l), status: 'passed', failures: [], components: [], tests: [], source: { commit: commitOf(l), tree: commitOf('f'), base: null, baseRecord: null, ...source }, scenarios }) cast `as unknown as VerificationRecord`. sc(l, extra = {}) = { id: 'clock', status: 'passed', testedRevision: commitOf(l), states: [], ...extra }; ref(l, extra = {}) = sc(l, { status: 'referenced', referencedRecord: idOf(l), ...extra }). run(record, stored, broken = []) = recordLineage(record, { find: (id) => stored.find((r) => r.id === id), problems: (r) => broken.includes(r.id) ? ['evidence clock.txt is missing'] : [] }). Import { recordLineage } from src/utils/development-tooling/recordLineage. Short ids in messages are the first 12 characters, e.g. 'aaaaaaaaaaaa' for idOf('a'). Also: origCap = { kind: 'video', path: 'clip.webm', viewport: 'desktop', state: 'open', video: { unit: 'ui.clip', clipId: 'k' }, server: { revision: commitOf('a'), buildId: 'B1' } }; orig = { id: idOf('a'), status: 'passed', failures: [], components: [{ unit: 'ui.clip', change: 'added' }], tests: [{ status: 'passed' }], builds: [{ buildId: 'B1' }], source: { commit: commitOf('a'), tree: commitOf('f') }, scenarios: [{ id: 's', status: 'passed', testedRevision: commitOf('a'), states: [{ captures: [origCap] }] }] }; cap = { ...origCap, videoReference: { record: idOf('a'), revision: commitOf('a') } }; mk(c) = { id: idOf('b'), status: 'passed', source: { commit: commitOf('b'), tree: commitOf('f') }, scenarios: [{ id: 's', status: 'passed', testedRevision: commitOf('b'), states: [{ captures: [c] }] }] } (cast). Assert run(mk(cap), [orig]) toEqual []. Assert run(mk(cap), []) toEqual ['video clip clip.webm original record aaaaaaaaaaaa is not available']. Assert run(mk({ ...cap, server: { ...cap.server, revision: commitOf('z') } }), [orig]) toEqual ['video clip clip.webm original record aaaaaaaaaaaa does not match the original source revision']. Assert run(mk(cap), [{ ...orig, tests: [{ status: 'failed' }] }]) toEqual ['video clip clip.webm original record aaaaaaaaaaaa did not pass for its owner']. Assert run(mk({ ...cap, path: 'other.webm' }), [orig]) toEqual ['video clip other.webm original record aaaaaaaaaaaa differs from its original capture']. Assert run(mk(cap), [orig], [orig.id]) toEqual ['video clip clip.webm original record aaaaaaaaaaaa is not sound: evidence clock.txt is missing']."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "880e886939d09d748bb9dd79757e4fd29fc3a0ea3892ed8ca1919691dbf710d3",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "relay.config.relay",
@@ -2182,7 +2312,17 @@
 					"title": "Replaces a lock left by a dead process and refuses an unreadable one",
 					"assert": "Fixture: use withTempDir('qa-sync-state-', (root) => ...) from test/support/temporary (a real temporary directory; remove it afterwards). path = join(root, 'nested', 'state.json') (absolute). store = new QaSyncStateRepository(path) from src/repositories/agents-providers/QaSyncStateRepository. state = { version: 1, since: '1.000001', threads: {} }. lock = `${path}.lock`. First run store.exclusive(async () => 0) once so the parent directory exists. Write '999999999' (no such process) to lock: assert await store.exclusive(async () => 2) resolves 2 and existsSync(lock) is false. Write '' to lock (owner unknown) and assert store.exclusive(async () => 3) rejects with a QaSyncError whose message is `Another QA sync holds ${lock}.`; the lock file still exists. Write String(process.pid) to lock (a live process) and assert the same rejection."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "b02a53380a9bf702d6568185958e644d66672f48d82f7b282e0d2a44f5558806",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
@@ -2233,7 +2373,17 @@
 					"title": "Throws a TypeError for a stored source that is not a valid GitHub source",
 					"assert": "Fixture: db = new DatabaseSync(':memory:') from node:sqlite (a real in-memory SQLite, closed in onTestFinished); repo = new TrackerAdapterSourceRepository(db) from src/repositories/projects-sessions/TrackerAdapterSourceRepository; src(target, extra = {}) = { id: `github:${target}`, type: 'github', target, kind: 'task', agent: 'fixture', project: 'fixture', owner: null, model: null, computer: 'auto', auto_launch: 'never', include_labels: [], exclude_labels: [], enabled_at: 1000, cursor: 0, paused: false, ...extra }. repo.initialize(). For each [id, config] of [['github:bad/Repo', '{\"type\":\"github\",\"target\":\"bad/Repo\"}'] (upper case), ['github:x/y', '{\"type\":\"github\",\"target\":\"other/y\"}'] (id does not match target), ['github:o/..', '{\"type\":\"github\",\"target\":\"o/..\"}'], ['gitlab:o/p', '{\"type\":\"gitlab\",\"target\":\"o/p\"}'], ['github:o/junk', 'not json'], ['github:o/null', 'null']] insert directly: db.prepare('INSERT INTO adapter_sources(id, config, enabled_at, cursor) VALUES (?, ?, 1, 1)').run(id, config) into a fresh repository and assert repo.source(id) throws a TypeError with message 'Invalid Tracker adapter source'. Also assert repo.list('n') throws the same TypeError while the 'not json' row exists."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "748a8f7d3109535bf0a6087bf343f2f9abb723eb0d6855de95fcc42f0d07eefc",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read-repository-summarize-tracker-projects",
@@ -2274,7 +2424,17 @@
 					"title": "readTrackerProjectStatuses reads the filtered items and their notes from the database",
 					"assert": "Fixture: import { summarizeTrackerProjects, readTrackerProjectStatuses } from src/repositories/projects-sessions/tracker-item-read-repository/summarizeTrackerProjects. row(id, o = {}) = ({ id, title: 'T ' + id, owner: null, agent: null, project: null, status: 'open', due: null, every: null, ...o }) as TrackerItemRow. now = Date.parse('2026-11-29T12:00:00.000Z'). noteHlc(iso) = `${Date.parse(iso)}-0000-n`. Counts objects look like { in_progress, blocked, open }; every project also has phase4_workers: { total, in_progress, blocked, open }. db = new DatabaseSync(':memory:') (node:sqlite). db.exec(\"CREATE TABLE items(id TEXT PRIMARY KEY, title TEXT, owner TEXT, agent TEXT, project TEXT, status TEXT, due TEXT, every TEXT); CREATE TABLE item_notes(item_id TEXT, hlc TEXT, text TEXT); INSERT INTO items(id, title, agent, status) VALUES ('a', 'x', 'p', 'open'), ('b', 'y', 'p', 'done'); INSERT INTO item_notes VALUES ('a', '1-0', 'one'), ('a', '5-0', 'five'), ('b', '9-0', 'nine')\"). Call readTrackerProjectStatuses(db, \"status <> 'done'\", now). Assert toEqual [{ project: 'p', in_progress: 0, blocked: 0, open: 1, phase4_workers: { total: 0, in_progress: 0, blocked: 0, open: 0 }, latest_note: { id: 'a', at: '1970-01-01T00:00:00.005Z', text: 'five' } }] (the done item and its note are excluded; the notes are read newest first by hlc text order so 'five' wins)."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "eb7a6509585497e910d893d8dff4ac84b8f48747518bd63bcaf7f44bd4f334e5",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-outgoing-draft",
@@ -2313,9 +2473,22 @@
 				{
 					"id": "discard-keeps-the-draft-but-blocks-sending",
 					"title": "Discards a draft, keeping it in its conversation and preventing delivery",
-					"assert": "Fixture: db = new DatabaseSync(':memory:') from node:sqlite (closed in onTestFinished); repo = new TrackerOutgoingDraftRepository(db) from src/repositories/projects-sessions/TrackerOutgoingDraftRepository; repo.initialize(). message = { channel: 'gmail', account: 'test-sender', to: ['reply@example.test'], cc: [], subject: 'Re: Fixture', thread: { id: 'gmail-thread-1', label: 'Original email' }, body: 'First version' }. draft(id, at, by = 'agent-1', conversationId = 'cos') = { id, itemId: 'item-1', conversationId, by, at, message }. v(revision, at = 5000) = { id: 'd-a', revision, by: 'Daniel', at }. repo.create(draft('d-a', 1000)). Assert repo.discard(v(1)) toMatchObject { status: 'discarded', delivery: 'idle', updatedBy: 'Daniel', updatedAt: 5000, revision: 1 }. Assert repo.reserve(v(1), 'attempt') is undefined; repo.edit(v(1), message) is undefined; repo.list('cos') toMatchObject [{ id: 'd-a', status: 'discarded' }]. Also assert a draft in delivery 'failed' (reserve then finish failed, revision 2) can be discarded with v(2) and edit resets delivery to 'idle'."
+					"assert": "Fixture: db = new DatabaseSync(':memory:') from node:sqlite (closed in onTestFinished); repo = new TrackerOutgoingDraftRepository(db) from src/repositories/projects-sessions/TrackerOutgoingDraftRepository; repo.initialize(). message = { channel: 'gmail', account: 'test-sender', to: ['reply@example.test'], cc: [], subject: 'Re: Fixture', thread: { id: 'gmail-thread-1', label: 'Original email' }, body: 'First version' }. draft(id, at, by = 'agent-1', conversationId = 'cos') = { id, itemId: 'item-1', conversationId, by, at, message }. v(revision, at = 5000) = { id: 'd-a', revision, by: 'Daniel', at }. repo.create(draft('d-a', 1000)). Assert repo.discard(v(1)) toMatchObject { status: 'discarded', delivery: 'idle', updatedBy: 'Daniel', updatedAt: 5000, revision: 1 }. Assert repo.reserve(v(1), 'attempt') is undefined; repo.edit(v(1), message) is undefined; repo.list('cos') toMatchObject [{ id: 'd-a', status: 'discarded' }]. Only after the repo.list('cos') assertion above (so that list still holds exactly one draft), run two sub-cases on separate drafts, since one failed draft cannot be both discarded and edited at revision 2. (a) repo.create(draft('d-b', 1000)); vb = (r) => ({ ...v(r), id: 'd-b' }); repo.reserve(vb(1), 'a'); failed = repo.finish({ ...vb(1), attempt: 'a' }, { kind: 'failed' }) toMatchObject { delivery: 'failed', status: 'draft', revision: 2 }; repo.discard(vb(2)) toMatchObject { status: 'discarded', delivery: 'idle', revision: 2 }. (b) repo.create(draft('d-c', 1000)); vc = (r) => ({ ...v(r), id: 'd-c' }); repo.reserve(vc(1), 'a'); repo.finish({ ...vc(1), attempt: 'a' }, { kind: 'failed' }) has revision 2 and delivery 'failed'; repo.edit(vc(2), message) toMatchObject { delivery: 'idle', status: 'draft', revision: 3 }."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"reviewed_at": "2026-11-30T00:06:00Z",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "16fbcab2ce77758bfe67bb8003d225e90479786f3635ae46cbd574deb5977c02",
+				"repairedBy": "sonnet",
+				"replaces_contract_sha256": "198b3f11bb7d50f4476cfff7dd04c168f0243eb1b14cdb09bbad0a9685debc01",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.unit-registry",
@@ -2361,7 +2534,17 @@
 					"title": "Removes a manifest file and tolerates a missing one",
 					"assert": "Fixture: repo = new UnitRegistryRepository(root) from src/repositories/verification-evidence/UnitRegistryRepository, root a real temporary directory (withTempDir from test/support/temporary). tree(files) = { list: async () => Object.keys(files).map((path) => ({ path })), read: async (path) => files[path] } (a fake SourceTree cast as SourceTree). realText = readFileSync of the committed manifest specification/units/function.projects-sessions-parse-tracker-attachment-word.json (already in canonical form), manifest = JSON.parse(realText), manifestPath = `specification/units/${manifest.id}.json`. stableJson comes from src/utils/development-tooling/stableJson (stableJson(manifest) === realText). await repo.write([manifest]); await repo.remove(manifest.id); assert existsSync(join(root, manifestPath)) is false. Assert await repo.remove(manifest.id) again resolves without error (force remove) and await repo.remove('never.written') also resolves."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "17efd5579f8fa0c3e72b33c8dbe64554918adbe335027d556179dc0d019dc72c",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.agents-providers-project-assistant-error",
@@ -2428,7 +2611,17 @@
 					"title": "impactKernelText parses JSON text and returns the response as JSON text, with invalid-json for unparsable text",
 					"assert": "Import { impactKernelText } from src/cli/program/run-kernel/impactKernel. Assert impactKernelText('{\"operation\":\"version\"}') === '{\"ok\":true,\"output\":{\"contract\":\"impact-kernel/1\"}}'. Assert impactKernelText('not json') === '{\"ok\":false,\"error\":{\"code\":\"invalid-json\",\"message\":\"request is not valid JSON\"}}'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "5cfa5daa4a8b6cc021e0bff63b9171cb00b537e8a6fb48612ea956b9311ca17d",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-phase4-worker",
@@ -2561,7 +2754,17 @@
 					"title": "Includes videoCoverage on a scenario only when the record has it",
 					"assert": "Import { recordView } from src/utils/development-tooling/recordView and { verificationSample } from test/support/verificationSample. commit = 'b'.repeat(40). Build base = { ...verificationSample(), gates: { lint: 'passed' }, tests: [ { id: 't1', kind: 'unit', target: 'test/a.test.ts', status: 'passed', durationMs: 12, extra: 'x' }, { id: 's1:page', kind: 'browser', target: 'page', status: 'failed', durationMs: 30, browserErrors: [{ message: 'boom' }] } ], scenarios: [ { id: 's1', status: 'passed', testedRevision: commit, states: [ { id: 'st', captures: [ { id: 'c1' }, { id: 'c2', videoReference: { batch: 'h', record: 'rec-9', revision: commit } } ] } ] } ] } (cast as never where the types object). resolve = vi.fn((capture) => ({ media: 'media/' + capture.id + '.png' })). Let coverage = [ { graph: 'page', states: 0.5, edges: 1, complete: false, missing: ['edge:return'] } ]. Record with scenarios [ { id: 's1', status: 'passed', testedRevision: commit, states: [], videoCoverage: coverage } ]: assert view.scenarios[0].videoCoverage toEqual coverage. The base record's scenario (no videoCoverage) gives 'videoCoverage' in view.scenarios[0] === false."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "dee4a0d3d459bac28b73a01eff936c4c07499160e4f48af4a165018f138c04af",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "relay.function.frame-too-large",
@@ -2982,7 +3185,17 @@
 					"title": "A lease stays outstanding until lease-end, expiry or revoke for that lease, independent of its request",
 					"assert": "Fixture: import { VaultAuditRepository } from src/repositories/accounts-access/VaultAuditRepository and { VaultBrokerError } from src/validators/accounts-access/VaultBrokerError. Use withTempDir from test/support/temporary (real temp directory, removed afterwards) for the directory; use vi.useFakeTimers() and vi.setSystemTime(new Date('2026-11-29T10:00:00.000Z')) where time matters (restore with vi.useRealTimers()). entry = { request: 'a'.repeat(32), item: 'b9e3w0', site: 'example-console', action: 'read-roster', method: 'browser', recipeDigest: 'c'.repeat(64), host: 'mb2' }; lease = 'd'.repeat(32). audit.append(entry, 'request'); audit.append(entry, 'delivery'); audit.append({ ...entry, lease }, 'lease'): outstanding().map(e => [e.event, e.lease ?? null]) toEqual [['lease', lease]]. append({ ...entry, lease }, 'attach'): outstanding().map(e => e.event) toEqual ['attach'] (the later event for the lease replaces it). append({ ...entry, lease, cause: 'finished' }, 'lease-end'): outstanding() toEqual []. Repeat with 'revoke' and then with 'expiry' in fresh directories and assert [] each time."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "f0c28e0c0171fb5ab7ab7ee882ec808cc43e991887a10891eb436ff34388c54f",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.evidence-branch",
@@ -3023,7 +3236,17 @@
 					"title": "If the ref keeps moving, add fails with the try-again error after 20 attempts",
 					"assert": "Fixture: import { EvidenceBranchRepository } from src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository. The repository wraps an EvidenceTreeAdapter on a git checkout; replace it with a fake so no git runs: const repo = new EvidenceBranchRepository('/nonexistent/root'); (repo as any).tree = fake. Mock the retry sleep with vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn(async () => undefined) })). fake = { tip: vi.fn(async () => tips[Math.min(call, tips.length - 1)]) (each call advances call; tips defaults to [undefined]), read: vi.fn(async () => undefined), commit: vi.fn(async () => 'c' + n) (n = number of commit calls so far, so 'c1', 'c2'), advance: vi.fn(async () => true), git: { run: vi.fn(async () => 'late\\nearly\\n') } }. ref = 'refs/heads/harness-evidence'. files = [ { path: 'record.json', content: { bytes: '{\"id\":1}' } }, { path: 'media/a.png', content: { bytes: 'PNG' } } ]. fake.advance always resolves false (tips = ['t0']). Assert await expect(repo.add('records/r4', files, 'm', 'record.json')).rejects.toThrow('The evidence branch kept moving while a record was being added; try again.'), fake.commit was called 20 times, and the mocked sleep was called 20 times."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "83d79531937916c1b49b8890411e1bd9ed6eaae97e492e7e942f019d49be2170",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-machine",
@@ -3064,7 +3287,17 @@
 					"title": "Creating a second repository on the same database is harmless and sees the saved data",
 					"assert": "Fixture: import { DatabaseSync } from 'node:sqlite'; import { TrackerMachineRepository } from src/repositories/projects-sessions/TrackerMachineRepository; import { resourceSample } from test/support/trackerMachineFixture (an idle 10-core sample whose `at` is the ISO of the given time, overridable by fields). db = new DatabaseSync(':memory:') (close it with onTestFinished); repo = new TrackerMachineRepository(db). minute = 60_000; base = Date.parse('2026-11-26T12:00:00Z') (a multiple of 5 minutes). sample(t, cores = 10) = resourceSample(t, { cores }). repo.record('n1', sample(base, 7), base); repo.saveOverloadState('n1', { over_since: 5, calm_since: null, flagged_item: null }). second = new TrackerMachineRepository(db) (does not throw). Assert second.latest().get('n1').cores === 7 and second.overloadState('n1').over_since === 5."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "23623ee4d7c88dc1fb5015d6c877394e335680ee93b5b486b97a2f89718a4d92",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-recurring",
@@ -3237,7 +3470,17 @@
 					"title": "A video that is too large, not decodable, not MP4 or not matching its frames is refused",
 					"assert": "vi.mock('node:child_process') with spawnSync as a vi.fn. (1) bytes = Buffer.alloc(8 * 1024 * 1024 + 1): assert mediaFacts(bytes, 'video/mp4') toEqual { error: 'video exceeds the 8 MiB clip cap' } and spawnSync not called. (2) spawnSync returns { status: 1, stdout: Buffer.alloc(0) }: assert { error: 'invalid video: ffprobe could not inspect video' }. (3) ffprobe output with format_name 'matroska,webm' (or bytes whose bytes 4..8 are not 'ftyp'): assert { error: 'invalid video: video requires an MP4 container' }. (4) ffprobe stream with codec_name 'hevc': assert { error: 'invalid video: video requires H.264 and yuv420p' }. (5) ffprobe streams of two entries: assert { error: 'invalid video: silent video must contain exactly one video stream' }. (6) valid ffprobe output (as in the happy path: 2.0 s, 30/1) but ffmpeg stdout 'frame=60\\nout_time_us=500000\\n': assert { error: 'invalid video: decoded frames do not match the retained video interval' }. (7) ffprobe duration '16' with a valid stream: assert { error: 'invalid video: video duration or cadence exceeds limits' }. Use bytes = Buffer.concat([Buffer.alloc(4), Buffer.from('ftyp'), Buffer.alloc(8)]) for cases 2 to 7."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "6e2c6e2838cb2659d2697460e891ae67048853dde13915ddc47d0f07bcd2c6f9",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-ping",
@@ -3294,7 +3537,17 @@
 					"title": "Authorization: Bearer <token> masks only the word after the colon (current behaviour)",
 					"assert": "Assert redactTrackerJobOutput('Authorization: Bearer abc123') === 'Authorization: [redacted] abc123' (the pattern consumes one non-space run, so the token itself stays visible). Add a comment in the test that this documents current behaviour."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "e5bd8bd5feec0d71a7a9a71a8d8094cd13a84f2bac02926c224af62e9f8920eb",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.revision-registry",
@@ -3776,7 +4029,17 @@
 					"title": "authenticateDecision verifies a V2 proof against the recorded binding, once",
 					"assert": "Fixture (root vitest), same as setup() in test/repositories/accounts-access/vault-device.test.ts: const origin = 'https://vault.example.test'; const queuePath = '/v1/device/requests'; let clock = 1_000_000; const phone = new FakePhone() (test/support/credential-vault/phone; deviceId 'test-iphone'); const devices = new VaultDeviceRepository([{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }], origin, new VaultSealAdapter(), () => clock). randomNonce() comes from the same support file. A refusal is a VaultBrokerError with .status and .message. const binding = { recipeDigest: 'a'.repeat(64), runnerFingerprint: 'b'.repeat(64), method: 'browser' as const, mode: 'read' as const, leaseMs: 1_800_000 }; const decision = { decision: 'deny' as const, requestId: '0'.repeat(32), runnerFingerprint: binding.runnerFingerprint, recipeDigest: binding.recipeDigest }. const { nonce } = devices.issue(phone.deviceId); proof = phone.decide(origin, nonce, decision, binding). expect(() => devices.authenticateDecision(proof, binding)).not.toThrow(). Replay of the same proof throws 401 'Device proof is invalid or expired.'. With a fresh nonce, a proof signed for binding but verified against { ...binding, leaseMs: 3_600_000 } throws 401; verified against { ...binding, mode: 'write' } throws 401. A V1 proof (phone.prove(origin, '/v1/device/decision', nonce2)) passed to authenticateDecision throws 401. A challenge issued by issueSigned for another response path cannot be consumed by authenticateDecision (it consumes under '/v1/device/decision'): 401."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "d1646cfa33f6f94cd160ae702e8157e41823de7db26b77a10766a038763c2990",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.execution-runtimes-deploy-run",
@@ -3817,7 +4080,17 @@
 					"title": "unlock removes the claim of the run that holds it and refuses anyone else",
 					"assert": "Fixture (root vitest, node:fs real, no mocks): const base = mkdtempSync(join(tmpdir(), 'deploy-run-')); const root = join(base, 'state'); const store = new DeployRunRepository(root); remove base in afterEach. const id = '7b0c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3'; const digest64 = 'a'.repeat(64); const sha40 = 'b'.repeat(40); const observation = { target: 'staging', version: 'v1', source: sha40, artifact: null, observedAt: 1, profile: { bindings: {}, secretNames: [], migrations: [], runtimes: {}, flags: {} } }; const journal = { plan: { id, project: 'fixture', environment: 'staging', action: 'deploy', target: 'staging', release: null, previous: observation, restore: null, predecessor: null, signoff: null, parity: digest64, manifest: digest64, item: 'item-1', createdAt: 1 }, phase: 'pending' } (a valid Journal per src/core/execution-runtimes/scripted-deploy/contracts). store.lock('fixture', 'staging', id); store.unlock(journal) removes the claim: existsSync(join(root, 'claims', 'fixture-staging')) is false and store.active('fixture', 'staging') === null. When the claim is held by another run (lock with other id, then unlock(journal) with plan.id = id) it throws ExpectedCliError 'Deployment claim ownership changed.' and the claim file still exists. When no claim exists unlock(journal) throws the same ExpectedCliError. After unlock, lock('fixture', 'staging', other) succeeds."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "3560669c9b0d7b94d845df48008b6dbefcdb5dedf920a71885091632f0ebbe37",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-host-work",
@@ -3858,7 +4131,17 @@
 					"title": "Without the run_host_work table the repository is inert",
 					"assert": "Fixture (root vitest): import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(':memory:'); db.exec(\"CREATE TABLE runs(id INTEGER PRIMARY KEY, state TEXT NOT NULL, ended_at INTEGER); CREATE TABLE run_host_work(run_id INTEGER NOT NULL, lease TEXT NOT NULL, host TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, PRIMARY KEY(run_id, lease))\"); db.prepare(\"INSERT INTO runs(id, state, ended_at) VALUES (1, 'running', NULL), (2, 'verifying', NULL), (3, 'queued', NULL), (4, 'running', 999)\").run(); const repo = new TrackerHostWorkRepository(db as unknown as SqliteDatabase); const claim = { run: 1, lease: 'lease-1', host: 'box', kind: 'ssh' as const }; const rows = () => db.prepare('SELECT run_id, lease, host, kind, expires_at FROM run_host_work ORDER BY run_id, lease').all().map((row) => ({ ...row })). The lease length is trackerHostWork.leaseMs = 150000. const empty = new DatabaseSync(':memory:'); const inert = new TrackerHostWorkRepository(empty as unknown as SqliteDatabase). Assert inert.renew(claim, 1_000) === false, inert.active(1_000) toEqual [], and inert.release(claim) returns undefined without throwing."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "65372083a3c3caab0cd6078fdf752bf890b4c407fa450c73534cb4b7767a19b4",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-machine-repository-tracker-resource-sample",
@@ -3884,7 +4167,17 @@
 					"title": "Bad counts, sizes and array lengths are refused",
 					"assert": "Each variation must fail: cores 0; cores 1025; cores 1.5; load of length 2 and of length 4; ram.total_mb -1; ram.pressure 'high'; swap.used_mb -1; disks of 11 entries (10 pass); top_cpu of 6 entries (5 pass); top_rss of 6 entries; agents.claude 100001 (100000 passes) and agents.claude -1 and agents.claude 1.5; top_cpu[0].pid -1; platform of 21 characters (20 pass); at '2026-01-02' and at 'yesterday' and a missing at."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "3db6dc13b491cc26e289147961251e1d80d154f38d640df41b5de6e2a23dd9c3",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-recurring-repository-box-jobs",
@@ -3910,7 +4203,17 @@
 					"title": "remove deletes the job and says whether there was one",
 					"assert": "Fixture (root vitest): import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(':memory:'); db.exec(\"CREATE TABLE box_jobs(item_id TEXT PRIMARY KEY, cmd TEXT NOT NULL, wake_on TEXT NOT NULL DEFAULT 'finding', timeout_s INTEGER NOT NULL DEFAULT 120, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL); CREATE TABLE items(id TEXT PRIMARY KEY, title TEXT, every TEXT, owner TEXT)\"); const store = trackerBoxJobStore(db as unknown as SqliteDatabase). Rows from node:sqlite have a null prototype, so compare with { ...row } or JSON round trips. store.write({ item_id: 'job1', cmd: 'a', wake_on: 'finding', timeout_s: 120, updated_at: 1 }). store.remove('job1') === true, store.read('job1') is undefined, and a second store.remove('job1') === false. store.remove('never') === false. Removing one job leaves others: after writing job1 and job2 and removing job1, store.list() has one row with item_id 'job2'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "cc7e45e16cdfea4bc34de54af3c54786802f90a77c3969058add651fe6393dd4",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.agents-providers-qa-sync-error",
@@ -3967,7 +4270,17 @@
 					"title": "checkedMedia.place gives the same answer as mediaPlace and writes nothing",
 					"assert": "Import { checkedMedia } from 'src/utils/development-tooling/mediaPlace'. Same fixture with file = { path: 'evidence/a/clip.wav', sha256 }. Assert await checkedMedia.place(bytes, file, gap) toEqual { media: `media/${sha256}.wav` } and await checkedMedia.place(undefined, file, gap) toEqual { media: null, gap }. No fs mocking is needed because nothing is read or written."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "ec8853c676e7c2e1bf02c463acece71013fa2b431ec96be7a27f0cf043fad559",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-is-tracker-spec-review",
@@ -4009,7 +4322,17 @@
 					"title": "One ask's documents stay under the 1 MB body cap and each limit nests",
 					"assert": "Assert trackerAttachmentLimits.askBytes < 1_000_000; trackerAttachmentLimits.documentBytes <= trackerAttachmentLimits.askBytes; trackerAttachmentLimits.markdownBytes <= trackerAttachmentLimits.documentBytes; trackerAttachmentLimits.imageChars <= trackerAttachmentLimits.documentBytes; and Object.keys(trackerAttachmentLimits).sort() toEqual ['askBytes','count','documentBytes','imageChars','markdownBytes']."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "opus",
+				"model": "claude-opus-5-5",
+				"date": "2026-11-29",
+				"verdict": "pass",
+				"source": "dafuga/harness#624 7fc26f6d8f60351e6740d88484f857116fd56572",
+				"contract_sha256": "8363dd3e48829a38fe7cf6f6a90afa1b2885b4203f6564352718b956cc51d705",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "function.projects-sessions-tracker-markdown-images",

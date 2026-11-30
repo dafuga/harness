@@ -1,0 +1,129 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
+import { trackerHostAdmission } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission';
+import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
+import { configuredLaunchRuntime, fixtureNow } from '../../support/trackerLaunchConfigFixture';
+import { withTempDir } from '../../support/temporary';
+
+test('Gemini admission requires a native Antigravity binding and protects BuildFlexity deploys', () =>
+	withTempDir('hnt-gemini-', (root) => {
+		const { database, runtime } = configuredLaunchRuntime(root);
+		const native = {
+			agy: `${root}/agy`,
+			codex: `${root}/codex`,
+			claude: `${root}/claude`,
+			profile: root
+		};
+		const config = {
+			managed: { tmux: `${root}/tmux`, stateDirectory: root, trackerBinDirectory: root, native },
+			repositories: {}
+		};
+		const route = { repo: `${root}/buildflexity`, platform: 'macos' } as const;
+		const options = { config, routeFor: () => route, now: () => fixtureNow };
+		const rung = {
+			id: 'gemini-4-hydrogen',
+			model: 'gemini-4-hydrogen',
+			cli: 'gemini',
+			effort: 'low'
+		} as const;
+		const intent = { token: 'mock', target: 'daniel-primary-mbp', source: 'manual' } as const;
+		const item = {
+			id: 'gemini0001',
+			title: 'Update README',
+			kind: 'task',
+			status: 'open'
+		} as const;
+		try {
+			const admit = trackerHostAdmission(runtime.store, options);
+			expect(admit(item, intent, rung)).toBeNull();
+			expect(admit({ ...item, title: 'Promote to preprod' }, intent, rung)).toContain(
+				'BuildFlexity'
+			);
+			const unbound = trackerHostAdmission(runtime.store, {
+				...options,
+				config: { ...config, managed: { ...config.managed, native: { ...native, agy: undefined } } }
+			});
+			expect(unbound(item, intent, rung)).toContain('no configured native Antigravity CLI');
+		} finally {
+			database.close();
+		}
+	}));
+
+function geminiModelFixture(root: string) {
+	const { database, runtime } = configuredLaunchRuntime(root);
+	const config = {
+		managed: {
+			tmux: `${root}/tmux`,
+			stateDirectory: root,
+			trackerBinDirectory: root,
+			native: {
+				agy: `${root}/agy`,
+				codex: `${root}/codex`,
+				claude: `${root}/claude`,
+				profile: root
+			}
+		},
+		repositories: {}
+	};
+	const item = { id: 'gemini0002', title: 'Update README', kind: 'task', status: 'open' } as const;
+	runtime.store.appendLocal({
+		itemId: item.id,
+		fields: { title: item.title, status: 'open', kind: 'task' }
+	});
+	return { database, runtime, config, item };
+}
+
+test('the receiving native host picks Hydrogen for a due item without an explicit model', () =>
+	withTempDir('hnt-gemini-due-', (root) => {
+		const { database, runtime, config, item } = geminiModelFixture(root);
+		const scheduled = { cli: 'codex', model: 'gpt-6.2-sol', effort: 'low' };
+		const launch = { token: 'mock-due', target: runtime.store.node, source: 'due' } as const;
+		try {
+			const models = trackerHostModelPolicy(runtime.store, config, {
+				now: () => Date.parse('2026-11-30T08:05:00Z')
+			});
+			expect(models.redirectPick({ ...item, launch }, scheduled)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'low' }
+			});
+			expect(
+				models.redirectPick({ ...item, launch: { ...launch, target: 'harbor-mbp-2' } }, scheduled)
+			).toBeNull();
+			expect(models.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-hydrogen', effort: 'low' }
+			});
+		} finally {
+			database.close();
+		}
+	}));
+
+test('the Neon default uses a fresh quota observation and falls back to an available provider', () =>
+	withTempDir('hnt-gemini-default-', (root) => {
+		const { database, runtime, config, item } = geminiModelFixture(root);
+		try {
+			const file = join(root, 'model-status.md');
+			writeFileSync(file, '## DEFAULT = GEMINI 4 NEON (current policy)\n');
+			const at = Date.parse('2026-11-30T08:05:00Z');
+			const neonModels = trackerHostModelPolicy(runtime.store, config, {
+				now: () => at,
+				ladderConfig: { autolaunch: { modelStatusFile: file } }
+			});
+			vi.stubEnv('HOME', root);
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'codex' }
+			});
+			const directory = join(root, '.cache', 'harness', 'tracker-quota');
+			mkdirSync(directory, { recursive: true, mode: 0o700 });
+			writeFileSync(join(directory, 'gemini.json'), JSON.stringify([at, 75]), { mode: 0o600 });
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'gemini', model: 'gemini-4-neon', effort: 'low' }
+			});
+			runtime.store.writeMeta({ autolaunch_quota_gemini: 'held', autolaunch_quota_codex: 'held' });
+			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
+				rung: { cli: 'claude' }
+			});
+		} finally {
+			vi.unstubAllEnvs();
+			database.close();
+		}
+	}));

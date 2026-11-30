@@ -54,6 +54,7 @@ export interface TrackerManagedLaunchConfig {
 	native?: {
 		codex: string;
 		claude: string;
+		agy?: string;
 		profile: string;
 		/** Opt-in pilot: default-deny egress for the listed Tracker items only; others keep open access. */
 		egress?: { items: readonly string[]; policy: TrackerEgressPolicy };
