@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-machine-service-place-tracker-auto-launch",
+	"title": "service.projects-sessions-tracker-machine-service-place-tracker-auto-launch examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-machine-service-place-tracker-auto-launch"],
+	"builds": [],
+	"states": [
+		{
+			"id": "explicit-computer-passes-through",
+			"title": "A named computer is planned unchanged",
+			"coverage": "required"
+		},
+		{
+			"id": "desktop-work-goes-to-the-primary-mac",
+			"title": "Chrome work with computer auto is assigned daniel-primary-mbp",
+			"coverage": "required"
+		},
+		{
+			"id": "queued-launch-keeps-its-target",
+			"title": "An existing queued launch keeps launch_target or computer",
+			"coverage": "required"
+		},
+		{
+			"id": "local-checkout-and-unplaceable-work-stay-auto",
+			"title": "Items with a repo or no fitting node are left unchanged",
+			"coverage": "required"
+		},
+		{
+			"id": "placed-node-is-written-into-the-fields",
+			"title": "A fitting launcher fills in computer",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-machine-service-place-tracker-auto-launch.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"explicit-computer-passes-through",
+				"desktop-work-goes-to-the-primary-mac",
+				"queued-launch-keeps-its-target",
+				"local-checkout-and-unplaceable-work-stay-auto",
+				"placed-node-is-written-into-the-fields"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"explicit-computer-passes-through",
+				"desktop-work-goes-to-the-primary-mac",
+				"queued-launch-keeps-its-target",
+				"local-checkout-and-unplaceable-work-stay-auto",
+				"placed-node-is-written-into-the-fields"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"explicit-computer-passes-through",
+				"desktop-work-goes-to-the-primary-mac",
+				"queued-launch-keeps-its-target",
+				"local-checkout-and-unplaceable-work-stay-auto",
+				"placed-node-is-written-into-the-fields"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
