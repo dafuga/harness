@@ -49,7 +49,7 @@ async function goTo(page: Page, id: string) {
 	if (phone) {
 		await expect(page.locator('.hs-tabbar, .hd-back').first()).toBeVisible();
 		if (!(await nav.count())) await named(page, 'Back to Lists').click();
-		if (['lists', 'projects'].includes(id)) await nav.getByText('More', { exact: true }).click();
+		if (['lists', 'projects'].includes(id)) await nav.getByLabel('More', { exact: true }).click();
 	}
 	await nav.locator(`[data-page="${id}"]`).click();
 }
