@@ -2,7 +2,7 @@
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
-import type { TrackerItemMutationPlan } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
+import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
 import { readActor } from './trackerLocalActor';
@@ -82,7 +82,7 @@ function applyItemWrite(
 
 function itemWriteResponse(
 	items: TrackerLocalApiDependencies['items'],
-	plan: Pick<TrackerItemMutationPlan, 'itemId' | 'fields'>,
+	plan: { itemId: string; fields: TrackerItemFields | null },
 	status: number,
 	cosOnly: boolean
 ): Response {

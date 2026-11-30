@@ -2,7 +2,7 @@
 	"name": "tracker-short-titles",
 	"goal": "Prove every new or renamed Tracker item stores at most 70 characters and saves the full submitted title; prove legacy headers clamp on all clients.",
 	"createdAt": "2026-11-30T08:29:35.519Z",
-	"updatedAt": "2026-11-30T08:31:02.984Z",
+	"updatedAt": "2026-11-30T08:41:50.818Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T08:41:11.880Z",
+			"evidence": "API returned 400 instead of 201. CLI, adapter journal and mutation planner also failed their expected title behavior."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-11-30T08:41:50.818Z",
+			"evidence": "Shared local operation construction shortens titles for appendLocal and commitLocal. An API response header drives the CLI warning, and the existing Hub and native renderers clamp legacy item titles."
 		},
 		{
 			"id": "green",
