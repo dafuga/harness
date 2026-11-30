@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-lists-client",
+	"title": "hub.store.projects-sessions-hub-lists-client states",
+	"kind": "headless",
+	"units": ["hub.store.projects-sessions-hub-lists-client"],
+	"builds": [],
+	"states": [
+		{
+			"id": "client-load-and-cache",
+			"title": "Loads snapshot from /api/hub-lists and caches it in localStorage",
+			"coverage": "required"
+		},
+		{
+			"id": "client-offline-fallback",
+			"title": "Falls back to cached snapshot with offline=true when fetch rejects",
+			"coverage": "required"
+		},
+		{
+			"id": "client-mutate-and-409-reload",
+			"title": "Posts typed actions with expectedRevision and reloads on 409 conflict",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun ../../test/verification-output.ts vitest test/components/hub-lists-client.test.ts",
+			"cwd": "packages/hub",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"client-load-and-cache",
+				"client-offline-fallback",
+				"client-mutate-and-409-reload"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"client-load-and-cache",
+				"client-offline-fallback",
+				"client-mutate-and-409-reload"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
