@@ -1,5 +1,6 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import * as fsPromises from 'node:fs/promises';
 import {
 	existsSync,
 	lstatSync,
@@ -7,6 +8,7 @@ import {
 	readFileSync,
 	readlinkSync,
 	rmSync,
+	utimesSync,
 	writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
@@ -19,6 +21,8 @@ import {
 	writeTrackerConfig
 } from './tracker-bundle-fixture';
 
+vi.mock('node:fs/promises', { spy: true });
+
 const revision = 'a'.repeat(40);
 const fixtures: string[] = [];
 afterEach(() => {
@@ -28,6 +32,29 @@ function fixture(text?: string) {
 	const made = trackerFixture(text);
 	fixtures.push(made.root);
 	return { ...made, layout: trackerBundleLayout(made.home) };
+}
+async function proveInstallerLock({ app, home, layout }: ReturnType<typeof fixture>) {
+	mkdirSync(join(layout.lock, '..'), { recursive: true });
+	writeFileSync(layout.lock, 'stale');
+	const stale = new Date(Date.now() - 11 * 60_000);
+	utimesSync(layout.lock, stale, stale);
+	const remove = vi.mocked(fsPromises.rm);
+	remove.mockImplementationOnce(async (path, options) => {
+		const real = await vi.importActual<typeof fsPromises>('node:fs/promises');
+		await real.rm(path, options);
+		writeFileSync(layout.lock, 'other installer', { flag: 'wx' });
+	});
+	const launchd = fakeLaunchd();
+	try {
+		expect(await installBundledTracker({ app, revision, home, host: launchd.host })).toMatchObject({
+			status: 'refused'
+		});
+		expect(readFileSync(layout.lock, 'utf8')).toBe('other installer');
+		expect(launchd.calls).toEqual([]);
+	} finally {
+		remove.mockReset();
+		rmSync(layout.lock, { force: true });
+	}
 }
 function agentJson(agent: string): Record<string, unknown> {
 	const result = spawnSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', agent], {
@@ -43,6 +70,7 @@ darwin(
 	async () => {
 		const { app, home, layout } = fixture();
 		writeTrackerConfig(home, 'spoke');
+		await proveInstallerLock({ app, home, layout });
 		const launchd = fakeLaunchd();
 		const outcome = await installBundledTracker({ app, revision, home, host: launchd.host });
 		expect(outcome.status).toBe('installed');

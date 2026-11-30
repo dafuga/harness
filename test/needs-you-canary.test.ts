@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { releaseAskArgs } from '../scripts/needs-you-canary/releaseAsk';
 import { runCanary } from '../scripts/needs-you-canary/runCanary';
 import { isTrackerCosMessage } from '../src/utils/projects-sessions/isTrackerPing';
 import { canaryHub, canaryOptions, canaryTracker } from './support/needsYouCanaryWorld';
@@ -33,6 +34,7 @@ describe('needs-you release canary', () => {
 		);
 		expect(states(report)).toEqual({ web: 'passed', mac: 'passed', iphone: 'passed' });
 		expect(report.passed).toBe(true);
+		expect(releaseAskArgs(release, report.results)).toBeUndefined();
 		expect(hub.state.closed).toBe(true);
 		expect(world.asked()).toHaveLength(3);
 		for (const ask of world.asked()) {

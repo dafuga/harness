@@ -35,9 +35,10 @@ test('reads the checkout’s canvases, uncommitted edits included', async () => 
 	service.add('cards', 'Phone', { size: { width: 390, height: 844 } });
 	mkdirSync(join(root, 'designs/broken'));
 	writeFileSync(join(root, 'designs/broken/canvas.json'), '{');
-	const page = await localDesignCanvases(root, 'cards');
+	const page = await localDesignCanvases(root, null);
 	expect(page.canvases.map((c) => c.title)).toEqual(['broken (unreadable canvas.json)', 'Cards']);
 	expect(page.canvas?.boards[0]).toMatchObject({ file: 'Phone.html', width: 390 });
+	await expect(localDesignCanvases(root, 'broken')).rejects.toThrow();
 	await expect(localDesignCanvases(root, 'missing')).rejects.toThrow(/no canvas named/);
 });
 
