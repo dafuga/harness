@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-list-detail-page",
+	"title": "HubListDetailPage screen states",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-hub-list-detail-page"],
+	"builds": [],
+	"states": [
+		{
+			"id": "detail-renders-sections-and-done-cap",
+			"title": "Renders breadcrumb, add input, To do items, Done capped to 2 with Show more, Tracking, and Agents",
+			"coverage": "required"
+		},
+		{
+			"id": "detail-delete-list-confirm-only-when-remaining",
+			"title": "Requires one confirmation click to delete a list with items left",
+			"coverage": "required"
+		},
+		{
+			"id": "detail-offline-readonly",
+			"title": "Shows offline notice and disables mutating inputs when offline",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-list-detail-page.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "detail-output",
+			"kind": "output",
+			"states": [
+				"detail-renders-sections-and-done-cap",
+				"detail-delete-list-confirm-only-when-remaining",
+				"detail-offline-readonly"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "detail-assertions",
+			"kind": "assertions",
+			"states": [
+				"detail-renders-sections-and-done-cap",
+				"detail-delete-list-confirm-only-when-remaining",
+				"detail-offline-readonly"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
