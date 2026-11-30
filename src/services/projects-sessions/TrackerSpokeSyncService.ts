@@ -10,7 +10,6 @@ import type {
 	TrackerSpokeStore,
 	TrackerSpokePostBody
 } from './TrackerSpokeSyncService.types';
-
 const pushBatchSize = 500;
 
 export function trackerMetaKeys(prefix: string) {
@@ -158,7 +157,6 @@ export class TrackerSpokeSyncService {
 		return cursor;
 	}
 }
-
 const identity = z.string().min(1);
 const duePermit = z.object({ allowed: z.boolean() });
 const telemetryResponse = z.object({
