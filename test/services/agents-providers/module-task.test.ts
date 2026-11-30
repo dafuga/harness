@@ -44,6 +44,15 @@ test('admission rejects missing contracts, unknown modules and mutable task iden
 			() => service.add(input)
 		);
 		await expect(service.add(input)).rejects.toThrow('already exists');
+		await expect(service.addBatch([{ ...input, id: 'rolled-back' }, input])).rejects.toThrow(
+			'already exists'
+		);
+		expect((await service.list()).tasks).toHaveLength(1);
+		const batch = await service.addBatch([
+			{ ...input, id: 'batch-a' },
+			{ ...input, id: 'batch-b' }
+		]);
+		expect(batch.tasks.map(({ id }) => id)).toEqual(['batch-a', 'batch-b']);
 		await expect(
 			service.feature({ id: 'checkout', goal: 'Changed goal', tldr: 'Changed context' })
 		).rejects.toThrow('immutable');

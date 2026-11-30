@@ -36,9 +36,10 @@ out=.cache/harness/placement-contracts
 harness task feature placement-contracts \
   --goal 'Refresh placement scoring and ranking contracts without changing behavior' \
   --tldr 'Refresh placement scoring and ranking contracts'
-for task in "$out"/tasks/*.json; do
-  harness task add --input "$task" || break
-done
+harness task add --input "$out"/tasks/*.json
+bun scripts/contract-pipeline/compactBuild.ts "$out" 32
 ```
+
+A compact build sends Haiku the locked contract and only its assigned files. The model returns indexed edits without workspace tools. Harness still claims each task, runs its declared tests and completion checks, and stores the resulting review checkpoint. The worker count can range from 1 to 50, with model slots governed by host admission.
 
 A failed run retains diagnostics and leaves the `tasks` directory absent. Use a fresh output directory for another run.

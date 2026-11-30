@@ -1,6 +1,7 @@
 // @harness-uid u_rmurdehorf
 import { CommitTreeAdapter } from '../../adapters/git-source-history/CommitTreeAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
+import type { ComponentManifest } from '../../core/development-tooling/unitTypes';
 import { UnitRegistryRepository } from '../../repositories/verification-evidence/UnitRegistryRepository';
 import {
 	ModuleTaskRepository,
@@ -9,6 +10,8 @@ import {
 } from '../../repositories/agents-providers/ModuleTaskRepository';
 import type {
 	ModuleTask,
+	ModuleTaskInput,
+	ModuleTaskQueue,
 	TaskFeature
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import { stableJson } from '../../utils/development-tooling/stableJson';
@@ -52,27 +55,7 @@ export class ModuleTaskService {
 		);
 		const recorded = await this.repository.update(
 			(queue) =>
-				entries.map((entry) => {
-					const unit = active.get(entry.module);
-					if (!unit?.owns.source.length)
-						throw new ExpectedCliError(
-							'Task module must be active and registered at the committed source revision.'
-						);
-					if (unit.responsibilityOrigin === 'derived' && !entry.moduleGoal)
-						throw new ExpectedCliError(
-							'This module has only a generated placeholder goal; supply moduleGoal.'
-						);
-					if (queue.tasks.some((task) => task.id === entry.id))
-						throw new ExpectedCliError('Task id already exists; wanted contracts are immutable.');
-					const feature = queue.features.find((item) => item.id === entry.feature);
-					if (!feature)
-						throw new ExpectedCliError(
-							'Commit the shared feature goal and TLDR with task feature first.'
-						);
-					const task = queuedTask(entry, feature, unit, tree.revision);
-					queue.tasks.push(task);
-					return task;
-				}),
+				entries.map((entry) => admitTask(queue, entry, active.get(entry.module), tree.revision)),
 			tree.revision
 		);
 		return { tasks: recorded.value, commit: recorded.commit };
@@ -131,5 +114,29 @@ function recoverTask(task: ModuleTask | undefined, workspace: string): ModuleTas
 	delete task.result;
 	delete task.claim;
 	task.status = 'queued';
+	return task;
+}
+
+function admitTask(
+	queue: ModuleTaskQueue,
+	entry: ModuleTaskInput,
+	unit: ComponentManifest | undefined,
+	revision: string
+): ModuleTask {
+	if (!unit?.owns.source.length)
+		throw new ExpectedCliError(
+			'Task module must be active and registered at the committed source revision.'
+		);
+	if (unit.responsibilityOrigin === 'derived' && !entry.moduleGoal)
+		throw new ExpectedCliError(
+			'This module has only a generated placeholder goal; supply moduleGoal.'
+		);
+	if (queue.tasks.some((task) => task.id === entry.id))
+		throw new ExpectedCliError('Task id already exists; wanted contracts are immutable.');
+	const feature = queue.features.find((item) => item.id === entry.feature);
+	if (!feature)
+		throw new ExpectedCliError('Commit the shared feature goal and TLDR with task feature first.');
+	const task = queuedTask(entry, feature, unit, revision);
+	queue.tasks.push(task);
 	return task;
 }

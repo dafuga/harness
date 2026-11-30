@@ -1,7 +1,11 @@
 import { expect, it, vi } from 'vitest';
+import { readFile } from 'node:fs/promises';
 import { taskProcess } from '../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
+import { ModuleTaskService } from '../src/services/agents-providers/ModuleTaskService';
+import { compactTask } from '../scripts/contract-pipeline/compactTask';
 import { liveAdapters } from '../scripts/contract-pipeline/liveAdapters';
 import { moduleMapSchema } from '../scripts/contract-pipeline/pipelineSchemas';
+import { moduleTaskFixture } from './support/moduleTaskFixture';
 
 vi.mock('../src/adapters/agents-providers/module-task-runner-adapter/taskProcess', () => ({
 	taskProcess: vi.fn()
@@ -58,4 +62,46 @@ it.each(['claude-sonnet-5-5', 'claude-sonnet-5-5-20261101'])(
 it('rejects a result from another model family even when its draft passes the schema', async () => {
 	finish('claude-haiku-5-5-20261101');
 	await expect(requestPlan()).rejects.toThrow('Claude ran a different model.');
+});
+
+it('sends Haiku only the locked contract and owned source, and rejects extra file indexes', async () => {
+	const fixture = await moduleTaskFixture();
+	try {
+		const service = new ModuleTaskService(fixture.root);
+		await service.feature({ id: 'checkout', goal: 'Validate checkout', tldr: 'Validate orders' });
+		const { task } = await service.add(JSON.parse(await readFile(await fixture.input(), 'utf8')));
+		const model = 'claude-haiku-5-5';
+		vi.mocked(taskProcess).mockResolvedValue({
+			code: 0,
+			stdout: [
+				JSON.stringify({ type: 'system', subtype: 'init', model }),
+				JSON.stringify({
+					type: 'result',
+					total_cost_usd: 0,
+					structured_output: {
+						status: 'passed',
+						summary: 'MOCK proposed edit',
+						edits: [{ file: 8, content: '' }]
+					}
+				})
+			].join('\n')
+		});
+		await expect(
+			compactTask(task, fixture.root, 1).run({
+				provider: 'claude',
+				model,
+				intelligence: 'medium',
+				cwd: fixture.root,
+				prompt: 'UNRELATED WORKSPACE CONTEXT',
+				signal: new AbortController().signal
+			})
+		).rejects.toThrow('unknown or duplicate file index');
+		const [argv, input] = vi.mocked(taskProcess).mock.lastCall!;
+		expect(input.prompt).toContain('src/orders.ts');
+		expect(input.prompt).toContain(task.wantedContract.responsibility);
+		expect(input.prompt).not.toContain('UNRELATED WORKSPACE CONTEXT');
+		expect(argv[argv.indexOf('--tools') + 1]).toBe('');
+	} finally {
+		await fixture.dispose();
+	}
 });

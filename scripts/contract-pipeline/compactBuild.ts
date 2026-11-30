@@ -12,17 +12,7 @@ async function main() {
 	if (!directory || !Number.isInteger(parallel) || parallel < 1 || parallel > 50)
 		throw new Error('Usage: bun compactBuild.ts <pipeline-output> [workers: 1–50]');
 	const out = resolve(directory);
-	const run = JSON.parse(await readFile(resolve(out, 'run.json'), 'utf8'));
-	const feature = JSON.parse(await readFile(resolve(out, 'feature.json'), 'utf8'));
-	const root = process.cwd();
-	const service = new ModuleTaskService(root);
-	const { tasks } = await service.list();
-	const owned = tasks.filter((task) => task.feature.id === feature.id && task.status === 'queued');
-	if (
-		owned.length !== run.units.length ||
-		owned.some((task) => task.sourceCommit !== run.sourceCommit || !task.verificationFiles?.length)
-	)
-		throw new Error('Admit every locked task with its pinned verification files before building.');
+	const { root, run, owned } = await queuedContracts(out);
 	const stop = new AbortController();
 	const cancel = () => stop.abort(new Error('Compact build interrupted.'));
 	process.once('SIGTERM', cancel);
@@ -57,6 +47,27 @@ async function main() {
 		process.removeListener('SIGINT', cancel);
 	}
 	if (failures || stop.signal.aborted) process.exitCode = 1;
+}
+
+async function queuedContracts(out: string) {
+	const run = JSON.parse(await readFile(resolve(out, 'run.json'), 'utf8'));
+	const feature = JSON.parse(await readFile(resolve(out, 'feature.json'), 'utf8'));
+	const root = process.cwd();
+	const service = new ModuleTaskService(root);
+	const { tasks } = await service.list();
+	const owned = tasks.filter((task) => task.feature.id === feature.id && task.status === 'queued');
+	const units = new Set(run.units);
+	if (
+		owned.length !== units.size ||
+		owned.some(
+			(task) =>
+				!units.delete(task.module.id) ||
+				task.sourceCommit !== run.sourceCommit ||
+				!task.verificationFiles?.length
+		)
+	)
+		throw new Error('Admit every locked task with its pinned verification files before building.');
+	return { root, run, owned };
 }
 
 if (import.meta.main)
