@@ -98,6 +98,8 @@ export class ModuleTaskWorkerService {
 			(queue) => finishTask(queue, task, result),
 			result.checkpointCommit
 		);
+		if (this.options.pruneWorktree && !result.error && result.checkpointCommit)
+			await pruneTaskWorktree(this.root, result.worktree);
 		await new ModuleTaskAnalyticsService().sync(this.root);
 		const status = result.error ? ('failed' as const) : ('review' as const);
 		return { status, task: task.id, result };
@@ -144,6 +146,12 @@ export class ModuleTaskWorkerService {
 			return dispatchTaskAttempt(this.runner, { ...input, ...choice, session }, result.executions);
 		}
 	}
+}
+
+async function pruneTaskWorktree(root: string, worktree: string): Promise<void> {
+	await new GitAdapter(root)
+		.attempt(['worktree', 'remove', '--force', worktree])
+		.catch(() => undefined);
 }
 
 export type { ModuleTaskWorkerOptions } from './module-task-worker-service/taskDispatch.types';
