@@ -132,8 +132,11 @@ struct BrokerClock {
         return max(0, expiresAt - now)
     }
 
+    /// The longest a broker may let a sign-in wait: its `maxRequestTtlSeconds`.
+    static let longestSignIn: Int64 = 600_000
+
     /// How long a queued sign-in may still be answered. Zero hides it.
     func remaining(_ request: BrokerRequest) -> Int64 {
-        remaining(request.expiresAt)
+        remaining(request.expiresAt, maximumLifetime: Self.longestSignIn)
     }
 }
