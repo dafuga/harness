@@ -12,7 +12,9 @@ import {
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-import { liveWorkspaceFixture } from './hub-workspace-fixture';
+import { fit, liveWorkspaceFixture } from './hub-workspace-fixture';
+
+export { fit };
 
 function projectId(index: number) {
 	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -169,15 +171,6 @@ export async function unavailableHome(
 	await capture('projects-recovered');
 	await page.keyboard.press('Escape');
 	await expect(opener).toBeFocused();
-}
-
-/** The page never scrolls sideways; a phone shows one board column, wider screens all five. */
-export async function fit(page: Page, width: number) {
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-		width
-	);
-	const shown = page.locator('.hb-column').filter({ visible: true });
-	await expect(shown).toHaveCount(width === 390 ? 1 : 5);
 }
 
 export const needsYouSizes = {
