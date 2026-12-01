@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-notes-fold-batch",
 	"goal": "A waiting Chief of Staff message is retired when its item has a later note, one text sent to several items is delivered once naming them, and waiting routine messages go out several per send two minutes apart",
 	"createdAt": "2026-12-01T15:49:39.515Z",
-	"updatedAt": "2026-12-01T16:04:45.325Z",
+	"updatedAt": "2026-12-01T16:28:04.363Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:28:04.363Z",
+			"evidence": "siblings-52bfaccd-2507-43d6-af72-6aaefd5e6ae8.json"
 		},
 		{
 			"id": "verify",
