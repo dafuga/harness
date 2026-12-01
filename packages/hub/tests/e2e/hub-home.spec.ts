@@ -146,14 +146,6 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 async function agentChat(page: Page, position: CapturePosition, fixture: HomeFixture) {
 	await discussPlan(page, fixture);
 	const dialog = page.getByRole('dialog'); // titled by the agent once the phone chat opens
-	if (fixture.snapshot.overview.status === 'ready')
-		await expect(dialog.getByText(/live sessions? across Tracker/)).toContainText(
-			String(fixture.snapshot.overview.liveSessions)
-		);
-	await dialog
-		.getByRole('button', { name: /Chief of Staff/ })
-		.first()
-		.click();
 	const chat = dialog.getByRole('region', { name: 'Chat with Chief of Staff' });
 	await expect(chat.getByText('Yes, voicemail and carrier-busy passed.')).toBeVisible();
 	await capture(page, position, 'agent-chat');
@@ -175,6 +167,10 @@ async function agentChat(page: Page, position: CapturePosition, fixture: HomeFix
 	]);
 	await dialog.getByRole('button', { name: 'Back to agents' }).click();
 	await expect(chat).toBeHidden();
+	if (fixture.snapshot.overview.status === 'ready')
+		await expect(dialog.getByText(/live sessions? across Tracker/)).toContainText(
+			String(fixture.snapshot.overview.liveSessions)
+		);
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('button', { name: 'Open plans', exact: true })).toBeFocused();
 }
