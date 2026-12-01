@@ -122,7 +122,7 @@ it('says a timed out row waited on a promise that never settled', () => {
 	expect(text).toContain('a.step.test.ts:50:1');
 });
 
-it('adds the files a module needs at run time and looks through a forwarding index', async () => {
+it('adds the files a module imports and looks through a forwarding index', async () => {
 	const cwd = await mkdtemp(join(tmpdir(), 'step-context-'));
 	directories.push(cwd);
 	await mkdir(join(cwd, 'src/utils'), { recursive: true });
@@ -146,9 +146,13 @@ it('adds the files a module needs at run time and looks through a forwarding ind
 	};
 	expect(dependencySources(cwd, [source])).toEqual([
 		{ name: 'src/utils/route.ts', text: route },
+		{ name: 'src/utils/shape.ts', text: 'export type Shape = string;\n' },
 		{ name: 'src/utils/identity.ts', text: identity }
 	]);
 	expect(dependencySources(cwd, [source], { file: 10, total: 10, depth: 2 })).toEqual([
-		{ name: 'src/utils/route.ts', text: route.slice(0, 10) }
+		{
+			name: 'src/utils/route.ts',
+			text: 'export con\n[cut for size: the first 10 characters of the exported signatures]'
+		}
 	]);
 });
