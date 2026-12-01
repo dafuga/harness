@@ -122,6 +122,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		stage: trackerPlanningStage(row),
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
 		needs_daniel: needsDaniel,
+		...(row.chief_answer && { chief_answered: true }),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })

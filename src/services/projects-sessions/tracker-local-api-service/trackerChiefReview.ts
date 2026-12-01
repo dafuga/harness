@@ -8,6 +8,7 @@ import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.type
 import { itemMutationContext } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import { planChiefReviewStep } from './planChiefReviewStep';
+import { keepAnsweredBlockReason } from './keepAnsweredBlockReason';
 import type { ChiefReviewRequest } from './trackerChiefReview.types';
 
 const reviewVerbs = new Set(['release', 'answer', 'resolve']);
@@ -52,7 +53,12 @@ function commitReviewStep(
 		if (current.chief_review !== item.chief_review)
 			throw trackerItemError('the ask changed during review', 409);
 		const plan = planChiefReviewStep(current, step, context);
-		return { result: undefined, operation: { ...plan, actor: step.actor } };
+		const planned = plan.fields ?? {};
+		const fields =
+			step.reviewer === 'chief' && step.verb !== 'release'
+				? keepAnsweredBlockReason(planned, current.status, step.review)
+				: planned;
+		return { result: undefined, operation: { ...plan, fields, actor: step.actor } };
 	});
 }
 

@@ -39,6 +39,7 @@
 			"src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerActor.ts",
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
@@ -118,6 +119,7 @@
 			"runTrackerInstructions",
 			"TrackerInstructionsRepair",
 			"TrackerInstructionsResult",
+			"trackerActor",
 			"trackerInstructionsBlock",
 			"repairTrackerInstructions",
 			"trackerLandPull",
@@ -538,6 +540,21 @@
 				"required": true
 			},
 			{
+				"name": "trackerActor.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerActor.by",
+				"type": "string | boolean | undefined",
+				"required": true
+			},
+			{
+				"name": "trackerActor.node",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "repairTrackerInstructions.source",
 				"type": "string",
 				"required": true
@@ -801,6 +818,10 @@
 			{
 				"name": "runTrackerInstructions",
 				"type": "number"
+			},
+			{
+				"name": "trackerActor",
+				"type": "string"
 			},
 			{
 				"name": "trackerInstructionsBlock",
@@ -1883,6 +1904,34 @@
 					{
 						"name": "runTrackerInstructions",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerActor",
+				"inputs": [
+					{
+						"name": "trackerActor.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerActor.by",
+						"type": "string | boolean | undefined",
+						"required": true
+					},
+					{
+						"name": "trackerActor.node",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerActor",
+						"type": "string"
 					}
 				],
 				"errors": [],
