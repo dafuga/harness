@@ -23,6 +23,13 @@ const publishedSamples: ReadonlySet<string> = new Set([
 	// The test key in the stripe-php v7.0.0 README.
 	'f2d6ca16515033e5dce14eba840b979d27b5cbae24bb3e5bf484339667f86397'
 ]);
+const awsType = 'AWS access key ID';
+const awsId = /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/gu;
+const presignedParameter = /(?:[?&]|&amp;|\\u0026)(?:AWSAccessKeyId|X-Amz-Credential)=[\x60]?$/iu;
+const secretAccessKey =
+	/\b(?:aws_)?secret_?access_?key["'\\\s]*[:=]["'\\\s]*[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])/iu;
+const sessionToken = /\b(?:aws_)?session_?token["'\\\s]*[:=]["'\\\s]*[A-Za-z0-9/+=]{32,}/iu;
+const awsContextBytes = 512;
 /** Every private key block starts alike, so its match cannot tell two keys apart. */
 const unidentified: ReadonlySet<string> = new Set(['Private key']);
 
@@ -30,20 +37,24 @@ export const trackerSecretTypes = Object.keys(formats);
 
 /**
  * Return the type, latest byte position and digest of each distinct value, without returning
- * matched text. Positions rise within a type, and published samples are skipped.
+ * matched text. Positions rise within a type, and published samples are skipped. An AWS key ID
+ * counts only beside its secret access key, and never as an example or a presigned URL parameter.
+ * Output redaction passes `qualify` false to withhold every key-shaped value.
  */
 export function trackerTranscriptMatches(
 	bytes: Buffer,
 	offset: number,
-	samples = publishedSamples
+	samples = publishedSamples,
+	qualify = true
 ) {
 	const text = bytes.toString('latin1');
 	return Object.entries(formats).flatMap(([type, pattern]) => {
 		const latest = new Map<string | undefined, number>();
 		for (const match of text.matchAll(new RegExp(pattern, pattern.flags + 'g'))) {
 			const digest = valueDigest(match[0]);
-			if (!samples.has(digest))
-				latest.set(unidentified.has(type) ? undefined : digest, match.index);
+			if (samples.has(digest)) continue;
+			if (qualify && type === awsType && !isAwsExposure(text, match.index, match[0])) continue;
+			latest.set(unidentified.has(type) ? undefined : digest, match.index);
 		}
 		return [...latest]
 			.sort(([, first], [, second]) => first - second)
@@ -61,4 +72,24 @@ export function trackerTranscriptDigest(bytes: Buffer, type: string): string | u
 
 function valueDigest(value: string): string {
 	return createHash('sha256').update(value).digest('hex');
+}
+
+/** A key ID that is not a documented example or a URL parameter, and sits beside its secret. */
+function isAwsExposure(text: string, index: number, keyId: string): boolean {
+	if (keyId.includes('EXAMPLE')) return false;
+	if (presignedParameter.test(text.slice(Math.max(0, index - 64), index))) return false;
+	// Pair fields within one bounded transcript record. Escaped line breaks are part of its payload.
+	const before = text.slice(Math.max(0, index - awsContextBytes), index);
+	const after = text.slice(index + keyId.length, index + keyId.length + awsContextBytes);
+	const record = (
+		before.slice(before.lastIndexOf('\n') + 1) +
+		keyId +
+		after.split('\n', 1)[0]
+	).replace(/\\+[rn]/gu, ' ');
+	// A second ID makes adjacent fields ambiguous, so they are not attributed to the wrong key.
+	return (
+		Array.from(record.matchAll(awsId)).every(([id]) => id === keyId) &&
+		secretAccessKey.test(record) &&
+		(!keyId.startsWith('ASIA') || sessionToken.test(record))
+	);
 }
