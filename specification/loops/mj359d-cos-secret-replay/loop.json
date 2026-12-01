@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-secret-replay",
 	"goal": "Old transcript secret hits are never raised again after a reboot or an answered verdict, and published sample keys raise nothing",
 	"createdAt": "2026-12-01T18:56:30.723Z",
-	"updatedAt": "2026-12-01T19:21:01.242Z",
+	"updatedAt": "2026-12-01T19:25:00.056Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T19:25:00.056Z",
+			"evidence": "At 77533cd311 on main 525be34dab: 4 test files 30 tests pass; eslint, prettier clean; tsc only main's 2 browserApi errors; node e2e fails alike on main; no UI."
 		}
 	],
 	"evaluators": [

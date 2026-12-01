@@ -5,3 +5,4 @@
 {"event":"step.completed","timestamp":"2026-12-01T19:18:50.419Z","loop":"mj359d-cos-secret-replay","step":"implement","evidence":"Cursors key by path and inode; each session, type and value digest reports once; stripe-php sample skipped; old answers carried over."}
 {"event":"step.completed","timestamp":"2026-12-01T19:18:53.608Z","loop":"mj359d-cos-secret-replay","step":"green","evidence":"Green at 77533cd311: same test and command pass, 18 of 18."}
 {"event":"step.completed","timestamp":"2026-12-01T19:21:01.242Z","loop":"mj359d-cos-secret-replay","step":"siblings","evidence":"siblings-6120e537-5eca-4c31-a422-cd66cba646eb.json"}
+{"event":"step.completed","timestamp":"2026-12-01T19:25:00.056Z","loop":"mj359d-cos-secret-replay","step":"verify","evidence":"At 77533cd311 on main 525be34dab: 4 test files 30 tests pass; eslint, prettier clean; tsc only main's 2 browserApi errors; node e2e fails alike on main; no UI."}
