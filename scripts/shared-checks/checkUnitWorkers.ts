@@ -29,10 +29,6 @@ export function unitWorkerArguments(check: SharedCheck, workers: number): string
 		: [...check.command, `--maxWorkers=${workers}`, '--minWorkers=1'];
 }
 
-export function unitShard(check: SharedCheck, index: 1 | 2): SharedCheck {
-	return { ...check, command: [...check.command, `--shard=${index}/2`] };
-}
-
 export async function preferredUnitWorkers(
 	resources: Pick<ResourceQueueService, 'home' | 'snapshot'>,
 	env: Record<string, string | undefined>

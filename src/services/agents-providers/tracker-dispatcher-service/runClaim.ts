@@ -41,7 +41,12 @@ export function claimLaunch(
 	const hold = claimHold(snapshot, { item, grant }, policy, now);
 	if (hold) return skip('held', hold);
 	const pick = currentPick(item, item.launch.scheduledPick ?? policy.pickModel(item), policy);
-	const problem = policy.admit(item, item.launch, 'error' in pick ? null : pick.rung);
+	const problem = policy.admit(
+		item,
+		item.launch,
+		'error' in pick ? null : pick.rung,
+		!('error' in pick)
+	);
 	if (problem) return skip('held', problem);
 	const run = queueRun(snapshot, { token, item, pick }, policy, now);
 	if ('error' in pick) return invalidPick(run, pick.error, now);
@@ -68,7 +73,7 @@ export function prepareRetry(
 	const hold = claimHold(snapshot, { item, grant, run }, policy, now);
 	if (hold) return skip('held', hold);
 	const { rung, next } = retryStart(item, run, { runs: snapshot.runs, policy });
-	const problem = policy.admit(item, item.launch, rung);
+	const problem = policy.admit(item, item.launch, rung, true);
 	if (problem) {
 		if (problem === run.failure_reason) return skip('held', problem);
 		return {

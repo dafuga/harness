@@ -12,6 +12,10 @@ import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './ch
 import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
+	return runUnitAcrossHosts(snapshot, check, (candidate) => runLocalCheck(snapshot, candidate));
+}
+
+async function runLocalCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
 	const usesWorkers = isRootUnitCheck(check) || check.id === 'test:e2e';
 	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
@@ -27,9 +31,7 @@ export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 			async (context) => {
 				started = true;
 				await snapshot.beforeStart();
-				return await runUnitAcrossHosts(snapshot, check, (shard) =>
-					invokeCheck(snapshot, context, shard, workers)
-				);
+				return await invokeCheck(snapshot, context, check, workers);
 			},
 			{ signal, env, waitTimeoutMs }
 		);
