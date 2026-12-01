@@ -32,6 +32,7 @@
 						{nav}
 						lens={host.lens}
 						mediaBase={host.mediaBase}
+						batch={60}
 					/>
 				{/snippet}
 			</ExplorerIndex>
