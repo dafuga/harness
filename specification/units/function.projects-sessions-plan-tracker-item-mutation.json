@@ -176,17 +176,20 @@
 			{
 				"name": "readTrackerMachineWait.raw",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
 			},
 			{
 				"name": "parseTrackerMachineWait.input",
 				"type": "TrackerItemValue",
-				"required": true
+				"required": true,
+				"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
 			},
 			{
 				"name": "trackerMachineWaitReason.wait",
 				"type": "TrackerMachineWait",
-				"required": true
+				"required": true,
+				"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
 			},
 			{
 				"name": "trackerModelChoiceFields.fields",
@@ -488,7 +491,8 @@
 					{
 						"name": "readTrackerMachineWait.raw",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
 					}
 				],
 				"outputs": [
@@ -506,7 +510,8 @@
 					{
 						"name": "parseTrackerMachineWait.input",
 						"type": "TrackerItemValue",
-						"required": true
+						"required": true,
+						"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
 					}
 				],
 				"outputs": [
@@ -524,7 +529,8 @@
 					{
 						"name": "trackerMachineWaitReason.wait",
 						"type": "TrackerMachineWait",
-						"required": true
+						"required": true,
+						"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
 					}
 				],
 				"outputs": [
