@@ -25,9 +25,14 @@ export class RunbookCanvasService {
 		const state = await this.ports.loadState();
 		if (state?.digest === digest && !state.pendingShare)
 			return { status: 'unchanged', canvasId: state.canvasId };
-		const canvasId = state?.canvasId ?? (await this.ports.create(this.options.title, markdown));
-		if (!state) await this.ports.saveState({ canvasId, digest, pendingShare: true });
-		else if (state.digest !== digest) await this.ports.replace(canvasId, markdown);
+		let canvasId: string;
+		if (state) {
+			canvasId = state.canvasId;
+			if (state.digest !== digest) await this.ports.replace(canvasId, markdown);
+		} else {
+			canvasId = await this.ports.create(this.options.title, markdown);
+			await this.ports.saveState({ canvasId, digest, pendingShare: true });
+		}
 		const needsShare = !state || state.pendingShare;
 		if (needsShare) await this.ports.share(canvasId, this.options.channels);
 		await this.ports.saveState({ canvasId, digest });

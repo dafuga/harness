@@ -1,15 +1,14 @@
 import { once } from 'node:events';
 import { mkdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises';
-import { EventEmitter } from 'node:events';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { PassThrough, Duplex } from 'node:stream';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test } from 'vitest';
 import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { ContainerViewerGateService } from '../../../src/services/execution-runtimes/ContainerViewerGateService';
-import { bridgeScreen } from '../../../src/services/execution-runtimes/container-viewer-gate-service/bridgeScreen';
 import { createTempDirectory } from '../../support/temporary';
+import { proveScreenBackpressure } from './container-viewer-gate-fixture';
 
 let directory: string;
 let devices: ViewerDeviceRepository;
@@ -142,26 +141,6 @@ test('approval admits that device to the client and the screen, and revoke remov
 	devices.revokeAll();
 	expect((await get('/vnc.html', { cookie })).status).toBe(403);
 });
-
-async function proveScreenBackpressure() {
-	const socket = Object.assign(new EventEmitter(), { bufferedAmount: 0, send: vi.fn() });
-	const screen = new PassThrough();
-	bridgeScreen(socket as unknown as WebSocket, screen);
-	try {
-		for (let cycle = 0; cycle < 2; cycle++) {
-			socket.bufferedAmount = 9 * 1024 * 1024;
-			const sent = socket.send.mock.calls.length;
-			screen.write(Buffer.from('frame'));
-			await expect.poll(() => socket.send.mock.calls.length).toBe(sent + 1);
-			expect(screen.isPaused()).toBe(true);
-			socket.bufferedAmount = 0;
-			await expect.poll(() => screen.isPaused()).toBe(false);
-		}
-		expect(socket.listenerCount('close')).toBe(1);
-	} finally {
-		socket.emit('close');
-	}
-}
 
 test('rebinding hosts, foreign origins and paths outside the client are refused', async () => {
 	const { cookie, code } = await pair();
