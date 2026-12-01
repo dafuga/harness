@@ -7,17 +7,22 @@ import Observation
 @MainActor
 protocol DeviceBroker {
     func pending(publishing key: VaultAddKeyPublication?, sign: BrokerClient.Sign) async throws -> BrokerClient.Pending
-    func decide(_ decision: BrokerClient.Decision, sign: BrokerClient.Sign) async throws
-    func decideVaultAdd(_ decision: VaultAddDecision, sign: BrokerClient.Sign) async throws -> VaultAddDelivery?
+    func enrollDecisionKey(publicKey: Data, sign: BrokerClient.Sign, decisionSign: BrokerClient.Sign) async throws
+    func decide(_ decision: BrokerClient.Decision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws
+    func decideVaultAdd(
+        _ decision: VaultAddDecision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws -> VaultAddDelivery?
     func privateBrowserOffer(sign: BrokerClient.Sign) async throws -> PrivateBrowserOffer?
-    func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool
+    func approveBrowserViewer(code: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool
     func submitPrivateBrowserFields(
-        _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
+        _ values: [String], for offer: PrivateBrowserOffer, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
     ) async throws -> Bool
     func pendingImports(sign: BrokerClient.Sign) async throws -> BrokerClient.PendingImports
-    func decideImport(_ decision: PasswordImportDecision, sign: BrokerClient.Sign) async throws -> PasswordImportDelivery?
+    func decideImport(
+        _ decision: PasswordImportDecision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws -> PasswordImportDelivery?
     func completeImport(_ completion: PasswordImportCompletion, sign: BrokerClient.Sign) async throws
-    func upload(_ blob: Data, recipientID: String, sign: BrokerClient.Sign) async throws
+    func upload(_ blob: Data, recipientID: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws
     func download(sign: BrokerClient.Sign) async throws -> Data
 }
 
@@ -125,5 +130,32 @@ final class VaultModel {
             }
             return false
         }
+    }
+}
+
+@available(iOS 17.0, *)
+extension VaultModel {
+    func withDecisionKey<T>(
+        at connection: BrokerConnection, context: LAContext,
+        _ operation: (BrokerClient.Sign) async throws -> T
+    ) async throws -> T {
+        if let fixtureSign { return try await operation(fixtureSign) }
+        let key = try keys.decisionSigningKey(for: connection, context: context, create: true)
+        let decisionSign: BrokerClient.Sign = { input in
+            guard self.isCurrent(connection) else { throw DeviceVaultError.invalidConfiguration }
+            return try key.signature(for: input).rawRepresentation
+        }
+        return try await DecisionKeyRoute.perform(
+            isConfirmed: { try keys.isDecisionKeyConfirmed(for: connection) },
+            confirm: { try keys.confirmDecisionKey(for: connection) },
+            enrol: {
+                try await client(for: connection).enrollDecisionKey(
+                    publicKey: key.publicKey.x963Representation,
+                    sign: signer(for: connection), decisionSign: decisionSign
+                )
+            },
+            withDecisionKey: { try await operation(decisionSign) },
+            withSigningKey: { try await operation(signer(for: connection)) }
+        )
     }
 }
