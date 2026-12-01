@@ -66,3 +66,40 @@ test('plain-code state capture mounts every contract-listed state in light and d
 		rmSync(workDir, { recursive: true, force: true });
 	}
 }, 30_000);
+
+test('state capture reports unknown state names and unresolvable modules as skipped, never captured', async () => {
+	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-skip-'));
+	const outDir = join(workDir, 'shots');
+	try {
+		writeFileSync(
+			join(workDir, '01-select.json'),
+			JSON.stringify({
+				module: 'reports.component.select',
+				instructions:
+					'Locked contract:\n' +
+					JSON.stringify({ states: ['default', 'totally-unknown-state'], exampleTests: [] })
+			})
+		);
+		writeFileSync(
+			join(workDir, '02-missing.json'),
+			JSON.stringify({
+				module: 'reports.component.does-not-exist',
+				instructions:
+					'Locked contract:\n' + JSON.stringify({ states: ['default'], exampleTests: [] })
+			})
+		);
+		const summaries = await captureContractStates(root, workDir, outDir, { themes: ['light'] });
+		expect(summaries).toHaveLength(2);
+		const selectSummary = summaries.find((s) => s.unitId === 'reports.component.select')!;
+		expect(selectSummary.captured.map((c) => c.state)).toEqual(['default']);
+		expect(selectSummary.skipped).toHaveLength(1);
+		expect(selectSummary.skipped[0].state).toBe('totally-unknown-state');
+
+		const missingSummary = summaries.find((s) => s.unitId === 'reports.component.does-not-exist')!;
+		expect(missingSummary.captured).toEqual([]);
+		expect(missingSummary.skipped).toHaveLength(1);
+		expect(missingSummary.skipped[0].state).toBe('*');
+	} finally {
+		rmSync(workDir, { recursive: true, force: true });
+	}
+}, 30_000);

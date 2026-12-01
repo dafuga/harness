@@ -119,7 +119,7 @@ test('the runner and standalone command require the opt-in flag before reading c
 	expect(result.stderr).toContain('--experimental');
 });
 
-test('shadow router proves type-only modules by compile proof against locked values and detects structural lane faults', async () => {
+test('shadow router proves type-only modules against named subject type and refuses wrong types', async () => {
 	const runCtx = resolve(
 		root,
 		'packages/desktop/src/models/development-tooling/RunContext.types.ts'
@@ -130,6 +130,7 @@ test('shadow router proves type-only modules by compile proof against locked val
 		{
 			caseId: 'phase-word',
 			kind: 'state',
+			subject: 'RunEvent',
 			arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
 			call: 'read status event phase',
 			assert: "event.phase is 'saving'",
@@ -143,6 +144,7 @@ test('shadow router proves type-only modules by compile proof against locked val
 		{
 			caseId: 'created-null-thread',
 			kind: 'state',
+			subject: 'CreatedEntity',
 			arrange: "created = {category:'page',entityId:'e1',threadId:null,requestSaved:false}",
 			call: 'read created.threadId',
 			assert: 'created.threadId is null',
@@ -151,7 +153,7 @@ test('shadow router proves type-only modules by compile proof against locked val
 		runCtx
 	);
 	expect(bad.verdict).toBe('refused');
-	expect(bad.stage).toBe('bind/setup');
+	expect(bad.stage).toBe('assertion');
 
 	const fault = detectLaneFault('reports.component.select', {
 		caseId: 'default-value',
