@@ -50,7 +50,7 @@
 			{
 				"name": "QaThreadService.handleLabel",
 				"type": "Promise<QaThreadOutcome>",
-				"description": "Checks the ledger before generating the runbook and recording, then reserves before posting."
+				"description": "Serializes deliveries for each issue in the service, checks the ledger before generating the runbook and recording, then reserves before posting."
 			}
 		],
 		"errors": [],
@@ -69,7 +69,7 @@
 					{
 						"name": "QaThreadService.handleLabel",
 						"type": "Promise<QaThreadOutcome>",
-						"description": "Checks the ledger before generating the runbook and recording, then reserves before posting."
+						"description": "Serializes deliveries for each issue in the service, checks the ledger before generating the runbook and recording, then reserves before posting."
 					}
 				],
 				"errors": [],

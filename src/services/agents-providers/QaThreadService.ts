@@ -10,6 +10,8 @@ import { qaParentText, qaStepsText } from './qa-thread-service/qaThreadText';
 
 /** Label applied -> eligibility gate -> runbook -> recording -> ONE Slack thread, once per event. */
 export class QaThreadService {
+	private readonly pending = new Map<number, Promise<QaThreadOutcome>>();
+
 	constructor(
 		private readonly eligibility: QaEligibilityService,
 		private readonly ledger: QaLedgerRepository,
@@ -18,6 +20,19 @@ export class QaThreadService {
 	) {}
 
 	async handleLabel(event: QaLabelEvent): Promise<QaThreadOutcome> {
+		const previous = this.pending.get(event.issue);
+		const work = (previous?.catch(() => undefined) ?? Promise.resolve()).then(() =>
+			this.processLabel(event)
+		);
+		this.pending.set(event.issue, work);
+		try {
+			return await work;
+		} finally {
+			if (this.pending.get(event.issue) === work) this.pending.delete(event.issue);
+		}
+	}
+
+	private async processLabel(event: QaLabelEvent): Promise<QaThreadOutcome> {
 		const verdict = await this.eligibility.evaluate(event.issue);
 		if (!verdict.eligible) return { status: 'skipped', reason: verdict.reason };
 		if (await this.ledger.hasThreadOrReservation(event.eventId, event.issue))
