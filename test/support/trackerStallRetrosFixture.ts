@@ -1,10 +1,17 @@
 import { DatabaseSync } from 'node:sqlite';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, onTestFinished, vi } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerCosRound } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
 import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import { trackerWatchdogPort } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort';
+import { sendWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos';
+import { claudePaneFixture } from './claudePaneFixture';
 import { measureWorkload } from './measureWorkload';
+import { withTempDir } from './temporary';
+import { alert, readCosPrompts } from './trackerCosDeliveryFixture';
 
 export function stallRetroRuntime(db: DatabaseSync, now: () => number) {
 	return new TrackerNativeRuntimeService(db, {
@@ -25,29 +32,27 @@ export function verifyStallRetros(
 	return measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
 		'stall-retrospective',
-		async () => {
-			await verifyLocalStall(runtime, id, advance);
-			await verifyReplicatedStall(runtime, id);
-		}
+		() =>
+			withTempDir('hnt-stall-cos-', async (root) => {
+				await verifyLocalStall(runtime, id, { advance, root });
+				await verifyReplicatedStall(runtime, id);
+			})
 	);
 }
 
 async function verifyLocalStall(
 	{ store, now, items }: TrackerNativeRuntimeService,
 	id: string,
-	advance: (elapsed: number) => void
+	{ advance, root }: { advance: (elapsed: number) => void; root: string }
 ) {
 	const controller = new AbortController();
 	onTestFinished(() => controller.abort());
-	const send = vi.fn(async () => true);
-	const round = trackerCosRound(
-		store,
-		{ scan: async () => [], nudge: async () => false, send },
-		{
-			now,
-			local: () => Object.values(readWatchdogAlerts(store))
-		}
-	);
+	const pane = stallDeliveryPane(root, store, controller.signal);
+	const round = trackerCosRound(store, pane.driver, {
+		now,
+		local: () => [...Object.values(readWatchdogAlerts(store)), pane.routine]
+	});
+	await pane.prime();
 	await round.run(controller.signal, false);
 	const mark = (verb: string, reason?: string) =>
 		items.handle(
@@ -73,14 +78,48 @@ async function verifyLocalStall(
 			reason: expect.stringContaining('gate failed twice')
 		})
 	);
-	await expect.poll(() => send.mock.calls.length).toBe(1);
-	await verifyGroupedStalls(
-		{ mark, advance, children: () => retroChildren(items, id) },
-		retroId,
-		blocker
-	);
+	await pane.received('The deployed gate failed twice.');
+	pane.night();
+	const group = { mark, advance, children: () => retroChildren(items, id) };
+	await verifyGroupedStalls(group, retroId, blocker, pane.received);
 	await round.run(controller.signal, false);
 	controller.abort();
+}
+
+function stallDeliveryPane(root: string, store: TrackerPersistenceService, signal: AbortSignal) {
+	const executable = join(root, 'tmux-fixture');
+	writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
+	const driver = trackerWatchdogPort(
+		{ tmux: executable, chiefOfStaff: true },
+		'daniel-primary-mbp'
+	);
+	const day = Date.UTC(2026, 10, 27, 21, 58);
+	let clock = day;
+	const started = performance.now();
+	const date = vi.spyOn(Date, 'now').mockImplementation(() => clock + performance.now() - started);
+	onTestFinished(() => date.mockRestore());
+	const routine = alert('alert', day + 100);
+	return {
+		driver,
+		routine,
+		async prime() {
+			await sendWatchdogAlerts(store, driver, [alert('alert', day)], signal);
+			expect(readCosPrompts(root)).toHaveLength(1);
+		},
+		night() {
+			clock += 5 * 60_000;
+		},
+		async received(reason: string) {
+			await expect.poll(() => readCosPrompts(root).join(' ')).toContain(reason);
+			const delivered = () => JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]');
+			const report = Object.values(readWatchdogAlerts(store)).find((row) =>
+				row.reason.includes(reason)
+			);
+			expect(report).toBeDefined();
+			await expect.poll(delivered).toContain(report?.id);
+			expect(delivered()).not.toContain(routine.id);
+		}
+	};
 }
 
 async function verifyGroupedStalls(
@@ -94,7 +133,8 @@ async function verifyGroupedStalls(
 		children: () => Promise<unknown>;
 	},
 	retroId: string,
-	blocker: string
+	blocker: string,
+	received: (reason: string) => Promise<void>
 ) {
 	await mark('unblock');
 	await mark('block', 'A new blocker: checkout verification failed.');
@@ -106,6 +146,7 @@ async function verifyGroupedStalls(
 			])
 		}
 	]);
+	await received('A new blocker: checkout verification failed.');
 	advance(24 * 60 * 60_000 + 1);
 	await mark('unblock');
 	await mark('block', blocker);
