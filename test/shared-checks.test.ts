@@ -211,12 +211,8 @@ function requestId(repo: string, commit: string): string {
 		'--format=%(objectname) %(refname:strip=3)',
 		'refs/harness/queued-checks'
 	);
-	return (
-		rows
-			.split('\n')
-			.find((row) => row.startsWith(`${commit} `))
-			?.split(' ')[1] ?? ''
-	);
+	const row = rows.split('\n').find((entry) => entry.startsWith(`${commit} `));
+	return row?.split(' ')[1] ?? '';
 }
 
 function isRunning(pid: number): boolean {
