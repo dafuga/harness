@@ -48,9 +48,7 @@ test('a visitor reads the public About page and Log in opens the Hub gate', asyn
 	]);
 });
 
-test('a signed-in person sees Home quota, the Tasks board, and the header dialogs', async ({
-	page
-}) => {
+test('a signed-in person can navigate Home, Tasks, and the workspace pages', async ({ page }) => {
 	await hubHomeFixture(page, 'default');
 	await liveWorkspaceFixture(page);
 	await page.goto('/');
@@ -61,13 +59,16 @@ test('a signed-in person sees Home quota, the Tasks board, and the header dialog
 	for (const name of ['Needs you', 'To do', 'In progress', 'Waiting', 'Done'])
 		await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
 	const pages = page.getByRole('navigation', { name: 'Pages' });
-	for (const name of ['Projects', 'Scheduled', 'Plans', 'Agents']) {
-		const opener = pages.getByRole('button', { name, exact: true });
+	for (const name of ['Projects', 'Scheduled', 'Plans']) {
+		await pages.getByRole('button', { name, exact: true }).click();
+		const opener = page.getByRole('button', { name: `Open ${name.toLowerCase()}`, exact: true });
 		await opener.click();
 		await expect(page.getByRole('dialog', { name, exact: true })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(opener).toBeFocused();
 	}
+	await pages.getByRole('button', { name: 'Agents', exact: true }).click();
+	await expect(page.getByRole('list', { name: 'Agents list' })).toContainText('Chief of Staff');
 	await expect(hero(page)).toHaveCount(0);
 });
 
