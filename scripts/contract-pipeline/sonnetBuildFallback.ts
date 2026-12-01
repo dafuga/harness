@@ -17,7 +17,7 @@ export function sonnetBuildFallback(
 	service: ModuleTaskService,
 	revision: string
 ) {
-	const launch = compactPool({ ...options, parallel: 10 }, true);
+	const launch = compactPool({ ...options, parallel: options.fastReplay ? 16 : 10 }, true);
 	return {
 		close: launch.close,
 		async run(

@@ -157,6 +157,7 @@ export interface CompactBuildOptions {
 	parallel: number;
 	signal: AbortSignal;
 	fallbackSonnet?: boolean;
+	fastReplay?: boolean;
 }
 
 export type CompactPool = ((task: ModuleTask, diagnostic?: string) => Promise<string>) & {

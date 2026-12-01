@@ -18,7 +18,7 @@ import { pipelinePool } from './pipelinePool';
 import type { CompactBuildOptions, CompactPool } from './pipeline.types';
 
 export function compactPool(options: CompactBuildOptions, sonnet = false): CompactPool {
-	const width = Math.min(options.parallel, 10);
+	const width = Math.min(options.parallel, sonnet && options.fastReplay ? 16 : 10);
 	const workers = pipelinePool(width);
 	const claims = pipelinePool(Math.min(width, options.fallbackSonnet ? 6 : 4));
 	const queue = new ModuleTaskService(options.root);
@@ -79,7 +79,7 @@ async function buildWithRetry(
 		options.signal.throwIfAborted();
 		const signal = AbortSignal.any([
 			options.signal,
-			AbortSignal.timeout(options.fallbackSonnet ? (sonnet ? 150_000 : 105_000) : 225_000)
+			AbortSignal.timeout(attemptDeadline(options, sonnet))
 		]);
 		const started = Date.now();
 		appendEvent(options.out, {
@@ -113,7 +113,13 @@ async function buildWithRetry(
 			throw new ContractAssertionFailure(
 				result.result.error.slice(unchangedAssertionFailure.length)
 			);
-		if (result.status !== 'failed' || sonnet || attempt === 2 || options.signal.aborted)
+		if (
+			result.status !== 'failed' ||
+			sonnet ||
+			options.fastReplay ||
+			attempt === 2 ||
+			options.signal.aborted
+		)
 			return result.status;
 		if (
 			generatedContractTest(task.verificationFiles) &&
@@ -132,6 +138,11 @@ async function buildWithRetry(
 		await queue.retry(task.id, true);
 	}
 	throw new Error('Compact build exhausted its retry.');
+}
+
+function attemptDeadline(options: CompactBuildOptions, sonnet: boolean): number {
+	if (options.fastReplay) return sonnet ? 80_000 : 33_000;
+	return options.fallbackSonnet ? (sonnet ? 150_000 : 105_000) : 225_000;
 }
 
 async function startClaim(
