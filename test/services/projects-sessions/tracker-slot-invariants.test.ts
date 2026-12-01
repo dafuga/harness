@@ -189,7 +189,7 @@ test('a run the launcher finishes in the same poll is never reported as idle', (
 		expect(slotAlerts(hub)).toEqual([]);
 	}));
 
-test('the Chief of Staff message lists the held slots for each computer', () =>
+test("the Chief of Staff message lists each computer's held slots when they fit", () =>
 	slotCase('slot-summary-message', async (hub) => {
 		await start(hub, providers[0]);
 		hub.screen(pane, composer());
@@ -197,14 +197,21 @@ test('the Chief of Staff message lists the held slots for each computer', () =>
 		const local = slotAlerts(hub);
 		const peer = { ...local[0], id: 'peer-alert', host: 'harbor-mbp-2', slots: '0/8 held' };
 		vi.useFakeTimers({ toFake: ['Date'], now: noon });
-		const port = trackerWatchdogPort({ tmux: hub.tmux, chiefOfStaff: true }, 'daniel-primary-mbp');
-		await sendWatchdogAlerts(
-			hub.runtime.store,
-			port,
-			[...local, peer],
-			new AbortController().signal
-		);
-		expect(hub.tmuxInput()).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');
-		expect(hub.tmuxInput()).toContain('harbor-mbp-2: 0/8 held');
-		expect(hub.tmuxInput()).toMatch(/Watchdog receipts: [\da-f]{24},[\da-f]{24}/);
+		const send = async (alerts: typeof local) => {
+			// A fresh port has no half-hour wait after the previous message.
+			const config = { tmux: hub.tmux, chiefOfStaff: true };
+			const port = trackerWatchdogPort(config, 'daniel-primary-mbp');
+			const before = hub.tmuxInput().length;
+			await sendWatchdogAlerts(hub.runtime.store, port, alerts, new AbortController().signal);
+			return hub.tmuxInput().slice(before);
+		};
+		// Two full previews leave no room in the composer budget: they stay whole.
+		const full = await send([...local, peer]);
+		expect(full.split(local[0].reason)).toHaveLength(3);
+		expect(full).not.toContain('Slots by computer');
+		const brief = { reason: 'Idle run.' };
+		const message = await send([...local, peer].map((a) => ({ ...a, ...brief, id: 'b' + a.id })));
+		expect(message).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');
+		expect(message).toContain('harbor-mbp-2: 0/8 held');
+		expect(message).toMatch(/Watchdog receipts: [\da-f]{24},[\da-f]{24}/);
 	}));
