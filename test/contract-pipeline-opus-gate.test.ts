@@ -132,7 +132,7 @@ it('loops feedback only for flagged modules, approves exact hashes, and reports 
 	});
 	const calls: ModelRequest[] = [];
 	const streamedApprovals: string[][] = [];
-	const alertCos = vi.fn(async () => undefined);
+	const alertCos = vi.fn(async (_item: string, _message: string) => undefined);
 	try {
 		const record = await runOpusReviewGate(
 			dir,
@@ -176,7 +176,7 @@ it('loops feedback only for flagged modules, approves exact hashes, and reports 
 
 it('alerts Chief of Staff and leaves build gated when max rounds are exhausted', async () => {
 	const dir = await setupBatch(['pkg.a'], { 'pkg.a': makeDraft('pkg.a', 'node') });
-	const alertCos = vi.fn(async () => undefined);
+	const alertCos = vi.fn(async (_item: string, _message: string) => undefined);
 	try {
 		await expect(
 			runOpusReviewGate(
