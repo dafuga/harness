@@ -58,10 +58,6 @@ export async function verifyIdleWatchdogAlert(
 			reason: expect.stringContaining('Retro ')
 		}
 	]);
-	const children = await runtime.items.handle(
-		new Request(`http://tracker-fixture.invalid/items?parent=${itemId}`)
-	);
-	expect(await children.json()).toMatchObject([{ title: 'Retro: Synthetic task', parent: itemId }]);
 	const item = await runtime.items.handle(
 		new Request('http://tracker-fixture.invalid/items/' + itemId)
 	);

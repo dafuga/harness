@@ -65,15 +65,7 @@ async function verifyLocalStall(
 	}
 	const blocker = 'The deployed gate failed twice. Waiting for the replay window.';
 	await mark('block', blocker);
-	const [retro] = await retroChildren(items, id);
-	expect(retro).toMatchObject({
-		title: 'Retro: Synthetic bridge review',
-		parent: id,
-		owner: 'Chief of Staff',
-		model: 'gpt-6.2-sol:low',
-		auto: expect.stringMatching(/^daniel-primary-mbp@/),
-		notes: expect.stringMatching(/root cause[\s\S]+monitoring[\s\S]+relaunch/i)
-	});
+	const retroId = await verifyRetroBrief(items, id);
 	expect(Object.values(readWatchdogAlerts(store))).toContainEqual(
 		expect.objectContaining({
 			item_id: id,
@@ -82,11 +74,33 @@ async function verifyLocalStall(
 		})
 	);
 	await expect.poll(() => send.mock.calls.length).toBe(1);
+	await verifyGroupedStalls(
+		{ mark, advance, children: () => retroChildren(items, id) },
+		retroId,
+		blocker
+	);
+	await round.run(controller.signal, false);
+	controller.abort();
+}
+
+async function verifyGroupedStalls(
+	{
+		mark,
+		advance,
+		children
+	}: {
+		mark: (verb: string, reason?: string) => Promise<Response>;
+		advance: (elapsed: number) => void;
+		children: () => Promise<unknown>;
+	},
+	retroId: string,
+	blocker: string
+) {
 	await mark('unblock');
 	await mark('block', 'A new blocker: checkout verification failed.');
-	expect(await retroChildren(items, id)).toMatchObject([
+	expect(await children()).toMatchObject([
 		{
-			id: retro.id,
+			id: retroId,
 			notes_log: expect.arrayContaining([
 				expect.objectContaining({ text: expect.stringContaining('checkout verification failed') })
 			])
@@ -95,8 +109,20 @@ async function verifyLocalStall(
 	advance(24 * 60 * 60_000 + 1);
 	await mark('unblock');
 	await mark('block', blocker);
-	expect(await retroChildren(items, id)).toMatchObject([{ id: retro.id }]);
-	await round.run(controller.signal, false);
+	expect(await children()).toMatchObject([{ id: retroId }]);
+}
+
+async function verifyRetroBrief(items: TrackerNativeRuntimeService['items'], parent: string) {
+	const [retro] = await retroChildren(items, parent);
+	expect(retro).toMatchObject({
+		title: 'Retro: Synthetic bridge review',
+		parent,
+		owner: 'Chief of Staff',
+		model: 'gpt-6.2-sol:low',
+		auto: expect.stringMatching(/^daniel-primary-mbp@/),
+		notes: expect.stringMatching(/root cause[\s\S]+monitoring[\s\S]+relaunch/i)
+	});
+	return retro.id as string;
 }
 
 async function verifyReplicatedStall(
