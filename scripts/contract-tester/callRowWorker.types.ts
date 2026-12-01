@@ -18,3 +18,13 @@ export interface RowLoader {
 	/** Imports of names a module stand-in does not export, recorded while modules were loaded. */
 	faults: string[];
 }
+
+/** What an endpoint answered, as row data can state it. */
+export interface Answer {
+	status: number;
+	/** Header values by lower-case name. */
+	headers: Record<string, string>;
+	text: string;
+	/** The parsed body, when the content type says JSON and the text is JSON. */
+	json?: unknown;
+}

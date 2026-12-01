@@ -29,7 +29,26 @@ export function createCounter(start = 0) {
 	};
 }
 `,
-	'outside.svelte.ts': `export const createOutside = () => ({ count: 1 });\n`
+	'outside.svelte.ts': `export const createOutside = () => ({ count: 1 });\n`,
+	// An endpoint: reads the request, locals and platform, imports a reader, throws kit answers.
+	'+server.ts': `import { error, json, redirect } from '@sveltejs/kit';
+import { readItem } from './outside.items';
+export async function GET({ url, params, locals, platform }) {
+	if (!locals.user) error(401, 'Sign in first');
+	if (url.searchParams.has('old')) redirect(307, '/items/' + params.id);
+	const item = await readItem(params.id);
+	if (!item) throw new TypeError('no item');
+	const region = platform?.env?.REGION ?? null;
+	return json({ item, by: locals.user, region }, { headers: { 'cache-control': 'no-store' } });
+}
+export async function POST({ request, locals }) {
+	const saved = await locals.db.save((await request.json()).title);
+	const kind = request.headers.get('x-kind') ?? 'none';
+	return new Response('saved ' + saved, { status: 201, headers: { 'x-kind': kind } });
+}
+export const PUT = () => 'not a response';
+`,
+	'outside.items.ts': `export const readItem = async (id: string) => ({ title: 'real ' + id });\n`
 };
 
 /** Writes the fixtures under the reports package, so its Vite server compiles them. */
@@ -70,4 +89,16 @@ export function counter(
 	const steps = then.length ? { then } : {};
 	const call = { pkgDir: KIND_PKG, file, export: 'createCounter', args: [1] };
 	return { ...call, ...steps, expect: observe(state), ...more };
+}
+
+/** A request to the fixture endpoint for item 7, and the answer members that must be read. */
+export function endpoint(
+	file: string,
+	request: InvokeData,
+	answer: Record<string, unknown>,
+	more: InvokeData = {}
+): InvokeData {
+	const base = { method: 'GET', url: 'http://localhost/items/7', params: { id: '7' } };
+	const call = { pkgDir: KIND_PKG, file, export: String(request.method ?? 'GET') };
+	return { ...call, request: { ...base, ...request }, expect: observe(answer), ...more };
 }

@@ -446,7 +446,7 @@ RuntimeAudio shows the error text only after `evidence.url(...)` has rejected, w
 
 ## Call rows
 
-In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`) is a call row too: see "Stores" below.
+In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`) and an endpoint (`+server.ts`) are call rows too: see "Stores" and "Endpoints" below.
 
 | Field       | Meaning                                                                                                                                                                                                                                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -460,6 +460,7 @@ In `--shadow` mode, the call lane decides a node row only from its `invoke` fiel
 | `modules`   | Optional, needs `pkgDir`: replaces imported modules for this one row. It has the shape and the refusal rules of `ssr.modules` in "Node render rows"; the reason names `invoke.modules[...]`.                                                                                                                                                            |
 | `asValue`   | Optional `true`: the export is not called, it is the result itself (a store object the module exports). Give no `construct`, `method`, `args` or `await` with it.                                                                                                                                                                                       |
 | `then`      | Optional ordered list of steps made on the result after the judged call (see "Stores").                                                                                                                                                                                                                                                                 |
+| `request`   | Optional: the judged call is an endpoint handler answering this request (see "Endpoints"). Give no `args`, `await`, `asValue` or `then` with it.                                                                                                                                                                                                        |
 | `fakes`     | Optional map from a name to a scripted fake function (see below).                                                                                                                                                                                                                                                                                       |
 | `prepare`   | Optional ordered list of calls made before the judged call. Each step has a `name` and its own `file`, `export`, `construct`, `method`, `args` and `await`. Its result is kept under `name`. `file` must belong to the unit or to a unit listed in its `dependencies`.                                                                                  |
 | `expect`    | What must happen: at least one of `returns`, `throws` and `observe` (see below).                                                                                                                                                                                                                                                                        |
@@ -619,6 +620,58 @@ A store is a `*.svelte.ts` module that keeps rune state. Give `pkgDir`, so the m
 - A step that throws ends the row as a thrown error, judged by `expect.throws` or an `error` path. A method that does not exist, a member that cannot be set (a getter without a setter) and a promise without `"await": true` are `refused`, and the reason names `invoke.then[n]`.
 - `contract-defect`: a `steps.<n>` path that names no step; a `pkgDir` that is not a folder of the repository. `not-expressible`: a `*.svelte.ts` file without `pkgDir`; `modules` without `pkgDir`; `asValue` next to `args`.
 - The module is compiled as for a server render. State, getters and `$derived` values work; `$effect` never runs. A check that needs an effect, or the store inside a mounted component, is a browser row.
+
+### Endpoints
+
+An endpoint is a `+server.ts` module that exports `GET`, `POST` and so on. `request` describes the request; the handler named by `export` is called with it once, its promise is awaited, and what it answers is the result:
+
+```json
+{
+	"caseId": "head-archive-metadata",
+	"kind": "state",
+	"evidence": { "lane": "node", "values": [200, "42", 1], "throws": null },
+	"invoke": {
+		"pkgDir": "packages/hub",
+		"file": "packages/hub/src/routes/downloads/[asset]/+server.ts",
+		"export": "HEAD",
+		"request": {
+			"method": "HEAD",
+			"url": "https://hub.example/downloads/Harness-mac-arm64.zip",
+			"params": { "asset": "Harness-mac-arm64.zip" },
+			"platform": {
+				"env": {
+					"HARNESS_MAC_DOWNLOAD_KEY": "releases/mac-arm64/0123456789abcdef0123456789abcdef01234567/Harness.zip",
+					"DOWNLOADS": { "head": { "$fake": "head" } }
+				}
+			}
+		},
+		"fakes": { "head": { "replies": [{ "resolves": { "size": 42 } }] } },
+		"expect": {
+			"observe": [
+				{ "value": "result.status", "equals": 200 },
+				{ "value": "result.headers.content-length", "equals": "42" },
+				{ "value": "fakes.head.callCount", "equals": 1 }
+			]
+		}
+	}
+}
+```
+
+| `request` field | Meaning                                                                                                                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method`        | The request method, in capitals. `export` names the handler and is usually the same word.                                                                                                       |
+| `url`           | The absolute URL. The handler gets it as `event.url` and as `event.request.url`.                                                                                                                |
+| `headers`       | Optional request headers, name to value.                                                                                                                                                        |
+| `body`          | Optional `{ "json": <JSON> }` (sent as JSON text, with `content-type: application/json` unless `headers` names a type) or `{ "text": "..." }`. Not with `GET` or `HEAD`.                        |
+| `params`        | Optional route parameters, name to string. Default `{}`.                                                                                                                                        |
+| `locals`        | Optional `event.locals`, an object. Default `{}`. Takes the markers of a call row, so a member can be a `$fake`.                                                                                |
+| `platform`      | Optional `event.platform`, with markers. Absent means `undefined`.                                                                                                                              |
+| `event`         | Optional other members of the event (`cookies`, `fetch`, `getClientAddress`, `setHeaders`), an object with markers. A member the row does not give is `undefined`: the tester makes nothing up. |
+
+- The result is `{ "status", "headers", "text", "json" }`. `headers` holds every response header by lower-case name. `text` is the whole body. `json` is the parsed body and is present only when the response's content type is JSON and the text parses.
+- SvelteKit's `error(404, 'Gone')` thrown by the handler is the result `{ "status": 404, "headers": {}, "json": { "message": "Gone" }, "text": "{\"message\":\"Gone\"}" }`. A thrown `redirect(303, '/next')` is `{ "status": 303, "headers": { "location": "/next" }, "text": "" }`. Any other thrown value is a thrown error, judged by `expect.throws` or an `error` path.
+- Imports are replaced with `modules`, and members of `locals`, `platform` and `event` are scripted with `fakes`, whose `expectCalls` checks what the handler passed.
+- `refused`: the handler returns something that is not a `Response`; `export` is missing or is not a function. `not-expressible`: a relative `url`; a `body` with `GET` or `HEAD`; `event.locals` (give `request.locals`); `request` next to `args`. A body that never ends (an open event stream) is a `timeout`.
 
 ### Requiring a full proof
 

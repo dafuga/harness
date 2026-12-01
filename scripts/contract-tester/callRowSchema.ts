@@ -50,6 +50,20 @@ const step = z.union([
 	z.strictObject({ set: name, value: z.json() })
 ]);
 
+/** The request an endpoint handler answers; README "Endpoints" documents every field. */
+const request = z.strictObject({
+	method: z.string().regex(/^[A-Z]+$/),
+	url: z.string().refine((url) => URL.canParse(url), { message: 'must be an absolute URL.' }),
+	headers: z.record(z.string(), z.string()).optional(),
+	body: z
+		.union([z.strictObject({ json: z.json() }), z.strictObject({ text: z.string() })])
+		.optional(),
+	params: z.record(z.string(), z.string()).optional(),
+	locals: z.record(z.string(), z.json()).optional(),
+	platform: z.json().optional(),
+	event: z.record(name, z.json()).optional()
+});
+
 const observation = z.strictObject({
 	value: z.string().regex(/^(result|error|fakes|steps)(\.[\w$-]+)*$/),
 	test: z
@@ -81,6 +95,7 @@ export const invokeSchema = z.strictObject({
 	/** The export is not called: it is the result itself. */
 	asValue: z.literal(true).optional(),
 	then: z.array(step).min(1).optional(),
+	request: request.optional(),
 	prepare: z.array(z.strictObject({ name, ...callShape })).optional(),
 	fakes: z.record(name, fake).optional(),
 	expect: expectation,

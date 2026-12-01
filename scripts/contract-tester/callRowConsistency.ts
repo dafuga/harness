@@ -19,7 +19,9 @@ function inputData(spec: InvokeSpec): unknown[] {
 	const fakes = Object.values(spec.fakes ?? {});
 	const replies = fakes.flatMap((fake) => (fake.always ? [fake.always] : (fake.replies ?? [])));
 	const steps = (spec.then ?? []).map((step) => ('set' in step ? step.value : step.args));
-	return [spec.construct, spec.args, ...steps, ...replies.flatMap(replyData)];
+	const { locals, platform, event } = spec.request ?? {};
+	const given = [spec.construct, spec.args, ...steps, locals, platform, event];
+	return [...given, ...replies.flatMap(replyData)];
 }
 
 /** Data the row expects to see: results, observations and the arguments the fakes must receive. */

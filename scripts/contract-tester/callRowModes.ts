@@ -1,9 +1,22 @@
-import type { InvokeSpec } from './callRowSchema.types';
+import type { InvokeSpec, RequestSpec } from './callRowSchema.types';
 
-type Field = keyof InvokeSpec;
-
-function given(spec: InvokeSpec, fields: Field[]): Field | undefined {
+function given(spec: InvokeSpec, fields: (keyof InvokeSpec)[]): keyof InvokeSpec | undefined {
 	return fields.find((field) => spec[field] !== undefined);
+}
+
+const EVENT_OWN = ['request', 'url', 'params', 'locals', 'platform'];
+
+/** With `request` the judged call is the handler answering it; nothing else describes the call. */
+function requestFault(spec: InvokeSpec, request: RequestSpec): string | null {
+	const extra = given(spec, ['args', 'await', 'asValue', 'then']);
+	if (extra) {
+		return `invoke.${extra} cannot be used with invoke.request: the handler is called with the request.`;
+	}
+	if (request.body && ['GET', 'HEAD'].includes(request.method)) {
+		return `invoke.request.body cannot be sent with ${request.method}.`;
+	}
+	const taken = Object.keys(request.event ?? {}).find((key) => EVENT_OWN.includes(key));
+	return taken ? `invoke.request.event.${taken} is given by invoke.request.${taken}.` : null;
 }
 
 /**
@@ -16,7 +29,7 @@ export function modeFault(spec: InvokeSpec): string | null {
 		if (extra)
 			return `invoke.${extra} cannot be used with invoke.asValue: the export is not called.`;
 	}
-	return null;
+	return spec.request ? requestFault(spec, spec.request) : null;
 }
 
 /** An observation of `steps.<n>` must name a `then` step the row has. */

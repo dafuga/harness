@@ -1,6 +1,7 @@
 import type { Observed } from './callRowJudge.types';
 import type { CallOutcome, InvokeSpec, ThenStep } from './callRowSchema.types';
-import { isThenable, perform } from './callRowTarget';
+import { answerRequest } from './callRowRequest';
+import { isThenable, perform, resolveTarget } from './callRowTarget';
 import { materialize, readPath } from './callRowValues';
 import type { ValueContext } from './callRowValues.types';
 import type { Exports, Performed, RowLoader } from './callRowWorker.types';
@@ -48,8 +49,19 @@ async function runStep(
 	return settled(returned, step.await, `${at}: result.${step.method}`);
 }
 
-/** The judged call itself: the plain call the row describes. */
-async function start(exports: Exports, spec: InvokeSpec, context: ValueContext) {
+/** The judged call itself: a plain call, or an endpoint handler answering the row's request. */
+async function start(
+	exports: Exports,
+	spec: InvokeSpec,
+	context: ValueContext,
+	loader: RowLoader
+): Promise<Performed | CallOutcome> {
+	if (spec.request) {
+		const target = resolveTarget(exports, spec, context);
+		if (!target.ok) return refused('bind/setup', target.reason);
+		if (!target.invoke) return refused('bind/setup', `Export ${spec.export} is not a function.`);
+		return answerRequest(target.invoke, spec.request, context, loader);
+	}
 	const started = perform(exports, spec, context);
 	if (!started.ok) return refused('bind/setup', started.reason);
 	const done = await settled(started.value, spec.await, 'The call');
@@ -64,12 +76,13 @@ export async function observeCall(
 	exports: Exports,
 	spec: InvokeSpec,
 	context: ValueContext,
-	_loader: RowLoader
+	loader: RowLoader
 ): Promise<Observed | CallOutcome> {
 	const steps: unknown[] = [];
 	try {
-		const started = await start(exports, spec, context);
+		const started = await start(exports, spec, context, loader);
 		if ('verdict' in started) return started;
+		if (!started.ok) return refused('action', started.reason);
 		for (const [index, step] of (spec.then ?? []).entries()) {
 			const done = await runStep(started.value, step, `invoke.then[${index}]`, context);
 			if (!done.ok) return refused('action', done.reason);

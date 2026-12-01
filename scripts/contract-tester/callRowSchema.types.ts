@@ -17,6 +17,8 @@ export type ScriptedError = Extract<FakeReply, { throws: unknown }>['throws'];
 
 export type ThenStep = NonNullable<InvokeSpec['then']>[number];
 
+export type RequestSpec = NonNullable<InvokeSpec['request']>;
+
 export type Observation = NonNullable<InvokeSpec['expect']['observe']>[number];
 
 export type Json = z.infer<ReturnType<typeof z.json>>;

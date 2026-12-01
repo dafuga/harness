@@ -3,6 +3,7 @@ import { decideCallRow } from '../scripts/contract-tester/callRow';
 import { repoRoot } from './support/contractBrowserFixtures';
 import {
 	counter,
+	endpoint,
 	invokeRow,
 	KIND_PKG,
 	KIND_UNIT,
@@ -80,5 +81,101 @@ test('store: data that cannot be applied is a gap, and a wrong file or step a de
 		['not-owned', 'contract-defect', counter(store, [], one, outside), 'the unit owns'],
 		['missing-package', 'contract-defect', { ...plain, pkgDir: `${pkgDir}-x` }, 'invoke.pkgDir'],
 		['no-such-step', 'contract-defect', counter(store, [add()], { 'steps.1': 2 }), 'steps.1']
+	]);
+}, 120_000);
+
+const user = { locals: { user: 'Ada' } };
+const item = (title: string) => ({ item: { title }, by: 'Ada', region: null });
+
+test('endpoint: a handler answers the request of the row with a status, headers and a body', async () => {
+	const file = fx.file('+server.ts');
+	const ok = { 'result.status': 200, 'result.headers.cache-control': 'no-store' };
+	const stood = (value: unknown) => ({
+		modules: [
+			{
+				file: fx.file('outside.items.ts'),
+				functions: [{ path: 'readItem', how: 'resolves', value }]
+			}
+		]
+	});
+	const region = { ...user, platform: { env: { REGION: 'eu' } } };
+	const post = { method: 'POST', body: { json: { title: 'T' } }, headers: { 'x-kind': 'k' } };
+	const db = { locals: { db: { save: { $fake: 'save' } } } };
+	const fakes = { save: { replies: [{ resolves: 'id1' }], expectCalls: [['T']] } };
+	const saved = { 'result.status': 201, 'result.text': 'saved id1', 'result.headers.x-kind': 'k' };
+	const noItem = { expect: { throws: { class: 'TypeError', message: 'no item' } } };
+	await expectVerdicts([
+		['json-answer', 'proven', endpoint(file, user, { ...ok, 'result.json': item('real 7') })],
+		['wrong-status', 'refused', endpoint(file, user, { ...ok, 'result.status': 201 })],
+		[
+			'import-stood-in',
+			'proven',
+			endpoint(file, user, { 'result.json': item('T') }, stood({ title: 'T' }))
+		],
+		['platform', 'proven', endpoint(file, region, { 'result.json.region': 'eu' })],
+		[
+			'thrown-error',
+			'proven',
+			endpoint(file, {}, { 'result.status': 401, 'result.json.message': 'Sign in first' })
+		],
+		[
+			'thrown-redirect',
+			'proven',
+			endpoint(
+				file,
+				{ ...user, url: 'http://localhost/items/7?old=1' },
+				{ 'result.status': 307, 'result.headers.location': '/items/7' }
+			)
+		],
+		['other-throw', 'proven', endpoint(file, user, {}, { ...stood(null), ...noItem })],
+		['body-and-locals', 'proven', endpoint(file, { ...post, ...db }, saved, { fakes })],
+		['not-a-response', 'refused', endpoint(file, { method: 'PUT' }, ok), 'not a Response']
+	]);
+}, 120_000);
+
+test('endpoint: a request that cannot be sent is a gap, and a wrong stand-in a defect', async () => {
+	const file = fx.file('+server.ts');
+	const ok = { 'result.status': 200 };
+	const modules = (name: string, exports: object) => ({
+		modules: [{ file: fx.file(name), exports }]
+	});
+	await expectVerdicts([
+		['request-with-args', 'not-expressible', endpoint(file, user, ok, { args: [] }), 'invoke.args'],
+		[
+			'body-on-get',
+			'not-expressible',
+			endpoint(file, { body: { text: 'x' } }, ok),
+			'invoke.request.body'
+		],
+		[
+			'relative-url',
+			'not-expressible',
+			endpoint(file, { url: '/items/7' }, ok),
+			'invoke.request.url'
+		],
+		[
+			'event-twice',
+			'not-expressible',
+			endpoint(file, { event: { locals: {} } }, ok),
+			'invoke.request.event.locals'
+		],
+		[
+			'import-not-listed',
+			'contract-defect',
+			endpoint(file, user, ok, modules('outside.items.ts', { other: 1 })),
+			'"readItem"'
+		],
+		[
+			'replaces-own-code',
+			'contract-defect',
+			endpoint(file, user, ok, modules('counter.svelte.ts', { a: 1 })),
+			'invoke.modules[0].file'
+		],
+		[
+			'no-such-handler',
+			'refused',
+			endpoint(file, { method: 'DELETE' }, ok),
+			'DELETE is not exported'
+		]
 	]);
 }, 120_000);

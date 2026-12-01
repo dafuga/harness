@@ -6,6 +6,15 @@ import type { Exports, RowLoader } from './callRowWorker.types';
 /** A line the worker writes once every module the row names is loaded. */
 export const CALL_LOADED_MARK = '\u0001harness-call-loaded\u0001';
 
+/**
+ * A package by name, resolved from the folder of the file under test and imported by this
+ * runtime: the very module instance that file gets when it imports the name.
+ */
+function packageLoader(root: string, subject: string): RowLoader['loadPackage'] {
+	const from = dirname(resolve(root, subject));
+	return async (name) => (await import(Bun.resolveSync(name, from))) as Exports;
+}
+
 /** Plain imports by this runtime: what the call lane has always done. */
 function plainLoader(root: string, subject: string): RowLoader {
 	const loaded = new Map<string, Promise<Exports>>();
@@ -16,8 +25,7 @@ function plainLoader(root: string, subject: string): RowLoader {
 			loaded.set(file, pending);
 			return pending;
 		},
-		loadPackage: (name) =>
-			import(Bun.resolveSync(name, dirname(resolve(root, subject)))) as Promise<Exports>,
+		loadPackage: packageLoader(root, subject),
 		faults: []
 	};
 }
@@ -27,14 +35,15 @@ function plainLoader(root: string, subject: string): RowLoader {
  * compiled by Svelte, and package aliases and SvelteKit's `$app/*` modules resolve. A row that
  * replaces modules gets a server of its own.
  */
-async function viteLoader(root: string, vite: NonNullable<CallJob['vite']>): Promise<RowLoader> {
+async function viteLoader(root: string, job: CallJob): Promise<RowLoader> {
+	const vite = job.vite!;
 	const { serverFor } = await import('./ssrServers');
 	const standIns = { functions: [], builds: [], modules: vite.modules };
 	const request = { op: 'load' as const, pkgDir: vite.pkgDir, standIns, field: 'invoke.modules' };
 	const { server, faults } = await serverFor(root, request);
 	return {
 		load: (file) => server.ssrLoadModule(resolve(root, file)),
-		loadPackage: (name) => server.ssrLoadModule(name),
+		loadPackage: packageLoader(root, job.spec.file),
 		faults
 	};
 }
@@ -42,6 +51,6 @@ async function viteLoader(root: string, vite: NonNullable<CallJob['vite']>): Pro
 /** Call before anything changes the working directory: row files are relative to it. */
 export function openLoader(job: CallJob): Promise<RowLoader> {
 	const root = process.cwd();
-	if (job.vite) return viteLoader(root, job.vite);
+	if (job.vite) return viteLoader(root, job);
 	return Promise.resolve(plainLoader(root, job.spec.file));
 }
