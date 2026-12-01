@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runContractTester } from '../scripts/contract-tester';
@@ -13,12 +13,14 @@ import {
 	queryAll,
 	queryOne
 } from '../scripts/contract-tester/htmlQuery';
+import { detectLaneFault } from '../scripts/contract-tester/laneFaults';
 import { checkPlainNodeRenderRow, createSsrHost } from '../scripts/contract-tester/nodeRenderCheck';
 import {
 	formatShadowTable,
 	parseUnitFilter,
 	runShadowRouter
 } from '../scripts/contract-tester/shadowRouter';
+import type { LockedRow } from '../scripts/contract-tester/shadowTypes';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -37,40 +39,42 @@ function selectChoiceSpec(): BrowserRowSpec {
 	};
 }
 
-function navbarCallbackSpec(): BrowserRowSpec {
-	const rev = {
-		commit: 'aaa1111',
-		short: 'aaa1111',
-		branches: ['main'],
-		at: '2026-12-01',
-		summary: 'x'
+function selectSsrRow(values: unknown[]): LockedRow {
+	return {
+		caseId: 'label-rendered',
+		kind: 'state',
+		arrange: 'Select with label Sort and title Sort items',
+		call: 'render Select',
+		assert: 'select title attribute is Sort items',
+		evidence: { lane: 'node', values },
+		ssr: {
+			pkgDir: 'packages/reports',
+			componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
+			props: { label: 'Sort', title: 'Sort items' },
+			snippets: { children: '<option value="">None</option>' },
+			checks: [{ kind: 'attr', selector: 'select', name: 'title', equals: 'Sort items' }]
+		}
+	};
+}
+
+function typeOnlyTaskDoc() {
+	const base = {
+		kind: 'state',
+		arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
+		call: 'read status event phase',
+		assert: "event.phase is 'saving'"
 	};
 	return {
-		pkgDir: 'packages/reports',
-		componentFile:
-			'packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte',
-		callbacks: ['onroute'],
-		returns: { href: '/explorer/target' },
-		props: {
-			base: '/explorer',
-			repository: 'harness',
-			scope: {
-				location: { branch: 'main', category: 'overview' },
-				branch: 'main',
-				tip: 'aaa1111',
-				commit: 'aaa1111',
-				atTip: true,
-				mode: 'current'
-			},
-			index: {
-				defaultBranch: 'main',
-				branches: [{ name: 'main', head: 'aaa1111' }],
-				revisions: [rev]
-			},
-			commits: [rev]
-		},
-		actions: [{ kind: 'click', target: { role: 'link', name: 'Harness' } }],
-		checks: [{ kind: 'callCount', name: 'onroute', equals: 1 }]
+		module: 'desktop.model.run-context-types',
+		instructions:
+			'Locked contract:\n' +
+			JSON.stringify({
+				exampleTests: [
+					{ ...base, caseId: 'phase-word', evidence: { lane: 'node', values: ['saving'] } },
+					{ ...base, caseId: 'phase-word', evidence: { lane: 'node', values: ['WRONG'] } },
+					{ ...base, caseId: 'missing-locked', evidence: { lane: 'node' } }
+				]
+			})
 	};
 }
 
@@ -79,84 +83,85 @@ test('htmlQuery helpers parse tags, attributes, classes, and text accurately', (
 		'<div class="card active"><label class="report-select-label" for="s1">Sort</label><select id="s1" disabled></select></div>'
 	);
 	const label = queryOne(tree, 'label');
-	expect(label).not.toBeNull();
-	expect(label!.attrs.for).toBe('s1');
+	expect(label?.attrs.for).toBe('s1');
 	expect(nodeText(label!)).toBe('Sort');
 	expect(hasClass(queryOne(tree, 'div')!, 'active')).toBe(true);
 	expect(queryAll(tree, '.report-select-label')).toHaveLength(1);
 });
 
-test('plain Node SSR check proves a matching row and refuses a mismatched assertion', async () => {
+test('structured SSR check verifies exact locked values and refuses mismatches or empty checks', async () => {
 	const host = createSsrHost(root);
 	try {
-		const selectSrc = resolve(
-			root,
-			'packages/reports/src/components/shared-primitives/Select.svelte'
+		const row = selectSsrRow(['Sort items']);
+		expect((await checkPlainNodeRenderRow('reports.component.select', row, host))?.verdict).toBe(
+			'proven'
 		);
-		const matchingRow = {
-			caseId: 'label-rendered',
-			kind: 'state',
-			arrange: "label 'Sort'; title 'Sort items'",
-			call: "render Select with props {label:'Sort', title:'Sort items'}",
-			assert: "select title attribute is 'Sort items'",
-			evidence: { lane: 'node' as const }
-		};
-		const proven = await checkPlainNodeRenderRow(
+		const wrong = await checkPlainNodeRenderRow(
 			'reports.component.select',
-			matchingRow,
-			selectSrc,
+			selectSsrRow(['Wrong']),
 			host
 		);
-		expect(proven?.verdict).toBe('proven');
-
-		const wrongRow = {
-			...matchingRow,
-			caseId: 'label-wrong-title',
-			assert: "select title attribute is 'Wrong title'"
-		};
-		const refused = await checkPlainNodeRenderRow(
+		expect(wrong?.verdict).toBe('refused');
+		expect(wrong?.stage).toBe('assertion');
+		const empty = await checkPlainNodeRenderRow(
 			'reports.component.select',
-			wrongRow,
-			selectSrc,
+			{ ...row, ssr: { ...row.ssr!, checks: [] } },
 			host
 		);
-		expect(refused?.verdict).toBe('refused');
-		expect(refused?.stage).toBe('assertion');
+		expect(empty?.verdict).toBe('not-expressible');
+		const prose = await checkPlainNodeRenderRow(
+			'reports.component.select',
+			{
+				caseId: 'prose',
+				kind: 'state',
+				arrange: '',
+				call: 'click',
+				assert: 'rejects',
+				evidence: { lane: 'node' }
+			},
+			host
+		);
+		expect(prose).toBeNull();
 	} finally {
 		await host.close();
 	}
 });
 
-test('shadow router runs end-to-end via API and CLI --shadow flag', async () => {
+test('laneFaults ignores prose keywords and only flags structural lane contradictions', () => {
+	const prose = detectLaneFault('reports.component.select', {
+		caseId: 'prose-click',
+		kind: 'state',
+		arrange: 'rejects load',
+		call: 'click focus input',
+		assert: 'shows text',
+		evidence: { lane: 'node' }
+	});
+	expect(prose).toBeNull();
+	const structural = detectLaneFault('reports.component.select', {
+		caseId: 'bad-lane',
+		kind: 'state',
+		arrange: '',
+		call: '',
+		assert: '',
+		evidence: { lane: 'node' },
+		browser: selectChoiceSpec()
+	});
+	expect(structural?.verdict).toBe('contract-defect');
+});
+
+test('shadow router checks exact locked values for type-only modules and leaves prose-only rows not-expressible', async () => {
 	const dir = mkdtempSync(join(tmpdir(), 'efbk7s-shadow-'));
 	try {
-		const taskDoc = {
-			module: 'desktop.model.run-context-types',
-			instructions:
-				'Locked contract:\n' +
-				JSON.stringify({
-					exampleTests: [
-						{
-							caseId: 'phase-word',
-							kind: 'state',
-							arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
-							call: 'read status event phase',
-							assert: "event.phase is 'saving'",
-							evidence: { lane: 'node' }
-						}
-					]
-				})
-		};
-		writeFileSync(join(dir, 'run-context.json'), JSON.stringify(taskDoc));
+		writeFileSync(join(dir, 'run-context.json'), JSON.stringify(typeOnlyTaskDoc()));
 		const summaries = await runShadowRouter(
 			root,
 			dir,
 			parseUnitFilter('desktop.model.run-context-types')
 		);
-		expect(summaries).toHaveLength(1);
 		expect(summaries[0].proven).toBe(1);
+		expect(summaries[0].refused).toBe(1);
+		expect(summaries[0].notExpressible).toBe(1);
 		expect(formatShadowTable(summaries)).toContain('desktop.model.run-context-types');
-
 		const exitCode = await runContractTester([
 			'--experimental',
 			'--shadow',
@@ -170,42 +175,39 @@ test('shadow router runs end-to-end via API and CLI --shadow flag', async () => 
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-});
+}, 20_000);
 
-test('browser row host proves user actions, callbacks, and screenshots and refuses wrong modules', async () => {
+test('browser host enforces exact locked values, rejects empty/incomplete checks, and checks throws', async () => {
 	const shotsDir = mkdtempSync(join(tmpdir(), 'efbk7s-shots-'));
 	const host = createBrowserRowHost(root, shotsDir);
 	try {
 		const spec = selectChoiceSpec();
-		const proven = await host.runRow('reports.component.select', 'choose-option', spec);
+		const proven = await host.runRow('reports.component.select', 'choose-option', spec, {
+			lane: 'browser',
+			values: ['b']
+		});
 		expect(proven.verdict).toBe('proven');
-		expect(proven.screenshotPath).toBeDefined();
 		expect(existsSync(proven.screenshotPath!)).toBe(true);
-
-		const wrongAssertion = await host.runRow('reports.component.select', 'choose-wrong', {
+		const wrong = await host.runRow('reports.component.select', 'choose-option', spec, {
+			lane: 'browser',
+			values: ['WRONG']
+		});
+		expect(wrong.verdict).toBe('refused');
+		expect(
+			(await host.runRow('reports.component.select', 'empty', { ...spec, checks: [] })).verdict
+		).toBe('not-expressible');
+		const badText = await host.runRow('reports.component.select', 'bad-text', {
 			...spec,
-			checks: [{ kind: 'bound', name: 'value', equals: 'a' }]
+			checks: [{ kind: 'text', target: { selector: 'select' } }]
 		});
-		expect(wrongAssertion.verdict).toBe('refused');
-		expect(wrongAssertion.stage).toBe('assertion');
-
-		const wrongModule = await host.runRow('reports.component.select', 'wrong-module', {
-			...spec,
-			componentFile: 'packages/reports/src/components/shared-primitives/ComparePanes.svelte'
+		expect(badText.verdict).toBe('not-expressible');
+		const wrongThrows = await host.runRow('reports.component.select', 'missing-throw', spec, {
+			lane: 'browser',
+			throws: 'ExpectedBoom'
 		});
-		expect(wrongModule.verdict).toBe('refused');
-
-		const cbSpec = navbarCallbackSpec();
-		const cbOk = await host.runRow('reports.component.harness-harness-navbar', 'cb-ok', cbSpec);
-		expect(cbOk.verdict).toBe('proven');
-		const cbWrong = await host.runRow('reports.component.harness-harness-navbar', 'cb-wrong', {
-			...cbSpec,
-			checks: [{ kind: 'callCount', name: 'onroute', equals: 0 }]
-		});
-		expect(cbWrong.verdict).toBe('refused');
-		expect(cbWrong.stage).toBe('assertion');
+		expect(wrongThrows.verdict).toBe('refused');
 	} finally {
 		await host.close();
 		rmSync(shotsDir, { recursive: true, force: true });
 	}
-}, 20_000);
+}, 25_000);

@@ -9,11 +9,47 @@ import {
 	type ServerEntry
 } from './browserRowServer';
 import type { BrowserRowSpec } from './browserRowTypes';
-import type { RowShadowResult } from './shadowTypes';
+import { verifyLockedEvidence } from './lockedEvidence';
+import type { FailureStage, LockedEvidence, RowShadowResult, ShadowVerdict } from './shadowTypes';
 
 export interface BrowserRowHost {
-	runRow(unitId: string, caseId: string, spec: BrowserRowSpec): Promise<RowShadowResult>;
+	runRow(
+		unitId: string,
+		caseId: string,
+		spec: BrowserRowSpec,
+		evidence?: LockedEvidence
+	): Promise<RowShadowResult>;
 	close(): Promise<void>;
+}
+
+interface RowCtx {
+	unitId: string;
+	caseId: string;
+	errors: string[];
+	initialHistory: number;
+	screenshotPath?: string;
+	evidence?: LockedEvidence;
+}
+
+function rowRes(
+	ctx: { unitId: string; caseId: string; screenshotPath?: string },
+	verdict: ShadowVerdict,
+	reason: string,
+	stage?: FailureStage
+): RowShadowResult {
+	return {
+		unitId: ctx.unitId,
+		caseId: ctx.caseId,
+		lane: 'browser',
+		verdict,
+		...(stage ? { stage } : {}),
+		reason,
+		...(ctx.screenshotPath ? { screenshotPath: ctx.screenshotPath } : {})
+	};
+}
+
+function isTimeoutError(err: unknown): boolean {
+	return err instanceof Error && (err.name === 'TimeoutError' || /\btimeout\b/i.test(err.message));
 }
 
 async function captureRowScreenshot(
@@ -40,16 +76,13 @@ async function mountAndAct(
 	await page.waitForFunction(
 		() => typeof (globalThis as Record<string, unknown>).__contractMount === 'function'
 	);
-	if (spec.path) {
-		await page.evaluate((p) => history.replaceState(null, '', p), spec.path);
-	}
+	if (spec.path) await page.evaluate((p) => history.replaceState(null, '', p), spec.path);
 	const initialHistory = await page.evaluate(() => history.length);
 	await page.evaluate(
-		async (payload) => {
-			await (
-				globalThis as unknown as { __contractMount: (p: unknown) => Promise<void> }
-			).__contractMount(payload);
-		},
+		async (p) =>
+			(globalThis as unknown as { __contractMount: (x: unknown) => Promise<void> }).__contractMount(
+				p
+			),
 		{
 			file: '/@fs' + component,
 			props: spec.props ?? {},
@@ -61,24 +94,15 @@ async function mountAndAct(
 			bindings: spec.bindings ?? []
 		}
 	);
-	for (const action of spec.actions ?? []) {
-		await runBrowserAction(page, action);
-	}
+	for (const action of spec.actions ?? []) await runBrowserAction(page, action);
 	return initialHistory;
 }
 
 async function evaluateRowOutcome(
 	page: Page,
 	spec: BrowserRowSpec,
-	ctx: {
-		unitId: string;
-		caseId: string;
-		errors: string[];
-		initialHistory: number;
-		screenshotPath?: string;
-	}
+	ctx: RowCtx
 ): Promise<RowShadowResult> {
-	const { unitId, caseId, errors, initialHistory, screenshotPath } = ctx;
 	const needsTrusted =
 		!spec.renderOnly &&
 		(spec.actions ?? []).some((a) => a.kind === 'click' || a.kind === 'fill' || a.kind === 'press');
@@ -86,58 +110,48 @@ async function evaluateRowOutcome(
 		const acted = await page.evaluate(() =>
 			Boolean((globalThis as Record<string, unknown>).__contractTrustedActions)
 		);
-		if (!acted) {
-			return {
-				unitId,
-				caseId,
-				lane: 'browser',
-				verdict: 'refused',
-				stage: 'action',
-				reason: 'No trusted user action was observed.',
-				screenshotPath
-			};
-		}
+		if (!acted) return rowRes(ctx, 'refused', 'No trusted user action was observed.', 'action');
 	}
-	if (errors.length) {
-		return {
-			unitId,
-			caseId,
-			lane: 'browser',
-			verdict: 'refused',
-			stage: 'mount',
-			reason: `Page error: ${errors.join('; ')}`,
-			screenshotPath
-		};
+	const pageError = ctx.errors.length ? new Error(ctx.errors[0]) : undefined;
+	if (pageError && ctx.evidence?.throws === undefined) {
+		return rowRes(ctx, 'refused', `Page error: ${ctx.errors.join('; ')}`, 'mount');
 	}
+	const observedValues: unknown[] = [];
 	for (const check of spec.checks) {
-		const err = await runBrowserCheck(page, check, initialHistory);
-		if (err) {
-			return {
-				unitId,
-				caseId,
-				lane: 'browser',
-				verdict: 'refused',
-				stage: 'assertion',
-				reason: err,
-				screenshotPath
-			};
-		}
+		const res = await runBrowserCheck(page, check, ctx.initialHistory);
+		if (res.status === 'invalid') return rowRes(ctx, 'not-expressible', res.error, 'assertion');
+		if (res.status === 'fail') return rowRes(ctx, 'refused', res.error, 'assertion');
+		observedValues.push(res.observed);
 	}
-	return {
-		unitId,
-		caseId,
-		lane: 'browser',
-		verdict: 'proven',
-		reason: `browser-row: verified ${spec.checks.length} structured check(s) in Chromium.`,
-		screenshotPath
-	};
+	const ev = verifyLockedEvidence(observedValues, pageError, ctx.evidence);
+	if (!ev.ok) return rowRes(ctx, ev.verdict, ev.reason, 'assertion');
+	return rowRes(
+		ctx,
+		'proven',
+		`browser-check: verified ${spec.checks.length} structured check(s) against locked evidence in Chromium.`
+	);
+}
+
+function handleCaughtError(
+	ctx: { unitId: string; caseId: string; screenshotPath?: string },
+	err: unknown,
+	evidence?: LockedEvidence
+): RowShadowResult {
+	const msg = err instanceof Error ? err.message : String(err);
+	if (isTimeoutError(err)) return rowRes(ctx, 'timeout', msg, 'action');
+	if (evidence?.throws !== undefined) {
+		const ev = verifyLockedEvidence([], err, evidence);
+		return ev.ok
+			? rowRes(ctx, 'proven', 'browser-check: thrown error matched locked throws.')
+			: rowRes(ctx, ev.verdict, ev.reason, 'assertion');
+	}
+	return rowRes(ctx, 'refused', msg, 'action');
 }
 
 export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string): BrowserRowHost {
 	const normalizedRoot = resolve(repoRoot);
 	const servers = new Map<string, ServerEntry>();
 	let browser: Browser | null = null;
-
 	const ensureBrowser = async () => (browser ??= await chromium.launch());
 	const ensureServer = async (pkgDir: string) => {
 		const existing = servers.get(pkgDir);
@@ -148,17 +162,14 @@ export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string):
 	};
 
 	return {
-		async runRow(unitId, caseId, spec): Promise<RowShadowResult> {
+		async runRow(unitId, caseId, spec, evidence): Promise<RowShadowResult> {
+			const base = { unitId, caseId };
+			if (!spec.checks?.length && evidence?.throws === undefined) {
+				return rowRes(base, 'not-expressible', 'No assertions.', 'assertion');
+			}
 			const component = resolve(normalizedRoot, spec.componentFile);
 			if (!component.startsWith(normalizedRoot + sep) || !existsSync(component)) {
-				return {
-					unitId,
-					caseId,
-					lane: 'browser',
-					verdict: 'refused',
-					stage: 'bind/setup',
-					reason: `Missing component file: ${spec.componentFile}`
-				};
+				return rowRes(base, 'refused', `Missing file: ${spec.componentFile}`, 'bind/setup');
 			}
 			const server = await ensureServer(spec.pkgDir);
 			const page = await (await ensureBrowser()).newPage();
@@ -175,7 +186,8 @@ export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string):
 					caseId,
 					errors,
 					initialHistory,
-					screenshotPath
+					screenshotPath,
+					evidence
 				});
 			} catch (err) {
 				const screenshotPath = await captureRowScreenshot(
@@ -184,15 +196,7 @@ export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string):
 					unitId,
 					caseId
 				).catch(() => undefined);
-				return {
-					unitId,
-					caseId,
-					lane: 'browser',
-					verdict: 'refused',
-					stage: 'action',
-					reason: err instanceof Error ? err.message : String(err),
-					screenshotPath
-				};
+				return handleCaughtError({ unitId, caseId, screenshotPath }, err, evidence);
 			} finally {
 				await page.close();
 			}
