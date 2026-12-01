@@ -45,6 +45,7 @@ function gitFixture() {
 	let merged = false;
 	return {
 		checkout: vi.fn(async () => original),
+		defaultBranch: vi.fn(async () => 'main'),
 		base: vi.fn(async () => base),
 		rebase: vi.fn(async () => head),
 		publish: vi.fn(async () => {}),
@@ -109,5 +110,5 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 		false
 	);
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
-	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head);
+	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
 });

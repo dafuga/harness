@@ -130,7 +130,8 @@ async function tryBatch(batch: CheckRequest[], { base, deps, trees }: CheckBatch
 				base,
 				checks: [],
 				elapsedMs: 0,
-				detail: 'The exact candidate is behind main. Rebase the candidate and resubmit.'
+				detail:
+					'The exact candidate is behind the default branch. Rebase the candidate and resubmit.'
 			};
 		}
 		const candidate = combineCandidates(base, batch);
@@ -182,7 +183,7 @@ function trackerResult(request: CheckRequest, result: CheckResult): string {
 	return [
 		`Shared check ${status} on ${hostname()} for ${request.commit} (request ${request.id}).`,
 		mode ? `Mode ${mode}.` : '',
-		tree ? `Tree ${tree} against main ${base}.` : '',
+		tree ? `Tree ${tree} against base ${base}.` : '',
 		status === 'cancelled'
 			? ''
 			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
