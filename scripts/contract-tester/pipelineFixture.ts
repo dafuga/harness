@@ -1,6 +1,9 @@
 import type { BrowserRowSpec } from './browserRowTypes';
 import { FixtureGap, mapAction, mapCheck, record, str } from './pipelineFixtureSteps';
-import type { Answers, FixtureMapping } from './pipelineFixture.types';
+import type { AnswerScope, Answers, FixtureMapping } from './pipelineFixture.types';
+import { placeAt, StandInPathError } from './standInRuntime';
+import { parseModules, StandInGap } from './standInSchema';
+import type { ModuleStandIn } from './standIns.types';
 export type { FixtureMapping } from './pipelineFixture.types';
 
 const FIXTURE_KEYS = [
@@ -11,7 +14,8 @@ const FIXTURE_KEYS = [
 	'children',
 	'path',
 	'actions',
-	'checks'
+	'checks',
+	'modules'
 ];
 
 function list(value: unknown, field: string): unknown[] {
@@ -44,15 +48,27 @@ function mapProps(raw: unknown): Record<string, unknown> {
 	return props as Record<string, unknown>;
 }
 
-function addAnswer(out: Required<Answers>, raw: unknown, field: string, seen: Set<string>): void {
+/** A dotted answer is placed inside a prop: its parents must be objects in `props`, its name free. */
+function claimPath(scope: AnswerScope, prop: string, field: string): void {
+	if (scope.seen.has(prop)) throw new FixtureGap(`${field}.prop`, `${prop} is answered twice.`);
+	scope.seen.add(prop);
+	if (!prop.includes('.')) return;
+	try {
+		placeAt(scope.props, prop, null);
+	} catch (err) {
+		if (!(err instanceof StandInPathError)) throw err;
+		throw new FixtureGap(`${field}.prop`, `${prop} ${err.detail}`);
+	}
+}
+
+function addAnswer(out: Required<Answers>, raw: unknown, field: string, scope: AnswerScope): void {
 	const answer = record(raw, field, ['prop', 'how', 'value']);
 	const prop = str(answer.prop, `${field}.prop`)!;
-	if (seen.has(prop)) throw new FixtureGap(`${field}.prop`, `${prop} is answered twice.`);
-	seen.add(prop);
+	claimPath(scope, prop, field);
 	const value = str(answer.value, `${field}.value`, true);
-	if (answer.how === 'records') {
-		if (value !== null) throw new FixtureGap(`${field}.value`, 'records takes no value.');
-		out.callbacks.push(prop);
+	if (answer.how === 'records' || answer.how === 'pending') {
+		if (value !== null) throw new FixtureGap(`${field}.value`, `${answer.how} takes no value.`);
+		out[answer.how === 'records' ? 'callbacks' : 'pending'].push(prop);
 	} else if (answer.how === 'returns' || answer.how === 'resolves') {
 		out[answer.how][prop] = value === null ? undefined : parseJson(value, `${field}.value`);
 	} else if (answer.how === 'rejects') {
@@ -63,11 +79,27 @@ function addAnswer(out: Required<Answers>, raw: unknown, field: string, seen: Se
 	}
 }
 
-function mapAnswers(raw: unknown): Required<Answers> {
-	const out = { callbacks: [] as string[], returns: {}, resolves: {}, rejects: {} };
-	const seen = new Set<string>();
-	list(raw, 'answers').forEach((answer, i) => addAnswer(out, answer, `answers[${i}]`, seen));
-	return out;
+function mapAnswers(raw: unknown, props: Record<string, unknown>): Answers {
+	const out: Required<Answers> = {
+		callbacks: [],
+		returns: {},
+		resolves: {},
+		rejects: {},
+		pending: []
+	};
+	const scope = { seen: new Set<string>(), props: structuredClone(props) };
+	list(raw, 'answers').forEach((answer, i) => addAnswer(out, answer, `answers[${i}]`, scope));
+	const { pending, ...before } = out;
+	return pending.length ? out : before;
+}
+
+function mapModules(raw: unknown): ModuleStandIn[] {
+	try {
+		return parseModules(raw, 'modules');
+	} catch (err) {
+		if (err instanceof StandInGap) throw new FixtureGap(err.field, err.detail);
+		throw err;
+	}
 }
 
 function mapPath(raw: unknown): string | undefined {
@@ -85,16 +117,23 @@ function buildSpec(raw: unknown): BrowserRowSpec {
 	const checks = list(fixture.checks, 'checks').map((c, i) => mapCheck(c, `checks[${i}]`));
 	if (!checks.length) throw new FixtureGap('checks', 'has no checks.');
 	const path = mapPath(fixture.path);
+	// Mapped in the order the fields were always mapped, so the first gap named stays the same.
+	const pkgDir = packageDir(file);
+	const props = mapProps(fixture.props);
+	const answers = mapAnswers(fixture.answers, props);
+	const actions = list(fixture.actions, 'actions').map((a, i) => mapAction(a, `actions[${i}]`));
+	const modules = mapModules(fixture.modules);
 	return {
-		pkgDir: packageDir(file),
+		pkgDir,
 		componentFile: file,
-		props: mapProps(fixture.props),
-		...mapAnswers(fixture.answers),
+		props,
+		...answers,
 		bindings,
 		...(children !== null ? { snippets: { children } } : {}),
 		...(path ? { path } : {}),
-		actions: list(fixture.actions, 'actions').map((a, i) => mapAction(a, `actions[${i}]`)),
-		checks
+		actions,
+		checks,
+		...(modules.length ? { modules } : {})
 	};
 }
 

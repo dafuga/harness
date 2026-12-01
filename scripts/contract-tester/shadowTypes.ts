@@ -27,6 +27,12 @@ export interface NodeSsrSpec {
 	componentFile: string;
 	props?: Record<string, unknown>;
 	snippets?: Record<string, string>;
+	/** Stand-in functions placed in `props`; validated by standInSchema.ts. */
+	functions?: unknown;
+	/** Props made by calling a real export; validated by standInSchema.ts. */
+	builds?: unknown;
+	/** Module files replaced for this render; validated by standInSchema.ts. */
+	modules?: unknown;
 	checks: NodeSsrCheck[];
 }
 
@@ -59,7 +65,10 @@ export interface LockedTaskDoc {
 export interface RowShadowResult {
 	unitId: string;
 	caseId: string;
+	/** The lane the row declares in `evidence.lane`. */
 	lane: 'node' | 'browser';
+	/** The lane that decided the row, when it is not the declared one. */
+	decidedBy?: 'node' | 'browser';
 	verdict: ShadowVerdict;
 	stage?: FailureStage;
 	reason: string;

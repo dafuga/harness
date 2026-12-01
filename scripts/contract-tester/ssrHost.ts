@@ -37,9 +37,8 @@ async function stopWorker(proc: ChildProcessWithoutNullStreams | null): Promise<
 }
 
 function toOutcome(res: SsrWorkerResponse): SsrOutcome {
-	return res.ok
-		? { kind: 'ok', body: res.body ?? '', head: res.head ?? '' }
-		: { kind: 'threw', error: res.error };
+	if (res.ok) return { kind: 'ok', body: res.body ?? '', head: res.head ?? '' };
+	return 'setup' in res ? { kind: 'setup', fault: res.setup } : { kind: 'threw', error: res.error };
 }
 
 /** Runs every render in a child process that is killed (SIGKILL) when a deadline passes. */

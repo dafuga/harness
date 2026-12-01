@@ -31,16 +31,17 @@ globalThis.__contractMount = async (spec) => {
     throw error;
   }
 };
-const mountCase = async ({file, props, callbacks = [], returns = {}, resolves = {}, rejects = {}, snippets = {}, bindings = []}) => {
+const mountCase = async ({file, props, callbacks = [], returns = {}, resolves = {}, rejects = {}, pending = [], snippets = {}, bindings = []}) => {
   const module = await import(/* @vite-ignore */ file);
   globalThis.__contractModule = module;
   const Component = module.default;
   const answers = [returns, resolves, rejects].flatMap((given) => Object.keys(given));
-  for (const name of new Set([...callbacks, ...answers])) {
+  for (const name of new Set([...callbacks, ...answers, ...pending])) {
     globalThis.contractCalls[name] = [];
     place(props, name, (...args) => {
       const safe = args.map((arg) => arg instanceof Event ? {type: arg.type, defaultPrevented: arg.defaultPrevented} : arg);
       globalThis.contractCalls[name].push(safe);
+      if (pending.includes(name)) return new Promise(() => {});
       if (name in rejects) return Promise.reject(new Error(rejects[name]));
       return name in resolves ? Promise.resolve(resolves[name]) : returns[name];
     });

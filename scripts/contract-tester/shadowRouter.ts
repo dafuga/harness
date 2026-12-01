@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';
 import { runBrowserLaneRow } from './browserRowRoute';
 import { decideCallRow } from './callRow';
-import { detectLaneFault } from './laneFaults';
+import { decidingLane, detectLaneFault } from './laneFaults';
 import { countVerdicts } from './requireAll';
 import { checkPlainNodeRenderRow, createSsrHost, type SsrHost } from './nodeRenderCheck';
 import type { LockedRow, LockedTaskDoc, ModuleShadowSummary, RowShadowResult } from './shadowTypes';
@@ -24,6 +24,17 @@ function parseLockedRows(doc: LockedTaskDoc): LockedRow[] {
 	return Array.isArray(spec.exampleTests) ? spec.exampleTests : [];
 }
 
+/** A node-lane row the browser decides keeps its declared lane and names the lane that decided. */
+async function decideInBrowser(
+	host: BrowserRowHost,
+	unitId: string,
+	row: LockedRow
+): Promise<RowShadowResult> {
+	const decided = await runBrowserLaneRow(host, unitId, row);
+	if (row.evidence?.lane === 'browser') return decided;
+	return { ...decided, lane: 'node', decidedBy: 'browser' };
+}
+
 async function evaluateRow(
 	unitId: string,
 	row: LockedRow,
@@ -35,7 +46,7 @@ async function evaluateRow(
 	if ((info.typeOnly || row.typeCheck !== undefined) && info.sources.length > 0) {
 		return proveTypeOnlyRow(unitId, row, info.sources);
 	}
-	if (lane === 'browser') return runBrowserLaneRow(hosts.browser, unitId, row);
+	if (decidingLane(row) === 'browser') return decideInBrowser(hosts.browser, unitId, row);
 	const fault = detectLaneFault(unitId, row);
 	if (fault) return fault;
 

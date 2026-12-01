@@ -1,16 +1,29 @@
 import { once } from 'node:events';
 import { createServer as createHttpServer, type Server } from 'node:http';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import type { Page } from 'playwright';
-import { createServer, searchForWorkspaceRoot, type Connect, type ViteDevServer } from 'vite';
+import {
+	createServer,
+	searchForWorkspaceRoot,
+	type Connect,
+	type Plugin,
+	type ViteDevServer
+} from 'vite';
 import { captureErrorsInPage } from './browserRowErrors';
 import { MOUNT_SCRIPT, MOUNT_SOURCE, OBSERVED_ACTIONS } from './browserRowMountSource';
 import type { BrowserRowSpec } from './browserRowTypes';
 import type { ServerEntry } from './browserRowLane.types';
+import { STAND_IN_RUNTIME } from './standInVitePlugin';
 export type { ServerEntry } from './browserRowLane.types';
 
-export async function startPackageServer(repoRoot: string, pkgDir: string): Promise<ServerEntry> {
+/** `standIns` are the module stand-in plugins of the one row a server of its own is started for. */
+export async function startPackageServer(
+	repoRoot: string,
+	pkgDir: string,
+	standIns: Plugin[] = []
+): Promise<ServerEntry> {
 	const workspace = resolve(repoRoot, pkgDir);
+	const allow = [repoRoot, workspace, searchForWorkspaceRoot(workspace), dirname(STAND_IN_RUNTIME)];
 	let serve: Connect.Server | undefined;
 	const http = createHttpServer((req, res) => serve?.(req, res));
 	const prev = process.cwd();
@@ -24,10 +37,11 @@ export async function startPackageServer(repoRoot: string, pkgDir: string): Prom
 				middlewareMode: true,
 				watch: null,
 				hmr: false,
-				fs: { allow: [repoRoot, workspace, searchForWorkspaceRoot(workspace)] }
+				fs: { allow }
 			},
 			appType: 'custom',
 			plugins: [
+				...standIns,
 				{
 					name: 'harness-contract-browser-row',
 					configureServer({ middlewares }) {
@@ -53,6 +67,12 @@ export async function startPackageServer(repoRoot: string, pkgDir: string): Prom
 	const addr = http.address();
 	if (!addr || typeof addr === 'string') throw new Error('Failed to bind browser row server.');
 	return { http, vite, url: `http://127.0.0.1:${addr.port}` };
+}
+
+export async function closeServerEntry(entry: ServerEntry): Promise<void> {
+	entry.http.closeAllConnections();
+	if (entry.http.listening) await new Promise<void>((done) => entry.http.close(() => done()));
+	await entry.vite.close();
 }
 
 /**

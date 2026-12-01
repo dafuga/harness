@@ -52,6 +52,10 @@ export interface BrowserRowSpec {
 	returns?: Record<string, unknown>;
 	resolves?: Record<string, unknown>;
 	rejects?: Record<string, string>;
+	/** Function props that return a promise which never settles. */
+	pending?: string[];
+	/** Module files replaced for this mount; validated by standInSchema.ts. */
+	modules?: unknown;
 	snippets?: Record<string, string>;
 	bindings?: string[];
 	path?: string;

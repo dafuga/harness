@@ -104,13 +104,174 @@ In `--shadow` mode, a row with `evidence.lane: "node"` and an `ssr` field is dec
 
 ```json
 {
+	"caseId": "title-rendered",
+	"evidence": { "lane": "node", "values": ["Sort items", false], "throws": null },
+	"ssr": {
+		"pkgDir": "packages/reports",
+		"componentFile": "packages/reports/src/components/shared-primitives/Select.svelte",
+		"props": { "label": "Sort", "title": "Sort items" },
+		"snippets": { "children": "<option value=\"\">None</option>" },
+		"checks": [
+			{ "kind": "attr", "selector": "select", "name": "title", "equals": "Sort items" },
+			{ "kind": "hasClass", "selector": "span.report-select", "name": "compact", "equals": false }
+		]
+	}
+}
+```
+
+- `pkgDir` is the package folder of the component; `componentFile` is a source file the unit owns, repo-relative. `props` is plain JSON. `snippets` maps a snippet prop name to HTML text; leave it out when the component takes none.
+- What JSON cannot hold is given by three optional fields, described below: `functions` (a member the component calls), `builds` (a prop made by real code) and `modules` (a replacement for a module the component imports).
+- Check kinds: `count` (number of elements matching the selector), `text` (exact trimmed text of the one matching element), `attr` (`name`, `equals` a string, or `null` for an absent attribute), `hasAttr` (`name`, `equals` true or false), `hasClass` (`name`, `equals` true or false).
+- Selectors: tag, `.class`, `#id`, `[attr]`, `[attr="value"]` and the other attribute operators, compounds, descendant and child combinators, and comma lists. Anything else is `not-expressible`.
+- Every check yields one observed value, in order. `evidence.values` must be exactly that list: here `["Sort items", false]`.
+- A component that throws while rendering is decided against `evidence.throws` (`{ "className", "message" }`, real class and exact message).
+- A row that needs a click, typing, a recorded callback, a two-way prop, an effect or a settled promise is a browser row, not a node render row. The server render never runs `onMount` or `$effect`, and it shows only the first, pending state of `{#await}`.
+
+### Which to use
+
+| The component...                                                              | Give it                                                                                  |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| only reads data from its props                                                | plain `props`                                                                            |
+| calls a member of a prop (`evidence.url(...)`, `workspace.path()`)            | `functions`                                                                              |
+| takes a store with many members (`workspace`)                                 | `builds`: build the real store, set fields with `assign`, then override with `functions` |
+| creates its own store or service from an import (`createProjectAgentStore()`) | `modules`                                                                                |
+| must run an effect, be clicked, or show what a promise settles to             | a browser `fixture` (see "Browser rows"), not `ssr`                                      |
+
+The tester never guesses. Stand-in data that cannot be applied exactly makes the row `not-expressible`, and a row that names a wrong file or export is a `contract-defect`. The reason starts with `Cannot use` and names the field, for example `Cannot use ssr.functions[0].path: workspace.path already holds a value.`
+
+### `functions`: a member the component calls
+
+`ssr.functions` is a list of:
+
+```json
+{ "path": "workspace.path", "how": "returns", "value": "/p/1", "functions": [] }
+```
+
+| Field       | Meaning                                                                                                                                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `path`      | Dotted path into `props`. The last name becomes a function. A path of one name (`"format"`) defines the prop itself.                                                                                                             |
+| `how`       | `returns`: returns `value`. `resolves`: returns a promise resolved with `value`. `rejects`: returns a promise rejected with `new Error(value)`. `pending`: returns a promise that never settles.                                 |
+| `value`     | JSON. Every call gets its own deep copy. Leave it out to return or resolve `undefined`. With `rejects` it must be a string (the error message). With `pending` it must be absent or `null`.                                      |
+| `functions` | Optional, only with `returns` or `resolves` and an object `value`: the same shape again, with paths relative to the returned or resolved value. Use it when the component calls a member of what a function returns (`a().b()`). |
+
+Path rules (a row that breaks one is `not-expressible`, and the reason names the path):
+
+- Every parent name must already be an object in `props`. A missing parent (`parent workspace.bridge is missing`) and a parent that is a string, number, array or `null` are refused. Write the parent as `{}` in `props`.
+- The last name must be free: a path that already holds a value in `props`, even `null`, is refused.
+- A path may be given only once.
+- Arguments are ignored and calls are not recorded. A check on the arguments or the number of calls is a browser row.
+
+RuntimeAudio calls `evidence.url(side, file)` inside `{#await}`. A promise that never settles keeps the loading text:
+
+```json
+{
+	"caseId": "loading-text",
+	"evidence": { "lane": "node", "values": ["Reading the clip…"], "throws": null },
+	"ssr": {
+		"pkgDir": "packages/desktop",
+		"componentFile": "packages/desktop/src/components/reports-media/RuntimeAudio.svelte",
+		"props": {
+			"result": {
+				"scope": { "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "parent": null },
+				"evidence": {
+					"mode": "current",
+					"before": null,
+					"after": {
+						"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"record": null,
+						"captures": [
+							{
+								"scenario": "greeting",
+								"state": "default",
+								"usable": true,
+								"current": true,
+								"capture": {
+									"kind": "audio",
+									"evidence": "clip",
+									"status": "passed",
+									"media": "media/greeting.wav",
+									"path": "media/greeting.wav",
+									"mediaType": "audio/wav"
+								}
+							}
+						]
+					},
+					"scenarios": []
+				}
+			},
+			"evidence": {}
+		},
+		"functions": [{ "path": "evidence.url", "how": "pending" }],
+		"checks": [{ "kind": "text", "selector": "p.muted", "equals": "Reading the clip…" }]
+	}
+}
+```
+
+`evidence` is written as `{}` in `props` so that `evidence.url` has a parent. A function whose result has members of its own:
+
+```json
+{
+	"path": "workspace.bridge.snapshot",
+	"how": "returns",
+	"value": { "title": "Alpha" },
+	"functions": [{ "path": "refresh", "how": "resolves", "value": null }]
+}
+```
+
+### `builds`: a prop made by real code
+
+`ssr.builds` is a list of:
+
+```json
+{
+	"path": "workspace",
+	"file": "packages/desktop/src/lib/stores/projects-sessions/workspace.svelte.ts",
+	"export": "createWorkspaceStore",
+	"args": [],
+	"assign": { "pinned": false }
+}
+```
+
+- The value at `path` is `export(...args)`, called once for the render, with every key of `assign` then set on the result (`result[key] = value`). `args` and `assign` are JSON; both are optional. The call is synchronous: a promise it returns is not awaited.
+- `path` follows the path rules above: its parents are objects in `props` and it holds no value in `props`. Do not also put the prop in `props`.
+- `file` is repo-relative with its real extension (`workspace.svelte.ts`, not `workspace.svelte`). It is loaded through the same Vite server as the component, so runes and package aliases work.
+- `functions` are applied after `builds`. A `functions` path below a built path (`workspace.path`) may replace a member the built value already has. Its parents only need to be objects on the built value.
+- `contract-defect`: `file` does not exist or leaves the repository; `file` is owned by the unit under test; `export` is missing or is not a function; the call throws (the reason carries the message); `assign` cannot be set.
+
+NavBar reads many members of `workspace`, so the real store is built and given a snapshot:
+
+```json
+{
 	"caseId": "account-default-absent",
 	"evidence": { "lane": "node", "values": [0, false], "throws": null },
 	"ssr": {
 		"pkgDir": "packages/desktop",
 		"componentFile": "packages/desktop/src/components/projects-sessions/nav-bar/NavBar.svelte",
-		"props": { "workspace": { "name": "Demo" } },
-		"snippets": { "children": "<span>inside</span>" },
+		"props": {},
+		"builds": [
+			{
+				"path": "workspace",
+				"file": "packages/desktop/src/lib/stores/projects-sessions/workspace.svelte.ts",
+				"export": "createWorkspaceStore",
+				"args": [],
+				"assign": {
+					"snapshot": {
+						"project": { "name": "Alpha", "root": "/alpha", "id": "local-alpha" },
+						"revision": {
+							"branch": "main",
+							"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"atTip": true
+						},
+						"branches": [],
+						"commits": [],
+						"entities": [],
+						"writable": true
+					},
+					"pinned": false
+				}
+			}
+		],
 		"checks": [
 			{ "kind": "count", "selector": "div.account", "equals": 0 },
 			{ "kind": "hasClass", "selector": "header", "name": "with-account", "equals": false }
@@ -119,12 +280,81 @@ In `--shadow` mode, a row with `evidence.lane: "node"` and an `ssr` field is dec
 }
 ```
 
-- `pkgDir` is the package folder of the component; `componentFile` is a source file the unit owns, repo-relative. `props` is plain JSON (no functions). `snippets` maps a snippet prop name to HTML text; leave it out when the component takes none.
-- Check kinds: `count` (number of elements matching the selector), `text` (exact trimmed text of the one matching element), `attr` (`name`, `equals` a string, or `null` for an absent attribute), `hasAttr` (`name`, `equals` true or false), `hasClass` (`name`, `equals` true or false).
-- Selectors: tag, `.class`, `#id`, `[attr]`, `[attr="value"]` and the other attribute operators, compounds, descendant and child combinators, and comma lists. Anything else is `not-expressible`.
-- Every check yields one observed value, in order. `evidence.values` must be exactly that list: here `[0, false]`.
-- A component that throws while rendering is decided against `evidence.throws` (`{ "className", "message" }`, real class and exact message).
-- A row that needs a click, typing, a callback or a two-way prop is a browser row, not a node render row.
+To change one member of the built store, add for example `"functions": [{ "path": "workspace.path", "how": "returns", "value": "/p/1" }]`.
+
+### `modules`: a replacement for an imported module
+
+`ssr.modules` is a list of:
+
+```json
+{
+	"file": "packages/desktop/src/lib/stores/agents-providers/projectAgent.svelte.ts",
+	"exports": { "LIMIT": 3 },
+	"functions": [{ "path": "createProjectAgentStore", "how": "returns", "value": {} }]
+}
+```
+
+- For this one render, every import that resolves to `file`, from the component or from anything it imports, gets only the listed exports. `exports` maps an export name to a JSON constant. `functions` has the shape described above, with `path` the export name. `default` is allowed as a name. A dotted `functions` path places a function inside an object listed in `exports`.
+- `file` is repo-relative with its real extension, whatever the import statement says (`'../../lib/stores/agents-providers/projectAgent.svelte'` is the file `projectAgent.svelte.ts`).
+- The row is rendered on a server of its own, so the stand-in never reaches another row, and the next row sees the real module again.
+- `not-expressible`: the same `file` twice; an export named twice (in `exports` and `functions`, or twice in `functions`); an entry with no exports; an unknown key.
+- `contract-defect`: `file` does not exist or leaves the repository; `file` is the rendered component or any file owned by the unit under test (a row may not replace the code it checks); the rendered code imports a name the stand-in does not list (the reason names the importing file and the name). List every name that is imported, not only the ones the check reads.
+
+ProjectAgent creates its store itself with `createProjectAgentStore(workspace)`. The stand-in returns the store state the check is about; `workspace` is still the real store:
+
+```json
+{
+	"caseId": "error-alert",
+	"evidence": { "lane": "node", "values": ["Failed"], "throws": null },
+	"ssr": {
+		"pkgDir": "packages/desktop",
+		"componentFile": "packages/desktop/src/components/agents-providers/ProjectAgent.svelte",
+		"props": { "open": true },
+		"builds": [
+			{
+				"path": "workspace",
+				"file": "packages/desktop/src/lib/stores/projects-sessions/workspace.svelte.ts",
+				"export": "createWorkspaceStore"
+			}
+		],
+		"modules": [
+			{
+				"file": "packages/desktop/src/lib/stores/agents-providers/projectAgent.svelte.ts",
+				"functions": [
+					{
+						"path": "createProjectAgentStore",
+						"how": "returns",
+						"value": {
+							"allowed": true,
+							"messages": [],
+							"asked": "",
+							"said": "",
+							"status": "",
+							"error": "Failed",
+							"notice": "",
+							"saved": null,
+							"active": false,
+							"runId": null,
+							"modes": [],
+							"providers": [],
+							"approved": []
+						},
+						"functions": [
+							{ "path": "listen", "how": "returns" },
+							{ "path": "loadProviders", "how": "resolves" },
+							{ "path": "comment", "how": "resolves" },
+							{ "path": "send", "how": "resolves" },
+							{ "path": "cancel", "how": "resolves" }
+						]
+					}
+				],
+				"exports": {}
+			}
+		],
+		"checks": [{ "kind": "text", "selector": "p[role=alert]", "equals": "Failed" }]
+	}
+}
+```
 
 ## Browser rows
 
@@ -148,11 +378,45 @@ A browser row written by the contract pipeline carries a `fixture`:
 ```
 
 - `props` is the JSON text of the props object. A two-way prop named in `bindings` needs an initial value in `props` when the component gives it a default.
-- `answers`: a function prop and what it does: `records` (only counts calls), `returns`, `resolves` (`value` is JSON text), `rejects` (`value` is the error message).
+- `answers`: a function prop and what it does: `records` (only counts calls), `returns`, `resolves` (`value` is JSON text), `rejects` (`value` is the error message), `pending` (a promise that never settles; `value` is `null`). Every answered function also records its calls.
+- `answers[].prop` may be a dotted path such as `evidence.url`, for a function inside a prop object. The path rules of a node render row apply: every parent must be an object in `props` (write `"evidence": {}`), the last name must hold no value in `props`, and a path is answered once. A `calls` or `lastCallFirstArgument` check names the same dotted path in `of`.
+- `modules` (optional) replaces imported modules for this one mount. It has the shape and the refusal rules of `ssr.modules` in "Node render rows"; the reason names `modules[...]`.
 - `actions`: `click`, `fill`, `press`, `select`, each on a target given by `role` + `name`, or by `selector`.
 - `checks` `read`: `count`, `text`, `attribute` (`of` names it; `expect: null` means absent), `value`, `visible`, `calls` (`of` names the recorded prop), `lastCallFirstArgument`, `bound` (`of` names the two-way prop), `path`, `historyAdded`. `expect` is a string, number, boolean or null and is compared exactly.
 
 In `--shadow` mode, a row with `evidence.lane: "browser"` is decided from its structured `browser` spec, or else from the contract pipeline's `fixture` (mapped by `pipelineFixture.ts`). A fixture field that cannot be mapped exactly makes the row `not-expressible`, and the reason names the field. A row whose fixture is `null` is `not-expressible`.
+
+A row with `evidence.lane: "node"` that has no `ssr` field but carries a non-null `fixture` (or a `browser` spec) is also decided by the browser lane, by the same rules. Its result keeps `"lane": "node"` and adds `"decidedBy": "browser"`. Use this for a check whose locked lane is `node` but which needs an effect, a click or a settled promise. A node row that has `ssr` is decided by the server render and its `fixture` is ignored, so leave `ssr` out of such a row. A node row with `ssr` and a `browser` spec that clicks, types or selects is a `contract-defect`. A node row with neither `ssr` nor browser data is `not-expressible`.
+
+RuntimeAudio shows the error text only after `evidence.url(...)` has rejected, which the server render never shows. The row keeps its locked lane and is given a `fixture`:
+
+```json
+{
+	"caseId": "clip-error",
+	"evidence": { "lane": "node", "values": ["boom"], "throws": null },
+	"fixture": {
+		"file": "packages/desktop/src/components/reports-media/RuntimeAudio.svelte",
+		"props": "{\"result\":{\"scope\":{\"commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"parent\":null},\"evidence\":{\"mode\":\"current\",\"before\":null,\"after\":{\"commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"record\":null,\"captures\":[{\"scenario\":\"greeting\",\"state\":\"default\",\"usable\":true,\"current\":true,\"capture\":{\"kind\":\"audio\",\"evidence\":\"clip\",\"status\":\"passed\",\"media\":\"media/greeting.wav\",\"path\":\"media/greeting.wav\",\"mediaType\":\"audio/wav\"}}]},\"scenarios\":[]}},\"evidence\":{}}",
+		"answers": [{ "prop": "evidence.url", "how": "rejects", "value": "boom" }],
+		"bindings": [],
+		"children": null,
+		"path": null,
+		"actions": [],
+		"checks": [
+			{
+				"read": "text",
+				"role": null,
+				"name": null,
+				"selector": "p.runtime-audio-runtime-gap > span:last-child",
+				"of": null,
+				"expect": "boom"
+			}
+		]
+	}
+}
+```
+
+`props` is the JSON text of the same props as the `loading-text` example in "Node render rows".
 
 - The row may mount only a source file its unit owns (`owns.source` in `specification/units/<id>.json`). Any other file is a `contract-defect`.
 - Role names and text match exactly. A text, value or attribute read must match exactly one element.

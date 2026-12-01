@@ -1,6 +1,7 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { OwnedSourcesLookup } from './browserRowLane.types';
 import type { CheckedErrorShape } from './lockedEvidence.types';
+import type { SsrStandIns, StandInFault } from './standIns.types';
 
 export interface SsrRenderRequest {
 	pkgDir: string;
@@ -9,11 +10,15 @@ export interface SsrRenderRequest {
 	props?: Record<string, unknown>;
 	snippets?: Record<string, string>;
 	throwsName?: string | null;
+	/** Validated `functions`, `builds` and `modules` of the row. */
+	standIns?: SsrStandIns;
 }
 
 export type SsrOutcome =
 	| { kind: 'ok'; body: string; head: string }
 	| { kind: 'threw'; error: CheckedErrorShape }
+	/** The row's stand-in data could not be applied in the worker. */
+	| { kind: 'setup'; fault: StandInFault }
 	| { kind: 'timeout'; phase: 'load' | 'render'; ms: number }
 	| { kind: 'crashed'; reason: string };
 

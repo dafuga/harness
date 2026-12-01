@@ -16,11 +16,13 @@ import {
 	type OwnedSourcesLookup
 } from './browserRowOwnership';
 import {
+	closeServerEntry,
 	initTrustedTracking,
 	setupRoutes,
 	startPackageServer,
 	type ServerEntry
 } from './browserRowServer';
+import { rowServer } from './browserRowStandIns';
 import type { BrowserRowSpec } from './browserRowTypes';
 import type { FailureStage, LockedEvidence, RowShadowResult } from './shadowTypes';
 import type {
@@ -54,6 +56,7 @@ function mountPayload(component: string, spec: BrowserRowSpec) {
 		returns: spec.returns ?? {},
 		resolves: spec.resolves ?? {},
 		rejects: spec.rejects ?? {},
+		pending: spec.pending ?? [],
 		snippets: spec.snippets ?? {},
 		bindings: spec.bindings ?? []
 	};
@@ -101,23 +104,42 @@ async function runRowIn(host: HostState, row: RowInput): Promise<RowShadowResult
 	}
 	const file = checkComponentFile(host.root, unitId, spec, host.owned(unitId));
 	if (!('component' in file)) return rowRes(ids, file.verdict, file.reason, 'bind/setup');
-	const server = await host.ensureServer(spec.pkgDir);
+	const server = await rowServer(host, unitId, spec, file.component);
+	if ('verdict' in server) return rowRes(ids, server.verdict, server.reason, 'bind/setup');
+	try {
+		const judged = await runOnPage(host, { ...row, evidence }, server.url, file.component);
+		// An import the row's stand-in does not provide is the row's fault, whatever was observed.
+		return server.faults.length
+			? rowRes(ids, 'contract-defect', `Cannot use ${server.faults[0]}`, 'bind/setup')
+			: judged;
+	} finally {
+		await server.release();
+	}
+}
+
+async function runOnPage(
+	host: HostState,
+	row: RowInput,
+	url: string,
+	component: string
+): Promise<RowShadowResult> {
+	const { unitId, caseId, spec, evidence } = row;
 	const page = await host.newPage();
 	const errors: Error[] = [];
 	page.setDefaultTimeout(host.timeoutMs);
 	page.on('pageerror', (err) => errors.push(err));
-	await initTrustedTracking(page);
-	await setupRoutes(page, spec);
 	const run: Run = {
-		...{ page, url: server.url, component: file.component, spec },
+		...{ page, url, component, spec },
 		...{ stepMs: host.timeoutMs, mountMs: host.mountMs, progress: { stage: 'mount' } }
 	};
 	const shoot = () => captureRowScreenshot(page, host.screenshotsDir, unitId, caseId);
+	await initTrustedTracking(page);
+	await setupRoutes(page, spec);
 	try {
 		const initialHistory = await mountAndAct(run);
 		const screenshotPath = await shoot();
-		const ctx = { ...ids, errors, initialHistory, screenshotPath, evidence, timing: host.timing };
-		return await evaluateRowOutcome(page, spec, ctx);
+		const ctx = { unitId, caseId, errors, initialHistory, screenshotPath, evidence };
+		return await evaluateRowOutcome(page, spec, { ...ctx, timing: host.timing });
 	} catch (err) {
 		const screenshotPath = await shoot().catch(() => undefined);
 		// A mount failure is judged on the page-side copy, whose class was checked in the page.
@@ -125,7 +147,7 @@ async function runRowIn(host: HostState, row: RowInput): Promise<RowShadowResult
 			? undefined
 			: await readCheckedPageError(page, evidence?.throws);
 		return handleCaughtError(
-			{ ...ids, screenshotPath },
+			{ unitId, caseId, screenshotPath },
 			checked ?? err,
 			run.progress.stage,
 			evidence
@@ -136,11 +158,7 @@ async function runRowIn(host: HostState, row: RowInput): Promise<RowShadowResult
 }
 
 async function closeServers(servers: Map<string, ServerEntry>): Promise<void> {
-	for (const entry of servers.values()) {
-		entry.http.closeAllConnections();
-		if (entry.http.listening) await new Promise<void>((done) => entry.http.close(() => done()));
-		await entry.vite.close();
-	}
+	for (const entry of servers.values()) await closeServerEntry(entry);
 	servers.clear();
 }
 

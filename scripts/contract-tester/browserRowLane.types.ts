@@ -105,6 +105,13 @@ export type CheckOf<K extends BrowserCheck['kind']> = Extract<BrowserCheck, { ki
 
 export type Single<T> = { ok: true; value: T } | { ok: false; result: BrowserCheckResult };
 
+/** Where one row is mounted from; `faults` are stand-in import faults recorded by that server. */
+export interface RowServer {
+	url: string;
+	faults: string[];
+	release(): Promise<void>;
+}
+
 export interface ServerEntry {
 	http: Server;
 	vite: ViteDevServer;
