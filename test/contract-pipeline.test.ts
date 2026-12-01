@@ -1,8 +1,10 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { taskInputSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
+import { z } from 'zod';
+import { modelCaller } from '../scripts/contract-pipeline/modelCalls';
 import { verifyOwnedCoverage } from '../scripts/h12bs4-pilot-coverage';
 import { GitAdapter } from '../src/adapters/git-source-history/GitAdapter';
 import { loadScope } from '../scripts/contract-pipeline/loadScope';
@@ -188,4 +190,44 @@ it('rejects an uncovered changed function and an unchanged source without execut
 	expect(verifyOwnedCoverage(tmp, 'HEAD', [path], report)).toEqual([
 		{ path, changed: true, functions: ['owner:1'], lines: [2] }
 	]);
+});
+
+it('lets a healthy three-module write finish after thirty silent seconds and still kills a stall', async () => {
+	vi.useFakeTimers();
+	try {
+		let stalled = false;
+		const call = modelCaller(100, {
+			options,
+			record: () => undefined,
+			prefix: () => undefined,
+			cache: new Map(),
+			io: {
+				report: () => undefined,
+				peer: async () => undefined,
+				model: async ({ onOutput }) => {
+					onOutput?.();
+					return new Promise((resolve) => {
+						if (!stalled)
+							setTimeout(
+								() => resolve({ model: 'claude-sonnet-5-5', data: 'healthy', costUsd: 0 }),
+								83_250
+							);
+					});
+				}
+			}
+		});
+		const healthy = expect(
+			call('write', z.string(), 'MOCK', undefined, { unitCount: 3 })
+		).resolves.toBe('healthy');
+		await vi.advanceTimersByTimeAsync(83_250);
+		await healthy;
+		stalled = true;
+		const silent = expect(
+			call('write', z.string(), 'MOCK', undefined, { unitCount: 3 })
+		).rejects.toThrow('no stream output for 100 seconds');
+		await vi.advanceTimersByTimeAsync(100_000);
+		await silent;
+	} finally {
+		vi.useRealTimers();
+	}
 });

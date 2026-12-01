@@ -180,8 +180,8 @@ async function acceptVerified(
 	return evidence;
 }
 
-test.each(['repaired', 'exhausted'] as const)(
-	'declared checks retain each round and resume the same provider session (%s)',
+test.each(['repaired', 'exhausted', 'fresh-haiku'] as const)(
+	'declared checks retain each round and repair in the same worktree (%s)',
 	assertDeclaredTaskCheck,
 	30000
 );

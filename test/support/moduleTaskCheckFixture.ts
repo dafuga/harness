@@ -9,7 +9,7 @@ import { taskEvents } from '../../src/services/agents-providers/module-task-anal
 import { taskRunRecords } from '../../src/services/agents-providers/module-task-analytics-service/taskRunRecords';
 import { observedTaskOperation } from './taskProfiles';
 
-export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted') {
+export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted' | 'fresh-haiku') {
 	const f = await moduleTaskFixture();
 	try {
 		const service = new ModuleTaskService(f.root);
@@ -22,14 +22,19 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 				"const file = (await import('node:fs')).readFileSync('src/orders.ts', 'utf8'); if (!file.includes('orders = 3')) { console.error('Expected order count 3'); process.exit(1); }"
 			]
 		};
-		await service.add(JSON.parse(await readFile(await f.input({ check }), 'utf8')));
-		const { runner, calls, sessionId } = checkedTaskRunner(outcome === 'repaired');
+		const fresh = outcome === 'fresh-haiku';
+		const repaired = outcome !== 'exhausted';
+		const model = fresh ? 'claude-haiku-5-5' : 'gpt-6-luna';
+		const definition = JSON.parse(await readFile(await f.input({ check, model }), 'utf8'));
+		await service.add(definition);
+		const { runner, calls, sessionId } = checkedTaskRunner(repaired, fresh);
 		expect(await new ModuleTaskWorkerService(f.root, runner).once('owner')).toMatchObject({
 			status: 'blocked'
 		});
 		expect(calls).toHaveLength(0);
 		const worker = new ModuleTaskWorkerService(f.root, runner, undefined, {
-			allowTaskChecks: true
+			allowTaskChecks: true,
+			freshHaikuCheckRepair: fresh
 		});
 		const result = await observedTaskOperation(
 			'service.agents-providers-module-task-worker',
@@ -37,7 +42,6 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 			() => worker.once('owner')
 		);
 		const shown = (await service.show('orders-validation')).task;
-		const repaired = outcome === 'repaired';
 		expect(result.status).toBe(repaired ? 'review' : 'failed');
 		expect(shown.result?.checkRounds).toMatchObject(
 			repaired
@@ -55,8 +59,14 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 		expect(shown.result?.checkpointCommit).toMatch(/^[a-f0-9]{40}$/);
 		expect(calls[0].command).not.toContain('resume');
 		for (const call of calls.slice(1)) {
-			expect(call.command).toContain('resume');
-			expect(call.command).toContain(sessionId);
+			if (fresh) {
+				expect(call.command).not.toContain('--resume');
+				expect(call.command).toContain(model);
+				expect(call.prompt).toContain(definition.wantedContract.responsibility);
+			} else {
+				expect(call.command).toContain('resume');
+				expect(call.command).toContain(sessionId);
+			}
 			expect(call.prompt).toContain('Expected order count 3');
 			expect(call.cwd).toBe(calls[0].cwd);
 		}
@@ -65,7 +75,7 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 	}
 }
 
-function checkedTaskRunner(repair: boolean) {
+function checkedTaskRunner(repair: boolean, fresh: boolean) {
 	const sessionId = '4de9edbc-d14a-4e0a-84aa-e95d62c17895';
 	const calls: { command: string[]; prompt: string; cwd: string }[] = [];
 	const runner = new ModuleTaskRunnerAdapter(async (command, { prompt, cwd }) => {
@@ -74,10 +84,18 @@ function checkedTaskRunner(repair: boolean) {
 		await writeFile(join(cwd, 'src/orders.ts'), `export const orders = ${orders};\n`);
 		return {
 			code: 0,
-			stdout: [
-				JSON.stringify({ type: 'thread.started', thread_id: sessionId }),
-				JSON.stringify({ type: 'turn.completed', model: 'gpt-6-luna' })
-			].join('\n')
+			stdout: (fresh
+				? [
+						{ type: 'system', subtype: 'init', model: 'claude-haiku-5-5' },
+						{ type: 'result', subtype: 'success', result: 'Repaired source' }
+					]
+				: [
+						{ type: 'thread.started', thread_id: sessionId },
+						{ type: 'turn.completed', model: 'gpt-6-luna' }
+					]
+			)
+				.map((event) => JSON.stringify(event))
+				.join('\n')
 		};
 	});
 	return { runner, calls, sessionId };
