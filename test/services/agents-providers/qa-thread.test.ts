@@ -101,19 +101,13 @@ describe('QaThreadService', () => {
 			stagingUrl: 'https://s.test',
 			stagingBranch: 'staging'
 		});
-		expect(await service.handleLabel({ eventId: 'e1', issue: 5 })).toMatchObject({
-			status: 'posted'
-		});
-		expect(await service.handleLabel({ eventId: 'e1', issue: 5 })).toEqual({
-			status: 'skipped',
-			reason: 'duplicate'
-		});
-		expect(await service.handleLabel({ eventId: 'e2', issue: 5 })).toEqual({
-			status: 'skipped',
-			reason: 'duplicate'
-		});
-		expect(posts).toHaveLength(1);
+		const duplicate = { status: 'skipped', reason: 'duplicate' };
+		const deliver = (eventId: string) => service.handleLabel({ eventId, issue: 5 });
+		const outcomes = await Promise.all(['e1', 'e1', 'e2'].map(deliver));
 		expect(record).toHaveBeenCalledTimes(1);
+		expect(outcomes).toMatchObject([{ status: 'posted' }, duplicate, duplicate]);
+		expect(await deliver('e2')).toEqual(duplicate);
+		expect(posts).toHaveLength(1);
 	});
 
 	test('a failed post after reservation is unknown and is never retried automatically', async () => {
