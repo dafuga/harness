@@ -88,6 +88,23 @@ test('async commands stop on deadline, output overflow, cancellation or failed l
 	await expect(adapter.run('harness-nonexistent-fixture-command')).rejects.toThrow();
 	expect(() => adapter.run('bun', [], { timeoutMs: Infinity })).toThrow(/positive finite/);
 });
+test('bounded commands settle when child close notification is lost', async () => {
+	const run = new BoundedCommandAdapter().run('bun', ['-e', "console.log('retained')"], {
+		timeoutMs: 75,
+		onSpawn: (child) => {
+			child.removeAllListeners('close');
+		}
+	});
+	const result = await Promise.race([
+		run.then(
+			() => 'settled',
+			() => 'settled'
+		),
+		new Promise<string>((resolve) => setTimeout(() => resolve('missing settlement'), 450))
+	]);
+	expect(result).toBe('settled');
+});
+
 test('timeout kills a nested child as well as its command wrapper', async () => {
 	await withTempDir('bounded-nested-', async (dir) => {
 		const pidPath = join(dir, 'child.pid');
