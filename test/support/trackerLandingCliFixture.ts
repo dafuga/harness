@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { withTempDir } from './temporary';
@@ -14,26 +14,27 @@ import {
 	writeTrackerFixture
 } from './trackerNodeProcess';
 
+const stackBranch = 'codex/parent-studio-mock';
 const githubFixture = `#!/bin/sh
 set -eu
 test "$1" = pr
 case "$2" in
  view)
-   head=$(git rev-parse refs/remotes/origin/feature)
+   head=$(git rev-parse refs/remotes/origin/${stackBranch})
    state=OPEN
    merger=null
    if test -f "$FIXTURE_REPO/merged"; then
      state=MERGED
      merger=$(printf '{"oid":"%s"}' "$(cat "$FIXTURE_REPO/merged")")
    fi
-   printf '{"baseRefName":"main","headRefName":"feature","headRefOid":"%s","isCrossRepository":false,"isDraft":false,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$head" "$state" "$merger"
+   printf '{"baseRefName":"main","headRefName":"${stackBranch}","headRefOid":"%s","isCrossRepository":false,"isDraft":%s,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$head" "$FIXTURE_DRAFT" "$state" "$merger"
    ;;
  merge)
    test "$3" = 7 && test "$4" = --repo && test "$5" = fixture/project && test "$6" = --squash && test "$7" = --match-head-commit
-   head=$(git rev-parse refs/remotes/origin/feature)
+   head=$(git rev-parse refs/remotes/origin/${stackBranch})
    test "$8" = "$head"
    git -C "$FIXTURE_REPO/publisher" fetch origin >/dev/null
-   git -C "$FIXTURE_REPO/publisher" merge --squash origin/feature >/dev/null
+   git -C "$FIXTURE_REPO/publisher" merge --squash origin/${stackBranch} >/dev/null
    git -C "$FIXTURE_REPO/publisher" commit -qm landed
    git -C "$FIXTURE_REPO/publisher" push origin main >/dev/null
    git -C "$FIXTURE_REPO/publisher" rev-parse HEAD > "$FIXTURE_REPO/merged"
@@ -79,11 +80,11 @@ function prepare(root: string) {
 	git(cwd, 'commit', '-qm', 'initial');
 	git(cwd, 'push', '-u', 'origin', 'main');
 	git(publisher, 'pull', 'origin', 'main');
-	git(cwd, 'switch', '-qc', 'feature');
+	git(cwd, 'switch', '-qc', stackBranch);
 	writeFileSync(join(cwd, 'feature.txt'), 'change');
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'feature');
-	git(cwd, 'push', '-u', 'origin', 'feature');
+	git(cwd, 'push', '-u', 'origin', stackBranch);
 	const initial = git(cwd, 'rev-parse', 'HEAD');
 	writeFileSync(join(publisher, 'sibling.txt'), 'newer sibling');
 	git(publisher, 'add', '.');
@@ -134,20 +135,19 @@ export async function proveTrackerLandingCli() {
 					{ timeout: 8000 }
 				)
 				.toBe(true);
-			const land = (extra?: string[]) => runLanding(spoke, { root, checkout, id }, extra);
+			const land = (extra?: string[], isDraft = false) =>
+				runLanding(spoke, { root, checkout, id, isDraft }, extra);
 			const inspection = land(['--reconcile']);
 			expect(inspection.status).toBe(1);
 			expect(inspection.stderr).toContain('No pending merge for this item on this computer');
+			const draft = land([], true);
+			expect(draft.status).toBe(1);
+			expect(draft.stderr).toContain('PR is a draft');
+			expect(existsSync(join(root, 'check.json'))).toBe(false);
 			const output = land();
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
-			const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
-			const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
-			expect(output.stdout).toContain(merged);
-			expect(check.commit).not.toBe(checkout.initial);
-			expect(check.base).toBe(checkout.base);
-			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
-			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
+			assertLandingResult(root, checkout, output.stdout);
 		} finally {
 			await remote?.stop();
 			await server.stop();
@@ -155,15 +155,35 @@ export async function proveTrackerLandingCli() {
 	});
 }
 
+function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
+	const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
+	const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
+	expect(stdout).toContain(merged);
+	expect(check.commit).not.toBe(checkout.initial);
+	expect(check.base).toBe(checkout.base);
+	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
+	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
+}
+
 function runLanding(
 	spoke: Parameters<typeof trackerFixtureEnv>[0],
-	{ root, checkout, id }: { root: string; checkout: ReturnType<typeof prepare>; id: string },
+	{
+		root,
+		checkout,
+		id,
+		isDraft
+	}: { root: string; checkout: ReturnType<typeof prepare>; id: string; isDraft: boolean },
 	extra: string[] = []
 ) {
 	const env = trackerFixtureEnv(spoke);
 	return spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
 		cwd: checkout.cwd,
-		env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
+		env: {
+			...env,
+			PATH: checkout.bin + ':' + env.PATH,
+			FIXTURE_REPO: root,
+			FIXTURE_DRAFT: String(isDraft)
+		},
 		encoding: 'utf8',
 		timeout: 30000,
 		stdio: ['ignore', 'pipe', 'pipe']
