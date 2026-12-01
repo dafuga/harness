@@ -57,21 +57,38 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted' 
 			{ attempt: 1, escalations: 0, outcome: repaired ? 'pending_review' : 'failed' }
 		]);
 		expect(shown.result?.checkpointCommit).toMatch(/^[a-f0-9]{40}$/);
-		expect(calls[0].command).not.toContain('resume');
-		for (const call of calls.slice(1)) {
-			if (fresh) {
-				expect(call.command).not.toContain('--resume');
-				expect(call.command).toContain(model);
-				expect(call.prompt).toContain(definition.wantedContract.responsibility);
-			} else {
-				expect(call.command).toContain('resume');
-				expect(call.command).toContain(sessionId);
-			}
-			expect(call.prompt).toContain('Expected order count 3');
-			expect(call.cwd).toBe(calls[0].cwd);
-		}
+		assertRepairCalls(calls, {
+			fresh,
+			model,
+			sessionId,
+			responsibility: definition.wantedContract.responsibility
+		});
 	} finally {
 		await f.dispose();
+	}
+}
+
+function assertRepairCalls(
+	calls: { command: string[]; prompt: string; cwd: string }[],
+	{
+		fresh,
+		model,
+		sessionId,
+		responsibility
+	}: { fresh: boolean; model: string; sessionId: string; responsibility: string }
+) {
+	expect(calls[0].command).not.toContain('resume');
+	for (const call of calls.slice(1)) {
+		if (fresh) {
+			expect(call.command).not.toContain('--resume');
+			expect(call.command).toContain(model);
+			expect(call.prompt).toContain(responsibility);
+		} else {
+			expect(call.command).toContain('resume');
+			expect(call.command).toContain(sessionId);
+		}
+		expect(call.prompt).toContain('Expected order count 3');
+		expect(call.cwd).toBe(calls[0].cwd);
 	}
 }
 
