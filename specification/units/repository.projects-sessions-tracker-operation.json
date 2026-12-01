@@ -46,6 +46,7 @@
 			"TrackerLocalCommit",
 			"chiefOwnBlockFields",
 			"chiefReviewFields",
+			"isHeldBlockOnly",
 			"readChiefReview",
 			"ChiefReview",
 			"PublishedAskColumns",
@@ -172,6 +173,16 @@
 				"type": "ChiefReviewContext",
 				"required": false,
 				"default": {}
+			},
+			{
+				"name": "isHeldBlockOnly.mode",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "isHeldBlockOnly.fields",
+				"type": "unknown",
+				"required": true
 			},
 			{
 				"name": "readChiefReview.value",
@@ -326,6 +337,10 @@
 			{
 				"name": "chiefReviewFields",
 				"type": "TrackerOperation['fields']"
+			},
+			{
+				"name": "isHeldBlockOnly",
+				"type": "boolean"
 			},
 			{
 				"name": "readChiefReview",
@@ -581,6 +596,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "isHeldBlockOnly",
+				"inputs": [
+					{
+						"name": "isHeldBlockOnly.mode",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "isHeldBlockOnly.fields",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isHeldBlockOnly",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "readChiefReview",

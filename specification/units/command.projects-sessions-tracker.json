@@ -29,6 +29,7 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerPlanningRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerReviewRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
@@ -56,6 +57,7 @@
 			"nativeJsonCommands",
 			"formatNativeTrackerInspection",
 			"formatNativeTrackerAdapterReply",
+			"renderNativeTrackerLaunch",
 			"formatNativeTrackerItem",
 			"nativeItemSuffix",
 			"nativeItemPrefix",
@@ -103,6 +105,7 @@
 			"nativeTrackerPlanningRequest",
 			"nativeTrackerCommands",
 			"nativeTrackerArgs",
+			"nativeTrackerReviewRequest",
 			"nativeTrackerRunRequest",
 			"nativeTrackerQuery",
 			"nativeTrackerTimedItemRequest",
@@ -181,6 +184,26 @@
 			{
 				"name": "formatNativeTrackerAdapterReply.reply",
 				"type": "NativeTrackerAdapterReply",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.data",
+				"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.ok",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.json",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.legacyRefusal",
+				"type": "() => Promise<number>",
 				"required": true
 			},
 			{
@@ -402,6 +425,16 @@
 			{
 				"name": "nativeTrackerArgs.args",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerReviewRequest.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerReviewRequest.accept",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -644,6 +677,10 @@
 				"type": "string"
 			},
 			{
+				"name": "renderNativeTrackerLaunch",
+				"type": "unknown"
+			},
+			{
 				"name": "formatNativeTrackerItem",
 				"type": "string"
 			},
@@ -762,6 +799,10 @@
 			{
 				"name": "nativeTrackerArgs",
 				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerReviewRequest",
+				"type": "NativeTrackerRequest"
 			},
 			{
 				"name": "nativeTrackerRunRequest",
@@ -996,6 +1037,39 @@
 					{
 						"name": "formatNativeTrackerAdapterReply",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
+				"inputs": [
+					{
+						"name": "renderNativeTrackerLaunch.data",
+						"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.ok",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.json",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.legacyRefusal",
+						"type": "() => Promise<number>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderNativeTrackerLaunch",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1563,6 +1637,34 @@
 					{
 						"name": "nativeTrackerArgs",
 						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerReviewRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerReviewRequest.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerReviewRequest.accept",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerReviewRequest",
+						"type": "NativeTrackerRequest"
 					}
 				],
 				"errors": [
