@@ -5,6 +5,7 @@ import {
 } from './tracker-outgoing-draft-service/outgoingDraftOwnerApi';
 import {
 	outgoingDraftBodyLimit,
+	outgoingDraftSubPath,
 	outgoingDraftSyncPath
 } from './tracker-outgoing-draft-service/outgoingDraftAgentApi';
 import { serveSyncedDraft } from './tracker-hub-sync/serveSyncedDraft';
@@ -38,7 +39,7 @@ export class TrackerHubSyncService {
 			signal?.throwIfAborted();
 			const draft =
 				request.pathAndQuery === outgoingDraftOwnerPath ||
-				request.pathAndQuery === outgoingDraftSyncPath;
+				outgoingDraftSubPath(request.pathAndQuery, outgoingDraftSyncPath) !== undefined;
 			const body =
 				method === 'POST'
 					? await readTrackerHubBody(request, draft ? outgoingDraftBodyLimit : undefined)
@@ -88,11 +89,10 @@ export class TrackerHubSyncService {
 			: trackerHubResponse(404, { error: 'not found' });
 	}
 
-	private fleetRoute(request: TrackerHubRequest, body: string, peer: string) {
-		const service = this.#options.outgoingDrafts;
-		if (service && request.pathAndQuery === outgoingDraftSyncPath)
-			return serveSyncedDraft(service, request.method, body, peer);
-		return undefined;
+	private fleetRoute({ method, pathAndQuery }: TrackerHubRequest, body: string, peer: string) {
+		const subPath = outgoingDraftSubPath(pathAndQuery, outgoingDraftSyncPath);
+		if (!this.#options.outgoingDrafts || subPath === undefined) return undefined;
+		return serveSyncedDraft(this.#options.outgoingDrafts, { method, subPath, body }, peer);
 	}
 
 	private route(

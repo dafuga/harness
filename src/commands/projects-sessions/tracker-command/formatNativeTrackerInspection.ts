@@ -10,12 +10,14 @@ import type { NativeTrackerMachines } from './formatNativeTrackerMachines.types'
 import { formatListedRun, formatNativeTrackerItem } from './formatNativeTrackerItem';
 import { formatNativeTrackerAlert } from './formatNativeTrackerAlert';
 import { formatNativeTrackerNotes } from './formatNativeTrackerNotes';
+import { formatNativeTrackerDraft } from './nativeTrackerDraftRequest';
 import type {
 	NativeTrackerAdapter,
 	NativeTrackerAdapterChange,
 	NativeTrackerAdapterReply,
 	NativeTrackerAlertReceipt,
 	NativeTrackerBackupList,
+	NativeTrackerDraftResponse,
 	NativeTrackerInspection,
 	NativeTrackerItemDetail
 } from './nativeTrackerCli.types';
@@ -26,12 +28,17 @@ export const nativeJsonCommands = new Set([
 	'autolaunch',
 	'watchdog',
 	'needs-attention',
-	'review',
-	'draft'
+	'review'
 ]);
 
-export function formatNativeTrackerInspection(command: string, data: NativeTrackerInspection) {
+export function formatNativeTrackerInspection(
+	command: string,
+	data: NativeTrackerInspection,
+	first?: string
+) {
 	switch (command) {
+		case 'draft':
+			return formatNativeTrackerDraft(first, data as unknown as NativeTrackerDraftResponse);
 		case 'machines':
 			return formatNativeTrackerMachines(data as unknown as NativeTrackerMachines);
 		case 'place':

@@ -103,3 +103,83 @@ test('fleet creation returns a redacted receipt and only the owner grant can aut
 	expect(await call(ownerPath, action, owner)).toMatchObject({ status: 409 });
 	expect(send).toHaveBeenCalledTimes(1);
 });
+
+test('fleet show and discard work by prefix for the owning peer and block cross-peer or sent drafts', async () => {
+	const { call, fleet, owner } = fixture();
+	const prefix = id.slice(0, 8);
+	expect((await call(fleetPath, draft, fleet)).status).toBe(201);
+	const shown = await call(`${fleetPath}/${prefix}`, undefined, fleet);
+	expect(shown.status).toBe(200);
+	expect(shown.headers.get('cache-control')).toBe('private, no-store');
+	expect(await shown.json()).toMatchObject({
+		id,
+		itemId,
+		status: 'draft',
+		message: draft.message
+	});
+	const discarded = await call(`${fleetPath}/${prefix}/discard`, {}, fleet);
+	expect(discarded.status).toBe(200);
+	expect(await discarded.json()).toEqual({
+		id,
+		itemId,
+		channel: 'gmail',
+		status: 'discarded',
+		delivery: 'idle',
+		revision: 1
+	});
+	expect((await call(`${fleetPath}/${prefix}/discard`, {}, fleet)).status).toBe(409);
+	expect((await call(ownerPath, { id, revision: 1, action: 'send' }, owner)).status).toBe(409);
+});
+
+test('spoke relays show and discard requests to the hub with node identity', async () => {
+	const hubDb = new DatabaseSync(':memory:');
+	const spokeDb = new DatabaseSync(':memory:');
+	onTestFinished(() => {
+		hubDb.close();
+		spokeDb.close();
+	});
+	const secret = 'synthetic-spoke-key';
+	const fleet = new TrackerSyncAuthService(secret);
+	const hub = new TrackerNativeRuntimeService(hubDb, {
+		node: 'hub',
+		role: 'hub',
+		syncResponder: { auth: fleet }
+	});
+	hub.store.appendLocal({ itemId, fields: { title: 'Spoke draft task' } });
+	const spoke = new TrackerNativeRuntimeService(spokeDb, {
+		node: 'spoke-mb2',
+		role: 'spoke',
+		links: [
+			{
+				link: 'hub',
+				secret,
+				transport: async (req) => {
+					const res = await hub.sync!.handle({
+						method: req.method,
+						pathAndQuery: req.pathAndQuery,
+						headers: new Headers(req.headers),
+						body: new Request('https://hub.test', { method: req.method, body: req.body }).body
+					});
+					const data = await res.json();
+					if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+					return data;
+				}
+			}
+		]
+	});
+	const created = await spoke.outgoingDrafts.route(
+		new Request('http://local/outgoing-drafts', { method: 'POST', body: JSON.stringify(draft) })
+	);
+	expect(created.status).toBe(201);
+	const prefix = id.slice(0, 8);
+	const shown = await spoke.outgoingDrafts.route(
+		new Request(`http://local/outgoing-drafts/${prefix}`)
+	);
+	expect(shown.status).toBe(200);
+	expect(await shown.json()).toMatchObject({ id, by: 'spoke-mb2', message: draft.message });
+	const discarded = await spoke.outgoingDrafts.route(
+		new Request(`http://local/outgoing-drafts/${prefix}/discard`, { method: 'POST' })
+	);
+	expect(discarded.status).toBe(200);
+	expect(await discarded.json()).toMatchObject({ id, status: 'discarded' });
+});
