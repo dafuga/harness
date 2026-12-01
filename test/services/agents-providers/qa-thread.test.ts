@@ -1,7 +1,7 @@
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import type { World } from './qa-thread.test.types';
 import type { GitHubAppAdapter } from '../../../src/adapters/agents-providers/GitHubAppAdapter';
 import type { QaThreadPorts } from '../../../src/core/agents-providers/qaThread.types';
@@ -81,22 +81,23 @@ describe('QaEligibilityService gate', () => {
 	});
 });
 
-describe('QaThreadService', () => {
-	const steps = [{ action: 'Open settings', expected: 'The logo field shows' }];
-	function ports(posts: string[]): QaThreadPorts {
-		return {
-			writeSteps: async () => steps,
-			record: async () => '/tmp/v.mp4',
-			post: async (t) => (posts.push(t.parent), { channelId: 'C1', parentTs: '1.2' }),
-			linkBack: async () => undefined
-		};
-	}
+function ports(posts: string[]): QaThreadPorts {
+	return {
+		writeSteps: async () => [{ action: 'Open settings', expected: 'The logo field shows' }],
+		record: async () => '/tmp/v.mp4',
+		post: async (t) => (posts.push(t.parent), { channelId: 'C1', parentTs: '1.2' }),
+		linkBack: async () => undefined
+	};
+}
 
+describe('QaThreadService', () => {
 	test('posts one thread per label event and dedupes redelivery and relabelling', async () => {
 		const dir = await mkdtemp(join(tmpdir(), 'qa-ledger-'));
 		const ledger = new QaLedgerRepository(join(dir, 'ledger.jsonl'));
 		const posts: string[] = [];
-		const service = new QaThreadService(eligibility(good), ledger, ports(posts), {
+		const qaPorts = ports(posts);
+		const record = vi.spyOn(qaPorts, 'record');
+		const service = new QaThreadService(eligibility(good), ledger, qaPorts, {
 			stagingUrl: 'https://s.test',
 			stagingBranch: 'staging'
 		});
@@ -112,6 +113,7 @@ describe('QaThreadService', () => {
 			reason: 'duplicate'
 		});
 		expect(posts).toHaveLength(1);
+		expect(record).toHaveBeenCalledTimes(1);
 	});
 
 	test('a failed post after reservation is unknown and is never retried automatically', async () => {

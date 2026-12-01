@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promise
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { PassThrough, Duplex } from 'node:stream';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { ContainerViewerGateService } from '../../../src/services/execution-runtimes/ContainerViewerGateService';
@@ -107,6 +107,8 @@ test('an unapproved device sees only its pairing code', async () => {
 	expect(pipes).toEqual([]);
 	const stored = await readFile(join(directory, 'state', 'devices.json'), 'utf8');
 	expect(stored).not.toContain(cookie.split('=')[1]);
+	vi.spyOn(devices, 'access').mockReturnValueOnce({ status: 'pending', code: 'A&B<C>D' });
+	expect((await get('/', { cookie })).body).toContain('A&amp;B&lt;C&gt;D');
 });
 
 test('approval admits that device to the client and the screen, and revoke removes it', async () => {
