@@ -7,6 +7,8 @@ export interface StepCase {
 	name: string;
 	comment: string;
 	browser: boolean;
+	/** A Node row moved to the browser: it mounts and reads, a user action is not required. */
+	renderOnly?: boolean;
 	evidence: CaseEvidence | null;
 }
 
@@ -37,6 +39,7 @@ export function readSkeleton(source: string, evidence: (CaseEvidence | null)[]):
 			name: JSON.parse(name) as string,
 			comment: lines[index - 1]?.startsWith('// ') ? lines[index - 1] : '',
 			browser: line.includes('browserCase('),
+			renderOnly: line.includes('renderOnly: true') || undefined,
 			evidence: evidence[cases.length] ?? null
 		});
 	});
@@ -73,7 +76,7 @@ export function renderSetupProbe(skeleton: StepSkeleton, draft: StepDraft): stri
 function renderCase(row: StepCase, body?: string): string {
 	const inner = '{\n' + (body?.trim() || placeholder) + '\n}';
 	const call = row.browser
-		? `() => browserCase(async ({ page, mount }) => ${inner}), 40_000);`
+		? `() => browserCase(async ({ page, mount }) => ${inner}${row.renderOnly ? ', { renderOnly: true }' : ''}), 40_000);`
 		: `async () => ${inner});`;
 	return (row.comment ? row.comment + '\n' : '') + `test(${JSON.stringify(row.name)}, ${call}`;
 }

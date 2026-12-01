@@ -122,44 +122,61 @@ async function writeSystemPrompt(options: StepTaskOptions, testPath: string, det
 	return file;
 }
 
+/** Haiku output is served at a fixed total rate: more calls in flight only makes each one slower. */
+const callWidth = Math.max(1, Number(process.env.HARNESS_STEP_CALLS ?? 16));
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+async function callSlot<T>(job: () => Promise<T>): Promise<T> {
+	if (inFlight >= callWidth) await new Promise<void>((go) => waiting.push(go));
+	else inFlight++;
+	try {
+		return await job();
+	} finally {
+		const next = waiting.shift();
+		if (next) next();
+		else inFlight--;
+	}
+}
+
 function meteredAsk(
 	options: StepTaskOptions,
 	sharedPromptFile: string,
 	receipts: StepReceipts
 ): StepAsk {
 	const adapters = options.adapters ?? liveAdapters(options.cwd);
-	return async ({ step, attempt, prompt, schema }) => {
-		const started = Date.now();
-		const event = { event: 'step-model', unit: options.task.module.id, step, attempt };
-		receipts.calls++;
-		try {
-			const model = await adapters.model({
-				stage: 'build',
-				effort: options.effort ?? 'low',
-				unit: options.task.module.id,
-				schema,
-				prompt,
-				sharedPromptFile,
-				budget: options.callBudget ?? 0.15,
-				signal: AbortSignal.any([options.signal, AbortSignal.timeout(120_000)])
-			});
-			receipts.costUsd += model.costUsd;
-			receipts.inputTokens +=
-				(model.usage?.input_tokens ?? 0) +
-				(model.usage?.cache_creation_input_tokens ?? 0) +
-				(model.usage?.cache_read_input_tokens ?? 0);
-			receipts.outputTokens += model.usage?.output_tokens ?? 0;
-			appendEvent(options.out, {
-				...event,
-				durationMs: Date.now() - started,
-				costUsd: model.costUsd,
-				usage: model.usage
-			});
-			return model.data;
-		} catch (error) {
-			const reason = error instanceof Error ? error.message.slice(0, 200) : 'unknown';
-			appendEvent(options.out, { ...event, durationMs: Date.now() - started, error: reason });
-			throw error;
-		}
-	};
+	return ({ step, attempt, prompt, schema }) =>
+		callSlot(async () => {
+			const started = Date.now();
+			const event = { event: 'step-model', unit: options.task.module.id, step, attempt };
+			receipts.calls++;
+			try {
+				const model = await adapters.model({
+					stage: 'build',
+					effort: options.effort ?? 'low',
+					unit: options.task.module.id,
+					schema,
+					prompt,
+					sharedPromptFile,
+					budget: options.callBudget ?? 0.15,
+					signal: AbortSignal.any([options.signal, AbortSignal.timeout(120_000)])
+				});
+				receipts.costUsd += model.costUsd;
+				receipts.inputTokens +=
+					(model.usage?.input_tokens ?? 0) +
+					(model.usage?.cache_creation_input_tokens ?? 0) +
+					(model.usage?.cache_read_input_tokens ?? 0);
+				receipts.outputTokens += model.usage?.output_tokens ?? 0;
+				appendEvent(options.out, {
+					...event,
+					durationMs: Date.now() - started,
+					costUsd: model.costUsd,
+					usage: model.usage
+				});
+				return model.data;
+			} catch (error) {
+				const reason = error instanceof Error ? error.message.slice(0, 200) : 'unknown';
+				appendEvent(options.out, { ...event, durationMs: Date.now() - started, error: reason });
+				throw error;
+			}
+		});
 }

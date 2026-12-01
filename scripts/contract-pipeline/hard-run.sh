@@ -12,8 +12,11 @@ clean() {
 		PATH="${HARNESS_RIG_BIN:+$HARNESS_RIG_BIN:}$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" "$@"
 }
 mkdir -p "$out"; t0=$(date +%s)
+# The map may cover more modules than this run: keep the selected ones.
+python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); json.dump({u:m[u] for u in sys.argv[3:]},open(sys.argv[2],"w"),indent=1)' \
+	"$vmap" "$out/verification.json" "$@" && vmap="$out/verification.json"
 clean bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
-	--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-12}" --parallel "$wide" --from-scratch \
+	--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-72}" --parallel "$wide" --from-scratch \
 	--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
 contracts=$?; t1=$(date +%s)
 build=1
@@ -29,7 +32,8 @@ for path in glob.glob(sys.argv[1] + '/*.json'):
         json.dump(task, open(path, 'w'), indent=1)
 PY
 	clean HARNESS_STEP_MODULES="${HARNESS_STEP_MODULES:-$n}" HARNESS_STEP_PARALLEL="${HARNESS_STEP_PARALLEL:-3}" \
-		HARNESS_STEP_ATTEMPTS="${HARNESS_STEP_ATTEMPTS:-4}" HARNESS_STEP_FRESH=1 \
+		HARNESS_STEP_ATTEMPTS="${HARNESS_STEP_ATTEMPTS:-3}" HARNESS_STEP_FRESH=1 \
+		HARNESS_STEP_SECOND="${HARNESS_STEP_SECOND:-2}" HARNESS_STEP_REVIEW="${HARNESS_STEP_REVIEW:-0}" HARNESS_STEP_CALLS="${HARNESS_STEP_CALLS:-16}" \
 		bun scripts/contract-pipeline/stepBuildCli.ts "$out/pipeline/tasks" "$out/build" "$@" > "$out/build.log" 2>&1
 	build=$?
 fi

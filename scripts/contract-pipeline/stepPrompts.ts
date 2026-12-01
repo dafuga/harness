@@ -32,6 +32,8 @@ const rules = [
 	'In a Svelte component, `let input = $props()` (no braces) makes `input` the whole props object: pass its fields directly as props ({ base, scope, ... }), never wrapped as { input: {...} }.',
 	'`expect` is Vitest\'s. Locator matchers (toHaveAttribute, toHaveText, toBeVisible, toHaveValue) do not exist: read the value first (await locator.getAttribute("href"), .textContent(), .isVisible(), .inputValue()) and assert it with toBe.',
 	'A Node row renders a component with render() from svelte/server (or the reference test helper). That render is synchronous and happens once: effects, onMount and event handlers never run. {#await value} renders its pending branch when value is a promise and its :then branch when value is NOT a promise; :catch is never rendered. To reach the :then branch, make the fixture function return the plain value (() => "blob:a"), not a promise.',
+	'A component row must render or mount the owned component and assert on what it drew. A body that only calls a helper, or copies an expression out of the source, is refused.',
+	'A count of 0 (or an absent element) after an action is refused unless the SAME locator was first asserted present: const item = page.locator("li.account"); expect(await item.count()).toBe(1); await page.getByRole("button", { name: "Hide" }).click(); expect(await item.count()).toBe(0). When the element is absent from the start, also assert an element that IS drawn by the same render, so the probe is proven to look at the real output.',
 	'Svelte hx-* atoms compile to native HTML (hx-p is <p>, hx-li is <li>, hx-span is <span>, hx-button is <button>, hx-nav is <nav>). Select native tags, classes, roles or data-harness-component attributes; never an hx-* tag.'
 ];
 

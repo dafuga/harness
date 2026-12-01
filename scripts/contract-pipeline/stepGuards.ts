@@ -64,7 +64,7 @@ function weakProofProblem(body: string, values: readonly unknown[]): string | un
 		(line) => line.startsWith('expect(') && lines.filter((other) => other === line).length > 2
 	);
 	if (repeated) return 'The same assertion is repeated: keep one copy of `' + repeated + '`.';
-	for (const [, name] of body.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=/g))
+	for (const [, name] of body.matchAll(/^[ \t]*(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=/gm))
 		if (body.split(new RegExp('\\b' + name.replace(/\$/g, '\\$') + '\\b')).length === 2)
 			return (
 				'`' +
@@ -85,6 +85,11 @@ function borrowedClassProblem(body: string, className?: string): string | undefi
 		className +
 		'").'
 	);
+}
+
+/** Rendered output has native tags only: an hx-* tag in a selector or an HTML pattern becomes its native tag. */
+export function nativeTags(body: string): string {
+	return body.replace(/(<\/?|['"`\s>+~,(])hx-(?=[a-z])/g, '$1');
 }
 
 /** Remove the one-line prints a row used to observe a value once the row has passed. */

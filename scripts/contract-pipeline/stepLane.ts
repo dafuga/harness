@@ -20,6 +20,7 @@ export function switchLane(
 	if (test.browser || failed < laneSwitchAfter || !options.testPath.includes('.component.'))
 		return false;
 	test.browser = true;
+	test.renderOnly = true;
 	switched.add(test);
 	if (!options.skeleton.imports.some((line) => /\bbrowserCase\b/.test(line))) {
 		const from = dirname(resolve(options.cwd, options.testPath));

@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { basename, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect } from 'vite';
+import { printRendered } from './browserRendered';
 
 /** Function props that return, resolve or reject, child content as HTML, two-way props, the starting address. */
 type MountOptions = {
@@ -27,7 +28,11 @@ type BrowserFixture = {
 const mountScript = '/__contract_case_mount.js';
 const observedActions = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'drop'];
 
-export async function browserCase(run: (fixture: BrowserFixture) => Promise<void>): Promise<void> {
+/** `renderOnly` is set by the step builder for a row that only reads what a mount drew. */
+export async function browserCase(
+	run: (fixture: BrowserFixture) => Promise<void>,
+	options: { renderOnly?: boolean } = {}
+): Promise<void> {
 	const workspace = process.cwd();
 	// Vite's page client always opens a socket. Serving it from this case's own port keeps cases
 	// that run at the same time off Vite's one fixed default port, where they failed each other.
@@ -67,7 +72,7 @@ export async function browserCase(run: (fixture: BrowserFixture) => Promise<void
 		await once(http, 'listening');
 		const address = http.address();
 		if (!address || typeof address === 'string') throw new Error('No contract browser address');
-		await runInBrowser(run, workspace, 'http://127.0.0.1:' + address.port);
+		await runInBrowser(run, workspace, 'http://127.0.0.1:' + address.port, options.renderOnly);
 	} finally {
 		http.closeAllConnections();
 		if (http.listening) await new Promise<void>((done) => http.close(() => done()));
@@ -78,7 +83,8 @@ export async function browserCase(run: (fixture: BrowserFixture) => Promise<void
 async function runInBrowser(
 	run: (fixture: BrowserFixture) => Promise<void>,
 	workspace: string,
-	url: string
+	url: string,
+	renderOnly = false
 ) {
 	const libraryPath = process.env.HARNESS_BROWSER_LIBRARY_PATH;
 	const browser = await chromium.launch(
@@ -95,7 +101,7 @@ async function runInBrowser(
 	try {
 		const page = await browser.newPage();
 		const errors: string[] = [];
-		page.setDefaultTimeout(8_000);
+		page.setDefaultTimeout(4_000);
 		page.on('pageerror', (error) => errors.push(error.message));
 
 		await page.addInitScript((events) => {
@@ -110,12 +116,18 @@ async function runInBrowser(
 					true
 				);
 		}, observedActions);
-		await run({
-			page,
-			mount: (file, props = {}, callbacks = [], options = {}) =>
-				mount(page, workspace, url, file, { props, callbacks, ...options })
-		});
-		if (!(await page.evaluate(() => Boolean((globalThis as any).__contractTrustedActions))))
+		try {
+			await run({
+				page,
+				mount: (file, props = {}, callbacks = [], options = {}) =>
+					mount(page, workspace, url, file, { props, callbacks, ...options })
+			});
+		} catch (error) {
+			await printRendered(page);
+			throw error;
+		}
+		const acted = () => page.evaluate(() => Boolean((globalThis as any).__contractTrustedActions));
+		if (!renderOnly && !(await acted()))
 			throw new Error('Contract browser case executed no trusted user action.');
 		if (errors.length) throw new Error('Contract browser page error: ' + errors.join('\n'));
 	} finally {
