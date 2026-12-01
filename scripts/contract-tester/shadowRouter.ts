@@ -63,10 +63,27 @@ async function evaluateRow(
 	};
 }
 
+export function parseUnitFilter(raw?: string): Set<string> | undefined {
+	if (!raw) return undefined;
+	if (existsSync(raw)) {
+		const parsed = JSON.parse(readFileSync(raw, 'utf8'));
+		const list: string[] = Array.isArray(parsed)
+			? parsed.map((item) => String(item.unit ?? item.id ?? item))
+			: Object.keys(parsed.units ?? parsed);
+		return new Set(list.filter(Boolean));
+	}
+	return new Set(
+		raw
+			.split(',')
+			.map((part) => part.trim())
+			.filter(Boolean)
+	);
+}
+
 export async function runShadowRouter(
 	repoRoot: string,
 	tasksDir: string,
-	unitIds: Set<string>
+	unitIds?: Set<string>
 ): Promise<ModuleShadowSummary[]> {
 	const host = createSsrHost(repoRoot);
 	const summaries: ModuleShadowSummary[] = [];
@@ -76,7 +93,7 @@ export async function runShadowRouter(
 			.sort();
 		for (const file of files) {
 			const doc = JSON.parse(readFileSync(join(tasksDir, file), 'utf8')) as LockedTaskDoc;
-			if (!unitIds.has(doc.module)) continue;
+			if (unitIds && !unitIds.has(doc.module)) continue;
 			const { kind, sources } = loadUnitSources(repoRoot, doc.module);
 			const typeOnly = isTypeOnlyModule(sources);
 			const svelteSource = pickSvelteSource(sources);
@@ -128,6 +145,8 @@ export function formatShadowTable(summaries: ModuleShadowSummary[]): string {
 			`| ${s.unitId} | ${s.total} | ${s.expressible} | ${s.proven} | ${s.refused} | ${s.contractDefect} |`
 		);
 	}
-	lines.push(`| **Total (18 modules)** | **${t}** | **${e}** | **${p}** | **${r}** | **${d}** |`);
+	lines.push(
+		`| **Total (${summaries.length} modules)** | **${t}** | **${e}** | **${p}** | **${r}** | **${d}** |`
+	);
 	return lines.join('\n');
 }
