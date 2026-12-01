@@ -30,7 +30,10 @@ function stubBrowser(evaluate: (elapsedMs: number) => HomeCheck | Error) {
 		vi.fn(async (input: string) => {
 			if (input.includes('/json/new')) {
 				return new Response(
-					JSON.stringify({ id: 'tab-1', webSocketDebuggerUrl: 'ws://127.0.0.1:9333/devtools/page/1' })
+					JSON.stringify({
+						id: 'tab-1',
+						webSocketDebuggerUrl: 'ws://127.0.0.1:9333/devtools/page/1'
+					})
 				);
 			}
 			closed.push(input);
