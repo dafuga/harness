@@ -71,7 +71,7 @@ async function linkedHome(page: Page, size: keyof typeof sizes) {
 			messageId: 'chatcos234-1a2b3c4d'
 		})
 	);
-	await page.goto('/');
+	await page.goto('/?page=tasks');
 	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return { fixture, chief, harbor, chats, snapshot };
 }
