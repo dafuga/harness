@@ -43,6 +43,14 @@ export function typeOnlySource(text: string): boolean {
 const unresolved = 2307;
 const text = (item: ts.Diagnostic) => ts.flattenDiagnosticMessageText(item.messageText, ' ');
 
+/** The compiler message with the line of the test it points at, so the fault can be found. */
+function located(item: ts.Diagnostic): string {
+	if (!item.file || item.start === undefined) return text(item);
+	const { line } = item.file.getLineAndCharacterOfPosition(item.start);
+	const code = item.file.text.split('\n')[line]?.trim().slice(0, 160) ?? '';
+	return text(item) + ' At: ' + code;
+}
+
 function options(workspace: string): ts.CompilerOptions {
 	const path = join(workspace, 'tsconfig.json');
 	const read = existsSync(path) ? ts.readConfigFile(path, ts.sys.readFile) : { config: {} };
@@ -62,7 +70,7 @@ export function testTypeErrors(input: Pick<ProofInput, 'cwd' | 'workspace' | 'so
 	const errors = [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]
 		.filter((item) => item.code !== unresolved || owned.some((name) => text(item).includes(name)))
 		.slice(0, 5)
-		.map(text);
+		.map(located);
 	return { errors, reads };
 }
 

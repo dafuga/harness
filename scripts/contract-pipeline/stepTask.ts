@@ -13,9 +13,10 @@ import type { PipelineAdapters } from './pipeline.types';
 import { readSkeleton, type StepDraft } from './stepAssemble';
 import type { StepAsk } from './stepAsk';
 import { stepBuild, type StepBuildResult } from './stepBuild';
-import { vitestStepCheck, type StepCheck } from './stepCheck';
+import { stepWorkspace, vitestStepCheck, type StepCheck } from './stepCheck';
 import { dependencySources } from './stepContext';
 import { stepSystemPrompt, type StepRow } from './stepPrompts';
+import { typedStepCheck, typeOnlyUnit } from './stepTypeCheck';
 
 type StepTaskInput = Pick<
 	ModuleTask,
@@ -86,7 +87,7 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 		repair: options.rowRepair
 			? meteredAsk(options, promptFile, receipts, 'build-sonnet')
 			: undefined,
-		check: options.check ?? vitestStepCheck(cwd),
+		check: unitCheck(options, testPath),
 		signal: options.signal,
 		record: (event) => appendEvent(out, { ...event, unit: task.module.id, atMs: Date.now() }),
 		parallel: options.parallel,
@@ -95,6 +96,16 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 		review: process.env.HARNESS_STEP_REVIEW !== '0'
 	});
 	return { ...result, ...receipts };
+}
+
+/** A unit that exports only types has each passing row type-checked too: that is its final check. */
+function unitCheck(options: StepTaskOptions, testPath: string): StepCheck {
+	const { task, cwd } = options;
+	const check = options.check ?? vitestStepCheck(cwd);
+	const tests = new Set(task.verificationFiles);
+	const sources = task.module.files.filter((name) => !tests.has(name));
+	if (!typeOnlyUnit(cwd, sources)) return check;
+	return typedStepCheck(check, { cwd, workspace: stepWorkspace(testPath), sources });
 }
 
 async function writeSystemPrompt(options: StepTaskOptions, testPath: string, details: Details) {

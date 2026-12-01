@@ -2,6 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { typedStepCheck, typeOnlyUnit } from '../scripts/contract-pipeline/stepTypeCheck';
 import { compileProof, typeOnlySource } from '../scripts/contract-pipeline/stepTypeOnly';
 
 it('tells a file with only types from one with a runtime export', () => {
@@ -55,4 +56,28 @@ it('leaves a unit with runtime code to the coverage gate', () => {
 		'export interface Host { id: string; port: number }\nexport const n = 1;'
 	);
 	expect(compileProof(runtime.input)).toBe(undefined);
+});
+
+it('shows a passing row its compiler error with the line, and leaves a failed run as it is', async () => {
+	const wrong = fixture(typed.replace('port: 1', 'port: "1"')).input;
+	const signal = new AbortController().signal;
+	const green = () => Promise.resolve({ ok: true, diagnostic: '', durationMs: 1 });
+	const refused = await typedStepCheck(green, wrong)(wrong.test, signal);
+	expect(refused.ok).toBe(false);
+	expect(refused.diagnostic).toContain("Type 'string' is not assignable to type 'number'.");
+	expect(refused.diagnostic).toContain('At: export const host: Host = { id: "a", port: "1" };');
+	const right = fixture(typed).input;
+	expect((await typedStepCheck(green, right)(right.test, signal)).ok).toBe(true);
+	const red = () => Promise.resolve({ ok: false, diagnostic: 'expected 1 to be 2', durationMs: 1 });
+	expect((await typedStepCheck(red, wrong)(wrong.test, signal)).diagnostic).toBe(
+		'expected 1 to be 2'
+	);
+});
+
+it('type-checks rows only for a unit whose every source is type-only', () => {
+	const { cwd, sources } = fixture(typed).input;
+	expect(typeOnlyUnit(cwd, sources)).toBe(true);
+	expect(typeOnlyUnit(cwd, [...sources, 'pkg/test/host.test.ts'])).toBe(false);
+	expect(typeOnlyUnit(cwd, ['pkg/src/Missing.types.ts'])).toBe(false);
+	expect(typeOnlyUnit(cwd, [])).toBe(false);
 });
