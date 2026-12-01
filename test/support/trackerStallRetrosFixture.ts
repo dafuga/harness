@@ -50,7 +50,7 @@ async function verifyLocalStall(
 	const pane = stallDeliveryPane(root, store, controller.signal);
 	const round = trackerCosRound(store, pane.driver, {
 		now,
-		local: () => [...Object.values(readWatchdogAlerts(store)), pane.routine]
+		local: () => [...Object.values(readWatchdogAlerts(store)), ...pane.pending()]
 	});
 	await pane.prime();
 	await round.run(controller.signal, false);
@@ -80,6 +80,8 @@ async function verifyLocalStall(
 	);
 	await pane.received('The deployed gate failed twice.');
 	pane.night();
+	await round.run(controller.signal, true);
+	await pane.received(pane.urgent.reason, pane.urgent.id);
 	const group = { mark, advance, children: () => retroChildren(items, id) };
 	await verifyGroupedStalls(group, retroId, blocker, pane.received);
 	await round.run(controller.signal, false);
@@ -99,9 +101,12 @@ function stallDeliveryPane(root: string, store: TrackerPersistenceService, signa
 	const date = vi.spyOn(Date, 'now').mockImplementation(() => clock + performance.now() - started);
 	onTestFinished(() => date.mockRestore());
 	const routine = alert('alert', day + 100);
+	const decision = alert('chief-review', day + 200);
+	const urgent = alert('urgent-launch-queue-stuck', day + 300);
 	return {
 		driver,
-		routine,
+		urgent,
+		pending: () => (clock === day ? [routine] : [routine, decision, urgent]),
 		async prime() {
 			await sendWatchdogAlerts(store, driver, [alert('alert', day)], signal);
 			expect(readCosPrompts(root)).toHaveLength(1);
@@ -109,15 +114,16 @@ function stallDeliveryPane(root: string, store: TrackerPersistenceService, signa
 		night() {
 			clock += 5 * 60_000;
 		},
-		async received(reason: string) {
+		async received(reason: string, receipt?: string) {
 			await expect.poll(() => readCosPrompts(root).join(' ')).toContain(reason);
 			const delivered = () => JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]');
-			const report = Object.values(readWatchdogAlerts(store)).find((row) =>
-				row.reason.includes(reason)
-			);
-			expect(report).toBeDefined();
-			await expect.poll(delivered).toContain(report?.id);
+			const id =
+				receipt ??
+				Object.values(readWatchdogAlerts(store)).find((row) => row.reason.includes(reason))?.id;
+			expect(id).toBeDefined();
+			await expect.poll(delivered).toContain(id);
 			expect(delivered()).not.toContain(routine.id);
+			expect(delivered()).not.toContain(decision.id);
 		}
 	};
 }
