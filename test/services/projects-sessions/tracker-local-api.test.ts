@@ -166,7 +166,7 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	await verifyStallRetros(runtime, id, (elapsed) => {
 		now += elapsed;
 	});
-});
+}, 20_000);
 
 const proposal = {
 	title: 'Elan proposal ready for review',

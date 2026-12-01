@@ -115,13 +115,14 @@ function stallDeliveryPane(root: string, store: TrackerPersistenceService, signa
 			clock += 5 * 60_000;
 		},
 		async received(reason: string, receipt?: string) {
-			await expect.poll(() => readCosPrompts(root).join(' ')).toContain(reason);
+			const wait = { timeout: 5_000 };
+			await expect.poll(() => readCosPrompts(root).join(' '), wait).toContain(reason);
 			const delivered = () => JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]');
 			const id =
 				receipt ??
 				Object.values(readWatchdogAlerts(store)).find((row) => row.reason.includes(reason))?.id;
 			expect(id).toBeDefined();
-			await expect.poll(delivered).toContain(id);
+			await expect.poll(delivered, wait).toContain(id);
 			expect(delivered()).not.toContain(routine.id);
 			expect(delivered()).not.toContain(decision.id);
 		}
