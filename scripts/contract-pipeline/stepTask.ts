@@ -31,6 +31,8 @@ export interface StepTaskOptions {
 	signal: AbortSignal;
 	/** API-equivalent cap for one step call. */
 	callBudget?: number;
+	/** How long one step call may take; two minutes when not given. */
+	callTimeoutMs?: number;
 	effort?: 'low' | 'medium';
 	parallel?: number;
 	attempts?: number;
@@ -188,7 +190,10 @@ export function meteredAsk(
 					prompt,
 					sharedPromptFile,
 					budget: (options.callBudget ?? 0.15) * (stage === 'build' ? 1 : 5),
-					signal: AbortSignal.any([options.signal, AbortSignal.timeout(120_000)])
+					signal: AbortSignal.any([
+						options.signal,
+						AbortSignal.timeout(options.callTimeoutMs ?? 120_000)
+					])
 				});
 				receipts.costUsd += model.costUsd;
 				receipts.inputTokens +=

@@ -1,5 +1,6 @@
 // @harness-uid u_h2cj5iwl23
 import { z } from 'zod';
+import { nullWhenEmpty, rowDataFields, type RowDataField } from './rowDataFormats';
 import { rowFixture } from './stepFixture';
 import { unitIdPattern } from '../../src/core/development-tooling/unitTypes';
 import { wantedContractSchema } from '../../src/repositories/agents-providers/module-task-repository/taskSchemas';
@@ -44,7 +45,7 @@ const evidenceSchema = z.strictObject({
 	throws: z.strictObject({ className: text, message: z.string() }).nullable()
 });
 
-const assertionRow = z.strictObject({
+const writtenRow = z.strictObject({
 	evidence: evidenceSchema.optional(),
 	fixture: rowFixture.nullable().optional(),
 	title: text,
@@ -56,6 +57,15 @@ const assertionRow = z.strictObject({
 	kind: z.enum(['state', 'error', 'default']).optional(),
 	subject: text.optional()
 });
+/**
+ * The data fields a later stage adds to a row (see rowDataFormats.ts). The shared tester owns
+ * their formats and checks them, so here they are any JSON, and never required.
+ */
+const laterData = z.unknown().nullable().optional();
+const rowData = Object.fromEntries(
+	rowDataFields.filter((field) => field !== nullWhenEmpty).map((field) => [field, laterData])
+) as Record<Exclude<RowDataField, typeof nullWhenEmpty>, typeof laterData>;
+const assertionRow = writtenRow.extend(rowData);
 export const contractDraftSchema = z.strictObject({
 	contract: wantedContractSchema,
 	sourceBindings: z.strictObject({ uses: z.array(text), provides: z.array(text) }).optional(),
@@ -95,7 +105,7 @@ export const draftChangesSchema = z.strictObject({
 	changes: z.array(z.strictObject({ id, draft: contractDraftSchema })).max(13)
 });
 
-export const completeAssertionRow = assertionRow.required();
+export const completeAssertionRow = writtenRow.required().extend(rowData);
 const benchmarkDraft = contractDraftSchema.extend({
 	behavior: contractDraftSchema.shape.behavior.unwrap(),
 	sourceBindings: contractDraftSchema.shape.sourceBindings.unwrap(),
