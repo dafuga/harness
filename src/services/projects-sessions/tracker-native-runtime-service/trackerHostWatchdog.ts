@@ -28,6 +28,7 @@ import { stallAlertKind } from './trackerStallEvents';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import { trackerContextLimits } from './trackerHandoffTarget';
+import { trackerReplayFreezeAlerts } from '../tracker-hub-sync/trackerLandingQueue';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { watchdogItemStates } from './trackerWatchdogItemStates';
@@ -107,6 +108,7 @@ export function configuredHostWatchdog(
 	if (!watchdog) return undefined;
 	const launch = hostEffects?.launch;
 	const { store, now, dispatch, role, notifications } = runtime;
+	const replayAlerts = role === 'hub' ? trackerReplayFreezeAlerts(store, now) : undefined;
 	const idleWork =
 		role === 'hub' && dispatch ? { dispatch, minutes: watchdog.idleWorkMinutes ?? 120 } : undefined;
 	return trackerHostWatchdog(store, watchdog, {
@@ -115,7 +117,9 @@ export function configuredHostWatchdog(
 		settle: dispatch,
 		automaticEnabled,
 		autolaunchPaused: () => runtime.duePreview.due().paused,
-		dispatchAlerts: role === 'hub' ? () => staleDispatchAlerts(runtime) : undefined,
+		dispatchAlerts: replayAlerts
+			? () => [...staleDispatchAlerts(runtime), ...replayAlerts()]
+			: undefined,
 		chiefChannel: notifications ? () => notifications.chiefChannel() : undefined,
 		idleWork,
 		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null

@@ -46,11 +46,11 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal, options?: La
 				(await git('status', '--porcelain'))
 			)
 				throw new ExpectedCliError('Landing needs a clean feature branch');
-			const fetch = repositoryName(await git('remote', 'get-url', 'origin'));
-			const push = repositoryName(await git('remote', 'get-url', '--push', '--all', 'origin'));
-			if (fetch !== push)
-				throw new ExpectedCliError('Fetch and push must address the same repository');
-			return { branch, repo: fetch, sha: oid.parse(await git('rev-parse', 'HEAD')) };
+			return {
+				branch,
+				repo: await landingRepository(git),
+				sha: oid.parse(await git('rev-parse', 'HEAD'))
+			};
 		},
 		...landingGitRefs(git),
 		...landingCommands(runner, options)
@@ -111,6 +111,18 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 				throw new ExpectedCliError('Squash parent or tree differs from the checked candidate');
 		}
 	};
+}
+
+export function trackerLandingRepository(cwd: string, signal: AbortSignal) {
+	const runner = landingRunner(cwd, signal);
+	return landingRepository((...args) => runner.command('git', args));
+}
+
+async function landingRepository(git: (...args: string[]) => Promise<string>) {
+	const fetch = repositoryName(await git('remote', 'get-url', 'origin'));
+	const push = repositoryName(await git('remote', 'get-url', '--push', '--all', 'origin'));
+	if (fetch !== push) throw new ExpectedCliError('Fetch and push must address the same repository');
+	return fetch;
 }
 
 function landingCommands(runner: ReturnType<typeof landingRunner>, options?: LandingOptions) {

@@ -9,6 +9,7 @@ import {
 	isCosQuestion,
 	staleDispatchHeartbeatKind
 } from './trackerCosAlertKinds';
+import { trackerReplayFreezeAlertKind } from '../tracker-hub-sync/trackerLandingQueue';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { stallAlertKind } from './trackerStallEvents';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
@@ -135,7 +136,11 @@ function cosRetryInterval(queue?: { backlog?: boolean }) {
 }
 
 function isPrivateUrgentAlert({ kind }: TrackerWatchdogAlert) {
-	return kind === stallAlertKind || kind === urgentQueueAlertKind;
+	return (
+		kind === stallAlertKind ||
+		kind === urgentQueueAlertKind ||
+		kind === trackerReplayFreezeAlertKind
+	);
 }
 
 function canSendRegularCos(alerts: readonly TrackerWatchdogAlert[], now: number, next: number) {
@@ -147,6 +152,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === trackerReplayFreezeAlertKind ||
 		kind === 'run-stall' ||
 		kind === 'answer-delivery' ||
 		kind === 'pane-delivery' ||

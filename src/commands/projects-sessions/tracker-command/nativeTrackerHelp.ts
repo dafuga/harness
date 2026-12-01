@@ -13,6 +13,7 @@ export function printNativeTrackerHelp(): number {
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
 			'Drafts: draft create <json-file> | draft list | draft show <id> | draft discard <id>\n' +
 			'Local: claim <item> [--release | --replace] <path...>, land <item> <PR> [--direct | --reconcile], instructions [--check] [file...]\n' +
+			'Release replay: replay freeze <item> <SHA> | replay thaw <item> <SHA> <ticket>\n' +
 			'Launch: launch <id> [--force] [--context-limit <tokens|default>] [--no-repo | --sparse <path>... | --checkout <full|none>], unlaunch <id> [--never], launch on <id>\n' +
 			'Context: update <id> --context-limit <tokens|default> (default 150000, maximum 200000)\n' +
 			'Run work on another computer: host-work <ssh|colima> <computer> -- <command> [args...]\n' +
