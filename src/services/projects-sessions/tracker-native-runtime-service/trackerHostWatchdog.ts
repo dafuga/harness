@@ -42,14 +42,10 @@ export function trackerHostWatchdog(
 	>
 ) {
 	const { now, automaticEnabled } = options;
+	const { transcriptRoots, ownedAwsKeyIds } = config;
 	const driver = trackerWatchdogPort(config, store.node);
 	ensureTrackerRunSchema(store.database);
-	const scanTranscripts = trackerTranscriptScan(
-		store,
-		config.transcriptRoots ?? [],
-		now,
-		config.ownedAwsKeyIds
-	);
+	const scanTranscripts = trackerTranscriptScan(store, transcriptRoots ?? [], now, ownedAwsKeyIds);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
 	const readItems = () => items.list({ status: 'all', limit: -1 });
@@ -64,7 +60,7 @@ export function trackerHostWatchdog(
 	const alerts = cos.alerts;
 	const pollSessions = watchHostSessions(
 		{ store, items, driver },
-		{ ...options, readItems, roots: config.transcriptRoots }
+		{ ...options, readItems, roots: transcriptRoots }
 	);
 	const deliverMessages = trackerHubMessageDelivery({ store, driver, now });
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
@@ -76,7 +72,7 @@ export function trackerHostWatchdog(
 		async tick(signal: AbortSignal) {
 			try {
 				try {
-					if (config.transcriptRoots?.length) await scanTranscripts(signal);
+					if (transcriptRoots?.length) await scanTranscripts(signal);
 					liveSessions = (await pollSessions(signal)) ?? liveSessions;
 				} finally {
 					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.

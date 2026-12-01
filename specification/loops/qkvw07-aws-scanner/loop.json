@@ -2,7 +2,7 @@
 	"name": "qkvw07-aws-scanner",
 	"goal": "Prove AWS example and presigned URL IDs do not flag, real credential sets and configured owned IDs flag, and repeated IDs never reopen rotation items.",
 	"createdAt": "2026-12-01T08:39:31.966Z",
-	"updatedAt": "2026-12-01T08:43:44.877Z",
+	"updatedAt": "2026-12-01T08:49:47.000Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:49:47.000Z",
+			"evidence": "Unchanged committed scanner regression passes on 3ff457ea1e after red at 65024d5464. It proves AWS documentation and URL exclusions, AWS field requirements, configured ownership, persistent deduplication and secret-free Tracker records."
 		},
 		{
 			"id": "siblings",
