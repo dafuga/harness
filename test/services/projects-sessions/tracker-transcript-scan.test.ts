@@ -26,6 +26,20 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
+const awsStaticId = 'AKIA' + 'B'.repeat(16);
+const awsTemporaryId = 'ASIA' + 'C'.repeat(16);
+const awsSecret = 'AWS_SECRET_ACCESS_KEY=' + 'X'.repeat(40);
+const awsToken = 'AWS_SESSION_TOKEN=' + 'Y'.repeat(120);
+const awsExclusions = [
+	['documented permanent ID', 'AKIA' + 'IOSFODNN7EXAMPLE ' + awsSecret],
+	['documented temporary ID', 'ASIA' + 'IOSFODNN7EXAMPLE ' + awsSecret + ' ' + awsToken],
+	['ID without a secret access key', awsStaticId],
+	['temporary ID missing its token', awsTemporaryId + ' ' + awsSecret],
+	['temporary ID missing its secret', awsTemporaryId + ' ' + awsToken],
+	['Signature V2 URL', 'https://fixture.invalid/?AWSAccessKeyId=' + awsStaticId + '&Expires=1'],
+	['Signature V4 URL', 'https://fixture.invalid/?X-Amz-Credential=' + awsStaticId + '%2Fscope']
+] as const;
+
 const formats = [
 	['Google OAuth client secret', 'GOCSPX-' + 'A'.repeat(24)],
 	['Google API key', 'AIza' + 'A'.repeat(35)],
@@ -35,7 +49,7 @@ const formats = [
 	['GitHub token', 'github_pat_' + 'A'.repeat(70)],
 	['GitHub token', 'ghp_' + 'A'.repeat(36)],
 	['npm token', 'npm_' + 'A'.repeat(36)],
-	['AWS access key ID', 'AKIA' + 'A'.repeat(16)],
+	['AWS access key ID', awsStaticId + ' ' + awsSecret],
 	['Cloudflare API token', 'CLOUDFLARE_API_TOKEN=' + 'A'.repeat(40)],
 	['Twilio credential', 'SK' + 'a'.repeat(32) + ' secret=' + 'b'.repeat(32)],
 	['Private key', '-----BEGIN PRIVATE KEY-----\\n' + 'A'.repeat(24)]
@@ -50,6 +64,8 @@ test.each(formats)('reports a synthetic %s by type and byte only', (type, dummy)
 test('ignores prefix references, Stripe publishable keys and standalone Twilio identifiers', () => {
 	const text = 'GOCSPX-, sk-, ghp_, whsec_, npm_, AKIA, pk_live_' + 'a'.repeat(30);
 	expect(trackerTranscriptMatches(Buffer.from(text + ' AC' + 'a'.repeat(32)), 0)).toEqual([]);
+	for (const [label, fixture] of awsExclusions)
+		expect.soft(trackerTranscriptMatches(Buffer.from(fixture), 0).length, label).toBe(0);
 });
 
 test('skips a published sample and returns each other distinct value once', () => {
