@@ -1,0 +1,131 @@
+import { DatabaseSync } from 'node:sqlite';
+import { expect, onTestFinished, vi } from 'vitest';
+import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
+import { trackerCosRound } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
+import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import { measureWorkload } from './measureWorkload';
+
+export function stallRetroRuntime(db: DatabaseSync, now: () => number) {
+	return new TrackerNativeRuntimeService(db, {
+		node: 'daniel-primary-mbp',
+		role: 'hub',
+		now,
+		planLaunch: (fields) => fields,
+		validateModel: () => {},
+		hostEffects: { watchdog: { chiefOfStaff: true, driver: '/usr/bin/false' } }
+	});
+}
+
+export function verifyStallRetros(
+	runtime: TrackerNativeRuntimeService,
+	id: string,
+	advance: (elapsed: number) => void
+) {
+	return measureWorkload(
+		'service.projects-sessions-tracker-native-runtime',
+		'stall-retrospective',
+		async () => {
+			await verifyLocalStall(runtime, id, advance);
+			await verifyReplicatedStall(runtime, id);
+		}
+	);
+}
+
+async function verifyLocalStall(
+	{ store, now, items }: TrackerNativeRuntimeService,
+	id: string,
+	advance: (elapsed: number) => void
+) {
+	const controller = new AbortController();
+	onTestFinished(() => controller.abort());
+	const send = vi.fn(async () => true);
+	const round = trackerCosRound(
+		store,
+		{ scan: async () => [], nudge: async () => false, send },
+		{
+			now,
+			local: () => Object.values(readWatchdogAlerts(store))
+		}
+	);
+	await round.run(controller.signal, false);
+	const mark = (verb: string, reason?: string) =>
+		items.handle(
+			new Request(`http://tracker.fixture/items/${id}/${verb}`, {
+				method: 'POST',
+				headers: { 'x-tracker-as': 'Chief of Staff' },
+				body: JSON.stringify({ reason })
+			})
+		);
+	await mark('start');
+	for (const reason of ['Waiting on Daniel to select the window', 'Awaiting release approval']) {
+		await mark('block', reason);
+		expect(await retroChildren(items, id)).toEqual([]);
+		await mark('unblock');
+	}
+	const blocker = 'The deployed gate failed twice. Waiting for the replay window.';
+	await mark('block', blocker);
+	const [retro] = await retroChildren(items, id);
+	expect(retro).toMatchObject({
+		title: 'Retro: Synthetic bridge review',
+		parent: id,
+		owner: 'Chief of Staff',
+		model: 'gpt-6.2-sol:low',
+		auto: expect.stringMatching(/^daniel-primary-mbp@/),
+		notes: expect.stringMatching(/root cause[\s\S]+monitoring[\s\S]+relaunch/i)
+	});
+	expect(Object.values(readWatchdogAlerts(store))).toContainEqual(
+		expect.objectContaining({
+			item_id: id,
+			kind: 'session-stall',
+			reason: expect.stringContaining('gate failed twice')
+		})
+	);
+	await expect.poll(() => send.mock.calls.length).toBe(1);
+	await mark('unblock');
+	await mark('block', 'A new blocker: checkout verification failed.');
+	expect(await retroChildren(items, id)).toMatchObject([
+		{
+			id: retro.id,
+			notes_log: expect.arrayContaining([
+				expect.objectContaining({ text: expect.stringContaining('checkout verification failed') })
+			])
+		}
+	]);
+	advance(24 * 60 * 60_000 + 1);
+	await mark('unblock');
+	await mark('block', blocker);
+	expect(await retroChildren(items, id)).toMatchObject([{ id: retro.id }]);
+	await round.run(controller.signal, false);
+}
+
+async function verifyReplicatedStall(
+	{ store, now, items }: TrackerNativeRuntimeService,
+	id: string
+) {
+	const peerDb = new DatabaseSync(':memory:');
+	try {
+		const peer = new TrackerPersistenceService(peerDb, 'harbor-mbp-2', { now });
+		const report = peer.appendLocal({
+			itemId: id,
+			fields: { status: 'blocked', blocked_reason: 'The secondary checkout could not boot.' }
+		});
+		expect(store.applyOps([report])).toBe(1);
+		expect(store.applyOps([report])).toBe(0);
+		const children = await retroChildren(items, id);
+		expect(children).toHaveLength(2);
+		expect(children).toContainEqual(
+			expect.objectContaining({
+				notes: expect.stringContaining('harbor-mbp-2 (blocked)')
+			})
+		);
+	} finally {
+		peerDb.close();
+	}
+}
+
+async function retroChildren(items: TrackerNativeRuntimeService['items'], id: string) {
+	return (
+		await items.handle(new Request(`http://tracker.fixture/items?status=all&parent=${id}`))
+	).json();
+}

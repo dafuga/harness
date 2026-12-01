@@ -46,7 +46,19 @@ export async function verifyIdleWatchdogAlert(
 		new TrackerSupervisorService(runtime),
 		'synthetic-fence'
 	);
-	expect(await response.json()).toMatchObject([{ item_id: itemId, host: node, kind: 'idle' }]);
+	expect(await response.json()).toMatchObject([
+		{ item_id: itemId, host: node, kind: 'idle' },
+		{
+			item_id: itemId,
+			host: node,
+			kind: 'session-stall',
+			reason: expect.stringContaining('Retro ')
+		}
+	]);
+	const children = await runtime.items.handle(
+		new Request(`http://tracker-fixture.invalid/items?parent=${itemId}`)
+	);
+	expect(await children.json()).toMatchObject([{ title: 'Retro: Synthetic task', parent: itemId }]);
 	const item = await runtime.items.handle(
 		new Request('http://tracker-fixture.invalid/items/' + itemId)
 	);
