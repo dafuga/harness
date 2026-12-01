@@ -6,6 +6,7 @@ import { record, revision } from '../entityFixture';
 import { content, drawn, count, hostProps, screen, words } from '../entityRender';
 import { commits, ids } from '../entityUnits';
 import { configStrings } from '../entityConfigFixtures';
+import { withScale } from '../entityPreviewData';
 
 const kinds = { configs: ['Configs', 'orderSettings'] } as const;
 
@@ -171,4 +172,12 @@ test('project style catalog renders through the embedded screen entry', () => {
 	);
 	expect(words(body)).toContain('Styles');
 	expect(words(body)).toContain('Colors');
+});
+
+test('large helper catalogs batch initial card rendering while reporting the full count', () => {
+	const head = withScale(revision(commits.tip, [record(commits.tip)]));
+	const body = screen(ExplorerCatalogScreen, 'current', { category: 'functions' }, { head });
+	expect(words(body)).toContain('1001 of 1001 helpers shown');
+	expect(count(body, /<article\b/g)).toBe(60);
+	expect(words(body)).toContain('View More');
 });
