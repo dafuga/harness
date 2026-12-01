@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Compact Chief of Staff 30-min tick snapshot (<=120 lines, read-only)."""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+MAX_LINES = 120
+BIN_DIR = Path.home() / "chief-of-staff" / "bin"
+CODEX_SESSIONS_DIR = Path.home() / ".codex" / "sessions"
+PHONE_POLLS_PATH = Path.home() / ".credential-broker" / "phone-polls.jsonl"
+COS_WAIT_RE = re.compile(r"\bwaiting on (?:the )?chief of staff\b|\bwaiting on cos\b", re.I)
+MACHINE_ORDER = {"daniel-primary-mbp": 0, "harbor-mbp-2": 1, "dcnuc3": 2}
+
+
+def run_cmd(cmd: list[str], timeout: int = 12) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=os.environ,
+        )
+        out = (proc.stdout or "").strip()
+        if not out and proc.returncode != 0:
+            out = (proc.stderr or "").strip()
+        return proc.returncode, out
+    except FileNotFoundError:
+        return 127, ""
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except Exception as exc:
+        return 1, f"error: {exc}"
+
+
+def run_json(cmd: list[str], timeout: int = 12) -> Any:
+    code, out = run_cmd(cmd, timeout=timeout)
+    if code != 0 or not out:
+        return None
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        return None
+
+
+def clip(text: str | None, limit: int) -> str:
+    clean = re.sub(r"\s+", " ", (text or "")).strip()
+    return clean if len(clean) <= limit else clean[: limit - 1] + "…"
+
+
+def fmt_age(minutes: Any) -> str:
+    if not isinstance(minutes, (int, float)):
+        return ""
+    mins = max(0, int(minutes))
+    hours = mins // 60
+    if hours >= 24:
+        return f"{hours // 24}d{hours % 24}h"
+    return f"{hours}h{mins % 60:02d}m" if hours else f"{mins}m"
+
+
+def parse_iso_utc(raw: Any) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        return datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def tmux_sessions() -> list[str]:
+    code, out = run_cmd(["tmux", "list-sessions", "-F", "#{session_name}"], timeout=5)
+    return [line.strip() for line in out.splitlines() if line.strip()] if code == 0 else []
+
+
+def last_pane_line(session: str) -> str:
+    code, out = run_cmd(["tmux", "capture-pane", "-pt", session, "-S", "-20"], timeout=5)
+    if code != 0 or not out:
+        return ""
+    for line in reversed(out.splitlines()):
+        stripped = line.strip()
+        if stripped and not re.fullmatch(r"[─━═\-_>❯$%]+", stripped):
+            return clip(stripped, 90)
+    return ""
+
+
+def find_session_for_item(item_id: str, sessions: list[str], run_tmux: str | None) -> str | None:
+    if run_tmux and run_tmux in sessions:
+        return run_tmux
+    short = item_id[:6].lower()
+    for name in sessions:
+        if f"-{short}-" in name.lower() or name.lower().endswith(f"-{short}"):
+            return name
+    return None
+
+
+def section_projects(brief: dict[str, Any] | None) -> list[str]:
+    projects = (brief or {}).get("projects") or []
+    lines = [f"PROJECTS ({len(projects)})"]
+    if not projects:
+        return lines + ["  (none)"]
+    for proj in projects[:15]:
+        name = proj.get("project", "?")
+        ip = proj.get("in_progress", 0)
+        bl = proj.get("blocked", 0)
+        op = proj.get("open", 0)
+        lines.append(f"  - {name}: {ip} ip, {bl} blk, {op} open")
+    if len(projects) > 15:
+        lines.append(f"  ... +{len(projects) - 15} more")
+    return lines
+
+
+def section_in_progress(brief: dict[str, Any] | None, sessions: list[str]) -> list[str]:
+    items = (brief or {}).get("in_progress")
+    if items is None:
+        items = run_json(["tracker", "list", "--status", "in_progress", "--json"]) or []
+    runs = run_json(["tracker", "runs", "--active", "--json"])
+    run_by_item: dict[str, dict[str, Any]] = {}
+    if isinstance(runs, list):
+        for run in runs:
+            iid = run.get("item_id")
+            if iid and iid not in run_by_item:
+                run_by_item[iid] = run
+    lines = [f"IN PROGRESS ({len(items)})"]
+    if not items:
+        return lines + ["  (none)"]
+    for item in items[:16]:
+        iid = str(item.get("id", ""))
+        run = run_by_item.get(iid, {})
+        model = run.get("model") or item.get("model") or "-"
+        host = run.get("computer") or run.get("node") or item.get("computer") or "-"
+        sess = find_session_for_item(iid, sessions, run.get("tmux"))
+        pane = f" | {last_pane_line(sess)}" if sess else ""
+        lines.append(
+            f"  - [{iid[:6]}] {clip(item.get('title'), 52)} ({model}@{host}){pane}"
+        )
+    if len(items) > 16:
+        lines.append(f"  ... +{len(items) - 16} more")
+    return lines
+
+
+def section_flagged(brief: dict[str, Any] | None) -> list[str]:
+    items = (brief or {}).get("to_unblock")
+    if items is None:
+        items = run_json(["tracker", "list", "--flagged", "--json"]) or []
+    lines = [f"NEEDS DANIEL / FLAGGED ({len(items)})"]
+    if not items:
+        return lines + ["  (none)"]
+    for item in items[:12]:
+        iid = str(item.get("id", ""))
+        q = item.get("question") or item.get("next_step") or item.get("blocked_reason") or ""
+        age = fmt_age(item.get("waiting_minutes"))
+        age_tag = f" [{age}]" if age else ""
+        lines.append(f"  - [{iid[:6]}]{age_tag} {clip(item.get('title'), 42)}: {clip(q, 70)}")
+    if len(items) > 12:
+        lines.append(f"  ... +{len(items) - 12} more")
+    return lines
+
+
+def section_blocked_on_cos() -> list[str]:
+    blocked = run_json(["tracker", "list", "--status", "blocked", "--json"]) or []
+    cos_items = [
+        it for it in blocked if COS_WAIT_RE.search(str(it.get("blocked_reason") or ""))
+    ]
+    lines = [f"BLOCKED ON CoS ({len(cos_items)})"]
+    if not cos_items:
+        return lines + ["  (none)"]
+    for item in cos_items[:10]:
+        iid = str(item.get("id", ""))
+        lines.append(
+            f"  - [{iid[:6]}] {clip(item.get('title'), 42)} - {clip(item.get('blocked_reason'), 65)}"
+        )
+    if len(cos_items) > 10:
+        lines.append(f"  ... +{len(cos_items) - 10} more")
+    return lines
+
+
+def fmt_mem(ram: Any) -> str:
+    if not isinstance(ram, dict):
+        return str(ram or "-")
+    avail = ram.get("available_mb")
+    total = ram.get("total_mb")
+    if isinstance(avail, (int, float)) and isinstance(total, (int, float)) and total > 0:
+        return f"{avail / 1024:.1f}/{total / 1024:.0f}GB"
+    return "-"
+
+
+def fmt_disk(disks: Any) -> str:
+    disk = disks[0] if isinstance(disks, list) and disks else disks
+    if not isinstance(disk, dict):
+        return str(disk or "-")
+    free = disk.get("free_gb") or disk.get("available_gb")
+    total = disk.get("total_gb")
+    pct = disk.get("free_pct")
+    pct_s = f" ({pct:.1f}%)" if isinstance(pct, (int, float)) else ""
+    if isinstance(free, (int, float)) and isinstance(total, (int, float)):
+        return f"{free:.1f}/{total:.0f}GB{pct_s}"
+    free_mb = disk.get("free_mb") or disk.get("available_mb")
+    total_mb = disk.get("total_mb")
+    if isinstance(free_mb, (int, float)) and isinstance(total_mb, (int, float)):
+        return f"{free_mb / 1024:.1f}/{total_mb / 1024:.0f}GB{pct_s}"
+    return "-"
+
+
+def section_machines() -> list[str]:
+    data = run_json(["tracker", "machines", "--json"])
+    lines = ["MACHINES"]
+    if isinstance(data, list) and data:
+        ordered = sorted(
+            data,
+            key=lambda m: (MACHINE_ORDER.get(str(m.get("node") or m.get("name") or ""), 99), str(m.get("node") or "")),
+        )
+        for m in ordered:
+            name = m.get("node") or m.get("name") or "?"
+            status = m.get("status") or ("OK" if m.get("ok", True) else "OFFLINE")
+            load = m.get("load") or m.get("load_avg")
+            load_s = "/".join(str(x) for x in load[:3]) if isinstance(load, list) else str(load or "-")
+            ram = fmt_mem(m.get("ram"))
+            disk = fmt_disk(m.get("disks") or m.get("disk"))
+            lines.append(f"  - {name} ({status}): load {load_s} | RAM {ram} | disk {disk}")
+        return lines
+    return lines + ["  (unavailable)"]
+
+
+def codex_usage_line() -> str | None:
+    pattern = str(CODEX_SESSIONS_DIR / "*" / "*" / "*" / "*.jsonl")
+    files = sorted(glob.glob(pattern), key=os.path.getmtime, reverse=True)
+    for path in files[:10]:
+        try:
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                raw_lines = fh.readlines()
+        except OSError:
+            continue
+        for raw in reversed(raw_lines):
+            if "rate_limits" not in raw:
+                continue
+            try:
+                event = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            rl = (event.get("payload") or {}).get("rate_limits")
+            if not isinstance(rl, dict):
+                continue
+            primary = rl.get("primary") or {}
+            credits = rl.get("credits") or {}
+            used = primary.get("used_percent")
+            used_s = f"{float(used):.1f}%" if isinstance(used, (int, float)) else "-"
+            resets_at = primary.get("resets_at")
+            reset_s = ""
+            if isinstance(resets_at, (int, float)):
+                reset_dt = datetime.fromtimestamp(resets_at, tz=timezone.utc)
+                reset_s = f" resets {reset_dt.strftime('%Y-%m-%d %H:%M UTC')}"
+            bal = credits.get("balance")
+            try:
+                bal_s = f"{float(bal):.2f}" if bal is not None else "-"
+            except (TypeError, ValueError):
+                bal_s = str(bal)
+            ts = parse_iso_utc(event.get("timestamp"))
+            age_s = ""
+            if ts:
+                mins = (datetime.now(timezone.utc) - ts).total_seconds() / 60.0
+                age_s = f" ({fmt_age(mins)} ago)"
+            return f"codex: used {used_s}{reset_s} | credits {bal_s}{age_s}"
+    return None
+
+
+def phone_poll_line() -> str:
+    if not PHONE_POLLS_PATH.is_file():
+        return "  - phone-poll: (no log)"
+    try:
+        with open(PHONE_POLLS_PATH, encoding="utf-8", errors="ignore") as fh:
+            lines = [ln.strip() for ln in fh if ln.strip()]
+    except OSError as exc:
+        return f"  - phone-poll: error ({exc})"
+    if not lines:
+        return "  - phone-poll: (empty)"
+    try:
+        last = json.loads(lines[-1])
+    except json.JSONDecodeError:
+        return "  - phone-poll: (unparseable)"
+    ts = parse_iso_utc(last.get("time"))
+    age_s = fmt_age((datetime.now(timezone.utc) - ts).total_seconds() / 60.0) if ts else "?"
+    dev = last.get("deviceId") or "?"
+    status = last.get("status", "?")
+    reqs = len(last.get("requestIds") or [])
+    return f"  - phone-poll: {age_s} ago ({dev}, status {status}, reqs={reqs})"
+
+
+def section_quota() -> list[str]:
+    lines = ["QUOTA & AUTOLAUNCH"]
+    auto = run_json(["tracker", "autolaunch", "status"])
+    if isinstance(auto, dict):
+        enabled = auto.get("enabled")
+        active = auto.get("active_runs", 0)
+        stuck = len(auto.get("stuck") or [])
+        ready = len(auto.get("ready") or [])
+        lines.append(f"  - autolaunch: enabled={enabled}, active={active}, ready={ready}, stuck={stuck}")
+        for key in ("quota", "providers", "paused", "preference"):
+            if auto.get(key):
+                lines.append(f"  - {key}: {clip(json.dumps(auto[key]), 100)}")
+    for helper in ("claude-usage",):
+        path = BIN_DIR / helper
+        if path.is_file() and os.access(path, os.X_OK):
+            rc, out = run_cmd([str(path)], timeout=10)
+            summary = clip(out.replace("\n", " | "), 105) if out else f"exit {rc}"
+            lines.append(f"  - {helper}: {summary}")
+    codex = codex_usage_line()
+    if codex:
+        lines.append(f"  - {codex}")
+    return lines if len(lines) > 1 else lines + ["  (no quota data)"]
+
+
+def section_monitors() -> list[str]:
+    lines = ["MONITORS"]
+    checks = [
+        ("stuck-scan", []),
+        ("window-sweep", ["--dry-run"]),
+        ("gh-new", []),
+    ]
+    for name, args in checks:
+        path = BIN_DIR / name
+        if not (path.is_file() and os.access(path, os.X_OK)):
+            lines.append(f"  - {name}: (not installed)")
+            continue
+        rc, out = run_cmd([str(path), *args], timeout=12)
+        if not out:
+            lines.append(f"  - {name}: ok (exit {rc})")
+        else:
+            out_lines = [clip(ln, 100) for ln in out.splitlines() if ln.strip()]
+            lines.append(f"  - {name} (exit {rc}): {out_lines[0]}")
+            for extra in out_lines[1:3]:
+                lines.append(f"      {extra}")
+            if len(out_lines) > 3:
+                lines.append(f"      ... +{len(out_lines) - 3} more")
+    lines.append(phone_poll_line())
+    return lines
+
+
+def section_drafts() -> list[str]:
+    data = run_json(["tracker", "draft", "list"], timeout=10)
+    if isinstance(data, list):
+        pending = [d for d in data if isinstance(d, dict) and d.get("status") in ("draft", "pending", None)]
+        lines = [f"PENDING DRAFTS ({len(pending)})"]
+        for d in pending[:6]:
+            iid = str(d.get("itemId") or d.get("item_id") or "?")[:6]
+            chan = d.get("channel") or "?"
+            status = d.get("status") or "draft"
+            delivery = d.get("delivery") or ""
+            lines.append(f"  - [{iid}] {chan} ({status}{', ' + delivery if delivery else ''})")
+        if len(pending) > 6:
+            lines.append(f"  ... +{len(pending) - 6} more")
+        return lines
+    code, out = run_cmd(["tracker", "draft", "list"], timeout=10)
+    if code != 0 or not out or out.strip() in ("(none)", "[]"):
+        return ["PENDING DRAFTS (0)"]
+    draft_lines = [clip(ln, 105) for ln in out.splitlines() if ln.strip()]
+    lines = [f"PENDING DRAFTS ({len(draft_lines)})"]
+    for ln in draft_lines[:6]:
+        lines.append(f"  - {ln}")
+    if len(draft_lines) > 6:
+        lines.append(f"  ... +{len(draft_lines) - 6} more")
+    return lines
+
+
+def main() -> int:
+    if not shutil.which("tracker"):
+        print("cos-tick: tracker CLI not found in PATH", file=sys.stderr)
+        return 1
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    brief = run_json(["tracker", "digest", "--brief", "--json"]) or run_json(
+        ["tracker", "digest", "--json"]
+    )
+    sessions = tmux_sessions()
+    output: list[str] = [f"=== COS TICK {now_utc} ==="]
+    output.extend(section_projects(brief))
+    output.extend(section_in_progress(brief, sessions))
+    output.extend(section_flagged(brief))
+    output.extend(section_blocked_on_cos())
+    output.extend(section_monitors())
+    output.extend(section_machines())
+    output.extend(section_quota())
+    output.extend(section_drafts())
+    if len(output) > MAX_LINES:
+        output = output[: MAX_LINES - 1] + [f"... (truncated from {len(output)} to {MAX_LINES} lines)"]
+    print("\n".join(output))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
