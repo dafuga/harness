@@ -147,3 +147,9 @@ it('retries one timed-out writer and locks each recovered draft', async () => {
 	expect(events).toContain('"event":"writer-retry","unit":"' + score);
 	expect(await readdir(join(options.out, 'tasks'))).toHaveLength(3);
 });
+
+it('keeps a fresh contract with no behavior checklist out of the locked set', async () => {
+	scope.fromScratch = true;
+	const fixture = mockPipeline('quality-gap', map);
+	await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow('behavior checklist');
+});

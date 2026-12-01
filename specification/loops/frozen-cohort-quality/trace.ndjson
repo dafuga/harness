@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-01T01:05:39.370Z","name":"frozen-cohort-quality","goal":"Reject incomplete behavior contracts and builds without execution evidence, then benchmark and independently audit a disjoint frozen cohort.","template":"regression-prevention","templateLineage":["regression-prevention"]}
