@@ -23,9 +23,9 @@ const laterNote = hour;
 /**
  * Sessions write to Chief of Staff faster than one pane takes messages, so a first-in-first-out
  * queue delivers every message late. Here a waiting message is retired once its item has moved
- * on or twelve hours have passed. One item's waiting messages go out as its newest, in the queue
- * place of its oldest, and one text sent to several items goes out once. Nothing is removed from
- * the inbox listing.
+ * on or twelve hours have passed, and so is Tracker's notice of an undelivered answer. One item's
+ * waiting messages go out as its newest, in the queue place of its oldest, and one text sent to
+ * several items goes out once. Nothing is removed from the inbox listing.
  */
 export function freshCosInbox(
 	store: TrackerPersistenceService,
@@ -37,7 +37,7 @@ export function freshCosInbox(
 	const retired = alerts.filter(
 		(alert) =>
 			waiting.has(alert.id) &&
-			sessionMessage(alert) &&
+			(sessionMessage(alert) || answerNotice(alert)) &&
 			(now - alert.at >= inboxLifetime || movedOn(alert))
 	);
 	const hidden = new Set(retired.map(({ id }) => id));
@@ -115,6 +115,15 @@ export function cosFoldedLabel({ earlier }: TrackerWatchdogAlert): string {
 /** Outage and security reports are delivered whatever happened to their item since. */
 function sessionMessage({ kind, reason }: TrackerWatchdogAlert) {
 	return trackerCosInboxKinds.has(kind) && !chiefReviewEmergency(kind, reason);
+}
+
+/**
+ * Tracker's own notice that a recorded answer reached no session. It is raised once per run, so
+ * it waits in the queue like a message and is dated by the same changes. The answer stays on the
+ * item, and the next session's brief points to it.
+ */
+function answerNotice({ kind }: TrackerWatchdogAlert) {
+	return kind === 'answer-delivery';
 }
 
 /** A message versioned by its text keeps its own receipt, and an unknown item has no others. */
