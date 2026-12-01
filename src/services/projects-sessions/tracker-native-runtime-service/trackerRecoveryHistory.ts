@@ -108,7 +108,7 @@ function climbingRung(rung: TrackerLaunchRung, run: TrackerListedRun): TrackerLa
 }
 
 function recordedRung(run: TrackerListedRun): TrackerLaunchRung | undefined {
-	if (run.cli !== 'codex' && run.cli !== 'claude') return undefined;
+	if (run.cli !== 'codex' && run.cli !== 'claude' && run.cli !== 'gemini') return undefined;
 	if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(run.model) || run.model === 'unknown') return undefined;
 	const { rung: id, cli, model, effort } = run;
 	// Keep the original pin, so a later failure of an unpinned attempt can still climb.

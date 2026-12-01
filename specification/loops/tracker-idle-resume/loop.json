@@ -1,0 +1,67 @@
+{
+	"name": "tracker-idle-resume",
+	"goal": "Verify two idle continuation attempts before escalation and deliver pending answers when their pane is ready.",
+	"createdAt": "2026-11-30T22:07:31.696Z",
+	"updatedAt": "2026-11-30T22:37:34.999Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T22:08:29.985Z",
+			"evidence": "Idle sessions need two guarded continuation attempts, with verified receipts and escalation if still idle."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T22:08:30.909Z",
+			"evidence": "The standard planner, host and managed-run tests expected one nudge or used injected notes. They now exercise the real retry and escalation lifecycle."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T22:36:54.035Z",
+			"evidence": "The planner incorrectly escalated after its first idle attempt."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:13.851Z",
+			"evidence": "Verify guarded continuation key delivery and journal two attempts before idle escalation."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T22:37:34.999Z",
+			"evidence": "The unchanged idle planner suite passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

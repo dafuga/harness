@@ -156,6 +156,8 @@ function classifyLaunchWait(
 	request: ReturnType<typeof unclaimedRequests>[number],
 	attempts: ReturnType<TrackerRunReadRepository['list']>
 ) {
+	// Recovery owns its backoff, timeout and terminal reporting.
+	if (request.source === 'recovery') return undefined;
 	const urgent = request.priority === 'urgent';
 	const wait = urgent ? urgentQueueGrace : overdueQueueGrace;
 	const stillQueued = !attempts.length || attempts.some((run) => run.state === 'queued');

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { measureWorkload } from '../../support/measureWorkload';
 import { WatchdogPaneService } from '../../../src/services/projects-sessions/WatchdogPaneService';
 import {
 	claude,
@@ -13,17 +14,38 @@ import {
 } from './watchdog-fixtures';
 
 const service = new WatchdogPaneService();
-
-test('idlePrompt accepts the active empty composer in each provider', () => {
-	const codexProvider = service.idlePrompt(pane());
-	const claudeProvider = service.idlePrompt(pane({ screen: claude }));
-	expect(codexProvider).toBe('codex');
-	expect(claudeProvider).toBe('claude');
-	recordWatchdogOutcome('pane', { codexProvider, claudeProvider });
+const geminiBox = [
+	'╭──────────────╮',
+	'│ >   Type your message or @path/to/file   │',
+	'╰──────────────╯'
+].join('\n');
+const antigravity = pane({
+	screen: '\n> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)',
+	x: 2,
+	y: 1,
+	currentCommand: 'agy'
 });
+const gemini = (screen = geminiBox) => pane({ screen, x: 5, y: 1, currentCommand: 'gemini' });
+
+test('idlePrompt accepts the active empty composer in each provider', () =>
+	measureWorkload('service.projects-sessions-watchdog-pane', 'idle-provider-composers', () => {
+		const codexProvider = service.idlePrompt(pane());
+		const claudeProvider = service.idlePrompt(pane({ screen: claude }));
+		expect(codexProvider).toBe('codex');
+		expect(claudeProvider).toBe('claude');
+		const geminiProvider = service.idlePrompt(gemini());
+		expect(geminiProvider).toBe('gemini');
+		expect(service.idlePrompt(antigravity)).toBe('gemini');
+		recordWatchdogOutcome('pane', { codexProvider, claudeProvider, geminiProvider });
+	}));
 
 test('idlePrompt rejects typed text, busy output, other cursors and unsafe captures', () => {
 	const captures = [
+		{ ...antigravity, screen: `Press esc to interrupt generation.${antigravity.screen}` },
+		{ ...antigravity, x: 8 },
+		gemini(geminiBox.replace('Type your message or @path/to/file', 'Unsaved text')),
+		{ ...gemini(`⠸ Searching (esc to cancel, 6s)\n${geminiBox}`), y: 2 },
+		{ ...gemini(), currentCommand: 'bash' },
 		pane({ screen: codex.replaceAll('\u001b[2m', '').replaceAll('\u001b[0m', '') }),
 		pane({ screen: codex.replace('Worked for a moment', 'esc to cancel') }),
 		pane({ x: 3 }),

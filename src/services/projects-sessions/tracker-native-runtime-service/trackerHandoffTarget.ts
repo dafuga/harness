@@ -64,7 +64,10 @@ function checkpointStart(
 
 function handoffEligible(row?: WatchdogItem): row is WatchdogItem {
 	return (
-		row?.status === 'in_progress' && !row.deleted && (!row.needsDaniel || row.resolved === true)
+		row?.status === 'in_progress' &&
+		!row.deleted &&
+		!row.deployGate &&
+		(!row.needsDaniel || row.resolved === true)
 	);
 }
 

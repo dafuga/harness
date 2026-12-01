@@ -1,7 +1,7 @@
 // @harness-uid u_dakcgp2ade
 import type { TrackerProvider } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 
-export type WatchdogCli = 'codex' | 'claude';
+export type WatchdogCli = TrackerProvider;
 
 export type StartupPromptKind =
 	| 'folder trust'
@@ -55,6 +55,7 @@ export interface WatchdogItem {
 	status: 'open' | 'in_progress' | 'blocked' | 'done' | 'ignored';
 	deleted?: boolean;
 	needsDaniel?: boolean;
+	deployGate?: boolean;
 	resolved?: boolean;
 	question?: string | null;
 	/** Notes in increasing hybrid-clock order. */

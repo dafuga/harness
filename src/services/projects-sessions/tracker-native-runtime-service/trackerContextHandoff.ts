@@ -181,13 +181,18 @@ function handoffAttempt(
 	if (!runId || pane.attached || now - pane.activity < sessionHealthInterval) return undefined;
 	const cli = panes.idlePrompt(pane);
 	const ownership = handoffRunOwnership(store, { id, runId, pane });
-	return cli && ownership ? { cli, runId, ...ownership } : undefined;
+	return cli && cli !== 'gemini' && ownership ? { cli, runId, ...ownership } : undefined;
 }
 
 async function requestHandoff(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	{ pane, id, cli, now }: { pane: WatchdogPane; id: string; cli: 'codex' | 'claude'; now: number },
+	{
+		pane,
+		id,
+		cli,
+		now
+	}: { pane: WatchdogPane; id: string; cli: TrackerHandoffAttempt['cli']; now: number },
 	signal: AbortSignal
 ): Promise<boolean> {
 	const key = handoffKey(pane);

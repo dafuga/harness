@@ -7,13 +7,14 @@ import type {
 	WatchdogPane,
 	WatchdogRun
 } from './WatchdogPaneService.types';
-
+import { geminiPaneComposer } from './watchdog-pane-service/geminiPaneComposer';
 import { codexStartupMenus } from './watchdog-pane-service/codexStartupMenus';
 
 const escape = '\u001b';
 const controls = new RegExp(escape + '\\[[0-9;:]*m', 'g');
 const faint = new RegExp('^' + escape + '\\[(?:2|2;[0-9;]+)m');
-const manualName = /^(?:auto-([a-z0-9]{6,10})|([a-z0-9]{6})(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
+const manualName =
+	/^(?!deploy-)(?:auto-([a-z0-9]{6,10})|([a-z0-9]{6})(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
 export const trackerWatchdogSessionName =
 	/^(?:auto-[a-z0-9]{6,10}(?:-r[0-9]+)?|[a-z0-9]{6}(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
 
@@ -100,7 +101,6 @@ function composerProvider(lines: readonly string[], y: number): WatchdogCli | nu
 		return 'codex';
 	return claudeComposer(lines, y, input) ? 'claude' : null;
 }
-
 function claudeComposer(lines: readonly string[], y: number, input: string): boolean {
 	return (
 		/^❯(?:\s|$)/u.test(input) &&
@@ -118,11 +118,11 @@ function promptHasDraft(original: string, plain: string): boolean {
 	// A faint placeholder may look like text. A typed draft may sit at the same cursor.
 	return plain.trim().length > 1 && !faint.test(tail ?? '');
 }
-
 function readyScreen(pane: WatchdogPane): string | null {
-	return pane.ready && pane.readable && pane.live ? pane.screen : null;
+	return pane.ready && pane.readable && pane.live && !pane.name.startsWith('deploy-')
+		? pane.screen
+		: null;
 }
-
 export class WatchdogPaneService {
 	/** Undefined means the capture was unavailable. Null means no startup dialog was present. */
 	startupPrompt(pane: WatchdogPane): StartupDialog | null | undefined {
@@ -146,16 +146,14 @@ export class WatchdogPaneService {
 	idlePrompt(pane: WatchdogPane): WatchdogCli | null {
 		const { x, y } = pane;
 		const screen = readyScreen(pane);
-		if (screen === null || x !== 2 || !Number.isInteger(y) || y < 1 || this.startupPrompt(pane))
-			return null;
+		if (screen === null || y < 1 || this.startupPrompt(pane)) return null;
 		const lines = screen.split('\n');
 		const plain = lines.map((line) => line.replace(controls, ''));
-		if (
-			busy.test(plain.slice(Math.max(0, y - 5)).join('\n')) ||
-			promptHasDraft(lines[y] ?? '', plain[y] ?? '')
-		)
-			return null;
-		return composerProvider(plain, y);
+		if (busy.test(plain.slice(Math.max(0, y - 5)).join('\n'))) return null;
+		if (geminiPaneComposer(pane, plain)) return 'gemini';
+		return x === 2 && !promptHasDraft(lines[y] ?? '', plain[y] ?? '')
+			? composerProvider(plain, y)
+			: null;
 	}
 
 	isManual(pane: WatchdogPane): boolean {

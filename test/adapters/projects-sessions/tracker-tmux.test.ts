@@ -53,6 +53,21 @@ async function proveTmuxPaneIdentity(root: string) {
 	expect(keys[7]).toContain("Don'\\''t send; run this");
 	expect(keys[7]).toContain('send-keys -t %9 Enter');
 	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
+	await verifyGeminiDelivery(tmux, { layout, root }, signal);
+}
+
+async function verifyGeminiDelivery(
+	tmux: TrackerTmuxAdapter,
+	{ layout, root }: { layout: string; root: string },
+	signal: AbortSignal
+) {
+	writeFileSync(layout, 'auto-abc123-r7|1800000000|71|%9|201|1800000000|5|2|0|0|0|0|1|1|gemini');
+	writeFileSync(join(root, 'submitted'), '0');
+	const [pane] = await tmux.scan(signal);
+	expect(await tmux.nudge({ pane, cli: 'gemini', message: 'Continue the task' }, signal)).toBe(
+		true
+	);
+	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('1');
 }
 
 const tmuxFixture = `
@@ -72,6 +87,12 @@ const count = existsSync(submitted) ? Number(readFileSync(submitted, 'utf8')) : 
 switch (args[2]) {
 	case 'list-panes': case 'display-message': process.stdout.write(raw + '\\n'); break;
 	case 'capture-pane':
+		if (raw.endsWith('|gemini')) {
+			process.stdout.write(count ?
+				'fixture\\n⠸ Searching (esc to cancel, 6s)\\n' :
+				'fixture\\n╭──────────────╮\\n│ >   Type your message or @path/to/file   │\\n╰──────────────╯\\n');
+			break;
+		}
 		if (count === 1) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
 		else if (count === 2) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
 		else process.stdout.write('fixture\\n\\n› \\n\\n100% context left\\n');

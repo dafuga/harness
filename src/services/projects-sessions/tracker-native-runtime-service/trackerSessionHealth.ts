@@ -13,9 +13,8 @@ import type {
 import { hasRecoveryBrief, recoveryHold } from './trackerRecoveryHistory';
 import { handLaunchNode } from './trackerHandLaunchSelection';
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
-
-export const sessionHealthInterval = recoveryGrace;
 import { paneItems, unownedPane } from './trackerSessionHealthPanes';
+export const sessionHealthInterval = recoveryGrace;
 export const recoveryPollInterval = 60_000;
 
 export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
@@ -41,6 +40,7 @@ function healthItem(item: TrackerItem): boolean {
 	return (
 		!item.deleted &&
 		(item.kind ?? 'task') === 'task' &&
+		item.confirm !== 'deploy' &&
 		(item.status === 'in_progress' || (item.status === 'open' && Boolean(item.auto)))
 	);
 }

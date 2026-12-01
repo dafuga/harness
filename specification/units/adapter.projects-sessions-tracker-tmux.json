@@ -196,8 +196,9 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.effects",
-				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
-				"required": true
+				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; requireWorking?: boolean; }",
+				"required": true,
+				"description": "Capture and submit the matching draft. Require visible activity for idle continuation receipts."
 			},
 			{
 				"name": "submitClaudeTrackerDraft.signal",
@@ -978,8 +979,9 @@
 					},
 					{
 						"name": "submitClaudeTrackerDraft.effects",
-						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
-						"required": true
+						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; requireWorking?: boolean; }",
+						"required": true,
+						"description": "Capture and submit the matching draft. Require visible activity for idle continuation receipts."
 					},
 					{
 						"name": "submitClaudeTrackerDraft.signal",

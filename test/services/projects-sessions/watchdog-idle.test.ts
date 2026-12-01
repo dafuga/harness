@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { measureWorkload } from '../../support/measureWorkload';
 import { WatchdogIdleService } from '../../../src/services/projects-sessions/WatchdogIdleService';
 import type { IdleScan } from '../../../src/services/projects-sessions/WatchdogIdleService.types';
 import {
@@ -15,30 +16,33 @@ import {
 const service = new WatchdogIdleService();
 const input = { host, now, items: [item()], runs: [run()], panes: [pane()] } satisfies IdleScan;
 
-test('nudges once, then alerts, with a quota hold taking precedence', () => {
-	const initial = service.plan(input);
-	expect(initial).toEqual({
-		actions: [
-			{
-				id: item().id,
-				pane: pane().name,
-				paneKey: pane().key,
-				runId: 4,
-				cli: 'codex',
-				action: 'nudge',
-				idleMinutes: 11
-			}
-		],
-		abandonRunIds: []
-	});
-	const next = service.plan({ ...input, runs: [run({ idleNudges: 1 })] });
-	expect(next.actions[0]?.action).toBe('alert');
-	recordWatchdogOutcome('idle', { initial, next });
-	expect(service.plan({ ...input, quotaHolds: ['codex'] }).actions[0]).toMatchObject({
-		action: 'alert',
-		reason: `codex quota exhausted on ${host}`
-	});
-});
+test('nudges twice, then alerts, with a quota hold taking precedence', () =>
+	measureWorkload('service.projects-sessions-watchdog-idle', 'idle-continuation-budget', () => {
+		const initial = service.plan(input);
+		expect(initial).toEqual({
+			actions: [
+				{
+					id: item().id,
+					pane: pane().name,
+					paneKey: pane().key,
+					runId: 4,
+					cli: 'codex',
+					action: 'nudge',
+					idleMinutes: 11
+				}
+			],
+			abandonRunIds: []
+		});
+		const second = service.plan({ ...input, runs: [run({ idleNudges: 1 })] });
+		const next = service.plan({ ...input, runs: [run({ idleNudges: 2 })] });
+		expect.soft(second.actions[0]?.action).toBe('nudge');
+		expect(next.actions[0]?.action).toBe('alert');
+		recordWatchdogOutcome('idle', { initial, second, next });
+		expect(service.plan({ ...input, quotaHolds: ['codex'] }).actions[0]).toMatchObject({
+			action: 'alert',
+			reason: `codex quota exhausted on ${host}`
+		});
+	}));
 
 test('protects active, recent, blocked, closed, mismatched or already escalated sessions', () => {
 	const states: Partial<IdleScan>[] = [

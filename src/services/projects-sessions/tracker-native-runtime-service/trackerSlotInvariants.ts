@@ -143,7 +143,8 @@ function inspectSlot(
 		why: `${slotActivity({ run, pane, now }, idle)}; item ${itemState(run)}`
 	};
 	report.held.push(holder);
-	if (!pane || idle === null || idle <= idleLimit) return;
+	// In-progress items have a separate idle decision with a continuation budget.
+	if (!pane || idle === null || idle <= idleLimit || run.status === 'in_progress') return;
 	const issue: TrackerSessionHealthIssue = {
 		item_id: run.itemId,
 		host: report.computer,

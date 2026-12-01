@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-11-30T22:16:14.959Z","name":"tracker-recovery-alert-gate","goal":"Watchdog recovery tries the shared guarded launch path before escalating stopped sessions.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T22:16:15.824Z","loop":"tracker-recovery-alert-gate","step":"spec","evidence":"Interrupted in-progress work re-enters existing guarded recovery. Only terminal failures alert."}
+{"event":"step.completed","timestamp":"2026-11-30T22:16:16.642Z","loop":"tracker-recovery-alert-gate","step":"coverage","evidence":"The shared session-health tests proved successful enqueue and blocker reconciliation but omitted alerts and progress during failed retries."}
+{"event":"step.completed","timestamp":"2026-11-30T22:37:12.356Z","loop":"tracker-recovery-alert-gate","step":"red","evidence":"The runtime surfaced missing alerts while retrying guarded recovery."}
+{"event":"step.completed","timestamp":"2026-11-30T22:37:15.075Z","loop":"tracker-recovery-alert-gate","step":"implement","evidence":"Reuse dispatcher relaunches and keep progress on the item until terminal failure."}
+{"event":"step.completed","timestamp":"2026-11-30T22:37:55.334Z","loop":"tracker-recovery-alert-gate","step":"green","evidence":"The unchanged session-health suite passed."}
