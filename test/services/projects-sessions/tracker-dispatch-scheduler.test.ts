@@ -107,8 +107,12 @@ async function proveIndependentDispatch() {
 		admit: (item) => (item.id === refused ? 'no approved repository' : null)
 	});
 	const localDispatcher = new TrackerDispatcherService(repo, localPolicy);
+	let settleStart: (() => void) | undefined;
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => {
-		if (run.item_id === failed) throw new Error('lost start reply');
+		if (run.item_id === failed)
+			return new Promise<undefined>((resolve) => {
+				settleStart = () => resolve(undefined);
+			});
 		return { type: 'session', session: { key, id: 'live', startedAt: clock, state: 'live' } };
 	});
 	const scheduler = new TrackerDispatchSchedulerService(repo, localDispatcher, {
@@ -116,28 +120,20 @@ async function proveIndependentDispatch() {
 		runner: { start, observe: async () => undefined }
 	});
 	try {
-		const consumed = 'already000';
-		queueFixtureItem(store, consumed);
-		const previous = await dispatcher.claim(consumed, consumed);
-		if (previous.status !== 'start') throw new Error('fixture failed to reserve a run');
-		await dispatcher.record(consumed, previous.run, {
-			type: 'session',
-			session: { key: previous.key, id: 'existing', startedAt: clock, state: 'live' }
-		});
-		queueFixtureItem(store, refused);
-		queueFixtureItem(store, failed);
-		queueFixtureItem(store, runnable);
-		queueFixtureItem(store);
+		await seedRunningAttempt(store, dispatcher, clock);
+		for (const id of [refused, failed, runnable, sampleId]) queueFixtureItem(store, id);
 		const reserved = await dispatcher.claim(sampleId, sampleToken);
 		if (reserved.status !== 'start') throw new Error('fixture failed to reserve a run');
 		await dispatcher.record(sampleId, reserved.run, { type: 'startup-failed', reason: 'fixture' });
 		store.appendLocal({ itemId: sampleId, fields: { needs_daniel: 1, question: 'Hold fixture' } });
 		clock += 6 * 60_000;
-		const error = await scheduler.tick(signal).then(
-			() => undefined,
-			(reason: unknown) => reason
-		);
-		expect.soft(error).toBeUndefined();
+		vi.useFakeTimers();
+		const tick = scheduler.tick(signal);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect.soft(start.mock.calls.map(([{ run }]) => run.item_id)).toContain(runnable);
+		expect.soft(start.mock.calls[0]?.[1].aborted).toBe(true);
+		settleStart?.();
+		await tick;
 		expect.soft(scheduler.runnerStatus().waiting[refused]).toBe('no approved repository');
 		await scheduler.tick(signal);
 		expect.soft(repo.readSnapshot(refused).runs).toEqual([]);
@@ -148,8 +144,25 @@ async function proveIndependentDispatch() {
 			runs: [{ state: 'finished' }, { state: 'finished', started_at: null }]
 		});
 	} finally {
+		settleStart?.();
+		vi.useRealTimers();
 		database.close();
 	}
+}
+
+async function seedRunningAttempt(
+	store: TrackerPersistenceService,
+	dispatcher: TrackerDispatcherService,
+	clock: number
+) {
+	const id = 'already000';
+	queueFixtureItem(store, id);
+	const previous = await dispatcher.claim(id, id);
+	if (previous.status !== 'start') throw new Error('fixture failed to reserve a run');
+	await dispatcher.record(id, previous.run, {
+		type: 'session',
+		session: { key: previous.key, id: 'existing', startedAt: clock, state: 'live' }
+	});
 }
 
 async function proveManagedAdoption(root: string) {

@@ -89,9 +89,9 @@ function renewSlot(renew: () => Promise<LandingDecision>) {
 				(reply) => {
 					if (!reply.allowed) lost = true;
 				},
-				() => {
-					lost = true;
-				}
+				// A temporary transport failure is inconclusive. Authorization checks
+				// the same ticket against the hub's current lease before GitHub is called.
+				() => {}
 			)
 			.finally(() => {
 				pending = undefined;

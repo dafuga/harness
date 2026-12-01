@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
@@ -7,6 +7,7 @@ import {
 	fixtureConfig,
 	fixtureTrackerJson,
 	freeTrackerPorts,
+	loopback,
 	startTrackerFixture,
 	trackerFixtureEnv,
 	trackerFixtureFiles,
@@ -103,37 +104,68 @@ export async function proveTrackerLandingCli() {
 	await withTempDir('hnt-landing-', async (temporary) => {
 		const root = realpathSync(temporary);
 		trackerFixtureFiles(root);
-		const [api, sync] = await freeTrackerPorts(2);
+		const [api, sync, spokeApi] = await freeTrackerPorts(3);
 		const hub = writeTrackerFixture(root, {
 			...fixtureConfig(root, 'synthetic-hub', api),
 			role: 'hub',
 			syncPort: sync
 		});
 		const checkout = prepare(root);
+		const spoke = writeTrackerFixture(root, {
+			...fixtureConfig(root, 'synthetic-spoke', spokeApi),
+			role: 'spoke',
+			upstream: { url: loopback(sync) }
+		});
 		const server = await startTrackerFixture(hub);
+		let remote: Awaited<ReturnType<typeof startTrackerFixture>> | undefined;
 		try {
 			const { id } = await fixtureTrackerJson(hub, [
 				'add',
 				'Synthetic isolated landing',
 				'--later'
 			]);
-			const env = trackerFixtureEnv(hub);
-			const output = execFileSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7'], {
-				cwd: checkout.cwd,
-				env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
-				encoding: 'utf8',
-				timeout: 30000,
-				stdio: ['ignore', 'pipe', 'pipe']
-			});
+			remote = await startTrackerFixture(spoke);
+			await expect
+				.poll(
+					async () =>
+						(await fixtureTrackerJson(spoke, ['list'])).some(
+							(item: { id: string }) => item.id === id
+						),
+					{ timeout: 8000 }
+				)
+				.toBe(true);
+			const land = (extra?: string[]) => runLanding(spoke, { root, checkout, id }, extra);
+			const inspection = land(['--reconcile']);
+			expect(inspection.status).toBe(1);
+			expect(inspection.stderr).toContain('No pending merge for this item on this computer');
+			const output = land();
+			expect(output.stderr).toBe('');
+			expect(output.status).toBe(0);
 			const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
 			const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
-			expect(output).toContain(merged);
+			expect(output.stdout).toContain(merged);
 			expect(check.commit).not.toBe(checkout.initial);
 			expect(check.base).toBe(checkout.base);
 			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
 			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
 		} finally {
+			await remote?.stop();
 			await server.stop();
 		}
+	});
+}
+
+function runLanding(
+	spoke: Parameters<typeof trackerFixtureEnv>[0],
+	{ root, checkout, id }: { root: string; checkout: ReturnType<typeof prepare>; id: string },
+	extra: string[] = []
+) {
+	const env = trackerFixtureEnv(spoke);
+	return spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
+		cwd: checkout.cwd,
+		env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
+		encoding: 'utf8',
+		timeout: 30000,
+		stdio: ['ignore', 'pipe', 'pipe']
 	});
 }
