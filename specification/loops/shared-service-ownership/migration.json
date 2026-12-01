@@ -2411,15 +2411,21 @@
 			"unit": "desktop.service.remote-device-sessions",
 			"from": "packages/desktop/src/services/RemoteDeviceSessionsService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/RemoteDeviceSessionsService.ts",
-			"definition": "d011665237c13879fb24e68725d83a6f34b664fd0b931866c34a01b6016dec74",
+			"definition": "7a47029608e877a3b03c9581d6dfa280323a9a9c2af70e4bc3569300062e2f81",
 			"relocationDefinition": "53acfdf80eaf7aadf2fd5badff05ee77c037c0d9cea8eb0fe415bb39a0f79653",
 			"review": {
-				"commit": "2044fbbf0da5e5e33fc50f875bc3d6fde1634d80",
+				"commit": "1e44ed4e400caafb1ecc8b29e9dd051c2050a2ae",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/RemoteDeviceSessionsService.ts",
-				"definition": "d011665237c13879fb24e68725d83a6f34b664fd0b931866c34a01b6016dec74",
-				"reason": "Merge of the shared RemoteDeviceAddress type rename with the file-local connection detach routine. Detach order and revoke conditions are unchanged."
+				"definition": "7a47029608e877a3b03c9581d6dfa280323a9a9c2af70e4bc3569300062e2f81",
+				"reason": "Tell the shared Home chat which paired platform answered, so a Home decision records its answering app."
 			},
 			"previousReviews": [
+				{
+					"commit": "2044fbbf0da5e5e33fc50f875bc3d6fde1634d80",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/RemoteDeviceSessionsService.ts",
+					"definition": "d011665237c13879fb24e68725d83a6f34b664fd0b931866c34a01b6016dec74",
+					"reason": "Merge of the shared RemoteDeviceAddress type rename with the file-local connection detach routine. Detach order and revoke conditions are unchanged."
+				},
 				{
 					"commit": "a99f5d168c7d69d28d9ee38382ab8b1f056f1db2",
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/RemoteDeviceSessionsService.ts",
