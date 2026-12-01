@@ -34,7 +34,7 @@ export const opusApprovalRecordSchema = z.strictObject({
 	timing: z.strictObject({
 		startedAt: z.string(),
 		durationMs: z.number().nonnegative(),
-		untimedVsBuildTarget: z.literal(true),
+		includedInTimedTarget: z.literal(true),
 		rounds: z.array(opusRoundTimingSchema)
 	}),
 	cost: z.strictObject({
@@ -100,6 +100,38 @@ export async function assertOpusApproval(directory: string): Promise<OpusApprova
 			`Haiku build refused: approval sourceCommit ${record.sourceCommit} does not match batch ${run.sourceCommit}.`
 		);
 	verifyHashes(run.units, drafts, record);
+	return record;
+}
+
+export async function assertModuleOpusApproval(
+	directory: string,
+	unitId: string
+): Promise<OpusApprovalRecord> {
+	const out = resolve(directory);
+	const run = await loadBatchRun(out);
+	if (!run.units.includes(unitId))
+		throw new OpusApprovalGateError(`Haiku build refused: unknown unit ${unitId} for batch.`);
+	const drafts = await loadLatestDrafts(out, [unitId]);
+	const record = await readOpusApproval(out);
+	if (!record)
+		throw new OpusApprovalGateError(
+			`Haiku build refused for ${unitId}: missing ${OPUS_APPROVAL_FILE}.`
+		);
+	if (!matchesModel(record.model, 'claude-opus-5-5'))
+		throw new OpusApprovalGateError(
+			`Haiku build refused for ${unitId}: approval model ${record.model} is not claude-opus-5-5.`
+		);
+	if (record.sourceCommit !== run.sourceCommit)
+		throw new OpusApprovalGateError(`Haiku build refused for ${unitId}: sourceCommit mismatch.`);
+	if (record.verdicts[unitId]?.verdict !== 'APPROVE')
+		throw new OpusApprovalGateError(
+			`Haiku build refused for ${unitId}: module is not approved by Opus.`
+		);
+	const currentHash = drafts.get(unitId)!.hash;
+	if (record.contractHashes[unitId] !== currentHash)
+		throw new OpusApprovalGateError(
+			`Haiku build refused for ${unitId}: contract hash changed after Opus approval.`
+		);
 	return record;
 }
 

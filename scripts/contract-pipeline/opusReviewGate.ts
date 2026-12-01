@@ -10,6 +10,7 @@ import {
 	finalizeOpusApproval,
 	parseOpusVerdicts,
 	reviseFlaggedModules,
+	splitOpusShards,
 	type OpusReviewAdapters,
 	type ReviewAccounting
 } from './opusReviewSupport';
@@ -21,10 +22,12 @@ export type { OpusReviewAdapters };
 export interface OpusReviewGateOptions {
 	root?: string;
 	maxRounds?: number;
+	opusShards?: number;
 	budgetUsd?: number;
 	parallel?: number;
 	effort?: WriterEffort;
 	signal?: AbortSignal;
+	onApproved?: (unitIds: string[], record: OpusApprovalRecord) => void | Promise<void>;
 }
 
 export async function runOpusReviewGate(
@@ -35,6 +38,7 @@ export async function runOpusReviewGate(
 	const out = resolve(directory);
 	const root = resolve(options.root ?? process.cwd());
 	const maxRounds = options.maxRounds ?? 3;
+	const opusShards = Math.max(1, options.opusShards ?? 1);
 	const budgetUsd = options.budgetUsd ?? 5;
 	const parallel = options.parallel ?? 4;
 	const signal = options.signal ?? new AbortController().signal;
@@ -56,12 +60,13 @@ export async function runOpusReviewGate(
 	for (let round = 1; round <= maxRounds; round++) {
 		const roundStart = Date.now();
 		const step = await runOpusRound(
-			{ out, round, maxRounds, budgetUsd, effort: options.effort ?? 'medium', signal },
+			{ out, round, maxRounds, opusShards, budgetUsd, effort: options.effort ?? 'medium', signal },
 			{ toReview, opusSessionId, adapters, acct }
 		);
 		opusSessionId = step.sessionId;
 		for (const item of step.verdicts)
 			verdicts[item.id] = { verdict: item.verdict, feedback: item.feedback };
+		const newlyApproved = step.verdicts.filter((v) => v.verdict === 'APPROVE').map((v) => v.id);
 		const flagged = step.verdicts.filter((v) => v.verdict === 'CHANGES');
 		if (!flagged.length) {
 			acct.rounds.push({
@@ -71,12 +76,14 @@ export async function runOpusReviewGate(
 				sonnetDurationMs: 0,
 				flagged: 0
 			});
-			return finalizeOpusApproval(out, run, verdicts, {
+			const record = await finalizeOpusApproval(out, run, verdicts, {
 				acct,
 				approved: true,
 				rounds: round,
 				maxRounds
 			});
+			if (newlyApproved.length) await options.onApproved?.(newlyApproved, record);
+			return record;
 		}
 		if (round === maxRounds) {
 			acct.rounds.push({
@@ -101,6 +108,15 @@ export async function runOpusReviewGate(
 			throw new OpusApprovalGateError(
 				`Opus review did not approve batch after ${maxRounds} round(s); flagged: ${names}.`
 			);
+		}
+		if (newlyApproved.length && options.onApproved) {
+			const partial = await finalizeOpusApproval(out, run, verdicts, {
+				acct,
+				approved: false,
+				rounds: round,
+				maxRounds
+			});
+			await options.onApproved(newlyApproved, partial);
 		}
 		const sonnetStart = Date.now();
 		await reviseFlaggedModules(
@@ -136,6 +152,7 @@ async function runOpusRound(
 		out: string;
 		round: number;
 		maxRounds: number;
+		opusShards: number;
 		budgetUsd: number;
 		effort: WriterEffort;
 		signal: AbortSignal;
@@ -147,47 +164,56 @@ async function runOpusRound(
 		acct: ReviewAccounting;
 	}
 ) {
-	const digest = await buildContractsDigest(cfg.out, state.toReview);
+	const shards = splitOpusShards(state.toReview, cfg.round === 1 ? cfg.opusShards : 1);
 	const opusStart = Date.now();
-	appendEvent(cfg.out, {
-		event: 'start',
-		stage: 'opus-review',
-		round: cfg.round,
-		units: state.toReview.length
-	});
-	const result = await state.adapters.model({
-		stage: 'opus-review',
-		prompt: opusReviewPrompt(digest, cfg.round, state.toReview),
-		schema: opusReviewVerdictSchema,
-		readOnlyDir: join(cfg.out, 'drafts'),
-		resume: state.opusSessionId,
-		effort: cfg.effort,
-		budget: cfg.budgetUsd,
-		signal: cfg.signal
-	});
+	const shardResults = await Promise.all(
+		shards.map(async (units) => {
+			const digest = await buildContractsDigest(cfg.out, units);
+			appendEvent(cfg.out, {
+				event: 'start',
+				stage: 'opus-review',
+				round: cfg.round,
+				units: units.length
+			});
+			const result = await state.adapters.model({
+				stage: 'opus-review',
+				prompt: opusReviewPrompt(digest, cfg.round, units),
+				schema: opusReviewVerdictSchema,
+				readOnlyDir: join(cfg.out, 'drafts'),
+				resume: shards.length === 1 ? state.opusSessionId : undefined,
+				effort: cfg.effort,
+				budget: cfg.budgetUsd,
+				signal: cfg.signal
+			});
+			if (!matchesModel(result.model, 'claude-opus-5-5'))
+				throw new OpusApprovalGateError('Opus review ran a non-Opus model: ' + result.model);
+			state.acct.model = result.model;
+			state.acct.opusUsd += result.costUsd;
+			const parsed = parseOpusVerdicts(result.data, units);
+			return { result, parsed };
+		})
+	);
 	const durationMs = Date.now() - opusStart;
-	if (!matchesModel(result.model, 'claude-opus-5-5'))
-		throw new OpusApprovalGateError('Opus review ran a non-Opus model: ' + result.model);
-	state.acct.model = result.model;
-	state.acct.opusUsd += result.costUsd;
-	const parsed = parseOpusVerdicts(result.data, state.toReview);
-	const flaggedCount = parsed.verdicts.filter((v) => v.verdict === 'CHANGES').length;
+	const verdicts = shardResults.flatMap((s) => s.parsed.verdicts);
+	const flaggedCount = verdicts.filter((v) => v.verdict === 'CHANGES').length;
+	const roundCost = shardResults.reduce((sum, s) => sum + s.result.costUsd, 0);
 	appendEvent(cfg.out, {
 		event: 'finish',
 		stage: 'opus-review',
 		round: cfg.round,
-		model: result.model,
-		costUsd: result.costUsd,
+		model: state.acct.model,
+		costUsd: roundCost,
 		durationMs,
-		approved: parsed.verdicts.length - flaggedCount,
+		approved: verdicts.length - flaggedCount,
 		flagged: flaggedCount
 	});
 	state.adapters.report?.(
-		`[opus-review] round ${cfg.round}/${cfg.maxRounds}: ${parsed.verdicts.length - flaggedCount}/${parsed.verdicts.length} approved, ${flaggedCount} flagged (${(durationMs / 1000).toFixed(1)}s, $${result.costUsd.toFixed(4)})`
+		`[opus-review] round ${cfg.round}/${cfg.maxRounds}: ${verdicts.length - flaggedCount}/${verdicts.length} approved, ${flaggedCount} flagged (${(durationMs / 1000).toFixed(1)}s, $${roundCost.toFixed(4)})`
 	);
 	return {
-		verdicts: parsed.verdicts,
+		verdicts,
 		durationMs,
-		sessionId: result.sessionId ?? state.opusSessionId
+		sessionId:
+			shards.length === 1 ? (shardResults[0].result.sessionId ?? state.opusSessionId) : undefined
 	};
 }

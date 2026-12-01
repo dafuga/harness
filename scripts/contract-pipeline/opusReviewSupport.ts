@@ -132,7 +132,7 @@ export async function finalizeOpusApproval(
 		timing: {
 			startedAt: acct.startedAt,
 			durationMs: Date.now() - acct.startedMs,
-			untimedVsBuildTarget: true,
+			includedInTimedTarget: true,
 			rounds: acct.rounds
 		},
 		cost: {
@@ -179,6 +179,13 @@ export function parseOpusVerdicts(
 		throw new OpusApprovalGateError('Opus review omitted verdict for: ' + missing.join(', '));
 	}
 	return parsed;
+}
+
+export function splitOpusShards(units: string[], count: number): string[][] {
+	const shardCount = Math.min(Math.max(1, count), units.length);
+	const buckets: string[][] = Array.from({ length: shardCount }, () => []);
+	for (const [i, unit] of units.entries()) buckets[i % shardCount].push(unit);
+	return buckets;
 }
 
 export function defaultReviewAdapters(root: string): OpusReviewAdapters {

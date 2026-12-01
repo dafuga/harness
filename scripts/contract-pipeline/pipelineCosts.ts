@@ -29,8 +29,12 @@ export async function writePipelineCosts(out: string): Promise<void> {
 		recordTimedEvent(stages, name, event);
 	}
 	const values = Object.values(stages);
-	const reportedCostUsd = values.reduce((sum, stage) => sum + stage.costUsd, 0);
-	const unmeteredCalls = values.reduce((sum, stage) => sum + stage.calls - stage.metered, 0);
+	const review = Object.keys(reviewStages).length ? summarizeReviewStage(reviewStages) : undefined;
+	const reportedCostUsd =
+		values.reduce((sum, stage) => sum + stage.costUsd, 0) + (review?.totalUsd ?? 0);
+	const unmeteredCalls =
+		values.reduce((sum, stage) => sum + stage.calls - stage.metered, 0) +
+		(review?.unmeteredCalls ?? 0);
 	const cost: Record<string, unknown> = {
 		modules: units.length,
 		reportedCostUsd,
@@ -38,7 +42,7 @@ export async function writePipelineCosts(out: string): Promise<void> {
 		unmeteredCalls,
 		stages
 	};
-	if (Object.keys(reviewStages).length) cost.reviewStage = summarizeReviewStage(reviewStages);
+	if (review) cost.reviewStage = review;
 	await writeFile(join(out, 'cost.json'), JSON.stringify(cost, null, 2) + '\n', { mode: 0o600 });
 }
 
@@ -81,7 +85,7 @@ function summarizeReviewStage(stages: Record<string, PipelineStageCost & { durat
 	const durationMs = values.reduce((sum, stage) => sum + stage.durationMs, 0);
 	const unmeteredCalls = values.reduce((sum, stage) => sum + stage.calls - stage.metered, 0);
 	return {
-		untimedVsBuildTarget: true,
+		includedInTimedTarget: true,
 		durationMs,
 		totalUsd,
 		opusUsd: stages['opus-review']?.costUsd ?? 0,

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import {
+	assertModuleOpusApproval,
 	assertOpusApproval,
 	OpusApprovalGateError
 } from '../scripts/contract-pipeline/opusApproval';
@@ -130,11 +131,20 @@ it('loops feedback only for flagged modules, approves exact hashes, and reports 
 		'pkg.b': makeDraft('pkg.b', 'node')
 	});
 	const calls: ModelRequest[] = [];
+	const streamedApprovals: string[][] = [];
 	const alertCos = vi.fn(async () => undefined);
 	try {
 		const record = await runOpusReviewGate(
 			dir,
-			{ root: dir, maxRounds: 3, budgetUsd: 2 },
+			{
+				root: dir,
+				maxRounds: 3,
+				budgetUsd: 2,
+				onApproved: async (units) => {
+					streamedApprovals.push(units);
+					for (const id of units) await assertModuleOpusApproval(dir, id);
+				}
+			},
 			{
 				alertCos,
 				loadSource: async () => ({ 'src/pkg.b.ts': 'export const b = 1;' }),
@@ -143,16 +153,17 @@ it('loops feedback only for flagged modules, approves exact hashes, and reports 
 		);
 		expect(record.approved).toBe(true);
 		expect(record.rounds).toBe(2);
+		expect(streamedApprovals).toEqual([['pkg.a'], ['pkg.b']]);
 		expect(record.cost.opusUsd).toBeCloseTo(0.17, 6);
 		expect(record.cost.sonnetRevisionUsd).toBeCloseTo(0.03, 6);
-		expect(record.timing.untimedVsBuildTarget).toBe(true);
+		expect(record.timing.includedInTimedTarget).toBe(true);
 		expect(alertCos).not.toHaveBeenCalled();
 		expect(calls.filter((c) => c.stage === 'sonnet-revision')).toHaveLength(1);
 		const verified = await assertOpusApproval(dir);
 		expect(verified.batchHash).toBe(record.batchHash);
 		const costJson = JSON.parse(await readFile(join(dir, 'cost.json'), 'utf8'));
-		expect(costJson.reportedCostUsd).toBe(0);
-		expect(costJson.reviewStage.untimedVsBuildTarget).toBe(true);
+		expect(costJson.reportedCostUsd).toBeCloseTo(0.2, 6);
+		expect(costJson.reviewStage.includedInTimedTarget).toBe(true);
 		await writeFile(
 			join(dir, 'drafts', '4.pkg.b.json'),
 			JSON.stringify(makeDraft('pkg.b', 'node'), null, 2)
