@@ -17,6 +17,9 @@ export async function runContractTester(args: string[]): Promise<number> {
 			'node-only': { type: 'boolean' },
 			coverage: { type: 'string' },
 			shadow: { type: 'string' },
+			'capture-states': { type: 'string' },
+			out: { type: 'string' },
+			themes: { type: 'string' },
 			units: { type: 'string' },
 			format: { type: 'string', default: 'json' },
 			screenshots: { type: 'string' },
@@ -33,6 +36,21 @@ export async function runContractTester(args: string[]): Promise<number> {
 		return 0;
 	}
 	const root = await realpath(process.cwd());
+	if (values['capture-states']) {
+		if (!values.out) throw new Error('--capture-states requires --out <dir>.');
+		const { captureContractStates } = await import('./contract-tester/captureStates');
+		const { parseUnitFilter } = await import('./contract-tester/shadowRouter');
+		const themeList = values.themes
+			?.split(',')
+			.map((p) => p.trim())
+			.filter((p): p is 'light' | 'dark' => p === 'light' || p === 'dark');
+		const summaries = await captureContractStates(root, values['capture-states'], values.out, {
+			unitIds: parseUnitFilter(values.units),
+			themes: themeList?.length ? themeList : undefined
+		});
+		console.log(JSON.stringify(summaries, null, 2));
+		return summaries.some((s) => s.failed.length > 0) ? 1 : 0;
+	}
 	if (values.shadow) {
 		const { formatShadowTable, parseUnitFilter, runShadowRouter } =
 			await import('./contract-tester/shadowRouter');
