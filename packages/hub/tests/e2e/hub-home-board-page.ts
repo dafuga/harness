@@ -6,6 +6,7 @@ import {
 } from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
 import { boardClock, boardSample, extraQuestions } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
@@ -43,6 +44,7 @@ export async function boardHome(
 	const chats: unknown[] = [];
 	await linkedComputersFixture(page, answer, chats);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1 + questions);
 	return chats;
 }

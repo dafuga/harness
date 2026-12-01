@@ -5,7 +5,7 @@ import { hubHomeFixture } from './hub-home-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { clickDuringRefresh } from './hub-home-answer-motion';
 import { cardPanel, rowOf, showColumn } from './hub-home-click-through';
-import { startChain } from './hub-realtime-chain';
+import { realtimeOwner, startChain } from './hub-realtime-chain';
 import type { Chain } from './hub-realtime.spec.types';
 
 test.setTimeout(180_000);
@@ -16,7 +16,8 @@ const device = 'AAAAAAAAAAAAAAAAAAAAAA';
 /** Points the page's Home calls and live socket at the Hub in workerd; the socket can be cut. */
 async function joinHub(page: Page, chain: Chain) {
 	const link = { cut: false, sockets: [] as WebSocketRoute[], reads: 0 };
-	await hubHomeFixture(page, 'default');
+	const { state } = await hubHomeFixture(page, 'default');
+	state.actor = { ...state.actor, id: realtimeOwner };
 	await page.clock.setFixedTime(Date.now());
 	await page.route(/\/api\/hub-home(\/chat)?(\?.*)?$/, async (route) => {
 		const url = new URL(route.request().url());
@@ -68,7 +69,7 @@ test('a tracker change reaches an open Hub Home in under a second at p95', async
 		const phone = await context.newPage();
 		await joinHub(phone, chain);
 		chain.tracker.add('fixturelive', 'Fixture realtime item');
-		await Promise.all([page.goto('/'), phone.goto('/')]);
+		await Promise.all([page.goto('/?page=tasks'), phone.goto('/?page=tasks')]);
 		await expect(indicator(page)).toHaveText('Live');
 		await expect(indicator(phone)).toHaveText('Live');
 		const latencies: number[] = [];
@@ -134,7 +135,7 @@ test('a cut socket shows reconnecting and catches up on what it missed', async (
 	try {
 		const link = await joinHub(page, chain);
 		chain.tracker.add('fixturelive', 'Fixture realtime item');
-		await page.goto('/');
+		await page.goto('/?page=tasks');
 		await expect(indicator(page)).toHaveText('Live');
 		await chain.tracker.ask('fixturelive', 'Before the cut?');
 		await shows(page, 'Before the cut?');
@@ -170,7 +171,7 @@ test('a seeded Tracker decision survives a live reorder during a slow write', as
 		chain.tracker.add('fixtureother', 'Other realtime item');
 		const original = 'Original question on the other item?';
 		await chain.tracker.ask('fixtureother', original);
-		await page.goto('/');
+		await page.goto('/?page=tasks');
 		await expect(indicator(page)).toHaveText('Live');
 		await showColumn(page, 'Needs you');
 		await shows(page, original);

@@ -102,10 +102,10 @@ for (const size of ['desktop', 'phone'] as const)
 			await close.click();
 			await expect(trigger).toBeFocused();
 		}
-		const question = (await card
-			.getByText('Which layout should the catalogue open with?')
-			.boundingBox())!;
-		await page.mouse.click(question.x + question.width / 2, question.y + question.height / 2);
+		const question = card.getByText('Which layout should the catalogue open with?');
+		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
+		const text = (await question.boundingBox())!;
+		await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
 		await expect(panel).toBeVisible();
 		const bounds = (await panel.boundingBox())!;
 		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);
@@ -155,7 +155,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const)
 		const cards = titles(page, 'To do');
 		await expect(cards).toHaveCount(18);
 		await expect(todo.getByRole('button', { name: /^Show .*more$/ })).toHaveCount(0);
-		if (size === 'tablet') await list.scrollIntoViewIfNeeded();
+		if (size !== 'phone') await list.scrollIntoViewIfNeeded();
 		const heading = todo.getByRole('heading', { name: 'To do' });
 		const before = size !== 'phone' ? await heading.boundingBox() : null;
 		const pageTop = await page.evaluate(() => window.scrollY);

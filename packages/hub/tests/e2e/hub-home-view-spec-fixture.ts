@@ -109,7 +109,7 @@ export async function chatWithSpec(
 	await page.route('**/api/hub-home/doc?**', (route) =>
 		route.fulfill({ json: { markdown, images: { 'sketch.png': pixel } } })
 	);
-	await page.goto('/');
+	await page.goto('/?page=tasks');
 	if (!review) await talk(page, 'notes');
 	return { fixture, outside, proof };
 }

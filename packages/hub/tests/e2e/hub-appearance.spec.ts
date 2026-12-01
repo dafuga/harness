@@ -10,6 +10,7 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { weakText } from '../../../../test/support/weakText';
 import { boardClock, boardSample } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
 /** Dark is the default on every device; light is a switch on Settings that the device keeps. */
@@ -63,6 +64,7 @@ test('dark is the default and the Settings switch keeps light on this device', a
 	await page.emulateMedia({ colorScheme: 'light' });
 	await recordFirstPaint(page);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
@@ -103,6 +105,7 @@ for (const theme of ['dark', 'light'] as const)
 				);
 			};
 			await page.goto('/');
+			await openTasks(page);
 			await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
 			await check('board');
 			await page

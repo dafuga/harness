@@ -82,7 +82,7 @@ for (const mode of ['mac', 'iphone'] as const) {
 		);
 		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 		const fixture = await nativeOutgoing(page, mode);
-		await page.goto(mode === 'mac' ? '/' : '/tracker?view=work');
+		await page.goto('/tracker?view=work');
 		await page.getByRole('button', { name: 'Open chat', exact: true }).click();
 		const chat = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
 		const card = chat.getByRole('article', { name: subject });

@@ -13,6 +13,7 @@
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import type { HubPageId } from './hubPagesShell.types';
 	import HubCalendarPage from './HubCalendarPage.svelte';
+	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubPagesShell from './HubPagesShell.svelte';
@@ -104,6 +105,11 @@
 	function navigate(page: HubPageId): void {
 		chosenPage = page;
 		if (page !== 'agents') detailAgentId = null;
+	}
+
+	export function showWorkTasks(): void {
+		if (scope === 'personal') scope = 'both';
+		navigate('tasks');
 	}
 
 	function openAgentDetail(agentId: string): void {
@@ -208,6 +214,10 @@
 		</hx-section>
 	{/if}
 </HubPagesShell>
+
+{#if !view.native && view.agents && (activePage !== 'tasks' || scope === 'personal')}
+	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />
+{/if}
 
 {#if homeReplyPair}
 	<hx-div class="hp-reply-drawer" role="dialog" aria-label="Reply task detail">

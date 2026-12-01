@@ -31,6 +31,12 @@
 	grid-template-columns: 1fr 1fr minmax(min(100%, 33rem), 3.2fr) 2.1fr;
 	gap: var(--hx-space-12);
 }
+/* The workspace sidebar takes some of the room used by the standalone board. */
+@media (width > 1100px) {
+	.hh-home .hs-shell .hb-strip {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 3.2fr) minmax(22rem, 2.1fr);
+	}
+}
 .hh-home :is(.hb-stat, .hb-panel) {
 	display: flex;
 	flex-direction: column;

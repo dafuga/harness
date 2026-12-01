@@ -1,4 +1,4 @@
-import { expect, type Page } from '../../../test/support/browserTest';
+import { expect, type Locator, type Page } from '../../../test/support/browserTest';
 import { capture, fits } from './entityPreviewPage';
 import { commits } from './entityUnits';
 import { configExpression, configExpressions, configStrings } from './entityConfigFixtures';
@@ -8,6 +8,22 @@ export const configUnits = [
 	'reports.component.harness-explorer-index',
 	'reports.component.harness-explorer-content'
 ];
+
+function codeLayout(code: Locator) {
+	return code.evaluate((element) => {
+		const style = getComputedStyle(element);
+		const box = element.getBoundingClientRect();
+		const cell = element.closest('td')!.getBoundingClientRect();
+		return {
+			width: box.width,
+			contained: box.left >= cell.left && box.right <= cell.right + 1,
+			clipped: element.scrollWidth > element.clientWidth,
+			lines: box.height / Number.parseFloat(style.lineHeight),
+			ellipsis: style.textOverflow,
+			whitespace: style.whiteSpace
+		};
+	});
+}
 
 export async function inspectConfigValues(
 	page: Page,
@@ -73,21 +89,12 @@ async function inspectConfigExpressions(page: Page): Promise<void> {
 		if (!(await text.count())) continue;
 		await expect.soft(text).toHaveText(source);
 		await expect.soft(text).toHaveAttribute('title', source);
-		const layout = await text.evaluate((element) => {
-			const style = getComputedStyle(element);
-			return {
-				width: element.clientWidth,
-				clipped: element.scrollWidth > element.clientWidth,
-				lines: element.getBoundingClientRect().height / Number.parseFloat(style.lineHeight),
-				ellipsis: style.textOverflow,
-				whitespace: style.whiteSpace
-			};
-		});
+		const layout = await codeLayout(text);
 		expect.soft(layout.width, 'the expression prefix has visible space').toBeGreaterThan(0);
 		expect.soft(layout.lines, 'multiline expressions occupy one line').toBeLessThan(1.1);
 		expect.soft(layout.ellipsis).toBe('ellipsis');
 		expect.soft(layout.whitespace).toBe('nowrap');
-		if (name === 'designProperties') expect.soft(layout.clipped).toBe(true);
+		expect.soft(layout.contained, 'expressions fit within the value column').toBe(true);
 		await expect.soft(row.locator('orders')).toHaveCount(0);
 	}
 }
@@ -106,20 +113,17 @@ async function inspectConfigStrings(page: Page): Promise<void> {
 			.toHaveCount(0);
 		if (!(await text.count())) continue;
 		await expect.soft(text).toHaveText(literal);
-		const layout = await text.evaluate((element) => {
-			const style = getComputedStyle(element);
-			return {
-				width: element.clientWidth,
-				clipped: element.scrollWidth > element.clientWidth,
-				lines: element.getBoundingClientRect().height / Number.parseFloat(style.lineHeight),
-				ellipsis: style.textOverflow,
-				whitespace: style.whiteSpace
-			};
-		});
+		const code = text.locator('code');
+		await expect.soft(code).toHaveAttribute('title', literal);
+		const layout = await codeLayout(code);
 		expect.soft(layout.width, 'the beginning has visible space').toBeGreaterThan(0);
-		expect.soft(layout.lines, 'multiline strings occupy one line').toBeLessThan(1.1);
-		expect.soft(layout.clipped).toBe(name !== 'defaultSort');
-		if (name !== 'defaultSort') {
+		expect.soft(layout.contained, 'rendered strings fit within the value column').toBe(true);
+		if (literal.includes('\n')) {
+			expect.soft(layout.lines, 'multiline strings retain their lines').toBeGreaterThan(1);
+			expect.soft(layout.whitespace).toBe('pre-wrap');
+			expect.soft(layout.clipped).toBe(false);
+		} else {
+			expect.soft(layout.lines, 'single-line strings stay compact').toBeLessThan(1.1);
 			expect.soft(layout.ellipsis).toBe('ellipsis');
 			expect.soft(layout.whitespace).toBe('nowrap');
 		}

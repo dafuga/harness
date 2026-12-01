@@ -1,7 +1,8 @@
 import type { Page } from '../../../../../test/support/browserTest';
 
-/** Presses the board's "Needs you" number, which shows the Blocked column and what waits there. */
+/** Opens Tasks and presses its Needs you count to show the waiting items. */
 export async function openHomeNeeds(page: Page) {
+	await page.getByRole('button', { name: /^Tasks(?: \d+)?$/ }).click();
 	const numbers = page.getByRole('region', { name: 'Overall numbers', exact: true });
 	const stat = numbers.locator('.hb-stat-needs');
 	await stat.click();
