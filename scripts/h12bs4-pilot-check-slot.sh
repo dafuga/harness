@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-slot_directory="/tmp/harness-h12bs4-quality-haiku-fix-checks-$(id -u)"
+slot_directory="/tmp/harness-h12bs4-quality-run-d-checks-$(id -u)"
 mkdir -pm 700 "$slot_directory"
 while true; do
 	for slot in {1..8}; do

@@ -97,6 +97,14 @@ async function buildWithRetry(
 				result.result.error.slice(unchangedAssertionFailure.length)
 			);
 		if (result.status !== 'failed' || attempt === 2 || options.signal.aborted) return result.status;
+		if (
+			generatedContractTest(task.verificationFiles) &&
+			process.env.HARNESS_RUN_D_EVIDENCE === '1'
+		) {
+			const reason = 'result' in result ? (result.result.error ?? '') : '';
+			if (!/provider limit|process exited|resource temporarily|spawn|timed out/i.test(reason))
+				return result.status;
+		}
 		if ('result' in result && result.result.error?.includes('provider limit'))
 			await Bun.sleep(12_000 + Math.random() * 12_000);
 		await queue.retry(task.id, true);
@@ -125,6 +133,7 @@ async function startClaim(
 		let release!: () => void;
 		const claimed = new Promise<void>((resolve) => (release = resolve));
 		const model = compactTask(task, options.out, 0.4);
+		let failedChecks = 0;
 		const worker = new ModuleTaskWorkerService(
 			options.root,
 			{
@@ -138,8 +147,17 @@ async function startClaim(
 				allowTaskChecks: true,
 				freshHaikuCheckRepair: true,
 				contractCheckFailure: generatedContractTest(task.verificationFiles)
-					? (output) =>
-							output.split('\n').find((line) => line.startsWith(unchangedAssertionFailure))
+					? (output) => {
+							const mismatch = output
+								.split('\n')
+								.find((line) => line.startsWith(unchangedAssertionFailure));
+							if (mismatch) return mismatch;
+							if (process.env.HARNESS_RUN_D_EVIDENCE === '1' && ++failedChecks >= 2)
+								return (
+									'Declared contract check failed after one Haiku repair: ' +
+									output.trim().slice(-900)
+								);
+						}
 					: undefined,
 				taskId: task.id,
 				completionWorkspaces: workspaces,

@@ -4,7 +4,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import {
 	assertionNames,
-	unchangedAssertionFailure
+	unchangedAssertionFailure,
+	verifyLockedOperands
 } from './contract-pipeline/contractAssertionCases';
 import { verifyOwnedCoverage } from './h12bs4-pilot-coverage';
 import { seedPackageConfigs } from './h12bs4-pilot-seed';
@@ -26,6 +27,7 @@ const coverage = process.env.HARNESS_COMPLETION_LCOV;
 if (!coverage) throw new Error('The quality gate needs the declared check coverage report.');
 seedPackageConfigs();
 const root = process.cwd();
+if (rule.generated) verifyLockedOperands(readFileSync(resolve(root, rule.generated), 'utf8'), rule.generated);
 const workspace = resolve(root, rule.workspace);
 const testReport = join(dirname(coverage), 'tests.json');
 const relativePath = (path: string) => relative(workspace, resolve(root, path));

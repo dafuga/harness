@@ -86,6 +86,19 @@ export function checkAssertionTable(draft: Draft, bindings: NonNullable<Draft['s
 				'Every assertion row needs a unique caseId, call/render, kind, subject, fixture and exact expected value.'
 			);
 		ids.add(row.caseId);
+		if (!row.evidence) continue;
+		if (!row.evidence.values.length && !row.evidence.throws)
+			throw new Error(row.caseId + ': list the exact values or thrown error to verify.');
+		if (
+			/\b(?:click|dblclick|tap|fill|type into|press|select option|drag|dispatch (?:a |the )?click)\b/i.test(
+				row.call
+			) &&
+			row.evidence.lane !== 'browser' &&
+			/\b(?:button|link|input|element|render|page|component|tab|role|menu|screen|browser)\b/i.test(
+				row.call + ' ' + row.arrange
+			)
+		)
+			throw new Error(row.caseId + ': real browser actions require the browser lane.');
 	}
 	const missing = [
 		...draft.contract.errors.map(({ name }) => ['error', name]),

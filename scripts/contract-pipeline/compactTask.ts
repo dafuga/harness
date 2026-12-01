@@ -10,6 +10,7 @@ import type {
 } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { expectedModel, liveAdapters, matchesModel } from './liveAdapters';
 import {
+	assertionOperands,
 	assertLockedCases,
 	generatedContractTest,
 	prepareAssertionCases
@@ -35,6 +36,9 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 			const completion = input.prompt.startsWith('Harness completion check:');
 			const generated = generatedContractTest(task.verificationFiles);
 			const lockedCases = await prepareAssertionCases(task, input.cwd);
+			const operands = generated
+				? assertionOperands(await readFile(resolve(input.cwd, generated), 'utf8'))
+				: [];
 			const existingTests = new Set(task.verificationFiles);
 			const allowed = generated
 				? task.module.files.filter((path) => !existingTests.has(path) || path === generated)
@@ -107,7 +111,7 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 				throw new Error('A read-only compact review attempted edits.');
 			for (const edit of result.edits) {
 				const path = files[edit.file]?.name;
-				if (generated && path === generated) assertLockedCases(edit.content, lockedCases);
+				if (generated && path === generated) assertLockedCases(edit.content, lockedCases, operands);
 				if (generated && !completion && path !== generated)
 					throw new Error(
 						'An existing-module contract write may edit only its new assertion test.'

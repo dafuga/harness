@@ -37,7 +37,14 @@ export const ownerBatchSchema = z.strictObject({
 });
 export const changeRequestSchema = z.strictObject({ owner: id, shape, reason: text });
 
+const evidenceSchema = z.strictObject({
+	lane: z.enum(['node', 'browser']),
+	values: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).max(20),
+	throws: z.strictObject({ className: text, message: z.string() }).nullable()
+});
+
 const assertionRow = z.strictObject({
+	evidence: evidenceSchema.optional(),
 	title: text,
 	state: id,
 	arrange: text,

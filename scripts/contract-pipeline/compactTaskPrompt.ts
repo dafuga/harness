@@ -45,6 +45,9 @@ export function compactTaskPrompt(
 
 const assertionInstructions = [
 	'Change only the generated assertion test. Fill every named body with a real call or render and a concrete assertion. Preserve the header and exact test titles. Use reference fixtures and mock native tools on an unsupported host.',
+	'Keep both locked comment headers. For each row assert every evidence.values literal on the expected side of expect(actual).toBe(literal), toEqual, toStrictEqual, toHaveLength, or toHaveCount. Compare the real result, never expected to itself. For browser text prefer textContent or getAttribute with exact comparison.',
+	'Browser skeleton: keep browserCase(async ({page,mount}) => { ... }). await mount("src/path/Owned.svelte", serializableProps, ["optionalCallback"]); drive the Playwright page with getByRole(...).click(), fill(), press(), etc. Read actual DOM or page.evaluate(() => globalThis.contractCalls) for callback args. Never mock the component/action or substitute SSR.',
+	'For a named thrown or rejected error await expectContractError(() => realCall(fixture), ErrorClass, "exact message"); use the exact fixture that triggers that branch. Import the real class when custom.',
 	'Return status passed when you have written a candidate ready for the external verifier, even though you cannot run Vitest yourself. Never claim the test executed. Return the actual edited file.',
 	'If the locked expectation appears to conflict with pinned source, provide the named test of that expectation so the verifier can demonstrate the mismatch and route its output to Sonnet. Keep production source unchanged.',
 	'Use status failed only if you cannot author an executable candidate and give the exact missing input or other blocker.'

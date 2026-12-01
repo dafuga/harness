@@ -59,7 +59,7 @@ def plan_run(folder, prior, selection, timing):
     save(folder / "verification-timing.json", durations)
     save(folder / "binding.json", {
         "checkout": str(ROOT), "item": before["item"], "sourceCommit": head(),
-        "feature": previous_feature["id"] + "-haiku-fix", "goal": previous_feature["goal"],
+        "feature": previous_feature["id"] + "-run-d", "goal": previous_feature["goal"],
         "units": units, "verification": verification, "roster": roster,
     })
 
@@ -130,7 +130,7 @@ def combined_tests(folder, binding, passed_native):
         filters = [str((ROOT / test).relative_to(workspace_root)) for test in tests]
         command = ["node", str(ROOT / "node_modules/vitest/vitest.mjs"), "run", *filters,
                    "--maxWorkers", "8", "--reporter=json", "--outputFile", str(report)]
-        result = subprocess.run(command, cwd=workspace_root, timeout=180, check=False)
+        result = subprocess.run(command, cwd=workspace_root, timeout=240, check=False)
         status = max(status, result.returncode)
         if report.exists():
             suites.extend(read(report)["testResults"])
@@ -151,7 +151,7 @@ def integrate(folder):
     if patch:
         subprocess.run(["git", "apply", "--index", "--whitespace=nowarn"], input=patch, check=True)
         git("-c", "user.name=Harness Pilot", "-c", "user.email=harness-pilot@users.noreply.github.com",
-            "commit", "-m", "chore: integrate the bound Run B checkpoints")
+            "commit", "-m", "chore: integrate the bound Run D checkpoints")
     started = time.time()
     reviews = [unit for unit, task in tasks.items() if task["status"] == "review"]
     suites, status = combined_tests(folder, binding, set(reviews))
@@ -170,7 +170,7 @@ def pipeline(folder):
     binding = read(folder / "binding.json")
     if binding["checkout"] != str(ROOT) or binding["sourceCommit"] != head() or git("status", "--porcelain").strip():
         raise ValueError("Pilot pipeline must start from its clean pinned checkout.")
-    env = dict(os.environ, HARNESS_RESOURCE_PRIORITY="agent-test", HARNESS_TASK_CPUS="0.025",
+    env = dict(os.environ, HARNESS_RUN_D_EVIDENCE="1", HARNESS_RESOURCE_PRIORITY="agent-test", HARNESS_TASK_CPUS="0.025",
                HARNESS_TASK_MEMORY_MIB="512", GIT_AUTHOR_NAME="Harness Pilot",
                GIT_AUTHOR_EMAIL="harness-pilot@users.noreply.github.com",
                GIT_COMMITTER_NAME="Harness Pilot", GIT_COMMITTER_EMAIL="harness-pilot@users.noreply.github.com")

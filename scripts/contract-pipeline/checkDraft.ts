@@ -28,7 +28,14 @@ export function checkDraft(draft: Draft, work: WriterWork): void {
 	if (Buffer.byteLength(JSON.stringify(draft)) > 12_000)
 		throw new Error('Contract draft exceeds 12,000 bytes.');
 	checkBehavior(draft, work);
-	if (work.sourceBindings) checkAssertionTable(draft, work.sourceBindings);
+	if (work.sourceBindings) {
+		checkAssertionTable(draft, work.sourceBindings);
+		if (
+			process.env.HARNESS_RUN_D_EVIDENCE === '1' &&
+			draft.exampleTests.some((row) => !row.evidence)
+		)
+			throw new Error('Every assertion row requires structured lane, values and throws evidence.');
+	}
 	checkCopies(draft, work);
 	checkStates(draft);
 	checkItems(draft);

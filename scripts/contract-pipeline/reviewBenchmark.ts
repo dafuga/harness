@@ -154,7 +154,8 @@ async function loadEvidence(
 			testName: `h12bs4 contract ${row.state} #${row.caseId ?? index + 1}`,
 			call: row.call,
 			fixture: row.arrange,
-			expected: row.assert
+			expected: row.assert,
+			structuredExpected: row.evidence
 		})),
 		original,
 		actualSourceDelta: built,
