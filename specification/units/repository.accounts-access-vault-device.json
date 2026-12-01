@@ -19,6 +19,7 @@
 			"VaultDeviceRepository.issue",
 			"VaultDeviceRepository.issueSigned",
 			"VaultDeviceRepository.authenticate",
+			"VaultDeviceRepository.authenticateDecisionRoute",
 			"VaultDeviceRepository.authenticateDecision",
 			"VaultChallenge",
 			"VaultDevice",
@@ -91,10 +92,28 @@
 				"description": "When required, the nonce must come from a signed challenge for this exact route."
 			},
 			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
+				"type": "string",
+				"required": true,
+				"description": "Decision route the V1 proof was signed for, such as private field submission or viewer grant."
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "Device id, challenge nonce, payload and Face-ID decision-key signature."
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
+				"type": "'required'",
+				"required": false,
+				"description": "When required, the nonce must come from a signed challenge for this exact route."
+			},
+			{
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
 				"type": "VaultProof",
 				"required": true,
-				"description": "Decision proof signed with CB-DEVICE-V2."
+				"description": "Decision proof signed with CB-DEVICE-V2 using the Face-ID decision key."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.binding",
@@ -120,9 +139,14 @@
 				"description": "Returns nothing when the V1 proof verifies; the nonce is consumed either way."
 			},
 			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute",
+				"type": "void",
+				"description": "Returns nothing when the V1 proof verifies against the pinned decision key; the nonce is consumed either way."
+			},
+			{
 				"name": "VaultDeviceRepository.authenticateDecision",
 				"type": "void",
-				"description": "Returns nothing when the V2 proof verifies; the nonce is consumed either way."
+				"description": "Returns nothing when the V2 proof verifies against the pinned decision key; the nonce is consumed either way."
 			},
 			{
 				"name": "VaultDeviceRepository.issueSigned",
@@ -152,9 +176,14 @@
 				"description": "401 'Device proof is invalid or expired.' when the nonce was not issued to this device, was already used, is past its 30 s window, or the signature does not verify."
 			},
 			{
+				"name": "VaultBrokerError",
+				"type": "thrown",
+				"description": "428 'Decision key is not enrolled.' when an approver device has no distinct decision key pinned."
+			},
+			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "'Invalid device key.' when an enrolled signing key is not a 65-byte uncompressed P-256 point."
+				"description": "'Invalid device key.' or 'Decision key must differ from signing key.' when an enrolled signing or decision key is invalid or duplicates the polling key."
 			}
 		],
 		"errorStatus": "declared",
@@ -276,6 +305,59 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute",
+				"inputs": [
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
+						"type": "string",
+						"required": true,
+						"description": "Decision route the V1 proof was signed for, such as private field submission or viewer grant."
+					},
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "Device id, challenge nonce, payload and Face-ID decision-key signature."
+					},
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
+						"type": "'required'",
+						"required": false,
+						"description": "When required, the nonce must come from a signed challenge for this exact route."
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute",
+						"type": "void",
+						"description": "Returns nothing when the V1 proof verifies against the pinned decision key; the nonce is consumed either way."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "428 'Decision key is not enrolled.' when an approver device has no distinct decision key pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device proof is invalid or expired.' when the nonce was not issued to this device, was already used, is past its 30 s window, or the signature does not verify."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "VaultDeviceRepository.authenticateDecision",
 				"inputs": [
 					{
@@ -368,6 +450,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.accounts-access-vault-seal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
 		},

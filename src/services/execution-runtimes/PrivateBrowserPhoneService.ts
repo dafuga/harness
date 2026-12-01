@@ -116,15 +116,13 @@ export class PrivateBrowserPhoneService {
 		});
 	}
 
-	/** Grants the pending viewer only after a fresh signature from the assigned approver. */
+	/** Grants the pending viewer only after a fresh decision-key signature from the assigned approver. */
 	grantViewer(proof: VaultProof): boolean {
 		const { approve } = this.viewerGranter(proof.deviceId);
-		this.config.devices.authenticate(privateBrowserPhonePaths.viewerGrant, proof, 'required');
-		const { code } = this.wire.json(
-			viewerGrantRequest,
-			Buffer.from(proof.payload, 'base64url'),
-			'viewer grant'
-		);
+		const route = privateBrowserPhonePaths.viewerGrant;
+		this.config.devices.authenticateDecisionRoute(route, proof, 'required');
+		const payload = Buffer.from(proof.payload, 'base64url');
+		const { code } = this.wire.json(viewerGrantRequest, payload, 'viewer grant');
 		return approve(code);
 	}
 
@@ -155,7 +153,7 @@ export class PrivateBrowserPhoneService {
 		const pending = this.pending;
 		if (pending?.deviceId !== proof.deviceId || this.now() >= pending.offer.expiresAt) return false;
 		try {
-			this.config.devices.authenticate(privateBrowserPhonePaths.submit, proof);
+			this.config.devices.authenticateDecisionRoute(privateBrowserPhonePaths.submit, proof);
 			const signed = this.wire.json(
 				submission,
 				Buffer.from(proof.payload, 'base64url'),

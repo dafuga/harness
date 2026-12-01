@@ -58,7 +58,9 @@ extension VaultModel {
                 ))
             }
             for (id, blob) in backups {
-                try await api.upload(blob, recipientID: id, sign: sign)
+                try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.upload(blob, recipientID: id, challengeSign: sign, sign: decisionSign)
+                }
                 uploaded.append(.init(deviceID: id, fingerprint: BrokerProtocol.fingerprint(blob)))
             }
         }

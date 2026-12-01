@@ -25,15 +25,45 @@ extension BrokerClient {
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 
+    private struct DecisionKeyEnrollment: Encodable {
+        let decisionKey: String
+        let decisionKeySignature: String
+    }
+
+    public func enrollDecisionKey(publicKey: Data, sign: Sign, decisionSign: Sign) async throws {
+        guard publicKey.count == 65 else { throw BrokerError.invalidDevice }
+        let proof = try await challenge(for: .decisionKey, sign: sign)
+        let encodedKey = BrokerProtocol.base64url(publicKey)
+        let input = BrokerProtocol.decisionKeySigningInput(
+            for: .init(origin: origin, deviceID: deviceID), nonce: proof.nonce, decisionKey: encodedKey
+        )
+        let keySignature = try await decisionSign(input)
+        guard keySignature.count == 64 else { throw BrokerError.invalidDevice }
+        let payload = try JSONEncoder().encode(DecisionKeyEnrollment(
+            decisionKey: encodedKey, decisionKeySignature: BrokerProtocol.base64url(keySignature)
+        ))
+        let response: Acknowledgment = try await signedPost(.decisionKey, nonce: proof.nonce, payload: payload, sign: sign)
+        guard response.ok else { throw BrokerError.malformedResponse }
+    }
+
     func authenticated<Response: Decodable>(
-        _ path: BrokerPath, payload: Data, sign: Sign
+        _ path: BrokerPath, payload: Data, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> Response {
-        let proof = try await challenge(for: path, sign: sign)
+        let proof: Challenge
+        if let challengeSign {
+            proof = try await challenge(for: path, sign: challengeSign)
+        } else {
+            proof = try await challenge(for: path, sign: sign)
+        }
         return try await signedPost(path, nonce: proof.nonce, payload: payload, sign: sign)
     }
 
-    func acknowledge(_ path: BrokerPath, payload: Data, sign: Sign) async throws {
-        let response: Acknowledgment = try await authenticated(path, payload: payload, sign: sign)
+    func acknowledge(
+        _ path: BrokerPath, payload: Data, challengeSign: Sign? = nil, sign: Sign
+    ) async throws {
+        let response: Acknowledgment = try await authenticated(
+            path, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 

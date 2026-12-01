@@ -26,7 +26,9 @@ extension VaultModel {
             let decision = PasswordImportDecision(choice, request: request)
             switch choice {
             case .deny:
-                _ = try await api.decideImport(decision, sign: signer(for: connection))
+                _ = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.decideImport(decision, challengeSign: signer(for: connection), sign: decisionSign)
+                }
                 connection.remove(request)
             case .approve:
                 try await claimImport(request, at: connection, decision: decision, in: .init(api: api, context: context))
@@ -45,7 +47,9 @@ extension VaultModel {
         connection.remove(request)
         let delivery: PasswordImportDelivery
         do {
-            guard let claimed = try await api.decideImport(decision, sign: signer(for: connection)) else {
+            guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
+                try await api.decideImport(decision, challengeSign: signer(for: connection), sign: decisionSign)
+            }) else {
                 throw PasswordImportError.invalidBundle
             }
             delivery = claimed

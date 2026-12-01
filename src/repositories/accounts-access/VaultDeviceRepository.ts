@@ -2,6 +2,7 @@
 import { randomBytes, type KeyObject } from 'node:crypto';
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import type { VaultApprovalBinding } from '../../adapters/accounts-access/VaultSealAdapter.types';
+import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
@@ -18,7 +19,10 @@ const maxChallenges = 64;
  * challenge issued to the same device, inside its 30 s window, signed by the pinned key.
  */
 export class VaultDeviceRepository {
-	private readonly pins = new Map<string, { device: VaultDevice; key: KeyObject }>();
+	private readonly pins = new Map<
+		string,
+		{ device: VaultDevice; key: KeyObject; decisionKey?: KeyObject }
+	>();
 	private readonly challenges = new Map<
 		string,
 		{ device: string; expiresAt: number; path?: string }
@@ -32,7 +36,7 @@ export class VaultDeviceRepository {
 		private readonly now: () => number = Date.now
 	) {
 		for (const device of devices) {
-			this.pins.set(device.id, { device, key: seal.signingKey(device.signingKey) });
+			this.pins.set(device.id, parseDevicePin(device, seal));
 		}
 	}
 
@@ -79,12 +83,25 @@ export class VaultDeviceRepository {
 		this.verifyProof(key, path, proof);
 	}
 
+	/** Verifies a V1 decision-route proof (private fields, viewer grant) with the decision key. */
+	authenticateDecisionRoute(path: string, proof: VaultProof, scope?: 'required'): void {
+		const key = this.decisionKey(proof.deviceId);
+		this.consume(proof, path, scope);
+		this.verifyProof(key, path, proof);
+	}
+
 	/** Verifies a V2 decision proof against the scope the broker recorded for the request. */
 	authenticateDecision(proof: VaultProof, binding: VaultApprovalBinding): void {
-		const { key } = this.approver(proof.deviceId);
+		const key = this.decisionKey(proof.deviceId);
 		this.consume(proof, '/v1/device/decision');
 		const input = this.seal.approvalSigningInput(this.origin, proof, binding);
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();
+	}
+
+	private decisionKey(deviceId: string): KeyObject {
+		const { decisionKey } = this.approver(deviceId);
+		if (!decisionKey) throw new VaultBrokerError(428, 'Decision key is not enrolled.');
+		return decisionKey;
 	}
 
 	private verifyProof(key: KeyObject, path: string, proof: VaultProof): void {
@@ -116,6 +133,15 @@ export class VaultDeviceRepository {
 	private refuse(): never {
 		throw new VaultBrokerError(401, 'Device proof is invalid or expired.');
 	}
+}
+
+function parseDevicePin(device: VaultDevice, seal: VaultSealAdapter) {
+	const key = seal.signingKey(device.signingKey);
+	if (device.decisionKey === undefined) return { device, key };
+	if (device.decisionKey === device.signingKey) {
+		throw new ExpectedCliError('Decision key must differ from signing key.');
+	}
+	return { device, key, decisionKey: seal.signingKey(device.decisionKey) };
 }
 
 export type { VaultChallenge, VaultDevice } from './VaultDeviceRepository.types';

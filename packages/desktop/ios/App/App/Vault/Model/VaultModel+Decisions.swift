@@ -30,7 +30,7 @@ extension VaultModel {
                     expiresAt: min(now + 60_000, request.expiresAt), origin: connection.machine.origin
                 )
             }
-            try await send(decision, for: request, at: connection)
+            try await send(decision, for: request, at: connection, context: context)
         }
     }
 
@@ -70,7 +70,11 @@ extension VaultModel {
             guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
             do {
                 let api = try client(for: connection)
-                let completed = try await api.submitPrivateBrowserFields(values, for: offer, sign: signer(for: connection))
+                let completed = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.submitPrivateBrowserFields(
+                        values, for: offer, challengeSign: signer(for: connection), sign: decisionSign
+                    )
+                }
                 connection.removePrivateOffer()
                 guard completed else { throw BrokerError.privateEntryUnavailable }
             } catch where Task.isCancelled {
@@ -89,9 +93,13 @@ extension VaultModel {
             guard !Task.isCancelled else { throw LAError(.appCancel) }
             guard isCurrent(connection), connection.configuration == configuration else { throw BrokerError.expired }
             do {
-                guard try await client(for: connection).approveBrowserViewer(code: code, sign: signer(for: connection)) else {
-                    throw BrokerError.viewerPairingUnavailable
+                let api = try client(for: connection)
+                let approved = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.approveBrowserViewer(
+                        code: code, challengeSign: signer(for: connection), sign: decisionSign
+                    )
                 }
+                guard approved else { throw BrokerError.viewerPairingUnavailable }
             } catch BrokerError.http(404) {
                 throw BrokerError.viewerPairingUnavailable
             } catch where Task.isCancelled {
@@ -119,10 +127,14 @@ extension VaultModel {
     }
 
     private func send(
-        _ decision: BrokerClient.Decision, for request: BrokerRequest, at connection: BrokerConnection
+        _ decision: BrokerClient.Decision, for request: BrokerRequest,
+        at connection: BrokerConnection, context: LAContext
     ) async throws {
         do {
-            try await client(for: connection).decide(decision, sign: signer(for: connection))
+            let api = try client(for: connection)
+            try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await api.decide(decision, challengeSign: signer(for: connection), sign: decisionSign)
+            }
             connection.remove(request)
         } catch BrokerError.http(409) {
             connection.remove(request)

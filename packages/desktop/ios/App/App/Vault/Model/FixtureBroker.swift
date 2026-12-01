@@ -41,16 +41,18 @@ final class FixtureBroker: DeviceBroker {
         request = Self.releaseRequest(publicKey: publicKey, now: now, arguments: args)
     }
 
+    func enrollDecisionKey(publicKey: Data, sign: BrokerClient.Sign, decisionSign: BrokerClient.Sign) async throws {}
+
     func privateBrowserOffer(sign: BrokerClient.Sign) async throws -> PrivateBrowserOffer? {
         privateOffer
     }
 
-    func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool {
+    func approveBrowserViewer(code: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         code == "123456"
     }
 
     func submitPrivateBrowserFields(
-        _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
+        _ values: [String], for offer: PrivateBrowserOffer, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
     ) async throws -> Bool {
         guard privateOffer == offer else { return false }
         _ = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))

@@ -31,19 +31,21 @@ extension BrokerClient {
         try await acknowledge(.requests, payload: payload, sign: sign)
     }
 
-    public func decide(_ decision: Decision, sign: Sign) async throws {
+    public func decide(_ decision: Decision, challengeSign: Sign? = nil, sign: Sign) async throws {
         let response: Acknowledgment = try await authenticated(
-            .decision, payload: JSONEncoder().encode(decision), sign: sign
+            .decision, payload: JSONEncoder().encode(decision), challengeSign: challengeSign, sign: sign
         )
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 
-    public func decideVaultAdd(_ decision: VaultAddDecision, sign: Sign) async throws -> VaultAddDelivery? {
+    public func decideVaultAdd(
+        _ decision: VaultAddDecision, challengeSign: Sign? = nil, sign: Sign
+    ) async throws -> VaultAddDelivery? {
         let payload = try JSONEncoder().encode(decision)
         if decision.decision == .approve {
-            return try await authenticated(.decision, payload: payload, sign: sign)
+            return try await authenticated(.decision, payload: payload, challengeSign: challengeSign, sign: sign)
         }
-        try await acknowledge(.decision, payload: payload, sign: sign)
+        try await acknowledge(.decision, payload: payload, challengeSign: challengeSign, sign: sign)
         return nil
     }
 
@@ -52,13 +54,13 @@ extension BrokerClient {
     }
 
     public func decideImport(
-        _ decision: PasswordImportDecision, sign: Sign
+        _ decision: PasswordImportDecision, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> PasswordImportDelivery? {
         let payload = try JSONEncoder().encode(decision)
         if decision.decision == .approve {
-            return try await authenticated(.importDecision, payload: payload, sign: sign)
+            return try await authenticated(.importDecision, payload: payload, challengeSign: challengeSign, sign: sign)
         }
-        try await acknowledge(.importDecision, payload: payload, sign: sign)
+        try await acknowledge(.importDecision, payload: payload, challengeSign: challengeSign, sign: sign)
         return nil
     }
 
@@ -70,19 +72,23 @@ extension BrokerClient {
         return reply.offer
     }
 
-    public func approveBrowserViewer(code: String, sign: Sign) async throws -> Bool {
+    public func approveBrowserViewer(code: String, challengeSign: Sign? = nil, sign: Sign) async throws -> Bool {
         guard BrokerProtocol.validViewerCode(code) else { throw BrokerError.invalidRequest }
         let payload = try JSONEncoder().encode(["code": code])
-        let reply: ViewerGrantReply = try await authenticated(.privateBrowserViewerGrant, payload: payload, sign: sign)
+        let reply: ViewerGrantReply = try await authenticated(
+            .privateBrowserViewerGrant, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         return reply.status == .approved
     }
 
     /// The native caller confirms locally before providing the field. Only its sealed bytes are sent.
     public func submitPrivateBrowserFields(
-        _ values: [String], for offer: PrivateBrowserOffer, sign: Sign
+        _ values: [String], for offer: PrivateBrowserOffer, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> Bool {
         let payload = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))
-        let reply: PrivateSubmitReply = try await authenticated(.privateBrowserSubmit, payload: payload, sign: sign)
+        let reply: PrivateSubmitReply = try await authenticated(
+            .privateBrowserSubmit, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         return reply.status == .completed
     }
 

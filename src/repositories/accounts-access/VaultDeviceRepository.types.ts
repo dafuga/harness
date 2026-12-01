@@ -4,8 +4,10 @@
 export interface VaultDevice {
 	id: string;
 	role: 'approver' | 'recovery';
-	/** Uncompressed P-256 public key, base64url. */
+	/** Uncompressed P-256 public key, base64url, for background polling and challenges. */
 	signingKey: string;
+	/** Uncompressed P-256 public key, base64url, Face-ID-bound in Secure Enclave for decisions. */
+	decisionKey?: string;
 }
 
 export interface VaultChallenge {
