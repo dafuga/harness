@@ -1,0 +1,68 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { runCaptureStatesCli } from '../scripts/contract-capture-states';
+import { captureContractStates } from '../scripts/contract-tester/captureStates';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
+test('plain-code state capture mounts every contract-listed state in light and dark themes', async () => {
+	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-'));
+	const outDir = join(workDir, 'shots');
+	const contractFile = join(workDir, 'select-contract.json');
+	try {
+		const listedStates = ['default', 'disabled', 'compact', 'expanded'];
+		writeFileSync(
+			contractFile,
+			JSON.stringify({
+				module: 'reports.component.select',
+				instructions:
+					'Locked contract:\n' +
+					JSON.stringify({
+						states: listedStates,
+						exampleTests: []
+					})
+			}),
+			'utf8'
+		);
+
+		const summaries = await captureContractStates(root, contractFile, outDir);
+		expect(summaries).toHaveLength(1);
+		expect(summaries[0].unitId).toBe('reports.component.select');
+		expect(summaries[0].listedStates).toEqual(listedStates);
+		expect(summaries[0].themes).toEqual(['light', 'dark']);
+		expect(summaries[0].failed).toEqual([]);
+		expect(summaries[0].captured).toHaveLength(listedStates.length * 2);
+
+		for (const state of listedStates) {
+			for (const theme of ['light', 'dark'] as const) {
+				const shot = summaries[0].captured.find((s) => s.state === state && s.theme === theme);
+				expect(shot).toBeDefined();
+				expect(existsSync(shot!.path)).toBe(true);
+				expect(shot!.bytes).toBeGreaterThan(200);
+				expect(readFileSync(shot!.path).subarray(0, 4).equals(PNG_MAGIC)).toBe(true);
+			}
+		}
+
+		const manifestPath = join(outDir, 'manifest.json');
+		expect(existsSync(manifestPath)).toBe(true);
+		const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+		expect(manifest[0].listedStates).toEqual(listedStates);
+
+		const cliOut = join(workDir, 'cli-shots');
+		const exitCode = await runCaptureStatesCli([
+			contractFile,
+			'--out',
+			cliOut,
+			'--themes',
+			'light,dark'
+		]);
+		expect(exitCode).toBe(0);
+		expect(existsSync(join(cliOut, 'manifest.json'))).toBe(true);
+	} finally {
+		rmSync(workDir, { recursive: true, force: true });
+	}
+}, 30_000);
