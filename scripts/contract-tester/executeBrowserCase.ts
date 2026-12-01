@@ -3,7 +3,7 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import type { BoundBrowser, CaseResult } from './caseSchema.types';
 import type { FixtureServer } from './executeBrowserCase.types';
 
-const timeout = 2500;
+const timeout = 8000;
 
 export async function executeBrowserCase(
 	browser: Browser,

@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { runContractTester } from '../scripts/contract-tester';
 import { bindCases } from '../scripts/contract-tester/bindCases';
 import { assertCall } from '../scripts/contract-tester/callable';
 import { suiteSchema } from '../scripts/contract-tester/caseSchema';
@@ -105,7 +106,8 @@ test('coverage counts scoped scenario states and exposes unrepresentable effects
 	});
 });
 
-test('the standalone command requires an explicit experimental flag before reading the suite', () => {
+test('the runner and standalone command require the opt-in flag before reading case data', async () => {
+	await expect(runContractTester(['does-not-exist.json'])).rejects.toThrow('--experimental');
 	const result = spawnSync('bun', ['scripts/contract-tester.ts', 'does-not-exist.json'], {
 		cwd: root,
 		encoding: 'utf8'

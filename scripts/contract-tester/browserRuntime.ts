@@ -4,6 +4,7 @@ import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { once } from 'node:events';
 import { createServer as createHttpServer } from 'node:http';
 import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { atomicComponents } from '../../src/templates/development-tooling/atomicPreprocess.js';
 import { executeBrowserCase } from './executeBrowserCase';
@@ -33,7 +34,7 @@ async function buildAssets(root: string, sources: string[]) {
 			{
 				name: 'harness-contract-fixture',
 				resolveId: (id) => (id === 'contract-fixture' ? fixture : undefined),
-				load: (id) => (id === fixture ? fixtureEntry(root, sources) : undefined)
+				load: (id) => (id === fixture ? fixtureEntry(sources) : undefined)
 			}
 		],
 		resolve: { alias },
@@ -58,9 +59,10 @@ async function buildAssets(root: string, sources: string[]) {
 	);
 }
 
-function fixtureEntry(root: string, sources: string[]) {
+function fixtureEntry(sources: string[]) {
+	const runtime = fileURLToPath(new URL('./mountBrowser.ts', import.meta.url));
 	const imports = sources.map((source) => `() => import(${JSON.stringify(source)})`);
-	return `import { mountFixture } from ${JSON.stringify(join(root, 'scripts/contract-tester/mountBrowser.ts'))};
+	return `import { mountFixture } from ${JSON.stringify(runtime)};
 const components = [${imports.join(',')}];
 export async function mount(index, props, slots) {
   const { default: Component } = await components[index]();

@@ -90,6 +90,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "script.contract-tester-mount-browser",
+			"via": "url",
+			"origin": "derived"
+		},
+		{
 			"unit": "template.development-tooling-atomic-preprocess",
 			"via": "import",
 			"origin": "derived"
