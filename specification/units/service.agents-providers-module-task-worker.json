@@ -73,10 +73,7 @@
 				"type": "string",
 				"required": false,
 				"description": "Repository root that Git commands, the task queue, task worktrees and the analytics sync are bound to. Defaults to process.cwd(), read when the worker is constructed without a root.",
-				"examples": [
-					"/workspace/project",
-					"/srv/harness/checkout"
-				]
+				"examples": ["/workspace/project", "/srv/harness/checkout"]
 			},
 			{
 				"name": "ModuleTaskWorkerService.constructor.runner",
@@ -100,10 +97,7 @@
 				"type": "string",
 				"required": true,
 				"description": "Name recorded as the claim's worker and matched against task assignees; once() throws before touching the queue unless it matches ^[a-z0-9]+(?:[.-][a-z0-9]+)*$. Only queued tasks with no assignee or with this exact assignee can be claimed.",
-				"examples": [
-					"luna-worker-1",
-					"codex.luna-2"
-				]
+				"examples": ["luna-worker-1", "codex.luna-2"]
 			},
 			{
 				"name": "ModuleTaskWorkerService.once.modules",
@@ -113,13 +107,8 @@
 				"description": "Restricts the claim to queued tasks whose module.id is listed; the default empty list leaves every module eligible. A module that already has a running task is skipped whatever this list contains.",
 				"examples": [
 					[],
-					[
-						"service.agents-providers-module-task-worker"
-					],
-					[
-						"adapter.agents-providers-module-task-runner",
-						"adapter.git"
-					]
+					["service.agents-providers-module-task-worker"],
+					["adapter.agents-providers-module-task-runner", "adapter.git"]
 				]
 			},
 			{
@@ -435,10 +424,7 @@
 				"type": "string",
 				"required": true,
 				"description": "Worker name matched against each task's assignee and written into the new claim. The queue schema requires it to match the unit id pattern, so a name that does not match fails the queue update.",
-				"examples": [
-					"luna-worker-1",
-					"codex.luna-2"
-				]
+				"examples": ["luna-worker-1", "codex.luna-2"]
 			},
 			{
 				"name": "claimedTask.modules",
@@ -447,13 +433,8 @@
 				"description": "Module ids a claim may take; an empty array leaves every module eligible. A module that already has a running task is skipped whatever this array contains.",
 				"examples": [
 					[],
-					[
-						"service.agents-providers-module-task-worker"
-					],
-					[
-						"adapter.agents-providers-module-task-runner",
-						"adapter.git"
-					]
+					["service.agents-providers-module-task-worker"],
+					["adapter.agents-providers-module-task-runner", "adapter.git"]
 				]
 			},
 			{
@@ -807,9 +788,7 @@
 					},
 					{
 						"status": "blocked",
-						"problems": [
-							"The assigned provider is in cooldown."
-						]
+						"problems": ["The assigned provider is in cooldown."]
 					},
 					{
 						"status": "review",
@@ -987,10 +966,7 @@
 						"type": "string",
 						"required": true,
 						"description": "Name recorded as the claim's worker and matched against task assignees; once() throws before touching the queue unless it matches ^[a-z0-9]+(?:[.-][a-z0-9]+)*$. Only queued tasks with no assignee or with this exact assignee can be claimed.",
-						"examples": [
-							"luna-worker-1",
-							"codex.luna-2"
-						]
+						"examples": ["luna-worker-1", "codex.luna-2"]
 					},
 					{
 						"name": "ModuleTaskWorkerService.once.modules",
@@ -1000,13 +976,8 @@
 						"description": "Restricts the claim to queued tasks whose module.id is listed; the default empty list leaves every module eligible. A module that already has a running task is skipped whatever this list contains.",
 						"examples": [
 							[],
-							[
-								"service.agents-providers-module-task-worker"
-							],
-							[
-								"adapter.agents-providers-module-task-runner",
-								"adapter.git"
-							]
+							["service.agents-providers-module-task-worker"],
+							["adapter.agents-providers-module-task-runner", "adapter.git"]
 						]
 					},
 					{
@@ -1027,9 +998,7 @@
 							},
 							{
 								"status": "blocked",
-								"problems": [
-									"The assigned provider is in cooldown."
-								]
+								"problems": ["The assigned provider is in cooldown."]
 							},
 							{
 								"status": "review",
@@ -1629,10 +1598,7 @@
 						"type": "string",
 						"required": true,
 						"description": "Worker name matched against each task's assignee and written into the new claim. The queue schema requires it to match the unit id pattern, so a name that does not match fails the queue update.",
-						"examples": [
-							"luna-worker-1",
-							"codex.luna-2"
-						]
+						"examples": ["luna-worker-1", "codex.luna-2"]
 					},
 					{
 						"name": "claimedTask.modules",
@@ -1641,13 +1607,8 @@
 						"description": "Module ids a claim may take; an empty array leaves every module eligible. A module that already has a running task is skipped whatever this array contains.",
 						"examples": [
 							[],
-							[
-								"service.agents-providers-module-task-worker"
-							],
-							[
-								"adapter.agents-providers-module-task-runner",
-								"adapter.git"
-							]
+							["service.agents-providers-module-task-worker"],
+							["adapter.agents-providers-module-task-runner", "adapter.git"]
 						]
 					},
 					{
@@ -2144,10 +2105,7 @@
 						"type": "string",
 						"required": false,
 						"description": "Repository root that Git commands, the task queue, task worktrees and the analytics sync are bound to. Defaults to process.cwd(), read when the worker is constructed without a root.",
-						"examples": [
-							"/workspace/project",
-							"/srv/harness/checkout"
-						]
+						"examples": ["/workspace/project", "/srv/harness/checkout"]
 					},
 					{
 						"name": "ModuleTaskWorkerService.constructor.runner",
@@ -2295,9 +2253,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"module-tasks"
-	],
+	"scenarios": ["module-tasks"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",
