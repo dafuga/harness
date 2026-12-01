@@ -175,13 +175,8 @@
 				"default": {}
 			},
 			{
-				"name": "isHeldBlockOnly.mode",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "isHeldBlockOnly.fields",
-				"type": "unknown",
+				"name": "isHeldBlockOnly.review",
+				"type": "ChiefReview",
 				"required": true
 			},
 			{
@@ -601,13 +596,8 @@
 				"name": "isHeldBlockOnly",
 				"inputs": [
 					{
-						"name": "isHeldBlockOnly.mode",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "isHeldBlockOnly.fields",
-						"type": "unknown",
+						"name": "isHeldBlockOnly.review",
+						"type": "ChiefReview",
 						"required": true
 					}
 				],
