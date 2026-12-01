@@ -109,6 +109,10 @@
 	-webkit-line-clamp: 2;
 	line-clamp: 2;
 }
+.hh-home .hs-shell .hb-question {
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
 .hh-home .hb-reason {
 	display: flex;
 	align-items: center;

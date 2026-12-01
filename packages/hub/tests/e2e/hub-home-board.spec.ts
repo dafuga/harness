@@ -103,7 +103,7 @@ for (const size of ['desktop', 'phone'] as const)
 			await expect(trigger).toBeFocused();
 		}
 		const question = card.getByText('Which layout should the catalogue open with?');
-		await question.scrollIntoViewIfNeeded();
+		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
 		const text = (await question.boundingBox())!;
 		await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
 		await expect(panel).toBeVisible();

@@ -142,11 +142,9 @@ test('an iPhone shows each computer name whole, with no hole above the numbers',
 		all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent);
 	expect(await names.evaluateAll(cut)).toEqual([]);
 	const hole = await page.evaluate(() => {
-		const above = [...document.querySelectorAll('.hh-topbar, .hb-header-extras > *')]
-			.map((node) => node.getBoundingClientRect())
-			.filter((box) => box.height);
+		const heading = document.querySelector('.hs-page-head')!.getBoundingClientRect();
 		const numbers = document.querySelector('.hb-stat')!.getBoundingClientRect();
-		return numbers.top - Math.max(...above.map((box) => box.bottom));
+		return numbers.top - heading.bottom;
 	});
 	expect(hole).toBeLessThanOrEqual(32);
 });
