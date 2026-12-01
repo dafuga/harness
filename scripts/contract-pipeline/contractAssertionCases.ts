@@ -11,7 +11,7 @@ export const unchangedAssertionFailure = 'H12BS4_CONTRACT_ASSERTION_FAILURE: ';
 export class ContractAssertionFailure extends Error {}
 
 const marker = '// @harness-contract-cases ';
-const evidenceMarker = '// @harness-assertion-operands ';
+export const evidenceMarker = '// @harness-assertion-operands ';
 export const pendingContractCase = 'Harness contract cases await a locked draft';
 
 export function generatedContractTest(paths: string[] = []): string | undefined {

@@ -33,6 +33,8 @@ export interface StepTaskOptions {
 	parallel?: number;
 	attempts?: number;
 	kept?: StepDraft;
+	/** A row that cannot be proven goes back to the contract author once. The caller stores the revised rows. */
+	rowRepair?: boolean;
 	adapters?: Pick<PipelineAdapters, 'model'>;
 	check?: StepCheck;
 }
@@ -81,6 +83,9 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 		rows: details.exampleTests,
 		skeleton,
 		ask: meteredAsk(options, promptFile, receipts),
+		repair: options.rowRepair
+			? meteredAsk(options, promptFile, receipts, 'build-sonnet')
+			: undefined,
 		check: options.check ?? vitestStepCheck(cwd),
 		signal: options.signal,
 		record: (event) => appendEvent(out, { ...event, unit: task.module.id, atMs: Date.now() }),
@@ -141,23 +146,24 @@ async function callSlot<T>(job: () => Promise<T>): Promise<T> {
 function meteredAsk(
 	options: StepTaskOptions,
 	sharedPromptFile: string,
-	receipts: StepReceipts
+	receipts: StepReceipts,
+	stage: 'build' | 'build-sonnet' = 'build'
 ): StepAsk {
 	const adapters = options.adapters ?? liveAdapters(options.cwd);
 	return ({ step, attempt, prompt, schema }) =>
 		callSlot(async () => {
 			const started = Date.now();
-			const event = { event: 'step-model', unit: options.task.module.id, step, attempt };
+			const event = { event: 'step-model', unit: options.task.module.id, step, attempt, stage };
 			receipts.calls++;
 			try {
 				const model = await adapters.model({
-					stage: 'build',
+					stage,
 					effort: options.effort ?? 'low',
 					unit: options.task.module.id,
 					schema,
 					prompt,
 					sharedPromptFile,
-					budget: options.callBudget ?? 0.15,
+					budget: (options.callBudget ?? 0.15) * (stage === 'build' ? 1 : 5),
 					signal: AbortSignal.any([options.signal, AbortSignal.timeout(120_000)])
 				});
 				receipts.costUsd += model.costUsd;

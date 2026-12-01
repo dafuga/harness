@@ -4,6 +4,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { ModuleTask } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { generatedContractTest, pendingContractCase } from './contractAssertionCases';
+import { storeRevisions, unbuilt } from './stepRevisions';
 import { runStepTask } from './stepTask';
 import { compileProof, reportPath } from './stepTypeOnly';
 import map from '../h12bs4-pilot-test-map.json';
@@ -16,6 +17,7 @@ type TaskInput = {
 	check?: { argv: string[] };
 };
 type Rule = { workspace: string; sources: string[]; generated?: string };
+type Loaded = { input: TaskInput; file: string };
 
 /**
  * Rig: build the named units from locked task inputs in this checkout, one step at a time, then
@@ -33,9 +35,10 @@ export async function runStepBuildCommand(argv: string[] = process.argv.slice(2)
 	const queue = [...units];
 	const lane = async () => {
 		for (let unit = queue.shift(); unit; unit = queue.shift()) {
-			const input = inputs.get(unit);
-			if (!input) throw new Error('No locked task input for ' + unit);
-			const result = await buildUnit(input, out);
+			// One module without a contract, or one that throws, is reported and the set goes on.
+			const result = await buildUnit(inputs.get(unit), unit, out).catch((error: unknown) =>
+				unbuilt(unit, error instanceof Error ? error.message : 'unknown failure')
+			);
 			await writeFile(join(out, unit + '.result.json'), JSON.stringify(result, null, 1));
 			console.log(JSON.stringify({ ...result, failed: result.failed.length }));
 		}
@@ -43,17 +46,21 @@ export async function runStepBuildCommand(argv: string[] = process.argv.slice(2)
 	await Promise.all(Array.from({ length: Math.max(1, width) }, lane));
 }
 
-async function loadInputs(directory: string): Promise<Map<string, TaskInput>> {
-	const inputs = new Map<string, TaskInput>();
+async function loadInputs(directory: string): Promise<Map<string, Loaded>> {
+	const inputs = new Map<string, Loaded>();
 	for (const name of await readdir(directory)) {
 		if (!name.endsWith('.json')) continue;
-		const input = JSON.parse(await readFile(join(directory, name), 'utf8')) as TaskInput;
-		inputs.set(input.module, input);
+		const file = join(directory, name);
+		const input = JSON.parse(await readFile(file, 'utf8')) as TaskInput;
+		inputs.set(input.module, { input, file });
 	}
 	return inputs;
 }
 
-async function buildUnit(input: TaskInput, out: string) {
+async function buildUnit(loaded: Loaded | undefined, unit: string, out: string) {
+	if (!loaded)
+		throw new Error('No locked task input for ' + unit + ' (its contract was not published).');
+	const { input } = loaded;
 	const cwd = process.cwd();
 	const started = Date.now();
 	const generated = generatedContractTest(input.verificationFiles);
@@ -76,8 +83,10 @@ async function buildUnit(input: TaskInput, out: string) {
 		out,
 		signal: stop.signal,
 		parallel: Number(process.env.HARNESS_STEP_PARALLEL ?? 3),
-		attempts: Number(process.env.HARNESS_STEP_ATTEMPTS ?? 4)
+		attempts: Number(process.env.HARNESS_STEP_ATTEMPTS ?? 4),
+		rowRepair: process.env.HARNESS_STEP_ROW_REPAIR !== '0'
 	});
+	const revised = await storeRevisions(loaded, built.outcomes);
 	const buildMs = Date.now() - started;
 	const check = built.failed.length || built.assembly ? undefined : declaredCheck(input, out);
 	const proof =
@@ -92,6 +101,7 @@ async function buildUnit(input: TaskInput, out: string) {
 		stepPassed: built.outcomes.length - built.failed.length,
 		attempts: built.outcomes.map((outcome) => outcome.attempts),
 		failed: built.failed.map(({ name, diagnostic, body }) => ({ name, diagnostic, body })),
+		revised,
 		assembly: built.assembly,
 		calls: built.calls,
 		costUsd: Number(built.costUsd.toFixed(4)),

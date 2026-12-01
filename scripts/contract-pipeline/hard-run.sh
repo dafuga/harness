@@ -20,7 +20,8 @@ clean bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goa
 	--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
 contracts=$?; t1=$(date +%s)
 build=1
-if [ "$contracts" -eq 0 ]; then
+# One contract that failed does not stop the set: every published task is still built.
+if [ -d "$out/pipeline/tasks" ]; then
 	# A task published without a declared check gets the pilot check over its verification files.
 	python3 - "$out/pipeline/tasks" <<'PY'
 import glob, json, sys
@@ -49,7 +50,8 @@ for unit in units:
     r = load(f'{out}/build/{unit}.result.json')
     rows.append({'unit': unit, 'pass': bool(r and r.get('nativePass')), 'rows': r and r.get('rows'),
                  'stepPassed': r and r.get('stepPassed'), 'failed': r and r.get('failed'),
-                 'proof': r and r.get('proof'), 'why': None if r else 'no build result'})
+                 'proof': r and r.get('proof'), 'revised': r and r.get('revised'),
+                 'why': r.get('why') if r else 'no build result'})
     cost += (r or {}).get('costUsd', 0)
 review = load(out + '/pipeline/opus-map-review.json')
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
@@ -57,7 +59,8 @@ summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
            'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': round(cost, 2),
            'contractsExit': int(contracts), 'buildExit': int(build),
            'mapReview': review and {'changed': [v['id'] for v in review['verdicts'] if v['verdict'] == 'CHANGES']},
+           'revisedRows': [{'unit': row['unit'], **item} for row in rows for item in row['revised'] or []],
            'failed': [row for row in rows if not row['pass']]}
 json.dump(summary, open(out + '/summary.json', 'w'), indent=1)
-print(json.dumps({k: v for k, v in summary.items() if k != 'failed'}))
+print(json.dumps({k: v for k, v in summary.items() if k not in ('failed', 'revisedRows')}))
 PY
