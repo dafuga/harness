@@ -37,26 +37,33 @@ export class XTabReader {
 		return state === 'feed' ? undefined : 'signed-out';
 	}
 
-	async selectTab(index: 0 | 1): Promise<void> {
+	async selectTab(index: 0 | 1): Promise<XBlock | undefined> {
+		const blocked = await this.checkFeed();
+		if (blocked) return blocked;
 		const outcome = await this.page.evaluate(selectHomeTabScript(index));
 		if (outcome === 'missing')
 			throw new ExpectedCliError('X did not show its For you and Following tabs.');
 		if (outcome === 'clicked') await this.tab.pause(settleMs * 2);
+		return undefined;
 	}
 
 	/** Scrolls until enough posts were seen or the feed stops growing. */
-	async collect(limit: number): Promise<XPost[]> {
+	async collect(limit: number): Promise<{ posts: XPost[]; blocked?: XBlock }> {
 		const posts = new Map<string, XPost>();
 		let quiet = 0;
 		for (let scroll = 0; scroll < maxScrolls && posts.size < limit && quiet < 3; scroll++) {
+			const blockedBeforeRead = await this.checkFeed();
+			if (blockedBeforeRead) return { posts: [], blocked: blockedBeforeRead };
 			const before = posts.size;
 			for (const post of parseXPosts(await this.page.evaluate(readPostsScript)))
 				posts.set(post.id, post);
 			quiet = posts.size === before ? quiet + 1 : 0;
+			const blockedBeforeScroll = await this.checkFeed();
+			if (blockedBeforeScroll) return { posts: [], blocked: blockedBeforeScroll };
 			await this.page.evaluate(scrollScript);
 			await this.tab.pause(settleMs);
 		}
-		return [...posts.values()].slice(0, limit);
+		return { posts: [...posts.values()].slice(0, limit) };
 	}
 
 	/** Nothing is evaluated on a page whose address is a sign-in or verification step. */
@@ -65,5 +72,12 @@ export class XTabReader {
 		if (state === 'signed-out' || state === 'site-check') return state;
 		if (state === 'feed' && (await this.page.evaluate(siteCheckScript))) return 'site-check';
 		return undefined;
+	}
+
+	private async checkFeed(): Promise<XBlock | undefined> {
+		const blocked = await this.blocked();
+		if (blocked) return blocked;
+		const state = await this.tab.state();
+		return state === 'feed' ? undefined : 'signed-out';
 	}
 }
