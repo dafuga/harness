@@ -123,6 +123,7 @@ async function startClaim(
 			options.item,
 			{
 				allowTaskChecks: true,
+				freshHaikuCheckRepair: true,
 				taskId: task.id,
 				completionWorkspaces: workspaces,
 				deferAnalytics: true,

@@ -13,6 +13,8 @@ import type { taskWorkspace } from './taskWorkspace';
 
 export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
+	/** Compact Haiku workers can repair from the pinned contract without a saved session. */
+	freshHaikuCheckRepair?: boolean;
 	/** Restrict the claim to the exact admitted task. */
 	taskId?: string;
 	completionWorkspaces?: ModuleCompletionWorkspacePool;
@@ -40,6 +42,7 @@ export interface CheckedTask {
 export interface TaskCheckOptions {
 	turn(input: TaskRunInput): Promise<TaskExecution>;
 	coverage?: DeclaredCoverage;
+	freshHaikuCheckRepair?: boolean;
 }
 
 export interface CheckedModuleInput extends TaskCheckOptions {

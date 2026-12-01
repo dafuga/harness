@@ -33,6 +33,9 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 		if (warmed) await warmed;
 		options.signal.throwIfAborted();
 		const begin = performance.now();
+		const idleMs = silenceWindow(stage, unitCount);
+		const deadlineMs =
+			stage === 'plan' ? 110_000 : Math.max(45_000 + 35_000 * unitCount, idleMs + 35_000);
 		record({
 			event: 'start',
 			stage,
@@ -40,7 +43,9 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 			unitCount,
 			effort,
 			model,
-			sharedPrompt: Boolean(sharedPromptFile)
+			sharedPrompt: Boolean(sharedPromptFile),
+			idleMs,
+			deadlineMs
 		});
 		io.report(`${stage} ${unit ?? options.feature.id} · ${expectedModel(stage)}`);
 		const needed = stage === 'plan' || stage === 'arbitrate' ? units : unitCount;
@@ -58,7 +63,8 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 				budget: sharedPromptFile ? Math.max(warmed ? 0.25 : 0.5, budget * weight) : budget * weight,
 				signal: options.signal
 			},
-			stage === 'plan' ? 110_000 : 45_000 + 35_000 * unitCount
+			idleMs,
+			deadlineMs
 		);
 		if (sharedPromptFile && !warmed)
 			cache.set(
@@ -76,7 +82,8 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 					unit,
 					unitCount,
 					effort,
-					durationMs: Math.round(performance.now() - begin)
+					durationMs: Math.round(performance.now() - begin),
+					reason: error.message
 				});
 			throw error;
 		});
@@ -109,13 +116,22 @@ function callBudget(total: number, units: number) {
 
 export class SonnetCallTimeout extends Error {}
 
+// Run A healthy p99 wall times provide a conservative upper bound on unobserved
+// stream gaps. Add 15 seconds and round up to five seconds.
+function silenceWindow(stage: Stage, unitCount: number): number {
+	if (stage === 'plan') return 75_000;
+	if (stage === 'write') return unitCount === 1 ? 60_000 : 100_000;
+	if (stage === 'self-review') return unitCount === 1 ? 60_000 : 45_000;
+	return 30_000;
+}
+
 function boundedSonnet(
 	model: (request: ModelRequest) => Promise<ModelResult>,
 	request: ModelRequest,
+	idleMs: number,
 	timeoutMs: number
 ): Promise<ModelResult> {
 	const timed = new AbortController();
-	const idleMs = request.stage === 'plan' ? 75_000 : 30_000;
 	const signal = AbortSignal.any([request.signal, timed.signal]);
 	return new Promise((resolve, reject) => {
 		const limit = setTimeout(
@@ -146,6 +162,7 @@ function boundedSonnet(
 			reject(signal.reason);
 		};
 		signal.addEventListener('abort', abort, { once: true });
+		onOutput();
 		void Promise.resolve()
 			.then(() => model({ ...request, signal, onOutput }))
 			.then(
