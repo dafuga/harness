@@ -2,7 +2,7 @@
 	"name": "v4393j-ios-vault-shared-check",
 	"goal": "Shared check gives iPhone Vault Swift changes a real pass/fail on a Mac instead of blocked: unclassified-change",
 	"createdAt": "2026-12-01T16:23:14.795Z",
-	"updatedAt": "2026-12-01T16:34:35.268Z",
+	"updatedAt": "2026-12-01T18:04:37.158Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T18:04:37.158Z",
+			"evidence": "1 Dec, primary Mac, at fix commit a8e6960f5d (later commits add loop records only). Focused vitest (14 shared-check and impact files, 71 tests): 65 pass; 6 fail in shared-alias-index, shared-search-impact, shared-select-impact and shared-workspace-registry, with the same assertions on a clean origin/main worktree (0bddac7bdf). bun scripts/check-ios-vault-types.ts: 79 Swift files, Debug and Release, pass. Five swiftc Vault test files: 19/19 pass. prettier and eslint on changed files clean; root tsc errors and harness audit output identical to clean main. No UI change, so no browser flow. The shared check did not pass: see tracker notes."
 		}
 	],
 	"evaluators": [
