@@ -109,6 +109,7 @@ const writerInstructions = [
 	'Keep the complete JSON draft under 12,000 UTF-8 bytes per module, including connections, examples and all descriptions. Prefer concise descriptions over repetitive text.',
 	'Copy provides and uses exactly, including ordered parameters and events. Include no extra connections.',
 	'To ask an owner to change a shape, keep the current shape in uses and add a request with the same connection name, proposed shape and reason. Use [] unless a change is needed and the work allows requests.',
+	'For fresh drafts fill behavior.errors, defaults, normalization, deduplication and dependencies. State concrete source conditions and results or say "none: ..." with the evidence for absence. Address every supplied behavior cue. Name the actual imported runtime bindings and why they matter. Distinguish normalization order, missing versus explicit defaults, dedupe key/scope and boundary inclusivity.',
 	'For an initial write, return every assigned unit ID and its complete draft in changes.',
 	'Apply any planner decisions. Do not invent a missing capability or use placeholder descriptions.',
 	'Check every exported entry, early return, default, exception, callback and fallback against the source. State their exact preconditions and results.',
@@ -160,7 +161,7 @@ export function writerSelfReviewPrompt(findings: Array<{ unit: string; reason: s
 	return prompt(
 		[
 			'Independently recheck your previous draft(s) against the pinned source, shared rules, exact map and owner shapes.',
-			'Walk each exported entry and observable branch. Resolve all checker findings and any other inaccuracies you find.',
+			'Walk each exported entry and observable branch. Check behavior errors, default values, normalization order, dedupe key/scope and actual imported dependencies against the pinned source. Resolve omitted paths and checker findings.',
 			'Return only changed or missing drafts in changes, each with its assigned unit ID and full corrected draft. Use changes: [] when every original draft remains valid.'
 		],
 		{ checkerFindings: findings }

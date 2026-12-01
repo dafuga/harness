@@ -1,5 +1,5 @@
 // @harness-uid u_h2cj5iwl23
-import { checkDraft } from './checkDraft';
+import { behaviorCues, checkDraft } from './checkDraft';
 import { completeJobs } from './checkedCall';
 import { writerBatchPrompt, writerPrompt, writerSelfReviewPrompt } from './modelPrompts';
 import { connectionUses } from './peerHandoffs';
@@ -13,6 +13,9 @@ export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promi
 	const { modules, shapes, decisions } = phase;
 	const work = modules.map((unit, index) => ({
 		effort: run.writerEffort(index),
+		behaviorCues: run.scope.fromScratch
+			? behaviorCues(Object.values(run.scope.sources.get(unit.id) ?? {}).join('\n'))
+			: undefined,
 		unit,
 		provides: shapes.get(unit.id) ?? [],
 		uses: connectionUses(unit, shapes),

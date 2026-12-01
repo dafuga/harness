@@ -55,7 +55,7 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 				effort,
 				resume,
 				unit,
-				budget: budget * weight,
+				budget: sharedPromptFile ? Math.max(warmed ? 0.25 : 0.5, budget * weight) : budget * weight,
 				signal: options.signal
 			},
 			stage === 'plan' ? 110_000 : 45_000 + 35_000 * unitCount

@@ -109,7 +109,14 @@ function response(stage: string, mode: string, prompt: string, map: ModuleMap) {
 	}
 	const clean = source.split('\nRepair the reviewer finding: ')[0];
 	const { work } = JSON.parse(clean.split('Evidence (JSON):\n')[1]) as { work: WriterWork };
-	if (error) expect(error).toContain(mode === 'repair' ? shape.returns : '"missing"');
+	if (error)
+		expect(error).toContain(
+			mode === 'repair'
+				? shape.returns
+				: mode === 'quality-gap'
+					? 'behavior checklist'
+					: '"missing"'
+		);
 	return draft(work, work.unit.id === rank ? mode : 'pass', error);
 }
 
@@ -124,6 +131,16 @@ function draft(work: WriterWork, mode: string, error?: string) {
 			outputs: [{ name: 'result', type: 'number', description: 'Computed score.' }],
 			errors: []
 		},
+		behavior:
+			mode === 'quality-gap'
+				? undefined
+				: {
+						errors: 'Thrown failures are propagated from the bound operation.',
+						defaults: 'The caller supplies the input before calling.',
+						normalization: 'The value is interpreted according to its type.',
+						deduplication: 'Each supplied value is considered once.',
+						dependencies: 'The registered owner provides the planned binding.'
+					},
 		provides: work.provides,
 		uses: use,
 		states: [{ id: 'ready', description: 'A valid request was handled.' }],

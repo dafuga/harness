@@ -1,8 +1,10 @@
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { taskInputSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
+import { verifyOwnedCoverage } from '../scripts/h12bs4-pilot-coverage';
+import { GitAdapter } from '../src/adapters/git-source-history/GitAdapter';
 import { loadScope } from '../scripts/contract-pipeline/loadScope';
 import { runPipeline } from '../scripts/contract-pipeline/runPipeline';
 import {
@@ -152,4 +154,38 @@ it('keeps a fresh contract with no behavior checklist out of the locked set', as
 	scope.fromScratch = true;
 	const fixture = mockPipeline('quality-gap', map);
 	await expect(runPipeline(scope, options, fixture.io)).rejects.toThrow('behavior checklist');
+});
+
+it('rejects an uncovered changed function and an unchanged source without execution proof', async () => {
+	const git = new GitAdapter(tmp);
+	await git.run(['init', '-q']);
+	const path = 'owner.ts';
+	const source = join(tmp, path);
+	const report = join(tmp, 'lcov.info');
+	const old = 'export function owner(value: number) {\n  return value < 5;\n}\n';
+	await writeFile(source, old);
+	await git.run(['add', path]);
+	await git.run([
+		'-c',
+		'user.name=Fixture',
+		'-c',
+		'user.email=fixture@example.test',
+		'commit',
+		'-qm',
+		'chore: pin fixture'
+	]);
+	await writeFile(report, 'SF:' + path + '\nDA:2,0\nend_of_record\n');
+	expect(() => verifyOwnedCoverage(tmp, 'HEAD', [path], report)).toThrow('Unchanged checkpoint');
+	await writeFile(source, old.replace('< 5', '<= 5'));
+	expect(() => verifyOwnedCoverage(tmp, 'HEAD', [path], report)).toThrow(
+		'missed changed executable line'
+	);
+	await writeFile(report, 'SF:' + path + '\nFN:1,owner\nFNDA:0,owner\nDA:2,1\nend_of_record\n');
+	expect(() => verifyOwnedCoverage(tmp, 'HEAD', [path], report)).toThrow(
+		'did not execute changed function'
+	);
+	await writeFile(report, 'SF:' + path + '\nFN:1,owner\nFNDA:1,owner\nDA:2,1\nend_of_record\n');
+	expect(verifyOwnedCoverage(tmp, 'HEAD', [path], report)).toEqual([
+		{ path, changed: true, functions: ['owner:1'], lines: [2] }
+	]);
 });

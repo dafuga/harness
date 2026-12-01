@@ -26,10 +26,39 @@ export function checkShapes(owner: string, actual: Shape[], expected: string[]):
 export function checkDraft(draft: Draft, work: WriterWork): void {
 	if (Buffer.byteLength(JSON.stringify(draft)) > 12_000)
 		throw new Error('Contract draft exceeds 12,000 bytes.');
+	checkBehavior(draft, work);
 	checkCopies(draft, work);
 	checkStates(draft);
 	checkItems(draft);
 	checkRequests(draft, work);
+}
+
+export function behaviorCues(source: string) {
+	const cues = {
+		errors: /\b(?:throw new|Promise\.reject)\b/,
+		defaults: /\?\?|\b(?:defaultValue|fallback)\b/,
+		normalization:
+			/\.(?:trim|normalize|toLowerCase|toUpperCase)\(|\b(?:decodeURIComponent|normalizePath)\(/,
+		deduplication: /\b(?:deduplicat\w*|duplicates?)\b|\bnew Set\s*\(/i,
+		dependencies: /\bimport\s+(?!type\b)[^;]*?\bfrom\s+['"]/
+	};
+	return Object.fromEntries(
+		Object.entries(cues).flatMap(([kind, pattern]) => {
+			const match = pattern.exec(source);
+			return match ? [[kind, match[0].trim().slice(0, 100)]] : [];
+		})
+	);
+}
+
+function checkBehavior(draft: Draft, work: WriterWork): void {
+	if (!work.behaviorCues) return;
+	if (!draft.behavior)
+		throw new Error('Fresh contract needs a source-grounded behavior checklist.');
+	for (const [field, cue] of Object.entries(work.behaviorCues)) {
+		const review = draft.behavior[field as keyof typeof draft.behavior];
+		if (!review || /^(?:none\b|n\/a\b|not applicable\b)/i.test(review.trim()))
+			throw new Error(`Behavior checklist ${field} must address pinned source cue "${cue}".`);
+	}
 }
 
 function checkCopies(draft: Draft, work: WriterWork): void {

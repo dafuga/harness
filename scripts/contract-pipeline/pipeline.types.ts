@@ -117,6 +117,7 @@ export interface PipelineRun {
 }
 
 export interface WriterWork {
+	behaviorCues?: Partial<Record<keyof NonNullable<Draft['behavior']>, string>>;
 	effort?: WriterEffort;
 	unit: PlannedModule;
 	provides: Shape[];

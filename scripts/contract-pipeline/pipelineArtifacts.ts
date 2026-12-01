@@ -98,7 +98,15 @@ function implementationInstructions(unit: PlannedModule, draft: Draft) {
 	const { provides, uses, states, rules, exampleTests } = draft;
 	return [
 		'Implement the locked wanted contract within the files owned by this module.',
-		JSON.stringify({ dependencies: unit.dependencies, provides, uses, states, rules, exampleTests })
+		JSON.stringify({
+			behavior: draft.behavior,
+			dependencies: unit.dependencies.map(({ owner, interface: binding }) => [owner, binding]),
+			provides,
+			uses,
+			states,
+			rules,
+			exampleTests
+		})
 	].join('\n');
 }
 

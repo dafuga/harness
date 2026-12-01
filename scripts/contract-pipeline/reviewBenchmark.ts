@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -148,10 +149,25 @@ async function loadEvidence(
 		buildError: result?.error,
 		changedFiles: result?.changedFiles ?? [],
 		nativeChecks: result?.checkRounds?.map((round) => round),
+		executionEvidence: await loadExecutionEvidence(result?.worktree, checkpoint),
 		checkpoint,
 		verification,
 		checks
 	};
+}
+
+async function loadExecutionEvidence(worktree?: string, checkpoint?: string) {
+	if (!worktree || !checkpoint) return;
+	const evidence = await readJson(join(worktree, '.cache/harness/h12bs4-test-evidence.json')).catch(
+		() => undefined
+	);
+	if (!evidence?.hashes || !evidence.sourceEvidence?.length) return;
+	for (const [path, expected] of Object.entries(evidence.hashes)) {
+		const content = await gitText(checkpoint + ':' + path).catch(() => undefined);
+		if (content === undefined || createHash('sha256').update(content).digest('hex') !== expected)
+			return;
+	}
+	return evidence;
 }
 
 async function gitText(...arg: string[]) {

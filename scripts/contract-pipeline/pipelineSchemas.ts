@@ -39,6 +39,15 @@ export const changeRequestSchema = z.strictObject({ owner: id, shape, reason: te
 
 export const contractDraftSchema = z.strictObject({
 	contract: wantedContractSchema,
+	behavior: z
+		.strictObject({
+			errors: text,
+			defaults: text,
+			normalization: text,
+			deduplication: text,
+			dependencies: text
+		})
+		.optional(),
 	provides: z.array(shape),
 	uses: z.array(connection),
 	states: z
