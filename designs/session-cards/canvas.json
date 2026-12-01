@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"title": "Session cards: purchases, weather and maps in the agent chat",
+	"title": "Session cards: purchases, weather, maps and pictures in the agent chat",
 	"artboards": [
 		{
 			"file": "PurchaseResultsDesktop.html",
@@ -149,6 +149,90 @@
 		{
 			"file": "MapStates.html",
 			"title": "Maps: loading, route, closed, empty, failed and no map picture"
+		},
+		{
+			"file": "PictureOneDesktop.html",
+			"title": "Pictures: one picture, in the chat (web)"
+		},
+		{
+			"file": "PictureOneMac.html",
+			"title": "Pictures: one picture, in the chat (Mac)"
+		},
+		{
+			"file": "PictureOnePhone.html",
+			"title": "Pictures: one picture, in the chat (iPhone)"
+		},
+		{
+			"file": "PictureManyDesktop.html",
+			"title": "Pictures: several pictures, in the chat (web)"
+		},
+		{
+			"file": "PictureManyMac.html",
+			"title": "Pictures: several pictures, in the chat (Mac)"
+		},
+		{
+			"file": "PictureManyPhone.html",
+			"title": "Pictures: several pictures, in the chat (iPhone)"
+		},
+		{
+			"file": "PicturePickDesktop.html",
+			"title": "Pictures: the agent offers choices, in the chat (web)"
+		},
+		{
+			"file": "PicturePickMac.html",
+			"title": "Pictures: the agent offers choices, in the chat (Mac)"
+		},
+		{
+			"file": "PicturePickPhone.html",
+			"title": "Pictures: the agent offers choices, in the chat (iPhone)"
+		},
+		{
+			"file": "PictureAllDesktop.html",
+			"title": "Pictures: all of them, from “See all” (web and Mac)"
+		},
+		{
+			"file": "PictureAllPhone.html",
+			"title": "Pictures: all of them, from “See all” (iPhone)"
+		},
+		{
+			"file": "PictureViewerDesktop.html",
+			"title": "Pictures: full screen, with next and previous (web and Mac)"
+		},
+		{
+			"file": "PictureViewerPhone.html",
+			"title": "Pictures: full screen, swipe for next and previous (iPhone)"
+		},
+		{
+			"file": "PictureZoomDesktop.html",
+			"title": "Pictures: zoomed in (web and Mac)"
+		},
+		{
+			"file": "PictureZoomPhone.html",
+			"title": "Pictures: zoomed in (iPhone)"
+		},
+		{
+			"file": "PicturePickViewerDesktop.html",
+			"title": "Pictures: look closer and take a choice (web and Mac)"
+		},
+		{
+			"file": "PicturePickViewerPhone.html",
+			"title": "Pictures: look closer and take a choice (iPhone)"
+		},
+		{
+			"file": "PictureShapes.html",
+			"title": "Pictures: every shape and count"
+		},
+		{
+			"file": "PictureStates.html",
+			"title": "Pictures: loading, failed, removed, empty and view only"
+		},
+		{
+			"file": "PicturePickStates.html",
+			"title": "Pictures: every state of a choice"
+		},
+		{
+			"file": "PictureViewerStates.html",
+			"title": "Pictures: full-screen states"
 		}
 	]
 }
