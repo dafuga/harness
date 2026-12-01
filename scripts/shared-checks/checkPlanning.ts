@@ -19,7 +19,8 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
-import { iosVaultPlan } from './checkIosVault';
+import { iosPlan } from './checkIosSwift';
+import { iosProject } from './checkIosProject';
 import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { unitTestCommand } from './checkUnitWorkers';
 import { changedStaticFiles } from './checkStaticFiles';
@@ -106,13 +107,9 @@ async function focusedPlan(
 	if (missing.length) {
 		return { mode: 'invalid', checks: [], reason: `Unresolved imports: ${missing.join(', ')}` };
 	}
-	const native = iosVaultPlan(
-		treeChanges(base.entries, head.entries).map(({ path }) => path),
-		head.entries.map(({ path }) => path),
-		platform
-	);
+	const native = await nativePlan(base, head, platform);
 	if (native && !native.mac) {
-		return broadPlan('unknown', 'iPhone Vault Swift can only be checked on macOS.');
+		return broadPlan('unknown', 'iPhone Swift can only be checked on macOS.');
 	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const impact = await new ImpactService(runtime)
@@ -122,6 +119,19 @@ async function focusedPlan(
 		return broadPlan('unknown', expansionReason(impact));
 	}
 	return selectedPlan(candidate, head, { impact, native });
+}
+
+async function nativePlan(base: RevisionSide, head: RevisionSide, platform: NodeJS.Platform) {
+	const read = async (side: RevisionSide) =>
+		side.entries.some(({ path }) => path === iosProject) ? side.tree!.read(iosProject) : '';
+	return iosPlan(
+		{
+			changed: treeChanges(base.entries, head.entries).map(({ path }) => path),
+			tree: head.entries.map(({ path }) => path),
+			project: { before: await read(base), after: await read(head) }
+		},
+		platform
+	);
 }
 
 function unresolvedImports(side: RevisionSide): string[] {
@@ -150,7 +160,7 @@ function expansionReason(impact: ImpactReport): string {
 async function selectedPlan(
 	candidate: CandidateTree,
 	head: RevisionSide,
-	{ impact, native }: { impact: ImpactReport; native: ReturnType<typeof iosVaultPlan> }
+	{ impact, native }: { impact: ImpactReport; native: ReturnType<typeof iosPlan> }
 ): Promise<CheckPlan> {
 	const config = head.entries.some(({ path }) => path === verifyConfigFile)
 		? verifyConfigSchema.parse(JSON.parse(await head.tree!.read(verifyConfigFile)))

@@ -46,9 +46,10 @@ function expansionReason(classification: string): UncertainNode['reason'] | unde
 	return classification === 'other' ? 'unclassified-change' : undefined;
 }
 
+/** Whether something uses the file; a unit listing it as its own, or its own needs, is not use. */
 function referenced(path: string, sides: Sides): boolean {
 	return [sides.base, sides.head].some((side) =>
-		side.graph.edges.some((edge) => edge.to === `file:${path}` || edge.from === `file:${path}`)
+		side.graph.edges.some((edge) => edge.to === `file:${path}` && edge.via !== 'owns')
 	);
 }
 

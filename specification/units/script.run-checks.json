@@ -19,6 +19,10 @@
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
 			"scripts/shared-checks/checkInvocation.ts",
+			"scripts/shared-checks/checkIosProject.ts",
+			"scripts/shared-checks/checkIosProject.types.ts",
+			"scripts/shared-checks/checkIosSwift.ts",
+			"scripts/shared-checks/checkIosSwift.types.ts",
 			"scripts/shared-checks/checkIosVault.ts",
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
@@ -67,6 +71,12 @@
 			"GitHubCheckProof",
 			"runCheck",
 			"invokeCheck",
+			"iosProject",
+			"iosListingOnly",
+			"IosProjectText",
+			"iosPlan",
+			"IosRunner",
+			"IosCandidate",
 			"iosVaultPlan",
 			"withSharedCheckLease",
 			"installCheckDependencies",
@@ -347,6 +357,21 @@
 			{
 				"name": "invokeCheck.workers",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "iosListingOnly.project",
+				"type": "IosProjectText",
+				"required": true
+			},
+			{
+				"name": "iosPlan.candidate",
+				"type": "IosCandidate",
+				"required": true
+			},
+			{
+				"name": "iosPlan.platform",
+				"type": "NodeJS.Platform",
 				"required": true
 			},
 			{
@@ -1279,6 +1304,47 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iosListingOnly",
+				"inputs": [
+					{
+						"name": "iosListingOnly.project",
+						"type": "IosProjectText",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosListingOnly",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iosPlan",
+				"inputs": [
+					{
+						"name": "iosPlan.candidate",
+						"type": "IosCandidate",
+						"required": true
+					},
+					{
+						"name": "iosPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
