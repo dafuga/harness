@@ -33,6 +33,11 @@
 				"required": true
 			},
 			{
+				"name": "prepareManagedLaunch.command",
+				"type": "TrackerManagedCommand",
+				"required": true
+			},
+			{
 				"name": "prepareManagedLaunch.input",
 				"type": "TrackerHostStartRequest",
 				"required": true
@@ -85,6 +90,11 @@
 					{
 						"name": "prepareManagedLaunch.paths",
 						"type": "TrackerManagedPaths",
+						"required": true
+					},
+					{
+						"name": "prepareManagedLaunch.command",
+						"type": "TrackerManagedCommand",
 						"required": true
 					},
 					{

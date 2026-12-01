@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import type { TrackerWorkerClient } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedSessionName, trackerManagedToken } from './trackerManagedLaunchReceipt';
+import { trustedCodexWorktree } from './trackerManagedProviderCommands';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedReceipt
@@ -38,20 +39,7 @@ export async function prepareManagedLaunch(
 	const place = await attemptCheckout(directory, input, command.home, signal);
 	if ('failure' in place) return place;
 	const { worktree, resume } = place;
-	const claude = input.backend === 'native' && input.selection.provider === 'claude';
-	// Claude and agy sign in through the Keychain, which MB2's `claude` tmux server cannot read.
-	const keychain = claude || (input.backend === 'native' && input.selection.provider === 'gemini');
-	const receipt: TrackerManagedReceipt = {
-		node: input.node,
-		key: input.key,
-		itemId: input.itemId,
-		runId: input.runId,
-		token: trackerManagedToken(input.node, input.key),
-		tmux: managedSessionName(input.itemId, input.runId),
-		issuedAt: Date.now(),
-		...(claude && { checkClaudeStartup: true }),
-		...(keychain && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
-	};
+	const receipt = prepareLaunchReceipt(input);
 	const detached = worktree === join(directory, 'worktree');
 	if (!detached)
 		writeFileSync(join(directory, 'working-directory'), worktree, { mode: 0o600, flag: 'wx' });
@@ -64,13 +52,36 @@ export async function prepareManagedLaunch(
 		mode: 0o600,
 		flag: 'wx'
 	});
+	const launchCommand =
+		receipt.checkCodexStartup && detached ? trustedCodexWorktree(command, worktree) : command;
 	return {
 		receipt,
 		worktree,
-		command: attemptCommand(command, input, { resume, briefPath }),
+		command: attemptCommand(launchCommand, input, { resume, briefPath }),
 		clientPath: trackerWorkerClient(directory, client),
 		guestAuthFile:
 			input.backend === 'docker' ? trackerGuestAuthFile(directory, receipt, client) : undefined
+	};
+}
+
+function prepareLaunchReceipt(input: TrackerHostStartRequest): TrackerManagedReceipt {
+	const codex = input.backend === 'native' && input.selection.provider === 'codex';
+	const claude = input.backend === 'native' && input.selection.provider === 'claude';
+	const gemini = input.backend === 'native' && input.selection.provider === 'gemini';
+	// Claude and agy sign in through the Keychain, which MB2's `claude` tmux server cannot read.
+	const keychain = claude || gemini;
+	return {
+		node: input.node,
+		key: input.key,
+		itemId: input.itemId,
+		runId: input.runId,
+		token: trackerManagedToken(input.node, input.key),
+		tmux: managedSessionName(input.itemId, input.runId),
+		issuedAt: Date.now(),
+		...(claude && { checkClaudeStartup: true }),
+		...(codex && { checkCodexStartup: true }),
+		...(gemini && { checkGeminiStartup: true }),
+		...(keychain && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
 	};
 }
 

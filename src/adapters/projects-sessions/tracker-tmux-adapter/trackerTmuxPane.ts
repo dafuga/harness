@@ -113,11 +113,11 @@ export function matchesTrackerTmuxPane(
 	);
 }
 
-/** Keys for one pane: text and Enter, Enter alone, or text that a later Enter submits. */
-export function trackerTmuxKeys(paneId: string, message?: string, enter = true): string {
-	const keys = [];
-	if (message !== undefined)
-		keys.push(`send-keys -t ${paneId} -l '${message.replaceAll("'", "'\\''")}'`);
-	if (enter) keys.push(`send-keys -t ${paneId} Enter`);
-	return [...keys, 'display-message -p tracker-watchdog-sent'].join(' ; ');
+/** Send one literal text write or one Enter. A terminal application can merge adjacent keys into a paste. */
+export function trackerTmuxKeys(paneId: string, message?: string): string {
+	const keys =
+		message === undefined
+			? `send-keys -t ${paneId} Enter`
+			: `send-keys -t ${paneId} -l '${message.replaceAll("'", "'\\''")}'`;
+	return `${keys} ; display-message -p tracker-watchdog-sent`;
 }

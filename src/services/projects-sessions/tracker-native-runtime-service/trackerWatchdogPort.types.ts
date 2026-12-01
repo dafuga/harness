@@ -1,9 +1,11 @@
 // @harness-uid u_bl6xl2h4a3
 import type {
+	TrackerAddressedCli,
 	TrackerTmuxClose,
-	TrackerTmuxNudge
+	TrackerTmuxNudge,
+	TrackerTmuxNudgeResult
 } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
-import type { WatchdogCli, WatchdogPane } from '../WatchdogPaneService.types';
+import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 export interface TrackerWatchdogPort {
@@ -14,6 +16,7 @@ export interface TrackerWatchdogPort {
 	peers?(signal: AbortSignal): Promise<TrackerWatchdogAlert[] | undefined>;
 	close?(input: TrackerTmuxClose, signal: AbortSignal): Promise<boolean>;
 	inventory?(signal: AbortSignal): Promise<WatchdogPane[]>;
+	recoverIdleDraft?(pane: WatchdogPane, signal: AbortSignal): Promise<boolean>;
 	scan(signal: AbortSignal): Promise<WatchdogPane[] | null>;
 	nudge(
 		input: TrackerTmuxNudge & { id: string; itemId: string },
@@ -29,13 +32,14 @@ export interface TrackerWatchdogPort {
 		signal: AbortSignal,
 		queue?: { backlog: boolean }
 	): Promise<boolean>;
-	/** Type one message into the named session's idle prompt and confirm it was submitted. */
+	/** Deliver an addressed message through the named session's composer, including during a turn. */
 	deliver?(
 		input: {
 			session: string;
 			message: string;
-			expected?: { startedAt: number; cli: WatchdogCli; key?: string };
+			observeOnly?: boolean;
+			expected?: { startedAt: number; cli: TrackerAddressedCli; key?: string };
 		},
 		signal: AbortSignal
-	): Promise<'delivered' | 'busy' | 'missing'>;
+	): Promise<TrackerTmuxNudgeResult | 'missing'>;
 }

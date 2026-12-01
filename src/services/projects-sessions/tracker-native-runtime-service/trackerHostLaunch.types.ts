@@ -11,11 +11,19 @@ import type {
 	TrackerRunReceipt,
 	TrackerReceiptUsage
 } from '../../agents-providers/TrackerDispatcherService.types';
+import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
-import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
+import type {
+	claudeStartupFailure,
+	hostSession,
+	hostStart,
+	providerStartupFailure
+} from './trackerHostLaunchSchema';
 
 export type ClaudeStartupFailure = z.infer<typeof claudeStartupFailure>;
+
+export type ProviderStartupFailure = z.infer<typeof providerStartupFailure>;
 
 export type TrackerHostSession = z.infer<typeof hostSession>;
 
@@ -96,7 +104,7 @@ export interface TrackerHostRunnerOptions {
 export interface CompletedTrackerPaneRun {
 	id: number;
 	itemId: string;
-	cli: 'codex' | 'claude';
+	cli: TrackerAddressedCli;
 	outcome: string | null;
 	auto: string;
 	attempt: number;

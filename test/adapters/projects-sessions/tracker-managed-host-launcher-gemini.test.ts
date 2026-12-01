@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
+import { checkTrackerManagedReceipt } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
+import { managedProviderStartup } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderStartup';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
 import type {
 	TrackerHostLaunchPort,
@@ -12,6 +14,7 @@ import { withTempRepo } from '../../support/temporary';
 test('runs the mock Antigravity executable in a managed tmux attempt and seals its receipt', () =>
 	withTempRepo(async ({ root, git }) => {
 		git('commit', '--allow-empty', '-m', 'Gemini fixture source');
+		git('remote', 'add', 'origin', 'https://github.com/dafuga/synthetic-gemini.git');
 		const { config } = managedFixtureBindings(root);
 		const agy = join(root, 'agy');
 		const proof = join(root, 'gemini-proof.json');
@@ -48,17 +51,46 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 		const result = JSON.parse(readFileSync(proof, 'utf8'));
 		expect(result).toMatchObject({ itemId, runId: '1', inheritedSecret: false });
 		expect(result.cwd).toMatch(/\/effects\/[a-f\d]{64}\/worktree$/);
-		expect(result.args.slice(0, 6)).toEqual([
-			'--dangerously-skip-permissions',
-			'--model',
-			'gemini-4-hydrogen-low',
-			'--settings',
-			'{"useG1Credits":false,"modelProvider":""}',
-			'--print'
-		]);
-		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
+		expectGeminiArguments(result.args);
+		await expectGeminiStartup(
+			{ root, directory: dirname(result.cwd), tmux: config.tmux },
+			{ node, key },
+			signal
+		);
 		await expectUnavailableModelRejected(launcher, input, signal);
 	}));
+
+function expectGeminiArguments(args: string[]) {
+	expect(args.slice(0, 6)).toEqual([
+		'--dangerously-skip-permissions',
+		'--model',
+		'gemini-4-hydrogen-low',
+		'--settings',
+		'{"useG1Credits":false,"modelProvider":"","queuedMessages":"queue"}',
+		'-i'
+	]);
+	expect(args[6]).toContain('Your tracker item is gemini0001.');
+}
+
+async function expectGeminiStartup(
+	{ root, directory, tmux }: { root: string; directory: string; tmux: string },
+	{ node, key }: { node: string; key: string },
+	signal: AbortSignal
+) {
+	const receipt = checkTrackerManagedReceipt(directory, node, key)!;
+	expect(receipt.checkGeminiStartup).toBe(true);
+	const { provider, probe } = managedProviderStartup(receipt);
+	expect(provider).toBe('gemini');
+	const fixture = join(root, 'codex-startup-fixture');
+	const input = { directory, tmux, socket: 'default', live: true };
+	writeFileSync(fixture, 'Accessing workspace:\n> Yes, I trust this folder\n  No, exit\n');
+	await expect(probe(input, receipt, signal)).resolves.toBeUndefined();
+	expect(readFileSync(join(root, 'trust-keys'), 'utf8')).toBe(
+		'send-keys -t =auto-gemini-r1: Enter\n'
+	);
+	writeFileSync(fixture, '────────────\n> \n────────────\nesc to interrupt\n');
+	await expect(probe(input, receipt, signal)).resolves.toBe('ready');
+}
 
 async function expectUnavailableModelRejected(
 	launcher: TrackerHostLaunchPort,

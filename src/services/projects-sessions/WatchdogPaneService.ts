@@ -8,11 +8,15 @@ import type {
 	WatchdogRun
 } from './WatchdogPaneService.types';
 
+import {
+	busyPane,
+	claudeComposer,
+	codexComposer,
+	paneControls,
+	promptHasDraft
+} from './watchdog-pane-service/codexPaneComposer';
 import { codexStartupMenus } from './watchdog-pane-service/codexStartupMenus';
 
-const escape = '\u001b';
-const controls = new RegExp(escape + '\\[[0-9;:]*m', 'g');
-const faint = new RegExp('^' + escape + '\\[(?:2|2;[0-9;]+)m');
 const manualName = /^(?:auto-([a-z0-9]{6,10})|([a-z0-9]{6})(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
 export const trackerWatchdogSessionName =
 	/^(?:auto-[a-z0-9]{6,10}(?:-r[0-9]+)?|[a-z0-9]{6}(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
@@ -21,15 +25,8 @@ export function watchdogManualPrefix(name: string): string | undefined {
 	const match = manualName.exec(name);
 	return match?.[1] ?? match?.[2];
 }
-const busy =
-	/\b(?:esc to (?:interrupt|cancel)|ctrl\+c to interrupt|queued messages?|waiting for (?:approval|permission)|usage limit|out of credits|credit balance is too low)\b/i;
 const alertMenus = [
 	...codexStartupMenus,
-	{
-		cli: 'codex',
-		kind: 'sign-in',
-		patterns: [/Choose how you want to use Codex\./, /Press enter to continue$/i]
-	},
 	{
 		cli: 'claude',
 		kind: 'sign-in',
@@ -52,11 +49,6 @@ const alertMenus = [
 			/Yes, I accept/i,
 			/No, exit/i
 		]
-	},
-	{
-		cli: 'codex',
-		kind: 'hook trust',
-		patterns: [/Review hooks/i, /Trust all and continue/i, /Continue without trusting/i]
 	},
 	{
 		cli: 'claude',
@@ -86,48 +78,25 @@ function folderTrustDialog(screen: string, mayConfirm: boolean): StartupDialog |
 	return null;
 }
 
-function composerProvider(lines: readonly string[], y: number): WatchdogCli | null {
-	const input = lines[y] ?? '';
-	if (
-		/^›(?:\s|$)/u.test(input) &&
-		!lines[y + 1]?.trim() &&
-		lines
-			.slice(y + 2)
-			.some((line) =>
-				/^\s*(?:[\w.:-]+(?: [\w-]+)? · (?:~\/|\/)|\d+%\s+(?:context )?left\b)/.test(line)
-			)
-	)
-		return 'codex';
-	return claudeComposer(lines, y, input) ? 'claude' : null;
-}
-
-function claudeComposer(lines: readonly string[], y: number, input: string): boolean {
-	return (
-		/^❯(?:\s|$)/u.test(input) &&
-		/^─{8}/u.test(lines[y - 1] ?? '') &&
-		/^─{8}/u.test(lines[y + 1] ?? '') &&
-		/^\s*(?:[⏵⏸]+\s|\? for shortcuts\b)/u.test(lines[y + 2] ?? '')
-	);
-}
-
-function promptHasDraft(original: string, plain: string): boolean {
-	const tail = original
-		.split(/[›❯]/u, 2)[1]
-		?.replace(escape + '[0m', '')
-		.trimStart();
-	// A faint placeholder may look like text. A typed draft may sit at the same cursor.
-	return plain.trim().length > 1 && !faint.test(tail ?? '');
-}
-
 function readyScreen(pane: WatchdogPane): string | null {
 	return pane.ready && pane.readable && pane.live ? pane.screen : null;
 }
 
+function starterCursor(x: number, y: number): boolean {
+	return x === 2 && Number.isInteger(y) && y >= 1;
+}
+
+function idleClaudeComposer(lines: string[], plain: string[], y: number): boolean {
+	return claudeComposer(plain, y) && !promptHasDraft(lines[y] ?? '', plain[y] ?? '');
+}
+
 export class WatchdogPaneService {
 	/** Undefined means the capture was unavailable. Null means no startup dialog was present. */
-	startupPrompt(pane: WatchdogPane): StartupDialog | null | undefined {
+	startupPrompt(
+		pane: Pick<WatchdogPane, 'live' | 'readable' | 'screen' | 'ready' | 'attached' | 'cwd'>
+	): StartupDialog | null | undefined {
 		if (!pane.live || !pane.readable || pane.screen === null) return undefined;
-		const visible = pane.screen.replace(controls, '').trim();
+		const visible = pane.screen.replace(paneControls, '').trim();
 		// A startup menu copied into the transcript above a composer is inert.
 		if (
 			/^\s*[›❯](?:\s|$).*\n\s*\n\s*(?:\? for shortcuts|[\w.-]+(?: [\w-]+)? · (?:~\/|\/))/mu.test(
@@ -146,16 +115,29 @@ export class WatchdogPaneService {
 	idlePrompt(pane: WatchdogPane): WatchdogCli | null {
 		const { x, y } = pane;
 		const screen = readyScreen(pane);
-		if (screen === null || x !== 2 || !Number.isInteger(y) || y < 1 || this.startupPrompt(pane))
-			return null;
+		if (screen === null || !starterCursor(x, y) || this.startupPrompt(pane)) return null;
 		const lines = screen.split('\n');
-		const plain = lines.map((line) => line.replace(controls, ''));
-		if (
-			busy.test(plain.slice(Math.max(0, y - 5)).join('\n')) ||
-			promptHasDraft(lines[y] ?? '', plain[y] ?? '')
-		)
-			return null;
-		return composerProvider(plain, y);
+		const plain = lines.map((line) => line.replace(paneControls, ''));
+		if (busyPane.test(plain.slice(Math.max(0, y - 5)).join('\n'))) return null;
+		const codex = codexComposer(lines, y);
+		if (codex?.row === y && !codex.draft) return 'codex';
+		return idleClaudeComposer(lines, plain, y) ? 'claude' : null;
+	}
+
+	hasIdleCodexDraft(pane: WatchdogPane): boolean {
+		const screen = readyScreen(pane);
+		if (screen === null || this.startupPrompt(pane)) return false;
+		const lines = screen.split('\n');
+		const composer = codexComposer(lines, pane.y);
+		return Boolean(
+			composer?.draft &&
+			!busyPane.test(
+				lines
+					.slice(Math.max(0, composer.row - 5), composer.row)
+					.join('\n')
+					.replace(paneControls, '')
+			)
+		);
 	}
 
 	isManual(pane: WatchdogPane): boolean {
@@ -205,11 +187,11 @@ export class WatchdogPaneService {
 		const screen = readyScreen(pane);
 		if (screen === null || pane.currentCommand !== 'codex' || pane.x !== 2 || pane.y < 1)
 			return false;
-		const lines = screen.replace(controls, '').split('\n');
+		const lines = screen.replace(paneControls, '').split('\n');
 		return (
 			!lines[pane.y]?.trim() &&
 			!lines[pane.y + 1]?.trim() &&
-			!busy.test(lines.slice(Math.max(0, pane.y - 5)).join('\n'))
+			!busyPane.test(lines.slice(Math.max(0, pane.y - 5)).join('\n'))
 		);
 	}
 }

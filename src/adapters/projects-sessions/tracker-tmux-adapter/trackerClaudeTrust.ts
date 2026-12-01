@@ -7,6 +7,7 @@ import type { TrackerClaudeTrustPane } from './trackerClaudeTrust.types';
 const dialog =
 	/^\s*Accessing workspace:\s*$[\s\S]*^\s*Quick safety check: Is this a project you created or one you trust\?[\s\S]*Enter to confirm\s*·\s*Esc to cancel\s*$/m;
 const noSelected = /^\s*❯\s+No, exit\s*\n\s*Yes, I trust this folder\s*$/m;
+const geminiTrust = /^>\s+Yes, I trust this folder\s*$/m;
 const ownedOrigin =
 	/^(?:(?:https:\/\/|ssh:\/\/git@)github\.com\/|git@github\.com:)dafuga\/[a-z0-9_.-]+$/i;
 
@@ -23,14 +24,37 @@ export async function confirmOwnedWorktreeTrust(
 	screen: string,
 	signal: AbortSignal
 ): Promise<boolean> {
-	if (!noSelected.test(screen) || !(await ownedWorktree(pane, signal))) return false;
+	if (!noSelected.test(screen)) return false;
+	return confirmOwnedTrust(pane, 'Down Enter', signal);
+}
+
+export function isGeminiTrustDialog(screen: string): boolean {
+	return geminiTrust.test(screen) && /^\s*No, exit\s*$/m.test(screen);
+}
+
+export async function confirmGeminiOwnedWorktreeTrust(
+	pane: TrackerClaudeTrustPane,
+	screen: string,
+	signal: AbortSignal
+): Promise<boolean> {
+	if (!isGeminiTrustDialog(screen)) return false;
+	return confirmOwnedTrust(pane, 'Enter', signal);
+}
+
+async function confirmOwnedTrust(
+	pane: TrackerClaudeTrustPane,
+	keys: 'Enter' | 'Down Enter',
+	signal: AbortSignal
+): Promise<boolean> {
+	if (!(await ownedWorktree(pane, signal))) return false;
 	// Claim before sending keys so one launch is never approved twice.
 	writeFileSync(join(pane.directory, 'trust-confirmed'), '', { mode: 0o600, flag: 'wx' });
 	const { tmux, socket, name, token } = pane;
-	const guard = `#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_attached},0}}`;
+	const owner = `#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_attached},0}}`;
+	const guard = keys === 'Enter' ? `#{&&:${owner},#{==:#{pane_current_command},agy}}` : owner;
 	const sent = await runTrackerHostCommand(
 		tmux,
-		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: Down Enter`],
+		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: ${keys}`],
 		signal
 	);
 	return sent.code === 0;

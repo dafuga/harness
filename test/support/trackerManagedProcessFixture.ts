@@ -45,6 +45,11 @@ const target = args[args.indexOf('-t') + 1]?.replace(/^=/, '').replace(/:$/, '')
 const pane = (name) => join(__dirname, 'claude-pane-' + name);
 const stateFile = join(__dirname, 'account-home', '.claude-session-fixture');
 if (args.includes('capture-pane')) {
+	const codexScreen = join(__dirname, 'codex-startup-fixture');
+	if (fs.existsSync(codexScreen)) {
+		process.stdout.write(fs.readFileSync(codexScreen, 'utf8'));
+		process.exit(0);
+	}
 	const mode = fs.readFileSync(stateFile, 'utf8');
 	const screens = {
 		onboarding: 'Choose the text style that looks best with your terminal\\n',
@@ -85,7 +90,8 @@ const [command, ...workerArgs] = args.slice(dir + 2);
 const sessionArg = args[args.indexOf('-s') + 1];
 fs.writeFileSync(join(__dirname, 'pane-cwd-' + sessionArg), fs.realpathSync(args[dir + 1]));
 if (args.includes('-n')) fs.appendFileSync(join(__dirname, 'window-names'), args[args.indexOf('-n') + 1] + '\\n');
-if (workerArgs.includes(join(__dirname, 'claude'))) {
+if (workerArgs.includes(join(__dirname, 'claude')) ||
+	fs.existsSync(join(__dirname, 'codex-startup-fixture'))) {
 	fs.writeFileSync(pane(args[args.indexOf('-s') + 1]), args[args.indexOf('-e') + 1]);
 }
 const run = spawnSync(command, workerArgs, {

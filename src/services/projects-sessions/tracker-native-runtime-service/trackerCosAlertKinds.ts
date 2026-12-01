@@ -17,6 +17,7 @@ export function isChiefReviewAlert(kind: string): boolean {
 export function isOutageAlert(kind: string): boolean {
 	return (
 		kind === urgentQueueAlertKind ||
+		isRunInterventionAlert(kind) ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
 		trackerCosInboxKinds.has(kind) ||
@@ -35,4 +36,9 @@ export function isCosQuestion({ kind, reason }: TrackerWatchdogAlert): boolean {
 				reason
 			))
 	);
+}
+
+/** @pure A live run is stalled or could not receive a message. */
+export function isRunInterventionAlert(kind: string) {
+	return kind === 'run-stall' || kind === 'answer-delivery' || kind === 'pane-delivery';
 }
