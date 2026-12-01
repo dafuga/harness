@@ -41,6 +41,28 @@ export function planPrompt(scope: PipelineScope, goal: string): string {
 	);
 }
 
+export function compactPlanPrompt(scope: PipelineScope, goal: string): string {
+	return prompt(
+		[
+			'Plan a distinct responsibility for each roster ordinal from the named source and symbols.',
+			'Return only the ordinal and responsibility. The pinned registry already fixes module identities, files and dependencies.',
+			'Use at most 180 characters per responsibility. Use actual bindings to distinguish similar modules. Include every ordinal exactly once.'
+		],
+		{
+			goal,
+			roster: scope.units.map(({ id, responsibility, manifest }, ordinal) => ({
+				ordinal,
+				id,
+				previousPurpose: responsibility,
+				symbols: manifest.owns.symbols,
+				source: Object.values(scope.sources.get(id) ?? {})
+					.join(' ')
+					.slice(0, 250)
+			}))
+		}
+	);
+}
+
 export function ownerPrompt(
 	scope: PipelineScope,
 	requests: IncomingBoundary[],

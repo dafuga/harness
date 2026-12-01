@@ -5,8 +5,7 @@ import { arbitrateChanges } from './arbitrateChanges';
 import { checkDraft, uniqueNames } from './checkDraft';
 import { draftContracts } from './draftPhase';
 import { modelCaller } from './modelCalls';
-import { moduleMapSchema } from './pipelineSchemas';
-import { planPrompt, sharedContractPrefix } from './modelPrompts';
+import { sharedContractPrefix } from './modelPrompts';
 import { connectionUses, incomingBoundaries } from './peerHandoffs';
 import { pipelinePool } from './pipelinePool';
 import {
@@ -17,7 +16,8 @@ import {
 	saveMap,
 	saveShapes
 } from './pipelineArtifacts';
-import { normalizeResponsibility, retainExternalBoundaries, validateMap } from './validateMap';
+import { normalizeResponsibility, validateMap } from './validateMap';
+import { planContracts } from './planPhase';
 import { publishShapes } from './shapePhase';
 import type {
 	Draft,
@@ -36,23 +36,21 @@ export async function runPipeline(
 ) {
 	await beginArtifacts(options, scope);
 	const run = pipelineSession(scope, options, io);
-	if (io.locked) {
-		const registered = {
-			modules: scope.units.map(({ id }) => ({
-				id,
-				responsibility: id,
-				dependencies: []
-			}))
-		};
-		validateMap(retainExternalBoundaries(registered, scope, true), scope);
-	}
-	const planned = await run.call('plan', moduleMapSchema, planPrompt(scope, options.feature.goal));
-	const map = retainExternalBoundaries(planned, scope, Boolean(io.locked));
+	const { map, shapes: plannedShapes } = await planContracts(
+		run,
+		options.feature.goal,
+		Boolean(io.locked)
+	);
 	const modules = validateMap(map, scope);
 	await saveMap(options.out, map, scope);
 	run.record({ event: 'map-checked', modules: modules.length });
 	if (io.locked) run.lock = streamLocks(modules, options, run, io.locked);
-	const { drafts, shapes } = await writeContracts(modules, options.feature.goal, run);
+	const { drafts, shapes } = await writeContracts(
+		modules,
+		options.feature.goal,
+		run,
+		plannedShapes
+	);
 	checkSet(modules, drafts, shapes);
 	run.record({ event: 'set-checked', contracts: drafts.length });
 	options.signal.throwIfAborted();
@@ -77,9 +75,14 @@ function streamLocks(
 	};
 }
 
-async function writeContracts(modules: PlannedModule[], goal: string, run: PipelineRun) {
+async function writeContracts(
+	modules: PlannedModule[],
+	goal: string,
+	run: PipelineRun,
+	plannedShapes?: PublishedShapes
+) {
 	const peers = incomingBoundaries(modules);
-	const shapes = await publishShapes(peers, [], run);
+	const shapes = plannedShapes ?? (await publishShapes(peers, [], run));
 	await saveShapes(run.out, 1, shapes);
 	await setSharedPrefix(run, 1, modules, shapes);
 	const decisions = run.lock ? [] : undefined;
@@ -152,7 +155,7 @@ function pipelineSession(
 				? index % 2
 					? 'medium'
 					: 'low'
-				: (options.writerEffort ?? 'medium'),
+				: (options.writerEffort ?? 'low'),
 		setSharedPrompt(file) {
 			prefix = file;
 			cache.clear();

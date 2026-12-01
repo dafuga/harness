@@ -28,7 +28,7 @@ function pipelineArguments(argv: string[]) {
 			'from-scratch': { type: 'boolean' },
 			'verification-map': { type: 'string' },
 			'build-workers': { type: 'string' },
-			'writer-effort': { type: 'string', default: 'medium' },
+			'writer-effort': { type: 'string', default: 'low' },
 			'compare-writer-effort': { type: 'boolean' },
 			'verification-timing': { type: 'string' },
 			help: { type: 'boolean' }

@@ -68,3 +68,15 @@ export const arbitrationSchema = z.strictObject({
 export const draftChangesSchema = z.strictObject({
 	changes: z.array(z.strictObject({ id, draft: contractDraftSchema })).max(13)
 });
+
+export const compactPlanSchema = z.strictObject({
+	roles: z
+		.array(
+			z.strictObject({
+				ordinal: z.number().int().min(0).max(99),
+				responsibility: z.string().trim().min(1).max(180)
+			})
+		)
+		.min(1)
+		.max(100)
+});

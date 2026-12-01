@@ -85,7 +85,10 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 }
 
 function response(stage: string, mode: string, prompt: string, map: ModuleMap) {
-	if (stage === 'plan') return map;
+	if (stage === 'plan')
+		return prompt.includes('roster ordinal')
+			? { roles: map.modules.map(({ responsibility }, ordinal) => ({ ordinal, responsibility })) }
+			: map;
 	if (stage === 'arbitrate')
 		return { decisions: [{ request: 0, approved: true, reason: 'MOCK approved need.' }] };
 	if (stage === 'shape') return { shapes: [prompt.includes('"approved":[]') ? shape : changed] };
