@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import ts from 'typescript';
+import { verifyPassingAssertionCases } from './contract-pipeline/verifyPassingAssertionCases';
 import {
 	assertionNames,
 	unchangedAssertionFailure,
@@ -128,25 +128,7 @@ function passingNames(suite: Suite) {
 
 function verifyAssertionCases(path: string, reports: Suite[]) {
 	const text = readFileSync(path, 'utf8');
-	const names = assertionNames(text);
 	const suite = reports.find(({ name }) => name === resolve(path));
 	const passed = new Set(suite ? passingNames(suite) : []);
-	const body = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
-	const realAssertions = new Set<string>();
-	for (const node of body.statements) {
-		if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) continue;
-		const call = node.expression;
-		if (!/^(?:test|it)$/.test(call.expression.getText(body))) continue;
-		const [name, callback] = call.arguments;
-		if (
-			name &&
-			ts.isStringLiteralLike(name) &&
-			callback &&
-			/\b(?:expect|assert)[.(]/.test(callback.getText(body))
-		)
-			realAssertions.add(name.text);
-	}
-	const absent = names.filter((name) => !passed.has(name) || !realAssertions.has(name));
-	if (absent.length) throw new Error('Missing passing contract assertions: ' + absent.join(', '));
-	return names;
+	return verifyPassingAssertionCases(path, text, passed);
 }
