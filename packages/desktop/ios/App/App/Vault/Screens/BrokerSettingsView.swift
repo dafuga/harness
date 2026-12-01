@@ -6,6 +6,7 @@ struct BrokerSettingsView: View {
     @Binding var alertsEnabled: Bool
     @State private var publicEnrollment: PublicEnrollment?
     @State private var showPairing = false
+    @State private var moveAvailable = false
 
     var body: some View {
         NavigationStack {
@@ -13,6 +14,7 @@ struct BrokerSettingsView: View {
                 Section {
                     Button("Pair a computer", systemImage: "qrcode.viewfinder") { showPairing = true }
                         .accessibilityIdentifier("pair-computer")
+                    if moveAvailable { CredentialVaultMoveRow(model: model) }
                 }
                 ForEach(model.connections) { connection in
                     Section(connection.machine.title) {
@@ -56,6 +58,7 @@ struct BrokerSettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .modifier(CredentialVaultMoveAvailability(model: model, available: $moveAvailable))
             .sheet(isPresented: $showPairing) { PairingView(model: model) }
             .sheet(item: $publicEnrollment) { enrollment in
                 EnrollmentView(enrollment: enrollment)
