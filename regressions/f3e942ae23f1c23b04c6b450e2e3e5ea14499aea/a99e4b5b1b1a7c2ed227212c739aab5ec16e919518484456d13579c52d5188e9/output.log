@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-KqIzgS/source
+
+ ✓ test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts (1 test) 3109ms
+   ✓ launches native and managed Docker workers through isolated tmux and reuses their durable attempt evidence  3102ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:32:04
+   Duration  8.21s (transform 1.10s, setup 131ms, collect 1.50s, tests 3.11s, environment 0ms, prepare 30ms)
+
