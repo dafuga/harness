@@ -174,6 +174,8 @@ export interface TrackerDispatchWrites {
 	lastDueStartAt?: number;
 	/** A run abandoned by a launch failure, rather than a cancellation, which is announced. */
 	failedRunId?: number;
+	/** The watchdog will report the incident if it cannot recover the ended session. */
+	recoveryPending?: boolean;
 }
 
 export type TrackerDispatchResult =
