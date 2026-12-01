@@ -1,0 +1,597 @@
+{
+	"schemaVersion": 1,
+	"revision": "adc2d11a845e0aad02e00bc38b4118a007f265da",
+	"bugClass": {
+		"id": "stale-run-alert",
+		"title": "Alert sent for completed work",
+		"cause": "An answer-delivery or notification path raises an alert based on a stale blocked/pending status without checking whether the latest run is already finished, or fails to honor an explicit keep-blocked override.",
+		"criteria": "Classify another site when its delivery or alert logic can notify about an item as blocked, pending, or needing attention after the latest run is complete, or when an explicit keep-blocked option is ignored. Either behavior is sufficient; require evidence that completion state and alert eligibility are handled inconsistently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "keepBlocked",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "latestRun",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "deliverAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "status === \"finished\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "status !== \"finished\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "keepBlocked ??",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "sendAlert",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "raiseAlert",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "deliverAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "notify",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"alert",
+			"answer",
+			"blocked",
+			"delivery",
+			"finished",
+			"latest",
+			"run"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10675,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "0ee0cf8fcba2f91215a1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "deliverAnswer",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "deliverAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 27–39 select pending answers, clear resolved alerts, and deliver an answer against the latest run after checking that the run predates the answer and that node eligibility matches. The excerpt does not show the delivery decision or any check of the run's completion state, so it cannot establish that a completed run can trigger a stale blocked/pending alert."
+		},
+		{
+			"id": "27dfb1d4baa2469a7282",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "deliverAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 53–65 wire `trackerAnswerDelivery` into the watchdog and compose local alerts with dispatch alerts. The excerpt does not show how answer delivery checks completion or how alerts are filtered against the latest run."
+		},
+		{
+			"id": "ffb8cd85ea69152f032f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "keepBlocked",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 4–12 define `keepBlocked` only as a nullable field on the pending-answer type. No alert or answer-delivery behavior is shown, so whether the option is honored is unknown."
+		},
+		{
+			"id": "823041b93441a292c80d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "keepBlocked",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f90d57de36a8b2b7c1d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "deliverAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f22ae6cf9573024a7994",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "deliverAnswer",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "930e57243c2db9746ef2",
+			"path": "scripts/needs-you-canary/releaseAsk.ts",
+			"line": 26,
+			"lastLine": 28,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "keepBlocked",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "775f30c179dc176181c0",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c9115a1288d5cb2292f6",
+			"path": "test/services/projects-sessions/tracker-recovery-reroute.test.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7730ace77f3d8ecf225",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c1d6e5c79c5a08e0b10",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 47,
+			"lastLine": 48,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "107e7b387de17c7b38d1",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ebebb76c3142c87fd2bf",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "38b654ea1f541868848f",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8433963abb755c9e3ee7",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a26b77f985a3c0e31389",
+			"path": "test/support/trackerTaskTypeHost.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3e4edbf421d9474d97fe",
+			"path": "packages/remote/src/services/networking-security/WireClientService.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c98e71d8cd906e201a5",
+			"path": "packages/relay/src/lib/execution-runtimes/host-runtime/HostLinkService.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "878003d3707d9c5db34b",
+			"path": "scripts/hub-home-monitor.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b510c840512246316867",
+			"path": "test/services/projects-sessions/tracker-launch-events.test.ts",
+			"line": 41,
+			"lastLine": 46,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69d23b23d69b4d51e564",
+			"path": "packages/reports/test/examples/reports.function.analytics-cpu-client.test.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac2e4ab16d6b3258357c",
+			"path": "scripts/needs-you-canary/releaseAsk.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "keepBlocked",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–13 define release-canary ask wording, including a 'Keep the release blocked' option. This is copy for an explicit user choice; no logic ignoring that choice or sending stale alerts after completion is visible."
+		},
+		{
+			"id": "58d0d79ccd2902b43d2b",
+			"path": "test/services/projects-sessions/tracker-recovery-reroute.test.ts",
+			"line": 37,
+			"lastLine": 38,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–38 are a recovery reroute test: it marks a run finished, appends an in-progress status, dispatches recovery, and checks that a newer run is created. This does not show an alert or answer-delivery path treating completed work as needing attention."
+		},
+		{
+			"id": "b82924e005d21386e675",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 103,
+			"lastLine": 111,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 91–111 test task-type selection and launch escalation after failures and a give-up answer. They do not show stale alert eligibility after a run finishes."
+		},
+		{
+			"id": "4a215fb5b652cd057d1f",
+			"path": "test/support/trackerTaskTypeHost.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "latestRun",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 12–24 define a test helper that queries the newest run by descending ID. It contains no alert or delivery logic."
+		},
+		{
+			"id": "f846990612dab8bef681",
+			"path": "packages/remote/src/services/networking-security/WireClientService.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 90–102 notify listeners of connection resync or wire events after replay gaps or epoch changes. These are connection notifications, with no blocked/pending alert or completed-run eligibility logic shown."
+		},
+		{
+			"id": "a18473e82862d52c1d6f",
+			"path": "scripts/hub-home-monitor.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 53–65 track a persistent home-monitor condition and call `notify` only after the condition remains non-current for `repeatMs`; an already-alerted episode is suppressed. This is a health-monitor alert path, with no completed-work status or stale blocked/pending delivery state shown."
+		},
+		{
+			"id": "b7584b20219ca990fd18",
+			"path": "packages/relay/src/lib/execution-runtimes/host-runtime/HostLinkService.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "notify",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 27–39 notify `host-offline` when a host socket closes and no host socket remains. This connection-lifecycle notification has no latest-run completion or blocked/pending alert logic."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/stale-run-alert.json"
+}
