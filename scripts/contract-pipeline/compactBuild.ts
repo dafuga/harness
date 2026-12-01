@@ -4,6 +4,7 @@ import { writePipelineCosts } from './pipelineCosts';
 import { resolve } from 'node:path';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import { compactPool } from './compactPool';
+import { assertOpusApproval } from './opusApproval';
 
 export async function runCompactBuildCommand(
 	argv: string[] = process.argv.slice(2)
@@ -13,6 +14,7 @@ export async function runCompactBuildCommand(
 	if (!directory || !Number.isInteger(parallel) || parallel < 1 || parallel > 100)
 		throw new Error('Usage: bun compactBuild.ts <pipeline-output> [workers: 1–100]');
 	const out = resolve(directory);
+	await assertOpusApproval(out);
 	const { root, run, owned } = await queuedContracts(out);
 	const stop = new AbortController();
 	const cancel = () => stop.abort(new Error('Compact build interrupted.'));
@@ -20,7 +22,7 @@ export async function runCompactBuildCommand(
 	process.once('SIGINT', cancel);
 	const launch = compactPool({ root, out, item: run.item, parallel, signal: stop.signal });
 	try {
-		const outcomes = await Promise.allSettled(owned.map(launch));
+		const outcomes = await Promise.allSettled(owned.map((task) => launch(task)));
 		if (outcomes.some((outcome) => outcome.status === 'rejected' || outcome.value !== 'review'))
 			process.exitCode = 1;
 	} finally {

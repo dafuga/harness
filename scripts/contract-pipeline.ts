@@ -10,11 +10,15 @@ import { featureSchema } from '../src/repositories/agents-providers/module-task-
 import { liveAdapters } from './contract-pipeline/liveAdapters';
 import { loadScope, loadVerificationFiles } from './contract-pipeline/loadScope';
 import type { WriterEffort } from './contract-pipeline/pipeline.types';
-import { streamBuild } from './contract-pipeline/streamBuild';
+import { runContractsDigestCommand } from './contract-pipeline/contractsDigest';
+import { runOpusReviewCommand } from './contract-pipeline/opusReviewCli';
+import { runOpusReviewGate } from './contract-pipeline/opusReviewGate';
+import { assertOpusApproval } from './contract-pipeline/opusApproval';
+import { runCompactBuildCommand } from './contract-pipeline/compactBuild';
 import { runPipeline } from './contract-pipeline/runPipeline';
 
 const usage =
-	'Usage: bun scripts/contract-pipeline.ts --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] [--writer-effort low|medium] [--compare-writer-effort] [--verification-timing <file>] <unit-id>...';
+	'Usage: bun scripts/contract-pipeline.ts [digest <out> | review <out>] | --item <tracker-id> --feature <id> --goal <text> --out <new-directory> --budget-usd <amount> [--parallel <n>] [--from-scratch] [--verification-map <file>] [--build-workers <n>] [--max-review-rounds <n>] [--writer-effort low|medium] [--compare-writer-effort] [--verification-timing <file>] <unit-id>...';
 
 function pipelineArguments(argv: string[]) {
 	const { values, positionals } = parseArgs({
@@ -30,6 +34,7 @@ function pipelineArguments(argv: string[]) {
 			'from-scratch': { type: 'boolean' },
 			'verification-map': { type: 'string' },
 			'build-workers': { type: 'string' },
+			'max-review-rounds': { type: 'string', default: '3' },
 			'writer-effort': { type: 'string', default: 'low' },
 			'compare-writer-effort': { type: 'boolean' },
 			'verification-timing': { type: 'string' },
@@ -81,10 +86,13 @@ function pipelineArguments(argv: string[]) {
 export async function runContractPipelineCommand(
 	argv: string[] = process.argv.slice(2)
 ): Promise<void> {
+	if (argv[0] === 'digest') return runContractsDigestCommand(argv.slice(1));
+	if (argv[0] === 'review') return runOpusReviewCommand(argv.slice(1));
 	const args = pipelineArguments(argv);
 	if (!args) return console.log(usage);
 	const { values, positionals, item, budget, parallel, feature, buildWorkers, writerEffort, out } =
 		args;
+	const maxReviewRounds = Number(values['max-review-rounds'] ?? '3');
 	const controller = new AbortController();
 	const stop = () => controller.abort(new Error('Contract pipeline interrupted.'));
 	process.once('SIGINT', stop);
@@ -106,37 +114,34 @@ export async function runContractPipelineCommand(
 					.record(z.string(), z.number().nonnegative())
 					.parse(JSON.parse(await readFile(timing, 'utf8')))
 			: undefined;
-		const stream =
-			buildWorkers === undefined
-				? undefined
-				: streamBuild(
-						{ root: cwd, out, item, parallel: buildWorkers, signal, fallbackSonnet: true },
-						feature,
-						scope.revision
-					);
-		try {
-			await runPipeline(
-				{ ...scope, fromScratch: values['from-scratch'] },
-				{
-					out,
-					item,
-					feature,
-					parallel,
-					budget,
-					verificationFiles,
-					verificationCommand,
-					signal,
-					writerEffort,
-					compareWriterEffort: values['compare-writer-effort'],
-					writerPriority
-				},
-				{ ...liveAdapters(cwd), locked: stream?.locked }
-			);
-		} catch (error) {
-			if (stream) await stream.finish().catch(() => undefined);
-			throw error;
+		await runPipeline(
+			{ ...scope, fromScratch: values['from-scratch'] },
+			{
+				out,
+				item,
+				feature,
+				parallel,
+				budget,
+				verificationFiles,
+				verificationCommand,
+				signal,
+				writerEffort,
+				compareWriterEffort: values['compare-writer-effort'],
+				writerPriority
+			},
+			liveAdapters(cwd)
+		);
+		if (buildWorkers !== undefined) {
+			await runOpusReviewGate(out, {
+				root: cwd,
+				maxRounds: maxReviewRounds,
+				budgetUsd: budget,
+				parallel,
+				signal
+			});
+			await assertOpusApproval(out);
+			await runCompactBuildCommand([out, String(buildWorkers)]);
 		}
-		await stream?.finish();
 		console.log('Reviewed module tasks: ' + out + '/tasks');
 	} finally {
 		process.removeListener('SIGINT', stop);

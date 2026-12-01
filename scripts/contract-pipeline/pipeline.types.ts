@@ -27,6 +27,8 @@ export type Stage =
 	| 'write'
 	| 'arbitrate'
 	| 'self-review'
+	| 'opus-review'
+	| 'sonnet-revision'
 	| 'audit'
 	| 'build'
 	| 'build-sonnet';
@@ -59,6 +61,7 @@ export interface ModelRequest {
 	prompt: string;
 	schema: z.ZodType;
 	sharedPromptFile?: string;
+	readOnlyDir?: string;
 	effort?: WriterEffort;
 	resume?: string;
 	onOutput?: () => void;
@@ -174,6 +177,7 @@ export interface PipelineCostEvent {
 	stage?: Stage;
 	buildModel?: string;
 	costUsd?: number;
+	durationMs?: number;
 }
 
 export interface PipelineStageCost {

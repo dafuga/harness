@@ -36,7 +36,7 @@ const claudeEvent = z.object({
 
 export function expectedModel(stage: Stage): string {
 	if (stage === 'build') return 'claude-haiku-5-5';
-	return stage === 'audit' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
+	return stage === 'audit' || stage === 'opus-review' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
 }
 
 export function matchesModel(reported: string | undefined, expected: string): boolean {
@@ -45,6 +45,19 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 		(reported?.startsWith(expected + '-') === true &&
 			/^\d{8}$/.test(reported.slice(expected.length + 1)))
 	);
+}
+
+export async function alertChiefOfStaff(
+	cwd: string,
+	item: string,
+	message: string,
+	signal: AbortSignal
+): Promise<void> {
+	try {
+		await exec('tracker', ['alert', item, message], { cwd, signal, timeout: 20_000 });
+	} catch {
+		throw new Error('Tracker did not accept a Chief of Staff alert for ' + item);
+	}
 }
 
 export function liveAdapters(cwd: string): PipelineAdapters {
@@ -82,8 +95,9 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 			intelligence,
 			...sessionFlags(request),
 			'--strict-mcp-config',
-			'--tools',
-			'',
+			...(request.readOnlyDir
+				? ['--tools', 'Read', '--allowedTools', 'Read', '--add-dir', request.readOnlyDir]
+				: ['--tools', '']),
 			'--setting-sources',
 			'',
 			'--settings',
@@ -95,7 +109,7 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 						'You are a Harness contract specialist. Return only the requested structured result.'
 					]),
 			'--max-turns',
-			'3',
+			request.readOnlyDir ? '12' : '3',
 			'--max-budget-usd',
 			String(request.budget),
 			'--json-schema',
@@ -120,6 +134,7 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 
 function sessionFlags(request: ModelRequest): string[] {
 	if (request.stage === 'write') return [];
+	if (request.stage === 'opus-review') return request.resume ? ['--resume', request.resume] : [];
 	if (request.stage === 'self-review' && request.resume) return ['--resume', request.resume];
 	return ['--no-session-persistence'];
 }
