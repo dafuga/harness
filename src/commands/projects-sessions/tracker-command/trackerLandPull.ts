@@ -25,10 +25,15 @@ export async function trackerLandPull(
 		await heartbeat.stop();
 		signal.throwIfAborted();
 		if (heartbeat.lost()) throw new ExpectedCliError('Repository landing lease was interrupted');
-		const approved = await queue({ ...common, ...candidate, action: 'authorize' });
+		const approved = await queue({
+			...common,
+			base: candidate.base,
+			head: candidate.head,
+			action: 'authorize'
+		});
 		if (!approved.allowed) throw new ExpectedCliError(approved.reason);
-		if ((await git.base()) !== candidate.base)
-			throw new ExpectedCliError('main moved after the focused check');
+		if ((await git.base(candidate.baseBranch)) !== candidate.base)
+			throw new ExpectedCliError(`${candidate.baseBranch} moved after the focused check`);
 		// A lost GitHub reply leaves the slot held until the merged state can be reconciled.
 		release = false;
 		try {
@@ -41,7 +46,12 @@ export async function trackerLandPull(
 			throw new ExpectedCliError(
 				`Merge unconfirmed. Run tracker land ${id} ${pr} --reconcile on this computer`
 			);
-		await git.verifyMerged(result.mergeCommit.oid, candidate.base, candidate.head);
+		await git.verifyMerged(
+			result.mergeCommit.oid,
+			candidate.base,
+			candidate.head,
+			candidate.baseBranch
+		);
 		release = true;
 		return `Merged ${original.repo}#${pr} at ${result.mergeCommit.oid} from checked head ${candidate.head}`;
 	} finally {
@@ -55,20 +65,21 @@ async function prepareLanding(
 	{ id, pr }: { id: string; pr: number },
 	git: ReturnType<typeof trackerLandingGit>
 ) {
+	const baseBranch = await git.defaultBranch();
 	const info = await git.pull(original.repo, pr);
-	assertPull(info, original);
+	assertPull(info, original, baseBranch);
 	const checkout = await git.checkout();
 	if (!sameCheckout(checkout, original))
 		throw new ExpectedCliError('Checkout changed while waiting');
-	const base = await git.base();
-	const head = await git.rebase(base, original.sha);
+	const base = await git.base(baseBranch);
+	const head = await git.rebase(base, original.sha, baseBranch);
 	await git.publish(original.branch, original.sha, head);
 	await git.check(id, head, base);
 	const checked = await git.checkout();
-	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base()) !== base)
-		throw new ExpectedCliError('Checked candidate or main moved during focused checks');
-	assertPull(await git.pull(original.repo, pr), { ...original, sha: head });
-	return { base, head };
+	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base(baseBranch)) !== base)
+		throw new ExpectedCliError(`Checked candidate or ${baseBranch} moved during focused checks`);
+	assertPull(await git.pull(original.repo, pr), { ...original, sha: head }, baseBranch);
+	return { base, head, baseBranch };
 }
 
 async function waitForTurn(poll: () => Promise<LandingDecision>, signal: AbortSignal) {
@@ -126,16 +137,20 @@ function sameCheckout(a: Checkout, b: Checkout) {
 }
 function assertPull(
 	pr: {
+		baseRefName: string;
 		state: string;
 		headRefOid: string;
 		headRefName: string;
 		isDraft: boolean;
 		closingIssuesReferences: unknown[];
 	},
-	checkout: Checkout
+	checkout: Checkout,
+	baseBranch: string
 ) {
 	if (pr.isDraft)
 		throw new ExpectedCliError('PR is a draft. Mark it ready for review before landing');
+	if (pr.baseRefName !== baseBranch)
+		throw new ExpectedCliError(`PR must target the repository default branch ${baseBranch}`);
 	if (
 		pr.closingIssuesReferences.length ||
 		pr.state !== 'OPEN' ||
@@ -160,7 +175,8 @@ export async function reconcileLanding(
 			throw new ExpectedCliError(
 				'Merged head differs from the checked candidate. Chief of Staff must reconcile the repository.'
 			);
-		await git.verifyMerged(result.mergeCommit.oid, pinned.base, pinned.head);
+		const baseBranch = await git.defaultBranch();
+		await git.verifyMerged(result.mergeCommit.oid, pinned.base, pinned.head, baseBranch);
 	} else if (result.state === 'OPEN' && result.headRefOid === pinned.head) {
 		throw new ExpectedCliError(
 			'Merge outcome is unresolved. Wait for GitHub or close this PR to fence the old merge request.'
