@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-bcLLpa/source
+
+ ✓ test/services/agents-providers/module-task-worker.test.ts (5 tests | 4 skipped) 3186ms
+   ✓ declared checks retain each round and repair in the same worktree (fresh-haiku)  3179ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  01:42:06
+   Duration  10.96s (transform 1.43s, setup 295ms, collect 2.19s, tests 3.19s, environment 0ms, prepare 53ms)
+
