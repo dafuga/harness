@@ -49,7 +49,8 @@ test(
 							),
 							'Please decide on the fixture handoff. '.repeat(9)
 						][index],
-						slots: 'Busy slots. '.repeat(140)
+						slots: 'Busy slots. '.repeat(140),
+						...(index === 1 && { earlier: 2 })
 					}));
 				const started = performance.now();
 				let clock = Date.UTC(2026, 10, 27, 15);
@@ -74,11 +75,10 @@ test(
 					expect(
 						Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)))
 					).toBeLessThanOrEqual(450);
-					expect(prompts[0]).toContain(queue[1].reason.slice(0, 200));
+					expect(prompts[0]).toContain(`[alert1] (+2 earlier) ${queue[1].reason.slice(0, 200)}`);
 					expect(prompts[1]).toContain(queue[2].reason.slice(0, 200));
 					expect(prompts[2]).toContain(queue[0].reason.slice(0, 200));
-					expect(prompts[0]).not.toContain('FYI');
-					expect(prompts[1]).not.toContain('FYI');
+					for (const prompt of prompts.slice(0, 2)) expect(prompt).not.toContain('FYI');
 					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toHaveLength(3);
 				} finally {
 					date.mockRestore();
