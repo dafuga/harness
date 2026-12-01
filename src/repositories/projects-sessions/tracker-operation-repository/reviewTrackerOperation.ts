@@ -3,6 +3,7 @@ import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTyp
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerOperation } from '../TrackerOperationRepository.types';
 import { chiefReviewFields } from './chiefReviewFields';
+import { chiefOwnBlockFields } from './chiefOwnBlockFields';
 import { privateAskFields } from './heldChiefReviewFields';
 import type { CurrentChiefReview } from './chiefReviewFields.types';
 import type { TrackerReviewGate } from './reviewTrackerOperation.types';
@@ -21,7 +22,8 @@ export function reviewLocalOperation(
 			FROM items WHERE id = ?`
 		)
 		.get(operation.item_id) as CurrentChiefReview | undefined;
-	return { ...operation, fields: chiefReviewFields(operation, { current }) };
+	const reviewed = chiefReviewFields(operation, { current });
+	return { ...operation, fields: chiefOwnBlockFields(operation, current, reviewed) };
 }
 
 /**
