@@ -36,7 +36,9 @@ export async function runContractTester(args: string[]): Promise<number> {
 	if (values.shadow) {
 		const { formatShadowTable, parseUnitFilter, runShadowRouter } =
 			await import('./contract-tester/shadowRouter');
-		const summaries = await runShadowRouter(root, values.shadow, parseUnitFilter(values.units));
+		const summaries = await runShadowRouter(root, values.shadow, parseUnitFilter(values.units), {
+			screenshotsDir: values.screenshots
+		});
 		console.log(
 			values.format === 'table' ? formatShadowTable(summaries) : JSON.stringify(summaries, null, 2)
 		);

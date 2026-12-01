@@ -1,9 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runContractTester } from '../scripts/contract-tester';
+import { createBrowserRowHost } from '../scripts/contract-tester/browserRowHost';
+import type { BrowserRowSpec } from '../scripts/contract-tester/browserRowTypes';
 import {
 	hasClass,
 	nodeText,
@@ -117,3 +119,42 @@ test('shadow router runs end-to-end via API and CLI --shadow flag', async () => 
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+test('browser row host proves structured user actions with screenshot and refuses wrong modules', async () => {
+	const shotsDir = mkdtempSync(join(tmpdir(), 'efbk7s-shots-'));
+	const host = createBrowserRowHost(root, shotsDir);
+	try {
+		const spec: BrowserRowSpec = {
+			pkgDir: 'packages/reports',
+			componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
+			props: { label: 'Sort', value: '' },
+			bindings: ['value'],
+			snippets: {
+				children:
+					'<option value="">None</option><option value="a">A</option><option value="b">B</option>'
+			},
+			actions: [{ kind: 'selectOption', target: { role: 'combobox', name: 'Sort' }, value: 'b' }],
+			checks: [{ kind: 'bound', name: 'value', equals: 'b' }]
+		};
+		const proven = await host.runRow('reports.component.select', 'choose-option', spec);
+		expect(proven.verdict).toBe('proven');
+		expect(proven.screenshotPath).toBeDefined();
+		expect(existsSync(proven.screenshotPath!)).toBe(true);
+
+		const wrongAssertion = await host.runRow('reports.component.select', 'choose-wrong', {
+			...spec,
+			checks: [{ kind: 'bound', name: 'value', equals: 'a' }]
+		});
+		expect(wrongAssertion.verdict).toBe('refused');
+		expect(wrongAssertion.stage).toBe('assertion');
+
+		const wrongModule = await host.runRow('reports.component.select', 'wrong-module', {
+			...spec,
+			componentFile: 'packages/reports/src/components/shared-primitives/ComparePanes.svelte'
+		});
+		expect(wrongModule.verdict).toBe('refused');
+	} finally {
+		await host.close();
+		rmSync(shotsDir, { recursive: true, force: true });
+	}
+}, 20_000);
