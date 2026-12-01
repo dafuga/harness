@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
+import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
 import { trackerFleetMachineStore } from '../../../src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerLinks';
 import { trackerMachineWaitTick } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits';
 import * as queueEvidence from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCheckWaitEvidence';
@@ -85,7 +86,23 @@ async function proveWire(
 	const tick = trackerMachineWaitTick(hub, join(root, 'empty-hub.sqlite'))!;
 	const item = () =>
 		hubDb.prepare('SELECT status, auto, launch_target FROM items WHERE id = ?').get(itemId);
+	const supervisor = new TrackerSupervisorService(hub, {
+		intervalMs: 60_000,
+		ticks: { dispatch: async () => {} }
+	});
 	await proveReceiptTransition({ queue, item, tick, send: () => spoke.telemetry!(signal) });
+	const controller = new AbortController();
+	const running = supervisor.run(controller.signal);
+	try {
+		writeReceipt(queue);
+		await spoke.telemetry!(signal);
+		await vi.waitFor(() =>
+			expect(item()).toMatchObject({ status: 'open', launch_target: primary })
+		);
+	} finally {
+		controller.abort();
+		await running;
+	}
 	expect(runner.start).not.toHaveBeenCalled();
 }
 
@@ -109,9 +126,4 @@ async function proveReceiptTransition({
 	await send();
 	await tick(signal);
 	expect(item()).toMatchObject({ status: 'blocked', auto: null });
-
-	writeReceipt(queue);
-	await send();
-	await tick(signal);
-	expect(item()).toMatchObject({ status: 'open', launch_target: primary });
 }
