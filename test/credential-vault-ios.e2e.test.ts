@@ -39,10 +39,13 @@ test.skipIf(process.platform !== 'darwin')(
 		fixture.clock.now = Date.now();
 		const phone = nativePhone(binary);
 		try {
-			const { signingKey } = await phone.read<{ signingKey: string }>();
+			const { signingKey, decisionKey } = await phone.read<{
+				signingKey: string;
+				decisionKey: string;
+			}>();
 			const now = () => fixture.clock.now;
 			const devices = new VaultDeviceRepository(
-				[{ id: deviceId, signingKey, role: 'approver' }],
+				[{ id: deviceId, signingKey, decisionKey, role: 'approver' }],
 				origin
 			);
 			const broker = new VaultBrokerService(devices, fixture.audit, now);
@@ -51,8 +54,8 @@ test.skipIf(process.platform !== 'darwin')(
 			await verifyDecision(run, 'api-token', 'token', { token: 'synthetic-ios-api-token' });
 			await verifyDecision(run, 'oauth-device', 'grant', null);
 			await verifyDecision(run, 'browser', 'deny', null);
-			await verifyPrivateField(run, signingKey);
-			await verifyPrivateField(run, signingKey, [
+			await verifyPrivateField(run, { id: deviceId, signingKey, decisionKey });
+			await verifyPrivateField(run, { id: deviceId, signingKey, decisionKey }, [
 				'fixture-account',
 				'fixture-code',
 				'fixture-challenge'
@@ -165,12 +168,12 @@ async function verifyNativeRefusals(
 	expect(wrongMethod).toEqual(refused);
 }
 
-async function verifyPrivateField(run: NativeVaultTestRun, signingKey: string, fields?: string[]) {
-	const executor = await privateBrowserExecutorFixture(
-		run.fixture.state,
-		{ id: deviceId, signingKey },
-		fields
-	);
+async function verifyPrivateField(
+	run: NativeVaultTestRun,
+	device: { id: string; signingKey: string; decisionKey: string },
+	fields?: string[]
+) {
+	const executor = await privateBrowserExecutorFixture(run.fixture.state, device, fields);
 	const { challenge, offer, submit } = privateBrowserPhonePaths;
 	const proof = (path: string, nonce: string, payload: object) =>
 		run.phone.write<VaultProof>({
