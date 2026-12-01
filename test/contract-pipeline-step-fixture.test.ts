@@ -140,16 +140,21 @@ it('hands a failed fixture test and its result to the model as the starting poin
 	expect(outcome.attempts).toBe(1);
 });
 
-it('sets the fixture file to the one component the unit owns', () => {
+it('sets the fixture file to a component the unit owns', () => {
 	const rows = [{ fixture: { ...fixture, file: 'Search.svelte' } }, { fixture: null }];
-	placeFixtures(rows, 'packages/reports', [
+	const owned = [
 		'packages/reports/src/components/Search.svelte',
+		'packages/reports/src/components/shared/Search.svelte',
 		'packages/reports/src/components/search.ts'
-	]);
+	];
+	placeFixtures(rows, 'packages/reports', owned);
 	expect(rows[0].fixture?.file).toBe('src/components/Search.svelte');
-	placeFixtures(rows, 'packages/reports', [
-		'packages/reports/src/a/A.svelte',
-		'packages/reports/src/a/B.svelte'
-	]);
+	rows[0].fixture!.file = 'src/components/shared/Search.svelte';
+	placeFixtures(rows, 'packages/reports', owned);
+	expect(rows[0].fixture?.file).toBe('src/components/shared/Search.svelte');
+	rows[0].fixture!.file = 'Other.svelte';
+	placeFixtures(rows, 'packages/reports', owned);
+	expect(rows[0].fixture?.file).toBe('src/components/Search.svelte');
+	placeFixtures(rows, 'packages/reports', ['packages/reports/src/components/search.ts']);
 	expect(rows[0].fixture?.file).toBe('src/components/Search.svelte');
 });

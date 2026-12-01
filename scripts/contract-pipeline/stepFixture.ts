@@ -1,5 +1,5 @@
 // @harness-uid u_h2cj5iwl23
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { z } from 'zod';
 
 const name = z.string().min(1).max(200);
@@ -165,8 +165,17 @@ export function placeFixtures(
 	sources: string[]
 ): void {
 	const components = sources.filter((source) => source.endsWith('.svelte'));
-	if (components.length !== 1) return;
-	for (const row of rows) if (row.fixture) row.fixture.file = relative(workspace, components[0]);
+	if (!components.length) return;
+	for (const row of rows) {
+		if (!row.fixture) continue;
+		const file = row.fixture.file;
+		// The exact path first, then the same file name, then the unit's first component.
+		const owned =
+			components.find((source) => ('/' + source).endsWith('/' + file)) ??
+			components.find((source) => basename(source) === basename(file)) ??
+			components[0];
+		row.fixture.file = relative(workspace, owned);
+	}
 }
 
 export const fixtureNote =
