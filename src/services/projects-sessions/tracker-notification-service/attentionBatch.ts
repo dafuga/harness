@@ -122,7 +122,11 @@ function prepareAttention(
 	const group = groupAttentionLines(
 		pending.map((row) => ({ ...row, atMs: Date.parse(row.line.at) }))
 	);
+	const allItems = source.items();
 	const items = group.lines.map(({ line }) => {
+		if (line.event === 'done') {
+			return hasWaitingItems(line.item_id, allItems) ? { ...line, waited_on: true } : line;
+		}
 		if (line.event !== 'needs_daniel' && !line.needs_daniel) return line;
 		const at = Date.parse(line.at);
 		return {
@@ -176,4 +180,18 @@ export function nextAttention(
 	const configured = { ...options, webhook };
 	if (!sendable.length || !canSendAttention(state, configured, sendable, now)) return undefined;
 	return prepareAttention(state, sendable, configured, now);
+}
+
+function hasWaitingItems(itemId: string, items: readonly TrackerNotificationItem[]): boolean {
+	const shortId = itemId.slice(0, 6);
+	if (!shortId) return false;
+	const pattern = new RegExp(`\\b${shortId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+	return items.some(
+		(other) =>
+			other.id !== itemId &&
+			!other.deleted &&
+			other.status === 'blocked' &&
+			typeof other.blocked_reason === 'string' &&
+			pattern.test(other.blocked_reason)
+	);
 }

@@ -204,6 +204,10 @@ async function verifyProjectFollowUp() {
 			}
 		]
 	});
+	expect(await (await request('/digest?format=text&brief=1')).text()).toContain(
+		'Tracker digest (brief)'
+	);
+	expect('blocked' in (await (await request('/digest?brief=1')).json())).toBe(false);
 	expect(await (await followUp('move-on', undefined, 'Daniel')).json()).toMatchObject({
 		status: 'done',
 		needs_daniel: false

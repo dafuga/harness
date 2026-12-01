@@ -192,3 +192,21 @@ test('digestText renders legacy section order and omits blocked rows from other 
 		].join('\n')
 	);
 });
+
+test('digestBrief and brief digestText show project counts, in-progress and flagged only without BLOCKED list', () => {
+	const brief = fixture.repository.digestBrief(NOW);
+	expect(brief.projects).toHaveLength(1);
+	expect(brief.in_progress.map((item) => item.id)).toEqual(['def100']);
+	expect(brief.to_unblock.map((item) => item.id)).toEqual(['abc100']);
+	expect('blocked' in brief).toBe(false);
+
+	const text = fixture.repository.digestText(NOW, undefined, true);
+	expect(text).toContain('Tracker digest (brief) - 2026-07-02 00:30 Europe/Lisbon');
+	expect(text).toContain('PROJECTS (1)\n  - fixture-agent: 1 in progress, 1 blocked, 7 open');
+	expect(text).toContain('IN PROGRESS (1)\n  - [def100] Date today (fixture-agent)');
+	expect(text).toContain('FLAGGED / To unblock (Daniel) (1; oldest first; 24h+ is STALE)');
+	expect(text).toContain('[abc100] Blocked item - Q: Approve?');
+	expect(text).not.toContain('\nBLOCKED (');
+	expect(text).not.toContain('\nOVERDUE (');
+	expect(text).not.toContain('\nDUE TODAY (');
+});
