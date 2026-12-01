@@ -129,6 +129,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-privacy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-run-detail",
 			"via": "import",
 			"origin": "derived"

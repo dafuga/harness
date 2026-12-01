@@ -1,4 +1,9 @@
 // @harness-uid u_2aj7ipsk7y
+import type {
+	TrackerPlanning,
+	TrackerStage
+} from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
+
 /** The five project states, in the order they are picked. */
 export type ProjectState = 'needs-you' | 'blocked' | 'active' | 'quiet' | 'done';
 
@@ -16,6 +21,8 @@ export type OverviewItem = {
 	stale: boolean;
 	/** Current queue or blocked state when Home has a matching Tracker schedule reading. */
 	workLabel?: string;
+	stage?: TrackerStage;
+	planning?: TrackerPlanning;
 };
 
 /** A question or blocked reason with the item it belongs to. */

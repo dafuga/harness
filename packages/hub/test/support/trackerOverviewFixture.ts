@@ -35,7 +35,7 @@ export function memoryBucket() {
 }
 
 /** A ready snapshot with synthetic records only. Its live total agrees with its cards. */
-export function snapshot(): ReadyOverviewPayload {
+export function snapshot(planning = false): ReadyOverviewPayload {
 	const item = {
 		id: 'item-1',
 		title: 'Synthetic release notes',
@@ -43,7 +43,16 @@ export function snapshot(): ReadyOverviewPayload {
 		updatedAt: '2026-11-21T07:59:00.000Z',
 		due: '2026-11-21T10:00:00.000Z',
 		live: true,
-		stale: false
+		stale: false,
+		...(planning && {
+			stage: 'detail' as const,
+			planning: {
+				artifacts: { detail: { summary: 'Review the main page design' } },
+				promotions: [
+					{ stage: 'detail' as const, by: 'fixture-planner', at: '2026-11-21T07:59:00.000Z' }
+				]
+			}
+		})
 	};
 	return {
 		status: 'ready',
@@ -138,13 +147,20 @@ export function invalidSnapshots(): unknown[] {
 	const base = snapshot();
 	const card = base.projects[0];
 	const item = card.items[0];
+	const withItem = (fields: Record<string, unknown>) => ({
+		...base,
+		projects: [{ ...card, items: [{ ...item, ...fields }] }]
+	});
+	const unsafe = { links: [{ label: 'Unsafe link', url: 'javascript:alert(1)' }] };
 	return [
 		{ ...base, extra: true },
 		{ ...base, receivedAt: NOW },
 		{ ...base, liveSessions: 2 },
 		{ ...base, projects: [{ ...card, accessToken: 'synthetic' }] },
 		{ ...base, projects: [{ ...card, state: 'unknown' }] },
-		{ ...base, projects: [{ ...card, items: [{ ...item, status: 'deleted' }] }] },
+		withItem({ status: 'deleted' }),
+		withItem({ stage: 'released' }),
+		withItem({ stage: 'design', planning: { artifacts: { design: unsafe }, promotions: [] } }),
 		{ ...base, machines: [{ name: 'computer', status: 'ok', secret: 'synthetic' }] },
 		{ ...base, projects: [card, card], liveSessions: 2 },
 		{ status: 'maybe' },

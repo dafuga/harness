@@ -21,6 +21,7 @@ import {
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
+import { isIncludedItem } from './projectOverviewPrivacy';
 
 // Home reads the full item list and active runs. Leave time for the linked device to send it.
 const homeTrackerReadMs = 8000;
@@ -53,7 +54,7 @@ export async function readTrackerSources(
 
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
 	const row = asRecord(value, 'item');
-	return {
+	const item: Tracker.TrackerItemRecord = {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
 		status: oneOf(row.status, ITEM_STATUSES, 'item status') as Tracker.TrackerItemRecord['status'],
@@ -71,6 +72,11 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
+	if (includeHomeFields || (row.stage !== undefined && isIncludedItem(item))) {
+		item.stage = trackerStageSchema.safeParse(row.stage).data ?? null;
+		item.planning = trackerPlanningSchema.safeParse(row.planning).data;
+	}
+	return item;
 }
 
 function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
@@ -109,9 +115,7 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		launchRequested: Boolean(row.auto),
 		launchToken: typeof row.auto === 'string' ? row.auto : null,
 		answer: typeof row.answer === 'string' ? row.answer : null,
-		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data
+		answeredAt: optionalTime(row.answered_at, 'item answered_at')
 	};
 }
 

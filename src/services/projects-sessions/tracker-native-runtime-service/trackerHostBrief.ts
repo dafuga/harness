@@ -60,8 +60,7 @@ export function formatTrackerHostBrief(
 		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
 		'',
 		launchRules,
-		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
-			`\n${buildFlexityIssueHandling}\n`,
+		buildFlexityBrief(item),
 		'',
 		'## Mock mode for costly app tests',
 		mockModePlanningRule,
@@ -82,6 +81,7 @@ export function formatTrackerHostBrief(
 		recovery && trackerOpenQuestion(item),
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
+		...trackerPlanningLines(item.stage, id),
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
 		`At ${trackerContextLimit.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
@@ -92,6 +92,30 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
+
+function buildFlexityBrief(item: TrackerItem): string | false {
+	const isBuildFlexity = [item.project, item.agent].some((name) =>
+		/^buildflexity(?:-app)?$/i.test(name ?? '')
+	);
+	return isBuildFlexity ? `\n${buildFlexityIssueHandling}\n` : false;
+}
+
+function trackerPlanningLines(stage: TrackerItem['stage'], id: string): string[] {
+	const current = stage ?? 'idea';
+	return [
+		'',
+		'## Planning stages',
+		`Current planning stage: ${current}`,
+		'For a new feature, resume at its current stage and review its saved artifacts. Follow these steps in order, honoring the item scope and required approvals. For work without pages, document the behavior and applicable states.',
+		`1. Idea: save a one-paragraph idea with \`tracker artifact ${id} idea <file>\`, then run \`tracker stage ${id} detail\`.`,
+		`2. Detailed idea: describe the feature and save at least two main-page designs when there are that many with \`tracker artifact ${id} detail <file>\`, then run \`tracker stage ${id} design\`.`,
+		`3. Full design: design every page and its applicable states (empty, loading, error and filled). Save the design links and state descriptions with \`tracker artifact ${id} design <file>\`, then run \`tracker stage ${id} build\` after required review.`,
+		`4. Implementation: build only at this stage and save the PR and verification evidence with \`tracker artifact ${id} build <file>\` before closing the item.`,
+		'Artifact files use Tracker planning JSON.',
+		''
+	];
+}
+
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;
 	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';

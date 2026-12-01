@@ -848,6 +848,18 @@
 			"reason": "Hub Home uses the Reports display contract through the app build alias."
 		},
 		{
+			"from": "packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewItems",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewItems.ts",
+			"reason": "The Hub receiver shares the native Tracker Overview publisher's snapshot byte limit."
+		},
+		{
+			"from": "packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
+			"reason": "The Hub receiver validates machine utilization with the shared Tracker schema."
+		},
+		{
 			"from": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",

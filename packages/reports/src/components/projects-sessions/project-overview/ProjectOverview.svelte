@@ -3,6 +3,7 @@
 <!-- @harness-uid u_n72w2an74r -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import { trackerStageLabels } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 	import { hasWebLink } from '../../../utils/strings/linkSegments';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import { tick } from 'svelte';
@@ -12,6 +13,7 @@
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import Modal from '../../shared-primitives/Modal.svelte';
+	import TrackerPlanningDetails from '../TrackerPlanningDetails.svelte';
 	import ProjectOverviewCard from './ProjectOverviewCard.svelte';
 	import {
 		bandsFor,
@@ -189,5 +191,10 @@
 			{#snippet label(row: ProjectOverviewDetailRow)}{row.term}{/snippet}
 			{#snippet children(row: ProjectOverviewDetailRow)}<LinkifiedText text={row.value} />{/snippet}
 		</DetailList>
+		{#if selected.stage && selected.planning}
+			<TrackerPlanningDetails stage={selected.stage} planning={selected.planning} />
+		{:else if selected.stage}
+			<hx-p>{trackerStageLabels[selected.stage]} · Planning artifacts are unavailable.</hx-p>
+		{/if}
 	{/if}
 </Modal>

@@ -1,6 +1,7 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect } from '../../../../test/support/browserTest';
 import type { ScenarioManifest } from '../../../../src/core/unitTypes';
 import { buildStamp } from '../../../../src/utils/buildStamp';
@@ -8,11 +9,8 @@ import { recordCapture } from '../../../../src/utils/reports-media/record-captur
 import { pageWorkload } from '../../../desktop/tests/e2e/page-workload';
 import { ada, hostedFixture, type HostedState } from './hosted-fixture';
 import type { OverviewControl, OverviewMode, Viewport } from './tracker-overview-fixture.types';
-import type {
-	OverviewCard,
-	OverviewItem,
-	OverviewSnapshot
-} from '../../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
+import { syntheticOverview } from './tracker-overview-fixture-data';
+export { syntheticOverview } from './tracker-overview-fixture-data';
 export type {
 	OverviewCall,
 	OverviewControl,
@@ -27,86 +25,6 @@ export const grace = {
 	name: 'Grace Example',
 	emailVerified: true
 };
-
-const at = '2026-11-20T10:00:00.000Z';
-
-function item(
-	id: string,
-	title: string,
-	status: OverviewItem['status'],
-	live = false
-): OverviewItem {
-	return { id, title, status, updatedAt: at, due: null, live, stale: false };
-}
-
-const cutover = item('SYN-1', 'Confirm the cutover window', 'in_progress');
-const audit = item('SYN-2', 'Rotate the audit key', 'blocked');
-const docs = item('SYN-3', 'Draft the release notes', 'in_progress', true);
-const notes = item('SYN-4', 'Summarise the field notes', 'open');
-const shipped = item('SYN-5', 'Ship the 2.4 build', 'done');
-const base = { liveSessions: 0, updatedAt: at, milestone: null };
-const projects: OverviewCard[] = [
-	{
-		...base,
-		agent: 'synthetic-sync',
-		state: 'needs-you',
-		counts: { open: 0, in_progress: 1, blocked: 0, done: 0 },
-		items: [cutover],
-		attention: { item: cutover, text: 'Approve the cutover window?' },
-		blocked: null
-	},
-	{
-		...base,
-		agent: 'synthetic-relay',
-		state: 'blocked',
-		counts: { open: 0, in_progress: 0, blocked: 1, done: 0 },
-		items: [audit],
-		attention: null,
-		blocked: { item: audit, text: 'Waiting on the audit key rotation' }
-	},
-	{
-		...base,
-		agent: 'synthetic-docs',
-		state: 'active',
-		liveSessions: 1,
-		counts: { open: 0, in_progress: 1, blocked: 0, done: 0 },
-		items: [docs],
-		attention: null,
-		blocked: null,
-		milestone: { text: 'Drafted the outline', at }
-	},
-	{
-		...base,
-		agent: 'synthetic-notes',
-		state: 'quiet',
-		counts: { open: 1, in_progress: 0, blocked: 0, done: 0 },
-		items: [notes],
-		attention: null,
-		blocked: null
-	},
-	{
-		...base,
-		agent: 'synthetic-release',
-		state: 'done',
-		counts: { open: 0, in_progress: 0, blocked: 0, done: 1 },
-		items: [shipped],
-		attention: null,
-		blocked: null
-	}
-];
-
-/** Five synthetic projects, one per state, with one computer and one live session. */
-export function syntheticOverview(): OverviewSnapshot {
-	return {
-		status: 'ready',
-		projects: structuredClone(projects),
-		machines: [
-			{ name: 'synthetic-computer', status: 'ok' },
-			{ name: 'synthetic-laptop', status: 'busy' }
-		],
-		liveSessions: 1
-	};
-}
 
 function answer(control: OverviewControl, state: HostedState): { status: number; json: unknown } {
 	if (!state.signedIn) return { status: 401, json: { error: 'session-required' } };
@@ -136,6 +54,11 @@ export async function overviewFixture(
 		open = resolve;
 	});
 	const overview: OverviewControl = { mode, calls: [], release: () => open() };
+	await page.route('https://example.test/dashboard.png', (route) =>
+		route.fulfill({
+			path: fileURLToPath(new URL('../../static/icons/harness-192.png', import.meta.url))
+		})
+	);
 	await page.route('**/api/tracker-overview/deliveries?project=*', (route) =>
 		route.fulfill({ json: { deliveries: [], cursor: null } })
 	);
@@ -200,6 +123,11 @@ async function buildOf(page: Page): Promise<string> {
 
 export async function capture(page: Page, testInfo: TestInfo, state: string, viewport: Viewport) {
 	await page.evaluate(() => document.fonts.ready);
+	await page
+		.locator('.tracker-planning-image')
+		.evaluateAll((images) =>
+			Promise.all(images.map((image) => (image as HTMLImageElement).decode()))
+		);
 	const buildId = await buildOf(page);
 	const body = await page.screenshot({ animations: 'disabled', caret: 'hide' });
 	await testInfo.attach(`${state}-${viewport.id}.png`, { body, contentType: 'image/png' });
@@ -218,4 +146,65 @@ export async function capture(page: Page, testInfo: TestInfo, state: string, vie
 		body
 	);
 	await pageWorkload(page, scenario, { state, name: viewport.id, viewport: viewport.id, buildId });
+}
+
+const expectOverview = expect.configure({ timeout: 25_000 });
+
+/** Fitted: no horizontal document scroll, and no card edge past the viewport's right side. */
+export async function expectFitted(page: Page) {
+	const fit = await page.evaluate(() => ({
+		scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		past: [...document.querySelectorAll('.po-card')].filter(
+			(card) => card.getBoundingClientRect().right > innerWidth
+		).length
+	}));
+	expectOverview(fit).toEqual({ scroll: 0, past: 0 });
+}
+
+export async function expectOverviewDeliveries(page: Page, testInfo: TestInfo) {
+	await overviewFixture(page);
+	const project = 'synthetic-sync';
+	const video = (id: string, title: string, at: string, stage: string) => ({
+		id,
+		project,
+		title,
+		at,
+		stage,
+		sha256: 'a'.repeat(64),
+		durationSeconds: 24
+	});
+	await page.route('**/api/tracker-overview/deliveries?project=synthetic-sync', (route) =>
+		route.fulfill({
+			json: {
+				deliveries: [
+					video('testrelease', 'Release to live', '2026-11-28T10:15:00.000Z', 'live'),
+					video('testpreview', 'Preview on staging', '2026-11-27T10:15:00.000Z', 'staging')
+				],
+				cursor: null
+			}
+		})
+	);
+	await page.route('**/api/tracker-overview/deliveries?item=*', (route) =>
+		route.fulfill({ status: 204 })
+	);
+	await page.goto('/tracker-overview?project=synthetic-sync');
+	await expectOverview(
+		page.getByRole('heading', { name: project, exact: true, level: 1 })
+	).toBeVisible();
+	if (process.env.HEADLESS_RUN_ARTIFACTS)
+		await page.screenshot({
+			path:
+				process.env.HEADLESS_RUN_ARTIFACTS + '/project-overview-' + testInfo.project.name + '.png'
+		});
+	const section = page.getByRole('region', { name: 'Delivered features' });
+	await expectOverview(section.getByRole('heading', { level: 3 })).toHaveText(
+		['Release to live', 'Preview on staging'],
+		{ timeout: 5000 }
+	);
+	await expectOverview(section.locator('video[controls]')).toHaveCount(2);
+	await expectOverview(section.locator('time').first()).toHaveAttribute(
+		'datetime',
+		'2026-11-28T10:15:00.000Z'
+	);
+	await expectOverview(section.getByText('Live', { exact: true })).toBeVisible();
 }
