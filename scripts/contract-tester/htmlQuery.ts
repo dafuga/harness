@@ -1,3 +1,7 @@
+import { parseSelector, selectorMatches } from './htmlSelector';
+
+export { UnsupportedSelectorError } from './htmlSelector';
+
 export interface HtmlNode {
 	tag: string;
 	attrs: Record<string, string>;
@@ -42,21 +46,31 @@ function parseAttrs(raw: string): Record<string, string> {
 	return attrs;
 }
 
+function closeTag(stack: HtmlNode[], tag: string): void {
+	for (let i = stack.length - 1; i > 0; i--) {
+		if (stack[i].tag === tag) {
+			stack.length = i;
+			return;
+		}
+	}
+}
+
 export function parseHtml(html: string): HtmlNode {
 	const root: HtmlNode = { tag: '#root', attrs: {}, children: [] };
 	const stack: HtmlNode[] = [root];
 	const clean = html.replace(/<!--[\s\S]*?-->/g, '');
-	const token = /<\/?[^>]+>|[^<]+/g;
+	const token = /<\/?[a-zA-Z!](?:"[^"]*"|'[^']*'|[^'">])*>|<|[^<]+/g;
 	let match: RegExpExecArray | null;
 	while ((match = token.exec(clean))) {
 		const part = match[0];
 		const top = stack[stack.length - 1];
-		if (!part.startsWith('<')) {
+		if (!part.startsWith('<') || part === '<') {
 			top.children.push(decodeEntities(part));
 			continue;
 		}
+		if (part.startsWith('<!')) continue;
 		if (part.startsWith('</')) {
-			if (stack.length > 1) stack.pop();
+			closeTag(stack, part.slice(2, -1).trim().toLowerCase());
 			continue;
 		}
 		const selfClose = part.endsWith('/>');
@@ -80,26 +94,18 @@ export function hasClass(node: HtmlNode, name: string): boolean {
 	return (node.attrs.class ?? '').split(/\s+/).includes(name);
 }
 
-function matchesSimple(node: HtmlNode, selector: string): boolean {
-	const trimmed = selector.trim();
-	const attrMatch = /^([a-z0-9-]*)?\[([a-z0-9_-]+)(?:=["']?([^"'\]]+)["']?)?\]$/i.exec(trimmed);
-	if (attrMatch) {
-		const [, tag, attr, val] = attrMatch;
-		if (tag && node.tag !== tag.toLowerCase()) return false;
-		if (!(attr.toLowerCase() in node.attrs)) return false;
-		return val === undefined ? true : node.attrs[attr.toLowerCase()] === val;
-	}
-	if (trimmed.startsWith('.')) return hasClass(node, trimmed.slice(1));
-	return node.tag === trimmed.toLowerCase();
-}
-
+/** Throws UnsupportedSelectorError when the selector is outside the supported subset. */
 export function queryAll(root: HtmlNode, selector: string): HtmlNode[] {
+	const list = parseSelector(selector);
 	const results: HtmlNode[] = [];
+	const chain: HtmlNode[] = [];
 	const visit = (node: HtmlNode): void => {
 		for (const child of node.children) {
 			if (typeof child === 'string') continue;
-			if (matchesSimple(child, selector)) results.push(child);
+			chain.push(child);
+			if (selectorMatches(list, chain)) results.push(child);
 			visit(child);
+			chain.pop();
 		}
 	};
 	visit(root);

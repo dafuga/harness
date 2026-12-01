@@ -136,6 +136,16 @@ async function captureSingleModule(
 	};
 }
 
+/** 1 when any state failed or was skipped (unless skipped states are explicitly allowed). */
+export function captureExitCode(
+	summaries: ModuleCaptureSummary[],
+	options?: { allowSkipped?: boolean }
+): number {
+	const failed = summaries.some((s) => s.failed.length > 0);
+	const skipped = !options?.allowSkipped && summaries.some((s) => s.skipped.length > 0);
+	return failed || skipped ? 1 : 0;
+}
+
 export async function captureContractStates(
 	repoRoot: string,
 	inputPath: string,

@@ -1,62 +1,25 @@
-import { resolve } from 'node:path';
-import { createServer, type ViteDevServer } from 'vite';
-import { hasClass, nodeText, parseHtml, queryAll, queryOne, type HtmlNode } from './htmlQuery';
-import { verifyLockedEvidence } from './lockedEvidence';
+import {
+	hasClass,
+	nodeText,
+	parseHtml,
+	queryAll,
+	queryOne,
+	UnsupportedSelectorError,
+	type HtmlNode
+} from './htmlQuery';
+import { expectedThrowName, verifyLockedEvidence } from './lockedEvidence';
 import type { LockedRow, NodeSsrCheck, RowShadowResult } from './shadowTypes';
+import type { SsrHost, SsrOutcome, SsrRenderRequest } from './ssrHost';
 
-export interface SsrHost {
-	renderComponent(
-		pkgDir: string,
-		relSource: string,
-		props: Record<string, unknown>
-	): Promise<{ body: string; head: string }>;
-	makeSnippet(pkgDir: string, html: string): Promise<unknown>;
-	close(): Promise<void>;
-}
+export { createSsrHost, type SsrHost } from './ssrHost';
 
 type SsrCheckResult =
 	| { status: 'pass'; observed: unknown }
 	| { status: 'fail'; error: string }
 	| { status: 'invalid'; error: string };
 
-export function createSsrHost(repoRoot: string): SsrHost {
-	const servers = new Map<string, ViteDevServer>();
-
-	async function getServer(pkgDir: string): Promise<ViteDevServer> {
-		const existing = servers.get(pkgDir);
-		if (existing) return existing;
-		const prev = process.cwd();
-		process.chdir(resolve(repoRoot, pkgDir));
-		try {
-			const server = await createServer({
-				server: { middlewareMode: true, watch: null },
-				logLevel: 'silent'
-			});
-			servers.set(pkgDir, server);
-			return server;
-		} finally {
-			process.chdir(prev);
-		}
-	}
-
-	return {
-		async renderComponent(pkgDir, relSource, props) {
-			const server = await getServer(pkgDir);
-			const { render } = await server.ssrLoadModule('svelte/server');
-			const mod = await server.ssrLoadModule(relSource);
-			return render(mod.default, { props });
-		},
-		async makeSnippet(pkgDir, html) {
-			const server = await getServer(pkgDir);
-			const { createRawSnippet } = await server.ssrLoadModule('svelte');
-			return createRawSnippet(() => ({ render: () => html }));
-		},
-		async close() {
-			for (const server of servers.values()) await server.close();
-			servers.clear();
-		}
-	};
-}
+const LOAD_TIMEOUT_MS = 60_000;
+const HOST_GRACE_MS = 2_000;
 
 function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
 	if (check.kind === 'count') {
@@ -108,23 +71,92 @@ function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
 		: { status: 'fail', error: `hasClass(${check.name}) was ${actual}, expected ${check.equals}.` };
 }
 
-class SsrTimeoutError extends Error {
-	constructor(ms: number) {
-		super(`SSR render timed out after ${ms}ms.`);
-		this.name = 'TimeoutError';
+function evaluateChecked(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
+	try {
+		return evaluateSsrCheck(root, check);
+	} catch (err) {
+		if (err instanceof UnsupportedSelectorError) return { status: 'invalid', error: err.message };
+		throw err;
 	}
 }
 
-async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+/** Bounds a host call from this side too, so a host that never answers still yields a timeout. */
+function bounded(
+	call: Promise<SsrOutcome>,
+	phase: 'load' | 'render',
+	ms: number
+): Promise<SsrOutcome> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const deadline = new Promise<never>((_resolve, reject) => {
-		timer = setTimeout(() => reject(new SsrTimeoutError(ms)), ms);
+	const deadline = new Promise<SsrOutcome>((done) => {
+		timer = setTimeout(() => done({ kind: 'timeout', phase, ms }), ms + HOST_GRACE_MS);
 	});
-	try {
-		return await Promise.race([promise, deadline]);
-	} finally {
-		clearTimeout(timer);
+	return Promise.race([call, deadline]).finally(() => clearTimeout(timer));
+}
+
+async function renderRow(row: LockedRow, host: SsrHost, timeoutMs: number): Promise<SsrOutcome> {
+	const spec = row.ssr!;
+	const req: SsrRenderRequest = {
+		pkgDir: spec.pkgDir,
+		componentFile: spec.componentFile.startsWith(spec.pkgDir + '/')
+			? '/' + spec.componentFile.slice(spec.pkgDir.length + 1)
+			: spec.componentFile,
+		props: spec.props ?? {},
+		snippets: spec.snippets ?? {},
+		throwsName: expectedThrowName(row.evidence?.throws)
+	};
+	const loaded = await bounded(host.load(req, LOAD_TIMEOUT_MS), 'load', LOAD_TIMEOUT_MS);
+	if (loaded.kind !== 'ok') return loaded;
+	return bounded(host.render(req, timeoutMs), 'render', timeoutMs);
+}
+
+function checkRendered(
+	ctx: { unitId: string; caseId: string },
+	row: LockedRow,
+	body: string
+): RowShadowResult {
+	const root = parseHtml(body);
+	const observedValues: unknown[] = [];
+	for (const check of row.ssr!.checks) {
+		const res = evaluateChecked(root, check);
+		if (res.status !== 'pass') {
+			const verdict = res.status === 'invalid' ? 'not-expressible' : 'refused';
+			return { ...ctx, lane: 'node', verdict, stage: 'assertion', reason: res.error };
+		}
+		observedValues.push(res.observed);
 	}
+	const ev = verifyLockedEvidence(observedValues, undefined, row.evidence);
+	if (!ev.ok) {
+		return { ...ctx, lane: 'node', verdict: ev.verdict, stage: 'assertion', reason: ev.reason };
+	}
+	return {
+		...ctx,
+		lane: 'node',
+		verdict: 'proven',
+		reason: `ssr-check: verified ${row.ssr!.checks.length} structured check(s) against locked evidence.`
+	};
+}
+
+function outcomeResult(
+	ctx: { unitId: string; caseId: string },
+	row: LockedRow,
+	out: Exclude<SsrOutcome, { kind: 'ok' }>
+): RowShadowResult {
+	if (out.kind === 'timeout') {
+		const reason = `SSR ${out.phase} exceeded its ${out.ms}ms deadline; the worker was killed.`;
+		return { ...ctx, lane: 'node', verdict: 'timeout', stage: 'mount', reason };
+	}
+	if (out.kind === 'crashed') {
+		return { ...ctx, lane: 'node', verdict: 'not-expressible', stage: 'mount', reason: out.reason };
+	}
+	const ev = verifyLockedEvidence([], out.error, row.evidence);
+	return ev.ok
+		? {
+				...ctx,
+				lane: 'node',
+				verdict: 'proven',
+				reason: 'ssr-check: thrown error matched locked throws.'
+			}
+		: { ...ctx, lane: 'node', verdict: ev.verdict, stage: 'mount', reason: ev.reason };
 }
 
 export async function checkPlainNodeRenderRow(
@@ -134,83 +166,12 @@ export async function checkPlainNodeRenderRow(
 	timeoutMs = 10_000
 ): Promise<RowShadowResult | null> {
 	if ((row.evidence?.lane ?? 'node') !== 'node' || !row.ssr) return null;
-	const caseId = row.caseId ?? 'unnamed';
-	const spec = row.ssr;
-	if (
-		(!Array.isArray(spec.checks) || spec.checks.length === 0) &&
-		row.evidence?.throws === undefined
-	) {
-		return {
-			unitId,
-			caseId,
-			lane: 'node',
-			verdict: 'not-expressible',
-			stage: 'assertion',
-			reason: 'Structured SSR check has no assertions.'
-		};
+	const ctx = { unitId, caseId: row.caseId ?? 'unnamed' };
+	const expectsThrow = row.evidence?.throws !== undefined && row.evidence?.throws !== null;
+	if ((!Array.isArray(row.ssr.checks) || row.ssr.checks.length === 0) && !expectsThrow) {
+		const reason = 'Structured SSR check has no assertions.';
+		return { ...ctx, lane: 'node', verdict: 'not-expressible', stage: 'assertion', reason };
 	}
-	const props: Record<string, unknown> = { ...(spec.props ?? {}) };
-	const relPath = spec.componentFile.startsWith(spec.pkgDir + '/')
-		? '/' + spec.componentFile.slice(spec.pkgDir.length + 1)
-		: spec.componentFile;
-	let out: { body: string; head: string };
-	try {
-		out = await withTimeout(
-			(async () => {
-				for (const [key, html] of Object.entries(spec.snippets ?? {})) {
-					props[key] = await host.makeSnippet(spec.pkgDir, html);
-				}
-				return host.renderComponent(spec.pkgDir, relPath, props);
-			})(),
-			timeoutMs
-		);
-	} catch (err) {
-		if (err instanceof SsrTimeoutError) {
-			return {
-				unitId,
-				caseId,
-				lane: 'node',
-				verdict: 'timeout',
-				stage: 'mount',
-				reason: err.message
-			};
-		}
-		const ev = verifyLockedEvidence([], err, row.evidence);
-		return {
-			unitId,
-			caseId,
-			lane: 'node',
-			verdict: ev.ok ? 'proven' : ev.verdict,
-			stage: ev.ok ? undefined : 'mount',
-			reason: ev.ok ? 'ssr-check: thrown error matched locked throws.' : ev.reason
-		};
-	}
-	const root = parseHtml(out.body);
-	const observedValues: unknown[] = [];
-	for (const check of spec.checks) {
-		const res = evaluateSsrCheck(root, check);
-		if (res.status !== 'pass') {
-			const verdict = res.status === 'invalid' ? 'not-expressible' : 'refused';
-			return { unitId, caseId, lane: 'node', verdict, stage: 'assertion', reason: res.error };
-		}
-		observedValues.push(res.observed);
-	}
-	const ev = verifyLockedEvidence(observedValues, undefined, row.evidence);
-	if (!ev.ok) {
-		return {
-			unitId,
-			caseId,
-			lane: 'node',
-			verdict: ev.verdict,
-			stage: 'assertion',
-			reason: ev.reason
-		};
-	}
-	return {
-		unitId,
-		caseId,
-		lane: 'node',
-		verdict: 'proven',
-		reason: `ssr-check: verified ${spec.checks.length} structured check(s) against locked evidence.`
-	};
+	const out = await renderRow(row, host, timeoutMs);
+	return out.kind === 'ok' ? checkRendered(ctx, row, out.body) : outcomeResult(ctx, row, out);
 }

@@ -22,8 +22,19 @@ const place = (props, path, value) => {
   for (const key of keys.slice(0, -1)) owner = owner[key] ??= {};
   owner[keys.at(-1)] = value;
 };
-globalThis.__contractMount = async ({file, props, callbacks = [], returns = {}, resolves = {}, rejects = {}, snippets = {}, bindings = []}) => {
-  const {default: Component} = await import(/* @vite-ignore */ file);
+// Mount failures are kept as real objects so their class can be checked in the page.
+globalThis.__contractMount = async (spec) => {
+  try {
+    await mountCase(spec);
+  } catch (error) {
+    (globalThis.__contractErrors ??= []).push(error);
+    throw error;
+  }
+};
+const mountCase = async ({file, props, callbacks = [], returns = {}, resolves = {}, rejects = {}, snippets = {}, bindings = []}) => {
+  const module = await import(/* @vite-ignore */ file);
+  globalThis.__contractModule = module;
+  const Component = module.default;
   const answers = [returns, resolves, rejects].flatMap((given) => Object.keys(given));
   for (const name of new Set([...callbacks, ...answers])) {
     globalThis.contractCalls[name] = [];

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runCaptureStatesCli } from '../scripts/contract-capture-states';
 import { captureContractStates } from '../scripts/contract-tester/captureStates';
+import { extractStatesFromSpec } from '../scripts/contract-tester/captureStateSpecs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
@@ -99,6 +100,43 @@ test('state capture reports unknown state names and unresolvable modules as skip
 		expect(missingSummary.captured).toEqual([]);
 		expect(missingSummary.skipped).toHaveLength(1);
 		expect(missingSummary.skipped[0].state).toBe('*');
+	} finally {
+		rmSync(workDir, { recursive: true, force: true });
+	}
+}, 30_000);
+
+test('state names match contract props exactly: no substrings, no invented states, no keyed snippet', () => {
+	const unit = {
+		contract: {
+			inputs: [
+				{ name: 'C.active', type: 'boolean', default: false },
+				{ name: 'C.children', type: 'Snippet', required: true, description: 'option list' }
+			]
+		}
+	};
+	const { states, skipped } = extractStatesFromSpec({ states: ['inactive', 'active'] }, unit);
+	expect(states.map((s) => [s.id, s.props.active])).toEqual([['active', true]]);
+	expect(skipped.map((s) => s.state)).toEqual(['inactive']);
+	expect(JSON.stringify(states)).not.toContain('<option');
+	const none = extractStatesFromSpec({ exampleTests: [] }, unit);
+	expect(none.states).toEqual([]);
+	expect(none.skipped.map((s) => s.state)).toEqual(['*']);
+});
+
+test('capture command exits non-zero on skipped states unless --allow-skipped is passed', async () => {
+	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-exit-'));
+	const contractFile = join(workDir, 'select.json');
+	try {
+		writeFileSync(
+			contractFile,
+			JSON.stringify({
+				module: 'reports.component.select',
+				instructions: 'Locked contract:\n' + JSON.stringify({ states: ['default', 'undisabled'] })
+			})
+		);
+		const args = [contractFile, '--out', join(workDir, 'shots'), '--themes', 'light'];
+		expect(await runCaptureStatesCli(args)).toBe(1);
+		expect(await runCaptureStatesCli([...args, '--allow-skipped'])).toBe(0);
 	} finally {
 		rmSync(workDir, { recursive: true, force: true });
 	}

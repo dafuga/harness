@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +37,7 @@ test('locked evidence requires exact list equality and exact error class + messa
 test('type lane refuses wrong module exporting another matching type or vacuous type', async () => {
 	const dir = mkdtempSync(join(tmpdir(), 'efbk7s-type-guard-'));
 	try {
+		mkdirSync(join(dir, 'specification/units'), { recursive: true });
 		const wrongNameFile = join(dir, 'Wrong.types.ts');
 		writeFileSync(
 			wrongNameFile,
@@ -49,7 +50,14 @@ test('type lane refuses wrong module exporting another matching type or vacuous 
 			arrange: "event = { runId: 'r1', phase: 'saving' }",
 			call: 'Object.keys(await import("./Wrong.types"))',
 			assert: "event.phase is 'saving'",
-			evidence: { lane: 'node' as const, values: ['saving'] }
+			evidence: { lane: 'node' as const, values: ['saving'] },
+			typeCheck: {
+				file: 'Wrong.types.ts',
+				type: 'RunEvent',
+				value: { runId: 'r1', phase: 'saving' },
+				compiles: true,
+				read: [{ path: 'phase', equals: 'saving' }]
+			}
 		};
 		const wrongName = await proveTypeOnlyRow('test.wrong-name', row, wrongNameFile);
 		expect(wrongName.verdict).toBe('refused');
@@ -57,7 +65,8 @@ test('type lane refuses wrong module exporting another matching type or vacuous 
 
 		const vacuousFile = join(dir, 'Vacuous.types.ts');
 		writeFileSync(vacuousFile, 'export type RunEvent = Record<string, unknown>;\n');
-		const vacuous = await proveTypeOnlyRow('test.vacuous', row, vacuousFile);
+		const vacuousRow = { ...row, typeCheck: { ...row.typeCheck, file: 'Vacuous.types.ts' } };
+		const vacuous = await proveTypeOnlyRow('test.vacuous', vacuousRow, vacuousFile);
 		expect(vacuous.verdict).toBe('refused');
 		expect(vacuous.stage).toBe('assertion');
 	} finally {
@@ -88,8 +97,8 @@ test('node worker timeout produces timeout status rather than invalid', () => {
 
 test('SSR and browser shadow lanes return timeout verdict on timeout', async () => {
 	const hangingSsr: SsrHost = {
-		renderComponent: () => new Promise(() => {}),
-		makeSnippet: async () => null,
+		load: async () => ({ kind: 'ok', body: '', head: '' }),
+		render: () => new Promise(() => {}),
 		close: async () => {}
 	};
 	const ssrRes = await checkPlainNodeRenderRow(
@@ -112,7 +121,8 @@ test('SSR and browser shadow lanes return timeout verdict on timeout', async () 
 	);
 	expect(ssrRes?.verdict).toBe('timeout');
 
-	const host = createBrowserRowHost(root, undefined, 250);
+	// A missing action target is now refused (TargetMissingError); a 1 ms mount deadline is a timeout.
+	const host = createBrowserRowHost(root, undefined, 250, { mountTimeoutMs: 1 });
 	try {
 		const browserRes = await host.runRow(
 			'reports.component.select',
