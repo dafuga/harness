@@ -51,10 +51,11 @@ Sealing alone is not enough. The sealed format (HPKE base mode) does not identif
 When the broker has exactly one approver, `vault pair --send-to` retires that one. With more than one, it refuses unless `--replace <device ID>` names one; whoever runs the command resolves this, not Daniel.
 
 1. Check that the approver to retire exists before creating an offer.
-2. After the phone submits, rename the old Keychain item to a timestamped backup account, without reading its secret, and keep a copy of `devices.json`. Renaming is proven only for an item made by the same helper binary. Before rollout, check an item made by an older, differently signed helper, which may show a macOS prompt.
-3. In one locked write, remove the old pin and add the new one. Reload the pins.
-4. Save the new record under the origin, after the pins. If any step fails, restore the old record and pins. Cancellation or expiry before step 2 changes nothing.
-5. `vault pair --restore <backup>` returns the previous pin and record, and removes the new pin.
+2. After the phone submits, keep a copy of `devices.json`. In one locked write, remove the old pin and add the new one, recording when the new decision key was enrolled. Reload the pins.
+3. Add the new Keychain record under `<origin>#<backup>`, after the pins. The previous record is never read, renamed or overwritten; no code reads either record. If any step fails, restore the old pins. Cancellation or expiry before step 2 changes nothing.
+4. `vault pair --restore <backup>` returns the previous pin and removes the new one. It changes no Keychain item.
+
+A rename was tried first and dropped. On 1 December 2026, a synthetic item made by `main`'s older helper could not be renamed by the new one: macOS opened a permission dialog, even with prompts switched off. Stopping that test was followed by a `securityd` crash and a stalled Keychain on the primary Mac. Do not repeat that test on a working Mac. The add-only helper is unit tested but has not yet run against a real Keychain, so check that before rollout in a disposable macOS account.
 
 A lost or retired phone loses approval authority at once, and the broker keeps one approver, as today. Replacement never deletes or overwrites the broker's stored Vault backups.
 
@@ -90,6 +91,6 @@ The broker change replaces a release on the live Primary Mac broker. That instal
 
 1. Done: dummy-file copy check on the physical iPhone.
 2. Done: mock `devicectl` adapter (broker PR #21) and simulator fixture, with failing tests.
-3. In review: `credential-broker` sender, replace and restore (draft PR #21).
+3. In review: `credential-broker` sender, replace and restore (draft PR #21), rebased onto the broker with the decision key and versioned backups.
 4. Done: Harness iOS file intake and origin limit; launch variable removed.
-5. Approved rollout and the real release check. It follows the `qt1rdb` cutover, and PR #21 must be rebased onto what is then live.
+5. Approved rollout and the real release check. It follows the `qt1rdb` cutover, and PR #21 must match what is then live.
