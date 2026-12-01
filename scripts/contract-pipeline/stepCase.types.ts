@@ -28,6 +28,8 @@ export interface StepOutcome {
 	diagnostic?: string;
 	/** Why a failed check failed, when a judge of the implement step said so. */
 	cause?: CheckCause;
+	/** Its tester run was stopped at the limit twice, so it has no verdict: it fails with cause `code`. */
+	timedOut?: boolean;
 	/** Two runs in a row failed the same way: more tries of the same row are not expected to help. */
 	stuck?: boolean;
 	/** The contract author corrected this row after the runs showed it could not be proven as written. */

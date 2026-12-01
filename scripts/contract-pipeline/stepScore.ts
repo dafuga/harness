@@ -19,7 +19,7 @@ export function repairable(outcome: Pick<StepOutcome, 'ok' | 'cause'>): boolean 
 
 /** Count the checks a judge decided, so the implementer is scored on those alone. */
 export function checkScore(
-	outcomes: Pick<StepOutcome, 'ok' | 'cause'>[],
+	outcomes: Pick<StepOutcome, 'ok' | 'cause' | 'timedOut'>[],
 	assembly?: string
 ): CheckScore {
 	const failedCauses: Record<CheckCause, number> = { code: 0, undecided: 0, check: 0 };
@@ -30,7 +30,8 @@ export function checkScore(
 		decided,
 		decidedPassed,
 		passOfDecided: decided ? decidedPassed === decided && !assembly : null,
-		failedCauses
+		failedCauses,
+		timedOut: outcomes.filter((outcome) => !outcome.ok && outcome.timedOut).length
 	};
 }
 

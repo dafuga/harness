@@ -124,7 +124,8 @@ test('only a check the tester decided against the code goes back, with the judge
 		decided: 1,
 		decidedPassed: 1,
 		passOfDecided: true,
-		failedCauses: { code: 0, undecided: 1, check: 1 }
+		failedCauses: { code: 0, undecided: 1, check: 1 },
+		timedOut: 0
 	});
 	// Every judged round is kept beside the final code, and the events name the failed checks.
 	const code = (path: string) => readFileSync(join(saved, path), 'utf8');
@@ -186,7 +187,17 @@ test('a failed check is scored by its cause and a round tells stuck from regress
 		decided: 2,
 		decidedPassed: 1,
 		passOfDecided: false,
-		failedCauses: { code: 1, undecided: 1, check: 0 }
+		failedCauses: { code: 1, undecided: 1, check: 0 },
+		timedOut: 0
+	});
+	// A check whose tester run was stopped at the limit twice is a code failure, counted apart too.
+	const stopped = { ...outcome('d', 'code'), timedOut: true };
+	expect(checkScore([outcome('a'), outcome('b', 'code'), stopped])).toEqual({
+		decided: 3,
+		decidedPassed: 1,
+		passOfDecided: false,
+		failedCauses: { code: 2, undecided: 0, check: 0 },
+		timedOut: 1
 	});
 	// A failure with no recorded cause came from a test run: it counts as decided.
 	expect(checkScore([{ ok: false }, { ok: true }])).toMatchObject({ decided: 2, decidedPassed: 1 });
