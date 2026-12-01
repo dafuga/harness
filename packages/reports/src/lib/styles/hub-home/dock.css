@@ -164,6 +164,11 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 .hh-home :is(.hd-launch, .hd-row, .hd-icon):active {
 	background-image: linear-gradient(var(--hx-color-selected), var(--hx-color-selected));
 }
+@media (max-width: 719px) {
+	body:has(.hs-more[open]) .hh-home .hd-bar {
+		visibility: hidden;
+	}
+}
 /* Phone: a full-width bar in the bottom band, and the dock as a full-screen sheet. */
 @media (max-width: 560px) {
 	.hh-home .hd-bar {

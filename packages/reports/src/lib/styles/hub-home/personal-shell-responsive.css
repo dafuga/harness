@@ -138,9 +138,6 @@
 	body:has(.hs-tabbar) .hh-home .hd-bar {
 		bottom: calc(var(--hs-tabbar-height) + var(--hx-space-16));
 	}
-	body:has(.hs-more[open]) .hh-home .hd-bar {
-		visibility: hidden;
-	}
 }
 
 /* At the dock's own phone width it is a full-width bar that sits flush on the tab bar. */
