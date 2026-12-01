@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runContractTester } from '../scripts/contract-tester';
@@ -8,6 +9,8 @@ import { suiteSchema } from '../scripts/contract-tester/caseSchema';
 import type { NodeCase } from '../scripts/contract-tester/caseSchema.types';
 import { contractRows } from '../scripts/contract-tester/coverageRules';
 import { fakeDependencies } from '../scripts/contract-tester/fakeDependencies';
+import { detectLaneFault } from '../scripts/contract-tester/laneFaults';
+import { isTypeOnlyModule, proveTypeOnlyRow } from '../scripts/contract-tester/typeCompileProof';
 import pilot from '../specification/loops/generic-contract-tester/pilot.json';
 import { readContractCatalog } from '../src/commands/development-tooling/contracts-command/readContractCatalog';
 
@@ -114,4 +117,58 @@ test('the runner and standalone command require the opt-in flag before reading c
 	});
 	expect(result.status).toBe(2);
 	expect(result.stderr).toContain('--experimental');
+});
+
+test('shadow router proves type-only modules by compile proof and detects Node lane faults', async () => {
+	const runCtx = resolve(
+		root,
+		'packages/desktop/src/models/development-tooling/RunContext.types.ts'
+	);
+	expect(isTypeOnlyModule([runCtx])).toBe(true);
+	const ok = await proveTypeOnlyRow(
+		'desktop.model.run-context-types',
+		{
+			caseId: 'phase-word',
+			kind: 'state',
+			arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
+			call: 'read status event phase',
+			assert: "event.phase is 'saving'",
+			evidence: { lane: 'node' }
+		},
+		runCtx
+	);
+	expect(ok.verdict).toBe('proven');
+	const bad = await proveTypeOnlyRow(
+		'desktop.model.run-context-types',
+		{
+			caseId: 'created-null-thread',
+			kind: 'state',
+			arrange: "created = {category:'page',entityId:'e1',threadId:null,requestSaved:false}",
+			call: 'read created.threadId',
+			assert: 'created.threadId is null',
+			evidence: { lane: 'node' }
+		},
+		runCtx
+	);
+	expect(bad.verdict).toBe('contract-defect');
+	expect(bad.stage).toBe('bind/setup');
+
+	const selectSrc = resolve(
+		root,
+		'packages/reports/src/components/shared-primitives/Select.svelte'
+	);
+	const fault = detectLaneFault(
+		'reports.component.select',
+		{
+			caseId: 'default-value',
+			kind: 'default',
+			arrange: "label 'Sort'",
+			call: "render Select with props {label:'Sort'}; read select.value",
+			assert: "select.value is ''",
+			evidence: { lane: 'node' }
+		},
+		selectSrc
+	);
+	expect(fault?.verdict).toBe('contract-defect');
+	expect(fault?.stage).toBe('assertion');
 });
