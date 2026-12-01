@@ -84,6 +84,10 @@ test.each([
 		try {
 			seed(runtime);
 			await runtime.scheduler!.tick(signal);
+			const startItem = await runtime.items.handle(
+				new Request(`http://tracker-fixture.invalid/items/${itemId}/start`, { method: 'POST' })
+			);
+			expect(startItem.status).toBe(200);
 			clock.now += 600 * minute;
 			await runtime.scheduler!.tick(signal);
 			expect(start).toHaveBeenCalledTimes(1);
