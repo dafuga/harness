@@ -59,7 +59,7 @@ def plan_run(folder, prior, selection, timing):
     save(folder / "verification-timing.json", durations)
     save(folder / "binding.json", {
         "checkout": str(ROOT), "item": before["item"], "sourceCommit": head(),
-        "feature": previous_feature["id"] + "-sonnet-fallback", "goal": previous_feature["goal"],
+        "feature": previous_feature["id"] + "-stability", "goal": previous_feature["goal"],
         "units": units, "verification": verification, "roster": roster,
     })
 
@@ -151,7 +151,7 @@ def integrate(folder):
     if patch:
         subprocess.run(["git", "apply", "--index", "--whitespace=nowarn"], input=patch, check=True)
         git("-c", "user.name=Harness Pilot", "-c", "user.email=harness-pilot@users.noreply.github.com",
-            "commit", "-m", "chore: integrate the bound Sonnet fallback checkpoints")
+            "commit", "-m", "chore: integrate the bound fallback stability checkpoints")
     started = time.time()
     reviews = [unit for unit, task in tasks.items() if task["status"] == "review"]
     suites, status = combined_tests(folder, binding, set(reviews))

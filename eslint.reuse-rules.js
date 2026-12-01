@@ -1,9 +1,9 @@
 import { parse } from 'svelte/compiler';
 import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = dirname(fileURLToPath(import.meta.url));
 const allowlist = JSON.parse(
 	readFileSync(new URL('./eslint.reuse-allowlist.json', import.meta.url))
 );

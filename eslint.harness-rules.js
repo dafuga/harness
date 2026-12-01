@@ -1,6 +1,6 @@
 import { sharedReuseRule } from './eslint.reuse-rules.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const limits = {
@@ -54,7 +54,7 @@ const layerDirections = [
 	}
 ];
 
-const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
+const repositoryRoot = dirname(fileURLToPath(import.meta.url));
 
 /** Existing edges, each with the TODO that retires it; a new edge is not admitted here. */
 export const layerAllowlist = readLayerAllowlist();

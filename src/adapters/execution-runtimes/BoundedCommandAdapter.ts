@@ -73,9 +73,42 @@ function collect(
 	return new Promise((resolve, reject) => {
 		const output = commandOutput(maxBuffer);
 		let failure: unknown;
+		let settled = false;
+		let exitCode: number | null | undefined;
+		let grace: ReturnType<typeof setTimeout> | undefined;
+		const finish = (code: number | null) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			clearTimeout(grace);
+			unregister();
+			options.signal?.removeEventListener('abort', abort);
+			child.stdout.destroy();
+			child.stderr.destroy();
+			child.stdin.destroy();
+			child.unref();
+			const captured = output.read();
+			if (failure) {
+				reject(
+					new BoundedCommandFailure(
+						failure instanceof Error ? failure.message : 'Command failed.',
+						captured.stdout,
+						captured.stderr
+					)
+				);
+			} else resolve({ code: code ?? 1, ...captured });
+		};
+		const settleAfterDrain = () => {
+			grace ??= setTimeout(() => finish(exitCode ?? null), 150);
+		};
+		const finishExited = () => {
+			if (exitCode !== undefined && child.stdout.readableEnded && child.stderr.readableEnded)
+				finish(exitCode);
+		};
 		const stop = (reason: unknown) => {
 			failure ??= reason;
 			killGroup(child);
+			settleAfterDrain();
 		};
 		const timer = setTimeout(
 			() => stop(timeoutFailure(commandLabel(child.spawnfile), timeout)),
@@ -84,30 +117,20 @@ function collect(
 		const abort = () => stop(options.signal?.reason ?? new CommandAbortedError('Command aborted.'));
 		options.signal?.addEventListener('abort', abort, { once: true });
 		for (const stream of ['stdout', 'stderr'] as const) {
+			child[stream].once('end', finishExited);
 			child[stream].on('data', (chunk: Buffer) => {
 				if (!output.append(stream, chunk))
 					stop(new CommandOutputLimitError('Command output limit exceeded.'));
 			});
 		}
-		child.once('error', (error) => {
-			failure ??= error;
+		child.once('error', stop);
+		child.once('exit', (code) => {
+			exitCode = code;
+			killGroup(child);
+			settleAfterDrain();
+			finishExited();
 		});
-		child.once('exit', () => killGroup(child));
-		child.once('close', (code) => {
-			clearTimeout(timer);
-			unregister();
-			options.signal?.removeEventListener('abort', abort);
-			const captured = output.read();
-			if (failure)
-				reject(
-					new BoundedCommandFailure(
-						failure instanceof Error ? failure.message : 'Command failed.',
-						captured.stdout,
-						captured.stderr
-					)
-				);
-			else resolve({ code: code ?? 1, ...captured });
-		});
+		child.once('close', finish);
 		child.stdin.on('error', () => undefined);
 		const unregister = registerForSignals(child);
 		child.stdin.end(options.input);

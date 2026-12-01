@@ -20,7 +20,7 @@ import type { CompactBuildOptions, CompactPool } from './pipeline.types';
 export function compactPool(options: CompactBuildOptions, sonnet = false): CompactPool {
 	const width = Math.min(options.parallel, 10);
 	const workers = pipelinePool(width);
-	const claims = pipelinePool(Math.min(width, 4));
+	const claims = pipelinePool(Math.min(width, options.fallbackSonnet ? 6 : 4));
 	const queue = new ModuleTaskService(options.root);
 	const workspaces = new ModuleCompletionWorkspacePool();
 	let serial = 0;

@@ -23,7 +23,8 @@ export async function runTaskCheck(
 			maxBuffer: 1024 * 1024,
 			env: {
 				HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME,
-				HARNESS_COMPLETION_LCOV: coverageReport
+				HARNESS_COMPLETION_LCOV: coverageReport,
+				HARNESS_BROWSER_LIBRARY_PATH: process.env.HARNESS_BROWSER_LIBRARY_PATH
 			}
 		});
 		return {

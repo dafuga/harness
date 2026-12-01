@@ -39,7 +39,12 @@
 		}
 	],
 	"tests": ["test/", "tests/"],
-	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
+	"global": [
+		"**/.prettierignore",
+		"tsconfig.api.json",
+		"harness.completion.json",
+		"specification/measurements/"
+	],
 	"ignored": [
 		"**/*.md",
 		"specification/features/",
