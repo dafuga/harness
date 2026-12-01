@@ -83,6 +83,23 @@ test('the first ticket owns the repo across hosts and an uncertain merge never t
 	expect(port({ ...a, action: 'release' }, 'first').allowed).toBe(true);
 	expect(port({ ...b, action: 'wait' }, 'second').allowed).toBe(true);
 });
+test('a pinned replay excludes other landings across hosts until its owner thaws it', () => {
+	const { port, advance } = queueFixture();
+	const landing = { id, pr, repo, ticket: randomUUID() };
+	const replay = { id, repo, ticket: randomUUID(), base };
+	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+	expect(port({ ...replay, action: 'freeze' }, 'second').allowed).toBe(true);
+	expect(port({ ...landing, action: 'renew' }, 'first').reason).toContain('frozen');
+	expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(false);
+	expect(port({ ...replay, action: 'freeze', base: head }, 'third').allowed).toBe(false);
+	advance();
+	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(false);
+	expect(port({ ...replay, id: 'another123', action: 'thaw' }, 'third').allowed).toBe(false);
+	expect(port({ ...replay, action: 'thaw' }, 'third').allowed).toBe(true);
+	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+	expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(true);
+	expect(port({ ...replay, action: 'freeze' }, 'second').reason).toContain('in flight');
+});
 test.each([2, 3])(
 	'main moving at read %i refuses the merge and frees the slot',
 	async (changedAt) => {
