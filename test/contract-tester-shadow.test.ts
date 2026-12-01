@@ -22,6 +22,58 @@ import {
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
+function selectChoiceSpec(): BrowserRowSpec {
+	return {
+		pkgDir: 'packages/reports',
+		componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
+		props: { label: 'Sort', value: '' },
+		bindings: ['value'],
+		snippets: {
+			children:
+				'<option value="">None</option><option value="a">A</option><option value="b">B</option>'
+		},
+		actions: [{ kind: 'selectOption', target: { role: 'combobox', name: 'Sort' }, value: 'b' }],
+		checks: [{ kind: 'bound', name: 'value', equals: 'b' }]
+	};
+}
+
+function navbarCallbackSpec(): BrowserRowSpec {
+	const rev = {
+		commit: 'aaa1111',
+		short: 'aaa1111',
+		branches: ['main'],
+		at: '2026-12-01',
+		summary: 'x'
+	};
+	return {
+		pkgDir: 'packages/reports',
+		componentFile:
+			'packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte',
+		callbacks: ['onroute'],
+		returns: { href: '/explorer/target' },
+		props: {
+			base: '/explorer',
+			repository: 'harness',
+			scope: {
+				location: { branch: 'main', category: 'overview' },
+				branch: 'main',
+				tip: 'aaa1111',
+				commit: 'aaa1111',
+				atTip: true,
+				mode: 'current'
+			},
+			index: {
+				defaultBranch: 'main',
+				branches: [{ name: 'main', head: 'aaa1111' }],
+				revisions: [rev]
+			},
+			commits: [rev]
+		},
+		actions: [{ kind: 'click', target: { role: 'link', name: 'Harness' } }],
+		checks: [{ kind: 'callCount', name: 'onroute', equals: 1 }]
+	};
+}
+
 test('htmlQuery helpers parse tags, attributes, classes, and text accurately', () => {
 	const tree = parseHtml(
 		'<div class="card active"><label class="report-select-label" for="s1">Sort</label><select id="s1" disabled></select></div>'
@@ -120,22 +172,11 @@ test('shadow router runs end-to-end via API and CLI --shadow flag', async () => 
 	}
 });
 
-test('browser row host proves structured user actions with screenshot and refuses wrong modules', async () => {
+test('browser row host proves user actions, callbacks, and screenshots and refuses wrong modules', async () => {
 	const shotsDir = mkdtempSync(join(tmpdir(), 'efbk7s-shots-'));
 	const host = createBrowserRowHost(root, shotsDir);
 	try {
-		const spec: BrowserRowSpec = {
-			pkgDir: 'packages/reports',
-			componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
-			props: { label: 'Sort', value: '' },
-			bindings: ['value'],
-			snippets: {
-				children:
-					'<option value="">None</option><option value="a">A</option><option value="b">B</option>'
-			},
-			actions: [{ kind: 'selectOption', target: { role: 'combobox', name: 'Sort' }, value: 'b' }],
-			checks: [{ kind: 'bound', name: 'value', equals: 'b' }]
-		};
+		const spec = selectChoiceSpec();
 		const proven = await host.runRow('reports.component.select', 'choose-option', spec);
 		expect(proven.verdict).toBe('proven');
 		expect(proven.screenshotPath).toBeDefined();
@@ -154,57 +195,11 @@ test('browser row host proves structured user actions with screenshot and refuse
 		});
 		expect(wrongModule.verdict).toBe('refused');
 
-		const callbackSpec: BrowserRowSpec = {
-			pkgDir: 'packages/reports',
-			componentFile:
-				'packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte',
-			callbacks: ['onroute'],
-			returns: { href: '/explorer/target' },
-			props: {
-				base: '/explorer',
-				repository: 'harness',
-				scope: {
-					location: { branch: 'main', category: 'overview' },
-					branch: 'main',
-					tip: 'aaa1111',
-					commit: 'aaa1111',
-					atTip: true,
-					mode: 'current'
-				},
-				index: {
-					defaultBranch: 'main',
-					branches: [{ name: 'main', head: 'aaa1111' }],
-					revisions: [
-						{
-							commit: 'aaa1111',
-							short: 'aaa1111',
-							branches: ['main'],
-							at: '2026-12-01',
-							summary: 'x'
-						}
-					]
-				},
-				commits: [
-					{
-						commit: 'aaa1111',
-						short: 'aaa1111',
-						branches: ['main'],
-						at: '2026-12-01',
-						summary: 'x'
-					}
-				]
-			},
-			actions: [{ kind: 'click', target: { role: 'link', name: 'Harness' } }],
-			checks: [{ kind: 'callCount', name: 'onroute', equals: 1 }]
-		};
-		const cbOk = await host.runRow(
-			'reports.component.harness-harness-navbar',
-			'cb-ok',
-			callbackSpec
-		);
+		const cbSpec = navbarCallbackSpec();
+		const cbOk = await host.runRow('reports.component.harness-harness-navbar', 'cb-ok', cbSpec);
 		expect(cbOk.verdict).toBe('proven');
 		const cbWrong = await host.runRow('reports.component.harness-harness-navbar', 'cb-wrong', {
-			...callbackSpec,
+			...cbSpec,
 			checks: [{ kind: 'callCount', name: 'onroute', equals: 0 }]
 		});
 		expect(cbWrong.verdict).toBe('refused');
