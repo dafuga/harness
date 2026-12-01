@@ -1,3 +1,5 @@
+import type { BrowserRowSpec } from './browserRowTypes';
+
 export type ShadowVerdict = 'proven' | 'refused' | 'contract-defect' | 'not-expressible';
 
 export type FailureStage = 'bind/setup' | 'mount' | 'action' | 'transcript' | 'assertion';
@@ -16,6 +18,7 @@ export interface LockedRow {
 		values?: unknown[];
 		throws?: unknown;
 	};
+	browser?: BrowserRowSpec;
 }
 
 export interface LockedTaskDoc {
@@ -31,6 +34,7 @@ export interface RowShadowResult {
 	verdict: ShadowVerdict;
 	stage?: FailureStage;
 	reason: string;
+	screenshotPath?: string;
 }
 
 export interface ModuleShadowSummary {
