@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-answer-notice-age",
 	"goal": "Tracker's notice that an answer reached no session is retired unsent once it has waited twelve hours, so Chief of Staff is not woken days later about a run that ended",
 	"createdAt": "2026-12-01T16:29:31.546Z",
-	"updatedAt": "2026-12-01T16:35:15.115Z",
+	"updatedAt": "2026-12-01T16:37:08.695Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:37:08.695Z",
+			"evidence": "siblings-820ad0a2-d141-4304-9233-c5376ad2f83a.json"
 		},
 		{
 			"id": "verify",
