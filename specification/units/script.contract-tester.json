@@ -9,11 +9,18 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/contract-tester.ts"],
-		"symbols": []
+		"symbols": ["runContractTester"]
 	},
 	"contract": {
 		"origin": "declared",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "runContractTester.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Standalone tester command-line arguments without the executable or script path."
+			}
+		],
 		"outputs": [
 			{
 				"name": "report",
@@ -24,6 +31,11 @@
 				"name": "exit",
 				"type": "number",
 				"description": "Exits 0 for successful execution, 1 for failed or invalid cases, and 2 for invalid input or setup failure."
+			},
+			{
+				"name": "runContractTester",
+				"type": "Promise<number>",
+				"description": "Resolves to the suite exit code after writing the report."
 			}
 		],
 		"errors": [
@@ -34,7 +46,34 @@
 			}
 		],
 		"errorStatus": "declared",
-		"operations": [],
+		"operations": [
+			{
+				"name": "runContractTester",
+				"inputs": [
+					{
+						"name": "runContractTester.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Standalone tester command-line arguments without the executable or script path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runContractTester",
+						"type": "Promise<number>",
+						"description": "Resolves to the suite exit code after writing the report."
+					}
+				],
+				"errors": [
+					{
+						"name": "Runner setup failed",
+						"type": "thrown",
+						"description": "The command arguments, schema, binding or runner setup cannot be used."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [
