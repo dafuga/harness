@@ -10,6 +10,7 @@ import { laneNote, switchLane } from './stepLane';
 import { casePrompt, type StepFailure, type StepRow } from './stepPrompts';
 import { failureSignature, type RowRevision } from './stepRowRepair';
 import { runScratch } from './stepScratch';
+import type { CheckCause } from './stepScore.types';
 
 export const caseReply = z.strictObject({
 	imports: z.array(z.string().min(8).max(400)).max(12),
@@ -36,6 +37,8 @@ export interface StepOutcome {
 	imports: string[];
 	body: string;
 	diagnostic?: string;
+	/** Why a failed check failed, when a judge of the implement step said so. */
+	cause?: CheckCause;
 	/** Two runs in a row failed the same way: more tries of the same row are not expected to help. */
 	stuck?: boolean;
 	/** The contract author corrected this row after the runs showed it could not be proven as written. */

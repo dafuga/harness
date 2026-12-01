@@ -48,7 +48,9 @@ export function runFrozen(options: StepTaskOptions, frozen: FrozenTests): StepTa
 			attempts: 0,
 			imports: [],
 			body: bodyOf(frozen.source, name),
-			diagnostic: result?.ok ? undefined : diagnostic
+			diagnostic: result?.ok ? undefined : diagnostic,
+			// The frozen test passed on the existing code, so a failure is the new code's.
+			cause: result?.ok ? undefined : ('code' as const)
 		};
 	});
 	return {

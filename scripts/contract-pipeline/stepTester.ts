@@ -1,6 +1,8 @@
 // @harness-uid u_h2cj5iwl23
 import { spawnSync } from 'node:child_process';
 import { runFrozen, type FrozenTests } from './stepFrozen';
+import { causeOf } from './stepScore';
+import type { CheckCause } from './stepScore.types';
 import type { StepTaskOptions, StepTaskResult } from './stepTask';
 
 type Verdict = 'proven' | 'refused' | 'contract-defect' | 'not-expressible' | 'timeout';
@@ -55,19 +57,21 @@ export function testerRows(cwd: string, tasks: string, unit: string): TesterRow[
 	}
 }
 
-const outcome = (name: string, ok: boolean, body: string, diagnostic?: string) => ({
+const outcome = (name: string, body: string, diagnostic: string, cause?: CheckCause) => ({
 	name,
-	ok,
+	ok: !cause,
 	attempts: 0,
 	imports: [],
 	body,
-	diagnostic: ok ? undefined : diagnostic
+	diagnostic: cause ? diagnostic : undefined,
+	cause
 });
 
 /**
  * Decide every contract check of the unit against the code now on disk. The shared tester is the
  * judge; the frozen test, proven on the existing code, decides only a check the tester reports it
- * cannot decide; a check with neither is undecided and counts as not passed.
+ * cannot decide; a check with neither is undecided and counts as not passed. Each failed check
+ * carries its cause: the code, the row itself (a contract defect), or nothing decided it.
  */
 export function judge(
 	options: StepTaskOptions,
@@ -91,9 +95,9 @@ export function judge(
 		if (verdict && verdict.verdict !== 'not-expressible')
 			return outcome(
 				name,
-				verdict.verdict === 'proven',
 				JSON.stringify(row),
-				`${verdict.verdict}${verdict.stage ? ' at ' + verdict.stage : ''}: ${verdict.reason}`
+				`${verdict.verdict}${verdict.stage ? ' at ' + verdict.stage : ''}: ${verdict.reason}`,
+				verdict.verdict === 'proven' ? undefined : causeOf(verdict.verdict)
 			);
 		const kept = backup.find((entry) => entry.name.endsWith('#' + row.caseId));
 		if (kept) {
@@ -103,7 +107,7 @@ export function judge(
 		judged.undecided.push(row.caseId);
 		const why =
 			typeof verdicts === 'string' ? 'The shared tester did not run: ' + verdicts : verdict?.reason;
-		return outcome(name, false, JSON.stringify(row), 'undecided: ' + (why ?? 'no verdict'));
+		return outcome(name, JSON.stringify(row), 'undecided: ' + (why ?? 'no verdict'), 'undecided');
 	});
 	const result: StepTaskResult = {
 		source: '',

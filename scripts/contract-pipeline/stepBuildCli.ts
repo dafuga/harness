@@ -7,6 +7,7 @@ import { generatedContractTest, pendingContractCase } from './contractAssertionC
 import { storeRevisions, unbuilt } from './stepRevisions';
 import { saveFrozen } from './stepFrozen';
 import { implementTask, type Implemented } from './stepImplement';
+import { checkScore, failedCheck } from './stepScore';
 import { runStepTask } from './stepTask';
 import { compileProof, reportPath } from './stepTypeOnly';
 import map from '../h12bs4-pilot-test-map.json';
@@ -157,7 +158,9 @@ async function finishUnit(
 		rows: built.outcomes.length,
 		stepPassed: built.outcomes.length - built.failed.length,
 		attempts: built.outcomes.map((outcome) => outcome.attempts),
-		failed: built.failed.map(({ name, diagnostic, body }) => ({ name, diagnostic, body })),
+		failed: built.failed.map(failedCheck),
+		// The implementer's own score: only the checks a judge decided count.
+		...(run.implemented ? checkScore(built.outcomes, built.assembly) : {}),
 		revised,
 		assembly: built.assembly,
 		calls: built.calls,
