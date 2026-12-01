@@ -15,7 +15,7 @@ import type {
 import { solEfforts } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
-import { preferredClaudeRoute } from './preferredClaudeRoute';
+import { preferredClaudeRoute, preferredGeminiRoute } from './preferredClaudeRoute';
 import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 import { geminiOverflowRungs } from './trackerEscalation';
@@ -76,21 +76,58 @@ export function trackerModelRoute(
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ): ClaudeRoute {
-	const { preferred, claude, restrictions, cfg, table } = context;
-	const restricted = restrictions.length > 0;
-	if (preferred) return preferredClaudeRoute(item, ladder, restricted, { cfg, table });
+	const restricted = context.restrictions.length > 0;
+	const preferredRoute = preferredProviderRoute(item, ladder, restricted, context);
+	if (preferredRoute) return preferredRoute;
 	const type = trackerTaskType(item);
 	const chosen =
-		configuredTaskRoute(ladder, type, { cfg, claudeOnly: claude }) ??
-		fixedTaskRoute(item, ladder, type, table);
-	if (chosen) return chosen;
-	if (claude || (context.geminiClaudeFallback && type !== 'computer-use'))
+		configuredTaskRoute(ladder, type, { cfg: context.cfg, claudeOnly: context.claude }) ??
+		fixedTaskRoute(item, ladder, type, context.table);
+	if (chosen && (!context.codexExhausted || chosen.steps[0]?.cli !== 'codex')) return chosen;
+	return fallbackModelRoute(item, ladder, { type, restricted, context });
+}
+
+function preferredProviderRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	restricted: boolean,
+	{ preferred, geminiPreferred, geminiPreferredFallback, cfg, table }: SelectionContext
+) {
+	if (geminiPreferred) {
+		const fallback = Boolean(geminiPreferredFallback ?? geminiTaskHold(item));
+		return preferredGeminiRoute(item, ladder, restricted, {
+			cfg,
+			table,
+			geminiPreferredFallback: fallback
+		});
+	}
+	return preferred ? preferredClaudeRoute(item, ladder, restricted, { cfg, table }) : undefined;
+}
+
+function fallbackModelRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	{
+		type,
+		restricted,
+		context
+	}: { type: TrackerTaskType; restricted: boolean; context: SelectionContext }
+): ClaudeRoute {
+	if (context.claude || (context.geminiClaudeFallback && type !== 'computer-use'))
 		return claudeRoute(item, ladder, restricted);
 	if (geminiForTask(item, type, context))
 		return {
 			steps: geminiOverflowRungs(ladder, context.geminiPlacement === 'neon'),
 			why: 'Gemini automatic placement'
 		};
+	if (context.codexExhausted) {
+		const fallback = Boolean(context.geminiPreferredFallback ?? geminiTaskHold(item));
+		return preferredGeminiRoute(item, ladder, restricted, {
+			cfg: context.cfg,
+			table: context.table,
+			geminiPreferredFallback: fallback
+		});
+	}
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
 	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
 }

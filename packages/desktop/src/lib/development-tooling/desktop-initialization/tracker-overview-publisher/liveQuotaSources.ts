@@ -23,6 +23,14 @@ export function liveQuotaSources(): QuotaSource[] {
 					now,
 					Math.min(...relevant.map(({ left }) => left))
 				).catch(() => {});
+				if (provider === 'codex') {
+					const worst = [...limits].sort((a, b) => a.left - b.left)[0];
+					await publishCodexRateLimits(now, {
+						usedPercent: Math.min(100, Math.max(0, 100 - worst.left)),
+						creditsBalance: subscription.credits,
+						resetsAt: worst.resetsAt
+					}).catch(() => {});
+				}
 			}
 			return subscription;
 		}
@@ -48,12 +56,23 @@ export function startQuotaRefresh(sources: QuotaSource[] = liveQuotaSources()): 
 
 /** Tracker consumes the same local quota observation without exporting the account identity. */
 async function publishQuotaPressure(provider: string, at: number, percent: number) {
+	await writeQuotaCacheFile(`${provider}.json`, [at, percent]);
+}
+
+async function publishCodexRateLimits(
+	at: number,
+	snapshot: { usedPercent: number; creditsBalance: string | null; resetsAt: string | null }
+) {
+	await writeQuotaCacheFile('codex-rate-limits.json', { at, ...snapshot });
+}
+
+async function writeQuotaCacheFile(filename: string, payload: unknown) {
 	const directory = join(homedir(), '.cache', 'harness', 'tracker-quota');
 	await mkdir(directory, { recursive: true, mode: 0o700 });
-	const temp = join(directory, `${provider}-${randomUUID()}.tmp`);
+	const temp = join(directory, `${filename}-${randomUUID()}.tmp`);
 	try {
-		await writeFile(temp, JSON.stringify([at, percent]), { mode: 0o600, flag: 'wx' });
-		await rename(temp, join(directory, `${provider}.json`));
+		await writeFile(temp, JSON.stringify(payload), { mode: 0o600, flag: 'wx' });
+		await rename(temp, join(directory, filename));
 	} finally {
 		await unlink(temp).catch(() => {});
 	}

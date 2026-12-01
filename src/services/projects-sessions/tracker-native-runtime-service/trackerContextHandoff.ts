@@ -84,15 +84,20 @@ async function progressHandoff(
 		const confirmed = await requestHandoff(
 			store,
 			driver,
-			{ pane, id, cli: attempt.cli, now },
+			{ pane, id, cli: attempt.cli, now, reason: target.reason },
 			signal
 		);
-		alert(
-			confirmed ? 'Requested a handoff note.' : 'Handoff prompt submission could not be verified.'
-		);
+		alert(handoffRequestedNote(confirmed, target.reason));
 		return;
 	}
 	await finishHandoff({ store, driver, items, now }, { target, attempt }, signal);
+}
+
+function handoffRequestedNote(confirmed: boolean, reason?: TrackerHandoffTarget['reason']) {
+	if (!confirmed) return 'Handoff prompt submission could not be verified.';
+	return reason === 'codex-quota'
+		? 'Codex quota reached 100%; requested checkpoint+stop handoff to preferred provider.'
+		: 'Requested a handoff note.';
 }
 
 async function finishHandoff(
@@ -175,10 +180,11 @@ async function closeHandoff(
 
 function handoffAttempt(
 	store: TrackerPersistenceService,
-	{ pane, id, runId }: TrackerHandoffTarget,
+	{ pane, id, runId, reason }: TrackerHandoffTarget,
 	now: number
 ): TrackerHandoffAttempt | undefined {
-	if (!runId || pane.attached || now - pane.activity < sessionHealthInterval) return undefined;
+	const wait = reason !== 'codex-quota' && now - pane.activity < sessionHealthInterval;
+	if (!runId || pane.attached || wait) return undefined;
 	const cli = panes.idlePrompt(pane);
 	const ownership = handoffRunOwnership(store, { id, runId, pane });
 	return cli && ownership ? { cli, runId, ...ownership } : undefined;
@@ -187,11 +193,20 @@ function handoffAttempt(
 async function requestHandoff(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	{ pane, id, cli, now }: { pane: WatchdogPane; id: string; cli: 'codex' | 'claude'; now: number },
+	input: {
+		pane: WatchdogPane;
+		id: string;
+		cli: 'codex' | 'claude';
+		now: number;
+		reason?: TrackerHandoffTarget['reason'];
+	},
 	signal: AbortSignal
 ): Promise<boolean> {
+	const { pane, id, cli, now, reason } = input;
 	const key = handoffKey(pane);
 	store.writeMeta({ [key]: String(now) });
-	const message = `Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item with the same model in a fresh session. Preserve the worktree.`;
+	const lead = reason === 'codex-quota' ? 'Codex quota reached 100% — do not spend credits. ' : '';
+	const next = reason === 'codex-quota' ? 'on the preferred provider' : 'with the same model';
+	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
 	return driver.nudge({ pane, cli, message, id: key, itemId: id }, signal);
 }

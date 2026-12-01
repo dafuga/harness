@@ -9,11 +9,11 @@ import {
 	trackerTaskRoute
 } from './classifyTrackerTask';
 import {
-	replacesPin,
 	activePreferenceEnd,
 	claudeOnly,
 	claudePreferenceNote,
-	switchedSelection
+	geminiPreferenceNote,
+	switchedPinSelection
 } from './preferredClaudeRoute';
 import type {
 	TrackerLadderConfig,
@@ -42,8 +42,12 @@ export function trackerSelectionContext(
 	options: TrackerModelSelectionOptions
 ): SelectionContext {
 	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
+	const geminiPreferred = activePreferenceEnd(options.geminiPreferredUntil, options.now);
 	return {
 		preferred,
+		geminiPreferred,
+		geminiPreferredFallback: options.geminiPreferredFallback,
+		codexExhausted: options.codexExhausted,
 		kind: classifyTrackerTask(item),
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),
@@ -80,10 +84,13 @@ function pinnedSelection(
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ) {
-	const { kind, size, preferred, cfg, table } = context;
+	const { kind, size } = context;
 	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
-	if (preferred && replacesPin(item, rung, { ...context, ladder }))
-		return switchedSelection(item, ladder, { kind, until: preferred, cfg, table });
+	const switched = switchedPinSelection(item, rung, ladder, {
+		...context,
+		geminiPreferredFallback: Boolean(context.geminiPreferredFallback ?? geminiTaskHold(item))
+	});
+	if (switched) return switched;
 	const raised = raisedPinReason(item, rung, context);
 	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };
 	const replacement = trackerModelRoute(item, ladder, {
@@ -105,27 +112,22 @@ function automaticSelection(
 	context: SelectionContext,
 	{ cfg, history, evidence }: TrackerModelSelectionOptions
 ) {
-	const { kind, size, claude, preferred } = context;
+	const { kind, size, claude, preferred, geminiPreferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
-	if (plan.why === 'Gemini automatic placement') {
+	if (plan.why === 'Gemini automatic placement')
 		return {
 			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
 			kind,
 			reason: plan.why
 		};
-	}
-	const learned = preferred ? { index: 0, why: [] } : adjustByHistory(plan.steps, history, cfg);
+	const learned =
+		preferred || geminiPreferred
+			? { index: 0, why: [] }
+			: adjustByHistory(plan.steps, history, cfg);
 	const climbed = climbedStep(plan.steps, evidence);
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
-	const type = trackerTaskType(item);
-	const escalation = ['computer-use', 'deploy'].includes(type)
-		? undefined
-		: trackerEscalation(evidence, {
-				ladder,
-				cfg: type === 'hard' ? cfg : undefined,
-				claudeOnly: claude
-			});
+	const escalation = automaticEscalation(item, ladder, context, { cfg, evidence });
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];
@@ -138,10 +140,27 @@ function automaticSelection(
 	};
 }
 
+function automaticEscalation(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	{ claude }: SelectionContext,
+	{ cfg, evidence }: Pick<TrackerModelSelectionOptions, 'cfg' | 'evidence'>
+) {
+	const type = trackerTaskType(item);
+	return ['computer-use', 'deploy'].includes(type)
+		? undefined
+		: trackerEscalation(evidence, {
+				ladder,
+				cfg: type === 'hard' ? cfg : undefined,
+				claudeOnly: claude
+			});
+}
+
 function routeNotes(
 	{ why }: ClaudeRoute,
-	{ claude, preferred, geminiClaudeFallback }: SelectionContext
+	{ claude, preferred, geminiPreferred, geminiClaudeFallback }: SelectionContext
 ) {
+	if (geminiPreferred) return [why, geminiPreferenceNote(geminiPreferred)];
 	if (preferred) return [why, claudePreferenceNote(preferred)];
 	if (geminiClaudeFallback) return [why, 'Claude fallback while Gemini and Codex are unavailable'];
 	return [why, claude ? resetWindowNote : ''];

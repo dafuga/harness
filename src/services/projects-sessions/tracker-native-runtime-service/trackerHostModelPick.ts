@@ -19,9 +19,11 @@ import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
+import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import {
 	trackerClaudePreferredSince,
-	trackerClaudePreferredUntil
+	trackerClaudePreferredUntil,
+	trackerGeminiPreferredUntil
 } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
 import { trackerProviderHold } from './trackerProviderHolds';
@@ -99,19 +101,45 @@ function hostSelection(
 			gemini && local
 				? localGeminiPlacement(store, table?.defaultGemini, { now: at, platform })
 				: undefined;
+		const fallback =
+			local && !geminiPlacement && !!table?.defaultGemini && claudeFallbackAvailable(store, at);
 		return {
 			cfg: {
 				autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: !!geminiPlacement } }
 			},
 			now: at,
 			geminiPlacement,
-			geminiClaudeFallback:
-				local && !geminiPlacement && !!table?.defaultGemini && claudeFallbackAvailable(store, at),
+			geminiClaudeFallback: fallback,
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			geminiPreferredUntil: trackerGeminiPreferredUntil(store, at),
+			geminiPreferredFallback: hostGeminiUnavailable(store, {
+				local,
+				configured: Boolean(gemini),
+				now: at,
+				platform
+			}),
+			codexExhausted: isCodexRateLimitExhausted(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: table
 		};
 	};
+}
+
+function hostGeminiUnavailable(
+	store: TrackerPersistenceService,
+	{
+		local,
+		configured,
+		now,
+		platform
+	}: { local: boolean; configured: boolean; now: number; platform: typeof process.platform }
+) {
+	if (!local) return false;
+	return (
+		!configured ||
+		Boolean(trackerProviderHold(store, 'gemini', now)) ||
+		(platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null)
+	);
 }
 
 function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {

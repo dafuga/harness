@@ -8,6 +8,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
 import { trackerQuotaRemaining } from './trackerQuotaReading';
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 
@@ -68,6 +69,8 @@ export function trackerProviderHold(
 	now: number
 ): string | null {
 	if (trackerQuotaHold(store, cli)) return `${cli} quota exhausted on ${store.node}`;
+	if (cli === 'codex' && isCodexRateLimitExhausted(store, now))
+		return `codex quota exhausted on ${store.node}`;
 	if (cli === 'gemini' && trackerQuotaRemaining(cli, now) === 0)
 		return `gemini quota exhausted on ${store.node}`;
 	const pause = trackerCodexPause(store, now);
@@ -76,12 +79,13 @@ export function trackerProviderHold(
 		: null;
 }
 
-/** The exhaustion notice on a screen. Warnings that say work continues on credits do not count. */
+/** The exhaustion notice on a screen. Codex never falls back to credits; Claude warnings still ignore credits. */
 export function trackerQuotaNotice(screen: string, cli: TrackerProvider): string | null {
 	const lines = screen.replace(styles, '').split('\n');
 	const found = lines.find(
 		(line, index) =>
-			notices[cli].test(line) && !creditWarning.test(`${line} ${lines[index + 1]?.trim() ?? ''}`)
+			notices[cli].test(line) &&
+			(cli === 'codex' || !creditWarning.test(`${line} ${lines[index + 1]?.trim() ?? ''}`))
 	);
 	return found?.trim() ?? null;
 }
@@ -96,6 +100,8 @@ export async function watchTrackerQuota(
 	}: { tmux?: TrackerTmuxAdapter; runs: readonly TrackerRunReceipt[]; now: number },
 	signal: AbortSignal
 ): Promise<void> {
+	await watchCodexRateLimits(store, { now, signal }).catch(() => {});
+	signal.throwIfAborted();
 	const names = runs.flatMap(({ tmux: name }) =>
 		name && trackerWatchdogSessionName.test(name) ? [name] : []
 	);
