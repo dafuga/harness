@@ -6,7 +6,6 @@ import type {
 // @harness-uid u_5hr7siszzq
 import {
 	classifyTrackerTask,
-	sizeOf,
 	trackerTaskRoute
 } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
@@ -16,12 +15,15 @@ import { trackerMachineSample } from '../tracker-native-runtime-service/trackerF
 
 const runnerAge = 120_000;
 const lightKinds = new Set(['docs', 'chore', 'triage']);
-const browserWork = /\b(browser|playwright|e2e)\b/i;
-const buildWork = /^(?:please\s+)?(?:run|start|execute)\b[^\n.!?]*\b(?:builds?|tests?|suites?)\b/i;
+const browserWork = /\b(?:playwright|e2e)\b/i;
+const buildWork =
+	/^(?:please\s+)?(?:run|start|execute|verify)\b[^\n.!?]*\b(?:builds?|tests?|suites?|releases?|checks?|simulators?)\b/i;
+const simulatorWork = /\bsimulators?\b/i;
 const desktopChrome = /\b(?:chrome|chromium|cdp)\b/i;
 
 /** Desktop computer-use requires the primary Mac's browser and session. */
-export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undefined {
+export function trackerPinnedLaunchHost(item: TrackerModelItem): string | undefined {
+	if (browserWork.test(item.title ?? '')) return 'harbor-mbp-2';
 	if (
 		trackerTaskRoute(item) === 'computer-use' ||
 		desktopChrome.test(`${item.title ?? ''} ${item.notes ?? ''}`)
@@ -45,7 +47,7 @@ export function trackerLaunchPlacement(
 	if (!project) return undefined;
 	const sessionSlots = launcherNodes(
 		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
+		{ project, onlyNode: trackerPinnedLaunchHost(item) },
 		reserved
 	);
 	if (!sessionSlots.size) return undefined;
@@ -60,10 +62,10 @@ export function trackerLaunchPlacement(
 	});
 	const best = placement.ranked.find(({ fits }) => fits);
 	if (!best) return undefined;
-	const reasons = best.reasons.slice(0, 2).join('; ');
+	const reasons = best.reasons.slice(0, 2).join('. ');
 	return {
 		node: best.node,
-		why: `${work.label} work; ${reasons}`,
+		why: `${work.label} work. ${reasons}`,
 		demand: { cores: placement.needs_cores, ramGB: placement.needs_ram_gb }
 	};
 }
@@ -100,25 +102,15 @@ function launcherNodes(
 
 function workShape(item: TrackerModelItem, cli: string) {
 	const kind = classifyTrackerTask(item);
-	const browser = browserWork.test(`${item.title ?? ''} ${item.notes ?? ''}`);
-	const heavy =
-		browser ||
-		kind === 'hard' ||
-		kind === 'refactor' ||
-		buildWork.test(item.title ?? '') ||
-		sizeOf(item) === 'large';
+	const title = item.title ?? '';
+	const browser = browserWork.test(title);
+	const heavy = browser || buildWork.test(title) || simulatorWork.test(title);
 	const light = !heavy && lightKinds.has(kind);
 	return {
 		heavy,
-		light,
 		kind: placementKind({ browser, heavy, light, cli }),
-		label: `${weight(heavy, light)} ${kind}`
+		label: heavy ? 'CPU-heavy' : 'memory-heavy agent'
 	};
-}
-
-function weight(heavy: boolean, light: boolean): string {
-	if (heavy) return 'heavy';
-	return light ? 'light' : 'normal';
 }
 
 function placementKind(work: {

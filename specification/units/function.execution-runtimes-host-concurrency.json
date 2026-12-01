@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "function.execution-runtimes-host-concurrency",
+	"uid": "u_n4alnymclf",
+	"kind": "function",
+	"title": "hostConcurrency",
+	"responsibility": "Validate the agent and check counts published for a host, and carry an optional explanation when agent admissions pause.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/core/execution-runtimes/hostConcurrency.ts",
+			"src/core/execution-runtimes/hostConcurrency.types.ts"
+		],
+		"symbols": ["hostConcurrencySchema", "HostConcurrency", "HostConcurrency"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "hostConcurrencySchema",
+				"type": "unknown",
+				"description": "Zod schema for nonnegative integer current and target counts for agents and checks, with an optional admission reason."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/core/execution-runtimes/hostConcurrency.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/core/execution-runtimes/hostConcurrency.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
