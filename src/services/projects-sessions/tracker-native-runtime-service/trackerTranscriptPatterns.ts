@@ -1,4 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
+import { createHash } from 'node:crypto';
+
 const formats = {
 	'Google OAuth client secret': /\bGOCSPX-[A-Za-z0-9_-]{20,160}(?![A-Za-z0-9_-])/u,
 	'Google API key': /\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/u,
@@ -16,13 +18,47 @@ const formats = {
 	'Private key': /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\s*(?:\\[rn]\s*)*[A-Za-z0-9+/]{16}/u
 } as const;
 
-/** Return the type and latest byte position of each format, without returning matched text. */
-export function trackerTranscriptMatches(bytes: Buffer, offset: number) {
+/** SHA-256 of keys Stripe prints in its own public repositories, so they are nobody's secret. */
+const publishedSamples: ReadonlySet<string> = new Set([
+	// The test key in the stripe-php v7.0.0 README.
+	'f2d6ca16515033e5dce14eba840b979d27b5cbae24bb3e5bf484339667f86397'
+]);
+/** Every private key block starts alike, so its match cannot tell two keys apart. */
+const unidentified: ReadonlySet<string> = new Set(['Private key']);
+
+export const trackerSecretTypes = Object.keys(formats);
+
+/**
+ * Return the type, latest byte position and digest of each distinct value, without returning
+ * matched text. Positions rise within a type, and published samples are skipped.
+ */
+export function trackerTranscriptMatches(
+	bytes: Buffer,
+	offset: number,
+	samples = publishedSamples
+) {
 	const text = bytes.toString('latin1');
 	return Object.entries(formats).flatMap(([type, pattern]) => {
-		let start: number | undefined;
-		for (const match of text.matchAll(new RegExp(pattern, pattern.flags + 'g')))
-			start = match.index;
-		return start === undefined ? [] : [{ type, byte: offset + start }];
+		const latest = new Map<string | undefined, number>();
+		for (const match of text.matchAll(new RegExp(pattern, pattern.flags + 'g'))) {
+			const digest = valueDigest(match[0]);
+			if (!samples.has(digest))
+				latest.set(unidentified.has(type) ? undefined : digest, match.index);
+		}
+		return [...latest]
+			.sort(([, first], [, second]) => first - second)
+			.map(([digest, start]) => ({ type, byte: offset + start, ...(digest && { digest }) }));
 	});
+}
+
+/** The digest of the value that starts these bytes, for a format whose match identifies it. */
+export function trackerTranscriptDigest(bytes: Buffer, type: string): string | undefined {
+	const pattern = Object.entries(formats).find(([name]) => name === type)?.[1];
+	if (!pattern || unidentified.has(type)) return undefined;
+	const match = new RegExp(pattern, pattern.flags + 'y').exec(bytes.toString('latin1'));
+	return match ? valueDigest(match[0]) : undefined;
+}
+
+function valueDigest(value: string): string {
+	return createHash('sha256').update(value).digest('hex');
 }

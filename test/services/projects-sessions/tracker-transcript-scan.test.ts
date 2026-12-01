@@ -1,13 +1,30 @@
-import { appendFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { expect, test } from 'vitest';
-import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
-import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
-import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
+import { createHash } from 'node:crypto';
+import { appendFileSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import type * as FsPromises from 'node:fs/promises';
+import { expect, test, vi } from 'vitest';
 import { trackerTranscriptMatches } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns';
-import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { withTranscriptScanner } from '../../support/trackerTranscriptScanner';
+import type { TranscriptScanner } from '../../support/trackerTranscriptScanner.types';
+
+// macOS can give a volume a new device number at a reboot.
+const device = vi.hoisted(() => ({ renumbered: 0 }));
+vi.mock('node:fs/promises', async (importOriginal) => {
+	const real = await importOriginal<typeof FsPromises>();
+	const open = async (...input: Parameters<typeof real.open>) => {
+		const file = await real.open(...input);
+		const stat = file.stat.bind(file);
+		const renumber = async () => {
+			const found = await stat();
+			found.dev += device.renumbered;
+			return found;
+		};
+		return Object.assign(file, { stat: renumber });
+	};
+	return { ...real, open };
+});
+
+const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 const formats = [
 	['Google OAuth client secret', 'GOCSPX-' + 'A'.repeat(24)],
@@ -26,7 +43,7 @@ const formats = [
 
 test.each(formats)('reports a synthetic %s by type and byte only', (type, dummy) => {
 	const hits = trackerTranscriptMatches(Buffer.from('😀 ' + dummy), 25);
-	expect(hits).toEqual([{ type, byte: 30 }]);
+	expect(hits).toMatchObject([{ type, byte: 30 }]);
 	expect(JSON.stringify(hits).includes(dummy)).toBe(false);
 });
 
@@ -35,129 +52,139 @@ test('ignores prefix references, Stripe publishable keys and standalone Twilio i
 	expect(trackerTranscriptMatches(Buffer.from(text + ' AC' + 'a'.repeat(32)), 0)).toEqual([]);
 });
 
-const awaitingReview = 'awaiting Chief of Staff review';
+test('skips a published sample and returns each other distinct value once', () => {
+	const [sample, real, other] = ['S', 'R', 'T'].map((letter) => 'sk_test_' + letter.repeat(24));
+	const text = [real, sample, other, real, sample].join(' ');
+	const hits = trackerTranscriptMatches(Buffer.from(text), 0, new Set([digest(sample)]));
+	const type = 'Stripe API key';
+	expect(hits).toEqual([
+		{ type, byte: text.indexOf(other), digest: digest(other) },
+		{ type, byte: text.lastIndexOf(real), digest: digest(real) }
+	]);
+});
 
-test('watchdog flags the launched item and reopens a closed rotation on a new hit', () =>
+const awaitingReview = 'awaiting Chief of Staff review';
+const secret = formats[0][1];
+const another = secret.replaceAll('A', 'B');
+
+test('watchdog flags the launched item and reopens a closed rotation on a new value', () =>
 	measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
 		'redacted-transcript-watchdog',
-		() => withTempDir('harness-transcript-', proveWatchdog)
+		() =>
+			withTranscriptScanner(async (scanner) => {
+				const rotation = await proveFirstExposure(scanner);
+				await scanner.done(rotation);
+				await scanner.tick();
+				expect(await scanner.item(rotation)).toMatchObject({ status: 'done' });
+				expect(scanner.alerts()).toHaveLength(0);
+				// The new value sits before a repeat of the answered one, in the same read.
+				scanner.write(another + ' ' + secret);
+				await scanner.tick();
+				expect(scanner.alerts()).toHaveLength(1);
+				expect(await scanner.item(rotation)).toMatchObject({
+					status: 'open',
+					needs_daniel: false,
+					review_status: awaitingReview
+				});
+				expectNoValue(scanner, another);
+			})
 	));
 
-async function proveWatchdog(root: string) {
-	const database = new DatabaseSync(':memory:');
-	const config = transcriptOnlyConfig(root);
-	const create = () =>
-		new TrackerNativeRuntimeService(database, { ...trackerNodeRuntime(config), now: () => 1 });
-	const itemId = 'abc123def4';
-	const runtime = create();
-	runtime.store.appendLocal({ itemId, fields: { title: 'Fixture', kind: 'task', status: 'open' } });
-	const log = join(root, '00000000-0000-0000-0000-000000000001.jsonl');
-	const signal = new AbortController().signal;
-	const dummy = formats[0][1];
-	try {
-		expect(await runtime.watchdog!.inspect(null, signal)).toMatchObject({
-			available: false,
-			sessions: [],
-			recovery: []
-		});
+test.each([
+	['the same value is written again', 0],
+	['a reboot renumbers the device', 1]
+])('an answered exposure stays answered when %s', (_, renumbered) =>
+	withTranscriptScanner(async (scanner) => {
+		const rotation = await proveFirstExposure(scanner);
+		await scanner.done(rotation);
+		try {
+			device.renumbered = renumbered;
+			if (!renumbered) scanner.write(secret);
+			scanner.restart();
+			await scanner.tick();
+			await scanner.tick();
+			expect(await scanner.items()).toHaveLength(2);
+			expect(await scanner.item(rotation)).toMatchObject({ status: 'done' });
+			expect(scanner.alerts()).toHaveLength(0);
+		} finally {
+			device.renumbered = 0;
+		}
+	})
+);
 
-		writeFileSync(
-			log,
-			JSON.stringify({ type: 'session_meta', instructions: 'x'.repeat(180_000) }) +
-				'\n' +
-				JSON.stringify({
-					prompt: `Read your brief at /fixture/brief.md and do that work. Your tracker item is ${itemId}.`
-				}) +
-				'\n'
-		);
-		await runtime.watchdog!.tick(signal);
-		appendFileSync(log, JSON.stringify({ type: 'tool_output', text: dummy }) + '\n');
-		const restarted = create();
-		await restarted.watchdog!.tick(signal);
-		await restarted.watchdog!.tick(signal);
-		const response = await restarted.items.handle(
-			new Request('http://fixture.invalid/items?status=all')
-		);
-		const items = await response.json();
-		expect(items).toHaveLength(2);
-		// The watchdog's asks wait for Chief of Staff; nothing reaches Daniel yet.
-		const held = { needs_daniel: false, question: null, review_status: awaitingReview };
-		expect(items).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ id: itemId, ...held }),
-				expect.objectContaining({
-					title: expect.stringContaining('Rotate exposed Google OAuth client secret'),
-					...held
-				})
-			])
-		);
-		// Test the actual durable operation journal, including Tracker notes and flags.
-		expect(JSON.stringify(restarted.store.opsSince(0, 100)).includes(dummy)).toBe(false);
-		await assertNewExposureReopens(restarted, { itemId, log, signal, dummy }, items);
-	} finally {
-		database.close();
-	}
-}
+test('records the previous release saved under another device number are carried over', () =>
+	withTranscriptScanner(async (scanner) => {
+		scanner.write(secret);
+		const rotation = saveDeviceKeyedRecords(scanner);
+		await scanner.tick();
+		expect(await scanner.items()).toHaveLength(1);
+		scanner.write(secret);
+		await scanner.tick();
+		expect(await scanner.items()).toHaveLength(1);
+		expect(await scanner.item(rotation)).toMatchObject({ status: 'done' });
+		expect(scanner.alerts()).toHaveLength(0);
+		scanner.write(another);
+		await scanner.tick();
+		expect(await scanner.items()).toHaveLength(2);
+	}));
 
-function transcriptOnlyConfig(root: string) {
-	const file = join(root, 'tracker.json');
-	const syncSecretFile = join(root, 'sync');
-	writeFileSync(syncSecretFile, 'synthetic-tracker-sync-key', { mode: 0o600 });
-	writeFileSync(
-		file,
-		JSON.stringify({
-			version: 1,
-			node: 'fixture-node',
-			role: 'hub',
-			apiPort: 49291,
-			syncPort: 49292,
-			database: join(root, 'journal'),
-			syncSecretFile,
-			legacyFenceFile: join(root, 'fence'),
-			hostEffects: {
-				mode: 'active',
-				checkpoint: 'fixture',
-				watchdog: { transcriptRoots: [root] }
-			}
-		}),
-		{ mode: 0o600 }
-	);
-	return loadTrackerNodeConfig(file);
-}
-
-async function assertNewExposureReopens(
-	runtime: TrackerNativeRuntimeService,
-	{
-		itemId,
-		log,
-		signal,
-		dummy
-	}: { itemId: string; log: string; signal: AbortSignal; dummy: string },
-	items: { id: string }[]
-) {
-	const rotation = items.find(({ id }) => id !== itemId)!;
-	const target = 'http://fixture.invalid/items/' + rotation.id;
-	const alerts = () =>
-		runtime.watchdog!.alerts().filter(({ kind }) => kind.startsWith('credential exposure:'));
-	expect(alerts()).toHaveLength(1);
-	const completed = await runtime.items.handle(
-		new Request(target + '/done', { method: 'POST', body: '{"force":true}' })
-	);
-	expect(completed.ok).toBe(true);
-	await runtime.watchdog!.tick(signal);
-	const unchanged = await runtime.items.handle(new Request(target));
-	expect(await unchanged.json()).toMatchObject({ status: 'done' });
-	expect(alerts()).toHaveLength(0);
-	const anotherDummy = dummy.replaceAll('A', 'B');
-	appendFileSync(log, JSON.stringify({ type: 'tool_output', text: anotherDummy }) + '\n');
-	await runtime.watchdog!.tick(signal);
-	const reopened = await runtime.items.handle(new Request(target));
-	expect(alerts()).toHaveLength(1);
-	expect(await reopened.json()).toMatchObject({
-		status: 'open',
-		needs_daniel: false,
-		review_status: awaitingReview
+/** The on-disk records of the release before this one, for a fully read and answered transcript. */
+function saveDeviceKeyedRecords({ log, runtime }: TranscriptScanner) {
+	const { dev, ino, size } = statSync(log);
+	const identity = digest(JSON.stringify([log, dev + 1, ino]));
+	const event = digest(identity + ':' + formats[0][0]);
+	const itemId = event.slice(0, 10);
+	const fields = { title: 'Rotate exposed Fixture', kind: 'task', status: 'done' };
+	runtime().store.appendLocal({ itemId, fields });
+	runtime().store.writeMeta({
+		['tracker_secret_scan:' + identity]: String(size),
+		['tracker_secret_report:' + event]: String(readFileSync(log).indexOf(secret))
 	});
-	expect(JSON.stringify(runtime.store.opsSince(0, 100)).includes(anotherDummy)).toBe(false);
+	return itemId;
+}
+
+function expectNoValue({ runtime }: TranscriptScanner, value: string) {
+	// Test the actual durable operation journal, including Tracker notes and flags.
+	expect(JSON.stringify(runtime().store.opsSince(0, 100)).includes(value)).toBe(false);
+}
+
+/** One launched session prints a secret: the source is flagged and a rotation item is made. */
+async function proveFirstExposure(scanner: TranscriptScanner) {
+	const itemId = 'abc123def4';
+	const fields = { title: 'Fixture', kind: 'task', status: 'open' };
+	scanner.runtime().store.appendLocal({ itemId, fields });
+	expect(await scanner.runtime().watchdog!.inspect(null, scanner.signal)).toMatchObject({
+		available: false,
+		sessions: [],
+		recovery: []
+	});
+	writeFileSync(
+		scanner.log,
+		JSON.stringify({ type: 'session_meta', instructions: 'x'.repeat(180_000) }) +
+			'\n' +
+			JSON.stringify({
+				prompt: `Read your brief at /fixture/brief.md and do that work. Your tracker item is ${itemId}.`
+			}) +
+			'\n'
+	);
+	await scanner.tick();
+	appendFileSync(scanner.log, JSON.stringify({ type: 'tool_output', text: secret }) + '\n');
+	scanner.restart();
+	await scanner.tick();
+	await scanner.tick();
+	const items = await scanner.items();
+	expect(items).toHaveLength(2);
+	// The watchdog's asks wait for Chief of Staff; nothing reaches Daniel yet.
+	const held = { needs_daniel: false, question: null, review_status: awaitingReview };
+	const title = expect.stringContaining('Rotate exposed Google OAuth client secret');
+	expect(items).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({ id: itemId, ...held }),
+			expect.objectContaining({ title, ...held })
+		])
+	);
+	expectNoValue(scanner, secret);
+	expect(scanner.alerts()).toHaveLength(1);
+	return items.find(({ id }) => id !== itemId)!.id;
 }
