@@ -54,6 +54,8 @@ function weakProofProblem(body: string, values: readonly unknown[]): string | un
 				shown +
 				' when nothing is found, so the assertion passes even when the probe finds nothing. Remove the fallback and first prove the probe found the real element (expect(match).not.toBeNull(), or expect(html).toContain("<select")).'
 			);
+	if (body.split(/\bmount\(/).length > 2)
+		return 'The body mounts twice. A second mount is a new component, so it proves nothing about a change. Mount once, then change the prop with await page.evaluate(() => (globalThis as any).contractSetProp("name.inner", value)).';
 	const lines = body.split('\n').map((line) => line.trim());
 	const repeated = lines.find(
 		(line) => line.startsWith('expect(') && lines.filter((other) => other === line).length > 2

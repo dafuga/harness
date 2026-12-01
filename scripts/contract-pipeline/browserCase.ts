@@ -6,9 +6,11 @@ import { basename, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect } from 'vite';
 
-/** Function props that return a value, child content as HTML, two-way props, the starting address. */
+/** Function props that return, resolve or reject, child content as HTML, two-way props, the starting address. */
 type MountOptions = {
 	returns?: Record<string, unknown>;
+	resolves?: Record<string, unknown>;
+	rejects?: Record<string, string>;
 	snippets?: Record<string, string>;
 	bindings?: string[];
 	path?: string;
@@ -158,14 +160,16 @@ const place = (props, path, value) => {
   for (const key of keys.slice(0, -1)) owner = owner[key] ??= {};
   owner[keys.at(-1)] = value;
 };
-globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snippets = {}, bindings = []}) => {
+globalThis.__contractMount = async ({file, props, callbacks, returns = {}, resolves = {}, rejects = {}, snippets = {}, bindings = []}) => {
   const {default: Component} = await import(/* @vite-ignore */ file);
-  for (const name of new Set([...callbacks, ...Object.keys(returns)])) {
+  const answers = [returns, resolves, rejects].flatMap((given) => Object.keys(given));
+  for (const name of new Set([...callbacks, ...answers])) {
     globalThis.contractCalls[name] = [];
     place(props, name, (...args) => {
       const safe = args.map((arg) => arg instanceof Event ? {type: arg.type, defaultPrevented: arg.defaultPrevented} : arg);
       globalThis.contractCalls[name].push(safe);
-      return returns[name];
+      if (name in rejects) return Promise.reject(new Error(rejects[name]));
+      return name in resolves ? Promise.resolve(resolves[name]) : returns[name];
     });
   }
   for (const [name, html] of Object.entries(snippets))
@@ -180,11 +184,18 @@ globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snipp
         });
       anchor.before(holder.content);
     });
-  for (const name of bindings) {
-    const write = (value) => { bound.set(name, value); globalThis.contractBound[name] = value; };
-    write(props[name]);
-    Object.defineProperty(props, name, {enumerable: true, get: () => bound.get(name), set: write});
+  for (const name of new Set([...Object.keys(props), ...bindings])) {
+    const record = bindings.includes(name);
+    const set = (value) => { bound.set(name, value); if (record) globalThis.contractBound[name] = value; };
+    set(props[name]);
+    Object.defineProperty(props, name, {enumerable: true, get: () => bound.get(name), ...(record ? {set} : {})});
   }
+  globalThis.contractSetProp = async (path, value) => {
+    const [top, ...rest] = path.split('.');
+    const copy = (node, keys) => keys.length ? {...node, [keys[0]]: copy(node?.[keys[0]], keys.slice(1))} : value;
+    bound.set(top, copy(bound.get(top), rest));
+    await tick();
+  };
   mount(Component, {target: document.querySelector('#contract-target'), props});
   await tick();
 };

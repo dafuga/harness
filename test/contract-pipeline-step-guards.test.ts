@@ -71,6 +71,19 @@ it('refuses shapes that pass without proving the row', () => {
 	);
 });
 
+it('refuses a second mount in one row and allows a live prop change', () => {
+	const again =
+		'await mount("src/A.svelte", { open: true });\nawait mount("src/A.svelte", { open: false });';
+	expect(bodyProblem(again + '\nexpect(await count(page)).toBe(0);', browser)).toContain(
+		'mounts twice'
+	);
+	const live =
+		'await mount("src/A.svelte", { open: true });\n' +
+		'await page.evaluate(() => (globalThis as any).contractSetProp("open", false));\n' +
+		'expect(await page.locator("dialog").count()).toBe(0);';
+	expect(bodyProblem(live, browser)).toBe(undefined);
+});
+
 it('returns what a body printed and removes the print once the row passed', () => {
 	const output = [
 		' RUN  v3',
