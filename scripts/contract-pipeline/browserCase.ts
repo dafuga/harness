@@ -4,23 +4,34 @@ import { createServer as createHttpServer } from 'node:http';
 import { once } from 'node:events';
 import { basename, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { createServer, searchForWorkspaceRoot } from 'vite';
+import { createServer, searchForWorkspaceRoot, type Connect } from 'vite';
 
+/** Function props that return a JSON value, and child content given as HTML. */
+type MountOptions = { returns?: Record<string, unknown>; snippets?: Record<string, string> };
 type BrowserFixture = {
 	page: Page;
-	mount: (file: string, props?: Record<string, unknown>, callbacks?: string[]) => Promise<void>;
+	mount: (
+		file: string,
+		props?: Record<string, unknown>,
+		callbacks?: string[],
+		options?: MountOptions
+	) => Promise<void>;
 };
 const mountScript = '/__contract_case_mount.js';
 const observedActions = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'drop'];
 
 export async function browserCase(run: (fixture: BrowserFixture) => Promise<void>): Promise<void> {
 	const workspace = process.cwd();
+	// Vite's page client always opens a socket. Serving it from this case's own port keeps cases
+	// that run at the same time off Vite's one fixed default port, where they failed each other.
+	let serve: Connect.Server | undefined;
+	const http = createHttpServer((request, response) => serve?.(request, response));
 	const server = await createServer({
 		root: workspace,
 		server: {
 			middlewareMode: true,
 			watch: null,
-			hmr: false,
+			hmr: { server: http },
 			fs: { allow: [workspace, searchForWorkspaceRoot(workspace)] }
 		},
 		appType: 'custom',
@@ -43,7 +54,7 @@ export async function browserCase(run: (fixture: BrowserFixture) => Promise<void
 			}
 		]
 	});
-	const http = createHttpServer(server.middlewares);
+	serve = server.middlewares;
 	try {
 		http.listen(0, '127.0.0.1');
 		await once(http, 'listening');
@@ -94,8 +105,8 @@ async function runInBrowser(
 		}, observedActions);
 		await run({
 			page,
-			mount: (file, props = {}, callbacks = []) =>
-				mount(page, workspace, url, file, props, callbacks)
+			mount: (file, props = {}, callbacks = [], options = {}) =>
+				mount(page, workspace, url, file, { props, callbacks, ...options })
 		});
 		if (!(await page.evaluate(() => Boolean((globalThis as any).__contractTrustedActions))))
 			throw new Error('Contract browser case executed no trusted user action.');
@@ -110,8 +121,7 @@ async function mount(
 	workspace: string,
 	url: string,
 	file: string,
-	props: Record<string, unknown>,
-	callbacks: string[]
+	input: MountOptions & { props: Record<string, unknown>; callbacks: string[] }
 ) {
 	const component = resolve(workspace, file);
 	if (
@@ -126,22 +136,35 @@ async function mount(
 		async (input) => {
 			await (globalThis as any).__contractMount(input);
 		},
-		{ file: '/@fs' + component, props, callbacks }
+		{ file: '/@fs' + component, ...input }
 	);
 }
 
 const mountSource = `
 import {mount, tick} from 'svelte';
 globalThis.contractCalls = {};
-globalThis.__contractMount = async ({file, props, callbacks}) => {
+const place = (props, path, value) => {
+  const keys = path.split('.');
+  let owner = props;
+  for (const key of keys.slice(0, -1)) owner = owner[key] ??= {};
+  owner[keys.at(-1)] = value;
+};
+globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snippets = {}}) => {
   const {default: Component} = await import(/* @vite-ignore */ file);
-  for (const name of callbacks) {
+  for (const name of new Set([...callbacks, ...Object.keys(returns)])) {
     globalThis.contractCalls[name] = [];
-    props[name] = (...args) => {
+    place(props, name, (...args) => {
       const safe = args.map((arg) => arg instanceof Event ? {type: arg.type, defaultPrevented: arg.defaultPrevented} : arg);
       globalThis.contractCalls[name].push(safe);
-    };
+      return returns[name];
+    });
   }
+  for (const [name, html] of Object.entries(snippets))
+    place(props, name, (anchor) => {
+      const holder = document.createElement('template');
+      holder.innerHTML = html;
+      anchor.before(holder.content);
+    });
   mount(Component, {target: document.querySelector('#contract-target'), props});
   await tick();
 };
