@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';
+import { adaptBrowserRow } from './browserRowSpecs';
 import { detectLaneFault } from './laneFaults';
 import { checkPlainNodeRenderRow, createSsrHost, type SsrHost } from './nodeRenderCheck';
 import type { LockedRow, LockedTaskDoc, ModuleShadowSummary, RowShadowResult } from './shadowTypes';
@@ -31,13 +33,15 @@ async function evaluateRow(
 	unitId: string,
 	row: LockedRow,
 	info: { kind: string; sources: string[]; typeOnly: boolean; svelteSource?: string },
-	host: SsrHost
+	hosts: { ssr: SsrHost; browser: BrowserRowHost }
 ): Promise<RowShadowResult> {
 	const lane: 'node' | 'browser' = row.evidence?.lane === 'browser' ? 'browser' : 'node';
 	if (info.typeOnly && info.sources[0]) {
 		return proveTypeOnlyRow(unitId, row, info.sources[0]);
 	}
 	if (lane === 'browser') {
+		const spec = adaptBrowserRow(unitId, row);
+		if (spec) return hosts.browser.runRow(unitId, row.caseId, spec);
 		return {
 			unitId,
 			caseId: row.caseId,
@@ -50,7 +54,7 @@ async function evaluateRow(
 	if (fault) return fault;
 
 	if (info.svelteSource) {
-		const rendered = await checkPlainNodeRenderRow(unitId, row, info.svelteSource, host);
+		const rendered = await checkPlainNodeRenderRow(unitId, row, info.svelteSource, hosts.ssr);
 		if (rendered) return rendered;
 	}
 	return {
@@ -83,9 +87,11 @@ export function parseUnitFilter(raw?: string): Set<string> | undefined {
 export async function runShadowRouter(
 	repoRoot: string,
 	tasksDir: string,
-	unitIds?: Set<string>
+	unitIds?: Set<string>,
+	options?: { screenshotsDir?: string }
 ): Promise<ModuleShadowSummary[]> {
-	const host = createSsrHost(repoRoot);
+	const ssr = createSsrHost(repoRoot);
+	const browser = createBrowserRowHost(repoRoot, options?.screenshotsDir);
 	const summaries: ModuleShadowSummary[] = [];
 	try {
 		const files = readdirSync(tasksDir)
@@ -101,7 +107,12 @@ export async function runShadowRouter(
 			const results: RowShadowResult[] = [];
 			for (const row of rows) {
 				results.push(
-					await evaluateRow(doc.module, row, { kind, sources, typeOnly, svelteSource }, host)
+					await evaluateRow(
+						doc.module,
+						row,
+						{ kind, sources, typeOnly, svelteSource },
+						{ ssr, browser }
+					)
 				);
 			}
 			const proven = results.filter((r) => r.verdict === 'proven').length;
@@ -120,7 +131,7 @@ export async function runShadowRouter(
 			});
 		}
 	} finally {
-		await host.close();
+		await Promise.all([ssr.close(), browser.close()]);
 	}
 	return summaries.sort((a, b) => a.unitId.localeCompare(b.unitId));
 }
