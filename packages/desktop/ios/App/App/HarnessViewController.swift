@@ -23,13 +23,19 @@ class HarnessViewController: CAPBridgeViewController {
         view.window?.overrideUserInterfaceStyle = appearance.isLight ? .light : .dark
     }
 
-    #if DEBUG && targetEnvironment(simulator)
     override open func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // UI checks open the Vault over synthetic requests without driving the web view.
-        guard #available(iOS 17.0, *), presentedViewController == nil,
-              ProcessInfo.processInfo.arguments.contains("--vault-ui-test") else { return }
-        HarnessVaultPlugin.present(on: self)
+        guard #available(iOS 17.0, *), presentedViewController == nil else { return }
+        // A computer that launched the app with a pairing offer gets the review screen without a scan.
+        if let offer = PairingHandoff.take() {
+            return HarnessVaultPlugin.present(on: self, pairing: offer)
+        }
+        #if DEBUG && targetEnvironment(simulator)
+        // UI checks open the Vault over synthetic requests, or empty with the move offered, without driving the web view.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--vault-ui-test") || arguments.contains("--vault-move-fixture") {
+            HarnessVaultPlugin.present(on: self)
+        }
+        #endif
     }
-    #endif
 }

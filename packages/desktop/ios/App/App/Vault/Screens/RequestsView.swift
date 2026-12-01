@@ -7,6 +7,7 @@ struct RequestsView: View {
     var close: (() -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @State var reviewing: InboxItem?
+    @State private var moveAvailable = false
 
     private var approvers: [BrokerConnection] {
         model.connections.filter { $0.configuration.role == .approver }
@@ -15,7 +16,9 @@ struct RequestsView: View {
     var body: some View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                if approvers.isEmpty {
+                if model.connections.isEmpty, moveAvailable {
+                    CredentialVaultMoveView(model: model)
+                } else if approvers.isEmpty {
                     ContentUnavailableView("Recovery device", systemImage: "lock.shield",
                         description: Text("Use Settings to restore a verified backup."))
                 } else {
@@ -48,6 +51,7 @@ struct RequestsView: View {
                 }
             }
         }
+        .modifier(CredentialVaultMoveAvailability(model: model, available: $moveAvailable))
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { reviewing = nil }
         }
