@@ -6,7 +6,7 @@ import { suiteSchema } from './contract-tester/caseSchema';
 import { runNodeWorker } from './contract-tester/nodeWorker';
 import { runSuite } from './contract-tester/runSuite';
 
-async function main(args: string[]): Promise<number> {
+export async function runContractTester(args: string[]): Promise<number> {
 	const started = performance.now();
 	const { values, positionals } = parseArgs({
 		args,
@@ -88,7 +88,7 @@ function count(raw: string, max: number): number {
 
 if (import.meta.main) {
 	try {
-		process.exitCode = await main(process.argv.slice(2));
+		process.exitCode = await runContractTester(process.argv.slice(2));
 	} catch (error) {
 		console.error(String(error));
 		process.exitCode = 2;
