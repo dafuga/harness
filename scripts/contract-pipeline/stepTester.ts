@@ -26,20 +26,32 @@ export interface Judged {
 	undecided: string[];
 }
 
+/**
+ * One tester run decides every check of one unit and takes seconds (the largest measured: 8 s).
+ * A run that is still there after this limit is stopped; HARNESS_STEP_TESTER_SECONDS changes it.
+ */
+export function testerLimitMs(env: NodeJS.ProcessEnv = process.env): number {
+	const seconds = Number(env.HARNESS_STEP_TESTER_SECONDS ?? 60);
+	return Number.isFinite(seconds) && seconds >= 1 ? seconds * 1_000 : 60_000;
+}
+
 /** The shared tester's verdict per contract check of one unit, from the checks' data. No model call. */
 export function testerRows(cwd: string, tasks: string, unit: string): TesterRow[] | string {
 	const args = ['scripts/contract-tester.ts', '--experimental', '--shadow', tasks];
+	const timeout = testerLimitMs();
 	const run = spawnSync(process.execPath, [...args, '--units', unit, '--format', 'json'], {
 		cwd,
 		encoding: 'utf8',
-		timeout: 900_000,
+		timeout,
+		killSignal: 'SIGKILL',
 		maxBuffer: 32_000_000
 	});
 	try {
 		const units = JSON.parse(run.stdout) as { unitId: string; rows: TesterRow[] }[];
 		return units.find((entry) => entry.unitId === unit)?.rows ?? [];
 	} catch {
-		return (run.stderr || run.stdout || String(run.error)).slice(-2_000);
+		const stopped = run.signal ? `Stopped after ${timeout / 1_000} s without verdicts. ` : '';
+		return stopped + (run.stderr || run.stdout || String(run.error)).slice(-2_000);
 	}
 }
 

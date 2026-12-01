@@ -20,6 +20,8 @@ export interface RowDataOptions {
 	effort?: 'low' | 'medium';
 	/** How many times an unproven row goes back with the tester's reason, after its first answer. */
 	rounds?: number;
+	/** No new round starts for a unit after this many seconds (default 180). */
+	unitSeconds?: number;
 	callBudget?: number;
 	adapters?: Pick<PipelineAdapters, 'model'>;
 	tester?: Tester;

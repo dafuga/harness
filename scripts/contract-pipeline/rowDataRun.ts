@@ -67,6 +67,7 @@ export function rowDataSettings(env: Record<string, string | undefined> = proces
 		effort: env.HARNESS_ROW_DATA_EFFORT === 'medium' ? ('medium' as const) : ('low' as const),
 		rounds: Math.floor(count('HARNESS_ROW_DATA_ROUNDS', 2, 0)),
 		parallel: Math.floor(count('HARNESS_ROW_DATA_PARALLEL', 3, 1)),
+		unitSeconds: count('HARNESS_ROW_DATA_UNIT_SECONDS', 180, 1),
 		callBudget: count('HARNESS_ROW_DATA_CALL_BUDGET', 0.3, 0.01)
 	};
 }

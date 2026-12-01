@@ -111,9 +111,11 @@ async function fill(run: UnitRun, receipts: StepReceipts): Promise<string | unde
 	if (run.slots.every((slot) => slot.proven)) return undefined;
 	const ask = unitAsk(run, receipts);
 	const last = 1 + (run.options.rounds ?? 2);
+	const stopAt = Date.now() + (run.options.unitSeconds ?? 180) * 1_000;
 	for (run.round = 1; run.round <= last; run.round++) {
 		const open = run.slots.filter((slot) => !slot.proven);
 		if (!open.length) break;
+		if (Date.now() > stopAt) return 'The unit ran out of time; open checks go out without data.';
 		const changed = await answer(run, ask, open);
 		run.options.signal.throwIfAborted();
 		if (!changed) continue;

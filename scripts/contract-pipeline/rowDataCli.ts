@@ -12,7 +12,9 @@ const usage = 'Usage: rowDataCli.ts <tasks-directory> <output-directory> [unit..
  * Environment: HARNESS_ROW_DATA_FORMATS (the tester's format documentation; default
  * scripts/contract-tester/README.md), HARNESS_ROW_DATA_STAGE (contract, the default, or build),
  * HARNESS_ROW_DATA_EFFORT (low or medium), HARNESS_ROW_DATA_ROUNDS (default 2),
- * HARNESS_ROW_DATA_PARALLEL (units at once, default 3), HARNESS_ROW_DATA_CALL_BUDGET.
+ * HARNESS_ROW_DATA_PARALLEL (units at once, default 3), HARNESS_ROW_DATA_CALL_BUDGET,
+ * HARNESS_ROW_DATA_UNIT_SECONDS (no new round for a unit after this, default 180) and
+ * HARNESS_STEP_TESTER_SECONDS (one tester run, default 60).
  */
 export async function runRowDataCommand(argv: string[] = process.argv.slice(2)): Promise<void> {
 	const [tasks, out, ...units] = argv;

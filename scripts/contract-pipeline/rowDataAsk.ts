@@ -34,7 +34,8 @@ export function unitAsk(run: UnitRun, receipts: StepReceipts): StepAsk {
 		{
 			...{ task, cwd, out, signal, effort, adapters },
 			callBudget: options.callBudget ?? 0.3,
-			callTimeoutMs: 300_000
+			// The longest call measured took 35 s.
+			callTimeoutMs: 90_000
 		},
 		promptFile,
 		receipts,
