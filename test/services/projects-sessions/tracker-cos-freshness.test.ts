@@ -138,3 +138,63 @@ test('a waiting message is retired when its item starts another run or changes s
 		await pane.tick(start + 5 * minute);
 		expect(pane.sent).toEqual([]);
 	}));
+
+test('a waiting message is retired once its item has a note written an hour or more later', () =>
+	backlogWorld(async (world) => {
+		// 1 Dec: a message raised at 10:14 UTC reached the pane at 15:20, after a 12:10 note.
+		const start = deliveredFrom;
+		running(world, live, start - hour);
+		running(world, other, start - hour);
+		const superseded = world.raise(live, 'Blocked on the landing order.', start);
+		const sameStep = world.raise(other, 'Blocked on the fixture repair.', start);
+		world.change(other, start + minute, { 'note+': 'stopped: waiting on the fixture repair' });
+		world.change(live, start + 2 * hour, {
+			'note+': 'The landing repair merged; clear to rebase.'
+		});
+		const pane = world.channel();
+		for (let tick = 0; tick < 3; tick++) await pane.tick(start + 5 * hour + tick * 5 * minute);
+		expect(pane.sent.map(({ reason }) => reason)).toEqual([sameStep.reason]);
+		expect(pane.inbox(), 'a retired message stays readable in the inbox').toContain(
+			superseded.reason
+		);
+	}));
+
+test("a later note leaves a question waiting, and so does the watchdog's own note", () =>
+	backlogWorld(async (world) => {
+		const start = deliveredFrom;
+		running(world, live, start - hour);
+		running(world, other, start - hour);
+		const question = world.raise(live, 'Which landing route should this use?', start);
+		const nudged = world.raise(other, 'Blocked on the fixture repair.', start);
+		world.change(live, start + 2 * hour, { 'note+': 'Still waiting for the route.' });
+		world.change(other, start + 2 * hour, { 'note+': 'watchdog nudge 1/1 sent to auto-other' });
+		const pane = world.channel();
+		for (let tick = 0; tick < 3; tick++) await pane.tick(start + 5 * hour + tick * 5 * minute);
+		expect(pane.sent.map(({ reason }) => reason).sort()).toEqual(
+			[question.reason, nudged.reason].sort()
+		);
+	}));
+
+test('one text sent to several items is delivered once, naming every item', () =>
+	backlogWorld(async (world) => {
+		// 1 Dec: one notice to six items at 09:59 UTC arrived as six messages over half an hour.
+		const start = deliveredFrom;
+		const ids = [0, 1, 2, 3, 4, 5].map((index) => `notice000${index}`);
+		for (const id of [...ids, other]) running(world, id, start - hour);
+		const notice = 'The Desktop fix landed; rebase and land.';
+		const notices = ids.map((id, index) => world.raise(id, notice, start + index * 1000));
+		world.raise(ids[0], 'First plan for this item.', start - minute);
+		const own = world.raise(other, 'Blocked on a different repair.', start + minute);
+		const pane = world.channel();
+		for (let tick = 1; tick < 5; tick++) await pane.tick(start + tick * 5 * minute);
+		expect(pane.sent.map((alert) => ({ ...alert }))).toMatchObject([
+			{ id: notices[0].id, also: ids.slice(1), earlier: 1 },
+			{ id: own.id }
+		]);
+		expect(pane.sent[1]).not.toHaveProperty('also');
+		const receipted = JSON.parse(world.store.getMeta('watchdog_cos_sent') ?? '[]');
+		expect(receipted).toEqual(expect.arrayContaining(notices.map(({ id }) => id)));
+		const restarted = world.channel();
+		await restarted.tick(start + 30 * minute);
+		expect(restarted.sent).toEqual([]);
+	}));
