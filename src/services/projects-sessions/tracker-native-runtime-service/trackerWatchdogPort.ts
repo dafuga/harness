@@ -18,7 +18,7 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
-import { cosFoldedLabel } from './trackerCosFreshness';
+import { cosMessage, plainCosText as plain, selectCosBatch } from './trackerCosMessage';
 
 const panes = new WatchdogPaneService();
 
@@ -59,43 +59,7 @@ export function trackerWatchdogPort(
 const minute = 60_000;
 /** One message per half hour, sooner while more alerts than one message holds are waiting. */
 const cosInterval = 30 * minute;
-const backlogInterval = 5 * minute;
-
-/** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
-const cosMessageLimit = 450;
-const cosBatchLimit = 4;
-const cosAlertPreviewLength = 200;
-const rowSeparator = ' | ';
-
-/** Group decisions separately and fit complete previews before reducing the batch. */
-function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
-	if (!alerts.length) return [];
-	const batch = [alerts[0]];
-	const question = isCosQuestion(alerts[0]);
-	for (const alert of alerts.slice(1, cosBatchLimit)) {
-		if (isCosQuestion(alert) !== question) break;
-		if (Buffer.byteLength(cosSummary([...batch, alert])) > cosMessageLimit) break;
-		batch.push(alert);
-	}
-	return batch;
-}
-
-function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const summary = cosSummary(alerts);
-	const slots = new Map(
-		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
-	);
-	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = lines.length
-		? `${summary} || Slots by computer: ${lines.join(' || ')}`
-		: summary;
-	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
-	return fitCosPreview(summary, cosMessageLimit);
-}
-
-function plain(text: string) {
-	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
-}
+const backlogInterval = 2 * minute;
 
 function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
 	let nextCosTick = 0;
@@ -143,33 +107,6 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 		isChiefReviewAlert(kind) ||
 		isCosQuestion(alert)
 	);
-}
-
-function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
-	const references = alerts.map(cosReceiptReference).join(',');
-	const prefix =
-		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
-		`Watchdog receipts: ${references} || `;
-	return (
-		prefix +
-		alerts
-			.map(
-				(alert) =>
-					cosAlertPrefix(alert) +
-					cosFoldedLabel(alert) +
-					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
-			)
-			.join(rowSeparator)
-	);
-}
-
-function fitCosPreview(summary: string, budget: number) {
-	if (Buffer.byteLength(summary) <= budget) return summary;
-	// Remove any partial UTF-8 character at the composer boundary.
-	return Buffer.from(summary)
-		.subarray(0, budget)
-		.toString('utf8')
-		.replace(/\uFFFD$/u, '');
 }
 
 /** Rendered rows from before references and the composer budget are used to recover old receipts. */
