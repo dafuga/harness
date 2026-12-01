@@ -16,6 +16,7 @@
 			"PersonalMockProductionError",
 			"PersonalMockProductionError.constructor",
 			"resolvePersonalMockMode",
+			"personalMockGuard",
 			"PersonalMockEnv",
 			"PersonalMockContext",
 			"PersonalMockState"

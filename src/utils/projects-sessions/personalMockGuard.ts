@@ -29,6 +29,8 @@ export function resolvePersonalMockMode(
 	return { enabled: true, badge: 'MOCK', logPrefix: '[MOCK]' };
 }
 
+export const personalMockGuard = resolvePersonalMockMode;
+
 function productionReason(env: PersonalMockEnv, context: PersonalMockContext): string | null {
 	if (env.NODE_ENV === 'production') return 'NODE_ENV is production';
 	if (env.HARNESS_HUB_ENV === 'production') return 'HARNESS_HUB_ENV is production';

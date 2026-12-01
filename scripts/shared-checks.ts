@@ -104,21 +104,7 @@ function checkArguments(args: string[]) {
 }
 
 function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
-	const repo = checkRepository(process.cwd());
-	const item = values.item ?? process.env.TRACKER_ITEM_ID;
-	if (item && !/^[a-z0-9]{6,12}$/.test(item))
-		throw new ExpectedCliError('Expected a Tracker item ID.');
-	if (!values.commit) requireCleanCandidate();
-	const request: CheckRequest = {
-		id: randomUUID(),
-		repo,
-		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
-		item,
-		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
-		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
-		release: values.release ?? false,
-		exact: values.exact
-	};
+	const request = buildCheckRequest(values);
 	pinCandidate(request);
 	let id: string;
 	try {
@@ -132,6 +118,24 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 		`${id === request.id ? 'Queued' : 'Resuming'} shared check ${id} for ${request.commit}.`
 	);
 	return { ...request, id };
+}
+
+function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequest {
+	const repo = checkRepository(process.cwd());
+	const item = values.item ?? process.env.TRACKER_ITEM_ID;
+	if (item && !/^[a-z0-9]{6,12}$/.test(item))
+		throw new ExpectedCliError('Expected a Tracker item ID.');
+	if (!values.commit) requireCleanCandidate();
+	return {
+		id: randomUUID(),
+		repo,
+		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
+		item,
+		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
+		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
+		release: values.release ?? false,
+		exact: values.exact
+	};
 }
 
 function checkPriority(value: string): CheckRequest['priority'] {

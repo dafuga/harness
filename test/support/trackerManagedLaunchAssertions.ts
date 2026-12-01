@@ -80,12 +80,8 @@ export async function verifyExpiredClaim(
 		for (const action of ['reopen', 'unlaunch', 'schedule-on', 'launch'])
 			expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
 		const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
-		mkdirSync(
-			join(attempts, trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]))),
-			{
-				mode: 0o700
-			}
-		);
+		const claim = trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]));
+		mkdirSync(join(attempts, claim), { mode: 0o700 });
 		await tick();
 		const runs = () =>
 			database.prepare('SELECT id,state,attempt,started_at FROM runs WHERE id >= 6').all();
@@ -181,9 +177,8 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 		pinned: true
 	});
 	await verifyBlockedLaunchCli(spoke, short, launched.auto);
-	expect((await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited).code).toBe(
-		1
-	);
+	const badModel = await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited;
+	expect(badModel.code).toBe(1);
 	await verifyLaunchCliTimeout(spoke, short, id);
 	expect(await fixtureTrackerJson(spoke, ['launch', 'on', short])).toMatchObject({
 		id,

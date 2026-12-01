@@ -506,7 +506,8 @@
 			"isHiddenByReview",
 			"isTrackerAwaitingAnswer",
 			"TrackerAwaitingItem",
-			"cosSendWindowStart"
+			"cosSendWindowStart",
+			"trackerCosSendWindow"
 		]
 	},
 	"contract": {

@@ -27,11 +27,7 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
-	const plan = previous ?? (await checkPlan(candidate, release));
-	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	const plan = await loadCandidatePlan(queue, candidate, release, signal);
 	const finish = candidateOutcome(candidate, plan, started);
 	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
@@ -45,11 +41,7 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
-	if (
-		!allowsE2e() &&
-		(plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
-			plan.setup?.some((check) => check.browser))
-	) {
+	if (needsBrowserWorker(plan, satisfied)) {
 		return finish(
 			'blocked',
 			[...satisfied.values()],
@@ -66,6 +58,31 @@ export async function executeCandidate(
 		);
 		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
 	});
+}
+
+async function loadCandidatePlan(
+	queue: CheckQueue,
+	candidate: CandidateTree,
+	release: boolean,
+	signal: AbortSignal
+): Promise<CheckPlan> {
+	const saved = release ? undefined : queue.plan(candidate);
+	const previous = saved?.importsChecked ? saved : undefined;
+	const plan = previous ?? (await checkPlan(candidate, release));
+	signal.throwIfAborted();
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	return plan;
+}
+
+function needsBrowserWorker(
+	plan: CheckPlan,
+	satisfied: ReadonlyMap<string, CheckObservation>
+): boolean {
+	if (allowsE2e()) return false;
+	return (
+		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
+		Boolean(plan.setup?.some((check) => check.browser))
+	);
 }
 
 async function runCandidateChecks(
