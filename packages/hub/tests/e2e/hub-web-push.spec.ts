@@ -155,7 +155,7 @@ for (const size of ['desktop', 'phone'] as const) {
 		const colours = await alert.evaluate((element) => {
 			const probe = document.createElement('i');
 			probe.style.color = 'var(--hx-color-error)';
-			element.after(probe);
+			element.parentNode!.insertBefore(probe, element.nextSibling);
 			const wanted = getComputedStyle(probe).color;
 			probe.remove();
 			return { shown: getComputedStyle(element).color, wanted };

@@ -75,9 +75,12 @@ test('the service worker shows one replacing notification and a click opens the 
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	const [worker] = context.serviceWorkers();
 	await worker.evaluate(async () => {
-		const scope = self as unknown as ServiceWorkerGlobalScope;
+		const scope = self as unknown as EventTarget & {
+			registration: ServiceWorkerRegistration;
+			NotificationEvent: new (type: string, init: { notification: Notification }) => Event;
+		};
 		const [notification] = await scope.registration.getNotifications();
-		const click = new NotificationEvent('notificationclick', { notification });
+		const click = new scope.NotificationEvent('notificationclick', { notification });
 		scope.dispatchEvent(click);
 	});
 	await expect(

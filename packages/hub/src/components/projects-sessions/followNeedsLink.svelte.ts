@@ -1,4 +1,5 @@
 // @harness-uid u_edh24hc4bb
+import type {} from '@sveltejs/kit';
 import { onMount, tick, untrack } from 'svelte';
 import { replaceState } from '$app/navigation';
 import { needsTarget } from './hubHomeNeedsTarget';
