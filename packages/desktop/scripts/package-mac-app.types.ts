@@ -6,4 +6,6 @@ export interface MacAppSources {
 	/** The built renderer. */
 	renderer: string;
 	revision: string;
+	/** Ancestors sealed into the signed package for offline Tracker compatibility checks. */
+	trackerAncestors?: readonly string[];
 }

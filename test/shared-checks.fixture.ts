@@ -4,9 +4,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
-const cli = resolve('scripts/shared-checks.ts');
+const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
+const resources = resolve(
+	'src/services/execution-runtimes/resource-queue-service/ResourceQueueRepository.ts'
+);
 
 export function git(repo: string, ...args: string[]) {
 	return execFileSync('git', args, {
@@ -28,25 +33,15 @@ function commit(repo: string, message: string): string {
 	return git(repo, 'rev-parse', 'HEAD');
 }
 
-export function fixture(): Fixture {
+export function fixture(pauseCombined = false): Fixture {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-shared-check-proof-'));
 	const repo = join(folder, 'repo');
 	const home = join(folder, 'host');
 	const notes = join(folder, 'tracker-notes');
 	const client = join(folder, 'check-client.ts');
-	write(
-		folder,
-		'check-client.ts',
-		String.raw`
-		import { appendFileSync } from 'node:fs';
-		import { runSharedChecks } from ${JSON.stringify(cli)};
-		process.exitCode = await runSharedChecks({
-			home: process.env.HARNESS_PROOF_CHECK_QUEUE,
-			note: async (item, text) => appendFileSync(${JSON.stringify(notes)}, 'note ' + item + ' ' + text + '\n')
-		});
-	`
-	);
-	writeFixtureRepo(repo, client);
+	const started = join(folder, 'combined-started');
+	write(folder, 'check-client.ts', checkClientSource(notes));
+	writeFixtureRepo(repo, client, pauseCombined ? started : undefined);
 	const base = commit(repo, 'Baseline');
 	const first = candidate(
 		repo,
@@ -68,10 +63,43 @@ export function fixture(): Fixture {
 	);
 	git(repo, 'switch', '-q', 'main');
 
-	return { folder, repo, home, first, second, failing, notes };
+	return { folder, repo, home, first, second, failing, notes, started };
 }
 
-function writeFixtureRepo(repo: string, client: string): void {
+function checkClientSource(notes: string): string {
+	return String.raw`
+		import { appendFileSync } from 'node:fs';
+		import { runSharedChecks } from ${JSON.stringify(cli)};
+		import { ResourceQueueRepository } from ${JSON.stringify(resources)};
+		const queue = new ResourceQueueRepository(process.env.HARNESS_RESOURCES_HOME);
+		const refresh = () => queue.saveSnapshot({
+			status: 'available', sampledAt: Date.now(), logicalCores: 8, usableCores: 8,
+			cpuUsedPercent: 0, cpuAvailableCores: 8, memoryTotalBytes: 16 * 2 ** 30,
+			memoryAvailableBytes: 16 * 2 ** 30, memoryPressure: 'normal'
+		});
+		refresh();
+		const timer = setInterval(refresh, 500);
+		try {
+			process.exitCode = await runSharedChecks({
+				home: process.env.HARNESS_PROOF_CHECK_QUEUE,
+				note: async (item, text) => appendFileSync(${JSON.stringify(notes)}, 'note ' + item + ' ' + text + '\n')
+			});
+		} finally {
+			clearInterval(timer);
+			queue.close();
+		}
+	`;
+}
+
+export function holdCheckWorker({ home }: Fixture): () => void {
+	const checks = join(home, 'checks');
+	mkdirSync(checks, { recursive: true });
+	const lock = new DatabaseSync(join(checks, 'worker.sqlite'));
+	lock.exec('BEGIN IMMEDIATE');
+	return () => lock.close();
+}
+
+function writeFixtureRepo(repo: string, client: string, started?: string): void {
 	mkdirSync(repo);
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Check proof');
@@ -101,6 +129,10 @@ function writeFixtureRepo(repo: string, client: string): void {
 import { top, bottom } from '../src/utils/values.js';
 const tree = top * bottom;
 if (tree > 4) process.exit(1);
+if (tree === 4 && ${Boolean(started)}) {
+  await Bun.write(${JSON.stringify(started ?? '')}, String(process.pid));
+  await Bun.sleep(20_000);
+}
 const result = Bun.spawnSync(['ps', '-o', 'nice=', '-p', String(process.pid)]);
 if (Number(result.stdout.toString()) < 10) process.exit(1);
 await Bun.sleep(250);
@@ -120,33 +152,35 @@ export function submit(
 	fixture: Fixture,
 	commit: string,
 	item: string | undefined,
-	options: { home?: string; exact?: boolean } = {}
+	options: { home?: string; exact?: boolean; supersede?: string } = {}
 ): Promise<Measurement> {
 	const { home = fixture.home, exact = false } = options;
+	return runCheckCommand(fixture, home, [
+		'--commit',
+		commit,
+		...(item ? ['--item', item] : []),
+		...(exact ? ['--exact'] : []),
+		...(options.supersede ? ['--supersede', options.supersede] : [])
+	]);
+}
+
+export function runCheckCommand(
+	fixture: Fixture,
+	home: string,
+	args: string[]
+): Promise<Measurement> {
 	const started = performance.now();
-	const child = spawn(
-		'bun',
-		[
-			'run',
-			'check',
-			'--commit',
-			commit,
-			...(item ? ['--item', item] : []),
-			...(exact ? ['--exact'] : []),
-			'--json'
-		],
-		{
-			cwd: fixture.repo,
-			env: {
-				...process.env,
-				HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
-				PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
-				HARNESS_RESOURCES_HOME: join(home, 'resources'),
-				TRACKER_ITEM_ID: ''
-			},
-			stdio: ['ignore', 'pipe', 'pipe']
-		}
-	);
+	const child = spawn('bun', ['run', 'check', ...args, '--json'], {
+		cwd: fixture.repo,
+		env: {
+			...process.env,
+			HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
+			PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
+			HARNESS_RESOURCES_HOME: join(home, 'resources'),
+			TRACKER_ITEM_ID: ''
+		},
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
 	return readCheckResult(child, started);
 }
 

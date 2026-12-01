@@ -1,63 +1,27 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
-import {
-	buildHomeSnapshot,
-	noProviders
-} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
-import { cardPanel, column, needCards, openAsk, showColumn } from './hub-home-click-through';
-import { boardClock, boardSample, pullLink } from './hub-home-board-fixture';
-import { hubHomeFixture } from './hub-home-fixture';
+import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
+import { pullLink } from './hub-home-board-fixture';
+import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
+import { captureNeedsYou } from './hub-home-capture';
 import { backgroundLightness } from './hosted-home';
-import { linkedComputersFixture } from './linked-computers-fixture';
 
 /** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 const columns = [
+	['Needs you', 1],
 	['To do', 7],
 	['In progress', 2],
-	['Blocked', 2],
+	['Waiting', 1],
 	['Done', 1]
 ] as const;
-
-async function boardHome(
-	page: Page,
-	size: keyof typeof sizes,
-	scheme: 'light' | 'dark' = 'dark',
-	older = false
-) {
-	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-	await hubHomeFixture(page, 'default');
-	await page.clock.setFixedTime(boardClock);
-	// Nothing is stored on the Hub: the board comes only from the linked Mac.
-	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { granted: false, snapshot: null } })
-	);
-	const sources = boardSample();
-	const liveOverview = buildHomeLiveOverview(sources, boardClock);
-	if (older) delete liveOverview.board;
-	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
-	const chats: unknown[] = [];
-	await linkedComputersFixture(page, answer, chats);
-	await page.goto('/');
-	// A phone starts on In progress, so the question's card is there but not yet shown.
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
-	return chats;
-}
-
-async function noSidewaysScroll(page: Page, width: number) {
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-		width
-	);
-}
 
 const titles = (page: Page, name: (typeof columns)[number][0]) =>
 	column(page, name).locator('.hb-open');
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`four columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
+	test(`five columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
 		await boardHome(page, 'desktop', scheme);
 		const boxes = [];
 		for (const [name, total] of columns) {
@@ -77,20 +41,21 @@ for (const scheme of ['light', 'dark'] as const) {
 		await noSidewaysScroll(page, 1440);
 	});
 
-	test(`an iPhone switches between the four columns (${scheme})`, async ({ page }) => {
+	test(`an iPhone switches between the five columns (${scheme})`, async ({ page }) => {
 		await boardHome(page, 'phone', scheme);
 		const picker = page.getByRole('group', { name: 'Show one column' });
 		const segments = picker.getByRole('button');
 		await expect(segments).toHaveText(
 			columns.map(([name, total]) => new RegExp(`^\\s*${total}[\\s\\S]*${name}`))
 		);
-		await expect(segments.nth(1)).toHaveAttribute('aria-pressed', 'true');
+		// An open question is what the phone opens on, and its segment is the first one.
+		await expect(segments.nth(0)).toHaveAttribute('aria-pressed', 'true');
 		for (const [name, total] of columns) {
 			await segments.filter({ hasText: name }).click();
 			await expect(segments.filter({ hasText: name })).toHaveAttribute('aria-pressed', 'true');
 			await expect(column(page, name)).toBeVisible();
 			await expect(page.locator('.hb-column').filter({ visible: true })).toHaveCount(1);
-			await expect(titles(page, name)).toHaveCount(Math.min(total, 5));
+			await expect(titles(page, name)).toHaveCount(total);
 			await noSidewaysScroll(page, 390);
 		}
 		const lightness = await backgroundLightness(page);
@@ -100,17 +65,48 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`a question leads Blocked and is answered in its side panel (${size})`, async ({ page }) => {
-		const chats = await boardHome(page, size);
-		await showColumn(page, 'Blocked');
-		await expect(titles(page, 'Blocked')).toHaveText([
-			'Pick the seed catalogue layout',
-			'Connect the sample payment sandbox'
-		]);
+	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
+		page
+	}) => {
+		const title =
+			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
+		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
+		await showColumn(page, 'Needs you');
+		await expect(titles(page, 'Needs you')).toHaveText([title]);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
-		const panel = await openAsk(page, 'garden-app');
+		await captureNeedsYou(page, `board-${size}`);
+		await expect(card.getByRole('button'), 'One answer target per card').toHaveCount(1);
+		const trigger = card.getByRole('button', { name: 'Answer ' + title });
+		const panel = cardPanel(page);
+		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });
+		const background = () => card.evaluate((element) => getComputedStyle(element).backgroundColor);
+		const resting = await background();
+		await card.hover({ position: { x: 4, y: 4 } });
+		const hovered = await background();
+		expect(hovered).not.toBe(resting);
+		await page.mouse.down();
+		expect(await background()).not.toBe(hovered);
+		await page.mouse.up();
+		await expect(panel).toBeVisible();
+		await captureNeedsYou(page, `answer-panel-${size}`);
+		const heading = panel.getByRole('heading', { name: title, exact: true });
+		await expect(heading).toHaveAttribute('title', title);
+		await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
+		await close.click();
+		await expect(trigger).toBeFocused();
+		for (const key of ['Enter', 'Space']) {
+			await trigger.press(key);
+			await expect(panel).toBeVisible();
+			await close.click();
+			await expect(trigger).toBeFocused();
+		}
+		const question = card.getByText('Which layout should the catalogue open with?');
+		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
+		const text = (await question.boundingBox())!;
+		await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
+		await expect(panel).toBeVisible();
 		const bounds = (await panel.boundingBox())!;
 		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);
 		expect(Math.round(bounds.height)).toBe(sizes[size].height);
@@ -139,26 +135,49 @@ test('the project filter and the search narrow every column', async ({ page }) =
 	]);
 	const counts = page.locator('.hb-column-head .hb-count');
 	await chips.getByRole('button', { name: /recipe-site/ }).click();
-	await expect(counts).toHaveText(['1', '1', '0', '1 this week']);
+	await expect(counts).toHaveText(['0', '1', '1', '0', '1 this week']);
 	await chips.getByRole('button', { name: /All projects/ }).click();
 	const search = page.getByRole('searchbox', { name: 'Search tasks' });
 	await search.fill('CATALOGUE');
-	await expect(counts).toHaveText(['0', '0', '1', '0 this week']);
+	await expect(counts).toHaveText(['1', '0', '0', '0', '0 this week']);
 	await expect(column(page, 'Done')).toContainText('No matching tasks');
 	await search.fill('');
-	await expect(counts).toHaveText(['7', '2', '2', '1 this week']);
+	await expect(counts).toHaveText(['1', '7', '2', '1', '1 this week']);
 });
 
-test('a long column ends with Show N more', async ({ page }) => {
-	await boardHome(page, 'desktop');
-	await expect(titles(page, 'To do')).toHaveCount(5);
-	const more = column(page, 'To do').getByRole('button', { name: 'Show 2 more', exact: true });
-	await more.click();
-	await expect(titles(page, 'To do')).toHaveCount(7);
-	await expect(more).toHaveCount(0);
-	await expect(column(page, 'To do')).toContainText('Queued #12');
-	await expect(column(page, 'To do')).toContainText('Due passed');
-});
+for (const size of ['desktop', 'tablet', 'phone'] as const)
+	test(`a long column reveals every card by scrolling (${size})`, async ({ page }) => {
+		await boardHome(page, size === 'phone' ? 'phone' : 'desktop', 'dark', { extraTasks: 11 });
+		if (size === 'tablet') await page.setViewportSize({ width: 920, height: 800 });
+		await showColumn(page, 'To do');
+		const todo = column(page, 'To do');
+		const list = todo.getByRole('list', { name: 'To do tasks' });
+		const cards = titles(page, 'To do');
+		await expect(cards).toHaveCount(18);
+		await expect(todo.getByRole('button', { name: /^Show .*more$/ })).toHaveCount(0);
+		if (size !== 'phone') await list.scrollIntoViewIfNeeded();
+		const heading = todo.getByRole('heading', { name: 'To do' });
+		const before = size !== 'phone' ? await heading.boundingBox() : null;
+		const pageTop = await page.evaluate(() => window.scrollY);
+		await captureNeedsYou(page, `board-scroll-${size}-top`);
+		if (size !== 'phone') {
+			await list.press('End');
+			await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		}
+		await cards.last().scrollIntoViewIfNeeded();
+		await expect(cards.last()).toBeInViewport();
+		if (size !== 'phone') {
+			expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			expect(await heading.boundingBox()).toEqual(before);
+			await expect(todo.locator('.hb-column-head .hb-count')).toHaveText('18');
+		} else {
+			expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+			expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(pageTop);
+		}
+		await expect(todo).toContainText('Queued #12');
+		await expect(todo).toContainText('Due passed');
+		await captureNeedsYou(page, `board-scroll-${size}-last`);
+	});
 
 for (const size of ['desktop', 'phone'] as const)
 	test(`a card opens its pull request and notes, then gets focus back (${size})`, async ({
@@ -188,7 +207,7 @@ for (const size of ['desktop', 'phone'] as const)
 	});
 
 test('an older Mac says which tasks the board leaves out', async ({ page }) => {
-	await boardHome(page, 'phone', 'dark', true);
+	await boardHome(page, 'phone', 'dark', { older: true });
 	await expect(page.getByRole('status').filter({ hasText: 'tasks in motion' })).toContainText(
 		/Done covers the last day.*Update Harness on your Mac/
 	);
@@ -196,3 +215,13 @@ test('an older Mac says which tasks the board leaves out', async ({ page }) => {
 	await expect(column(page, 'Done')).not.toContainText('this week');
 	await noSidewaysScroll(page, 390);
 });
+
+for (const size of ['desktop', 'phone'] as const)
+	test(`a 1,202-card column stays bounded and reaches the last task (${size})`, async ({
+		page
+	}) => {
+		await boardHome(page, size, 'dark', { extraTasks: 1195 });
+		await showColumn(page, 'To do');
+		await measureLargeHomeBoard(page, `web-${size}`);
+		await captureNeedsYou(page, `board-window-${size}-last`);
+	});

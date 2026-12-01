@@ -1,0 +1,50 @@
+{
+	"name": "hhjnte-native-board-home",
+	"goal": "The Mac app Home and the iPhone app Home show the approved PR #511 'Board with agents dock' designs (stats strip, four columns / phone column switch with swipe, card detail, agents dock and dock chat, light and dark), reusing the shared reports board and dock, with every design state proven by a matching app screenshot.",
+	"createdAt": "2026-11-28T22:08:03.853Z",
+	"updatedAt": "2026-11-28T23:40:05.743Z",
+	"template": "visual-change",
+	"templateLineage": ["feature", "visual-change"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:40:03.206Z",
+			"evidence": "Scope: specification/designs/hub-board (PR #511) on the Mac and iPhone Home, matching the live Hub board; proof = the 18 design states captured from the app renderer over MOCK data beside their design PNGs, then the installed apps."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:40:04.686Z",
+			"evidence": "Both apps reuse the shared HubHomeBoard and HubDock through one native Home reading (nativeHome store, NativeHomeShell); iPhone column swipe wired; phone Connection dialog shows details in place."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:40:05.743Z",
+			"evidence": "app-board-home.spec.ts 45/45 repeated and 15/15 from a cleared Vite cache; native-home store and desktop-home-view vitest pass; desktop browser specs updated to the board Home."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		},
+		{
+			"id": "browser-proof",
+			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "browser-proof"
+		}
+	]
+}

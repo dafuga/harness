@@ -1,4 +1,5 @@
 // @harness-uid u_u3mne4fgyr
+import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 import type { HomeProviderPreference } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { ProjectSummary } from 'collaboration';
 import type { LinkedHome } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
@@ -46,6 +47,8 @@ export interface HomeView {
 		openProject: (id: string) => void;
 		projectBusy: boolean;
 		notices: string[];
+		/** Why this device's own board is empty, while its computer has not answered. */
+		boardNotice?: string;
 	};
 	trackerProjects: Extract<OverviewSnapshot, { status: 'ready' }> | null;
 	projectSnapshots: Record<string, ProjectSnapshot>;
@@ -59,6 +62,8 @@ export interface HomeView {
 	computers: LinkedHome | null;
 	trackerConnected: boolean;
 	quotaConnected: boolean;
+	/** Model use each computer counted; absent until a linked computer reports it. */
+	quotaUsage?: FleetQuotaUsageEntry[];
 	providerPreference?: HomeProviderPreference;
 	now: number;
 }
@@ -77,8 +82,13 @@ export interface HomeCardsProps {
 
 export interface ReadHomeResult {
 	granted: boolean;
+	/** The client could not verify this read because its request failed. */
+	transient?: true;
+	/** The account that was authorized for this projection. */
+	actorId?: string;
 	snapshot: OwnerHomeSnapshot | null;
 	controlled?: string[];
+	outgoingDrafts?: boolean;
 	/** The Hub pushes change notices to this account. */
 	live?: boolean;
 }

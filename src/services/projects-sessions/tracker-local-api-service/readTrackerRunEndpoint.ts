@@ -91,6 +91,7 @@ function pickOptions(
 		cfg: api.ladderConfig,
 		evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
 		claudePreferredUntil: api.claudePreferredUntil?.(),
+		geminiPreferredUntil: api.geminiPreferredUntil?.(),
 		claudePreferredSince: api.claudePreferredSince?.(),
 		taskTable: api.taskTable?.()
 	};

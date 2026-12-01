@@ -17,6 +17,7 @@
 	import HubDockList from './HubDockList.svelte';
 	import HubDockPick from './HubDockPick.svelte';
 	import HubDockChat from './HubDockChat.svelte';
+	import { hubDockRequest } from './hubDockRequest.svelte';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/project-overview-cards.css';
 	import '$reports/lib/styles/project-overview-controls.css';
@@ -83,6 +84,16 @@
 	}
 
 	const chat = (agentId: string) => void show({ name: 'chat', agentId });
+
+	/** A page's "Open chat" button asks for one agent's chat here. */
+	$effect(() => hubDockRequest.attach());
+	$effect(() => {
+		const agentId = hubDockRequest.agentId;
+		if (!agentId) return;
+		hubDockRequest.clear();
+		isOpen = true;
+		chat(agentId);
+	});
 
 	/** With only Chief of Staff to write to, there is nothing to pick. */
 	function compose() {

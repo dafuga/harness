@@ -37,6 +37,13 @@
 				"default": false,
 				"description": "Controls the compact mode passed to the selected host or phone panel. It defaults to false and has no effect when neither panel renders.",
 				"examples": [false, true]
+			},
+			{
+				"name": "RemoteConnection.inline",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "False by default. True inside a dialog that is already titled Connection, so a connected phone shows its details in place. The Mac side ignores it."
 			}
 		],
 		"outputs": [

@@ -72,6 +72,8 @@ export async function verifyHostLaunchOutcomes(
 		expect(started.status).toBe(200);
 		expect(await started.json()).toMatchObject({
 			id: 'next100001',
+			launch_state: 'started',
+			launch_started_at: expect.any(String),
 			run: { id: 9, state: 'running', node: runtime.store.node }
 		});
 		for (const [id, reason] of [
@@ -86,7 +88,10 @@ export async function verifyHostLaunchOutcomes(
 				await seedBlockedLaunch(runtime, database, id);
 			const held = await launchReply(runtime, id);
 			expect.soft(held.status).toBe(409);
-			expect.soft(await held.json()).toMatchObject({ error: expect.stringContaining(reason) });
+			const outcome = await held.json();
+			expect.soft(outcome).toMatchObject({ launch_state: 'pending', reason, launch_eta: null });
+			expect.soft(outcome.cancel).toBe(`tracker unlaunch ${id}`);
+			expect.soft(outcome.error).toContain(reason);
 		}
 	} finally {
 		database.prepare("DELETE FROM runs WHERE item_id = 'existing12'").run();
@@ -211,4 +216,9 @@ function verifyUrgentQueueAlert(runtime: TrackerNativeRuntimeService) {
 	expect(alerts()).toMatchObject([
 		{ kind: 'urgent-launch-queue-stuck', reason: expect.stringContaining('15 minutes') }
 	]);
+	const live = `INSERT INTO remote_runs (node,id,item_id,state,queued_at,started_at,auto_token)
+		VALUES ('harbor-mbp-2',40,?,'running',?,?,'different-launch')`;
+	runtime.store.database.prepare(live).run(id, now, now);
+	watchLaunchRequests(runtime.store, now + 15 * 60_000 + 2);
+	expect(alerts()).toEqual([]);
 }

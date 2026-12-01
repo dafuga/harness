@@ -14,6 +14,8 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
+	trackerMachineAgentsSchema,
+	trackerMachineRamSchema,
 	trackerUtilizationSchema
 } from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
@@ -21,15 +23,23 @@ import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
 import { isIncludedItem } from './projectOverviewPrivacy';
 
+// Home reads the full item list and active runs. Leave time for the linked device to send it.
+const homeTrackerReadMs = 8000;
+
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
+	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
 	const [items, runs, machines, providerPreference] = await Promise.all([
-		getTrackerJson(fetcher, TRACKER_GET_URLS.items),
-		getTrackerJson(fetcher, includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs),
-		getTrackerJson(fetcher, TRACKER_GET_URLS.machines),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
+		getTrackerJson(
+			fetcher,
+			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
+			timeoutMs
+		),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
 		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
 	return {
@@ -133,6 +143,7 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 	const row = asRecord(value, 'machine');
 	const remoteRuns = z.int().min(0).max(1_000_000).safeParse(row.remote_runs).data;
 	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
+	const agents = includeHomeFields && trackerMachineAgentsSchema.safeParse(row.agents).data;
 	return {
 		remoteRuns,
 		...(utilization && { utilization }),
@@ -142,13 +153,16 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
 			resources: machineResources(row)
+		}),
+		...(agents && {
+			modelProcessCount: agents.claude + agents.codex,
+			testRunnerCount: agents.test_runners
 		})
 	};
 }
 
 function machineResources(row: Record<string, unknown>) {
-	const ram = z.object({ available_mb: nonnegative, total_mb: z.number().positive() });
-	const memory = ram.safeParse(row.ram).data;
+	const memory = trackerMachineRamSchema.safeParse(row.ram).data;
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
 	const cores = z.int().positive().safeParse(row.cores).data;
@@ -156,6 +170,7 @@ function machineResources(row: Record<string, unknown>) {
 	return {
 		ramAvailableMB: memory?.available_mb,
 		ramTotalMB: memory?.total_mb,
+		memoryPressure: memory?.pressure,
 		cores,
 		loadOne: load?.[0],
 		diskFreeGB: root?.free_gb

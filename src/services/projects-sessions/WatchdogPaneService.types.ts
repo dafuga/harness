@@ -1,4 +1,6 @@
 // @harness-uid u_dakcgp2ade
+import type { TrackerProvider } from '../../utils/agents-providers/parseTrackerModelSpec.types';
+
 export type WatchdogCli = 'codex' | 'claude';
 
 export type StartupPromptKind =
@@ -82,5 +84,5 @@ export interface WatchdogScan {
 	runs: readonly WatchdogRun[];
 	panes: readonly WatchdogPane[];
 	itemId?: string;
-	quotaHolds?: readonly WatchdogCli[];
+	quotaHolds?: readonly TrackerProvider[];
 }

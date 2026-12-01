@@ -5,6 +5,12 @@ import { homeText } from './homeTrackerText';
 import type { HomeAgent, HomeOpenAsk } from './hubHome.types';
 
 const listed = 100;
+const containerViewerUrl = 'https://browser-viewer.novaylo.com/';
+
+/** Returns the configured viewer URL only when the ask explicitly includes it. */
+export function browserViewerUrl(question?: string): string | undefined {
+	return question?.split(/\s+/u).includes(containerViewerUrl) ? containerViewerUrl : undefined;
+}
 
 /**
  * The one list "needs you" counts and shows: every open structured ask, oldest first. The caller

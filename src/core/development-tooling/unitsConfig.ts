@@ -41,6 +41,8 @@ export const defaultGlobalFiles = [
 	'eslint.config.js',
 	'eslint.harness-rules.js',
 	'harness.audit.json',
+	// Completion policy can override the verification command for any module.
+	'harness.completion.json',
 	'harness.groups.json',
 	unitsConfigFile,
 	'harness.verify.json',

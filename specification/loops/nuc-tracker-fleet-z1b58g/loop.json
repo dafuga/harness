@@ -1,0 +1,47 @@
+{
+	"name": "nuc-tracker-fleet-z1b58g",
+	"goal": "Prove dcnuc3 is recognized as a fleet node, can receive explicitly routed Linux work, and completes a real managed module job after enrollment.",
+	"createdAt": "2026-11-29T15:05:19.134Z",
+	"updatedAt": "2026-11-29T15:08:53.298Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:06:04.109Z",
+			"evidence": "Recognize dcnuc3 in fleet status and explicit host work; auto-launch only via healthy matching Linux repository; preserve existing Mac SSH auto lane. Live sync and module execution require separately qualified credentials and worker runtime."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:08:49.600Z",
+			"evidence": "The registered fleet name dcnuc3 reaches supervisor resources, manual launch targeting and explicit SSH host leases. Existing macOS SSH auto-lane stays Mac-only."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:08:53.298Z",
+			"evidence": "Tracked status and explicit SSH lease rejected dcnuc3 before the patch; focused fleet telemetry, supervisor, placement and dispatcher tests passed 18/18 after it."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

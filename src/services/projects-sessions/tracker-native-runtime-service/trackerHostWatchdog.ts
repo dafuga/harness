@@ -65,6 +65,7 @@ export function trackerHostWatchdog(
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
 	return {
 		alerts,
+		acknowledge: cos.acknowledge,
 		chiefOfStaff,
 		inspect: inspectHostWatchdog({ store, items, driver }, { ...options, readItems }),
 		async tick(signal: AbortSignal) {

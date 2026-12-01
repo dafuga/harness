@@ -1,0 +1,57 @@
+/* @harness-uid u_h6gc54qc2w */
+/* One reminder's detail view: the full text, its facts, Done and the Snooze choices.
+   A centred dialog on desktop and a sheet from the bottom on a phone. */
+.hh-home dialog.hh-dialog:has(.hh-reminder-detail) {
+	width: min(32.5rem, calc(100% - var(--hx-space-32)));
+	height: fit-content;
+	margin: auto;
+}
+.hh-home .hh-reminder-detail {
+	display: grid;
+	gap: var(--hx-space-16);
+}
+.hh-home .hh-reminder-full {
+	overflow-wrap: anywhere;
+	font-size: var(--hx-type-size-sm);
+}
+.hh-home .hh-reminder-details {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--hx-space-8) var(--hx-space-16);
+	font-size: var(--hx-type-size-sm);
+}
+.hh-home .hh-reminder-details dt {
+	font-size: inherit;
+}
+.hh-home .hh-reminder-done {
+	justify-content: center;
+	min-height: var(--hx-space-44);
+}
+.hh-home .hh-reminder-snooze {
+	display: grid;
+	gap: var(--hx-space-8);
+}
+.hh-home .hh-reminder-kicker {
+	font-weight: var(--hx-style-weight-semibold);
+}
+.hh-home .hh-reminder-choices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--hx-space-8);
+}
+.hh-home .hh-reminder-choices > .po-action {
+	justify-content: center;
+	min-height: var(--hx-space-44);
+}
+@media (max-width: 560px) {
+	.hh-home dialog.hh-dialog:has(.hh-reminder-detail) {
+		width: 100%;
+		height: fit-content;
+		max-height: 90dvh;
+		margin: auto 0 0;
+		border-radius: var(--hx-radius-xlarge) var(--hx-radius-xlarge) 0 0;
+	}
+	.hh-home dialog.hh-dialog:has(.hh-reminder-detail) > .hh-dialog-body {
+		padding-bottom: max(var(--hx-space-24), env(safe-area-inset-bottom));
+	}
+}

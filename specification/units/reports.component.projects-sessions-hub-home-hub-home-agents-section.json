@@ -1,0 +1,195 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+	"uid": "u_dtsati3qlm",
+	"kind": "component",
+	"title": "HubHomeAgentsSection",
+	"responsibility": "Shows the labelled Agents section on Home: one summary card per listed agent with its status, what it is doing and an Open chat button. It also holds the Chief of Staff chat dialog.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.projects-sessions-hub-home-cos-chat",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte"
+		],
+		"symbols": ["HubHomeAgentsSection", "HubHomeAgentsSection.card"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubHomeAgentsSection.agents",
+				"type": "HomeAgent[]",
+				"required": true,
+				"description": "The agents Home lists. Chief of Staff is shown first, with \"Status unavailable\" when it is not in the list."
+			},
+			{
+				"name": "HubHomeAgentsSection.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "The Home view, read for the current time and the open questions the Chief of Staff chat shows."
+			},
+			{
+				"name": "HubHomeAgentsSection.open",
+				"type": "OpenHomeSection",
+				"required": true,
+				"description": "Opens the agent in the Agents view when the page has no chat dock."
+			},
+			{
+				"name": "HubHomeAgentsSection.send",
+				"type": "SendHomeChat",
+				"required": true,
+				"description": "Sends a chat message or answer to a computer."
+			},
+			{
+				"name": "HubHomeAgentsSection.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Reads what became of a sent message."
+			},
+			{
+				"name": "HubHomeAgentsSection.cards",
+				"type": "boolean",
+				"required": false,
+				"default": true,
+				"description": "False on the Needs you page: the section and its cards are left out and only the Chief of Staff chat dialog is kept. Defaults to true."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeAgentsSection",
+				"type": "markup",
+				"description": "A section headed \"Agents\" with a count, a list of agent cards and the Chief of Staff chat dialog. Open chat opens that dialog for Chief of Staff and the chat dock for every other agent."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeAgentsSection.card",
+				"inputs": [
+					{
+						"name": "HubHomeAgentsSection.card.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubHomeAgentsSection.card.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubHomeAgentsSection.card.agent",
+						"type": "HomeAgent | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeAgentsSection.card",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-home-cos-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-agent-cards",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

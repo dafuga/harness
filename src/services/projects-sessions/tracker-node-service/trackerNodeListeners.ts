@@ -1,4 +1,6 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerWatchdogResponse } from './trackerWatchdogResponse';
+import { trackerQuotaUsageResponse } from './trackerQuotaUsageResponse';
 import { reportDuplicateAdd } from './trackerDuplicateAdd';
 import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -136,11 +138,13 @@ function trackerOperationalApi(
 	path: string
 ) {
 	switch (`${request.method} ${path}`) {
+		case 'GET /quota-usage':
+			return trackerQuotaUsageResponse(runtime.fleetSamples?.() ?? []);
 		case 'GET /watchdog/dry-run':
-			return trackerWatchdogDryRun(request, runtime);
 		case 'GET /needs-attention':
 		case 'GET /watchdog/alerts':
-			return Response.json(runtime.watchdog?.alerts() ?? []);
+		case 'POST /watchdog/ack':
+			return trackerWatchdogResponse(request, path, runtime);
 		case 'POST /stop':
 			return stopTrackerRun(request, runtime);
 		case 'POST /sync':
@@ -172,14 +176,6 @@ function trackerNodeStatus(
 			recurrence_tick: Boolean(runtime.recurring)
 		}
 	});
-}
-
-async function trackerWatchdogDryRun(request: Request, runtime: TrackerNativeRuntimeService) {
-	const item = new URL(request.url).searchParams.get('item');
-	const result = await runtime.watchdog?.inspect(item, request.signal);
-	return Response.json(
-		result ?? { computer: runtime.store.node, available: false, sessions: [], recovery: [] }
-	);
 }
 
 export function trackerNodeSync(request: Request, runtime: TrackerNativeRuntimeService) {

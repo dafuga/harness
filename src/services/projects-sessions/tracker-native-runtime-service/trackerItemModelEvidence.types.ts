@@ -18,4 +18,10 @@ export type TrackerEvidenceRun = Pick<
 	| 'ended_at'
 >;
 
+/** What telling a crash from a reported ending needs. */
+export type TrackerCrashEvidence = Pick<
+	TrackerListedRun,
+	'node' | 'id' | 'outcome' | 'failure_reason' | 'queued_at' | 'started_at' | 'ended_at'
+>;
+
 export type TrackerEvidenceNotes = TrackerItem['notes_log'];

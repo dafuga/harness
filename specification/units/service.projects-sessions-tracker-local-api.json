@@ -65,11 +65,13 @@
 			"trackerJobResponse",
 			"cosChatTitle",
 			"trackerMessageEndpoint",
+			"storeTrackerPeerMessage",
 			"MessageDependencies",
 			"RequestTarget",
 			"writeTrackerPlanning",
 			"trackerRejectItem",
 			"isTrackerManualLaunch",
+			"isTrackerLaunchCancellation",
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
@@ -79,7 +81,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerLocalApiService.constructor.store",
@@ -369,6 +371,23 @@
 				"required": true
 			},
 			{
+				"name": "storeTrackerPeerMessage.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "storeTrackerPeerMessage.text",
+				"type": "unknown",
+				"required": true,
+				"description": "Text supplied to the peer-alert endpoint.",
+				"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+			},
+			{
+				"name": "storeTrackerPeerMessage.dependencies",
+				"type": "MessageDependencies",
+				"required": true
+			},
+			{
 				"name": "writeTrackerPlanning.request",
 				"type": "Request",
 				"required": true
@@ -415,6 +434,11 @@
 			},
 			{
 				"name": "isTrackerManualLaunch.verb",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "isTrackerLaunchCancellation.verb",
 				"type": "string | undefined",
 				"required": true
 			},
@@ -558,6 +582,10 @@
 			{
 				"name": "trackerMessageEndpoint",
 				"type": "Promise<{ status: number; body: object } | undefined>"
+			},
+			{
+				"name": "storeTrackerPeerMessage",
+				"type": "unknown"
 			},
 			{
 				"name": "writeTrackerPlanning",
@@ -1106,6 +1134,36 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "storeTrackerPeerMessage",
+				"inputs": [
+					{
+						"name": "storeTrackerPeerMessage.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "storeTrackerPeerMessage.text",
+						"type": "unknown",
+						"required": true,
+						"description": "Text supplied to the peer-alert endpoint.",
+						"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+					},
+					{
+						"name": "storeTrackerPeerMessage.dependencies",
+						"type": "MessageDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeTrackerPeerMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "writeTrackerPlanning",
 				"inputs": [
 					{
@@ -1188,6 +1246,24 @@
 				"outputs": [
 					{
 						"name": "isTrackerManualLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTrackerLaunchCancellation",
+				"inputs": [
+					{
+						"name": "isTrackerLaunchCancellation.verb",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerLaunchCancellation",
 						"type": "boolean"
 					}
 				],
@@ -1429,6 +1505,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api-service-read-tracker-machine-endpoint",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-ready-tracker-review",
 			"via": "import",
 			"origin": "derived"
 		},

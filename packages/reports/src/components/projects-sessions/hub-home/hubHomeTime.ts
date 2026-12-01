@@ -38,7 +38,8 @@ export function when(time: string) {
 	);
 }
 
-export function quotaReset(time: string | null, now: number) {
+/** `named` adds the weekday even inside a day, for a limit that resets once a week. */
+export function quotaReset(time: string | null, now: number, named = false) {
 	if (!time) return 'Reset time unknown';
 	const minutes = Math.max(0, Math.ceil((Date.parse(time) - now) / 60000));
 	if (!minutes) return 'Reset due';
@@ -46,7 +47,8 @@ export function quotaReset(time: string | null, now: number) {
 	const days = Math.floor(hours / 24);
 	let span = `${minutes}m`;
 	if (hours) span = days ? `${days}d ${hours % 24}h` : `${hours}h ${minutes % 60}m`;
-	const clock = days ? `${scheduleWeekday.format(new Date(time))} ${runTime(time)}` : runTime(time);
+	const clock =
+		days || named ? `${scheduleWeekday.format(new Date(time))} ${runTime(time)}` : runTime(time);
 	return `Resets ${clock} · in ${span}`;
 }
 

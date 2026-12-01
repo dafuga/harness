@@ -1,0 +1,238 @@
+{
+	"schemaVersion": 1,
+	"title": "Session cards: purchases, weather, maps and pictures in the agent chat",
+	"artboards": [
+		{
+			"file": "PurchaseResultsDesktop.html",
+			"title": "Purchases: options the agent found, in the chat (web)"
+		},
+		{
+			"file": "PurchaseResultsMac.html",
+			"title": "Purchases: options the agent found, in the chat (Mac)"
+		},
+		{
+			"file": "PurchaseResultsPhone.html",
+			"title": "Purchases: options the agent found, in the chat (iPhone)"
+		},
+		{
+			"file": "PurchaseCompareDesktop.html",
+			"title": "Purchases: compare the options side by side (web and Mac)"
+		},
+		{
+			"file": "PurchaseComparePhone.html",
+			"title": "Purchases: compare the options side by side (iPhone)"
+		},
+		{
+			"file": "PurchaseApprovalDesktop.html",
+			"title": "Purchases: the agent asks before it pays (web)"
+		},
+		{
+			"file": "PurchaseApprovalMac.html",
+			"title": "Purchases: the agent asks before it pays (Mac)"
+		},
+		{
+			"file": "PurchaseApprovalPhone.html",
+			"title": "Purchases: the agent asks before it pays (iPhone)"
+		},
+		{
+			"file": "PurchaseApprovalDetailDesktop.html",
+			"title": "Purchases: the full order before you approve (web and Mac)"
+		},
+		{
+			"file": "PurchaseApprovalDetailPhone.html",
+			"title": "Purchases: the full order before you approve (iPhone)"
+		},
+		{
+			"file": "PurchaseWaitingDesktop.html",
+			"title": "Purchases: approved on the computer, waiting for Face ID (web and Mac)"
+		},
+		{
+			"file": "PurchaseFaceIdPhone.html",
+			"title": "Purchases: Face ID confirms the payment (iPhone)"
+		},
+		{
+			"file": "PurchaseReceiptDesktop.html",
+			"title": "Purchases: paid, with the receipt and delivery status (web)"
+		},
+		{
+			"file": "PurchaseReceiptMac.html",
+			"title": "Purchases: paid, with the receipt and delivery status (Mac)"
+		},
+		{
+			"file": "PurchaseReceiptPhone.html",
+			"title": "Purchases: paid, with the receipt and delivery status (iPhone)"
+		},
+		{
+			"file": "PurchaseReceiptDetailDesktop.html",
+			"title": "Purchases: the full receipt (web and Mac)"
+		},
+		{
+			"file": "PurchaseReceiptDetailPhone.html",
+			"title": "Purchases: the full receipt (iPhone)"
+		},
+		{
+			"file": "PurchaseStates.html",
+			"title": "Purchases: loading, empty, failed and every approval and order state"
+		},
+		{
+			"file": "PurchaseImageStates.html",
+			"title": "Purchases: product pictures loaded, loading, failed and missing"
+		},
+		{
+			"file": "WeatherDesktop.html",
+			"title": "Weather: now and the next hours, in the chat (web)"
+		},
+		{
+			"file": "WeatherMac.html",
+			"title": "Weather: now and the next hours, in the chat (Mac)"
+		},
+		{
+			"file": "WeatherPhone.html",
+			"title": "Weather: now and the next hours, in the chat (iPhone)"
+		},
+		{
+			"file": "WeatherExpandedDesktop.html",
+			"title": "Weather: 24 hours and 7 days (web and Mac)"
+		},
+		{
+			"file": "WeatherExpandedPhone.html",
+			"title": "Weather: 24 hours and 7 days (iPhone)"
+		},
+		{
+			"file": "WeatherStates.html",
+			"title": "Weather: loading, warning, old data, several places and no data"
+		},
+		{
+			"file": "MapPlacesDesktop.html",
+			"title": "Maps: a list of places, in the chat (web)"
+		},
+		{
+			"file": "MapPlacesMac.html",
+			"title": "Maps: a list of places, in the chat (Mac)"
+		},
+		{
+			"file": "MapPlacesPhone.html",
+			"title": "Maps: a list of places, in the chat (iPhone)"
+		},
+		{
+			"file": "MapPlacesExpandedDesktop.html",
+			"title": "Maps: all the places on a larger map (web and Mac)"
+		},
+		{
+			"file": "MapPlacesExpandedPhone.html",
+			"title": "Maps: all the places on a larger map (iPhone)"
+		},
+		{
+			"file": "MapPlaceDesktop.html",
+			"title": "Maps: one place, in the chat (web)"
+		},
+		{
+			"file": "MapPlacePhone.html",
+			"title": "Maps: one place, in the chat (iPhone)"
+		},
+		{
+			"file": "MapPlaceExpandedDesktop.html",
+			"title": "Maps: one place with hours and ways to get there (web and Mac)"
+		},
+		{
+			"file": "MapPlaceExpandedPhone.html",
+			"title": "Maps: one place with hours and ways to get there (iPhone)"
+		},
+		{
+			"file": "MapRouteDesktop.html",
+			"title": "Maps: a route with travel time, in the chat (web)"
+		},
+		{
+			"file": "MapRoutePhone.html",
+			"title": "Maps: a route with travel time, in the chat (iPhone)"
+		},
+		{
+			"file": "MapStates.html",
+			"title": "Maps: loading, route, closed, empty, failed and no map picture"
+		},
+		{
+			"file": "PictureOneDesktop.html",
+			"title": "Pictures: one picture, in the chat (web)"
+		},
+		{
+			"file": "PictureOneMac.html",
+			"title": "Pictures: one picture, in the chat (Mac)"
+		},
+		{
+			"file": "PictureOnePhone.html",
+			"title": "Pictures: one picture, in the chat (iPhone)"
+		},
+		{
+			"file": "PictureManyDesktop.html",
+			"title": "Pictures: several pictures, in the chat (web)"
+		},
+		{
+			"file": "PictureManyMac.html",
+			"title": "Pictures: several pictures, in the chat (Mac)"
+		},
+		{
+			"file": "PictureManyPhone.html",
+			"title": "Pictures: several pictures, in the chat (iPhone)"
+		},
+		{
+			"file": "PicturePickDesktop.html",
+			"title": "Pictures: the agent offers choices, in the chat (web)"
+		},
+		{
+			"file": "PicturePickMac.html",
+			"title": "Pictures: the agent offers choices, in the chat (Mac)"
+		},
+		{
+			"file": "PicturePickPhone.html",
+			"title": "Pictures: the agent offers choices, in the chat (iPhone)"
+		},
+		{
+			"file": "PictureAllDesktop.html",
+			"title": "Pictures: all of them, from “See all” (web and Mac)"
+		},
+		{
+			"file": "PictureAllPhone.html",
+			"title": "Pictures: all of them, from “See all” (iPhone)"
+		},
+		{
+			"file": "PictureViewerDesktop.html",
+			"title": "Pictures: full screen, with next and previous (web and Mac)"
+		},
+		{
+			"file": "PictureViewerPhone.html",
+			"title": "Pictures: full screen, swipe for next and previous (iPhone)"
+		},
+		{
+			"file": "PictureZoomDesktop.html",
+			"title": "Pictures: zoomed in (web and Mac)"
+		},
+		{
+			"file": "PictureZoomPhone.html",
+			"title": "Pictures: zoomed in (iPhone)"
+		},
+		{
+			"file": "PicturePickViewerDesktop.html",
+			"title": "Pictures: look closer and take a choice (web and Mac)"
+		},
+		{
+			"file": "PicturePickViewerPhone.html",
+			"title": "Pictures: look closer and take a choice (iPhone)"
+		},
+		{
+			"file": "PictureShapes.html",
+			"title": "Pictures: every shape and count"
+		},
+		{
+			"file": "PictureStates.html",
+			"title": "Pictures: loading, failed, removed, empty and view only"
+		},
+		{
+			"file": "PicturePickStates.html",
+			"title": "Pictures: every state of a choice"
+		},
+		{
+			"file": "PictureViewerStates.html",
+			"title": "Pictures: full-screen states"
+		}
+	]
+}

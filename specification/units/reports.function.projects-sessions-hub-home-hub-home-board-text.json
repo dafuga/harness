@@ -15,6 +15,7 @@
 			"boardTime",
 			"boardCardTime",
 			"boardTitle",
+			"emptyColumn",
 			"boardNotice"
 		]
 	},
@@ -57,6 +58,16 @@
 				"required": true
 			},
 			{
+				"name": "emptyColumn.column",
+				"type": "View.BoardColumnId",
+				"required": true
+			},
+			{
+				"name": "emptyColumn.search",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "boardNotice.view",
 				"type": "HomeView",
 				"required": true
@@ -81,6 +92,10 @@
 			},
 			{
 				"name": "boardTitle",
+				"type": "string"
+			},
+			{
+				"name": "emptyColumn",
 				"type": "string"
 			},
 			{
@@ -190,6 +205,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "emptyColumn",
+				"inputs": [
+					{
+						"name": "emptyColumn.column",
+						"type": "View.BoardColumnId",
+						"required": true
+					},
+					{
+						"name": "emptyColumn.search",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "emptyColumn",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "boardNotice",

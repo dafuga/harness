@@ -9,6 +9,8 @@ export interface NeedsLinkHome {
 	/** Closes the open dialog, when there is one, before the list is shown. */
 	close: () => void;
 	dialog: boolean;
+	/** Reveals the work Tasks board when Home is showing a different workspace page. */
+	showTasks: () => void;
 	/** Reads Home again after a click reaches an open tab. */
 	reload: () => void;
 }

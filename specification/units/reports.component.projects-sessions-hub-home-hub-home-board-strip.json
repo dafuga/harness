@@ -25,7 +25,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte"
 		],
-		"symbols": ["HubHomeBoardStrip"]
+		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.phrases", "HubHomeBoardStrip.resource"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -48,7 +48,7 @@
 			},
 			{
 				"name": "HubHomeBoardStrip.showColumn",
-				"type": "(column: 'progress' | 'blocked') => void",
+				"type": "(column: 'progress' | 'needs') => void",
 				"required": true
 			}
 		],
@@ -61,7 +61,50 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeBoardStrip.phrases",
+				"inputs": [
+					{
+						"name": "HubHomeBoardStrip.phrases.line",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardStrip.phrases",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHomeBoardStrip.resource",
+				"inputs": [
+					{
+						"name": "HubHomeBoardStrip.resource.label",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubHomeBoardStrip.resource.reading",
+						"type": "{ value: string; filled: number } | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardStrip.resource",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
@@ -131,6 +174,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
 			"via": "import",
 			"origin": "derived"
 		}

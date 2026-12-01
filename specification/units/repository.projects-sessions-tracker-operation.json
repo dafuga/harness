@@ -56,6 +56,8 @@
 			"hasPublishedAsk",
 			"privateAskFields",
 			"heldReviewFields",
+			"originalTitlePrefix",
+			"submittedTitleSql",
 			"localTrackerOperation",
 			"operationActor",
 			"readPendingTrackerQuestion",
@@ -190,6 +192,11 @@
 				"required": true
 			},
 			{
+				"name": "submittedTitleSql.item",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "localTrackerOperation.database",
 				"type": "SqliteDatabase",
 				"required": true
@@ -318,6 +325,14 @@
 			{
 				"name": "heldReviewFields",
 				"type": "TrackerOperation['fields']"
+			},
+			{
+				"name": "originalTitlePrefix",
+				"type": "unknown"
+			},
+			{
+				"name": "submittedTitleSql",
+				"type": "string"
 			},
 			{
 				"name": "localTrackerOperation",
@@ -604,6 +619,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "submittedTitleSql",
+				"inputs": [
+					{
+						"name": "submittedTitleSql.item",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "submittedTitleSql",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "localTrackerOperation",

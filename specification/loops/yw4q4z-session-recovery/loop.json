@@ -1,0 +1,67 @@
+{
+	"name": "yw4q4z-session-recovery",
+	"goal": "Distinguish a watchdog context handoff from a lost session and verify recovery across a hub restart",
+	"createdAt": "2026-11-29T14:51:29.794Z",
+	"updatedAt": "2026-11-29T15:22:37.438Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:51:57.637Z",
+			"evidence": "Tracker notes name the watchdog as the actor that closed #1525, #1536 and #1530. The monitor recorded a managed loss seconds later. Leave live panes intact across restart and distinguish a verified handoff from an unplanned disappearance."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:52:00.560Z",
+			"evidence": "The existing watchdog-context-handoff scenario injects a finished SQL row before recovery. Pass the actual lost-session monitor event after the owned pane close and assert the persisted reason before verifying the automatic same-model continuation."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:54:00.213Z",
+			"evidence": "Red checkpoint at 7c361ba960: expected Managed tmux session ended for context handoff, received Managed tmux session disappeared."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:54:33.134Z",
+			"evidence": "Persist the exact owned attempt at the close guard, classify its ended session during receipt reconciliation, and leave genuine missing sessions on the normal recovery path."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:22:37.438Z",
+			"evidence": "The unchanged watchdog context regression failed at 7c361ba960 and passed on 59c8be6b69, classifying the deliberately closed pane and allowing a same-model continuation."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

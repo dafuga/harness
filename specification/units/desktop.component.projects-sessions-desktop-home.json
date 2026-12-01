@@ -4,18 +4,19 @@
 	"uid": "u_k36nzpchr3",
 	"kind": "component",
 	"title": "DesktopHome",
-	"responsibility": "Render the Hub Home and Needs you views in the signed-in Mac window using Tracker and local and hosted workspace data.",
+	"responsibility": "Render the board Home and the Needs you view of the signed-in Mac app, and of the iPhone app once its Mac is online, from Tracker and local and hosted workspace data.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
 			"desktop.component.game-create",
+			"desktop.component.projects-sessions-native-account-menu",
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
-			"hub.component.projects-sessions-hub-home-live",
 			"reports.component.modal",
+			"reports.component.projects-sessions-hub-home-hub-home-board",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -25,7 +26,7 @@
 	},
 	"owns": {
 		"source": ["packages/desktop/src/components/projects-sessions/DesktopHome.svelte"],
-		"symbols": ["DesktopHome", "DesktopHome.accountMenu"]
+		"symbols": ["DesktopHome", "DesktopHome.accountMenu", "DesktopHome.projectActions"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -62,6 +63,27 @@
 				"required": false,
 				"default": false,
 				"description": "Displays the shared decision cards with links to Home and the full Tracker inbox."
+			},
+			{
+				"name": "DesktopHome.surface",
+				"type": "'mac' | 'phone'",
+				"required": false,
+				"default": "mac",
+				"description": "Which app shows the Home, mac by default. The phone omits Open project and New project, labels the devices entry Connection and words an unread board for a Mac that did not answer."
+			},
+			{
+				"name": "DesktopHome.overview",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "False by default. On the phone, true offers the Project Overview link in the Projects dialog once the Hub has confirmed this account may read it; the Mac always offers it."
+			},
+			{
+				"name": "DesktopHome.unread",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Content shown under the board when a reading has settled without an answer from the computer, such as the phone's saved inbox."
 			}
 		],
 		"outputs": [
@@ -87,6 +109,18 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "DesktopHome.projectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "DesktopHome.projectActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
@@ -97,17 +131,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.component.projects-sessions-native-account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.function.projects-sessions-desktop-home-view",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.module.development-tooling-tracker-inbox-follow-tracker-source",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.service.project-sync",
+			"unit": "desktop.store.projects-sessions-native-home",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -132,22 +166,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.projects-sessions-hub-home-live",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.public-site-home-page",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-chat-context",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -162,12 +186,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.explorer-ui-explorer-kit-spec-document-view",
+			"unit": "reports.component.modal",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.modal",
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -198,11 +222,6 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-realtime-realtime-types",
 			"via": "import",
 			"origin": "derived"
 		}

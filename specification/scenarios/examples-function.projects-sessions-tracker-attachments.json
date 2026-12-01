@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-attachments",
+	"title": "function.projects-sessions-tracker-attachments examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-attachments"],
+	"builds": [],
+	"states": [
+		{
+			"id": "reads-attachments-from-arrays-and-stored-json",
+			"title": "Reads attachments from arrays and stored JSON",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-no-attachments-for-absent-or-malformed-listings",
+			"title": "Returns no attachments for absent or malformed listings",
+			"coverage": "required"
+		},
+		{
+			"id": "provides-the-optional-field-when-a-listing-is-present",
+			"title": "Provides the optional field when a listing is present",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-attachments.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reads-attachments-from-arrays-and-stored-json",
+				"returns-no-attachments-for-absent-or-malformed-listings",
+				"provides-the-optional-field-when-a-listing-is-present"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reads-attachments-from-arrays-and-stored-json",
+				"returns-no-attachments-for-absent-or-malformed-listings",
+				"provides-the-optional-field-when-a-listing-is-present"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reads-attachments-from-arrays-and-stored-json",
+				"returns-no-attachments-for-absent-or-malformed-listings",
+				"provides-the-optional-field-when-a-listing-is-present"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

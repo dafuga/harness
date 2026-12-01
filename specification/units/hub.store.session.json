@@ -73,6 +73,11 @@
 			"unit": "hub.model.hub-auth-types",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-home-snapshot-cache",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

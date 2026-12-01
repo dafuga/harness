@@ -1,0 +1,71 @@
+{
+	"name": "mj359d-scanner-qualify",
+	"goal": "Qualify transcript secret matches: AWS example IDs/presigned URLs/pairing (from qkvw07), GitHub CRC32 checksum, Stripe min lengths, OpenAI non-lowercase-hyphenated",
+	"createdAt": "2026-12-01T20:10:23.500Z",
+	"updatedAt": "2026-12-01T20:17:17.857Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:11:35.754Z",
+			"evidence": "Transcript secret scanner alerts on AWS docs EXAMPLE IDs, presigned S3 URLs, unpaired AWS IDs, invalid-checksum GitHub tokens, short Stripe keys and lowercase hyphenated OpenAI fixtures."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:11:36.960Z",
+			"evidence": "test/services/projects-sessions/tracker-transcript-scan.test.ts lacked negative assertions for AWS qualification, GitHub CRC32, Stripe min length and lowercase OpenAI fixtures; strengthened it."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:15:27.477Z",
+			"evidence": "Red at 49bd555380: tracker-transcript-scan.test.ts failed with 8 false positives matched."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:15:29.920Z",
+			"evidence": "Committed 02e3014725 qualifying AWS (no EXAMPLE, presigned URLs, pairing + chunk prefix), GitHub CRC32, Stripe min lengths and OpenAI non-lowercase-hyphenated."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:15:32.879Z",
+			"evidence": "Green at 02e3014725: 19/19 passed on unchanged tracker-transcript-scan.test.ts."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:16:50.882Z",
+			"evidence": "siblings-b5cf257a-ab27-42db-a6ac-a90d60f49320.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-01T20:17:17.857Z",
+			"evidence": "19/19 passed in test/services/projects-sessions/tracker-transcript-scan.test.ts; scoped ESLint 0 errors; harness audit 0 violations; no UI changed."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

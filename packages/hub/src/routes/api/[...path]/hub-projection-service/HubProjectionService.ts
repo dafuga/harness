@@ -1,4 +1,8 @@
 // @harness-uid u_gkqforuxtp
+import { Buffer } from 'node:buffer';
+import { snapshotRepositoryDocument } from '../../../../../../../src/services/projects-sessions/tracker-ask-attachments/snapshotRepositoryDocument';
+import { trackerAttachmentLimits as attachmentLimits } from '../../../../../../../src/utils/projects-sessions/trackerAttachmentLimits';
+import { hubRaw } from '../../../../utils/development-tooling/hubRaw';
 import type { Dependencies, MessageQuery } from './HubProjectionService.types';
 import type { DesignCanvasQuery } from './hubDesignCanvases.types';
 import { HubEvidenceService } from './hub-evidence-service/HubEvidenceService';
@@ -24,7 +28,7 @@ import { hubThreads } from '../../../../utils/networking-security/hubThreads';
 import { hubPlans } from '../../../../utils/networking-security/hubPlans';
 import { hubDesignImage } from './hubDesigns';
 import { hubSnapshot } from './hubSnapshot';
-import { hubDesignCanvases } from './hubDesignCanvases';
+import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
@@ -34,7 +38,6 @@ import type {
 } from '../../../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
 import type { ProjectSnapshot } from '../../../../../../desktop/src/models/development-tooling/Desktop.types';
 import type { HistoryEvent } from '../../../../../../desktop/src/models/development-tooling/DesktopEntity.types';
-
 export class HubProjectionService {
 	private readonly recorded: HubEvidenceService;
 	constructor(private context: Dependencies) {
@@ -65,6 +68,15 @@ export class HubProjectionService {
 	async designs(actor: Actor, projectId: string, query: DesignCanvasQuery) {
 		const project = await this.context.api.getProject(actor, projectId);
 		return hubDesignCanvases({ ...this.context, actor, project }, query);
+	}
+	async attachedCanvas(actor: Actor, repo: string, commit: string, name: string) {
+		const project = await attachedProject(this.context, actor, repo);
+		return hubAttachedCanvas({ ...this.context, actor, project }, name, commit);
+	}
+	async attachedDocument(actor: Actor, repo: string, ref: string, path: string) {
+		const project = await attachedProject(this.context, actor, repo);
+		const context = await hubSource({ ...this.context, actor, project, ref });
+		return pinnedDocument(context, repo, ref, path);
 	}
 	async registry(actor: Actor, projectId: string, commit: string) {
 		return readRegistry(await this.load(actor, projectId, commit));
@@ -138,18 +150,58 @@ export class HubProjectionService {
 			sha256: string;
 		}
 	) {
-		const context = await this.load(actor, projectId, query.commit),
-			plan = (await hubPlans(context)).find((p) => p.unitId === query.entityId);
-		if (!plan) return hubFail('not-found');
-		hubAttestPlan(
-			plan,
-			(await hubRecords(context)).find((u) => u.id === plan.unitId)
-		);
-		return hubDesignImage(context, plan, query);
+		const context = await this.load(actor, projectId, query.commit);
+		return readDesignImage(context, query);
 	}
 	messages(actor: Actor, projectId: string, query: MessageQuery): Promise<ThreadMessage[]> {
 		return readMessages(this.context.api, { actor, projectId, query });
 	}
+}
+/** An ask identifies a repository by name, but project membership identifies its installation. */
+async function attachedProject(context: Dependencies, actor: Actor, repo: string) {
+	const matches = ({ owner, name }: { owner: string; name: string }) =>
+		`${owner}/${name}`.toLowerCase() === repo.toLowerCase();
+	const projects = await context.api.listProjects(actor);
+	const listed = projects.find(({ sourceRepository }) => matches(sourceRepository));
+	if (!listed) return hubFail('not-found');
+	const project = await context.api.getProject(actor, listed.id);
+	if (!matches(project.sourceRepository)) return hubFail('not-found');
+	return project;
+}
+
+async function pinnedDocument(context: HubSourceContext, repo: string, ref: string, path: string) {
+	if (context.commit !== ref) return hubFail('ref-mismatch');
+	return snapshotRepositoryDocument(
+		{ repo, ref, path },
+		{
+			async file(_repo, name) {
+				const entry = context.entries.find(
+					(candidate) =>
+						candidate.path === name &&
+						candidate.type === 'blob' &&
+						['100644', '100755'].includes(candidate.mode)
+				);
+				if (!entry) return hubFail('not-found');
+				const limit = name === path ? attachmentLimits.markdownBytes : attachmentLimits.imageChars;
+				if ((entry.size ?? Infinity) > limit) return hubFail('metadata-too-large');
+				const bytes = await hubRaw(context, entry);
+				if (bytes.length > limit) return hubFail('metadata-too-large');
+				return Buffer.from(bytes);
+			}
+		}
+	);
+}
+async function readDesignImage(
+	context: HubSourceContext,
+	query: Parameters<typeof hubDesignImage>[2] & { entityId: string }
+) {
+	const plan = (await hubPlans(context)).find((item) => item.unitId === query.entityId);
+	if (!plan) return hubFail('not-found');
+	hubAttestPlan(
+		plan,
+		(await hubRecords(context)).find((unit) => unit.id === plan.unitId)
+	);
+	return hubDesignImage(context, plan, query);
 }
 
 async function readMessages(
@@ -162,7 +214,6 @@ async function readMessages(
 	if (!thread) return hubFail('not-found');
 	return hubMessages(thread);
 }
-
 async function readRegistry(context: HubSourceContext) {
 	return { commit: context.commit, units: await hubRecords(context) };
 }

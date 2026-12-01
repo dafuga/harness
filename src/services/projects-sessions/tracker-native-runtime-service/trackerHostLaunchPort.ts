@@ -9,6 +9,7 @@ import type {
 	ClaudeStartupFailure,
 	TrackerHostLaunchPort,
 	TrackerHostSession,
+	TrackerHostStartRequest,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import type { TrackerReservedStart } from '../TrackerDispatchSchedulerService.types';
@@ -91,6 +92,7 @@ export async function startTrackerHost(
 		brief: string;
 		cpuBudget?: number;
 		sessionName?: string;
+		resume?: TrackerHostStartRequest['resume'];
 	},
 	signal: AbortSignal
 ): Promise<TrackerDispatchEvent | undefined> {
@@ -100,7 +102,8 @@ export async function startTrackerHost(
 		reservation: { run, key, selection },
 		brief,
 		cpuBudget,
-		sessionName
+		sessionName,
+		resume
 	} = input;
 	const result = await driver.start(
 		{
@@ -111,9 +114,10 @@ export async function startTrackerHost(
 			selection,
 			brief,
 			...route,
-			backend: route.platform === 'macos' ? 'native' : 'docker',
+			backend: trackerRouteBackend(route),
 			queuedAt: run.queued_at,
 			...(cpuBudget && { cpuBudget }),
+			...(resume && { resume }),
 			sessionName
 		},
 		signal
@@ -128,6 +132,12 @@ export async function startTrackerHost(
 	)
 		return trackerHostStartupEvent(result.session);
 	return undefined;
+}
+
+export function trackerRouteBackend(route: TrackerHostTarget): 'native' | 'docker' {
+	return route.platform === 'macos' || ('nativeBackend' in route && route.nativeBackend === true)
+		? 'native'
+		: 'docker';
 }
 
 export function trackerHostStartupEvent(

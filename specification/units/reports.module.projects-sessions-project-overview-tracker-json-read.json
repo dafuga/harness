@@ -15,41 +15,59 @@
 		"symbols": ["readTrackerPreference", "getTrackerJson"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "readTrackerPreference.fetcher",
 				"type": "typeof fetch",
-				"required": true
+				"required": true,
+				"description": "Fetch implementation for the local provider preference read."
 			},
 			{
 				"name": "getTrackerJson.fetcher",
 				"type": "typeof fetch",
-				"required": true
+				"required": true,
+				"description": "Fetch implementation for the fixed loopback request."
 			},
 			{
 				"name": "getTrackerJson.url",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The fixed Tracker endpoint to read."
+			},
+			{
+				"name": "getTrackerJson.timeoutMs",
+				"type": "number",
+				"required": false,
+				"default": 1500,
+				"description": "Total deadline in milliseconds for response headers, JSON and any machine-status fallback."
 			}
 		],
 		"outputs": [
 			{
 				"name": "readTrackerPreference",
-				"type": "Promise<HomeProviderPreference | undefined>"
+				"type": "Promise<HomeProviderPreference | undefined>",
+				"description": "The current provider preference, or undefined if absent or unavailable."
 			},
 			{
 				"name": "getTrackerJson",
-				"type": "Promise<unknown>"
+				"type": "Promise<unknown>",
+				"description": "Parsed response JSON, or the machines field from the status fallback."
 			}
 		],
 		"errors": [
 			{
 				"name": "TrackerReadError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "The JSON read timed out or returned an unsuccessful status or malformed machine-status envelope."
+			},
+			{
+				"name": "Fetch or JSON parse failure",
+				"type": "thrown",
+				"description": "The fetch implementation or response JSON parser rejected the read."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "readTrackerPreference",
@@ -57,17 +75,19 @@
 					{
 						"name": "readTrackerPreference.fetcher",
 						"type": "typeof fetch",
-						"required": true
+						"required": true,
+						"description": "Fetch implementation for the local provider preference read."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readTrackerPreference",
-						"type": "Promise<HomeProviderPreference | undefined>"
+						"type": "Promise<HomeProviderPreference | undefined>",
+						"description": "The current provider preference, or undefined if absent or unavailable."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "getTrackerJson",
@@ -75,22 +95,43 @@
 					{
 						"name": "getTrackerJson.fetcher",
 						"type": "typeof fetch",
-						"required": true
+						"required": true,
+						"description": "Fetch implementation for the fixed loopback request."
 					},
 					{
 						"name": "getTrackerJson.url",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The fixed Tracker endpoint to read."
+					},
+					{
+						"name": "getTrackerJson.timeoutMs",
+						"type": "number",
+						"required": false,
+						"default": 1500,
+						"description": "Total deadline in milliseconds for response headers, JSON and any machine-status fallback."
 					}
 				],
 				"outputs": [
 					{
 						"name": "getTrackerJson",
-						"type": "Promise<unknown>"
+						"type": "Promise<unknown>",
+						"description": "Parsed response JSON, or the machines field from the status fallback."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The read timed out or returned an unsuccessful status or malformed machine-status envelope."
+					},
+					{
+						"name": "Fetch or JSON parse failure",
+						"type": "thrown",
+						"description": "The fetch implementation or response JSON parser rejected the read."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

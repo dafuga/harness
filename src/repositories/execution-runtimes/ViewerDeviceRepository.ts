@@ -2,6 +2,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { viewerSessionMs } from '../../utils/execution-runtimes/createViewerAccess';
 import type { ViewerAccess, ViewerDevices } from './ViewerDeviceRepository.types';
 
 const pairingMs = 24 * 60 * 60 * 1000;
@@ -15,36 +16,57 @@ const attendedMs = 45_000;
 export class ViewerDeviceRepository {
 	constructor(
 		private readonly directory: string,
-		private readonly now: () => number = Date.now
+		private readonly now: () => number = Date.now,
+		private readonly lifetimeMs?: number
 	) {}
 
-	access(token: string | undefined): ViewerAccess {
+	access(token: string | undefined, mode?: 'exclusive'): ViewerAccess {
 		if (!token) return { status: 'unknown' };
 		const state = this.load();
+		if (mode === 'exclusive' && state.devices.length > 1) return { status: 'unknown' };
 		const hash = digest(token);
-		if (state.devices.some((device) => device.hash === hash)) return { status: 'approved' };
+		if (
+			state.devices.some(
+				(device) => device.hash === hash && (mode !== 'exclusive' || device.vaultApproved)
+			)
+		) {
+			return { status: 'approved' };
+		}
 		const waiting = state.pending.find((pairing) => pairing.hash === hash);
 		return waiting ? { status: 'pending', code: waiting.code } : { status: 'unknown' };
 	}
 
-	request(): { token: string; code: string } {
+	request(mode?: 'exclusive'): { token: string; code: string } {
 		const state = this.load();
 		const token = randomBytes(32).toString('base64url');
 		let code: string;
 		do code = String(randomInt(0, 1_000_000)).padStart(6, '0');
 		while (state.pending.some((pairing) => pairing.code === code));
-		const pairing = { hash: digest(token), code, expiresAt: this.now() + pairingMs };
-		state.pending = [...state.pending, pairing].slice(-maxPending);
+		const lifetime = this.lifetimeMs ?? pairingMs;
+		const expiresAt =
+			this.now() + (mode === 'exclusive' ? Math.min(lifetime, viewerSessionMs) : lifetime);
+		state.pending = [...state.pending, { hash: digest(token), code, expiresAt }].slice(-maxPending);
 		this.save(state);
 		return { token, code };
 	}
 
-	approve(code: string): boolean {
+	approve(code: string, mode?: 'exclusive'): boolean {
 		const state = this.load();
+		if (mode === 'exclusive' && state.devices.length !== 0) return false;
 		const found = state.pending.find((pairing) => pairing.code === code);
 		if (!found) return false;
+		const approvedAt = this.now();
 		state.pending = state.pending.filter((pairing) => pairing !== found);
-		state.devices.push({ hash: found.hash, approvedAt: new Date(this.now()).toISOString() });
+		state.devices.push({
+			hash: found.hash,
+			approvedAt: new Date(approvedAt).toISOString(),
+			...(mode === 'exclusive'
+				? {
+						vaultApproved: true,
+						expiresAt: Math.min(found.expiresAt, approvedAt + viewerSessionMs)
+					}
+				: {})
+		});
 		this.save(state);
 		return true;
 	}
@@ -86,7 +108,17 @@ export class ViewerDeviceRepository {
 			return { version: 1, devices: [], pending: [] };
 		}
 		const state = JSON.parse(raw) as ViewerDevices;
-		state.pending = state.pending.filter((pairing) => pairing.expiresAt > this.now());
+		const now = this.now();
+		state.pending = state.pending.filter((pairing) => pairing.expiresAt > now);
+		state.devices = state.devices.filter((device) => {
+			const lifetime = device.vaultApproved
+				? Math.min(this.lifetimeMs ?? viewerSessionMs, viewerSessionMs)
+				: this.lifetimeMs;
+			return (
+				(device.expiresAt === undefined || device.expiresAt > now) &&
+				(!lifetime || Date.parse(device.approvedAt) + lifetime > now)
+			);
+		});
 		return state;
 	}
 

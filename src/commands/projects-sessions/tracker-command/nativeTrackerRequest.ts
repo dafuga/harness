@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { nativeTrackerDraftRequest } from './nativeTrackerDraftRequest';
 import { parseArgs } from 'node:util';
 import { nativeTrackerTimedItemRequest } from './nativeTrackerTimedItemRequest';
 import { nativeTrackerPlanningRequest } from './nativeTrackerPlanningRequest';
@@ -49,10 +50,15 @@ function nativeTrackerRequest(
 	if (words.length) throw new TypeError(`usage: tracker ${command}`);
 	if (command === 'sync') return { method: 'POST', path: '/sync' };
 	const path = command === 'ensure' ? '/health' : `/${command}`;
-	return {
-		method: 'GET',
-		path: path + (command === 'digest' && !values.json ? '?format=text' : '')
-	};
+	return { method: 'GET', path: path + (command === 'digest' ? digestQuery(values) : '') };
+}
+
+function digestQuery(values: Record<string, string | boolean | undefined>): string {
+	const params = new URLSearchParams();
+	if (!values.json) params.set('format', 'text');
+	if (values.brief) params.set('brief', '1');
+	const suffix = params.toString();
+	return suffix ? `?${suffix}` : '';
 }
 
 /** Commands that take only words. */
@@ -105,6 +111,8 @@ function itemQuery(
 		case 'list':
 			if (words.length) throw new TypeError('usage: tracker list [options]');
 			return { method: 'GET', path: '/items' + query(fields) };
+		case 'draft':
+			return nativeTrackerDraftRequest(words);
 		case 'stage':
 		case 'artifact':
 			return nativeTrackerPlanningRequest(
@@ -153,6 +161,8 @@ function itemAction(
 			};
 		case 'launch':
 			return launchAction(id, [first, ...rest], values);
+		case 'unlaunch':
+			return unlaunchAction(id, rest, values.never === true);
 		case 'chase':
 			if (rest.length) throw new TypeError('usage: tracker chase <id> [--note text]');
 			return { method: 'POST', path: id + '/chase', body: { note: values.note } };
@@ -161,11 +171,21 @@ function itemAction(
 	}
 }
 
+function unlaunchAction(path: string, rest: string[], never: boolean): NativeTrackerRequest {
+	if (rest.length) throw new TypeError('usage: tracker unlaunch <id> [--never]');
+	return { method: 'POST', path: path + (never ? '/unlaunch-never' : '/unlaunch') };
+}
+
+function textActionBody(command: string, text: string, peer: unknown) {
+	if (command === 'alert') return { text, peer };
+	return { text };
+}
+
 const textVerbs = new Set(['note', 'progress', 'alert']);
 
 function actionBody(command: string, words: string[], values: Record<string, unknown>) {
 	const text = words.join(' ');
-	if (textVerbs.has(command)) return { text };
+	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
 	switch (command) {
 		case 'reject':
 			return { reason: text };

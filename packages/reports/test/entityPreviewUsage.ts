@@ -115,10 +115,12 @@ export async function reviewUsageCards(
 	const cards = page.locator('.ex-relations article');
 	for (const card of await cards.all()) {
 		await expect(card).toHaveAttribute('data-harness-component', moduleCard.marker);
-		await expect(
-			card.getByRole('group', { name: 'Used In', exact: true }),
-			'every relationship card includes its usage footer'
-		).toBeVisible();
+		const footer = card.getByRole('group', { name: 'Used In', exact: true });
+		const pageCard = await card.evaluate((element) =>
+			element.classList.contains('ex-page-minimal')
+		);
+		if (pageCard) await expect(footer, 'pages have no consumers in this fixture').toHaveCount(0);
+		else await expect(footer, 'other relationship cards show their consumers').toBeVisible();
 	}
 	if (category === 'components' && direction === 'uses') {
 		const card = page.getByRole('article', { name: 'OrderCard', exact: true });

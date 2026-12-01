@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
 import { randomUUID } from 'node:crypto';
+import { fleetSwapPressure, fleetSwapRecovery } from '../../support/trackerMachineFixture';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import {
 	assignUnnamedLaunch,
@@ -14,14 +15,14 @@ import {
 	minute,
 	originRun,
 	peerNode,
-	signal
+	signal,
+	nextFleetHubReading
 } from '../../support/trackerFleetFixture';
 
 vi.mock(
 	'../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPeer',
 	() => ({ readTrackerWatchdogPeer: async () => [] })
 );
-
 test('both computers see each other in machines, place and status', async () => {
 	const nodes = fleet();
 	try {
@@ -30,14 +31,16 @@ test('both computers see each other in machines, place and status', async () => 
 			ram: { total_mb: 36_864, used_mb: 8192, available_mb: 28_672, available_pct: 78 }
 		};
 		await nodes.tick();
-		nodes.clock.at += minute;
-		await nodes.tick();
+		expect((await nextFleetHubReading(nodes, fleetSwapPressure)).status).toBe('overloaded');
+		const recovered = await nextFleetHubReading(nodes, fleetSwapRecovery);
+		expect(recovered).toMatchObject({ status: 'ok', reasons: [], age_s: 0 });
 		for (const runtime of [nodes.hub, nodes.peer]) {
 			const { data, text } = await call(runtime, ['machines']);
 			expect(
 				data.map(({ node, status }: { node: string; status: string }) => [node, status])
 			).toEqual([
 				[hubNode, 'ok'],
+				['dcnuc3', 'offline'],
 				['grok-box', 'offline'],
 				[peerNode, 'ok']
 			]);
@@ -131,6 +134,9 @@ test('a peer that stops reporting loses its due-start grant and alerts Chief of 
 		await nodes.tick();
 		expect(nodes.hub.machines.peerStartHold(peerNode)).toBeNull();
 		const claim = { run: originRun(nodes.peer), lease: randomUUID(), host: hubNode, kind: 'ssh' };
+		const nucLease = { ...claim, lease: randomUUID(), host: 'dcnuc3' };
+		expect((await hostLease(nodes.peer, 'POST', nucLease)).status).toBe(200);
+		expect((await hostLease(nodes.peer, 'DELETE', nucLease)).status).toBe(200);
 		expect((await hostLease(nodes.peer, 'POST', claim)).status).toBe(200);
 		await nodes.tick();
 		expect((await call(nodes.hub, ['machines', 'mac'])).data.remote_runs).toBe(1);

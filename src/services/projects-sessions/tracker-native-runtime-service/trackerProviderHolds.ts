@@ -1,20 +1,27 @@
 // @harness-uid u_bl6xl2h4a3
 import { createHash } from 'node:crypto';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
+import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
+import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerWatchdogSessionName } from '../WatchdogPaneService';
-import type { WatchdogCli, WatchdogPane } from '../WatchdogPaneService.types';
+import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
+import { trackerQuotaRemaining } from './trackerQuotaReading';
+import type { TrackerHostSession } from './trackerHostLaunch.types';
 
-export const trackerProviders = ['codex', 'claude'] as const;
+export const trackerProviders = ['codex', 'claude', 'gemini'] as const;
 
 // A notice counts only behind the CLI's own glyph, so quoted text in a transcript is ignored.
-const notices: Record<WatchdogCli, RegExp> = {
+const notices: Record<TrackerProvider, RegExp> = {
 	codex:
 		/^\s*■\s+(?:you['’]ve hit your usage limit|workspace (?:owner|member) credits (?:are )?depleted|(?:you['’]re )?out of credits|spend limit (?:was )?reached)/i,
 	claude:
-		/^\s*⎿\s+(?:you['’]ve (?:hit|reached) your (?:(?:session|5-hour|weekly|usage) )?limit|you['’]ve reached your usage limit|you['’]re out of (?:extra )?usage|credit balance is too low)/i
+		/^\s*⎿\s+(?:you['’]ve (?:hit|reached) your (?:(?:session|5-hour|weekly|usage) )?limit|you['’]ve reached your usage limit|you['’]re out of (?:extra )?usage|credit balance is too low)/i,
+	gemini:
+		/^\s*(?:Error:|✖|✕)\s+(?:.*\b(?:baseline quota|(?:five|5)[ -]hour (?:quota|limit)|weekly (?:quota|limit))\b.*\b(?:exhausted|reached|exceeded)\b|you have exhausted your capacity on this model)/i
 };
 const creditWarning =
 	/using (?:available )?credits|continu(?:e|ing) (?:with|on) credits automatically/i;
@@ -28,7 +35,7 @@ export function trackerQuotaHold(store: TrackerPersistenceService, cli: string):
 	return held === '' ? null : held;
 }
 
-export function heldTrackerProviders(store: TrackerPersistenceService): WatchdogCli[] {
+export function heldTrackerProviders(store: TrackerPersistenceService): TrackerProvider[] {
 	return trackerProviders.filter((cli) => trackerQuotaHold(store, cli));
 }
 
@@ -62,18 +69,23 @@ export function trackerProviderHold(
 	now: number
 ): string | null {
 	if (trackerQuotaHold(store, cli)) return `${cli} quota exhausted on ${store.node}`;
+	if (cli === 'codex' && isCodexRateLimitExhausted(store, now))
+		return `codex quota exhausted on ${store.node}`;
+	if (cli === 'gemini' && trackerQuotaRemaining(cli, now) === 0)
+		return `gemini quota exhausted on ${store.node}`;
 	const pause = trackerCodexPause(store, now);
 	return cli === 'codex' && pause.codex_paused
 		? `Codex paused until ${pause.codex_paused_until}`
 		: null;
 }
 
-/** The exhaustion notice on a screen. Warnings that say work continues on credits do not count. */
-export function trackerQuotaNotice(screen: string, cli: WatchdogCli): string | null {
+/** The exhaustion notice on a screen. Codex never falls back to credits; Claude warnings still ignore credits. */
+export function trackerQuotaNotice(screen: string, cli: TrackerProvider): string | null {
 	const lines = screen.replace(styles, '').split('\n');
 	const found = lines.find(
 		(line, index) =>
-			notices[cli].test(line) && !creditWarning.test(`${line} ${lines[index + 1]?.trim() ?? ''}`)
+			notices[cli].test(line) &&
+			(cli === 'codex' || !creditWarning.test(`${line} ${lines[index + 1]?.trim() ?? ''}`))
 	);
 	return found?.trim() ?? null;
 }
@@ -88,6 +100,8 @@ export async function watchTrackerQuota(
 	}: { tmux?: TrackerTmuxAdapter; runs: readonly TrackerRunReceipt[]; now: number },
 	signal: AbortSignal
 ): Promise<void> {
+	await watchCodexRateLimits(store, { now, signal }).catch(() => {});
+	signal.throwIfAborted();
 	const names = runs.flatMap(({ tmux: name }) =>
 		name && trackerWatchdogSessionName.test(name) ? [name] : []
 	);
@@ -107,10 +121,35 @@ export function observeTrackerQuota(
 	}: { runs: readonly TrackerRunReceipt[]; panes: readonly WatchdogPane[]; now: number }
 ): void {
 	for (const run of runs) {
-		if (run.cli !== 'codex' && run.cli !== 'claude') continue;
+		const cli = trackerProviders.find((provider) => provider === run.cli);
+		if (!cli) continue;
 		const pane = panes.find(({ name, runnerSocket }) => runnerSocket && name === run.tmux);
-		const notice = pane?.screen && trackerQuotaNotice(pane.screen, run.cli);
-		if (notice) recordExhaustion(store, { run, cli: run.cli, notice, now });
+		const notice = pane?.screen && trackerQuotaNotice(pane.screen, cli);
+		if (notice) recordExhaustion(store, { run, cli, notice, now });
+	}
+}
+
+/** A headless process may exit before the watchdog can observe its terminal. */
+export function observeTrackerExitQuota(
+	store: TrackerPersistenceService,
+	{
+		runs,
+		sessions,
+		now
+	}: {
+		runs: readonly TrackerRunReceipt[];
+		sessions: readonly TrackerHostSession[];
+		now: number;
+	}
+): void {
+	const geminiRuns = new Map(
+		runs.filter(({ cli }) => cli === 'gemini').map((run) => [attemptKey(run), run])
+	);
+	for (const { key, state, diagnostic } of sessions) {
+		const run = geminiRuns.get(key);
+		if (!run || state !== 'exited' || !diagnostic) continue;
+		const notice = trackerQuotaNotice(diagnostic, 'gemini');
+		if (notice) recordExhaustion(store, { run, cli: 'gemini', notice, now });
 	}
 }
 
@@ -121,7 +160,7 @@ function recordExhaustion(
 		cli,
 		notice,
 		now
-	}: { run: TrackerRunReceipt; cli: WatchdogCli; notice: string; now: number }
+	}: { run: TrackerRunReceipt; cli: TrackerProvider; notice: string; now: number }
 ) {
 	// Remember each run's notice, even during a hold, so clearing is not undone by old screen text.
 	const evidenceKey = `autolaunch_quota_evidence_${cli}:${run.id}`;

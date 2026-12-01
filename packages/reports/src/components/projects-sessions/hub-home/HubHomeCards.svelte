@@ -31,7 +31,8 @@
 	import HubHomeNeedsYou from './HubHomeNeedsYou.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
-	import HubHomeCosChat from './HubHomeCosChat.svelte';
+	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
+	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubHomeRow from './HubHomeRow.svelte';
 	import HubHomeSkeleton from './HubHomeSkeleton.svelte';
 	import HubQuotaSubscription from './HubQuotaSubscription.svelte';
@@ -72,16 +73,15 @@
 	{send}
 	{receipt}
 />
+{#if view.agents && (view.owner || view.linkedComputers)}
+	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={!needsOnly} />
+{/if}
 {#if view.reminders && !needsOnly}
 	<HubHomeReminders reminders={view.reminders} now={view.now} {send} {receipt} />
 {/if}
-{#if view.agents && (view.owner || view.linkedComputers)}<HubHomeCosChat
-		agent={view.agents.find((agent) => agent.id === 'cos')}
-		now={new Date(view.now).toISOString()}
-		asks={view.openAsks}
-		{send}
-		{receipt}
-	/>{/if}
+{#if view.quotaUsage && !needsOnly}
+	<HubHomeUsage {view} />
+{/if}
 {#if !needsOnly}
 	<hx-div class="hh-grid">
 		<HubHomeCard

@@ -25,6 +25,7 @@
 		localOverview,
 		link,
 		accountName = '',
+		freshness,
 		accountMenu,
 		needsHref = resolve('/') + '?view=needs-you',
 		needsOnly = false,
@@ -36,6 +37,7 @@
 		localOverview?: HomeLiveOverview;
 		link: RealtimeState | null;
 		accountName?: string;
+		freshness?: string;
 		accountMenu?: Snippet;
 		needsHref?: string;
 		needsOnly?: boolean;
@@ -83,6 +85,11 @@
 		</hx-a>
 	{/if}
 	<hx-div class="hh-account">
+		{#if freshness !== undefined}<hx-span
+				class="hh-freshness"
+				role="status"
+				aria-label="Home data freshness">{freshness}</hx-span
+			>{/if}
 		<hx-button
 			type="button"
 			class="hh-account-trigger"
@@ -155,6 +162,10 @@
 			{#if machines.length}
 				<hx-ul class="po-machines" aria-label="Computers">
 					{#each machines as machine (machine.name)}
+						{@const reason =
+							machine.status === 'busy' || machine.status === 'overloaded'
+								? machine.reasons?.[0]
+								: undefined}
 						<Pill
 							as="li"
 							tone={machine.utilization
@@ -182,6 +193,7 @@
 									<hx-span>· Agents unavailable</hx-span>
 								{/if}
 								<hx-span class="po-machine-status">· {machine.status}</hx-span>
+								{#if reason}<hx-span class="hh-computer-reason">· {reason}</hx-span>{/if}
 								{#if machine.utilization}
 									<hx-span class="po-machine-utilization">
 										CPU {machine.utilization.actual.cpu === null

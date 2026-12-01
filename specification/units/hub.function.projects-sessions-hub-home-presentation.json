@@ -34,6 +34,7 @@
 			"lowestLimit",
 			"staleReading",
 			"missingQuotaProviders",
+			"quotaProvidersFor",
 			"warningLabel",
 			"messageStatusText",
 			"pastDueLabel",
@@ -187,6 +188,12 @@
 				"type": "HomeSubscription[]",
 				"required": true,
 				"description": "Normalized subscriptions currently listed on the Hub home."
+			},
+			{
+				"name": "quotaProvidersFor.subscriptions",
+				"type": "HomeSubscription[]",
+				"required": true,
+				"description": "Normalized quota readings currently available to the Hub home."
 			},
 			{
 				"name": "warningLabel.limit",
@@ -349,6 +356,13 @@
 				"type": "number",
 				"required": true,
 				"description": "Current time in milliseconds since the Unix epoch."
+			},
+			{
+				"name": "quotaReset.named",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Adds the weekday to the reset clock even when the reset is under a day away."
 			},
 			{
 				"name": "resetClock.time",
@@ -794,6 +808,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "quotaProvidersFor",
+				"inputs": [
+					{
+						"name": "quotaProvidersFor.subscriptions",
+						"type": "HomeSubscription[]",
+						"required": true,
+						"description": "Normalized quota readings currently available to the Hub home."
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaProvidersFor",
+						"type": "HomeSubscription['provider'][]",
+						"description": "Claude and Codex, followed by Gemini when a Gemini quota reading exists."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "warningLabel",
 				"inputs": [
 					{
@@ -1201,6 +1235,13 @@
 						"type": "number",
 						"required": true,
 						"description": "Current time in milliseconds since the Unix epoch."
+					},
+					{
+						"name": "quotaReset.named",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Adds the weekday to the reset clock even when the reset is under a day away."
 					}
 				],
 				"outputs": [

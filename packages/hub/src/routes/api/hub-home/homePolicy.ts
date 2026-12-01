@@ -5,9 +5,12 @@ import type {
 	HomeReminder,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
+import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { browseHomeDocument, uploadHomeDocument } from './homeDocumentPolicy';
+import { browseHomeDesign } from './homeDesignPolicy';
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
@@ -21,18 +24,16 @@ import {
 import { chatReceipt, claimChat, finishChat, queueChat } from './homeChatStore';
 import { ringAccount } from '../sync/syncAccount';
 import type { HomeDeps } from './homePolicy.types';
-
 const root = '/api/hub-home';
 const chat = root + '/chat';
 const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
+const designPath = root + '/design';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
 const unreadable = { granted: false, snapshot: null };
-
 async function verifiedOwner(request: Request, deps: HomeDeps) {
 	if (!deps.ownerId || !deps.sessions) return null;
 	const session = await deps.sessions.resolve(request);
@@ -59,24 +60,32 @@ async function dispatchHome(
 	request: Request,
 	url: URL,
 	deps: HomeDeps,
-	owner: { actor: { id: string }; kind: string; resource: string }
+	owner: { actor: Actor; kind: string; resource: string }
 ) {
 	const actor = owner.actor.id;
-	if (owner.kind === 'native' && owner.resource === 'projects')
-		return await nativeHome(request, url, deps, actor);
-	if (owner.kind === 'browser') return await browserHome(request, url, deps, actor);
+	const native = owner.kind === 'native' && owner.resource === 'projects';
+	if (
+		url.pathname === designPath &&
+		request.method === 'GET' &&
+		(native || owner.kind === 'browser')
+	) {
+		const found = await browseHomeDesign(url, deps, owner.actor);
+		return json(found.body, found.status);
+	}
+	if (native) return await nativeHome(request, url, deps, actor);
+	if (owner.kind === 'browser') return await browserHome(request, url, deps, owner.actor);
 	return json({ error: 'not-found' }, 404);
 }
 
-async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: string) {
+async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Actor) {
 	if (url.pathname === root && request.method === 'GET')
-		return await browserSnapshot(url, deps, actor);
-	if (url.pathname === chat) return await browserChat(request, url, deps, actor);
+		return await browserSnapshot(url, deps, actor.id);
+	if (url.pathname === chat) return await browserChat(request, url, deps, actor.id);
 	if (url.pathname === documentPath && request.method === 'GET') {
 		const found = await browseHomeDocument(url, deps, actor);
 		return json(found.body, found.status);
 	}
-	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor);
+	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor.id);
 	return json({ error: 'not-found' }, 404);
 }
 
@@ -84,9 +93,11 @@ async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
 	if (url.search) return json({ error: 'not-found' }, 404);
 	return json({
 		granted: true,
+		actorId: actor,
 		snapshot: deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null,
 		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
-		...(deps.accounts && { live: true })
+		...(deps.accounts && { live: true }),
+		...(deps.outgoingDrafts && { outgoingDrafts: true })
 	});
 }
 
@@ -154,7 +165,9 @@ async function browserAgents(
 
 async function postChat(request: Request, deps: HomeDeps, actor: string) {
 	if (!deps.db || !deps.bucket) return json({ error: 'unavailable' }, 503);
-	const message = chatInput.parse(JSON.parse(await readOverviewText(request, 8192)));
+	const message = chatInput.parse(
+		JSON.parse(await readOverviewText(request, 8192 + reviewScreenshotMax))
+	);
 	const snapshot = await readPublishedHome(deps.bucket, actor, deps.now);
 	if (!snapshot || !matchesHome(message, snapshot))
 		return json({ id: message.id, status: 'refused' });

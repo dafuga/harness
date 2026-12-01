@@ -1,10 +1,29 @@
 // @harness-uid u_sbz3zzk4fx
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { ExpectedCliError } from '../../src/core/errors';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
 const priority = { urgent: 0, normal: 1, low: 2 };
+export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
+const schema = `CREATE TABLE IF NOT EXISTS requests (
+	id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL,
+	result TEXT, notified INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
+CREATE TABLE IF NOT EXISTS cache (
+	tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id)
+);
+CREATE TABLE IF NOT EXISTS plans (
+	tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL,
+	PRIMARY KEY(tree, base, version)
+);
+CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation
+BEFORE UPDATE OF result ON requests
+WHEN json_extract(OLD.result, '$.status') = 'cancelled'
+BEGIN SELECT RAISE(IGNORE); END`;
 
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
@@ -14,24 +33,39 @@ export class CheckQueue {
 		mkdirSync(home, { recursive: true, mode: 0o700 });
 		this.db = new Database(join(home, 'queue.sqlite'));
 		this.db.exec('PRAGMA busy_timeout=5000');
-		this.db.exec(`CREATE TABLE IF NOT EXISTS requests (
-			id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL,
-			result TEXT, notified INTEGER NOT NULL DEFAULT 0
-		);
-		CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
-		CREATE TABLE IF NOT EXISTS cache (
-			tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id)
-		);
-		CREATE TABLE IF NOT EXISTS plans (
-			tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL,
-			PRIMARY KEY(tree, base, version)
-		)`);
+		this.db.exec(schema);
 	}
 
-	add(request: CheckRequest): void {
-		this.db
-			.query('INSERT INTO requests (id, priority, request) VALUES (?, ?, ?)')
-			.run(request.id, priority[request.priority], JSON.stringify(request));
+	add(request: CheckRequest, superseded?: string): string {
+		return this.db
+			.transaction(() => {
+				if (superseded) cancelRequest(this.db, request.repo, superseded, request);
+				else if (request.exact && !request.release && request.item) {
+					const pending = this.pendingExact(request);
+					if (pending) return pending;
+				}
+				this.db
+					.query('INSERT INTO requests (id, priority, request) VALUES (?, ?, ?)')
+					.run(request.id, priority[request.priority], JSON.stringify(request));
+				return request.id;
+			})
+			.immediate();
+	}
+
+	private pendingExact(request: CheckRequest): string | undefined {
+		return this.db
+			.query<{ id: string }, [string, string, string, string | null]>(
+				`SELECT id FROM requests WHERE result IS NULL
+					AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
+					AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
+					AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
+					ORDER BY rowid LIMIT 1`
+			)
+			.get(request.repo, request.commit, request.item!, request.base ?? null)?.id;
+	}
+
+	cancel(repo: string, id: string): CheckResult {
+		return this.db.transaction(() => cancelRequest(this.db, repo, id)).immediate();
 	}
 
 	pending(): CheckRequest[] {
@@ -44,11 +78,20 @@ export class CheckQueue {
 		return rows.map((row) => JSON.parse(row.request));
 	}
 
-	finish(results: ReadonlyMap<string, CheckResult>): void {
+	finish(results: ReadonlyMap<string, CheckResult>, batch: CheckRequest[]): boolean {
 		const persist = this.db.query('UPDATE requests SET result = ? WHERE id = ?');
-		this.db.transaction(() => {
-			for (const [id, result] of results) persist.run(JSON.stringify(result), id);
-		})();
+		return this.db
+			.transaction(() => {
+				if (this.interrupted(batch)) return false;
+				for (const [id, result] of results) persist.run(JSON.stringify(result), id);
+				return true;
+			})
+			.immediate();
+	}
+
+	interrupted(batch: CheckRequest[]): boolean {
+		const completed = this.db.query('SELECT 1 FROM requests WHERE id = ? AND result IS NOT NULL');
+		return batch.some(({ id }) => completed.get(id) !== null);
 	}
 
 	result(id: string): CheckResult | undefined {
@@ -117,4 +160,37 @@ export class CheckQueue {
 	close(): void {
 		this.db.close();
 	}
+}
+
+function cancelRequest(
+	db: Database,
+	repo: string,
+	id: string,
+	replacement?: CheckRequest
+): CheckResult {
+	const row = db
+		.query<
+			{ request: string; result: string | null },
+			[string]
+		>('SELECT request, result FROM requests WHERE id = ?')
+		.get(id);
+	const request: CheckRequest | undefined = row ? JSON.parse(row.request) : undefined;
+	if (!request || request.repo !== repo)
+		throw new ExpectedCliError('No matching shared check request in this repository.');
+	if (replacement && replacement.item !== request.item)
+		throw new ExpectedCliError('A replacement must use the original Tracker item.');
+	if (row?.result) {
+		const result: CheckResult = JSON.parse(row.result);
+		if (!replacement && result.status === 'cancelled') return result;
+		throw new ExpectedCliError('The shared check request already has a result.');
+	}
+	const result: CheckResult = {
+		status: 'cancelled',
+		checks: [],
+		batch: [request.commit],
+		elapsedMs: 0,
+		detail: replacement ? `Superseded by request ${replacement.id}.` : 'Cancelled on this host.'
+	};
+	db.query('UPDATE requests SET result = ? WHERE id = ?').run(JSON.stringify(result), id);
+	return result;
 }

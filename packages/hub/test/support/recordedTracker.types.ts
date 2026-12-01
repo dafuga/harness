@@ -44,7 +44,8 @@ export interface RecordedTracker {
 		remote_run_refs?: { node: string; id: number }[];
 		cores?: number;
 		load?: number[];
-		ram?: { total_mb: number; available_mb: number };
+		ram?: { total_mb: number; available_mb: number; pressure?: 'normal' | 'warn' | 'critical' };
+		agents?: { claude: number; codex: number; test_runners: number; browsers: number };
 		disks?: { mount: string; free_gb: number }[];
 	}[];
 }

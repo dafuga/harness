@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-local-api-service-tracker-host-work-endpoint",
+	"title": "service.projects-sessions-tracker-local-api-service-tracker-host-work-endpoint examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-local-api-service-tracker-host-work-endpoint"],
+	"builds": [],
+	"states": [
+		{
+			"id": "records-claim-for-canonical-fleet-host",
+			"title": "Records a claim for another fleet computer under its canonical name",
+			"coverage": "required"
+		},
+		{
+			"id": "wrong-method-or-invalid-claim-rejected",
+			"title": "Rejects other methods and invalid claims",
+			"coverage": "required"
+		},
+		{
+			"id": "own-or-unknown-host-rejected",
+			"title": "Rejects a claim for this computer or a computer outside the fleet",
+			"coverage": "required"
+		},
+		{
+			"id": "unmatched-lease-is-conflict",
+			"title": "Answers 409 when no active run or lease matches",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-local-api-service-tracker-host-work-endpoint.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"records-claim-for-canonical-fleet-host",
+				"wrong-method-or-invalid-claim-rejected",
+				"own-or-unknown-host-rejected",
+				"unmatched-lease-is-conflict"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"records-claim-for-canonical-fleet-host",
+				"wrong-method-or-invalid-claim-rejected",
+				"own-or-unknown-host-rejected",
+				"unmatched-lease-is-conflict"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"records-claim-for-canonical-fleet-host",
+				"wrong-method-or-invalid-claim-rejected",
+				"own-or-unknown-host-rejected",
+				"unmatched-lease-is-conflict"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

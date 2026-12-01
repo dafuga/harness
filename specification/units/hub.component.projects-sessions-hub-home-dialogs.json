@@ -98,6 +98,13 @@
 				"type": "() => void",
 				"required": true,
 				"description": "Dismisses the modal and returns focus to its opener."
+			},
+			{
+				"name": "HubHomeDialogs.projectActions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "The Mac and iPhone apps' own actions, shown at the head of the Projects dialog only for a native Home."
 			}
 		],
 		"outputs": [

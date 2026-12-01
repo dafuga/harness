@@ -35,6 +35,24 @@ test('add emits Store defaults, API aliases and a receipt for the caller to comm
 		});
 	}));
 
+test('trims Unicode titles and keeps notes writable on legacy items', () => {
+	const limit = '🌱'.repeat(70);
+	const title = `${limit}a`;
+	const legacy = { ...item, title };
+	expect(
+		plan({ action: 'add', itemId: item.id, body: { title: `  ${limit}  ` } }, context).fields.title
+	).toBe(limit);
+	expect(plan({ action: 'add', itemId: item.id, body: { title } }, context).fields.title).toBe(
+		title
+	);
+	expect(
+		plan({ action: 'update', item: legacy, body: { append_note: 'details' } }, context).fields
+	).toEqual({ 'note+': 'details' });
+	expect(
+		plan({ action: 'update', item: legacy, body: { title: limit } }, context).fields.title
+	).toBe(limit);
+});
+
 test('update appends a separate note and removes recurring metadata when requested', () => {
 	const recurring = { ...item, kind: 'recurring', every: '@daily', occurrence: now };
 	expect(

@@ -4,6 +4,7 @@ import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../../test/support/browserTest';
 import { DesignCanvasService } from '../../../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { atlas, hostedFixture, tip } from './hosted-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /** The canvas committed in this repository, read the way the CLI reads it. */
 const committed = new DesignCanvasService(resolve(import.meta.dirname, '../../../..')).read(
@@ -82,7 +83,7 @@ test('artboards stand side by side; pan, zoom, select, open and theme work', asy
 	page
 }, info) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.emulateMedia({ colorScheme: 'dark' });
+	await chooseTheme(page, 'dark');
 	const asked = await designs(page);
 	expect(asked[0]).toContain('branch=feat%2Fcards');
 	await expect(page.locator('.design-board')).toHaveCount(committed.boards.length);
@@ -146,7 +147,7 @@ test('artboards stand side by side; pan, zoom, select, open and theme work', asy
 
 test('a phone shows the canvas and opens the selected artboard', async ({ page }, info) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.emulateMedia({ colorScheme: 'light' });
+	await chooseTheme(page, 'light');
 	await designs(page);
 	await shot(page, info, 'canvas-phone-light');
 	await board(page, 'Home on iPhone').click();

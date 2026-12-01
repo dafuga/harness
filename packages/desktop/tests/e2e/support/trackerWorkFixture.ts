@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '../../../../../test/support/browserTest';
 import type {
 	HomeChatInput,
+	HomeOpenAsk,
 	OwnerHomeSnapshot
 } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 
@@ -11,8 +12,9 @@ export const scheduledId = 'fixture-scheduled-review';
 export const canvasUrl = 'https://design.example.test/canvas';
 export const imageUrl = 'https://design.example.test/plan.png';
 
-function workSnapshot(): OwnerHomeSnapshot {
+function workSnapshot(openAsks: HomeOpenAsk[]): OwnerHomeSnapshot {
 	return {
+		openAsks,
 		overview: { status: 'ready', projects: [], machines: [], liveSessions: 0 },
 		providers: { quota: null, routines: null },
 		agents: [],
@@ -56,10 +58,15 @@ function workSnapshot(): OwnerHomeSnapshot {
 	};
 }
 
-export async function trackerWorkFixture(page: Page, kind: 'mac' | 'iphone') {
+/** `asks` is what this computer reports as waiting at each read; its app's inbox holds the same. */
+export async function trackerWorkFixture(
+	page: Page,
+	kind: 'mac' | 'iphone',
+	asks: () => HomeOpenAsk[] = () => []
+) {
 	const messages: HomeChatInput[] = [];
-	const snapshot = workSnapshot();
-	await page.exposeFunction('__trackerWorkRead', () => snapshot);
+	const snapshot = workSnapshot([]);
+	await page.exposeFunction('__trackerWorkRead', () => ({ ...snapshot, openAsks: asks() }));
 	await page.exposeFunction('__trackerWorkSend', (message: HomeChatInput) => {
 		messages.push(message);
 		return { id: message.id, status: 'sent', messageId: 'fixture-message' };

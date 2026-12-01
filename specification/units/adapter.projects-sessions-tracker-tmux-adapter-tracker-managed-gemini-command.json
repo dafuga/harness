@@ -1,0 +1,174 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-gemini-command",
+	"uid": "u_gfe5ygxpac",
+	"kind": "adapter",
+	"title": "trackerManagedGeminiCommand",
+	"responsibility": "Builds an interactive Antigravity CLI command and checks that the signed-in CLI exposes its exact Gemini model.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts"
+		],
+		"symbols": [
+			"trackerGeminiCommand",
+			"trackerGeminiModelAvailable"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerGeminiCommand.native",
+				"type": "NonNullable<TrackerManagedProfiles['native']>",
+				"required": true,
+				"description": "Native host profile with the Antigravity executable and any scoped egress pilot."
+			},
+			{
+				"name": "trackerGeminiCommand.request",
+				"type": "TrackerHostStartRequest",
+				"required": true,
+				"description": "Managed Tracker attempt with the item ID, model, and effort."
+			},
+			{
+				"name": "trackerGeminiCommand.prompt",
+				"type": "string",
+				"required": true,
+				"description": "The prepared brief for the managed attempt."
+			},
+			{
+				"name": "trackerGeminiModelAvailable.command",
+				"type": "TrackerManagedCommand",
+				"required": true,
+				"description": "The prepared Gemini command whose exact model ID must be available."
+			},
+			{
+				"name": "trackerGeminiModelAvailable.environment",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "The same restricted environment used to start the managed session."
+			},
+			{
+				"name": "trackerGeminiModelAvailable.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the preflight if ownership of the managed start is lost."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerGeminiCommand",
+				"type": "TrackerManagedCommand | undefined",
+				"description": "The executable and arguments for the attempt, or undefined if this profile cannot run Gemini."
+			},
+			{
+				"name": "trackerGeminiModelAvailable",
+				"type": "Promise<boolean>",
+				"description": "Whether the signed-in CLI reports the exact requested model ID."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerGeminiCommand",
+				"inputs": [
+					{
+						"name": "trackerGeminiCommand.native",
+						"type": "NonNullable<TrackerManagedProfiles['native']>",
+						"required": true,
+						"description": "Native host profile with the Antigravity executable and any scoped egress pilot."
+					},
+					{
+						"name": "trackerGeminiCommand.request",
+						"type": "TrackerHostStartRequest",
+						"required": true,
+						"description": "Managed Tracker attempt with the item ID, model, and effort."
+					},
+					{
+						"name": "trackerGeminiCommand.prompt",
+						"type": "string",
+						"required": true,
+						"description": "The prepared brief for the managed attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGeminiCommand",
+						"type": "TrackerManagedCommand | undefined",
+						"description": "The executable and arguments for the attempt, or undefined if this profile cannot run Gemini."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerGeminiModelAvailable",
+				"inputs": [
+					{
+						"name": "trackerGeminiModelAvailable.command",
+						"type": "TrackerManagedCommand",
+						"required": true,
+						"description": "The prepared Gemini command whose exact model ID must be available."
+					},
+					{
+						"name": "trackerGeminiModelAvailable.environment",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "The same restricted environment used to start the managed session."
+					},
+					{
+						"name": "trackerGeminiModelAvailable.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the preflight if ownership of the managed start is lost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGeminiModelAvailable",
+						"type": "Promise<boolean>",
+						"description": "Whether the signed-in CLI reports the exact requested model ID."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -4,17 +4,18 @@
 	"uid": "u_ycw5bbrd23",
 	"kind": "component",
 	"title": "HubHomeBoard",
-	"responsibility": "Owns the HubHomeBoard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the shared Home board, project and task filters, task details, and access to reminders and staff chat.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.projects-sessions-hub-home-cos-chat",
 			"hub.component.projects-sessions-hub-home-reminders",
-			"reports.component.projects-sessions-hub-home-hub-home-board-card",
+			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"reports.component.projects-sessions-hub-home-hub-home-board-cards",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
 			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"reports.component.projects-sessions-hub-home-hub-home-usage",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -24,8 +25,7 @@
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
-			"reports.component.shared-primitives-atoms-html-strong",
-			"reports.component.shared-primitives-atoms-html-ul"
+			"reports.component.shared-primitives-atoms-html-strong"
 		]
 	},
 	"owns": {
@@ -33,33 +33,38 @@
 		"symbols": ["HubHomeBoard"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoard.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home snapshot, controller state and clock used to present the current board."
 			},
 			{
 				"name": "HubHomeBoard.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Opens another Home section from a board control."
 			},
 			{
 				"name": "HubHomeBoard.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Sends a Home chat, reminder or task action."
 			},
 			{
 				"name": "HubHomeBoard.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Reads the delivery receipt for a previously submitted action."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Responsive board with project controls, scrollable columns and task details."
 			}
 		],
 		"errors": [],
@@ -68,11 +73,6 @@
 		"initialization": []
 	},
 	"dependencies": [
-		{
-			"unit": "hub.component.projects-sessions-hub-home-cos-chat",
-			"via": "import",
-			"origin": "derived"
-		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-reminders",
 			"via": "import",
@@ -89,7 +89,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-cards",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -100,6 +105,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-strip",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -154,7 +164,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"unit": "reports.function.projects-sessions-hub-home-hub-board-column-swipe",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-column-start",
 			"via": "import",
 			"origin": "derived"
 		},

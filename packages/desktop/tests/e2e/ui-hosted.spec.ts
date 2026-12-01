@@ -1,5 +1,8 @@
 import type { Call, Event } from './ui-hosted.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { todayIso } from '../../../reports/src/lib/projects-sessions/hub-home/hubCalendarModel';
+import { openHomeProjects } from './support/homeProjects';
+import { tasks } from './app-board-fixture';
 import {
 	alpha,
 	captureHostedSignIn,
@@ -27,6 +30,22 @@ const entity = (project: string, branch: string, rest = '') =>
 	`/projects/${project}/harness/branch/${branch}/pages/page%3Aactivity${rest}`;
 const saved = '2026-10-12T08:00:00.000Z';
 
+async function expectSignedInHome(page: Page) {
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	await captureSignedInHome(page);
+	await tasks(page, 'mac').click();
+	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
+	await expect(
+		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
+	).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
+	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
+	const projects = await openHomeProjects(page);
+	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
+	await expect(projects.getByText('2 need you')).toBeVisible();
+	return projects;
+}
+
 test('desktop Google sign-in gates direct links and lands on Home', async ({ page }) => {
 	await hostedFixture(page, 'signed-out');
 	await page.goto('/settings');
@@ -46,47 +65,50 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 		(window as unknown as { __hosted: { state: string } }).__hosted.state = 'signed-in';
 	});
 	await expect(page).toHaveURL(/\/$/, { timeout: 15000 });
-	await expect(page.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
-	const projects = page.getByRole('region', { name: 'Projects', exact: true });
-	await captureSignedInHome(page);
-	await expect(projects.getByText('2 need you')).toBeVisible();
-	await expect(
-		page.getByRole('region', { name: 'Blocked - needs you' }).getByText('Review the launch plan')
-	).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Needs you', exact: true })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
+	const projects = await expectSignedInHome(page);
 	await projects.getByRole('button', { name: 'Open Gamma', exact: true }).click();
 	await expect(page).toHaveURL(new RegExp(`/projects/${gamma}/harness/`));
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
-	await expect(page).toHaveURL(/\?view=needs-you$/);
+	await page.goto('/?view=needs-you');
 	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
 	await expect(projects).toHaveCount(0);
 	await page.getByRole('link', { name: 'Home', exact: true }).click();
+	await openHomeProjects(page);
 	await projects.getByRole('link', { name: 'Open Tracker Orion' }).click();
 	await expect(page).toHaveURL(/\/tracker\?project=Tracker\+Orion$/);
 	await expect(page.getByRole('heading', { name: 'Tracker Orion', exact: true })).toBeVisible();
+	const filters = page.getByRole('navigation', { name: 'Filter items' });
+	await filters.getByRole('button', { name: /^All / }).click();
 	await expect(page.getByText('Orion task')).toBeVisible();
 	await expect(page.getByText('Unrelated task')).toHaveCount(0);
 	await page.evaluate(() => sessionStorage.setItem('fixtureHubUnavailable', 'yes'));
 	await page.goto('/');
+	await openHomeProjects(page);
 	await expect(projects.getByText('Hub projects could not be loaded.')).toBeVisible();
 	await expect(projects.getByRole('button', { name: 'Open Alpha', exact: true })).toBeVisible();
 	await expect(projects.getByRole('link', { name: 'Open Tracker Orion' })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(projects).toHaveCount(0);
 	await page.getByRole('button', { name: 'Account', exact: true }).click();
 	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await expect(google).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toHaveCount(0);
 });
 
-test('signed-in Home lists personal reminders and Needs you leaves them out', async ({ page }) => {
+test('Reminders lists personal reminders and Needs you leaves them out', async ({ page }) => {
+	const now = Date.now();
 	await hostedFixture(page);
+	await page.clock.setFixedTime(new Date(now));
 	await page.goto('/');
-	const reminders = page.getByRole('region', { name: 'Reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
+	await page.getByRole('button', { name: /^Reminders(?: \d+)?$/ }).click();
+	if (todayIso(now - 3_600_000).slice(0, 7) !== todayIso(now).slice(0, 7))
+		await page.getByRole('button', { name: 'Previous month' }).click();
+	await page.getByRole('button', { name: 'Show as a list' }).click();
+	const reminder = page.getByRole('listitem').filter({ hasText: 'Water the sample plant' });
+	await expect(reminder).toContainText('Due now');
+	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
-	await expect(reminders).toHaveCount(0);
+	await expect(reminder).toHaveCount(0);
 });
 
 test('typed-code recovery displays the code and polls at the Hub interval', async ({ page }) => {
@@ -104,7 +126,8 @@ test('typed-code recovery displays the code and polls at the Hub interval', asyn
 	await page.evaluate(() => {
 		(window as unknown as { __hosted: { state: string } }).__hosted.state = 'signed-in';
 	});
-	await expect(page.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
+	const projects = await openHomeProjects(page);
+	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
 	await expect(page.getByText(userCode, { exact: true })).toHaveCount(0);
 });
 
@@ -145,7 +168,8 @@ test('a refused source read clears the whole shared view, and nothing late bring
 	await page.evaluate(() => Object.assign(window, { __deny: true }));
 	await page.getByRole('button', { name: 'src/activity.svelte', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('Access to this shared project ended');
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeVisible();
+	const projects = await openHomeProjects(page);
+	await expect(projects.getByRole('button', { name: 'Open project', exact: true })).toBeVisible();
 	await expect(page.getByText(/Gamma activity/)).toHaveCount(0);
 	await expect(page.locator('.image-canvas')).toHaveCount(0);
 	await expect(page.getByRole('complementary', { name: 'Design conversation' })).toHaveCount(0);

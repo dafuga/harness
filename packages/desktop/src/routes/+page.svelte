@@ -2,9 +2,9 @@
 <!-- @harness-atoms ../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_gp2k2ksjwv -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { asset } from '$app/paths';
 	import { page } from '$app/state';
-	import { getContext, onMount, setContext } from 'svelte';
+	import { getContext, onMount, setContext, tick } from 'svelte';
 	import { createRemoteHostStore } from '../lib/stores/networking-security/remoteHost.svelte';
 	import { createRemotePhoneStore } from '../lib/stores/networking-security/remotePhone.svelte';
 	import { createWorkspaceStore } from '../lib/stores/projects-sessions/workspace.svelte';
@@ -14,13 +14,11 @@
 	} from '../models/development-tooling/Environment.types';
 	import type {
 		Environment,
-		EnvironmentKind,
 		NativeAccountContext
 	} from '../models/development-tooling/Environment.types';
 	import { ProjectSyncService } from '../services/projects-sessions/ProjectSyncService';
 	import { isWorkspacePath } from '../utils/projects-sessions/workspaceRoute';
-	import TrackerInbox from '../components/development-tooling/tracker-inbox/TrackerInbox.svelte';
-	import { phoneTrackerInboxSource } from '../lib/development-tooling/tracker-inbox/phoneTrackerInboxSource';
+	import { sharedNativeHome } from '../lib/stores/projects-sessions/nativeHome.svelte';
 	import ProjectGate from '../components/projects-sessions/ProjectGate.svelte';
 	import DesktopHome from '../components/projects-sessions/DesktopHome.svelte';
 	import RemoteConnection from '../components/networking-security/RemoteConnection.svelte';
@@ -28,11 +26,7 @@
 	import '../lib/styles/workspace.css';
 	import '../lib/styles/design.css';
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
-	const inbox = $derived(
-		account.environment?.tracker
-			? phoneTrackerInboxSource(account.environment.tracker)
-			: account.environment?.bridge?.trackerInbox
-	);
+	const source = sharedNativeHome();
 	const workspace = createWorkspaceStore();
 	const remote = {
 		host: createRemoteHostStore(workspace),
@@ -40,17 +34,49 @@
 	};
 	setContext(remoteContext, remote);
 	let available = $state(false);
-	let kind = $state<EnvironmentKind>('web');
-	const local = $derived(kind !== 'capacitor');
+	const kind = $derived(account.environment?.kind);
+	const phone = $derived(kind === 'capacitor');
+	const native = $derived(phone || (kind === 'electron' && account.signedIn));
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
+	const phoneState = $derived(remote.phone.status?.state);
+	let phoneReady = $state(false);
+	let retrying = $state(false);
+	const needsConnection = $derived(
+		phoneState === 'unpaired' ||
+			phoneState === 'revoked' ||
+			phoneState === 'pairing' ||
+			phoneState === 'pending-approval'
+	);
+	const loading = $derived(
+		phone
+			? !phoneReady && (!phoneState || phoneState === 'connecting' || phoneState === 'online')
+			: native && !source?.settled
+	);
+	const connectionFailed = $derived(
+		phone && !phoneReady && (phoneState === 'offline' || (!phoneState && !!remote.phone.error))
+	);
+
+	// Keep the initial board covered through the first online read. Later connection changes
+	// belong in the board's Connection dialog, which must stay mounted while a user pairs.
+	$effect(() => {
+		if (needsConnection) phoneReady = false;
+		if (!phone || phoneReady || phoneState !== 'online') return;
+		let active = true;
+		void tick()
+			.then(() => source?.sync())
+			.then(() => {
+				if (!active || remote.phone.status?.state !== 'online') return;
+				phoneReady = true;
+			});
+		return () => void (active = false);
+	});
+
 	/** The phone offers Project Overview after the Hub confirms this account may read it. */
 	let overview = $state(false);
 	onMount(() => {
 		/** One adapter per runtime: the desktop preload, the phone's native plugin, or neither. */
 		const environment = account.environment;
 		if (!environment) return;
-		kind = environment.kind;
-		document.documentElement.dataset.environment = kind;
 		workspace.connect(environment.bridge, environment);
 		available = Boolean(environment.bridge);
 		const show = () => {
@@ -81,6 +107,17 @@
 		};
 	});
 
+	async function retryConnection() {
+		if (retrying) return;
+		retrying = true;
+		try {
+			await account.environment?.tracker?.refresh().catch(() => undefined);
+			await remote.phone.retry();
+		} finally {
+			retrying = false;
+		}
+	}
+
 	function offerOverview(environment: Environment): () => void {
 		const bridge = environment.bridge;
 		let active = true;
@@ -110,70 +147,63 @@
 				: ''}</title
 	></svelte:head
 >
-{#if workspace.snapshot}<WorkspaceShell {workspace} />
-{:else if kind === 'electron' && account.signedIn}
+{#if workspace.snapshot}
+	<WorkspaceShell {workspace} />
+{:else if connectionFailed || loading}
+	<hx-main class="startup-status">
+		<hx-div class="startup-content">
+			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
+			{#if connectionFailed}
+				<hx-p role="alert">Could not reach your Mac.</hx-p>
+				<hx-button
+					type="button"
+					class="startup-retry"
+					disabled={retrying || remote.phone.busy}
+					onclick={() => void retryConnection()}
+				>
+					Try again
+				</hx-button>
+			{:else}
+				<hx-div class="startup-content" role="status">
+					<hx-span class="startup-spinner" aria-hidden="true"></hx-span>
+					<hx-span>Loading Harness…</hx-span>
+				</hx-div>
+			{/if}
+		</hx-div>
+	</hx-main>
+{:else if phone && needsConnection}
+	<hx-main class="startup-status">
+		<hx-div class="startup-content startup-connection">
+			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
+			{@render connection()}
+			<hx-details>
+				<hx-summary>Signed in with Google</hx-summary>
+				<hx-button type="button" onclick={account.signOut}>Sign out</hx-button>
+			</hx-details>
+		</hx-div>
+	</hx-main>
+{:else if native}
 	<DesktopHome
 		{workspace}
 		{needsOnly}
+		surface={phone ? 'phone' : 'mac'}
+		{overview}
 		accountName={account.accountName}
 		signOut={account.signOut}
-		phone={workspace.remote.host ? phoneAccess : undefined}
+		phone={phone || workspace.remote.host ? connection : undefined}
 	/>
-	{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p>{/if}
-{:else}<ProjectGate
+{:else}
+	<ProjectGate
 		{available}
-		{local}
 		{overview}
 		busy={workspace.busy}
 		open={() => void workspace.openProject()}
 		projects={workspace.projects}
 		choose={(projectId) => void workspace.switchProject(projectId)}
-		phone={local && available && workspace.remote.host ? phoneAccess : undefined}
-	>
-		{#snippet blockers()}
-			{#if inbox}<TrackerInbox source={inbox} mode={local ? 'mac' : 'phone'} home />
-			{:else if kind === 'electron' || kind === 'capacitor'}
-				<hx-section aria-label="Blocked - needs you"
-					><hx-h2>Blocked - needs you</hx-h2><hx-p>Blockers are unavailable.</hx-p></hx-section
-				>
-			{/if}
-		{/snippet}
-		{#if inbox}
-			<hx-a class="project-overview-link" href={resolve('/tracker' as '/')}>Needs you</hx-a>
-		{/if}
-		{#if account.environment?.trackerHome}
-			<hx-a
-				class="project-overview-link"
-				href={resolve('/tracker' as '/') + '?view=work'}
-				data-sveltekit-reload>Plans and schedule</hx-a
-			>
-		{/if}
-		{#if available && !local}<RemoteConnection {workspace} />{/if}
-		{#if account.signedIn && (local || remote.phone.status?.state !== 'online')}
-			<hx-div class="account-status" class:phone-account={!local}>
-				<hx-span>Signed in with Google</hx-span>
-				<hx-button type="button" onclick={account.signOut}>Sign out</hx-button>
-			</hx-div>
-		{/if}
-	</ProjectGate>{#if workspace.error}<hx-p class="error" role="alert">{workspace.error}</hx-p
-		>{/if}{/if}
-{#snippet phoneAccess()}<RemoteConnection {workspace} />{/snippet}
-
-<style>
-	.account-status {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--hx-space-12);
-		margin: 0;
-		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
-	}
-	.phone-account {
-		justify-content: center;
-		margin-top: var(--hx-space-12);
-	}
-	.phone-account > :global(button) {
-		min-height: 44px;
-	}
-</style>
+		phone={available && workspace.remote.host ? connection : undefined}
+	/>
+{/if}
+{#if workspace.error && !loading && !connectionFailed}
+	<hx-p class="error" role="alert">{workspace.error}</hx-p>
+{/if}
+{#snippet connection()}<RemoteConnection {workspace} inline={phone} />{/snippet}

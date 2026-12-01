@@ -16,7 +16,9 @@
 			"src/utils/projects-sessions/normalizeTrackerItemFields.types.ts",
 			"src/utils/projects-sessions/trackerItemPriority.ts",
 			"src/utils/projects-sessions/trackerItemValueOr.ts",
-			"src/utils/projects-sessions/trackerTextFields.ts"
+			"src/utils/projects-sessions/trackerTextFields.ts",
+			"src/utils/projects-sessions/trackerWorkstream.ts",
+			"src/utils/projects-sessions/trackerWorkstream.types.ts"
 		],
 		"symbols": [
 			"normalizeTrackerCron",
@@ -43,7 +45,17 @@
 			"TrackerItemPriority",
 			"trackerItemPriority",
 			"trackerItemValueOr",
-			"trackerTextFields"
+			"trackerTextFields",
+			"readTrackerWorkstream",
+			"normalizeTrackerWorkstream",
+			"normalizeTrackerWorkstreamEvidence",
+			"urgentWorkstreamAlertKind",
+			"describeUrgentWorkstream",
+			"TrackerWorkstreamDefer",
+			"TrackerWorkstreamStep",
+			"TrackerWorkstream",
+			"TrackerWorkstreamEvidence",
+			"TrackerUrgentWorkstream"
 		]
 	},
 	"contract": {
@@ -204,6 +216,26 @@
 				"type": "Fallback",
 				"required": true,
 				"description": "Replacement returned when the input is absent or empty."
+			},
+			{
+				"name": "readTrackerWorkstream.value",
+				"type": "TrackerItemValue",
+				"required": true
+			},
+			{
+				"name": "normalizeTrackerWorkstream.value",
+				"type": "TrackerItemValue",
+				"required": true
+			},
+			{
+				"name": "normalizeTrackerWorkstreamEvidence.value",
+				"type": "TrackerItemValue",
+				"required": true
+			},
+			{
+				"name": "describeUrgentWorkstream.report",
+				"type": "TrackerUrgentWorkstream",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -217,7 +249,7 @@
 			{
 				"name": "TrackerItemRequestError",
 				"type": "thrown",
-				"description": "A request with invalid Tracker input carries status 400 and a compatibility message."
+				"description": "Invalid Tracker input carries status 400. Titles retain their full text for the journal writer, which shortens overlong titles and records the original."
 			}
 		],
 		"errorStatus": "found",
@@ -491,8 +523,14 @@
 						"description": "Mutation fields normalized to the Tracker journal representation."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerItemRequestError",
+						"type": "thrown",
+						"description": "Invalid supplied fields, including empty titles, are rejected. The journal writer enforces title length."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "clearsTrackerRecurrence",
@@ -581,6 +619,78 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "readTrackerWorkstream",
+				"inputs": [
+					{
+						"name": "readTrackerWorkstream.value",
+						"type": "TrackerItemValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerWorkstream",
+						"type": "TrackerWorkstream | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "normalizeTrackerWorkstream",
+				"inputs": [
+					{
+						"name": "normalizeTrackerWorkstream.value",
+						"type": "TrackerItemValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeTrackerWorkstream",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "normalizeTrackerWorkstreamEvidence",
+				"inputs": [
+					{
+						"name": "normalizeTrackerWorkstreamEvidence.value",
+						"type": "TrackerItemValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeTrackerWorkstreamEvidence",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "describeUrgentWorkstream",
+				"inputs": [
+					{
+						"name": "describeUrgentWorkstream.report",
+						"type": "TrackerUrgentWorkstream",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "describeUrgentWorkstream",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

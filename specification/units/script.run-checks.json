@@ -18,11 +18,15 @@
 			"scripts/shared-checks/checkGit.ts",
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
+			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
+			"scripts/shared-checks/checkPrimaryDispatch.ts",
+			"scripts/shared-checks/checkPrimaryShard.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
@@ -59,16 +63,24 @@
 			"GitHubRun",
 			"GitHubReceipt",
 			"GitHubCheckProof",
+			"runCheck",
+			"invokeCheck",
 			"withSharedCheckLease",
 			"installCheckDependencies",
 			"checkPlan",
+			"runUnitAcrossHosts",
+			"runSplitUnitCheck",
+			"primaryShardBootstrap",
 			"existingProof",
 			"refreshSharedProof",
+			"sharedCheckHome",
 			"CheckQueue",
 			"CheckQueue.constructor",
 			"CheckQueue.add",
+			"CheckQueue.cancel",
 			"CheckQueue.pending",
 			"CheckQueue.finish",
+			"CheckQueue.interrupted",
 			"CheckQueue.result",
 			"CheckQueue.unreported",
 			"CheckQueue.reported",
@@ -83,7 +95,14 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"unitTestCommand",
+			"isRootUnitCheck",
+			"unitWorkerArguments",
+			"unitShard",
+			"preferredUnitWorkers",
+			"unitWorkerBudget",
 			"workCheckQueue",
+			"reportCompleted",
 			"CheckPriority",
 			"CheckRequest",
 			"CandidateTree",
@@ -92,6 +111,7 @@
 			"CheckObservation",
 			"CheckResult",
 			"CheckWorkerDependencies",
+			"CheckBatch",
 			"CheckLeaseTarget",
 			"CheckCliDependencies",
 			"CandidateRun"
@@ -296,6 +316,36 @@
 				"required": true
 			},
 			{
+				"name": "runCheck.snapshot",
+				"type": "CheckSnapshot",
+				"required": true
+			},
+			{
+				"name": "runCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "invokeCheck.snapshot",
+				"type": "CheckSnapshot",
+				"required": true
+			},
+			{
+				"name": "invokeCheck.context",
+				"type": "ResourceContext",
+				"required": true
+			},
+			{
+				"name": "invokeCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "invokeCheck.workers",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "withSharedCheckLease.candidate",
 				"type": "CandidateTree",
 				"required": true
@@ -324,6 +374,48 @@
 				"name": "checkPlan.release",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "runUnitAcrossHosts.snapshot",
+				"type": "CheckSnapshot",
+				"required": true
+			},
+			{
+				"name": "runUnitAcrossHosts.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "runUnitAcrossHosts.local",
+				"type": "(check: SharedCheck) => Promise<IsolatedResult>",
+				"required": true
+			},
+			{
+				"name": "runSplitUnitCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "runSplitUnitCheck.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runSplitUnitCheck.runners",
+				"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
+				"required": true
+			},
+			{
+				"name": "primaryShardBootstrap.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit of the exact release candidate assigned to the primary Mac."
+			},
+			{
+				"name": "primaryShardBootstrap.tree",
+				"type": "string",
+				"required": true,
+				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
 			},
 			{
 				"name": "existingProof.cache",
@@ -366,8 +458,33 @@
 				"required": true
 			},
 			{
+				"name": "CheckQueue.add.superseded",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "CheckQueue.cancel.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.cancel.id",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "CheckQueue.finish.results",
 				"type": "ReadonlyMap<string, CheckResult>",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.finish.batch",
+				"type": "CheckRequest[]",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.interrupted.batch",
+				"type": "CheckRequest[]",
 				"required": true
 			},
 			{
@@ -451,6 +568,56 @@
 				"required": true
 			},
 			{
+				"name": "isRootUnitCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "unitWorkerArguments.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "unitWorkerArguments.workers",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "unitShard.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "unitShard.index",
+				"type": "1 | 2",
+				"required": true
+			},
+			{
+				"name": "preferredUnitWorkers.resources",
+				"type": "Pick<ResourceQueueService, 'home' | 'snapshot'>",
+				"required": true
+			},
+			{
+				"name": "preferredUnitWorkers.env",
+				"type": "Record<string, string | undefined>",
+				"required": true
+			},
+			{
+				"name": "unitWorkerBudget.sample",
+				"type": "ResourceSnapshot",
+				"required": true
+			},
+			{
+				"name": "unitWorkerBudget.config",
+				"type": "ResourceConfig",
+				"required": true
+			},
+			{
+				"name": "unitWorkerBudget.ceiling",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "workCheckQueue.queue",
 				"type": "CheckQueue",
 				"required": true
@@ -458,6 +625,16 @@
 			{
 				"name": "workCheckQueue.deps",
 				"type": "CheckWorkerDependencies",
+				"required": true
+			},
+			{
+				"name": "reportCompleted.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "reportCompleted.deps",
+				"type": "Pick<CheckWorkerDependencies, 'note'>",
 				"required": true
 			}
 		],
@@ -1010,6 +1187,67 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "runCheck",
+				"inputs": [
+					{
+						"name": "runCheck.snapshot",
+						"type": "CheckSnapshot",
+						"required": true
+					},
+					{
+						"name": "runCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "invokeCheck",
+				"inputs": [
+					{
+						"name": "invokeCheck.snapshot",
+						"type": "CheckSnapshot",
+						"required": true
+					},
+					{
+						"name": "invokeCheck.context",
+						"type": "ResourceContext",
+						"required": true
+					},
+					{
+						"name": "invokeCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					},
+					{
+						"name": "invokeCheck.workers",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "invokeCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "withSharedCheckLease",
 				"inputs": [
 					{
@@ -1060,6 +1298,87 @@
 					{
 						"name": "checkPlan",
 						"type": "Promise<CheckPlan>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runUnitAcrossHosts",
+				"inputs": [
+					{
+						"name": "runUnitAcrossHosts.snapshot",
+						"type": "CheckSnapshot",
+						"required": true
+					},
+					{
+						"name": "runUnitAcrossHosts.check",
+						"type": "SharedCheck",
+						"required": true
+					},
+					{
+						"name": "runUnitAcrossHosts.local",
+						"type": "(check: SharedCheck) => Promise<IsolatedResult>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runUnitAcrossHosts",
+						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runSplitUnitCheck",
+				"inputs": [
+					{
+						"name": "runSplitUnitCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					},
+					{
+						"name": "runSplitUnitCheck.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "runSplitUnitCheck.runners",
+						"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSplitUnitCheck",
+						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "primaryShardBootstrap",
+				"inputs": [
+					{
+						"name": "primaryShardBootstrap.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit of the exact release candidate assigned to the primary Mac."
+					},
+					{
+						"name": "primaryShardBootstrap.tree",
+						"type": "string",
+						"required": true,
+						"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "primaryShardBootstrap",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -1128,12 +1447,40 @@
 						"name": "CheckQueue.add.request",
 						"type": "CheckRequest",
 						"required": true
+					},
+					{
+						"name": "CheckQueue.add.superseded",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "CheckQueue.add",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.cancel",
+				"inputs": [
+					{
+						"name": "CheckQueue.cancel.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "CheckQueue.cancel.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CheckQueue.cancel",
+						"type": "CheckResult"
 					}
 				],
 				"errors": [],
@@ -1158,12 +1505,35 @@
 						"name": "CheckQueue.finish.results",
 						"type": "ReadonlyMap<string, CheckResult>",
 						"required": true
+					},
+					{
+						"name": "CheckQueue.finish.batch",
+						"type": "CheckRequest[]",
+						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "CheckQueue.finish",
-						"type": "void"
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.interrupted",
+				"inputs": [
+					{
+						"name": "CheckQueue.interrupted.batch",
+						"type": "CheckRequest[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CheckQueue.interrupted",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -1429,6 +1799,121 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isRootUnitCheck",
+				"inputs": [
+					{
+						"name": "isRootUnitCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isRootUnitCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "unitWorkerArguments",
+				"inputs": [
+					{
+						"name": "unitWorkerArguments.check",
+						"type": "SharedCheck",
+						"required": true
+					},
+					{
+						"name": "unitWorkerArguments.workers",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unitWorkerArguments",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unitShard",
+				"inputs": [
+					{
+						"name": "unitShard.check",
+						"type": "SharedCheck",
+						"required": true
+					},
+					{
+						"name": "unitShard.index",
+						"type": "1 | 2",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unitShard",
+						"type": "SharedCheck"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "preferredUnitWorkers",
+				"inputs": [
+					{
+						"name": "preferredUnitWorkers.resources",
+						"type": "Pick<ResourceQueueService, 'home' | 'snapshot'>",
+						"required": true
+					},
+					{
+						"name": "preferredUnitWorkers.env",
+						"type": "Record<string, string | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "preferredUnitWorkers",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unitWorkerBudget",
+				"inputs": [
+					{
+						"name": "unitWorkerBudget.sample",
+						"type": "ResourceSnapshot",
+						"required": true
+					},
+					{
+						"name": "unitWorkerBudget.config",
+						"type": "ResourceConfig",
+						"required": true
+					},
+					{
+						"name": "unitWorkerBudget.ceiling",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unitWorkerBudget",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "workCheckQueue",
 				"inputs": [
 					{
@@ -1446,6 +1931,29 @@
 					{
 						"name": "workCheckQueue",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reportCompleted",
+				"inputs": [
+					{
+						"name": "reportCompleted.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "reportCompleted.deps",
+						"type": "Pick<CheckWorkerDependencies, 'note'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportCompleted",
+						"type": "Promise<void>"
 					}
 				],
 				"errors": [],
@@ -1519,6 +2027,31 @@
 		},
 		{
 			"unit": "function.execution-runtimes-with-mac-heavy-test-lane",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.impact-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-machine-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-types",
 			"via": "import",
 			"origin": "derived"
 		},

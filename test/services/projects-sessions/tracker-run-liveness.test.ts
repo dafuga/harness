@@ -113,36 +113,39 @@ test('the host raises one Chief of Staff alert for an overdue run', async () => 
 	}
 });
 
-test('unlaunch cancels a queued run that has not started in the same write', async () => {
-	const database = new DatabaseSync(':memory:');
-	const clock = { now: noon };
-	const { runtime, start } = launchRuntime(database, clock);
-	start.mockResolvedValueOnce({ type: 'startup-failed', reason: 'fixture start failure' });
-	try {
-		seed(runtime);
-		await runtime.scheduler!.tick(signal);
-		expect(runRows(database)).toEqual([
-			{ attempt: 1, state: 'finished', outcome: 'abandoned' },
-			{ attempt: 2, state: 'queued', outcome: null }
-		]);
-		const response = await runtime.items.handle(
-			new Request(`http://tracker-fixture.invalid/items/${itemId}/unlaunch`, {
-				method: 'POST',
-				body: '{}'
-			})
-		);
-		expect(response.status).toBe(200);
-		expect(
-			database.prepare('SELECT state, outcome, failure_reason FROM runs WHERE attempt = 2').get()
-		).toEqual({
-			state: 'finished',
-			outcome: 'abandoned',
-			failure_reason: 'launch cancelled before startup'
-		});
-	} finally {
-		database.close();
+test.each(['unlaunch', 'unlaunch-never'])(
+	'%s cancels a queued run in the same write',
+	async (verb) => {
+		const database = new DatabaseSync(':memory:');
+		const clock = { now: noon };
+		const { runtime, start } = launchRuntime(database, clock);
+		start.mockResolvedValueOnce({ type: 'startup-failed', reason: 'fixture start failure' });
+		try {
+			seed(runtime);
+			await runtime.scheduler!.tick(signal);
+			expect(runRows(database)).toEqual([
+				{ attempt: 1, state: 'finished', outcome: 'abandoned' },
+				{ attempt: 2, state: 'queued', outcome: null }
+			]);
+			const response = await runtime.items.handle(
+				new Request(`http://tracker-fixture.invalid/items/${itemId}/${verb}`, {
+					method: 'POST',
+					body: '{}'
+				})
+			);
+			expect(response.status).toBe(200);
+			expect(
+				database.prepare('SELECT state, outcome, failure_reason FROM runs WHERE attempt = 2').get()
+			).toEqual({
+				state: 'finished',
+				outcome: 'abandoned',
+				failure_reason: 'launch cancelled before startup'
+			});
+		} finally {
+			database.close();
+		}
 	}
-});
+);
 
 test('pending human review suppresses an ETA stall until the hard cap', async () => {
 	const fixture = dispatcherFixture({

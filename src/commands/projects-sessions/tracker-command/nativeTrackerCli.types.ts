@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
@@ -55,6 +56,8 @@ export interface NativeTrackerItem {
 	remind_at?: string | null;
 	next_step?: string;
 	parked_until?: string;
+	workstream?: TrackerWorkstream;
+	schedule_hold?: { reason: string; until: string | null };
 	owner?: string;
 	agent?: string;
 	auto?: string;
@@ -93,6 +96,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 }
 
 export interface NativeTrackerAlertReceipt {
+	kind?: string;
 	/** Null when the target is not a known item; the message is in the inbox all the same. */
 	item_id: string | null;
 	target: string;

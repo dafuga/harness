@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-home-waiting",
+	"uid": "u_nywaitl2nz",
+	"kind": "function",
+	"title": "hubHomeWaiting",
+	"responsibility": "Words what a Waiting card on the Hub board waits on, as one plain line from the task's recorded reason.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeWaiting.ts"],
+		"symbols": ["waitingReason", "waitingLine"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "waitingReason.now",
+				"type": "string | null",
+				"required": true,
+				"description": "A row's current text, which for a blocked task may start with 'Blocked: '."
+			},
+			{
+				"name": "waitingLine.card",
+				"type": "BoardViewCard",
+				"required": true,
+				"description": "A card in the Waiting column."
+			}
+		],
+		"outputs": [
+			{
+				"name": "waitingReason",
+				"type": "string | null",
+				"description": "That text without the 'Blocked: ' prefix, or null when there is none."
+			},
+			{
+				"name": "waitingLine",
+				"type": "string",
+				"description": "'Waiting on …' or 'Waiting for …' with bare Tracker item IDs in brackets; the first sentence of a reason without such a phrase; an offline computer by name; or that no reason was recorded."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "waitingReason",
+				"inputs": [
+					{
+						"name": "waitingReason.now",
+						"type": "string | null",
+						"required": true,
+						"description": "A row's current text, which for a blocked task may start with 'Blocked: '."
+					}
+				],
+				"outputs": [
+					{
+						"name": "waitingReason",
+						"type": "string | null",
+						"description": "That text without the 'Blocked: ' prefix, or null when there is none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "waitingLine",
+				"inputs": [
+					{
+						"name": "waitingLine.card",
+						"type": "BoardViewCard",
+						"required": true,
+						"description": "A card in the Waiting column."
+					}
+				],
+				"outputs": [
+					{
+						"name": "waitingLine",
+						"type": "string",
+						"description": "'Waiting on …' or 'Waiting for …' with bare Tracker item IDs in brackets; the first sentence of a reason without such a phrase; an offline computer by name; or that no reason was recorded."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeWaiting.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeWaiting.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

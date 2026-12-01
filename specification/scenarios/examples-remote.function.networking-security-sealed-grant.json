@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-remote.function.networking-security-sealed-grant",
+	"title": "remote.function.networking-security-sealed-grant examples",
+	"kind": "headless",
+	"units": ["remote.function.networking-security-sealed-grant"],
+	"builds": [],
+	"states": [
+		{
+			"id": "wraps-and-opens-scope-keys-for-the-granted-device",
+			"title": "Wraps and opens scope keys for the granted device",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-grant-for-another-device",
+			"title": "Refuses a grant for another device",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-tampered-ciphertext",
+			"title": "Refuses a tampered ciphertext",
+			"coverage": "required"
+		},
+		{
+			"id": "grant-info-binds-the-recipient-device",
+			"title": "Grant info binds the recipient device",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/remote.function.networking-security-sealed-grant.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"wraps-and-opens-scope-keys-for-the-granted-device",
+				"refuses-a-grant-for-another-device",
+				"refuses-a-tampered-ciphertext",
+				"grant-info-binds-the-recipient-device"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"wraps-and-opens-scope-keys-for-the-granted-device",
+				"refuses-a-grant-for-another-device",
+				"refuses-a-tampered-ciphertext",
+				"grant-info-binds-the-recipient-device"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"wraps-and-opens-scope-keys-for-the-granted-device",
+				"refuses-a-grant-for-another-device",
+				"refuses-a-tampered-ciphertext",
+				"grant-info-binds-the-recipient-device"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

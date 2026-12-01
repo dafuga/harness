@@ -12,11 +12,6 @@ import {
 	watchdogItem
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { sampleTrackerContexts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext';
-import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
-import { TrackerDispatcherService } from '../../../src/services/agents-providers/TrackerDispatcherService';
-import { trackerRecoveryLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthRuntime';
-import { recoverTrackerSession } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionRecovery';
-import { fixturePolicy } from '../../support/trackerDispatcherFixture';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import type {
 	WatchdogPane,
@@ -24,6 +19,9 @@ import type {
 } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
+import { persistDispatchRun } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows';
+import { proveContinuation } from '../../support/trackerContextContinuation';
+
 const itemId = 'abc123def4';
 const host = 'harbor-mbp-2';
 const createdAt = 1_800_000_000_000;
@@ -87,10 +85,7 @@ async function proveSamples(root: string) {
 			}
 		}
 	]);
-	const panes = [
-		{ ...pane, cwd: codex },
-		{ ...pane, cwd: claude }
-	];
+	const panes = [codex, claude].map((cwd) => ({ ...pane, cwd }));
 	expect(await sampleTrackerContexts(panes, [root], signal)).toMatchObject([
 		{ contextTokens: 150_001, model: 'gpt-6.1-terra', effort: 'high' },
 		{ contextTokens: 150_060, model: 'claude-opus-5-5' }
@@ -121,7 +116,7 @@ async function proveHandoff(sampled: boolean) {
 	try {
 		const store = new TrackerPersistenceService(db, host, { now: () => now });
 		seedHandoffItem(store);
-		const attempt = seedHandoffRun(db);
+		const attempt = seedHandoffRun(store);
 		const repo = new TrackerItemReadRepository(store.database);
 		const scan = (activity: number): WatchdogScan & { canRelaunch: boolean } => ({
 			host,
@@ -165,31 +160,10 @@ async function proveHandoff(sampled: boolean) {
 		await trackerContextHandoffs(store, driver, scan(now - 11 * minute), signal);
 		expect(close).toHaveBeenCalledOnce();
 		expect(readWatchdogAlerts(store)[`${itemId}:context`].reason).toContain('closed the idle pane');
-		await proveContinuation(store, repo, now);
+		await proveContinuation(store, repo, { now, itemId, tmux: pane.name, createdAt });
 	} finally {
 		db.close();
 	}
-}
-
-async function proveContinuation(
-	store: TrackerPersistenceService,
-	items: TrackerItemReadRepository,
-	now: number
-) {
-	const { database } = store;
-	database.prepare("UPDATE runs SET state = 'finished', ended_at = ? WHERE id = 9").run(now);
-	const dispatch = new TrackerDispatcherService(
-		new TrackerDispatchRepository(store),
-		fixturePolicy(() => now, { node: host })
-	);
-	const request = { item: items.getStored(itemId), launch: trackerRecoveryLaunch(dispatch)!, now };
-	expect(request.item.status).toBe('in_progress');
-	await recoverTrackerSession(store, request);
-	await recoverTrackerSession(store, { ...request, item: items.getStored(itemId) });
-	expect(database.prepare('SELECT item_id,model,effort FROM runs WHERE id > 9').all()).toEqual([
-		{ item_id: itemId, model: 'gpt-6.2-sol', effort: 'high' }
-	]);
-	expect(items.getStored(itemId).launch_source).toBe('recovery');
 }
 
 function seedHandoffItem(store: TrackerPersistenceService) {
@@ -208,12 +182,39 @@ function seedHandoffItem(store: TrackerPersistenceService) {
 	});
 }
 
-function seedHandoffRun(db: DatabaseSync) {
+function seedHandoffRun(store: TrackerPersistenceService) {
 	const attempt = 'a'.repeat(64);
-	db.exec(trackerRunSchema);
-	db.prepare(
-		`INSERT INTO runs(id,item_id,rung,cli,model,effort,state,queued_at,started_at,tmux,session_id)
-			VALUES(9,?,'manual','codex','gpt-6.2-sol','high','running',?,?,?,?)`
-	).run(itemId, createdAt, createdAt, pane.name, attempt);
+	store.database.exec(trackerRunSchema);
+	persistDispatchRun(
+		store,
+		{
+			node: host,
+			id: 9,
+			item_id: itemId,
+			auto_token: 'fixture-auto',
+			launch_source: 'manual',
+			attempt: 1,
+			escalated_from: null,
+			rung: 'manual',
+			cli: 'codex',
+			model: 'gpt-6.2-sol',
+			effort: 'high',
+			pinned: false,
+			kind: 'task',
+			project: null,
+			reason: null,
+			state: 'running',
+			outcome: null,
+			failure_reason: null,
+			queued_at: createdAt,
+			started_at: createdAt,
+			ended_at: null,
+			eta_at: null,
+			session_id: attempt,
+			tmux: pane.name,
+			revision: 0
+		},
+		host
+	);
 	return attempt;
 }

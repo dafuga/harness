@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from '../../../../test/support/browserTest';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { TrackerItemReadRepository } from '../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
@@ -34,7 +35,7 @@ function reminderTracker() {
 			}
 		});
 	add('plant00001', 'Reminder Sun 10:00: water the sample plant', -3, '0 10 * * 0');
-	const room = 'Book a sample room before the long sample weekend at https://example.com/rooms';
+	const room = 'Book a sample room before the weekend at https://example.com/rooms';
 	add('room000001', room, 30);
 	store.appendLocal({
 		itemId: 'work000001',
@@ -63,7 +64,8 @@ for (const [size, width] of [
 			const restore = await macSpecPage(page, tracker);
 			try {
 				await page.setViewportSize({ width, height: 844 });
-				await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+				await chooseTheme(page, scheme);
+				await page.emulateMedia({ reducedMotion: 'reduce' });
 				await page.goto('/tracker');
 				await page.getByRole('button', { name: /^Reminders 3$/ }).click();
 				const view = page.getByRole('region', { name: 'Reminders', exact: true });
@@ -72,7 +74,7 @@ for (const [size, width] of [
 				await expect(job).toContainText(/Send the sample invoice\s*Due /);
 				const rows = view.getByRole('list', { name: 'Personal' }).getByRole('listitem');
 				await expect(rows).toHaveCount(2);
-				await expect(rows.first()).toContainText(/Water the sample plant\s*Overdue · .*Weekly/s);
+				await expect(rows.first()).toContainText(/Water the sample plant\s*Due now.*Weekly/s);
 				const link = view.getByRole('link', { name: 'https://example.com/rooms' });
 				await expect(link).toHaveAttribute('href', 'https://example.com/rooms');
 				await expect(link).toHaveAttribute('rel', 'noopener noreferrer');

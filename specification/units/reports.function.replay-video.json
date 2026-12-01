@@ -9,10 +9,18 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"packages/reports/src/routes/api/replay-video/replay-video-service/ReplayVideoError.ts",
 			"packages/reports/src/routes/api/replay-video/replay-video-service/replayVideo.ts",
+			"packages/reports/src/routes/api/replay-video/replay-video-service/replayVideo.types.ts",
 			"packages/reports/src/utils/reports-media/replayVideo.ts"
 		],
-		"symbols": ["replayVideo", "replayVideoKey", "replayVideo"]
+		"symbols": [
+			"ReplayVideoError",
+			"replayVideo",
+			"ReplayVideoError",
+			"replayVideoKey",
+			"replayVideo"
+		]
 	},
 	"contract": {
 		"origin": "declared",

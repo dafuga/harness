@@ -106,12 +106,12 @@ async function reviewConsoleAddress(page: Page, commit: string | null, viewport:
 async function reviewCallableApi(page: Page, name: string, result: string): Promise<void> {
 	const api = page.getByRole('region', { name: `${name} contract`, exact: true });
 	await expect(api, 'each callable has its own API contract').toBeVisible();
-	const signature =
-		name === 'reset' ? 'reset(): void' : `${name}(textToConvert: string): ${result}`;
-	await expect(api.getByRole('heading')).toContainText(signature);
+	const signature = name === 'reset' ? 'reset()' : `${name}(textToConvert)`;
+	await expect(api.getByRole('heading')).toHaveText(signature);
 	const params = api.getByRole('table', { name: 'Parameters', exact: true });
 	if (name !== 'reset') {
 		await expect(params.getByRole('rowheader')).toHaveText(['textToConvert']);
+		await expect(params.getByRole('cell').filter({ hasText: /^string$/ })).toBeVisible();
 		await params.getByRole('button').click();
 		await expect(page.getByRole('dialog')).toContainText('hello world');
 		await page.getByRole('button', { name: 'Close viewer', exact: true }).click();

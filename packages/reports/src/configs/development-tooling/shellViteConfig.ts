@@ -30,9 +30,12 @@ export default defineConfig(async (): Promise<UserConfig> => {
 			...(data ? { __COMPONENT_PREVIEW_DATA__: data } : {})
 		},
 		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), svelte()],
-		resolve: ['components', 'catalog'].includes(page)
+		resolve: ['components', 'catalog', 'outgoing'].includes(page)
 			? {
 					alias: {
+						'$app/forms': fileURLToPath(
+							new URL('../../../tests/e2e/support/shell/hubForms.ts', import.meta.url)
+						),
 						'$app/navigation': fileURLToPath(
 							new URL(
 								'../../../tests/e2e/support/component-previews/router.svelte.ts',

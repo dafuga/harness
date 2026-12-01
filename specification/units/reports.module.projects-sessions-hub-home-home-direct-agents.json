@@ -21,6 +21,7 @@
 			"listHomeAgents",
 			"completeHomeSnapshot",
 			"listedHomeSnapshot",
+			"homeShowsDecision",
 			"HomeLists"
 		]
 	},
@@ -64,6 +65,16 @@
 				"type": "readonly string[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "homeShowsDecision.snapshot",
+				"type": "OwnerHomeSnapshot | null",
+				"required": true
+			},
+			{
+				"name": "homeShowsDecision.input",
+				"type": "HomeChatInput",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -94,6 +105,10 @@
 			{
 				"name": "listedHomeSnapshot",
 				"type": "OwnerHomeSnapshot & HomeLists & { openAsks: HomeOpenAsk[] }"
+			},
+			{
+				"name": "homeShowsDecision",
+				"type": "boolean"
 			}
 		],
 		"errors": [],
@@ -196,6 +211,29 @@
 					{
 						"name": "listedHomeSnapshot",
 						"type": "OwnerHomeSnapshot & HomeLists & { openAsks: HomeOpenAsk[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "homeShowsDecision",
+				"inputs": [
+					{
+						"name": "homeShowsDecision.snapshot",
+						"type": "OwnerHomeSnapshot | null",
+						"required": true
+					},
+					{
+						"name": "homeShowsDecision.input",
+						"type": "HomeChatInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeShowsDecision",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

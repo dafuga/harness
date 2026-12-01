@@ -27,6 +27,7 @@
 			"TrackerDispatchRepository.constructor",
 			"TrackerDispatchRepository.update",
 			"TrackerDispatchRepository.managedRuns",
+			"TrackerDispatchRepository.rollbackInterruptedWrite",
 			"TrackerDispatchRepository.legacyRuns",
 			"TrackerDispatchRepository.adoptLegacy",
 			"TrackerDispatchRepository.retireLegacy",
@@ -42,6 +43,7 @@
 			"TrackerRunReservation",
 			"dueStartKey",
 			"commitDecision",
+			"retireLegacyRun",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -52,6 +54,7 @@
 			"dispatchLaunchSource",
 			"canRequeueStoppedRun",
 			"canMoveUnclaimedLaunch",
+			"hasUnmanagedSession",
 			"dispatchJournalFields",
 			"trackerDispatchControl",
 			"cancelQueuedDispatchRuns",
@@ -138,6 +141,21 @@
 				"required": true
 			},
 			{
+				"name": "retireLegacyRun.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "retireLegacyRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "retireLegacyRun.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "humanRedoCandidates.database",
 				"type": "SqliteDatabase",
 				"required": true
@@ -205,6 +223,21 @@
 			{
 				"name": "canMoveUnclaimedLaunch.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.options",
+				"type": "TrackerDispatchRepositoryOptions",
 				"required": true
 			},
 			{
@@ -373,6 +406,10 @@
 				"type": "TrackerRunReceipt[]"
 			},
 			{
+				"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+				"type": "boolean"
+			},
+			{
 				"name": "TrackerDispatchRepository.legacyRuns",
 				"type": "TrackerRunReceipt[]"
 			},
@@ -413,6 +450,10 @@
 				"type": "TrackerDispatchResult"
 			},
 			{
+				"name": "retireLegacyRun",
+				"type": "unknown"
+			},
+			{
 				"name": "humanRedoCandidates",
 				"type": "unknown"
 			},
@@ -443,6 +484,10 @@
 			{
 				"name": "canMoveUnclaimedLaunch",
 				"type": "unknown"
+			},
+			{
+				"name": "hasUnmanagedSession",
+				"type": "boolean"
 			},
 			{
 				"name": "dispatchJournalFields",
@@ -543,6 +588,18 @@
 					{
 						"name": "TrackerDispatchRepository.managedRuns",
 						"type": "TrackerRunReceipt[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -703,6 +760,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "retireLegacyRun",
+				"inputs": [
+					{
+						"name": "retireLegacyRun.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "retireLegacyRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "retireLegacyRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retireLegacyRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "humanRedoCandidates",
 				"inputs": [
 					{
@@ -845,6 +930,34 @@
 					{
 						"name": "canMoveUnclaimedLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasUnmanagedSession",
+				"inputs": [
+					{
+						"name": "hasUnmanagedSession.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.options",
+						"type": "TrackerDispatchRepositoryOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasUnmanagedSession",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

@@ -1,24 +1,16 @@
 // @harness-uid u_sbz3zzk4fx
-import { ExpectedCliError } from '../../src/core/errors';
-import { randomUUID } from 'node:crypto';
-import { existsSync, unlinkSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import { checkKey, SharedCheckCache } from './checkCache';
 import { checkGit, inCheckWorktree } from './checkGit';
+import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import {
-	allowsE2e,
-	backgroundArguments,
-	checkEnvironment,
-	checkNeedsHeavyLane,
-	checkTypeConfig
-} from './checkScheduling';
+import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type {
 	CandidateTree,
@@ -35,10 +27,13 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const previous = release ? undefined : queue.plan(candidate);
+	const saved = release ? undefined : queue.plan(candidate);
+	const previous = saved?.importsChecked ? saved : undefined;
 	const plan = previous ?? (await checkPlan(candidate, release));
+	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	const finish = candidateOutcome(candidate, plan, started);
+	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
 	const satisfied = existingProof(cache, candidate, plan);
 
@@ -83,27 +78,17 @@ async function runCandidateChecks(
 	try {
 		const failed = await withMacHeavyTestLane(
 			{ enabled: checkNeedsHeavyLane(plan), signal },
-			(env, beforeStart) =>
-				resources.run(
-					{
-						label: 'Shared Harness checks',
-						priority: 'agent-test',
-						cpus: 1,
-						memoryMiB: 2048
-					},
-					async (context) => {
-						await beforeStart();
-						return await inCheckWorktree(candidate, queue.home, (directory) =>
-							runPlan(
-								{ plan, satisfied },
-								{ directory, queue, signal, env: context.env, track: context.track },
-								cache,
-								observed
-							)
-						);
-					},
-					{ signal, env }
-				)
+			async (env, beforeStart) => {
+				await beforeStart();
+				return await inCheckWorktree(candidate, queue.home, (directory) =>
+					runPlan(
+						{ plan, satisfied },
+						{ candidate, directory, queue, signal, env, resources, beforeStart },
+						cache,
+						observed
+					)
+				);
+			}
 		);
 		return { failed, observed };
 	} finally {
@@ -141,6 +126,7 @@ async function runPlan(
 	);
 	for (const check of setup) {
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
@@ -173,44 +159,17 @@ async function runChecks(
 			continue;
 		}
 		const result = await runCheck(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		observed.push({
 			id: check.id,
 			key: checkKey(check),
 			source: 'executed',
 			ms: result.durationMs,
-			log: result.log.path
+			log: result.log.path,
+			...(result.shardLogs ? { shardLogs: result.shardLogs } : {})
 		});
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 		cache.save(check);
-	}
-}
-
-async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
-	const cwd = resolve(snapshot.directory, check.cwd ?? '.');
-	const rel = relative(snapshot.directory, cwd);
-	if (rel === '..' || rel.startsWith('../'))
-		throw new ExpectedCliError('Check working directory escapes its snapshot.');
-	const config =
-		check.command[0] === 'tsc-files'
-			? checkTypeConfig(snapshot.directory, cwd, check.command.slice(1))
-			: undefined;
-	const args = config
-		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
-		: check.command;
-	try {
-		return await runIsolated({
-			command: '/usr/bin/nice',
-			args: backgroundArguments(args),
-			cwd,
-			env: checkEnvironment(snapshot.env),
-			signal: snapshot.signal,
-			onSpawn: snapshot.track,
-			timeoutMs: check.timeoutMs ?? 600_000,
-			log: join(snapshot.queue.home, 'logs', `${randomUUID()}.log`),
-			maxLogBytes: 2 * 1024 * 1024
-		});
-	} finally {
-		if (config) unlinkSync(config);
 	}
 }

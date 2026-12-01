@@ -1,0 +1,45 @@
+{
+	"name": "cck6zq-gemini-launch",
+	"goal": "Launch an isolated Tracker Gemini run through Antigravity CLI, record its lifecycle and quota, and keep Gemini overflow out of BuildFlexity deploys.",
+	"createdAt": "2026-11-29T20:33:09.686Z",
+	"updatedAt": "2026-11-29T22:08:03.964Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:36:43.274Z",
+			"evidence": "Acceptance gates and mock/live proof are recorded in specification/features/planned/tracker-gemini-launch.md."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:08:00.587Z",
+			"evidence": "Native agy command and exact model preflight, managed receipts, quota holds, Hydrogen-first selection, and both Antigravity quota groups in the shared Hub views are implemented."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:08:03.964Z",
+			"evidence": "Managed fixture, admission red/green, automatic placement, quota exit/clear, and Hub parser/presentation tests pass locally. Responsive browser scenarios are added. Shared and live verification remain pending."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

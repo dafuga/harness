@@ -258,11 +258,13 @@
 		"reports.component.module-system-plugins-plugin-state-pills",
 		"reports.component.module-system-plugins-plugin-steps",
 		"reports.component.networking-security-explorer-permissions-screen",
+		"reports.component.planning-collaboration-ask-design-viewer",
 		"reports.component.planning-collaboration-design-canvas-artboard-frame",
 		"reports.component.planning-collaboration-design-canvas-artboard-full",
 		"reports.component.planning-collaboration-design-canvas-canvas-toolbar",
 		"reports.component.planning-collaboration-design-canvas-design-canvas",
 		"reports.component.planning-collaboration-design-canvas-sandboxed-artboard",
+		"reports.component.projects-sessions-delivery-review-actions",
 		"reports.component.projects-sessions-project-overview-project-overview",
 		"reports.component.projects-sessions-project-overview-project-overview-card",
 		"reports.component.projects-sessions-project-overview-project-overview-item",
@@ -6690,6 +6692,12 @@
 			"units": ["reports.component.networking-security-explorer-permissions-screen"]
 		},
 		{
+			"id": "reports-component-planning-collaboration-ask-design-viewer",
+			"title": "Ask design viewer",
+			"coverage": "required",
+			"units": ["reports.component.planning-collaboration-ask-design-viewer"]
+		},
+		{
 			"id": "reports-component-planning-collaboration-design-canvas-artboard-frame",
 			"title": "ArtboardFrame",
 			"coverage": "required",
@@ -6718,6 +6726,12 @@
 			"title": "SandboxedArtboard",
 			"coverage": "required",
 			"units": ["reports.component.planning-collaboration-design-canvas-sandboxed-artboard"]
+		},
+		{
+			"id": "reports-component-projects-sessions-delivery-review-actions",
+			"title": "Delivery review actions",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-delivery-review-actions"]
 		},
 		{
 			"id": "reports-component-projects-sessions-project-overview-project-overview",
@@ -9883,11 +9897,13 @@
 				"reports-component-networking-security-explorer-permissions-screen-index-link-focused",
 				"reports-component-networking-security-explorer-permissions-screen-index-link-hovered",
 				"reports-component-networking-security-explorer-permissions-screen-data-focused",
+				"reports-component-planning-collaboration-ask-design-viewer",
 				"reports-component-planning-collaboration-design-canvas-artboard-frame",
 				"reports-component-planning-collaboration-design-canvas-artboard-full",
 				"reports-component-planning-collaboration-design-canvas-canvas-toolbar",
 				"reports-component-planning-collaboration-design-canvas-design-canvas",
 				"reports-component-planning-collaboration-design-canvas-sandboxed-artboard",
+				"reports-component-projects-sessions-delivery-review-actions",
 				"reports-component-projects-sessions-project-overview-project-overview",
 				"reports-component-projects-sessions-project-overview-project-overview-card",
 				"reports-component-projects-sessions-project-overview-project-overview-item",

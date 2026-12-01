@@ -23,8 +23,13 @@ export function redirectTrackerRung(
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
-	const until = activePreferenceEnd(options.claudePreferredUntil, options.now);
-	if (!until || choice.cli !== 'codex' || trackerTaskType(item) === 'computer-use') return null;
+	if (choice.cli !== 'codex') return null;
+	if (options.codexExhausted)
+		return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));
+	const until =
+		activePreferenceEnd(options.claudePreferredUntil, options.now) ??
+		activePreferenceEnd(options.geminiPreferredUntil, options.now);
+	if (!until || trackerTaskType(item) === 'computer-use') return null;
 	const named = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };
 	if (namedDuringPreference(item, choice.model, named)) return null;
 	return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));

@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { test, expect, _electron } from '../../../../test/support/browserTest';
 import type { ElectronApplication, Page } from '../../../../test/support/browserTest';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -116,7 +117,9 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		for (const agent of cardAgents) {
 			await expect(page.getByText(agent, { exact: true }).first()).toBeVisible();
@@ -167,7 +170,9 @@ test('an open item shows read-only detail and writes nothing to the tracker', as
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		await page.getByRole('button', { name: 'Open item', exact: true }).first().click();
 		const detail = page.getByRole('dialog');
@@ -195,7 +200,9 @@ test('an unavailable Hub overview shows no project data', async ({ browserErrors
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		await expect(
 			page.getByText('The tracker could not be reached from this host, so no projects are shown.', {

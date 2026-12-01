@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_6kpzjxqlbp -->
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Modal from '$reports/components/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
@@ -40,7 +40,8 @@
 		receipt,
 		readProject,
 		reload,
-		close
+		close,
+		projectActions
 	}: {
 		selected: HomeSection;
 		view: HomeView;
@@ -52,6 +53,8 @@
 		readProject?: ReadHomeProject;
 		reload: () => void;
 		close: () => void;
+		/** The Mac and iPhone apps' own ways to open or add a project. */
+		projectActions?: Snippet;
 	} = $props();
 	let chatOpen = $derived(Boolean(agentId));
 	let chatName = $state('');
@@ -128,6 +131,8 @@
 				>
 					<HarnessIcon name="arrow-left" size={18} />
 				</hx-button>
+			{:else if selected === 'projects' && view.native}
+				{@render projectActions?.()}
 			{:else if selected === 'projects' && view.trackerProjects && !view.native}
 				<hx-a class="po-action" href={resolve('/tracker-overview' as '/')}
 					>Open Project Overview</hx-a

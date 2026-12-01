@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"revision": "adc2d11a845e0aad02e00bc38b4118a007f265da",
+	"bugClass": {
+		"id": "stale-run-alert",
+		"title": "Alert sent for completed work",
+		"cause": "An answer-delivery or notification path raises an alert based on a stale blocked/pending status without checking whether the latest run is already finished, or fails to honor an explicit keep-blocked override.",
+		"criteria": "Classify another site when its delivery or alert logic can notify about an item as blocked, pending, or needing attention after the latest run is complete, or when an explicit keep-blocked option is ignored. Either behavior is sufficient; require evidence that completion state and alert eligibility are handled inconsistently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "keepBlocked",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "latestRun",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "deliverAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "status === \"finished\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "status !== \"finished\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "keepBlocked ??",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "sendAlert",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "raiseAlert",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "deliverAnswer",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "notify",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"alert",
+			"answer",
+			"blocked",
+			"delivery",
+			"finished",
+			"latest",
+			"run"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	}
+}

@@ -86,7 +86,7 @@ test('commits item and notes under the actor, serves the overview feed and retur
 	expect((await request(`/items/${prefix}`)).status).toBe(404);
 });
 
-test('rejects duplicate and malformed inputs without changing the journal', async () => {
+test('rejects invalid inputs and journals shortened add and update titles', async () => {
 	const { id } = await (
 		await request('/items', 'POST', { title: 'Unique fixture handoff' })
 	).json();
@@ -98,8 +98,35 @@ test('rejects duplicate and malformed inputs without changing the journal', asyn
 	const malformed = await request(`/items/${id}`, 'PATCH', '{');
 	expect(malformed.status).toBe(400);
 	expect(await malformed.json()).toEqual({ error: 'invalid JSON body' });
+	const title =
+		'Replace the fixture panel (ticket 12345), then write a full report for the next shift';
+	const added = await request('/items', 'POST', { title });
+	expect(added.status).toBe(201);
+	const item = await added.json();
+	expect(item).toMatchObject({
+		title: 'Replace the fixture panel',
+		notes_log: [{ text: 'Original title: ' + title }]
+	});
+	const retried = await request('/items', 'POST', { title });
+	expect(await retried.json()).toMatchObject({
+		code: 'open_duplicate',
+		matches: [{ id: item.id }]
+	});
+	const rename = 'Inspect every connection before restarting the synthetic ventilation controller';
+	const renamed = await request(`/items/${item.id}`, 'PATCH', {
+		title: rename,
+		append_note: 'Keep the inspection sheet.'
+	});
+	expect(renamed.status).toBe(200);
+	expect(await (await request(`/items/${item.id}`)).json()).toMatchObject({
+		title: 'Inspect every connection before restarting the synthetic ventilation',
+		notes_log: [
+			{ text: 'Original title: ' + title },
+			{ text: 'Original title: ' + rename + '\n\nKeep the inspection sheet.' }
+		]
+	});
 	expect((await request(`/items/${id}/launch`, 'POST')).status).toBe(404);
-	expect(store.maxSeq()).toBe(1);
+	expect(store.maxSeq()).toBe(3);
 });
 
 test('blocks, unblocks and reopens an item with durable notes', async () => {
@@ -177,6 +204,10 @@ async function verifyProjectFollowUp() {
 			}
 		]
 	});
+	expect(await (await request('/digest?format=text&brief=1')).text()).toContain(
+		'Tracker digest (brief)'
+	);
+	expect('blocked' in (await (await request('/digest?brief=1')).json())).toBe(false);
 	expect(await (await followUp('move-on', undefined, 'Daniel')).json()).toMatchObject({
 		status: 'done',
 		needs_daniel: false

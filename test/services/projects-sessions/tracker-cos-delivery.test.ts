@@ -163,3 +163,28 @@ test('recorded dependency updates reach CoS once per item and text change', () =
 			expect.objectContaining({ id: changed.item_id, blocked_reason: reason })
 		);
 	}));
+
+test('an unchanged alert that stays open is never sent again, however many alerts follow', () =>
+	cosDeliveryFixture(async ({ store }) => {
+		const standing = alert('alert', noon - hour);
+		const deliveries: string[] = [];
+		const driver = {
+			scan: async () => null,
+			nudge: async () => false,
+			send: async (batch: readonly { id: string }[]) => {
+				deliveries.push(...batch.map(({ id }) => id));
+				return true;
+			}
+		};
+		const signal = new AbortController().signal;
+		await sendWatchdogAlerts(store, driver, [standing], signal);
+		// More than the 1,000 receipts the hub keeps; every tenth round the open alert is unreadable.
+		for (let round = 0; round < 150; round += 1) {
+			const later = Array.from({ length: 8 }, (_, i) => alert('idle', noon + round * 8 + i));
+			const open = round % 10 === 9 ? later : [standing, ...later];
+			await sendWatchdogAlerts(store, driver, open, signal);
+		}
+		await sendWatchdogAlerts(store, driver, [standing], signal);
+		expect(deliveries.filter((id) => id === standing.id)).toHaveLength(1);
+		expect(deliveries).toHaveLength(1 + 150 * 8);
+	}));

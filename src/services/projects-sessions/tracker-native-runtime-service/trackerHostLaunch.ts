@@ -2,7 +2,7 @@
 import { statfsSync, statSync } from 'node:fs';
 import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
-import { trackerHostLaunchPort } from './trackerHostLaunchPort';
+import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
@@ -108,6 +108,10 @@ function trackerCapacityRunner(
 ) {
 	return {
 		...host.runner,
+		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
+			await hostResources?.refresh?.();
+			await host.runner.refresh(...tick);
+		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
 			projects: adapterProjectCapacity(config, repositories)
@@ -122,7 +126,7 @@ function adapterProjectCapacity(
 	const projects: Record<string, { freePct: number; freeGB: number }> = {};
 	if (!('managed' in config)) return projects;
 	for (const [project, route] of repositories) {
-		if (!canAdvertiseAdapterRoute(config.managed, route.platform)) continue;
+		if (!canAdvertiseAdapterRoute(config.managed, route)) continue;
 		try {
 			const disks = [statfsSync(route.repo), statfsSync(config.managed.stateDirectory)];
 			projects[project] = {
@@ -138,10 +142,11 @@ function adapterProjectCapacity(
 
 function canAdvertiseAdapterRoute(
 	config: Extract<TrackerHostLaunchConfig, { managed: unknown }>['managed'],
-	platform: TrackerHostRepository['platform']
+	route: TrackerHostRepository
 ) {
-	return platform === 'macos'
-		? process.platform === 'darwin' && Boolean(config.native)
+	return trackerRouteBackend(route) === 'native'
+		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
+				Boolean(config.native)
 		: process.platform === 'linux' && Boolean(config.docker);
 }
 

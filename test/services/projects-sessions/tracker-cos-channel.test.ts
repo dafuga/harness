@@ -29,26 +29,29 @@ import { withTempDir } from '../../support/temporary';
 const now = Date.UTC(2026, 10, 25, 15);
 
 test(
-	'oversized CoS alerts fit the 80x24 composer and leave room for the next alert',
+	'CoS gets decision previews ahead of FYIs within the 80x24 composer',
 	() =>
 		cosDeliveryFixture(({ store }) =>
 			withTempDir('hnt-cos-window-', async (root) => {
 				const executable = join(root, 'tmux-fixture');
 				writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
 				writeFileSync(join(root, 'mode'), 'window-80x24');
-				const queue = recordedDependencyQueue().map((alert, index) => ({
-					...alert,
-					item_id: `alert${index}0000`,
-					reason: index === 7 ? 'Urgent access dependency '.repeat(16) : alert.reason,
-					slots: 'Busy slots. '.repeat(140)
-				}));
-				queue.push({
-					...queue[7],
-					id: 'next-alert',
-					item_id: 'next010000',
-					reason: 'Another item needs review.',
-					at: queue[7].at + 1
-				});
+				const queue = recordedDependencyQueue()
+					.slice(0, 3)
+					.map((alert, index) => ({
+						...alert,
+						kind: 'alert',
+						item_id: `alert${index}0000`,
+						reason: [
+							'FYI the fixture finished. '.repeat(16),
+							'Need your call on the fixture gate, please choose A for today or B for tomorrow. '.repeat(
+								6
+							),
+							'Please decide on the fixture handoff. '.repeat(9)
+						][index],
+						slots: 'Busy slots. '.repeat(140),
+						...(index === 1 && { earlier: 2 })
+					}));
 				const started = performance.now();
 				let clock = Date.UTC(2026, 10, 27, 15);
 				const date = vi
@@ -72,12 +75,11 @@ test(
 					expect(
 						Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)))
 					).toBeLessThanOrEqual(450);
-					for (const alert of queue.slice(0, 7))
-						expect(prompts.join(' | ')).toContain(
-							`[${alert.item_id.slice(0, 6)}] CoS: credential/access dependency.`
-						);
-					expect(prompts[1]).toContain('[alert7] See the full alert in Tracker.');
-					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toContain('next-alert');
+					expect(prompts[0]).toContain(`[alert1] (+2 earlier) ${queue[1].reason.slice(0, 200)}`);
+					expect(prompts[1]).toContain(queue[2].reason.slice(0, 200));
+					expect(prompts[2]).toContain(queue[0].reason.slice(0, 200));
+					for (const prompt of prompts.slice(0, 2)) expect(prompt).not.toContain('FYI');
+					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toHaveLength(3);
 				} finally {
 					date.mockRestore();
 				}

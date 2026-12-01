@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-gemini-quota-event",
+	"uid": "u_7yvyxezpns",
+	"kind": "adapter",
+	"title": "geminiQuotaEvent",
+	"responsibility": "Owns the geminiQuotaEvent integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-quota-usage/geminiQuotaEvent.ts"],
+		"symbols": ["geminiQuotaEvent"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "geminiQuotaEvent.row",
+				"type": "QuotaJsonRow",
+				"required": true
+			},
+			{
+				"name": "geminiQuotaEvent.session",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "geminiQuotaEvent",
+				"type": "QuotaUsageEvent | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "geminiQuotaEvent",
+				"inputs": [
+					{
+						"name": "geminiQuotaEvent.row",
+						"type": "QuotaJsonRow",
+						"required": true
+					},
+					{
+						"name": "geminiQuotaEvent.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiQuotaEvent",
+						"type": "QuotaUsageEvent | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/geminiQuotaEvent.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/geminiQuotaEvent.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
