@@ -150,6 +150,7 @@ async function finishUnit(
 		hiddenTests: run.implemented?.hidden,
 		testsWrittenBy: run.implemented?.tests ?? 'haiku, reading the existing code',
 		undecided: run.implemented?.undecided,
+		judged: run.implemented?.judged,
 		templates: run.implemented?.templates,
 		proof: proof?.ok ? 'compile' : undefined,
 		proofRefused: proof?.ok === false ? proof.reason : undefined,

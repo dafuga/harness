@@ -5,8 +5,10 @@ import { z } from 'zod';
 import { appendEvent } from './pipelineArtifacts';
 import { hiddenTests, type HiddenTests } from './stepAcceptance';
 import { askStep } from './stepAsk';
+import { importLines, unresolvedImports } from './stepImports';
 import { dependencySources } from './stepContext';
 import { loadFrozen, runFrozen } from './stepFrozen';
+import { judge, type Judged } from './stepTester';
 import {
 	meteredAsk,
 	owned,
@@ -25,7 +27,7 @@ const order = (name: string) =>
 const rules = [
 	'You implement one module from its contract. The existing implementation is withheld: you write it from the contract alone.',
 	'Each request names one file. Return the complete source of that file and nothing else.',
-	'Export exactly what the contract provides, with those names, parameters and types. Import only what the dependencies below export, by the same relative paths a file at that location needs.',
+	'Export exactly what the contract provides, with those names, parameters and types. Each request lists the import lines that exist for that file: copy the ones you need exactly as written and never write another import path.',
 	'Every state, default, error class and message, attribute, role, accessible name, label text and callback in the contract and in its checks must be exactly as written: independent checks run against your file with those exact values.',
 	'A .svelte file is Svelte 5: props with $props(), state with $state(), derived values with $derived(), callbacks as function props. A .ts file is strict TypeScript.',
 	'Keep it small and direct. No placeholder, no TODO, no code the contract does not ask for.'
@@ -57,7 +59,9 @@ export interface Implemented {
 	/** The module's existing tests against the new code; the model never saw them or their result. */
 	hidden?: HiddenTests;
 	/** Who wrote the contract checks' tests: frozen ones proven on the existing code, or this model. */
-	tests: 'frozen before implementation' | 'haiku';
+	tests: 'shared tester' | 'frozen before implementation' | 'haiku';
+	/** With the shared tester as judge: how many checks it decided, and which fell back or stayed open. */
+	judged?: Judged;
 	/** Contract checks with no frozen test: nothing decided them. */
 	undecided: number;
 	templates: string[];
@@ -113,8 +117,15 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 					.filter((name) => name !== file)
 					.map((name) => ({ name, text: readFileSync(resolve(cwd, name), 'utf8') }))
 					.filter(({ text }) => text);
+				const imports = importLines(originals.get(file) ?? '');
 				const prompt = [
 					'Write the file ' + file + '.',
+					...(imports.length
+						? [
+								'The only import lines that exist for this file (copy the ones you need):',
+								...imports
+							]
+						: ['This file needs no import.']),
 					...(others.length ? ['The other files of this module as you wrote them:'] : []),
 					...others.map(({ name, text }) => `--- ${name}\n${text}`),
 					...(current
@@ -128,7 +139,14 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 						: [])
 				].join('\n');
 				const step = 'implement-' + (files.indexOf(file) + 1);
-				const reply = await askStep(ask, signal, { step, attempt: round, prompt }, sourceReply);
+				let reply = await askStep(ask, signal, { step, attempt: round, prompt }, sourceReply);
+				for (let again = 0; again < 2 && 'data' in reply; again++) {
+					const missing = unresolvedImports(cwd, file, reply.data.source);
+					if (!missing.length) break;
+					record({ event: 'implement-import', step, round, file, missing });
+					const fix = `${prompt}\nYour last answer imported paths that do not exist: ${missing.join(', ')}. Use only the import lines listed above. Your last answer:\n${reply.data.source}`;
+					reply = await askStep(ask, signal, { step, attempt: round, prompt: fix }, sourceReply);
+				}
 				record({ event: 'implement-result', step, round, file, ok: 'data' in reply });
 				if ('data' in reply) write(file, reply.data.source);
 			}
@@ -141,8 +159,14 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 		});
 		const testing = { ...options, rowRepair: false, hideReferences: true };
 		const frozen = loadFrozen(process.env.HARNESS_STEP_FROZEN_TESTS, task.module.id);
-		const test = async (kept?: StepTaskResult['draft']) =>
-			frozen ? runFrozen(testing, frozen) : runStepTask({ ...testing, kept });
+		const tasks = process.env.HARNESS_STEP_TESTER_TASKS;
+		let judged: Judged | undefined;
+		const test = async (kept?: StepTaskResult['draft']) => {
+			if (!tasks) return frozen ? runFrozen(testing, frozen) : runStepTask({ ...testing, kept });
+			const run = judge(testing, tasks, details.exampleTests, frozen);
+			judged = run.judged;
+			return run.result;
+		};
 		let result = await test();
 		let spent = { calls: result.calls, costUsd: result.costUsd };
 		const limit = Number(process.env.HARNESS_IMPLEMENT_ROUNDS ?? 2);
@@ -150,7 +174,9 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 		while ((result.failed.length || result.assembly) && rounds < limit) {
 			rounds++;
 			const failures = result.failed
-				.map((row) => `CHECK ${row.name}\nTEST BODY:\n${row.body}\nRESULT:\n${row.diagnostic}`)
+				.map(
+					(row) => `CHECK ${row.name}\nCHECK AS WRITTEN:\n${row.body}\nRESULT:\n${row.diagnostic}`
+				)
 				.concat(result.assembly ? ['WHOLE TEST FILE RESULT:\n' + result.assembly] : [])
 				.join('\n\n')
 				.slice(0, 14_000);
@@ -167,8 +193,11 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 			rounds,
 			files,
 			hidden,
-			tests: frozen ? 'frozen before implementation' : 'haiku',
-			undecided: frozen ? details.exampleTests.length - frozen.proven.length : 0,
+			tests: tasks ? 'shared tester' : frozen ? 'frozen before implementation' : 'haiku',
+			undecided:
+				judged?.undecided.length ??
+				(frozen ? details.exampleTests.length - frozen.proven.length : 0),
+			judged,
 			templates: [...new Set(files.map(templateFor))],
 			restore
 		};
