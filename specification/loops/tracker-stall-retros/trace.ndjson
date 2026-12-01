@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-01T00:26:20.311Z","name":"tracker-stall-retros","goal":"Prove the hub creates one actionable retro and alerts Chief of Staff when stalled work is recorded","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-01T00:26:59.487Z","loop":"tracker-stall-retros","step":"spec","evidence":"Run 1771 recorded a real deployed verification block, but no CoS stall notification or child was created."}
+{"event":"step.completed","timestamp":"2026-12-01T00:27:03.082Z","loop":"tracker-stall-retros","step":"coverage","evidence":"TrackerLocalApiService block lifecycle asserted only status and original notes; it now verifies the hub child, alert, explicit waits, grouping and open-cause dedupe."}
