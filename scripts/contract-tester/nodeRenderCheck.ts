@@ -1,9 +1,8 @@
 import { resolve } from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
 import { hasClass, nodeText, parseHtml, queryAll, queryOne, type HtmlNode } from './htmlQuery';
-import { checkComparePanesRow } from './nodeRenderSpecs';
-import { checkVideoNavAndEvidenceRow } from './nodeRenderVideoSpecs';
-import type { LockedRow, RowShadowResult } from './shadowTypes';
+import { verifyLockedEvidence } from './lockedEvidence';
+import type { LockedRow, NodeSsrCheck, RowShadowResult } from './shadowTypes';
 
 export interface SsrHost {
 	renderComponent(
@@ -14,6 +13,11 @@ export interface SsrHost {
 	makeSnippet(pkgDir: string, html: string): Promise<unknown>;
 	close(): Promise<void>;
 }
+
+type SsrCheckResult =
+	| { status: 'pass'; observed: unknown }
+	| { status: 'fail'; error: string }
+	| { status: 'invalid'; error: string };
 
 export function createSsrHost(repoRoot: string): SsrHost {
 	const servers = new Map<string, ViteDevServer>();
@@ -54,114 +58,146 @@ export function createSsrHost(repoRoot: string): SsrHost {
 	};
 }
 
-function parseSimpleSelectProps(row: LockedRow): Record<string, unknown> | null {
-	const text = `${row.arrange}; ${row.call}`;
-	const labelMatch = /label\s*[:=]?\s*'([^']*)'/i.exec(text);
-	if (!labelMatch) return null;
-	const props: Record<string, unknown> = { label: labelMatch[1] };
-	const displayMatch = /display\s*[:=]?\s*'([^']*)'/i.exec(text);
-	if (displayMatch) props.display = displayMatch[1];
-	const titleMatch = /\btitle\s+'([^']*)'/i.exec(row.arrange);
-	if (titleMatch) props.title = titleMatch[1];
-	if (/\bdisabled\s+true\b/i.test(text)) props.disabled = true;
-	if (/\bcompact\s+true\b/i.test(text)) props.compact = true;
-	if (/\bexpanded\s+true\b/i.test(text)) props.expanded = true;
-	return props;
-}
-
-function checkSelectAssertion(root: HtmlNode, row: LockedRow): string | null {
-	const select = queryOne(root, 'select');
-	const wrapper = queryOne(root, '.report-select');
-	if (!select || !wrapper) return 'Missing <select> or .report-select in SSR output.';
-	const a = row.assert;
-
-	if (a.includes("aria-label is 'Sort'") && select.attrs['aria-label'] !== 'Sort') {
-		return `aria-label was ${JSON.stringify(select.attrs['aria-label'])}, expected 'Sort'.`;
+function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
+	if (check.kind === 'count') {
+		const actual = queryAll(root, check.selector).length;
+		return actual === check.equals
+			? { status: 'pass', observed: actual }
+			: {
+					status: 'fail',
+					error: `${check.selector} count was ${actual}, expected ${check.equals}.`
+				};
 	}
-	if (a.includes('select.disabled is false') && 'disabled' in select.attrs) {
-		return 'Expected select.disabled false, but disabled attribute was present.';
-	}
-	if (a.includes('select.disabled is true') && !('disabled' in select.attrs)) {
-		return 'Expected select.disabled true, but disabled attribute was absent.';
-	}
-	if (a.includes("classList.contains('compact') is false") && hasClass(wrapper, 'compact')) {
-		return 'Expected compact class to be absent.';
-	}
-	if (a.includes("classList.contains('disabled') is true") && !hasClass(wrapper, 'disabled')) {
-		return 'Expected disabled class on .report-select.';
-	}
-	if (a.includes("select.hasAttribute('size') is false") && 'size' in select.attrs) {
-		return 'Expected size attribute to be absent.';
-	}
-	const countMatch = /\.report-select-value count is (\d+)/.exec(a);
-	if (countMatch) {
-		const actual = queryAll(root, '.report-select-value').length;
-		if (actual !== Number(countMatch[1])) {
-			return `.report-select-value count was ${actual}, expected ${countMatch[1]}.`;
+	const el = queryOne(root, check.selector);
+	if (!el)
+		return { status: 'fail', error: `Missing element matching ${check.selector} in SSR output.` };
+	if (check.kind === 'text') {
+		if (check.equals === undefined && check.contains === undefined) {
+			return { status: 'invalid', error: 'SSR text check requires equals or contains.' };
 		}
-	}
-	const valTextMatch = /\.report-select-value textContent is '([^']*)'/.exec(a);
-	if (valTextMatch) {
-		const el = queryOne(root, '.report-select-value');
-		const actual = el ? nodeText(el) : null;
-		if (actual !== valTextMatch[1]) {
-			return `.report-select-value text was ${JSON.stringify(actual)}, expected ${JSON.stringify(valTextMatch[1])}.`;
+		const actual = nodeText(el).trim();
+		if (check.equals !== undefined && actual !== check.equals) {
+			return {
+				status: 'fail',
+				error: `text was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
+			};
 		}
+		if (check.contains !== undefined && !actual.includes(check.contains)) {
+			return {
+				status: 'fail',
+				error: `text ${JSON.stringify(actual)} did not contain ${JSON.stringify(check.contains)}.`
+			};
+		}
+		return { status: 'pass', observed: actual };
 	}
-	const titleMatch = /select title attribute is '([^']*)'/.exec(a);
-	if (titleMatch && select.attrs.title !== titleMatch[1]) {
-		return `select title was ${JSON.stringify(select.attrs.title)}, expected ${JSON.stringify(titleMatch[1])}.`;
+	if (check.kind === 'attr') {
+		const actual = check.name in el.attrs ? el.attrs[check.name] : null;
+		return actual === check.equals
+			? { status: 'pass', observed: actual }
+			: {
+					status: 'fail',
+					error: `attr ${check.name} was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
+				};
 	}
-	return null;
+	if (check.kind === 'hasAttr') {
+		const actual = check.name in el.attrs;
+		return actual === check.equals
+			? { status: 'pass', observed: actual }
+			: {
+					status: 'fail',
+					error: `hasAttr(${check.name}) was ${actual}, expected ${check.equals}.`
+				};
+	}
+	const actual = hasClass(el, check.name);
+	return actual === check.equals
+		? { status: 'pass', observed: actual }
+		: { status: 'fail', error: `hasClass(${check.name}) was ${actual}, expected ${check.equals}.` };
 }
 
 export async function checkPlainNodeRenderRow(
 	unitId: string,
 	row: LockedRow,
-	componentSourcePath: string,
 	host: SsrHost
 ): Promise<RowShadowResult | null> {
-	if ((row.evidence?.lane ?? 'node') !== 'node') return null;
-
-	if (unitId === 'reports.component.select' && componentSourcePath.endsWith('Select.svelte')) {
-		const props = parseSimpleSelectProps(row);
-		if (!props) return null;
-		props.children = await host.makeSnippet(
-			'packages/reports',
-			'<option value="">None</option><option value="a">A</option>'
-		);
-		const out = await host.renderComponent(
-			'packages/reports',
-			'/src/components/shared-primitives/Select.svelte',
-			props
-		);
-		const root = parseHtml(out.body);
-		const err = checkSelectAssertion(root, row);
-		if (err) {
+	if ((row.evidence?.lane ?? 'node') !== 'node' || !row.ssr) return null;
+	const caseId = row.caseId ?? 'unnamed';
+	const spec = row.ssr;
+	if (
+		(!Array.isArray(spec.checks) || spec.checks.length === 0) &&
+		row.evidence?.throws === undefined
+	) {
+		return {
+			unitId,
+			caseId,
+			lane: 'node',
+			verdict: 'not-expressible',
+			stage: 'assertion',
+			reason: 'Structured SSR check has no assertions.'
+		};
+	}
+	const props: Record<string, unknown> = { ...(spec.props ?? {}) };
+	for (const [key, html] of Object.entries(spec.snippets ?? {})) {
+		props[key] = await host.makeSnippet(spec.pkgDir, html);
+	}
+	const relPath = spec.componentFile.startsWith(spec.pkgDir + '/')
+		? '/' + spec.componentFile.slice(spec.pkgDir.length + 1)
+		: spec.componentFile;
+	let out: { body: string; head: string };
+	try {
+		out = await host.renderComponent(spec.pkgDir, relPath, props);
+	} catch (err) {
+		const ev = verifyLockedEvidence([], err, row.evidence);
+		return {
+			unitId,
+			caseId,
+			lane: 'node',
+			verdict: ev.ok ? 'proven' : ev.verdict,
+			stage: ev.ok ? undefined : 'mount',
+			reason: ev.ok ? 'ssr-check: thrown error matched locked throws.' : ev.reason
+		};
+	}
+	const root = parseHtml(out.body);
+	const observedValues: unknown[] = [];
+	for (const check of spec.checks) {
+		const res = evaluateSsrCheck(root, check);
+		if (res.status === 'invalid') {
 			return {
 				unitId,
-				caseId: row.caseId,
+				caseId,
+				lane: 'node',
+				verdict: 'not-expressible',
+				stage: 'assertion',
+				reason: res.error
+			};
+		}
+		if (res.status === 'fail') {
+			return {
+				unitId,
+				caseId,
 				lane: 'node',
 				verdict: 'refused',
 				stage: 'assertion',
-				reason: err
+				reason: res.error
 			};
 		}
+		observedValues.push(res.observed);
+	}
+	const ev = verifyLockedEvidence(observedValues, undefined, row.evidence);
+	if (!ev.ok) {
 		return {
 			unitId,
-			caseId: row.caseId,
+			caseId,
 			lane: 'node',
-			verdict: 'proven',
-			reason: 'ssr-render: verified Select SSR attributes/classes/text against locked row.'
+			verdict: ev.verdict,
+			stage: 'assertion',
+			reason: ev.reason
 		};
 	}
-
-	if (unitId === 'reports.component.shared-primitives-compare-panes') {
-		return checkComparePanesRow(row, host);
-	}
-
-	const videoOrConfig = await checkVideoNavAndEvidenceRow(unitId, row, host);
-	if (videoOrConfig) return videoOrConfig;
-
-	return null;
+	return {
+		unitId,
+		caseId,
+		lane: 'node',
+		verdict: 'proven',
+		reason: `ssr-check: verified ${spec.checks.length} structured check(s) against locked evidence.`
+	};
 }

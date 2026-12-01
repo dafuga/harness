@@ -26,7 +26,7 @@ export async function startPackageServer(repoRoot: string, pkgDir: string): Prom
 			server: {
 				middlewareMode: true,
 				watch: null,
-				hmr: { server: http },
+				hmr: false,
 				fs: { allow: [repoRoot, workspace, searchForWorkspaceRoot(workspace)] }
 			},
 			appType: 'custom',
@@ -65,7 +65,7 @@ export async function initTrustedTracking(page: Page): Promise<void> {
 				name,
 				(ev) => {
 					if (ev.isTrusted) {
-						const g = globalThis as Record<string, number>;
+						const g = globalThis as unknown as Record<string, number>;
 						g.__contractTrustedActions = (g.__contractTrustedActions ?? 0) + 1;
 					}
 				},

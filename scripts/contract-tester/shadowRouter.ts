@@ -1,7 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';
-import { adaptBrowserRow } from './browserRowSpecs';
 import { detectLaneFault } from './laneFaults';
 import { checkPlainNodeRenderRow, createSsrHost, type SsrHost } from './nodeRenderCheck';
 import type { LockedRow, LockedTaskDoc, ModuleShadowSummary, RowShadowResult } from './shadowTypes';
@@ -15,13 +14,6 @@ function loadUnitSources(repoRoot: string, unitId: string): { kind: string; sour
 	return { kind: String(unit.kind ?? 'unknown'), sources: files.map((f) => resolve(repoRoot, f)) };
 }
 
-function pickSvelteSource(sources: string[]): string | undefined {
-	return (
-		sources.find((f) => f.endsWith('.svelte') && !f.endsWith('/components/Select.svelte')) ??
-		sources.find((f) => f.endsWith('.svelte'))
-	);
-}
-
 function parseLockedRows(doc: LockedTaskDoc): LockedRow[] {
 	const start = doc.instructions.indexOf('{');
 	if (start === -1) return [];
@@ -32,38 +24,36 @@ function parseLockedRows(doc: LockedTaskDoc): LockedRow[] {
 async function evaluateRow(
 	unitId: string,
 	row: LockedRow,
-	info: { kind: string; sources: string[]; typeOnly: boolean; svelteSource?: string },
+	info: { sources: string[]; typeOnly: boolean },
 	hosts: { ssr: SsrHost; browser: BrowserRowHost }
 ): Promise<RowShadowResult> {
+	const caseId = row.caseId ?? 'unnamed';
 	const lane: 'node' | 'browser' = row.evidence?.lane === 'browser' ? 'browser' : 'node';
 	if (info.typeOnly && info.sources[0]) {
 		return proveTypeOnlyRow(unitId, row, info.sources[0]);
 	}
 	if (lane === 'browser') {
-		const spec = adaptBrowserRow(unitId, row);
-		if (spec) return hosts.browser.runRow(unitId, row.caseId, spec);
+		if (row.browser) return hosts.browser.runRow(unitId, caseId, row.browser, row.evidence);
 		return {
 			unitId,
-			caseId: row.caseId,
+			caseId,
 			lane,
 			verdict: 'not-expressible',
-			reason: 'Browser row deferred to cej0t1 browserCase.ts / Haiku step build.'
+			reason: 'Browser contract check lacks a structured browser spec.'
 		};
 	}
-	const fault = detectLaneFault(unitId, row, info.svelteSource);
+	const fault = detectLaneFault(unitId, row);
 	if (fault) return fault;
 
-	if (info.svelteSource) {
-		const rendered = await checkPlainNodeRenderRow(unitId, row, info.svelteSource, hosts.ssr);
-		if (rendered) return rendered;
-	}
+	const rendered = await checkPlainNodeRenderRow(unitId, row, hosts.ssr);
+	if (rendered) return rendered;
+
 	return {
 		unitId,
-		caseId: row.caseId,
+		caseId,
 		lane,
 		verdict: 'not-expressible',
-		reason:
-			'Left to Haiku step build (requires fixture/mock synthesis beyond plain SSR/type proof).'
+		reason: 'Contract check lacks a structured execution spec.'
 	};
 }
 
@@ -84,6 +74,25 @@ export function parseUnitFilter(raw?: string): Set<string> | undefined {
 	);
 }
 
+function summarizeModule(unitId: string, results: RowShadowResult[]): ModuleShadowSummary {
+	const proven = results.filter((r) => r.verdict === 'proven').length;
+	const refused = results.filter((r) => r.verdict === 'refused').length;
+	const contractDefect = results.filter((r) => r.verdict === 'contract-defect').length;
+	const timedOut = results.filter((r) => r.verdict === 'timeout').length;
+	const notExpressible = results.filter((r) => r.verdict === 'not-expressible').length;
+	return {
+		unitId,
+		total: results.length,
+		expressible: proven + refused + contractDefect,
+		proven,
+		refused,
+		contractDefect,
+		timedOut,
+		notExpressible,
+		rows: results
+	};
+}
+
 export async function runShadowRouter(
 	repoRoot: string,
 	tasksDir: string,
@@ -100,35 +109,14 @@ export async function runShadowRouter(
 		for (const file of files) {
 			const doc = JSON.parse(readFileSync(join(tasksDir, file), 'utf8')) as LockedTaskDoc;
 			if (unitIds && !unitIds.has(doc.module)) continue;
-			const { kind, sources } = loadUnitSources(repoRoot, doc.module);
+			const { sources } = loadUnitSources(repoRoot, doc.module);
 			const typeOnly = isTypeOnlyModule(sources);
-			const svelteSource = pickSvelteSource(sources);
 			const rows = parseLockedRows(doc);
 			const results: RowShadowResult[] = [];
 			for (const row of rows) {
-				results.push(
-					await evaluateRow(
-						doc.module,
-						row,
-						{ kind, sources, typeOnly, svelteSource },
-						{ ssr, browser }
-					)
-				);
+				results.push(await evaluateRow(doc.module, row, { sources, typeOnly }, { ssr, browser }));
 			}
-			const proven = results.filter((r) => r.verdict === 'proven').length;
-			const refused = results.filter((r) => r.verdict === 'refused').length;
-			const contractDefect = results.filter((r) => r.verdict === 'contract-defect').length;
-			const notExpressible = results.filter((r) => r.verdict === 'not-expressible').length;
-			summaries.push({
-				unitId: doc.module,
-				total: results.length,
-				expressible: proven + refused + contractDefect,
-				proven,
-				refused,
-				contractDefect,
-				notExpressible,
-				rows: results
-			});
+			summaries.push(summarizeModule(doc.module, results));
 		}
 	} finally {
 		await Promise.all([ssr.close(), browser.close()]);
@@ -138,26 +126,28 @@ export async function runShadowRouter(
 
 export function formatShadowTable(summaries: ModuleShadowSummary[]): string {
 	const lines = [
-		'| Module | Total | Expressible | Proven | Refused | Contract defect |',
-		'| --- | ---: | ---: | ---: | ---: | ---: |'
+		'| Module | Total | Expressible | Proven | Refused | Contract defect | Timeout |',
+		'| --- | ---: | ---: | ---: | ---: | ---: | ---: |'
 	];
 	let t = 0,
 		e = 0,
 		p = 0,
 		r = 0,
-		d = 0;
+		d = 0,
+		to = 0;
 	for (const s of summaries) {
 		t += s.total;
 		e += s.expressible;
 		p += s.proven;
 		r += s.refused;
 		d += s.contractDefect;
+		to += s.timedOut;
 		lines.push(
-			`| ${s.unitId} | ${s.total} | ${s.expressible} | ${s.proven} | ${s.refused} | ${s.contractDefect} |`
+			`| ${s.unitId} | ${s.total} | ${s.expressible} | ${s.proven} | ${s.refused} | ${s.contractDefect} | ${s.timedOut} |`
 		);
 	}
 	lines.push(
-		`| **Total (${summaries.length} modules)** | **${t}** | **${e}** | **${p}** | **${r}** | **${d}** |`
+		`| **Total (${summaries.length} modules)** | **${t}** | **${e}** | **${p}** | **${r}** | **${d}** | **${to}** |`
 	);
 	return lines.join('\n');
 }

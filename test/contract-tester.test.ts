@@ -119,7 +119,7 @@ test('the runner and standalone command require the opt-in flag before reading c
 	expect(result.stderr).toContain('--experimental');
 });
 
-test('shadow router proves type-only modules by compile proof and detects Node lane faults', async () => {
+test('shadow router proves type-only modules by compile proof against locked values and detects structural lane faults', async () => {
 	const runCtx = resolve(
 		root,
 		'packages/desktop/src/models/development-tooling/RunContext.types.ts'
@@ -133,7 +133,7 @@ test('shadow router proves type-only modules by compile proof and detects Node l
 			arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
 			call: 'read status event phase',
 			assert: "event.phase is 'saving'",
-			evidence: { lane: 'node' }
+			evidence: { lane: 'node', values: ['saving'] }
 		},
 		runCtx
 	);
@@ -146,29 +146,27 @@ test('shadow router proves type-only modules by compile proof and detects Node l
 			arrange: "created = {category:'page',entityId:'e1',threadId:null,requestSaved:false}",
 			call: 'read created.threadId',
 			assert: 'created.threadId is null',
-			evidence: { lane: 'node' }
+			evidence: { lane: 'node', values: [null] }
 		},
 		runCtx
 	);
-	expect(bad.verdict).toBe('contract-defect');
+	expect(bad.verdict).toBe('refused');
 	expect(bad.stage).toBe('bind/setup');
 
-	const selectSrc = resolve(
-		root,
-		'packages/reports/src/components/shared-primitives/Select.svelte'
-	);
-	const fault = detectLaneFault(
-		'reports.component.select',
-		{
-			caseId: 'default-value',
-			kind: 'default',
-			arrange: "label 'Sort'",
-			call: "render Select with props {label:'Sort'}; read select.value",
-			assert: "select.value is ''",
-			evidence: { lane: 'node' }
-		},
-		selectSrc
-	);
+	const fault = detectLaneFault('reports.component.select', {
+		caseId: 'default-value',
+		kind: 'default',
+		arrange: "label 'Sort'",
+		call: 'select option',
+		assert: "value is 'b'",
+		evidence: { lane: 'node', values: ['b'] },
+		browser: {
+			pkgDir: 'packages/reports',
+			componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
+			actions: [{ kind: 'selectOption', target: { role: 'combobox', name: 'Sort' }, value: 'b' }],
+			checks: [{ kind: 'bound', name: 'value', equals: 'b' }]
+		}
+	});
 	expect(fault?.verdict).toBe('contract-defect');
-	expect(fault?.stage).toBe('assertion');
+	expect(fault?.stage).toBe('action');
 });
