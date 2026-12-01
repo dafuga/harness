@@ -25,6 +25,7 @@ export type BrowserAction =
 	| { kind: 'fill'; target: BrowserTarget; value: string }
 	| { kind: 'press'; key: string }
 	| { kind: 'setProp'; path: string; value: unknown }
+	| { kind: 'setDomProp'; target: BrowserTarget; name: string; value: unknown }
 	| { kind: 'dispatchEvent'; target: BrowserTarget; event: string }
 	| { kind: 'historyBack' };
 
