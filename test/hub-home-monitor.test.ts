@@ -1,5 +1,50 @@
-import { expect, test, vi } from 'vitest';
-import { observeHome } from '../scripts/hub-home-monitor';
+import { afterEach, expect, test, vi } from 'vitest';
+import { observeHome, readHubHome } from '../scripts/hub-home-monitor';
+import type { HomeCheck } from '../scripts/hub-home-monitor.types';
+
+const { sendMock, closeMock } = vi.hoisted(() => ({
+	sendMock: vi.fn(),
+	closeMock: vi.fn()
+}));
+
+vi.mock('../scripts/needs-you-canary/cdpConnection', () => ({
+	cdpConnection: vi.fn(async () => ({ send: sendMock, close: closeMock }))
+}));
+
+afterEach(() => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
+	sendMock.mockReset();
+	closeMock.mockReset();
+});
+
+function stubBrowser(evaluate: (elapsedMs: number) => HomeCheck | Error) {
+	vi.useFakeTimers();
+	const start = Date.now();
+	const closed: string[] = [];
+	vi.stubGlobal('Bun', {
+		sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+	});
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (input: string) => {
+			if (input.includes('/json/new')) {
+				return new Response(
+					JSON.stringify({ id: 'tab-1', webSocketDebuggerUrl: 'ws://127.0.0.1:9333/devtools/page/1' })
+				);
+			}
+			closed.push(input);
+			return new Response('Target is closing');
+		})
+	);
+	sendMock.mockImplementation(async (method: string) => {
+		if (method === 'Page.navigate') return {};
+		const outcome = evaluate(Date.now() - start);
+		if (outcome instanceof Error) throw outcome;
+		return { result: { value: outcome } };
+	});
+	return { closed };
+}
 
 test('alerts Chief of Staff for a persistent stale read, once until recovery', async () => {
 	const notify = vi.fn(async () => {});
@@ -35,4 +80,41 @@ test('labels missing browser or account proof separately and retries undelivered
 		['unverified', start],
 		['unverified', start]
 	]);
+});
+
+test('polls until current instead of sampling inside the 20s periodic refresh window', async () => {
+	const { closed } = stubBrowser((elapsed) => {
+		if (elapsed < 3_500) return 'unverified';
+		if (elapsed >= 20_500 && elapsed < 23_000) return 'unverified';
+		return 'current';
+	});
+	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(25_000)]);
+	expect(result).toBe('current');
+	expect(closeMock).toHaveBeenCalledTimes(1);
+	expect(closed).toEqual(['http://127.0.0.1:9333/json/close/tab-1']);
+});
+
+test('returns stale once linked computers time out and the alert appears', async () => {
+	const { closed } = stubBrowser((elapsed) => (elapsed < 16_000 ? 'unverified' : 'stale'));
+	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(25_000)]);
+	expect(result).toBe('stale');
+	expect(closed).toHaveLength(1);
+});
+
+test('retries past transient navigation evaluation errors until settled', async () => {
+	let calls = 0;
+	stubBrowser((elapsed) => {
+		calls += 1;
+		if (calls === 1) return new Error('Execution context was destroyed');
+		return elapsed >= 1_500 ? 'current' : 'unverified';
+	});
+	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(25_000)]);
+	expect(result).toBe('current');
+});
+
+test('returns unverified after the settle deadline when Home never becomes ready', async () => {
+	const { closed } = stubBrowser(() => 'unverified');
+	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(30_000)]);
+	expect(result).toBe('unverified');
+	expect(closed).toHaveLength(1);
 });
