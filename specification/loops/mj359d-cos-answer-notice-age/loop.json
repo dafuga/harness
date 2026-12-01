@@ -1,0 +1,59 @@
+{
+	"name": "mj359d-cos-answer-notice-age",
+	"goal": "Tracker's notice that an answer reached no session is retired unsent once it has waited twelve hours, so Chief of Staff is not woken days later about a run that ended",
+	"createdAt": "2026-12-01T16:29:31.546Z",
+	"updatedAt": "2026-12-01T16:30:42.502Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:30:40.907Z",
+			"evidence": "Live on release be5ba96300 (1 Dec, primary hub): Tracker's notice 'The recorded answer has no delivery receipt from run #1387' for item 48x8hx was raised at 08:03Z on 29 Nov (the run ended on 28 Nov and the item is blocked) and was delivered to Chief of Staff at 15:58Z on 1 Dec, 56 hours later; the same notice for bbwxfs run #949 followed at 16:06Z. Chief of Staff logged both as stale replays. 70 more such notices waited in the live store, 60 of them over twelve hours old. Expected: a notice that has waited twelve hours is retired unsent and stays in the inbox listing; a recent one is still sent once, also after a night with the pane closed. Reproduced by test/services/projects-sessions/tracker-cos-answer-notice.test.ts."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:30:42.502Z",
+			"evidence": "tracker-cos-freshness.test.ts and tracker-cos-batch.test.ts raise only session messages (kinds alert and cos-message). No delivery test raised Tracker's own answer-delivery notice into the Chief of Staff round, and tracker-answer-delivery tests stop at the notice being recorded, so nothing asserted what happens to a notice that waits behind a long queue. The age rule in trackerCosFreshness.ts applied only to the three session-message kinds. Reusable change: the backlog fixture already raises any kind; the new test file drives the real round with answer-delivery notices at recorded ages."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
