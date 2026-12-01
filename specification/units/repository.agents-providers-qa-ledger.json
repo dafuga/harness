@@ -23,7 +23,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "QaLedgerRepository.constructor.path",

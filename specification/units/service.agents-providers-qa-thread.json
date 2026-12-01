@@ -8,17 +8,11 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/services/agents-providers/QaThreadService.ts"
-		],
-		"symbols": [
-			"QaThreadService",
-			"QaThreadService.constructor",
-			"QaThreadService.handleLabel"
-		]
+		"source": ["src/services/agents-providers/QaThreadService.ts"],
+		"symbols": ["QaThreadService", "QaThreadService.constructor", "QaThreadService.handleLabel"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "QaThreadService.constructor.eligibility",
