@@ -63,12 +63,16 @@ export class TrackerSupervisorService {
 		signal: AbortSignal
 	): Promise<void> {
 		while (!signal.aborted) {
+			// Capture before evaluating so a report received during a tick also wakes the worker.
+			const changed = name === 'machine-waits' ? this.runtime.fleetChanged?.() : undefined;
 			try {
 				await tick(signal);
 			} catch (error) {
 				if (!signal.aborted) this.options.onError?.(name, error);
 			}
-			await delay(this.options.intervalMs ?? 5_000, undefined, { signal }).catch(() => {});
+			await delay(this.options.intervalMs ?? 5_000, undefined, {
+				signal: changed ? AbortSignal.any([signal, changed]) : signal
+			}).catch(() => {});
 		}
 	}
 
