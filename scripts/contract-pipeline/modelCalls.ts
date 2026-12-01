@@ -58,7 +58,7 @@ export function modelCaller(units: number, context: PipelineModelContext): Pipel
 				budget: budget * weight,
 				signal: options.signal
 			},
-			45_000 + 35_000 * unitCount
+			stage === 'plan' ? 110_000 : 45_000 + 35_000 * unitCount
 		);
 		if (sharedPromptFile && !warmed)
 			cache.set(
@@ -115,6 +115,7 @@ function boundedSonnet(
 	timeoutMs: number
 ): Promise<ModelResult> {
 	const timed = new AbortController();
+	const idleMs = request.stage === 'plan' ? 75_000 : 30_000;
 	const signal = AbortSignal.any([request.signal, timed.signal]);
 	return new Promise((resolve, reject) => {
 		const limit = setTimeout(
@@ -127,8 +128,12 @@ function boundedSonnet(
 			clearTimeout(idle);
 			idle = setTimeout(
 				() =>
-					timed.abort(new SonnetCallTimeout('Sonnet produced no stream output for 30 seconds.')),
-				30_000
+					timed.abort(
+						new SonnetCallTimeout(
+							'Sonnet produced no stream output for ' + idleMs / 1000 + ' seconds.'
+						)
+					),
+				idleMs
 			);
 		};
 		const cleanup = () => {
