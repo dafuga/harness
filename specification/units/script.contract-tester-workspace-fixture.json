@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-workspace-fixture",
+	"uid": "u_x3o7sqvzre",
+	"kind": "script",
+	"title": "workspaceFixture",
+	"responsibility": "Create and remove isolated empty Git repositories for cases that declare that fixture.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/workspaceFixture.ts"],
+		"symbols": ["makeWorkspace", "needsWorkspace"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "makeWorkspace.test",
+				"type": "NodeCase",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			},
+			{
+				"name": "needsWorkspace.test",
+				"type": "NodeCase",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			}
+		],
+		"outputs": [
+			{
+				"name": "makeWorkspace",
+				"type": "unknown",
+				"description": "Temporary repository path and cleanup operation, or undefined when unused."
+			},
+			{
+				"name": "needsWorkspace",
+				"type": "boolean",
+				"description": "Whether the declared arguments include the empty Git workspace fixture."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "makeWorkspace",
+				"inputs": [
+					{
+						"name": "makeWorkspace.test",
+						"type": "NodeCase",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "makeWorkspace",
+						"type": "unknown",
+						"description": "Temporary repository path and cleanup operation, or undefined when unused."
+					}
+				],
+				"errors": [
+					{
+						"name": "makeWorkspace failure",
+						"type": "thrown",
+						"description": "The temporary workspace cannot be allocated or initialized with Git."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "needsWorkspace",
+				"inputs": [
+					{
+						"name": "needsWorkspace.test",
+						"type": "NodeCase",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "needsWorkspace",
+						"type": "boolean",
+						"description": "Whether the declared arguments include the empty Git workspace fixture."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/workspaceFixture.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/workspaceFixture.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
