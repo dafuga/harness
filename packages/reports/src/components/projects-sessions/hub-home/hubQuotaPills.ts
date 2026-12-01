@@ -4,6 +4,7 @@ import type {
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
+	creditsLabel,
 	providerNames,
 	quotaProvidersFor,
 	staleReading,
@@ -70,16 +71,23 @@ function readingPill(subscription: HomeSubscription, now: number) {
 	const name = shortNames[provider];
 	const [worst] = [...limits].sort((a, b) => a.left - b.left);
 	const tone = warningFor(worst.left);
+	const credits = subscription.credits ? creditsLabel(subscription.credits) : null;
+	const parts = [
+		...limits.map((limit) => limitText(limit, now)),
+		...(credits ? [`${credits} credits`] : [])
+	];
 	return {
 		id,
 		provider,
 		level: worst.left <= 0 ? ('out' as const) : tone,
 		word: tone ? warningLabel(worst) : null,
-		text: `${name} ${limits.map((limit) => limitText(limit, now)).join(' · ')}`,
-		meaning: limits
-			.map(windowName)
-			.map((window) => `${name} ${window}: ${products[provider]} ${windowMeaning(window)}.`)
-			.join(' ')
+		text: `${name} ${parts.join(' · ')}`,
+		meaning: [
+			...limits
+				.map(windowName)
+				.map((window) => `${name} ${window}: ${products[provider]} ${windowMeaning(window)}.`),
+			...(credits ? [`${name} credits balance: ${credits}.`] : [])
+		].join(' ')
 	};
 }
 

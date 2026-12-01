@@ -11,7 +11,12 @@ import type {
 	TrackerRetryRun,
 	TrackerRouteContext
 } from './pickTrackerModel.types';
-import { claudeTaskRoute, configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
+import {
+	claudeTaskRoute,
+	configuredTaskRoute,
+	fixedTaskRoute,
+	parseUnpinned
+} from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const codexResetAt = Date.parse('2026-11-27T10:39:00Z');
@@ -25,6 +30,11 @@ export function claudeOnly({ cfg, now }: { cfg?: TrackerLadderConfig; now?: numb
 /** The reason text every run records while the provider preference is on. */
 export function claudePreferenceNote(until: string) {
 	return `Claude only until ${until}`;
+}
+
+/** The reason text every run records while the Gemini preference is on. */
+export function geminiPreferenceNote(until: string) {
+	return `Gemini preferred until ${until}`;
 }
 
 /** The preference's end while it is still in the future. */
@@ -85,24 +95,91 @@ function claudeFixedRoute(
 	return claude ? named : fixedTaskRoute(item, ladder, type);
 }
 
-/** A Codex pin saved before Daniel preferred Claude cannot start, so it takes the work kind's Claude rung. */
+/**
+ * The route while Daniel prefers Gemini: Neon medium (climbing high, xhigh), falling back to
+ * Claude only when Gemini is unavailable on this host or blocked for this task.
+ */
+export function preferredGeminiRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	restricted: boolean,
+	context: TrackerRouteContext = {}
+): ClaudeRoute {
+	if (context.geminiPreferredFallback) {
+		const fallback = preferredClaudeRoute(item, ladder, restricted, context);
+		return {
+			steps: fallback.steps,
+			why: `${fallback.why}; Claude fallback while Gemini is unavailable`
+		};
+	}
+	const steps = ['medium', 'high', 'xhigh'].map((effort) =>
+		parseUnpinned(`gemini-4-neon:${effort}`, ladder)
+	);
+	return { steps, why: 'prefer gemini: Neon medium' };
+}
+
+/** A Codex pin saved before a provider preference cannot start, so it takes the preferred rung. */
 export function switchedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
 	{
 		kind,
 		until,
+		provider = 'claude',
 		...context
-	}: { kind: TrackerModelSelection['kind']; until: string } & TrackerRouteContext
+	}: {
+		kind: TrackerModelSelection['kind'];
+		until?: string;
+		provider?: 'claude' | 'gemini';
+	} & TrackerRouteContext
 ): Omit<TrackerModelSelection, 'taskType'> {
 	const restricted = floorReasons(item).length > 0;
-	const { steps, why } = preferredClaudeRoute(item, ladder, restricted, context);
+	const { steps, why } =
+		provider === 'gemini'
+			? preferredGeminiRoute(item, ladder, restricted, context)
+			: preferredClaudeRoute(item, ladder, restricted, context);
 	const [rung] = steps;
+	const note = preferenceNote(provider, until);
 	return {
 		rung: { ...rung, pinned: true },
 		kind,
-		reason: `named ${item.model}, switched to ${rung.id} ${rung.effort}; ${why}; ${claudePreferenceNote(until)}`
+		reason: `named ${item.model}, switched to ${rung.id} ${rung.effort}; ${why}; ${note}`
 	};
+}
+
+function preferenceNote(provider: 'claude' | 'gemini', until?: string) {
+	if (!until) return 'Codex quota exhausted';
+	return provider === 'gemini' ? geminiPreferenceNote(until) : claudePreferenceNote(until);
+}
+
+/** Switch a saved Codex pin when Codex is exhausted or a provider preference replaces it. */
+export function switchedPinSelection(
+	item: TrackerModelItem,
+	rung: TrackerModelRung,
+	ladder: TrackerModelRung[],
+	context: {
+		kind: TrackerModelSelection['kind'];
+		preferred?: string;
+		geminiPreferred?: string;
+		codexExhausted?: boolean;
+		geminiPreferredFallback?: boolean;
+		since?: number;
+		cfg?: TrackerRouteContext['cfg'];
+		table?: TrackerRouteContext['table'];
+	}
+) {
+	const { kind, preferred, geminiPreferred, codexExhausted, cfg, table } = context;
+	const until = preferred ?? geminiPreferred;
+	const forcedCodex = Boolean(codexExhausted) && rung.cli === 'codex';
+	if (!forcedCodex && !(until && replacesPin(item, rung, { ...context, ladder }))) return undefined;
+	return switchedSelection(item, ladder, {
+		kind,
+		until,
+		provider: preferred ? 'claude' : 'gemini',
+		geminiPreferredFallback: context.geminiPreferredFallback,
+		cfg,
+		table
+	});
 }
 
 const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];

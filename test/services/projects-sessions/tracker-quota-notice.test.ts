@@ -21,6 +21,7 @@ test('recognizes CLI exhaustion notices and ignores warnings and quoted text', (
 	for (const [cli, line] of [
 		['codex', '\u001b[31m■ You’ve hit your usage limit. Try again at 10:30 AM.'],
 		['codex', '■ Workspace owner credits are depleted'],
+		['codex', "■ You've hit your usage limit.\n  Continuing with credits automatically."],
 		['claude', "  ⎿  You've hit your 5-hour limit · resets 10:40am"],
 		['claude', '  ⎿  Credit balance is too low'],
 		['gemini', 'Error: Gemini weekly quota exhausted']
@@ -28,7 +29,6 @@ test('recognizes CLI exhaustion notices and ignores warnings and quoted text', (
 		expect(trackerQuotaNotice(`before\n${line}\nafter`, cli)).not.toBeNull();
 	for (const [cli, screen] of [
 		['codex', 'const message = "You\'ve hit your usage limit";'],
-		['codex', "■ You've hit your usage limit.\n  Continuing with credits automatically."],
 		['claude', "⏺ You've hit your usage limit is the text the CLI prints."],
 		['claude', 'Warning: less than 5% of your weekly limit remains. Using credits.'],
 		['gemini', 'Error: The model is temporarily overloaded. Try again.'],

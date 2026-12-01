@@ -11,7 +11,7 @@ import type {
 
 const reply = z.object({
 	provider_preference: z
-		.object({ provider: z.literal('claude'), until: z.iso.datetime({ offset: true }) })
+		.object({ provider: z.enum(['claude', 'gemini']), until: z.iso.datetime({ offset: true }) })
 		.nullable()
 });
 
@@ -24,7 +24,7 @@ export class TrackerProviderPreferenceAdapter implements ProviderPreferenceReade
 			const response = await this.read();
 			if (!response.ok) return undefined;
 			const preference = reply.parse(await response.json()).provider_preference;
-			return activePreferenceEnd(preference?.until);
+			return preference?.provider === 'claude' ? activePreferenceEnd(preference.until) : undefined;
 		} catch {
 			return undefined;
 		}

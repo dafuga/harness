@@ -82,6 +82,13 @@ test('an empty limit names its Lisbon reset, in summer time too, or says it is u
 	expect(pill('2026-07-01T07:00:00Z').text).toBe('Codex weekly · reset due');
 });
 
+test('a Codex quota pill includes the formatted credits balance when present', () => {
+	const codex = { ...subscription([0]), credits: '21594.3483865000' };
+	const [pill] = quotaPills([codex], now).filter((entry) => entry.provider === 'codex');
+	expect(pill.text).toBe('Codex weekly · reset time unknown · 21,594 credits');
+	expect(pill.meaning).toContain('Codex credits balance: 21,594.');
+});
+
 test('model limits stay out of a pill until they run low, and then lead it', () => {
 	const claude = {
 		...subscription([]),

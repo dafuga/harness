@@ -8,6 +8,7 @@ import type {
 	WatchdogScan
 } from '../WatchdogPaneService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 
@@ -27,9 +28,24 @@ export function handoffTarget(
 	if (!handoffEligible(row)) return undefined;
 	const requested =
 		checkpointStart(row, pane, run, scan.host) || Number(store.getMeta(handoffKey(pane)));
-	if ((pane.contextTokens ?? 0) <= trackerContextLimit && !requested) return undefined;
 	const cli = run?.cli ?? paneProvider(pane);
-	return { pane, id: row.id, requested, runId: run?.id, cli };
+	const reason = handoffReason(store, { pane, cli, requested, now: scan.now });
+	if (!reason) return undefined;
+	return { pane, id: row.id, requested, runId: run?.id, cli, reason };
+}
+
+function handoffReason(
+	store: TrackerPersistenceService,
+	{
+		pane,
+		cli,
+		requested,
+		now
+	}: { pane: WatchdogPane; cli?: TrackerHandoffTarget['cli']; requested: number; now: number }
+): TrackerHandoffTarget['reason'] | undefined {
+	if (cli === 'codex' && isCodexRateLimitExhausted(store, now)) return 'codex-quota';
+	if ((pane.contextTokens ?? 0) > trackerContextLimit || requested) return 'context';
+	return undefined;
 }
 
 /** An absent reading is unknown, not low: most scans do not sample the transcript. */

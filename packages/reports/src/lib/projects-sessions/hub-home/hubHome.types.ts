@@ -182,9 +182,9 @@ export interface HomeTrackerProject {
 	needsYou: number;
 }
 
-/** Daniel's model provider preference while it is on: launches use Claude until this time. */
+/** Daniel's model provider preference while it is on: launches prefer this provider until this time. */
 export interface HomeProviderPreference {
-	provider: 'claude';
+	provider: 'claude' | 'gemini';
 	until: string;
 }
 

@@ -16,7 +16,7 @@ export function printNativeTrackerHelp(): number {
 			'Launch: launch <id> [--force], unlaunch <id> [--never], launch on <id>\n' +
 			'Run work on another computer: host-work <ssh|colima> <computer> -- <command> [args...]\n' +
 			'Subcommands: autolaunch [status|dry-run|pause|resume|clear-quota <codex|claude|gemini>|' +
-			'prefer claude --until <ISO>|prefer default|pause codex --until <ISO>|resume codex], ' +
+			'prefer claude|gemini --until <ISO>|prefer default|pause codex --until <ISO>|resume codex], ' +
 			`${nativeTrackerAdapterUsage}, ` +
 			'backup now|list|verify <file>|restore <file> --to <new path> [--without-local-state], ' +
 			'web-push setup --origin https://<hub> [--rotate]|status\n' +

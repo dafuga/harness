@@ -20,6 +20,7 @@ export type TrackerHandoffTarget = {
 	requested: number;
 	runId?: number;
 	cli?: WatchdogCli | 'gemini';
+	reason?: 'context' | 'codex-quota';
 };
 
 export type TrackerCompactionAttempts = { at: number; tries: number };

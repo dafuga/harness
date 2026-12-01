@@ -19,6 +19,7 @@ import {
 	watchdogSnapshot
 } from './trackerHostWatchdogState';
 import { adoptTrackerHandLaunches } from './trackerObservedRuns';
+import { watchCodexRateLimits } from './trackerCodexRateLimits';
 import { trackerContextHandoffs } from './trackerContextHandoff';
 import { sampleTrackerContexts } from './trackerWatchdogContext';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
@@ -61,6 +62,7 @@ async function scanHostSessions(
 	const panes = await sampleTrackerContexts(inventory, roots, signal);
 	const rows = options.readItems();
 	const now = options.now();
+	await sampleCodexRateLimits(hosts.store, options, now, signal);
 	finishObservedRuns(
 		hosts.store,
 		new WatchdogIdleService().plan(watchdogSnapshot(hosts.store, rows, panes, now)).abandonRunIds,
@@ -162,6 +164,18 @@ async function settleSessions(
 		signal
 	);
 	return new Set([...handoffs, ...reported]);
+}
+
+function sampleCodexRateLimits(
+	store: WatchdogSessionHost['store'],
+	options: WatchdogSessionScan,
+	now: number,
+	signal: AbortSignal
+) {
+	const logRoots = options.roots?.length ? options.roots : undefined;
+	return watchCodexRateLimits(store, { now, ...(logRoots && { logRoots }), signal }).catch(
+		() => {}
+	);
 }
 
 function idleWatchdogItem(item: TrackerItem | undefined, now: number): boolean {
