@@ -7,6 +7,8 @@ import { normalizeTrackerItemFields } from '../../../utils/projects-sessions/nor
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerItemMutationContext } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
+import { trackerLaunchOverlap } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 
 export function isTrackerManualLaunch(verb: string | undefined): boolean {
 	return verb === 'launch' || verb === 'schedule-on' || isTrackerLaunchCancellation(verb);
@@ -14,6 +16,17 @@ export function isTrackerManualLaunch(verb: string | undefined): boolean {
 
 export function isTrackerLaunchCancellation(verb: string | undefined): boolean {
 	return verb === 'unlaunch' || verb === 'unlaunch-never';
+}
+
+/** Reuse the current item's request, but refuse overlapping work on a related item. */
+export function guardTrackerLaunchOverlap(
+	{ store, options }: TrackerLocalApiDependencies,
+	item: TrackerItemSnapshot,
+	force: boolean
+) {
+	const reason = trackerLaunchOverlap(store, item.id, { now: (options.now ?? store.now)() });
+	if (reason && !force) throw trackerItemError(`${reason}. Use --force to override.`, 409);
+	return Boolean(reason);
 }
 
 export function planTrackerManualLaunch(

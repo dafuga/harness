@@ -101,7 +101,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['answer', { done: flag, option: text, confirmed: flag, 'keep-blocked': flag }],
 	['resolve', { done: flag }],
 	['done', { note: text, failed: flag, occurrence: text, 'next-step': text, force: flag }],
-	['launch', launchOptions],
+	['launch', { ...launchOptions, force: flag }],
 	['unlaunch', { never: flag }],
 	['show', { 'notes-page': text }],
 	['stage', {}],
