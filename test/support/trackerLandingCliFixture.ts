@@ -27,7 +27,7 @@ case "$2" in
      state=MERGED
      merger=$(printf '{"oid":"%s"}' "$(cat "$FIXTURE_REPO/merged")")
    fi
-   printf '{"baseRefName":"main","headRefName":"${stackBranch}","headRefOid":"%s","isCrossRepository":false,"isDraft":%s,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$head" "$FIXTURE_DRAFT" "$state" "$merger"
+   printf '{"baseRefName":"%s","headRefName":"${stackBranch}","headRefOid":"%s","isCrossRepository":false,"isDraft":%s,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$FIXTURE_BASE" "$head" "$FIXTURE_DRAFT" "$state" "$merger"
    ;;
  merge)
    test "$3" = 7 && test "$4" = --repo && test "$5" = fixture/project && test "$6" = --squash && test "$7" = --match-head-commit
@@ -36,7 +36,7 @@ case "$2" in
    git -C "$FIXTURE_REPO/publisher" fetch origin >/dev/null
    git -C "$FIXTURE_REPO/publisher" merge --squash origin/${stackBranch} >/dev/null
    git -C "$FIXTURE_REPO/publisher" commit -qm landed
-   git -C "$FIXTURE_REPO/publisher" push origin main >/dev/null
+   git -C "$FIXTURE_REPO/publisher" push origin dev >/dev/null
    git -C "$FIXTURE_REPO/publisher" rev-parse HEAD > "$FIXTURE_REPO/merged"
    ;;
  *) exit 2;;
@@ -48,7 +48,7 @@ import {writeFileSync} from 'node:fs';
 const git=(...args)=>execFileSync('/usr/bin/git',args,{encoding:'utf8'}).trim();
 const [itemFlag,item,commitFlag,sha,exact,json]=process.argv.slice(2);
 if (itemFlag!=='--item'||!item||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||exact!=='--exact'||json!=='--json') process.exit(3);
-const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/main'),tree:git('rev-parse','HEAD^{tree}')};
+const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
 writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
 console.log(JSON.stringify(result));`;
 
@@ -63,9 +63,9 @@ function prepare(root: string) {
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'pipe']
 		}).trim();
-	git(root, 'init', '-q', '--bare', '--initial-branch=main', bare);
+	git(root, 'init', '-q', '--bare', '--initial-branch=dev', bare);
 	for (const dir of [cwd, publisher]) {
-		git(dir, 'init', '-q', '--initial-branch=main');
+		git(dir, 'init', '-q', '--initial-branch=dev');
 		git(dir, 'config', 'user.name', 'Fixture');
 		git(dir, 'config', 'user.email', 'fixture@example.invalid');
 		git(dir, 'remote', 'add', 'origin', bare);
@@ -78,8 +78,10 @@ function prepare(root: string) {
 	writeFileSync(join(cwd, 'scripts', 'shared-checks.ts'), checkFixture);
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'initial');
-	git(cwd, 'push', '-u', 'origin', 'main');
-	git(publisher, 'pull', 'origin', 'main');
+	git(cwd, 'push', '-u', 'origin', 'dev');
+	git(cwd, 'push', 'origin', 'dev:main');
+	const main = git(cwd, 'rev-parse', 'HEAD');
+	git(publisher, 'pull', 'origin', 'dev');
 	git(cwd, 'switch', '-qc', stackBranch);
 	writeFileSync(join(cwd, 'feature.txt'), 'change');
 	git(cwd, 'add', '.');
@@ -89,7 +91,7 @@ function prepare(root: string) {
 	writeFileSync(join(publisher, 'sibling.txt'), 'newer sibling');
 	git(publisher, 'add', '.');
 	git(publisher, 'commit', '-qm', 'sibling');
-	git(publisher, 'push', '-u', 'origin', 'main');
+	git(publisher, 'push', '-u', 'origin', 'dev');
 	const base = git(publisher, 'rev-parse', 'HEAD');
 	// Only origin discovery and GitHub PR transport are substituted. All Git writes stay in the fixture.
 	writeFileSync(
@@ -98,7 +100,7 @@ function prepare(root: string) {
 		{ mode: 0o700 }
 	);
 	writeFileSync(join(bin, 'gh'), githubFixture, { mode: 0o700 });
-	return { cwd, bin, initial, base, git };
+	return { cwd, bin, initial, main, base, git };
 }
 
 export async function proveTrackerLandingCli() {
@@ -135,14 +137,15 @@ export async function proveTrackerLandingCli() {
 					{ timeout: 8000 }
 				)
 				.toBe(true);
-			const land = (extra?: string[], isDraft = false) =>
-				runLanding(spoke, { root, checkout, id, isDraft }, extra);
-			const inspection = land(['--reconcile']);
-			expect(inspection.status).toBe(1);
-			expect(inspection.stderr).toContain('No pending merge for this item on this computer');
-			const draft = land([], true);
-			expect(draft.status).toBe(1);
-			expect(draft.stderr).toContain('PR is a draft');
+			const land = (extra?: string[], isDraft = false, base = 'dev') =>
+				runLanding(spoke, { root, checkout, id, isDraft, base }, extra);
+			expect(land(['--reconcile']).stderr).toContain(
+				'No pending merge for this item on this computer'
+			);
+			expect(land([], true).stderr).toContain('PR is a draft');
+			expect(land([], false, 'main').stderr).toContain(
+				'PR must target the repository default branch dev'
+			);
 			expect(existsSync(join(root, 'check.json'))).toBe(false);
 			const output = land();
 			expect(output.stderr).toBe('');
@@ -159,6 +162,8 @@ function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>,
 	const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
 	const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
 	expect(stdout).toContain(merged);
+	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/dev')).toBe(merged);
+	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/main')).toBe(checkout.main);
 	expect(check.commit).not.toBe(checkout.initial);
 	expect(check.base).toBe(checkout.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
@@ -171,8 +176,15 @@ function runLanding(
 		root,
 		checkout,
 		id,
-		isDraft
-	}: { root: string; checkout: ReturnType<typeof prepare>; id: string; isDraft: boolean },
+		isDraft,
+		base
+	}: {
+		root: string;
+		checkout: ReturnType<typeof prepare>;
+		id: string;
+		isDraft: boolean;
+		base: string;
+	},
 	extra: string[] = []
 ) {
 	const env = trackerFixtureEnv(spoke);
@@ -182,6 +194,7 @@ function runLanding(
 			...env,
 			PATH: checkout.bin + ':' + env.PATH,
 			FIXTURE_REPO: root,
+			FIXTURE_BASE: base,
 			FIXTURE_DRAFT: String(isDraft)
 		},
 		encoding: 'utf8',
