@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Tracker urgent workstreams
 
 An urgent parent may declare ordered dependency IDs, each step's next action, and a review time. The item owner coordinates the workstream. A dependency can carry an intentional hold with a reason and its own review deadline.
