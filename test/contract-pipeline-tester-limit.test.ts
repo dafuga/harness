@@ -54,7 +54,7 @@ test('a tester run stopped at its limit is run once more and the verdicts of tha
 		{ name: 'Row b #b', ok: false, cause: 'code', diagnostic: 'refused at assertion: got 1' }
 	]);
 	expect(result.outcomes.some((outcome) => outcome.timedOut)).toBe(false);
-	expect(who).toEqual({ tester: 2, fallback: [], undecided: [] });
+	expect(who).toEqual({ tester: 2, undecided: [] });
 	expect(checkScore(result.outcomes)).toMatchObject({ decided: 2, decidedPassed: 1, timedOut: 0 });
 });
 
@@ -73,9 +73,9 @@ test('a tester run stopped at its limit twice fails every check as code, counted
 	]);
 	expect(result.failed).toHaveLength(2);
 	// Not undecided: the checks go back to the implementer with the note, and the score shows them.
-	expect(who).toEqual({ tester: 0, fallback: [], undecided: [] });
+	expect(who).toEqual({ tester: 0, undecided: [] });
 	expect(result.failed.every(repairable)).toBe(true);
-	expect(repairText(result.failed, { judge: new Map(), fallback: [] })).toContain(
+	expect(repairText(result.failed, { judge: new Map() })).toContain(
 		'CHECK Row a #a\nCHECK AS WRITTEN:\n{"caseId":"a","title":"Row a"}\nRESULT:\n' + note
 	);
 	expect(checkScore(result.outcomes)).toEqual({
@@ -98,7 +98,7 @@ test('a tester run that failed without being stopped is not run again and stays 
 		},
 		{ ok: false, cause: 'undecided' }
 	]);
-	expect(who).toEqual({ tester: 0, fallback: [], undecided: ['a', 'b'] });
+	expect(who).toEqual({ tester: 0, undecided: ['a', 'b'] });
 	expect(checkScore(result.outcomes)).toMatchObject({ decided: 0, timedOut: 0 });
 	// A run that gives verdicts the first time is the only run.
 	expect(judged([{ rows: [proven('a'), proven('b')] }, stopped]).calls).toHaveLength(1);

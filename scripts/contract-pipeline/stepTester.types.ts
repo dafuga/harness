@@ -39,8 +39,6 @@ export type JudgeOptions = StepTaskOptions & { tester?: TesterRunner };
 export interface Judged {
 	/** Checks the shared tester gave a verdict on. */
 	tester: number;
-	/** Checks the shared tester could not decide, decided by the frozen fallback test. */
-	fallback: string[];
 	/** Checks nothing decided. */
 	undecided: string[];
 }

@@ -12,8 +12,6 @@ export interface CheckRow {
 export interface ShownChecks {
 	/** The rows the shared tester decides from, by caseId: the judge's own rows, data included. */
 	judge: Map<string, CheckRow>;
-	/** Checks the frozen test decided instead: their judge is that test, not the row. */
-	fallback: string[];
 }
 
 /** The contract details of the frozen task; its checks are listed apart, as the judge has them. */

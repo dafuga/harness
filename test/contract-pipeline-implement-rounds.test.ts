@@ -60,7 +60,6 @@ function checkout(verdicts: object[][]): string {
 	put(cwd, 'tasks/t.1.json', JSON.stringify({ module: unit, instructions: 'Do.\n' + details }));
 	mkdirSync(join(cwd, 'out'));
 	vi.stubEnv('HARNESS_STEP_TESTER_TASKS', join(cwd, 'tasks'));
-	vi.stubEnv('HARNESS_STEP_FROZEN_TESTS', '');
 	vi.stubEnv('HARNESS_IMPLEMENT_ROUNDS', '3');
 	return cwd;
 }
@@ -161,7 +160,7 @@ test('with nothing for the code to repair, no round is asked and the first writi
 	other.implemented.restore();
 	expect((await run(cwd)).requests[0].system).toContain('MARKER-DEPENDENCY');
 	expect(implemented).toMatchObject({ rounds: 0, undecided: 1 });
-	expect(implemented.judged).toEqual({ tester: 2, fallback: [], undecided: ['c'] });
+	expect(implemented.judged).toEqual({ tester: 2, undecided: ['c'] });
 	expect(events).toMatchObject([{ round: 0, failed: 1, failedChecks: [{ cause: 'undecided' }] }]);
 	expect(existsSync(join(saved, 'round-0/checks.json'))).toBe(true);
 	expect(existsSync(join(saved, 'round-1'))).toBe(false);

@@ -1,7 +1,6 @@
 // @harness-uid u_h2cj5iwl23
 import { spawnSync } from 'node:child_process';
 import type { StepOutcome } from './stepCase.types';
-import { runFrozen, type FrozenTests } from './stepFrozen';
 import { causeOf } from './stepScore';
 import type { CheckCause } from './stepScore.types';
 import type { StepTaskResult } from './stepTask';
@@ -86,17 +85,15 @@ const outcome = (name: string, body: string, diagnostic: string, cause?: CheckCa
 
 /**
  * Decide every contract check of the unit against the code now on disk. The shared tester is the
- * judge; the frozen test, proven on the existing code, decides only a check the tester reports it
- * cannot decide; a check with neither is undecided and counts as not passed. Each failed check
- * carries its cause: the code, the row itself (a contract defect), or nothing decided it. When the
- * tester was stopped at its limit twice, a check the frozen test did not decide fails with cause
- * `code` and is marked `timedOut`.
+ * only judge; a check it cannot decide is undecided and counts as not passed (fixed in the tester
+ * or its data, never by a per-module fallback test). Each failed check carries its cause: the code,
+ * the row itself (a contract defect), or nothing decided it. When the tester was stopped at its
+ * limit twice, every undecided check fails with cause `code` and is marked `timedOut`.
  */
 export function judge(
 	options: JudgeOptions,
 	tasks: string,
-	rows: ContractRow[],
-	frozen?: FrozenTests
+	rows: ContractRow[]
 ): { result: StepTaskResult; judged: Judged } {
 	const unit = options.task.module.id;
 	const run = testerVerdicts(options.cwd, tasks, unit, options.tester);
@@ -104,8 +101,7 @@ export function judge(
 	const open = rows.filter(
 		(row) => (byCase.get(row.caseId)?.verdict ?? 'not-expressible') === 'not-expressible'
 	);
-	const backup = frozen && open.length ? runFrozen(options, frozen).outcomes : [];
-	const judged: Judged = { tester: rows.length - open.length, fallback: [], undecided: [] };
+	const judged: Judged = { tester: rows.length - open.length, undecided: [] };
 	const outcomes = rows.map((row): StepOutcome => {
 		const name = `${row.title ?? ''} #${row.caseId}`.trim();
 		const verdict = byCase.get(row.caseId);
@@ -116,11 +112,6 @@ export function judge(
 				`${verdict.verdict}${verdict.stage ? ' at ' + verdict.stage : ''}: ${verdict.reason}`,
 				verdict.verdict === 'proven' ? undefined : causeOf(verdict.verdict)
 			);
-		const kept = backup.find((entry) => entry.name.endsWith('#' + row.caseId));
-		if (kept) {
-			judged.fallback.push(row.caseId);
-			return kept;
-		}
 		if (run.stoppedTwice)
 			return { ...outcome(name, JSON.stringify(row), stoppedTwiceNote(), 'code'), timedOut: true };
 		judged.undecided.push(row.caseId);

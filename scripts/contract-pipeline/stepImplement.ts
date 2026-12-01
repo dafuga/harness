@@ -5,7 +5,6 @@ import { appendEvent } from './pipelineArtifacts';
 import { hiddenTests } from './stepAcceptance';
 import { author } from './stepAuthor';
 import { dependencyContext } from './stepContext';
-import { loadFrozen, runFrozen } from './stepFrozen';
 import type { Implemented, Work } from './stepImplement.types';
 import { contractPrompt, judgeRows, repairText } from './stepImplementPrompts';
 import type { ContractDetails, ShownChecks } from './stepImplementPrompts.types';
@@ -82,20 +81,18 @@ async function implement(start: Omit<Work, 'ask'>): Promise<Omit<Implemented, 'r
 		task.instructions!.slice(task.instructions!.indexOf('\n') + 1)
 	) as ContractDetails;
 	const tasks = process.env.HARNESS_STEP_TESTER_TASKS;
-	const shown: ShownChecks = { judge: judgeRows(cwd, tasks, unit), fallback: [] };
+	const shown: ShownChecks = { judge: judgeRows(cwd, tasks, unit) };
 	const promptFile = contractFile(start, details, shown);
 	const receipts: StepReceipts = { calls: 0, costUsd: 0, inputTokens: 0, outputTokens: 0 };
 	const ask = meteredAsk({ ...options, callBudget: 0.6 }, promptFile, receipts);
 	const work: Work = { ...start, ask };
 	await author(work, 0);
 	const testing = { ...options, rowRepair: false, hideReferences: true };
-	const frozen = loadFrozen(process.env.HARNESS_STEP_FROZEN_TESTS, unit);
 	let judged: Judged | undefined;
 	const test = async (kept?: StepTaskResult['draft']) => {
-		if (!tasks) return frozen ? runFrozen(testing, frozen) : runStepTask({ ...testing, kept });
-		const run = judge(testing, tasks, details.exampleTests, frozen);
+		if (!tasks) return runStepTask({ ...testing, kept });
+		const run = judge(testing, tasks, details.exampleTests);
 		judged = run.judged;
-		shown.fallback = run.judged.fallback;
 		return run.result;
 	};
 	const { result, rounds } = await repairRounds(work, test, shown);
@@ -117,7 +114,7 @@ async function implement(start: Omit<Work, 'ask'>): Promise<Omit<Implemented, 'r
 		rounds,
 		files,
 		hidden,
-		tests: tasks ? 'shared tester' : frozen ? 'frozen before implementation' : 'haiku',
+		tests: tasks ? 'shared tester' : 'haiku',
 		undecided:
 			judged?.undecided.length ?? (frozen ? details.exampleTests.length - frozen.proven.length : 0),
 		judged,

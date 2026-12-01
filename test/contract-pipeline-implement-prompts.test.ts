@@ -95,39 +95,27 @@ test('a check over the cap keeps its own fields and says how much tester data wa
 });
 
 test('a repair shows each failed check as its judge has it and names what did not fit', () => {
-	const judge = new Map([
-		['a', withData('a')],
-		['b', withData('b')]
-	]);
+	const judge = new Map([['a', withData('a')]]);
 	const failed = [
 		{ name: 'Row a #a', body: JSON.stringify(frozen('a')), diagnostic: 'refused at assertion: 2' },
-		{
-			name: 'Row b #b',
-			body: 'test("Row b #b", () => { FROZEN-TEST });',
-			diagnostic: 'expected 1'
-		},
 		{ name: 'Row c #c', body: JSON.stringify(frozen('c')), diagnostic: 'd'.repeat(3_000) }
 	];
-	const text = repairText(failed, { judge, fallback: ['b'] }, 'ASSEMBLY-RESULT');
+	const text = repairText(failed, { judge }, 'ASSEMBLY-RESULT');
 	const blocks = text.split('\n\n');
 	expect(blocks[0]).toBe(
 		'CHECK Row a #a\nCHECK AS THE JUDGE RUNS IT (the row with its tester data):\n' +
 			JSON.stringify(withData('a')) +
 			'\nRESULT:\nrefused at assertion: 2'
 	);
-	// The frozen test decided b, so that test is shown, not the tester's row.
-	expect(blocks[1]).toBe(
-		'CHECK Row b #b\nCHECK AS WRITTEN:\ntest("Row b #b", () => { FROZEN-TEST });\nRESULT:\nexpected 1'
-	);
-	expect(blocks[2]).toContain('CHECK AS WRITTEN:\n' + JSON.stringify(frozen('c')));
-	expect(blocks[2]).toContain('[cut for size: the first 2000 of 3000 characters of this result]');
-	expect(blocks[3]).toBe('WHOLE TEST FILE RESULT:\nASSEMBLY-RESULT');
+	expect(blocks[1]).toContain('CHECK AS WRITTEN:\n' + JSON.stringify(frozen('c')));
+	expect(blocks[1]).toContain('[cut for size: the first 2000 of 3000 characters of this result]');
+	expect(blocks[2]).toBe('WHOLE TEST FILE RESULT:\nASSEMBLY-RESULT');
 	const long = Array.from({ length: 6 }, (_, index) => ({
 		name: `Long ${index} #long-${index}`,
 		body: 'b'.repeat(5_500),
 		diagnostic: 'failed'
 	}));
-	const capped = repairText(long, { judge, fallback: [] });
+	const capped = repairText(long, { judge });
 	expect(capped.match(/^CHECK Long/gm)).toHaveLength(4);
 	expect(capped).toContain(
 		'NOT SHOWN FOR SIZE: 2 more failed checks: Long 4 #long-4; Long 5 #long-5'

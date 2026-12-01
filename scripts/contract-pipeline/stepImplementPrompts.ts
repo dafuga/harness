@@ -123,7 +123,7 @@ export function repairText(
 	let used = 0;
 	for (const row of failed) {
 		const caseId = row.name.slice(row.name.lastIndexOf('#') + 1);
-		const judged = shown.fallback.includes(caseId) ? undefined : shown.judge.get(caseId);
+		const judged = shown.judge.get(caseId);
 		const check = judged
 			? 'CHECK AS THE JUDGE RUNS IT (the row with its tester data):\n' + checkText(judged)
 			: 'CHECK AS WRITTEN:\n' + cut(row.body, checkCap, 'check');
