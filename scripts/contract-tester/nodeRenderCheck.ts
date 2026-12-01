@@ -72,20 +72,14 @@ function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
 	if (!el)
 		return { status: 'fail', error: `Missing element matching ${check.selector} in SSR output.` };
 	if (check.kind === 'text') {
-		if (check.equals === undefined && check.contains === undefined) {
-			return { status: 'invalid', error: 'SSR text check requires equals or contains.' };
+		if (check.equals === undefined) {
+			return { status: 'invalid', error: 'SSR text check requires exact equals.' };
 		}
 		const actual = nodeText(el).trim();
-		if (check.equals !== undefined && actual !== check.equals) {
+		if (actual !== check.equals) {
 			return {
 				status: 'fail',
 				error: `text was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
-			};
-		}
-		if (check.contains !== undefined && !actual.includes(check.contains)) {
-			return {
-				status: 'fail',
-				error: `text ${JSON.stringify(actual)} did not contain ${JSON.stringify(check.contains)}.`
 			};
 		}
 		return { status: 'pass', observed: actual };
@@ -114,10 +108,30 @@ function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
 		: { status: 'fail', error: `hasClass(${check.name}) was ${actual}, expected ${check.equals}.` };
 }
 
+class SsrTimeoutError extends Error {
+	constructor(ms: number) {
+		super(`SSR render timed out after ${ms}ms.`);
+		this.name = 'TimeoutError';
+	}
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const deadline = new Promise<never>((_resolve, reject) => {
+		timer = setTimeout(() => reject(new SsrTimeoutError(ms)), ms);
+	});
+	try {
+		return await Promise.race([promise, deadline]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 export async function checkPlainNodeRenderRow(
 	unitId: string,
 	row: LockedRow,
-	host: SsrHost
+	host: SsrHost,
+	timeoutMs = 10_000
 ): Promise<RowShadowResult | null> {
 	if ((row.evidence?.lane ?? 'node') !== 'node' || !row.ssr) return null;
 	const caseId = row.caseId ?? 'unnamed';
@@ -136,16 +150,31 @@ export async function checkPlainNodeRenderRow(
 		};
 	}
 	const props: Record<string, unknown> = { ...(spec.props ?? {}) };
-	for (const [key, html] of Object.entries(spec.snippets ?? {})) {
-		props[key] = await host.makeSnippet(spec.pkgDir, html);
-	}
 	const relPath = spec.componentFile.startsWith(spec.pkgDir + '/')
 		? '/' + spec.componentFile.slice(spec.pkgDir.length + 1)
 		: spec.componentFile;
 	let out: { body: string; head: string };
 	try {
-		out = await host.renderComponent(spec.pkgDir, relPath, props);
+		out = await withTimeout(
+			(async () => {
+				for (const [key, html] of Object.entries(spec.snippets ?? {})) {
+					props[key] = await host.makeSnippet(spec.pkgDir, html);
+				}
+				return host.renderComponent(spec.pkgDir, relPath, props);
+			})(),
+			timeoutMs
+		);
 	} catch (err) {
+		if (err instanceof SsrTimeoutError) {
+			return {
+				unitId,
+				caseId,
+				lane: 'node',
+				verdict: 'timeout',
+				stage: 'mount',
+				reason: err.message
+			};
+		}
 		const ev = verifyLockedEvidence([], err, row.evidence);
 		return {
 			unitId,
@@ -160,25 +189,9 @@ export async function checkPlainNodeRenderRow(
 	const observedValues: unknown[] = [];
 	for (const check of spec.checks) {
 		const res = evaluateSsrCheck(root, check);
-		if (res.status === 'invalid') {
-			return {
-				unitId,
-				caseId,
-				lane: 'node',
-				verdict: 'not-expressible',
-				stage: 'assertion',
-				reason: res.error
-			};
-		}
-		if (res.status === 'fail') {
-			return {
-				unitId,
-				caseId,
-				lane: 'node',
-				verdict: 'refused',
-				stage: 'assertion',
-				reason: res.error
-			};
+		if (res.status !== 'pass') {
+			const verdict = res.status === 'invalid' ? 'not-expressible' : 'refused';
+			return { unitId, caseId, lane: 'node', verdict, stage: 'assertion', reason: res.error };
 		}
 		observedValues.push(res.observed);
 	}

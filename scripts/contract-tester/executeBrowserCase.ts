@@ -5,6 +5,14 @@ import type { FixtureServer } from './executeBrowserCase.types';
 
 const timeout = 8000;
 
+function isTimeoutError(error: unknown): boolean {
+	return (
+		error instanceof Error &&
+		(error.name === 'TimeoutError' ||
+			/\btimeout\b|timed out|exceeded \d+ seconds/i.test(error.message))
+	);
+}
+
 export async function executeBrowserCase(
 	browser: Browser,
 	server: FixtureServer,
@@ -27,6 +35,7 @@ export async function executeBrowserCase(
 		try {
 			await withinMountTimeout(loadComponent(page, server, test, component));
 		} catch (error) {
+			if (isTimeoutError(error)) return result('timeout', `Mount timed out: ${String(error)}`);
 			return result('invalid', `Cannot mount component: ${String(error)}`);
 		}
 		await performSteps(page, test.steps);
@@ -34,7 +43,7 @@ export async function executeBrowserCase(
 		if (runtimeErrors[0]) throw runtimeErrors[0];
 		return result('pass');
 	} catch (error) {
-		return result('fail', String(error));
+		return result(isTimeoutError(error) ? 'timeout' : 'fail', String(error));
 	} finally {
 		await context.close();
 	}

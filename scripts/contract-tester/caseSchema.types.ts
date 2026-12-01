@@ -29,7 +29,7 @@ export interface BoundModule {
 export interface CaseResult {
 	id: string;
 	kind: TestCase['kind'];
-	status: 'pass' | 'fail' | 'invalid' | 'skipped';
+	status: 'pass' | 'fail' | 'invalid' | 'skipped' | 'timeout';
 	detail?: string;
 	ms: number;
 }

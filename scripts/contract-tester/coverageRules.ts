@@ -189,7 +189,6 @@ function renderIssue(entry: CoverageEntry): string | undefined {
 		.map(({ description }) => description ?? '')
 		.join(' ');
 	if (
-		/\batoms-svg-/.test(entry.id) ||
 		!/\b(?:input|button|label|text|role|link|heading|checkbox|dialog|list|message|renders? the label)\b/i.test(
 			description
 		)

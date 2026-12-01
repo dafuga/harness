@@ -9,7 +9,7 @@ export async function runSuite(
 	root: string,
 	modules: BoundModule[],
 	entry: string,
-	options: { workers: number; repeat: number; nodeOnly: boolean }
+	options: { workers: number; repeat: number; nodeOnly: boolean; nodeTimeoutMs?: number }
 ) {
 	const browserSources = new Set(
 		modules.flatMap(({ cases }) =>
@@ -27,7 +27,12 @@ export async function runSuite(
 		return await runParallel(jobs, options.workers, async ({ module, trial }) => ({
 			unit: module.unit,
 			trial,
-			cases: await runModule(module, { root, entry, browser })
+			cases: await runModule(module, {
+				root,
+				entry,
+				browser,
+				nodeTimeoutMs: options.nodeTimeoutMs
+			})
 		}));
 	} finally {
 		await browser?.close();
@@ -39,13 +44,19 @@ async function runModule(
 	context: {
 		root: string;
 		entry: string;
+		nodeTimeoutMs?: number;
 		browser?: Awaited<ReturnType<typeof import('./browserRuntime').startBrowserRuntime>>;
 	}
 ) {
 	const results = new Map<string, CaseResult>();
 	const node = module.cases.filter((test): test is NodeCase => test.kind !== 'browser');
 	if (node.length) {
-		for (const result of await runNodeModule(node, context.root, context.entry))
+		for (const result of await runNodeModule(
+			node,
+			context.root,
+			context.entry,
+			context.nodeTimeoutMs
+		))
 			results.set(result.id, result);
 	}
 	for (const test of module.cases) {
@@ -57,27 +68,38 @@ async function runModule(
 	);
 }
 
-function unavailable(test: BoundCase, status: 'invalid' | 'skipped', detail: string): CaseResult {
+function unavailable(
+	test: BoundCase,
+	status: 'invalid' | 'skipped' | 'timeout',
+	detail: string
+): CaseResult {
 	return { id: test.id, kind: test.kind, status, detail, ms: 0 };
+}
+
+class WorkerTimeoutError extends Error {
+	constructor(ms: number) {
+		super(`Node case worker timed out after ${ms}ms.`);
+		this.name = 'TimeoutError';
+	}
 }
 
 async function runNodeModule(
 	tests: NodeCase[],
 	root: string,
-	entry: string
+	entry: string,
+	timeoutMs = 15000
 ): Promise<CaseResult[]> {
 	const directory = tests.some(needsWorkspace)
 		? await mkdtemp(join(tmpdir(), 'harness-contract-fixture-'))
 		: undefined;
 	try {
-		return await readWorkerResults(tests, { root, entry, directory });
-	} catch {
+		return await readWorkerResults(tests, { root, entry, directory, timeoutMs });
+	} catch (error) {
+		if (error instanceof WorkerTimeoutError) {
+			return tests.map((test) => unavailable(test, 'timeout', error.message));
+		}
 		return tests.map((test) =>
-			unavailable(
-				test,
-				'invalid',
-				'Node case worker failed, timed out, or wrote unexpected stdout.'
-			)
+			unavailable(test, 'invalid', 'Node case worker failed or wrote unexpected stdout.')
 		);
 	} finally {
 		if (directory) await rm(directory, { force: true, recursive: true });
@@ -86,7 +108,12 @@ async function runNodeModule(
 
 async function readWorkerResults(
 	tests: NodeCase[],
-	{ root, entry, directory }: { root: string; entry: string; directory?: string }
+	{
+		root,
+		entry,
+		directory,
+		timeoutMs
+	}: { root: string; entry: string; directory?: string; timeoutMs: number }
 ): Promise<CaseResult[]> {
 	const worker = Bun.spawn(
 		[process.execPath, '--no-env-file', entry, '--experimental', '--internal-node-worker'],
@@ -105,10 +132,15 @@ async function readWorkerResults(
 			stderr: 'ignore'
 		}
 	);
-	const timeout = setTimeout(() => worker.kill('SIGKILL'), 15000);
+	let timedOut = false;
+	const timeout = setTimeout(() => {
+		timedOut = true;
+		worker.kill('SIGKILL');
+	}, timeoutMs);
 	try {
 		const [code, output] = await Promise.all([worker.exited, new Response(worker.stdout).text()]);
-		if (code !== 0) throw new Error('Node case worker exited or timed out.');
+		if (timedOut) throw new WorkerTimeoutError(timeoutMs);
+		if (code !== 0) throw new Error('Node case worker exited with non-zero status.');
 		const result = JSON.parse(output) as CaseResult[];
 		if (
 			!Array.isArray(result) ||
@@ -126,7 +158,7 @@ function matchesCase(test: NodeCase, result: CaseResult): boolean {
 	return (
 		test.id === result?.id &&
 		test.kind === result.kind &&
-		['pass', 'fail', 'invalid'].includes(result.status) &&
+		['pass', 'fail', 'invalid', 'timeout'].includes(result.status) &&
 		Number.isFinite(result.ms) &&
 		result.ms >= 0
 	);

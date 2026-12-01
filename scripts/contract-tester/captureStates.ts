@@ -11,10 +11,11 @@ import {
 	loadUnitDoc,
 	resolveComponentTarget,
 	type ContractStateEntry,
+	type SkippedStateEntry,
 	type ThemeMode
 } from './captureStateSpecs';
 
-export type { ContractStateEntry, ThemeMode };
+export type { ContractStateEntry, SkippedStateEntry, ThemeMode };
 
 export interface CapturedStateShot {
 	state: string;
@@ -29,6 +30,7 @@ export interface ModuleCaptureSummary {
 	themes: ThemeMode[];
 	listedStates: string[];
 	captured: CapturedStateShot[];
+	skipped: SkippedStateEntry[];
 	failed: Array<{ state: string; theme: ThemeMode; reason: string }>;
 }
 
@@ -92,10 +94,11 @@ async function captureSingleModule(
 		unitId: string;
 		componentFile: string;
 		states: ContractStateEntry[];
+		skipped: SkippedStateEntry[];
 		themes: ThemeMode[];
 	}
 ): Promise<ModuleCaptureSummary> {
-	const { unitId, componentFile, states, themes } = target;
+	const { unitId, componentFile, states, skipped, themes } = target;
 	const moduleDir = join(ctx.outDir, unitId.replace(/[^a-zA-Z0-9._-]/g, '_'));
 	mkdirSync(moduleDir, { recursive: true });
 	const captured: CapturedStateShot[] = [];
@@ -122,7 +125,15 @@ async function captureSingleModule(
 			}
 		}
 	}
-	return { unitId, componentFile, themes, listedStates: states.map((s) => s.id), captured, failed };
+	return {
+		unitId,
+		componentFile,
+		themes,
+		listedStates: [...states.map((s) => s.id), ...skipped.map((s) => s.state)],
+		captured,
+		skipped,
+		failed
+	};
 }
 
 export async function captureContractStates(
@@ -140,8 +151,26 @@ export async function captureContractStates(
 		for (const { unitId, spec } of targets) {
 			const unit = loadUnitDoc(normalizedRoot, unitId);
 			const resolved = unit ? resolveComponentTarget(unit) : null;
-			if (!unit || !resolved) continue;
-			const states = extractStatesFromSpec(spec, unit);
+			if (!unit || !resolved) {
+				summaries.push({
+					unitId,
+					componentFile: '',
+					themes: [],
+					listedStates: [],
+					captured: [],
+					skipped: [
+						{
+							state: '*',
+							reason: !unit
+								? `Unit manifest not found for ${unitId}.`
+								: `No Svelte component target resolved for ${unitId}.`
+						}
+					],
+					failed: []
+				});
+				continue;
+			}
+			const { states, skipped } = extractStatesFromSpec(spec, unit);
 			const themes = detectModuleThemes(
 				normalizedRoot,
 				resolved.pkgDir,
@@ -157,7 +186,7 @@ export async function captureContractStates(
 			summaries.push(
 				await captureSingleModule(
 					{ root: normalizedRoot, outDir, browser, server },
-					{ unitId, componentFile: resolved.componentFile, states, themes }
+					{ unitId, componentFile: resolved.componentFile, states, skipped, themes }
 				)
 			);
 		}

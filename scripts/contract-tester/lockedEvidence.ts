@@ -26,18 +26,23 @@ function normalizeError(err: unknown): ErrorShape {
 }
 
 function matchesExpectedThrow(observed: ErrorShape, expected: unknown): boolean {
-	if (typeof expected === 'boolean') return expected;
 	if (typeof expected === 'string') {
 		return (
-			observed.message === expected ||
-			observed.name === expected ||
+			observed.name.length > 0 &&
+			observed.message.length > 0 &&
 			`${observed.name}: ${observed.message}` === expected
 		);
 	}
 	if (typeof expected === 'object' && expected !== null) {
 		const spec = expected as Record<string, unknown>;
+		if (
+			typeof spec.name !== 'string' ||
+			spec.name.length === 0 ||
+			typeof spec.message !== 'string'
+		) {
+			return false;
+		}
 		const keys = Object.keys(spec);
-		if (keys.length === 0) return false;
 		return keys.every((key) =>
 			isDeepStrictEqual((observed as unknown as Record<string, unknown>)[key], spec[key])
 		);
@@ -50,7 +55,8 @@ export function verifyLockedEvidence(
 	observedError: unknown,
 	evidence?: LockedEvidence
 ): EvidenceCheckOutcome {
-	if (evidence?.throws !== undefined) {
+	const expectsThrow = evidence?.throws !== undefined && evidence?.throws !== false;
+	if (expectsThrow) {
 		if (observedError === undefined) {
 			return {
 				ok: false,
@@ -63,10 +69,12 @@ export function verifyLockedEvidence(
 			return {
 				ok: false,
 				verdict: 'refused',
-				reason: `Thrown error ${JSON.stringify(normalized)} did not match locked throws ${JSON.stringify(evidence.throws)}.`
+				reason: `Thrown error ${JSON.stringify(normalized)} did not match locked throws ${JSON.stringify(evidence.throws)} (must match exact class and message).`
 			};
 		}
-	} else if (observedError !== undefined) {
+		return { ok: true };
+	}
+	if (observedError !== undefined) {
 		const normalized = normalizeError(observedError);
 		return {
 			ok: false,
@@ -75,17 +83,19 @@ export function verifyLockedEvidence(
 		};
 	}
 
-	if (Array.isArray(evidence?.values) && evidence.values.length > 0) {
-		for (const expected of evidence.values) {
-			const matched = observedValues.some((actual) => isDeepStrictEqual(actual, expected));
-			if (!matched) {
-				return {
-					ok: false,
-					verdict: 'refused',
-					reason: `Locked value ${JSON.stringify(expected)} did not match any observed value ${JSON.stringify(observedValues)}.`
-				};
-			}
-		}
+	if (!Array.isArray(evidence?.values) || evidence.values.length === 0) {
+		return {
+			ok: false,
+			verdict: 'refused',
+			reason: 'Locked evidence must provide non-empty expected values.'
+		};
+	}
+	if (!isDeepStrictEqual(observedValues, evidence.values)) {
+		return {
+			ok: false,
+			verdict: 'refused',
+			reason: `Observed values ${JSON.stringify(observedValues)} did not exactly equal locked values ${JSON.stringify(evidence.values)}.`
+		};
 	}
 
 	return { ok: true };

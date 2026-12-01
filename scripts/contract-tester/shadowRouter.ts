@@ -83,7 +83,7 @@ function summarizeModule(unitId: string, results: RowShadowResult[]): ModuleShad
 	return {
 		unitId,
 		total: results.length,
-		expressible: proven + refused + contractDefect,
+		expressible: proven + refused + contractDefect + timedOut,
 		proven,
 		refused,
 		contractDefect,

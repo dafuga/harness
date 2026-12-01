@@ -1,38 +1,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { BrowserAction, BrowserRouteMock } from './browserRowTypes';
+import type {
+	ContractStateEntry,
+	SkippedStateEntry,
+	ThemeMode,
+	UnitDoc
+} from './captureStateTypes';
 import type { LockedRow, LockedTaskDoc } from './shadowTypes';
 
-export type ThemeMode = 'light' | 'dark';
-
-export interface ContractStateEntry {
-	id: string;
-	props: Record<string, unknown>;
-	snippets?: Record<string, string>;
-	callbacks?: string[];
-	returns?: Record<string, unknown>;
-	bindings?: string[];
-	path?: string;
-	routes?: BrowserRouteMock[];
-	actions?: BrowserAction[];
-	themes?: ThemeMode[];
-}
-
-interface UnitContractInput {
-	name?: string;
-	type?: string;
-	required?: boolean;
-	default?: unknown;
-	description?: string;
-	examples?: unknown[];
-}
-
-export interface UnitDoc {
-	id?: string;
-	owns?: { source?: string[] };
-	runtime?: { entry?: string };
-	contract?: { inputs?: UnitContractInput[]; themes?: ThemeMode[] };
-}
+export type { ContractStateEntry, SkippedStateEntry, ThemeMode, UnitDoc };
 
 export function loadUnitDoc(repoRoot: string, unitId: string): UnitDoc | null {
 	const unitPath = join(repoRoot, 'specification/units', `${unitId}.json`);
@@ -47,7 +23,6 @@ export function resolveComponentTarget(
 	const entry = unit.runtime?.entry;
 	const file =
 		(entry && entry.endsWith('.svelte') ? entry : undefined) ??
-		sources.find((f) => f.endsWith('.svelte') && !f.endsWith('/components/Select.svelte')) ??
 		sources.find((f) => f.endsWith('.svelte'));
 	if (!file) return null;
 	const match = /^(packages\/[^/]+)\//.exec(file);
@@ -64,7 +39,7 @@ function synthesizeDefaultFixtures(unit: UnitDoc): {
 	const booleanProps = new Set<string>();
 	for (const input of unit.contract?.inputs ?? []) {
 		const rawName = String(input.name ?? '');
-		const prop = rawName.includes('.') ? rawName.split('.').pop()! : rawName;
+		const prop = rawName.split('.').pop();
 		if (!prop) continue;
 		const type = String(input.type ?? '').toLowerCase();
 		if (type.includes('snippet')) {
@@ -75,13 +50,11 @@ function synthesizeDefaultFixtures(unit: UnitDoc): {
 			continue;
 		}
 		if (type === 'boolean') booleanProps.add(prop);
-		if (Array.isArray(input.examples) && input.examples.length > 0) {
-			props[prop] = input.examples[0];
-		} else if (input.default !== undefined && input.default !== 'undefined (omitted)') {
+		if (Array.isArray(input.examples) && input.examples.length > 0) props[prop] = input.examples[0];
+		else if (input.default !== undefined && input.default !== 'undefined (omitted)')
 			props[prop] = input.default;
-		} else if (input.required) {
+		else if (input.required)
 			props[prop] = type === 'number' ? 0 : type === 'boolean' ? false : 'Sample';
-		}
 	}
 	return { props, snippets, booleanProps };
 }
@@ -117,73 +90,106 @@ function applyStateHeuristic(
 	stateId: string,
 	baseProps: Record<string, unknown>,
 	booleanProps: Set<string>
-): Record<string, unknown> {
+): { matched: boolean; props: Record<string, unknown> } {
 	const props = { ...baseProps };
 	const normalized = stateId.toLowerCase();
+	if (normalized === 'default') return { matched: true, props };
+	let matched = false;
 	for (const flag of booleanProps) {
 		if (normalized === flag.toLowerCase() || normalized.includes(flag.toLowerCase())) {
 			props[flag] = true;
+			matched = true;
 		}
 	}
-	return props;
+	return { matched, props };
+}
+
+function hasExplicitFixture(rec: Partial<ContractStateEntry>): boolean {
+	return (
+		Object.keys(rec.props ?? {}).length > 0 ||
+		Object.keys(rec.snippets ?? {}).length > 0 ||
+		(rec.actions?.length ?? 0) > 0 ||
+		(rec.routes?.length ?? 0) > 0 ||
+		Boolean(rec.path)
+	);
+}
+
+function resolveStateEntry(
+	id: string,
+	rec: Partial<ContractStateEntry>,
+	base: {
+		props: Record<string, unknown>;
+		snippets: Record<string, string>;
+		booleanProps: Set<string>;
+	}
+): ContractStateEntry | null {
+	const h = applyStateHeuristic(id, base.props, base.booleanProps);
+	if (!h.matched && !hasExplicitFixture(rec)) return null;
+	return {
+		...rec,
+		id,
+		props: { ...h.props, ...(rec.props ?? {}) },
+		snippets: { ...base.snippets, ...(rec.snippets ?? {}) }
+	};
 }
 
 export function extractStatesFromSpec(
 	spec: Record<string, unknown>,
 	unit: UnitDoc
-): ContractStateEntry[] {
-	const {
-		props: baseProps,
-		snippets: baseSnippets,
-		booleanProps
-	} = synthesizeDefaultFixtures(unit);
+): { states: ContractStateEntry[]; skipped: SkippedStateEntry[] } {
+	const base = synthesizeDefaultFixtures(unit);
 	const byId = new Map<string, ContractStateEntry>();
+	const skipped: SkippedStateEntry[] = [];
+	const seenSkipped = new Set<string>();
+	const register = (id: string, rec: Partial<ContractStateEntry>, reason: string) => {
+		if (!id || byId.has(id) || seenSkipped.has(id)) return;
+		const entry = resolveStateEntry(id, rec, base);
+		if (entry) byId.set(id, entry);
+		else {
+			seenSkipped.add(id);
+			skipped.push({ state: id, reason });
+		}
+	};
 	for (const item of Array.isArray(spec.states) ? spec.states : []) {
-		if (typeof item === 'string' && item.trim()) {
-			const id = item.trim();
-			byId.set(id, {
-				id,
-				props: applyStateHeuristic(id, baseProps, booleanProps),
-				snippets: baseSnippets
-			});
+		if (typeof item === 'string') {
+			register(
+				item.trim(),
+				{},
+				'Unknown state name: no matching contract prop or explicit fixture.'
+			);
 		} else if (typeof item === 'object' && item !== null) {
 			const rec = item as Partial<ContractStateEntry> & { id?: string; name?: string };
-			const id = String(rec.id ?? rec.name ?? '').trim();
-			if (!id) continue;
-			byId.set(id, {
-				...rec,
-				id,
-				props: { ...applyStateHeuristic(id, baseProps, booleanProps), ...(rec.props ?? {}) },
-				snippets: { ...baseSnippets, ...(rec.snippets ?? {}) }
-			});
+			register(
+				String(rec.id ?? rec.name ?? '').trim(),
+				rec,
+				'Unknown state name: no matching contract prop or explicit fixture.'
+			);
 		}
 	}
-	const rows = Array.isArray(spec.exampleTests) ? (spec.exampleTests as LockedRow[]) : [];
-	for (const row of rows) {
-		const id = (row.state ?? (row.kind === 'state' ? row.caseId : undefined))?.trim();
-		if (!id || byId.has(id)) continue;
-		byId.set(id, {
+	for (const row of Array.isArray(spec.exampleTests) ? (spec.exampleTests as LockedRow[]) : []) {
+		const id = (row.state ?? (row.kind === 'state' ? row.caseId : undefined))?.trim() ?? '';
+		register(
 			id,
-			props: {
-				...applyStateHeuristic(id, baseProps, booleanProps),
-				...(row.browser?.props ?? row.ssr?.props ?? {})
+			{
+				props: row.browser?.props ?? row.ssr?.props,
+				snippets: row.browser?.snippets ?? row.ssr?.snippets,
+				callbacks: row.browser?.callbacks,
+				returns: row.browser?.returns,
+				bindings: row.browser?.bindings,
+				path: row.browser?.path,
+				routes: row.browser?.routes,
+				actions: row.browser?.actions
 			},
-			snippets: { ...baseSnippets, ...(row.browser?.snippets ?? row.ssr?.snippets ?? {}) },
-			callbacks: row.browser?.callbacks,
-			returns: row.browser?.returns,
-			bindings: row.browser?.bindings,
-			path: row.browser?.path,
-			routes: row.browser?.routes,
-			actions: row.browser?.actions
-		});
+			'Unknown state name: no matching contract prop or structured row fixture.'
+		);
 	}
-	if (byId.size === 0) {
-		byId.set('default', { id: 'default', props: { ...baseProps }, snippets: baseSnippets });
-		for (const flag of booleanProps) {
-			byId.set(flag, { id: flag, props: { ...baseProps, [flag]: true }, snippets: baseSnippets });
+	if (byId.size === 0 && skipped.length === 0) {
+		byId.set('default', { id: 'default', props: { ...base.props }, snippets: base.snippets });
+		for (const flag of base.booleanProps) {
+			byId.set(flag, { id: flag, props: { ...base.props, [flag]: true }, snippets: base.snippets });
 		}
 	}
-	return [...byId.values()];
+	return { states: [...byId.values()], skipped };
 }
 
 export function loadContractTargets(
