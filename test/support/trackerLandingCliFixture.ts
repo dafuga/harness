@@ -147,18 +147,22 @@ export async function proveTrackerLandingCli() {
 			const output = land();
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
-			const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
-			const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
-			expect(output.stdout).toContain(merged);
-			expect(check.commit).not.toBe(checkout.initial);
-			expect(check.base).toBe(checkout.base);
-			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
-			expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
+			assertLandingResult(root, checkout, output.stdout);
 		} finally {
 			await remote?.stop();
 			await server.stop();
 		}
 	});
+}
+
+function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
+	const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
+	const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
+	expect(stdout).toContain(merged);
+	expect(check.commit).not.toBe(checkout.initial);
+	expect(check.base).toBe(checkout.base);
+	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
+	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
 }
 
 function runLanding(
