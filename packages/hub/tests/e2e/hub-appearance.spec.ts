@@ -10,7 +10,7 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { weakText } from '../../../../test/support/weakText';
 import { boardClock, boardSample } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
-import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
+import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
 /** Dark is the default on every device; light is a switch on Settings that the device keeps. */
@@ -24,7 +24,6 @@ async function signedIn(page: Page, size: keyof typeof sizes) {
 	await page.setViewportSize(sizes[size]);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await hubHomeFixture(page, 'default');
-	await liveWorkspaceFixture(page);
 	await page.clock.setFixedTime(boardClock);
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { granted: false, snapshot: null } })
