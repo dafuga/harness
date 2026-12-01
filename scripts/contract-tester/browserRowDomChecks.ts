@@ -2,6 +2,8 @@ import type { Page } from 'playwright';
 import { eq, locateTarget } from './browserRowLocate';
 import type { BrowserCheck, BrowserTarget } from './browserRowTypes';
 import type { BrowserCheckResult, CheckOf, Single } from './browserRowLane.types';
+import { judgeText } from './pageText';
+import type { TextCheckKind } from './pageText.types';
 
 function single<T>(values: T[], label: string): Single<T> {
 	if (values.length === 1) return { ok: true, value: values[0] };
@@ -16,13 +18,11 @@ async function checkVisible(page: Page, check: CheckOf<'visible'>): Promise<Brow
 	return eq(count === 1 ? await loc.isVisible() : false, check.equals, 'visible');
 }
 
-async function checkText(page: Page, check: CheckOf<'text'>): Promise<BrowserCheckResult> {
-	if (check.equals === undefined) {
-		return { status: 'invalid', error: 'text check requires exact equals.' };
-	}
+async function checkText(page: Page, check: CheckOf<TextCheckKind>): Promise<BrowserCheckResult> {
+	if (check.equals === undefined) return judgeText(check.kind, '', check.equals);
 	const loc = locateTarget(page, check.target);
 	const got = single(await loc.evaluateAll((els) => els.map((e) => e.textContent ?? '')), 'text');
-	return got.ok ? eq(got.value.trim(), check.equals, 'text') : got.result;
+	return got.ok ? judgeText(check.kind, got.value, check.equals) : got.result;
 }
 
 async function checkValue(page: Page, check: CheckOf<'value'>): Promise<BrowserCheckResult> {
@@ -64,6 +64,8 @@ export const DOM_CHECKS: {
 	count: checkCount,
 	visible: checkVisible,
 	text: checkText,
+	textStartsWith: checkText,
+	textContains: checkText,
 	value: checkValue,
 	attr: checkAttr,
 	hasAttr: checkHasAttr

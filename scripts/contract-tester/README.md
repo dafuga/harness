@@ -121,11 +121,29 @@ In `--shadow` mode, a row with `evidence.lane: "node"` and an `ssr` field is dec
 
 - `pkgDir` is the package folder of the component; `componentFile` is a source file the unit owns, repo-relative. `props` is plain JSON. `snippets` maps a snippet prop name to HTML text; leave it out when the component takes none.
 - What JSON cannot hold is given by three optional fields, described below: `functions` (a member the component calls), `builds` (a prop made by real code) and `modules` (a replacement for a module the component imports).
-- Check kinds: `count` (number of elements matching the selector), `text` (exact trimmed text of the one matching element), `attr` (`name`, `equals` a string, or `null` for an absent attribute), `hasAttr` (`name`, `equals` true or false), `hasClass` (`name`, `equals` true or false).
-- Selectors: tag, `.class`, `#id`, `[attr]`, `[attr="value"]` and the other attribute operators, compounds, descendant and child combinators, and comma lists. Anything else is `not-expressible`.
+- Check kinds: `count` (number of elements matching the selector), `text`, `textStartsWith` and `textContains` (the text of the first matching element; see "Text checks"), `attr` (`name`, `equals` a string, or `null` for an absent attribute), `hasAttr` (`name`, `equals` true or false), `hasClass` (`name`, `equals` true or false).
+- Selectors: tag, `.class`, `#id`, `[attr]`, `[attr="value"]` and the other attribute operators, compounds, descendant and child combinators, and comma lists. Anything else is `not-expressible`. In every selector, here and in browser rows, use native tag names: an `hx-*` tag in component source is compiled to the native tag (`hx-span` is a `span`, `hx-li` an `li`), so a selector that names `hx-span` matches nothing.
 - Every check yields one observed value, in order. `evidence.values` must be exactly that list: here `["Sort items", false]`.
 - A component that throws while rendering is decided against `evidence.throws` (`{ "className", "message" }`, real class and exact message).
 - A row that needs a click, typing, a recorded callback, a two-way prop, an effect or a settled promise is a browser row, not a node render row. The server render never runs `onMount` or `$effect`, and it shows only the first, pending state of `{#await}`.
+
+### Text checks
+
+The three text kinds are the same in a node render row (`kind`, with `equals`) and in a browser fixture (`read`, with `expect`):
+
+```json
+{ "kind": "textStartsWith", "selector": "li.chat-message", "equals": "You: " }
+```
+
+| Kind             | Passes when                                    | Whitespace dropped from the text and from the expected value alike |
+| ---------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
+| `text`           | the whole text is the expected value           | at the start and at the end                                        |
+| `textStartsWith` | the text begins with the expected value        | at the start only                                                  |
+| `textContains`   | the expected value occurs anywhere in the text | none                                                               |
+
+- The text read from the page and the expected value always go through the same rule, so a locked value such as `"You: "` is matched by `text` against an element whose text is `You: `. Whitespace inside the compared text is never changed: `textStartsWith` `"You: "` is refused for the text `You:hi`.
+- Use `textStartsWith` or `textContains` when the contract locks only a part of a longer text (`"You: "` of `You: hi`). Their expected value must hold a character that is not whitespace, or the row is `not-expressible`.
+- A check that passes yields its expected value exactly as written, so `evidence.values` must hold that very string (`"You: "`, not `"You:"`).
 
 ### Which to use
 
@@ -382,7 +400,7 @@ A browser row written by the contract pipeline carries a `fixture`:
 - `answers[].prop` may be a dotted path such as `evidence.url`, for a function inside a prop object. The path rules of a node render row apply: every parent must be an object in `props` (write `"evidence": {}`), the last name must hold no value in `props`, and a path is answered once. A `calls` or `lastCallFirstArgument` check names the same dotted path in `of`.
 - `modules` (optional) replaces imported modules for this one mount. It has the shape and the refusal rules of `ssr.modules` in "Node render rows"; the reason names `modules[...]`.
 - `actions`: `click`, `fill`, `press`, `select`, each on a target given by `role` + `name`, or by `selector`.
-- `checks` `read`: `count`, `text`, `attribute` (`of` names it; `expect: null` means absent), `value`, `visible`, `calls` (`of` names the recorded prop), `lastCallFirstArgument`, `bound` (`of` names the two-way prop), `path`, `historyAdded`. `expect` is a string, number, boolean or null and is compared exactly.
+- `checks` `read`: `count`, `text`, `textStartsWith`, `textContains`, `attribute` (`of` names it; `expect: null` means absent), `value`, `visible`, `calls` (`of` names the recorded prop), `lastCallFirstArgument`, `bound` (`of` names the two-way prop), `path`, `historyAdded`. `expect` is a string, number, boolean or null and is compared exactly, except for the edge whitespace rule of the three text reads ("Text checks" in "Node render rows").
 
 In `--shadow` mode, a row with `evidence.lane: "browser"` is decided from its structured `browser` spec, or else from the contract pipeline's `fixture` (mapped by `pipelineFixture.ts`). A fixture field that cannot be mapped exactly makes the row `not-expressible`, and the reason names the field. A row whose fixture is `null` is `not-expressible`.
 

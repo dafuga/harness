@@ -1,4 +1,5 @@
 import type { BrowserRowSpec } from './browserRowTypes';
+import type { TextCheckKind } from './pageText.types';
 
 export type ShadowVerdict =
 	| 'proven'
@@ -17,7 +18,7 @@ export interface LockedEvidence {
 
 export type NodeSsrCheck =
 	| { kind: 'count'; selector: string; equals: number }
-	| { kind: 'text'; selector: string; equals?: string }
+	| { kind: TextCheckKind; selector: string; equals?: string }
 	| { kind: 'attr'; selector: string; name: string; equals: string | null }
 	| { kind: 'hasAttr'; selector: string; name: string; equals: boolean }
 	| { kind: 'hasClass'; selector: string; name: string; equals: boolean };

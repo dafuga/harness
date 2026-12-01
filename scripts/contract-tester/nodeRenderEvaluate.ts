@@ -1,6 +1,7 @@
 import { hasClass, nodeText, queryAll, queryOne, UnsupportedSelectorError } from './htmlQuery';
 import type { HtmlNode } from './htmlQuery.types';
 import type { SsrCheckResult } from './nodeRenderCheck.types';
+import { isTextCheckKind, judgeText } from './pageText';
 import type { NodeSsrCheck } from './shadowTypes';
 
 function evaluateCount(
@@ -14,23 +15,6 @@ function evaluateCount(
 				status: 'fail',
 				error: `${check.selector} count was ${actual}, expected ${check.equals}.`
 			};
-}
-
-function evaluateText(
-	el: HtmlNode,
-	check: Extract<NodeSsrCheck, { kind: 'text' }>
-): SsrCheckResult {
-	if (check.equals === undefined) {
-		return { status: 'invalid', error: 'SSR text check requires exact equals.' };
-	}
-	const actual = nodeText(el).trim();
-	if (actual !== check.equals) {
-		return {
-			status: 'fail',
-			error: `text was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
-		};
-	}
-	return { status: 'pass', observed: actual };
 }
 
 function evaluateAttr(
@@ -61,7 +45,7 @@ function evaluateHasAttr(
 
 function evaluateHasClass(
 	el: HtmlNode,
-	check: Exclude<NodeSsrCheck, { kind: 'count' | 'text' | 'attr' | 'hasAttr' }>
+	check: Extract<NodeSsrCheck, { kind: 'hasClass' }>
 ): SsrCheckResult {
 	const actual = hasClass(el, check.name);
 	return actual === check.equals
@@ -74,10 +58,11 @@ function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
 	const el = queryOne(root, check.selector);
 	if (!el)
 		return { status: 'fail', error: `Missing element matching ${check.selector} in SSR output.` };
-	if (check.kind === 'text') return evaluateText(el, check);
 	if (check.kind === 'attr') return evaluateAttr(el, check);
 	if (check.kind === 'hasAttr') return evaluateHasAttr(el, check);
-	return evaluateHasClass(el, check);
+	if (check.kind === 'hasClass') return evaluateHasClass(el, check);
+	if (isTextCheckKind(check.kind)) return judgeText(check.kind, nodeText(el), check.equals);
+	return { status: 'invalid', error: `Unsupported SSR check kind ${JSON.stringify(check.kind)}.` };
 }
 
 /** One structured check against the rendered HTML; an unsupported selector is invalid. */

@@ -1,5 +1,6 @@
 import type { BrowserAction, BrowserCheck, BrowserTarget } from './browserRowTypes';
 import type { CheckMaker, Rec } from './pipelineFixture.types';
+import type { TextCheckKind } from './pageText.types';
 
 /** A fixture field the browser lane cannot map exactly; the row becomes not-expressible. */
 export class FixtureGap extends Error {
@@ -98,17 +99,19 @@ function noOf(step: Rec, field: string): void {
 		throw new FixtureGap(`${field}.of`, 'unused here.');
 }
 
+const textRead =
+	(kind: TextCheckKind): CheckMaker =>
+	(s, f) => ({ kind, target: target(s, f, true)!, equals: expectOf(s, f, 'string') as string });
+
 const DOM_READS: Record<string, CheckMaker> = {
 	count: (s, f) => ({
 		kind: 'count',
 		target: target(s, f, true)!,
 		equals: expectOf(s, f, 'number') as number
 	}),
-	text: (s, f) => ({
-		kind: 'text',
-		target: target(s, f, true)!,
-		equals: expectOf(s, f, 'string') as string
-	}),
+	text: textRead('text'),
+	textStartsWith: textRead('textStartsWith'),
+	textContains: textRead('textContains'),
 	value: (s, f) => ({
 		kind: 'value',
 		target: target(s, f, true)!,

@@ -33,6 +33,8 @@ export type BrowserCheck =
 	| { kind: 'count'; target: BrowserTarget; equals: number }
 	| { kind: 'visible'; target: BrowserTarget; equals: boolean }
 	| { kind: 'text'; target: BrowserTarget; equals?: string }
+	| { kind: 'textStartsWith'; target: BrowserTarget; equals: string }
+	| { kind: 'textContains'; target: BrowserTarget; equals: string }
 	| { kind: 'value'; target: BrowserTarget; equals: string }
 	| { kind: 'attr'; target: BrowserTarget; name: string; equals: string | null }
 	| { kind: 'hasAttr'; target: BrowserTarget; name: string; equals: boolean }
