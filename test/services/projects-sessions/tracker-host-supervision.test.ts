@@ -10,7 +10,6 @@ import { trackerProcessRows } from '../../../src/services/projects-sessions/trac
 import { TrackerServiceCommand } from '../../../src/commands/projects-sessions/TrackerServiceCommand';
 import { harnessSelfCommand } from '../../../src/commands/projects-sessions/tracker-command/harnessSelfCommand';
 import { withTempDir } from '../../support/temporary';
-
 const node = (script: string) => [process.execPath, '-e', script];
 
 test(

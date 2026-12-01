@@ -1,6 +1,4 @@
-import { once } from 'node:events';
 import { mkdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises';
-import { request } from 'node:http';
 import { join } from 'node:path';
 import { PassThrough, Duplex } from 'node:stream';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -8,7 +6,7 @@ import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
 import { ContainerViewerGateService } from '../../../src/services/execution-runtimes/ContainerViewerGateService';
 import { createTempDirectory } from '../../support/temporary';
-import { proveScreenBackpressure } from './container-viewer-gate-fixture';
+import { getViewerResponse, proveScreenBackpressure } from './container-viewer-gate-fixture';
 
 let directory: string;
 let devices: ViewerDeviceRepository;
@@ -58,19 +56,8 @@ afterEach(async () => {
 	await rm(directory, { recursive: true, force: true });
 });
 
-async function get(path: string, headers: Record<string, string> = {}, body?: string) {
-	const req = request({ host: '127.0.0.1', port, path, headers, method: body ? 'POST' : 'GET' });
-	req.end(body);
-	const [res] = await once(req, 'response');
-	const chunks: Buffer[] = [];
-	for await (const chunk of res) chunks.push(chunk);
-	return {
-		status: res.statusCode ?? 0,
-		body: Buffer.concat(chunks).toString(),
-		cookie: res.headers['set-cookie']?.[0],
-		location: res.headers.location
-	};
-}
+const get = (path: string, headers?: Record<string, string>, body?: string) =>
+	getViewerResponse(port, path, headers, body);
 
 function viewer(cookie: string, origin = `http://127.0.0.1:${port}`, headers = {}) {
 	return new WebSocket(`ws://127.0.0.1:${port}/websockify`, {
