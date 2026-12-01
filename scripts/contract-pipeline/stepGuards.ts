@@ -22,7 +22,42 @@ export function bodyProblem(body: string, test: StepCase): string | undefined {
 		return 'This row runs in Node, not in a browser: do not call browserCase. Call the module directly, or render the component with render() from svelte/server as the reference test does.';
 	if (test.browser && /\bbrowserCase\s*\(/.test(body))
 		return 'Return only the statements inside browserCase. `page` and `mount` are already in scope.';
-	return borrowedClassProblem(body, test.evidence?.throws?.className);
+	return (
+		borrowedClassProblem(body, test.evidence?.throws?.className) ??
+		weakProofProblem(body, test.evidence?.values ?? [])
+	);
+}
+
+const fallbacks: [unknown, RegExp, string][] = [
+	['', /(?:\?\?|\|\|)\s*(['"`])\1/, '""'],
+	[0, /(?:\?\?|\|\|)\s*0\b(?!\.)/, '0'],
+	[null, /\?\?\s*null\b/, 'null'],
+	[false, /(?:\?\?|\|\|)\s*false\b/, 'false']
+];
+
+/** Shapes that pass without proving anything: the strict review refuses each of them. */
+function weakProofProblem(body: string, values: unknown[]): string | undefined {
+	for (const [value, pattern, shown] of fallbacks)
+		if (values.includes(value) && pattern.test(body))
+			return (
+				'The locked value is ' +
+				shown +
+				' and the body falls back to ' +
+				shown +
+				' when nothing is found, so the assertion passes even when the probe finds nothing. Remove the fallback and first prove the probe found the real element (expect(match).not.toBeNull(), or expect(html).toContain("<select")).'
+			);
+	const lines = body.split('\n').map((line) => line.trim());
+	const repeated = lines.find(
+		(line) => line.startsWith('expect(') && lines.filter((other) => other === line).length > 2
+	);
+	if (repeated) return 'The same assertion is repeated: keep one copy of `' + repeated + '`.';
+	for (const [, name] of body.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=/g))
+		if (body.split(new RegExp('\\b' + name.replace(/\$/g, '\\$') + '\\b')).length === 2)
+			return (
+				'`' +
+				name +
+				'` is computed and never used. Assert it (it is probably the value the row is about) or delete the line.'
+			);
 }
 
 /** A class taken from the caught error proves nothing unless the row also pins the error's name. */

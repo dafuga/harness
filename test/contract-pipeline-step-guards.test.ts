@@ -58,6 +58,19 @@ it('refuses an error class borrowed from the caught error unless its name is pin
 	);
 });
 
+it('refuses shapes that pass without proving the row', () => {
+	const empty: StepCase = { ...node, evidence: { lane: 'node', values: [''], throws: null } };
+	expect(bodyProblem('const v = found?.[1] ?? "";\nexpect(v).toBe("");', empty)).toContain(
+		'falls back to ""'
+	);
+	expect(bodyProblem('const v = found?.[1] ?? "";\nexpect(v).toBe("a");', node)).toBe(undefined);
+	const filler = 'expect(a.resume).toBe(null);\n'.repeat(3);
+	expect(bodyProblem(filler, node)).toContain('repeated');
+	expect(bodyProblem('const bound = read();\nexpect(shown).toBe("b");', node)).toContain(
+		'`bound` is computed and never used'
+	);
+});
+
 it('returns what a body printed and removes the print once the row passed', () => {
 	const output = [
 		' RUN  v3',
