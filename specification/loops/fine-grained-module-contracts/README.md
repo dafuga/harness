@@ -17,11 +17,11 @@ types, styles, migrations, native tools, and other units outside the example tes
 | [H2](wave-2.json) |        80 |    512 |       0 | Sonnet 5.5, updated by Codex Sol           |
 | [H3](wave-3.json) |       122 |    939 |       6 | Sonnet 5.5                                 |
 | [H4](wave-4.json) |       117 |    825 |      18 | Sonnet 5.5                                 |
-| [H5](wave-5.json) |       112 |    343 |      16 | Codex Sol and 9 recovered Sonnet contracts |
-| [H6](wave-6.json) |       101 |    246 |      24 | Codex Sol                                  |
-| [H7](wave-7.json) |        27 |     55 |      47 | Codex Sol                                  |
+| [H5](wave-5.json) |       112 |    347 |      16 | Codex Sol and 9 recovered Sonnet contracts |
+| [H6](wave-6.json) |       101 |    247 |      24 | Codex Sol                                  |
+| [H7](wave-7.json) |        27 |     59 |      47 | Codex Sol                                  |
 | [H8](wave-8.json) |       193 |    970 |       3 | Sonnet 5.5                                 |
-| Total             |       811 |  4,169 |     115 |                                            |
+| Total             |       811 |  4,178 |     115 |                                            |
 
 Of the 2,640 active units in the pinned registry, 2,056 already appear in a checked-in scenario.
 The module coordinator's earlier contracts account for 152 more, and these waves account for
@@ -38,9 +38,9 @@ the remaining 432. The waves also include units already referenced by a broader 
 
 ## Dependencies
 
-The coordinator receives the 545 root Vitest contracts as input arrays. The
-[verification lane index](verification-lanes.json) identifies the other 73 contracts. Hub,
-Desktop, Reports and Relay tests use their workspace runners. Browser jobs use the headless
+The [verification lane index](verification-lanes.json) lists the 221 H1 to H7 contracts that need a
+workspace or browser runner. The other contracts use root Vitest. Hub, Desktop, Planning, Reports,
+Relay and Remote tests use their workspace runners. Browser jobs use the headless
 runner on the approved browser host, with the existing viewport and screenshot fixture. Reuse
 the owning test state when one already exercises the described behavior. Use synthetic inputs
 and fake provider ports in worker fixtures.
@@ -72,6 +72,24 @@ Opus has reviewed 230 contracts in H1 to H4 against `7fc26f6d8f`: the first 50-c
 and the 180-contract held packet. Each failed contract went back to a Sonnet 5.5 writer. The
 writer replaced it with a repaired contract, which then got a fresh Opus review. A repaired
 contract's `review` adds `repairedBy` and `replaces_contract_sha256`. All 230 are now review-complete and ready for kits. Two of them took three repair rounds.
+
+## Completing the H1 to H7 reviews
+
+Daniel asked on 30 November 2026 for the 388 contracts in H1 to H7 without a `review` object to
+be reviewed by many Sonnet 5.5 sessions at once. All 388 now pass, checked against `d2c0c10490`.
+
+- 32 had already passed Opus with the same symbol and states. Their `review` object repeats that
+  receipt, including its older source commit and packet hash.
+- 356 were reviewed again: 342 by fresh Sonnet sessions, plus 14 that had failed an earlier Opus
+  review and were repaired first. 187 passed with their text unchanged and 169 were repaired. A
+  repaired text passed only after a Sonnet session that did not write it reviewed it.
+- Opus 5.5 spot-checked 36 passing contracts: 28 passed. Four failures clustered in three review
+  packets, so the other 41 passes from those packets got a stricter second Sonnet review, which
+  failed 24 of them. All failures were repaired and
+  reviewed again. Other packets did not get that stricter second pass.
+
+The reviews read the source and ran a few read-only probes. No test suites ran, so the worker's
+own test run is still the proof that a recipe works.
 
 ## Performance
 

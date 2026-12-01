@@ -421,7 +421,18 @@
 					"title": "Exports the fixed specification README text",
 					"assert": "Assert specificationReadme === '# Specification\\n\\nFeature files define delivery scope.\\n\\nRequired sections:\\n\\n1. # Feature: <name>\\n2. ## Overview\\n3. ## Acceptance Criteria\\n4. ## Future Enhancements\\n'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "8288ec8c17da16cea7b3611a48d52b77b9ad2060078afa6d6e508190d7b45b19",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "template.game-authoring-godot-project",
@@ -452,7 +463,19 @@
 					"title": "Keeps export presets and runner script independent of the name",
 					"assert": "Call with two different names. Assert the export_presets.cfg, scripts/godot.ts, AGENTS.md and SKILL.md contents are identical between the two results, export_presets.cfg contains 'export_path=\"build/native/game.zip\"' and 'export_path=\"build/web/index.html\"', and scripts/godot.ts contains 'Choose test, native, or web.'. README.md contains the name as its first line '# <name>' and differs between names."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "8acf945b5c1405672bd15af8497a69ef5a91df358c9a60a9ddd347b9819b850c",
+				"status": "review-complete",
+				"readyForKits": true,
+				"opusSpotCheck": "pass"
+			}
 		},
 		{
 			"unit": "template.game-authoring-game-validator-contracts",
@@ -473,7 +496,18 @@
 					"title": "Every unknown-typed input declares an unknownReason",
 					"assert": "For both parsed manifests, every entry of contract.inputs with type 'unknown' has a non-empty string unknownReason. The game-document manifest owns symbols ['InvalidGameDocumentError','validateDocument','assertDocument','RecordValue'] and the level-validator manifest's owns.symbols includes 'LevelValidator.layout' and 'LevelValidator.isReady'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "c1429f9ae45d527a8b70fa14da6c9f9c175295f92d935e38a5bf4b31a42a4752",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "template.development-tooling-ui-design-guidance",
@@ -499,7 +533,18 @@
 					"title": "Returns the same text on every call",
 					"assert": "Assert uiDesignRules() === uiDesignRules()."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "c63f1e0b4ffa6bd5e9ecbaa92ba9b74a1006330136ad06734204a9e47fd59e28",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.verification-check",
@@ -940,7 +985,19 @@
 					"title": "Never repeats Hub response text in the message",
 					"assert": "error = new WebPushHubError(500). Assert Object.keys(error) contains 'status'; error.message contains no characters other than 'Hub answered 500'; error.stack starts with 'WebPushHubError: Hub answered 500'."
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "85dfe8dbb91d8deea84cc8a65af555cca3a8e8550bd9f64c502eb3edceeba5e7",
+				"status": "review-complete",
+				"readyForKits": true,
+				"opusSpotCheck": "pass"
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-web-push-service-web-push-files",
@@ -1995,14 +2052,25 @@
 				{
 					"id": "sets-the-shared-browser-safety-rules",
 					"title": "It forbids closing the browser or reading credentials",
-					"assert": "Assert it contains 'never close the browser, clear cookies or storage, or expose the port beyond loopback' and 'Never read cookies, storage or auth headers.'"
+					"assert": "Import { trackerAutomationBrowserRule } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerAutomationBrowserRule'. Assert it contains \"Open/close only your own tabs; never close the browser, clear storage, read cookies/auth headers, or expose beyond loopback.\""
 				},
 				{
 					"id": "sign-in-goes-through-the-credential-vault",
-					"title": "It routes sign-in through automation-signin and forbids port 9222",
-					"assert": "Assert it contains '~/.local/bin/automation-signin request github' and 'Credential Vault' and 'port 9222'."
+					"title": "It routes sign-in through automation-signin and bans remote debugging on the main Chrome",
+					"assert": "Assert trackerAutomationBrowserRule contains '~/.local/bin/automation-signin request github', 'Credential Vault' and \"Do not turn on or ask for remote debugging in Daniel's main Chrome (9222) or copy its profile.\""
 				}
-			]
+			],
+			"review": {
+				"reviewer": "sonnet",
+				"model": "claude-sonnet-5-5",
+				"date": "2026-11-30",
+				"reviewed_at": "2026-11-30T21:21:18Z",
+				"verdict": "pass",
+				"source": "dafuga/harness d2c0c10490",
+				"contract_sha256": "a43dde1263ba3c07c275c56eff2af981d0bece82825e40c50864677893918ed2",
+				"status": "review-complete",
+				"readyForKits": true
+			}
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-fleet",
