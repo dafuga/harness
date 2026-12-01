@@ -22,11 +22,11 @@ export function trackerHostResume(
 /** The crashed attempt the next run on this computer should resume, if resuming can still work. */
 export function trackerCrashResume(
 	runs: readonly TrackerRunReceipt[],
-	next: Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>,
+	next: Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source' | 'attempt'>,
 	notes: TrackerEvidenceNotes
 ): { key: string } | undefined {
-	// An operator's own launch always starts fresh.
-	if (next.launch_source === 'manual') return undefined;
+	// An operator's own launch always starts fresh. The dispatcher's retries of it are automatic.
+	if (next.launch_source === 'manual' && next.attempt <= 1) return undefined;
 	const earlier = runs
 		.filter(({ node, id }) => node === next.node && id < next.id)
 		.sort((left, right) => left.id - right.id);

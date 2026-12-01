@@ -103,7 +103,9 @@ export class TrackerCosSupervisorService {
 		const command = cosSessionCommand(this.options, { mode, sessionId });
 		const size = ['-x', '220', '-y', '50'];
 		const create = ['new-session', '-d', '-s', session, '-c', directory, '-e', `HOME=${home}`];
-		await this.run(cosTmux(this.options, '-u', ...create, ...size, command), signal);
+		// As separate words tmux runs this itself; one string goes to the login shell, which may be fish.
+		const posix = ['/bin/sh', '-c', command];
+		await this.run(cosTmux(this.options, '-u', ...create, ...size, ...posix), signal);
 		await delay(verifyMs, undefined, { signal });
 		const { alive } = await observeCosSession(this.options, signal);
 		return { alive, mode, sessionId };

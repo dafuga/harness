@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest';
 import { trackerCrashResume } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume';
+import { retryStart } from '../../../src/services/agents-providers/tracker-dispatcher-service/providerRedirect';
+import { failRun } from '../../../src/services/agents-providers/tracker-dispatcher-service/runReceipt';
 import { crashedRun } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence';
-import type { TrackerRunReceipt } from '../../../src/services/agents-providers/TrackerDispatcherService.types';
+import type {
+	TrackerDispatchItem,
+	TrackerDispatchPolicy,
+	TrackerRunReceipt
+} from '../../../src/services/agents-providers/TrackerDispatcherService.types';
 
 const node = 'daniel-primary-mbp';
 const minute = 60_000;
@@ -31,7 +37,7 @@ function run(id: number, fields: Partial<TrackerRunReceipt> = {}): TrackerRunRec
 
 const note = (at: number, text: string) => ({ node, at: new Date(at).toISOString(), text });
 const next = (id: number, source: TrackerRunReceipt['launch_source'] = 'recovery') =>
-	({ node, id, cli: 'claude', launch_source: source }) as const;
+	({ node, id, cli: 'claude', launch_source: source, attempt: 1 }) as const;
 const exited = (code: string) => ({
 	outcome: 'failed' as const,
 	failure_reason: 'session exited without tracker done' + code
@@ -81,4 +87,53 @@ test('it starts fresh when resuming is not wanted or has already failed', () => 
 	expect(trackerCrashResume([quick(1)], next(2), [])).toBeDefined();
 	expect(trackerCrashResume([quick(1), quick(2)], next(3), [])).toBeUndefined();
 	expect(trackerCrashResume([quick(1), run(2)], next(3), [])).toBeDefined();
+});
+
+const climbed = { id: 'sol', cli: 'codex', model: 'gpt-6.2-sol', effort: 'medium' } as const;
+
+/** The dispatcher's own handling of a hand-launched run that fails while it is running. */
+function failedHandLaunch(reason: string, { attempt = 1, pinned = false } = {}) {
+	const running = run(1, {
+		state: 'running',
+		outcome: null,
+		failure_reason: null,
+		ended_at: null,
+		launch_source: 'manual',
+		attempt,
+		effort: 'medium'
+	});
+	const launch = { source: 'manual', token: running.auto_token, target: node };
+	const fields = { id: running.item_id, kind: 'task', status: 'in_progress', launch };
+	const item = { ...fields, title: 'Synthetic crash' } as TrackerDispatchItem;
+	const policy = { node, maxRetries: 3, retryModel: () => ({ ...climbed, pinned }) } as unknown;
+	const { result, writes } = failRun(
+		{ item, runs: [running], nextRunId: 2 },
+		running,
+		{ outcome: 'failed', reason },
+		{ policy: policy as TrackerDispatchPolicy, now: running.started_at! + 30 * minute }
+	);
+	expect(result).toHaveProperty('retry');
+	const [finished, retry] = writes!.runs!;
+	return { item, policy: policy as TrackerDispatchPolicy, finished, retry };
+}
+
+const killed = 'session exited without tracker done (exit 137)';
+const sameModel = { cli: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+
+test('the dispatcher retry of a crashed hand launch keeps its model and resumes it', () => {
+	const { item, policy, finished, retry } = failedHandLaunch(killed);
+	expect(retry).toMatchObject({ ...sameModel, launch_source: 'manual', attempt: 2 });
+	const key = JSON.stringify(['crashrun12', 'token-1', 1]);
+	expect(trackerCrashResume([finished], retry, [])).toEqual({ key });
+	// A retry that waits for a free slot has its model chosen again when it starts.
+	const queued = retry as Parameters<typeof retryStart>[1];
+	const { rung } = retryStart(item, queued, { runs: [finished, retry], policy });
+	expect(rung).toMatchObject(sameModel);
+});
+
+test('a pin, a launch error or a second crash still moves the retry to another provider', () => {
+	expect(failedHandLaunch(killed, { pinned: true }).retry).toMatchObject({ model: climbed.model });
+	const refused = failedHandLaunch('session exited without tracker done (exit 1): unknown model');
+	expect(refused.retry).toMatchObject({ model: climbed.model });
+	expect(failedHandLaunch(killed, { attempt: 2 }).retry).toMatchObject({ model: climbed.model });
 });
