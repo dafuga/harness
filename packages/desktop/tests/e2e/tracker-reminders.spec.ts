@@ -35,7 +35,7 @@ function reminderTracker() {
 			}
 		});
 	add('plant00001', 'Reminder Sun 10:00: water the sample plant', -3, '0 10 * * 0');
-	const room = 'Book a sample room before the long sample weekend at https://example.com/rooms';
+	const room = 'Book a sample room before the weekend at https://example.com/rooms';
 	add('room000001', room, 30);
 	store.appendLocal({
 		itemId: 'work000001',
