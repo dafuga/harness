@@ -2,7 +2,7 @@
 	"name": "e7jpnp-contract-review",
 	"goal": "Verify six contract review findings on main and prove each confirmed repair through its existing cases",
 	"createdAt": "2026-12-01T08:06:10.443Z",
-	"updatedAt": "2026-12-01T08:13:47.586Z",
+	"updatedAt": "2026-12-01T08:19:18.281Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:19:18.281Z",
+			"evidence": "siblings-02b4b9e6-98bc-42c1-b381-c1e691b303ad.json"
 		},
 		{
 			"id": "verify",
