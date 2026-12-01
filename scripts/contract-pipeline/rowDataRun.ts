@@ -4,41 +4,11 @@ import { join, resolve, sep } from 'node:path';
 import { expectedModel } from './liveAdapters';
 import { rowDataUnit } from './rowData';
 import type { RowDataOptions, RowDataStage, UnitRowData } from './rowData.types';
-import type { RowDataFormats } from './rowDataFormats';
+import type { RowDataReport, RowDataRunOptions } from './rowDataRun.types';
 import { loadTaskDocs, writeDoc, type LoadedDoc } from './rowDataTasks';
 import { runLimited } from './stepLimit';
 
-export interface RowDataRunOptions extends Omit<RowDataOptions, 'formats'> {
-	/** The tasks directory to read. It is never written to. */
-	tasks: string;
-	/** The units to work on; all of the directory's when empty. */
-	units: string[];
-	formats: RowDataFormats;
-	/** Units in flight at once. */
-	parallel?: number;
-	onUnit?: (report: UnitRowData) => void;
-}
-
-export interface RowDataReport {
-	stage: RowDataStage;
-	model: string;
-	effort: 'low' | 'medium';
-	rounds: number;
-	formats: Pick<RowDataFormats, 'path' | 'documented' | 'undocumented'>;
-	units: UnitRowData[];
-	totals: {
-		units: number;
-		rows: number;
-		hadData: number;
-		written: number;
-		proven: number;
-		unproven: number;
-		errors: number;
-		calls: number;
-		costUsd: number;
-		seconds: number;
-	};
-}
+export type { RowDataReport, RowDataRunOptions } from './rowDataRun.types';
 
 /** The names HARNESS_ROW_DATA_STAGE takes: the contract author's model (default) or the build model. */
 const stages: Record<string, RowDataStage> = {

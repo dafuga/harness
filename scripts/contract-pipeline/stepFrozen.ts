@@ -4,14 +4,10 @@ import { join, resolve } from 'node:path';
 import { generatedContractTest } from './contractAssertionCases';
 import { runTestFiles } from './stepAcceptance';
 import { cleanDiagnostic } from './stepCheck';
+import type { FrozenTests } from './stepFrozen.types';
 import type { StepTaskOptions, StepTaskResult } from './stepTask';
 
-/** A unit's contract test as proven against the existing code, before any new code was written. */
-export interface FrozenTests {
-	source: string;
-	/** Names of the contract checks that passed against the existing code. */
-	proven: string[];
-}
+export type { FrozenTests } from './stepFrozen.types';
 
 const frozenPath = (directory: string, unit: string) => join(directory, 'frozen', unit + '.json');
 

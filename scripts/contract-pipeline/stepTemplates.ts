@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import type { TemplateName } from './stepTemplates.types';
 
 /** One starting shape per kind of file; the contract fills it in. Every module kind has one. */
 export const templates = {
@@ -27,7 +28,7 @@ export const templates = {
 		'-- the file name without .sql\n-- one statement per table, column and index the contract names, in the order they depend on each other, with the exact names, types and constraints\nCREATE TABLE IF NOT EXISTS table_name (\n\tcolumn_name TEXT NOT NULL, -- every column, with its type and constraints\n\tPRIMARY KEY (column_name)\n);\nCREATE INDEX IF NOT EXISTS table_name_by_column ON table_name (column_name);\n\n-- Rollback: run the following statements in order.\n-- one commented statement that undoes each statement above, the last one first'
 } as const;
 
-export type TemplateName = keyof typeof templates;
+export type { TemplateName } from './stepTemplates.types';
 
 /** Module kinds (second part of a unit id) whose plain code files are not plain functions. */
 const byKind: Record<string, TemplateName> = {
@@ -46,20 +47,22 @@ const byKind: Record<string, TemplateName> = {
 /** Templates that are not TypeScript: a script file of such a unit is still written as a function. */
 const notScript: ReadonlySet<TemplateName> = new Set(['style', 'migration']);
 
-/**
- * The file decides first (types, error class, page, component, handler, store, stylesheet, SQL
- * migration); then the module kind.
- */
+/** The file decides first, by the first rule its name matches; then the module kind. */
+const byFile: [RegExp, TemplateName][] = [
+	[/\.types\.ts$/, 'types'],
+	[/Error\.ts$/, 'error'],
+	[/^\+(page|layout)\.svelte$/, 'page'],
+	[/\.svelte$/, 'component'],
+	[/^\+server\.[jt]s$/, 'endpoint'],
+	[/\.svelte\.[jt]s$/, 'store'],
+	[/\.css$/, 'style'],
+	[/\.sql$/, 'migration']
+];
+
 export function templateFor(file: string, unit = ''): TemplateName {
 	const name = file.split('/').at(-1) ?? file;
-	if (name.endsWith('.types.ts')) return 'types';
-	if (/Error\.ts$/.test(name)) return 'error';
-	if (/^\+(page|layout)\.svelte$/.test(name)) return 'page';
-	if (name.endsWith('.svelte')) return 'component';
-	if (/^\+server\.[jt]s$/.test(name)) return 'endpoint';
-	if (/\.svelte\.[jt]s$/.test(name)) return 'store';
-	if (name.endsWith('.css')) return 'style';
-	if (name.endsWith('.sql')) return 'migration';
+	const named = byFile.find(([rule]) => rule.test(name));
+	if (named) return named[1];
 	const kind = byKind[unit.split('.')[1] ?? ''] ?? 'function';
 	return notScript.has(kind) && /\.[cm]?[jt]sx?$/.test(name) ? 'function' : kind;
 }

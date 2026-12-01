@@ -2,8 +2,8 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import type { ModuleTask } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { generatedContractTest, pendingContractCase } from './contractAssertionCases';
+import type { Loaded, Rule, TaskInput } from './stepBuildCli.types';
 import { storeRevisions, unbuilt } from './stepRevisions';
 import { saveFrozen } from './stepFrozen';
 import { implementTask, type Implemented } from './stepImplement';
@@ -11,16 +11,6 @@ import { checkScore, failedCheck } from './stepScore';
 import { runStepTask } from './stepTask';
 import { compileProof, reportPath } from './stepTypeOnly';
 import map from '../h12bs4-pilot-test-map.json';
-
-type TaskInput = {
-	module: string;
-	verificationFiles: string[];
-	instructions: string;
-	wantedContract: ModuleTask['wantedContract'] & { check?: { argv: string[] } };
-	check?: { argv: string[] };
-};
-type Rule = { workspace: string; sources: string[]; generated?: string };
-type Loaded = { input: TaskInput; file: string };
 
 /**
  * Rig: build the named units from locked task inputs in this checkout, one step at a time, then
