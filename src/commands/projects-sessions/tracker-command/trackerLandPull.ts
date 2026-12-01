@@ -119,8 +119,8 @@ function assertPull(
 	},
 	checkout: Checkout
 ) {
+	if (pr.isDraft) throw new ExpectedCliError('PR is a draft. Mark it ready for review before landing');
 	if (
-		pr.isDraft ||
 		pr.closingIssuesReferences.length ||
 		pr.state !== 'OPEN' ||
 		pr.headRefOid !== checkout.sha ||
