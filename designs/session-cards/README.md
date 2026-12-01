@@ -22,9 +22,10 @@ Each renders in light and dark with `bun run dev -- design render session-cards`
 
 | Card | In the chat | Expanded | States |
 | --- | --- | --- | --- |
-| Purchases: options | `PurchaseResults{Desktop,Phone}` | `PurchaseCompare{Desktop,Phone}` | `PurchaseStates` |
+| Purchases: options | `PurchaseResults{Desktop,Mac,Phone}` | `PurchaseCompare{Desktop,Phone}` | `PurchaseStates` |
 | Purchases: approval | `PurchaseApproval{Desktop,Mac,Phone}`, `PurchaseWaitingDesktop`, `PurchaseFaceIdPhone` | `PurchaseApprovalDetail{Desktop,Phone}` | `PurchaseStates` |
-| Purchases: receipt | `PurchaseReceipt{Desktop,Phone}` | `PurchaseReceiptDetail{Desktop,Phone}` | `PurchaseStates` |
+| Purchases: receipt | `PurchaseReceipt{Desktop,Mac,Phone}` | `PurchaseReceiptDetail{Desktop,Phone}` | `PurchaseStates` |
+| Purchases: product pictures | all purchase cards | all purchase expanded views | `PurchaseImageStates` |
 | Weather | `Weather{Desktop,Mac,Phone}` | `WeatherExpanded{Desktop,Phone}` | `WeatherStates` |
 | Maps: places | `MapPlaces{Desktop,Mac,Phone}` | `MapPlacesExpanded{Desktop,Phone}` | `MapStates` |
 | Maps: one place | `MapPlace{Desktop,Phone}` | `MapPlaceExpanded{Desktop,Phone}` | `MapStates` |
@@ -57,13 +58,20 @@ Buttons are not part of the payload. The client derives them from `kind`, `state
 ### Purchases
 
 ```ts
+// A picture of the product. Optional everywhere: send it only when the agent really has one for this product.
+type ProductImage = {
+	url: string; // served by the host app from its own cache, never a store or third-party hotlink
+	alt: string; // what the picture shows, for example "Tonal Hush 2 headphones in black"
+	source: { name: string; url: string }; // the page the picture came from, shown as a link in expanded views
+};
+
 type PurchaseOptions = SessionCard<'purchase.options', {
 	query: string;
 	checkedAt: string;
 	options: Array<{ // 1 to 6; the chat card shows 3
 		id: string;
 		name: string;
-		image?: { url: string; alt: string };
+		image?: ProductImage;
 		price: Money;
 		store: { name: string; url: string };
 		rating?: { value: number; count: number };
@@ -81,7 +89,7 @@ type PurchaseApproval = SessionCard<'purchase.approval', {
 	total: Money;
 	previousTotal?: Money; // set when the price changed and a new approval is needed
 	merchant: { name: string; url: string };
-	items: Array<{ name: string; quantity: number; price: Money }>;
+	items: Array<{ name: string; quantity: number; price: Money; image?: ProductImage }>;
 	delivery?: Money;
 	tax?: { amount: Money; included: boolean };
 	reason: string; // why the agent wants this, one or two sentences
@@ -99,7 +107,7 @@ type PurchaseReceipt = SessionCard<'purchase.receipt', {
 	status: 'ordered' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'refunded';
 	merchant: { name: string; url: string };
 	total: Money;
-	items: Array<{ name: string; quantity: number; price: Money }>;
+	items: Array<{ name: string; quantity: number; price: Money; image?: ProductImage }>;
 	paidAt: string;
 	payment: { label: string };
 	approvedBy: { label: string; at: string };
@@ -109,6 +117,27 @@ type PurchaseReceipt = SessionCard<'purchase.receipt', {
 	links: { order?: string; invoice?: string };
 }>;
 ```
+
+#### Product pictures
+
+Cards show the product picture whenever the payload has one.
+
+| Where | Size | Without `image` |
+| --- | --- | --- |
+| Results rows, Needs you list card | 56 px thumbnail | plain tile with a bag icon, so rows stay aligned |
+| Compare | 88 px tall column thumbnail on web and Mac, 56 px on iPhone | the same bag tile |
+| Open approval (asked, confirming, paying, price changed, over limit) and receipt (ordered, shipped, out for delivery, delivered) cards | large, full card width, 132 px tall | the large box is left out; the card closes up |
+| Closed approval (paid, declined, expired, failed) and refunded or cancelled receipt | 56 px thumbnail beside the product name | the bag tile |
+| Expanded approval and receipt | large, 176 px tall on web and Mac, 132 px on iPhone, with "Picture from …" linking to `source.url` | picture and link are both left out |
+
+- The whole product is always visible (`object-fit: contain`, never cropped) on a white tile, dimmed slightly in dark mode.
+- **Loading:** a flat skeleton in the final box, so nothing moves when the picture arrives (250 ms cross-fade, off with `prefers-reduced-motion`). Text, prices and buttons work at once; approving never waits for a picture.
+- **Did not load** (error, or nothing after 10 s): same box, neutral, with a crossed-picture icon; large boxes also say "Picture didn’t load". Never red. In expanded views the source link stays.
+- A card with several items shows the first item's picture on the card and in the large expanded box.
+- The host fetches the picture, not the client: https only, with size and time limits, JPEG, PNG or WebP only (no SVG from the web), re-encoded with metadata removed. This keeps the store from tracking the viewer. A picture that fails these checks counts as "did not load".
+- Take the picture from the product's own page. Never use a generated or look-alike picture: an approval must not show the wrong product.
+- Cost: no new paid API; the picture comes from the page the agent already visits. Whether a store's terms allow caching its pictures is not checked here; check in `syvmhk`.
+- Mock mode: fixtures ship the picture bytes inside the build (no network) and cover loaded, loading, did not load and no picture. The artboards use drawn sample pictures.
 
 Approval flow. The agent emits `purchase.approval` with `status: 'asked'`. The host app creates a normal needs-you ask from it, so the same request shows in the Needs you list (compact card with Approve and Decline, drawn in `PurchaseStates`) and in the chat. Approve on any surface starts a Vault phone approval: on web and Mac the card turns to "Confirm on your iPhone" with a countdown; on iPhone the Face ID sheet opens directly. Only after Face ID does the Vault release the card to the checkout runner; the agent and the card payload never see the card number. A changed total, a failed payment and an expired request each need a fresh approval. Taps that pay use the existing `money` confirm step.
 
