@@ -20,7 +20,7 @@ python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); json.dump({u:m[u] f
 if [ -n "${HARNESS_HARD_FROZEN:-}" ]; then
 	rm -rf "$out/pipeline"; cp -R "$HARNESS_HARD_FROZEN/pipeline" "$out/pipeline"; contracts=$?
 else
-	clean HARNESS_CONTRACT_KEEP_GOING=1 bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
+	clean HARNESS_CONTRACT_KEEP_GOING=1 HARNESS_CONTRACT_SMALL="${HARNESS_CONTRACT_SMALL:-1}" bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
 		--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-72}" --parallel "$wide" --from-scratch \
 		--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
 	contracts=$?
@@ -52,6 +52,15 @@ out, contracts, build, t0, t1, t2, *units = sys.argv[1:]
 def load(path):
     try: return json.load(open(path))
     except Exception: return None
+def contract_checks(path):
+    """How the contract stage's small calls went: rows written, passed first time, never passed."""
+    events = [json.loads(line) for line in open(path) if '"check-written"' in line] if os.path.exists(path) else []
+    last = {}
+    for event in events: last[(event['unit'], event['caseId'])] = event
+    return {'written': len(last), 'calls': len(events),
+            'passedFirst': sum(1 for event in events if event['attempt'] == 1 and event['ok']),
+            'unproven': sum(1 for event in last.values() if not event['ok']),
+            'browserRun': sum(1 for event in last.values() if event['lane'] == 'browser')}
 rows, cost = [], (load(out + '/pipeline/cost.json') or {}).get('reportedCostUsd', 0)
 for unit in units:
     r = load(f'{out}/build/{unit}.result.json')
@@ -67,6 +76,7 @@ summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
            'checksPassed': sum(row['stepPassed'] or 0 for row in rows), 'checksTotal': sum(row['rows'] or 0 for row in rows),
            'fixtures': {'written': len(fixtures), 'passedUnasked': sum(1 for event in fixtures if event.get('ok'))},
            'frozenFrom': os.environ.get('HARNESS_HARD_FROZEN') or None,
+           'contractChecks': contract_checks(out + '/pipeline/events.ndjson'),
            'minutes': round((int(t2) - int(t0)) / 60, 1), 'contractMinutes': round((int(t1) - int(t0)) / 60, 1),
            'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': round(cost, 2),
            'contractsExit': int(contracts), 'buildExit': int(build),

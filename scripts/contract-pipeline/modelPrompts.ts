@@ -137,6 +137,38 @@ export function sharedContractPrefix(modules: PlannedModule[], shapes: Published
 	);
 }
 
+/** Added to the writer prompt when each contract check is written in its own later call. */
+export const outlineNote =
+	'\n\nSMALL STEPS: this call only lists. Return the draft as usual, but in exampleTests give each row only caseId, state, kind, subject, title and lane (node or browser). Do not write arrange, call, assert, evidence or fixture: each row is written in its own later call and run by the script. Still list a row for every state, every declared error and every input with an explicit default.';
+
+/** One contract check: the listed row plus the source, nothing else to decide. */
+export function checkWriterPrompt(
+	scope: PipelineScope,
+	work: WriterWork,
+	listed: { row: object; states: unknown; behavior: unknown },
+	problem?: { row: object; diagnostic: string }
+): string {
+	const rules = writerInstructions.filter((line) => /\brows?\b|evidence/.test(line));
+	return prompt(
+		[
+			'Write exactly one row of the assertion table: the one in evidence.listed.row. Keep its caseId, state, kind, subject and title. Return the complete row with arrange, call, assert, evidence and fixture (null for a node row).',
+			...rules,
+			...(problem
+				? [
+						'The script built this row from your data and ran it against the real source; it did not pass. Correct the fixture, the action or the expected values from what the result shows, re-reading the source. Result: ' +
+							problem.diagnostic
+					]
+				: [])
+		],
+		{
+			listed,
+			previous: problem?.row,
+			sourceBindings: work.sourceBindings,
+			sources: scope.sources.get(work.unit.id)
+		}
+	);
+}
+
 function writerEvidence(scope: PipelineScope, work: WriterWork) {
 	const { unit } = work;
 	return {

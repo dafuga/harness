@@ -6,6 +6,7 @@ import { writerBatchPrompt, writerPrompt, writerSelfReviewPrompt } from './model
 import { completeBatches } from './partialSet';
 import { connectionUses } from './peerHandoffs';
 import { SonnetCallTimeout } from './modelCalls';
+import { smallWrite, smallWriteEnabled } from './smallWrite';
 import { saveDraft } from './pipelineArtifacts';
 import { orderBatch, pipelineBatches } from './pipelinePool';
 import { benchmarkDraftChangesSchema, draftChangesSchema } from './pipelineSchemas';
@@ -98,6 +99,7 @@ async function writeAndReview(
 	prompt: string,
 	run: PipelineRun
 ): Promise<Draft[]> {
+	if (smallWriteEnabled(batch)) return [await smallWrite(batch[0], prompt, run)];
 	const { unit, effort } = batch[0];
 	const unitCount = batch.length;
 	const ids = batch.map(({ unit }) => unit.id);

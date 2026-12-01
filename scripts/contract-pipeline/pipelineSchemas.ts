@@ -95,12 +95,32 @@ export const draftChangesSchema = z.strictObject({
 	changes: z.array(z.strictObject({ id, draft: contractDraftSchema })).max(13)
 });
 
-const completeAssertionRow = assertionRow.required();
+export const completeAssertionRow = assertionRow.required();
 const benchmarkDraft = contractDraftSchema.extend({
 	behavior: contractDraftSchema.shape.behavior.unwrap(),
 	sourceBindings: contractDraftSchema.shape.sourceBindings.unwrap(),
 	exampleTests: z.array(completeAssertionRow).min(1).max(30)
 });
+/** One contract check as the outline call lists it: what must be proven, not yet how. */
+export const outlineRow = z.strictObject({
+	caseId: id,
+	state: id,
+	kind: z.enum(['state', 'error', 'default']),
+	subject: text,
+	title: text,
+	lane: z.enum(['node', 'browser'])
+});
+export const outlineChangesSchema = z.strictObject({
+	changes: z
+		.array(
+			z.strictObject({
+				id,
+				draft: benchmarkDraft.extend({ exampleTests: z.array(outlineRow).min(1).max(30) })
+			})
+		)
+		.max(1)
+});
+
 export const benchmarkDraftChangesSchema = z.strictObject({
 	changes: z.array(z.strictObject({ id, draft: benchmarkDraft })).max(13)
 });
