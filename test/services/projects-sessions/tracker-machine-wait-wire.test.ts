@@ -83,41 +83,31 @@ async function proveWire(
 	});
 	await fixtureActions(hub).block(secondary);
 	await new TrackerSpokeSyncService({ ...link, store: spoke.store }).pull();
-	const tick = trackerMachineWaitTick(hub, join(root, 'empty-hub.sqlite'))!;
-	const item = () =>
-		hubDb.prepare('SELECT status, auto, launch_target FROM items WHERE id = ?').get(itemId);
-	const supervisor = new TrackerSupervisorService(hub, {
-		intervalMs: 60_000,
-		ticks: { dispatch: async () => {} }
+	await proveReceiptTransition({
+		queue,
+		hub,
+		tick: trackerMachineWaitTick(hub, join(root, 'empty-hub.sqlite'))!,
+		send: () => spoke.telemetry!(signal)
 	});
-	await proveReceiptTransition({ queue, item, tick, send: () => spoke.telemetry!(signal) });
-	const controller = new AbortController();
-	const running = supervisor.run(controller.signal);
-	try {
-		writeReceipt(queue);
-		await spoke.telemetry!(signal);
-		await vi.waitFor(() =>
-			expect(item()).toMatchObject({ status: 'open', launch_target: primary })
-		);
-	} finally {
-		controller.abort();
-		await running;
-	}
 	expect(runner.start).not.toHaveBeenCalled();
 }
 
 async function proveReceiptTransition({
 	queue,
-	item,
+	hub,
 	tick,
 	send
 }: {
 	queue: DatabaseSync;
-	item: () => unknown;
+	hub: TrackerNativeRuntimeService;
 	tick: (signal: AbortSignal) => Promise<void>;
 	send: () => Promise<void>;
 }) {
 	const signal = new AbortController().signal;
+	const query = hub.store.database.prepare(
+		'SELECT status, auto, launch_target FROM items WHERE id = ?'
+	);
+	const item = () => query.get(itemId);
 	await send();
 	await tick(signal);
 	expect(item()).toMatchObject({ status: 'blocked', auto: null });
@@ -126,4 +116,21 @@ async function proveReceiptTransition({
 	await send();
 	await tick(signal);
 	expect(item()).toMatchObject({ status: 'blocked', auto: null });
+
+	const supervisor = new TrackerSupervisorService(hub, {
+		intervalMs: 60_000,
+		ticks: { dispatch: async () => {} }
+	});
+	const controller = new AbortController();
+	const running = supervisor.run(controller.signal);
+	try {
+		writeReceipt(queue);
+		await send();
+		await vi.waitFor(() =>
+			expect(item()).toMatchObject({ status: 'open', launch_target: primary })
+		);
+	} finally {
+		controller.abort();
+		await running;
+	}
 }
