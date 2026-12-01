@@ -156,9 +156,12 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 		let spent = { calls: result.calls, costUsd: result.costUsd };
 		const limit = Number(process.env.HARNESS_IMPLEMENT_ROUNDS ?? 2);
 		let rounds = 0;
-		while ((result.failed.length || result.assembly) && rounds < limit) {
+		// A check nothing could decide is not Haiku's to repair: no change to the code decides it.
+		const open = (run: StepTaskResult) =>
+			run.failed.filter((row) => !row.diagnostic?.startsWith('undecided:'));
+		while ((open(result).length || result.assembly) && rounds < limit) {
 			rounds++;
-			const failures = result.failed
+			const failures = open(result)
 				.map(
 					(row) => `CHECK ${row.name}\nCHECK AS WRITTEN:\n${row.body}\nRESULT:\n${row.diagnostic}`
 				)
