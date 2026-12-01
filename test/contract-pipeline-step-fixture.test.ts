@@ -6,7 +6,11 @@ import { assertionOperands } from '../scripts/contract-pipeline/contractAssertio
 import { readSkeleton } from '../scripts/contract-pipeline/stepAssemble';
 import { buildCase } from '../scripts/contract-pipeline/stepCase';
 import type { StepCheck } from '../scripts/contract-pipeline/stepCheck';
-import { fixtureBody, type RowFixture } from '../scripts/contract-pipeline/stepFixture';
+import {
+	fixtureBody,
+	placeFixtures,
+	type RowFixture
+} from '../scripts/contract-pipeline/stepFixture';
 
 const fixture: RowFixture = {
 	file: 'src/components/Search.svelte',
@@ -134,4 +138,18 @@ it('hands a failed fixture test and its result to the model as the starting poin
 	expect(prompts[0]).toContain('fill("orphan")');
 	expect(outcome.ok).toBe(true);
 	expect(outcome.attempts).toBe(1);
+});
+
+it('sets the fixture file to the one component the unit owns', () => {
+	const rows = [{ fixture: { ...fixture, file: 'Search.svelte' } }, { fixture: null }];
+	placeFixtures(rows, 'packages/reports', [
+		'packages/reports/src/components/Search.svelte',
+		'packages/reports/src/components/search.ts'
+	]);
+	expect(rows[0].fixture?.file).toBe('src/components/Search.svelte');
+	placeFixtures(rows, 'packages/reports', [
+		'packages/reports/src/a/A.svelte',
+		'packages/reports/src/a/B.svelte'
+	]);
+	expect(rows[0].fixture?.file).toBe('src/components/Search.svelte');
 });

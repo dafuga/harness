@@ -15,10 +15,17 @@ mkdir -p "$out"; t0=$(date +%s)
 # The map may cover more modules than this run: keep the selected ones.
 python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); json.dump({u:m[u] for u in sys.argv[3:]},open(sys.argv[2],"w"),indent=1)' \
 	"$vmap" "$out/verification.json" "$@" && vmap="$out/verification.json"
-clean HARNESS_CONTRACT_KEEP_GOING=1 bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
-	--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-72}" --parallel "$wide" --from-scratch \
-	--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
-contracts=$?; t1=$(date +%s)
+# HARNESS_HARD_FROZEN names an earlier run: its contracts are reused as they are, so two runs that
+# differ only on the build side are measured on the same contract checks.
+if [ -n "${HARNESS_HARD_FROZEN:-}" ]; then
+	rm -rf "$out/pipeline"; cp -R "$HARNESS_HARD_FROZEN/pipeline" "$out/pipeline"; contracts=$?
+else
+	clean HARNESS_CONTRACT_KEEP_GOING=1 bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
+		--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-72}" --parallel "$wide" --from-scratch \
+		--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
+	contracts=$?
+fi
+t1=$(date +%s)
 build=1
 # One contract that failed does not stop the set: every published task is still built.
 if [ -d "$out/pipeline/tasks" ]; then
@@ -54,7 +61,12 @@ for unit in units:
                  'why': r.get('why') if r else 'no build result'})
     cost += (r or {}).get('costUsd', 0)
 review = load(out + '/pipeline/opus-map-review.json')
+fixtures = [json.loads(line) for line in open(out + '/build/events.ndjson')
+            if '"fixture-result"' in line] if os.path.exists(out + '/build/events.ndjson') else []
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
+           'checksPassed': sum(row['stepPassed'] or 0 for row in rows), 'checksTotal': sum(row['rows'] or 0 for row in rows),
+           'fixtures': {'written': len(fixtures), 'passedUnasked': sum(1 for event in fixtures if event.get('ok'))},
+           'frozenFrom': os.environ.get('HARNESS_HARD_FROZEN') or None,
            'minutes': round((int(t2) - int(t0)) / 60, 1), 'contractMinutes': round((int(t1) - int(t0)) / 60, 1),
            'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': round(cost, 2),
            'contractsExit': int(contracts), 'buildExit': int(build),

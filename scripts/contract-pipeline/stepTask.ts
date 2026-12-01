@@ -15,6 +15,7 @@ import type { StepAsk } from './stepAsk';
 import { stepBuild, type StepBuildResult } from './stepBuild';
 import { stepWorkspace, vitestStepCheck, type StepCheck } from './stepCheck';
 import { dependencySources } from './stepContext';
+import { placeFixtures } from './stepFixture';
 import { stepSystemPrompt, type StepRow } from './stepPrompts';
 import { typedStepCheck, typeOnlyNote, typeOnlyUnit } from './stepTypeCheck';
 
@@ -76,6 +77,7 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 	const skeleton = readSkeleton(current, assertionOperands(current));
 	if (skeleton.cases.length !== details.exampleTests.length)
 		throw new Error('The locked rows and the skeleton tests differ in number.');
+	placeFixtures(details.exampleTests, stepWorkspace(testPath), owned(task));
 	if (typeOnlyUnit(cwd, owned(task)))
 		for (const row of details.exampleTests)
 			row.guidance = [typeOnlyNote, row.guidance].filter(Boolean).join(' ');
