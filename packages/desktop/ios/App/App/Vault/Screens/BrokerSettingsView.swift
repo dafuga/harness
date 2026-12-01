@@ -6,6 +6,7 @@ struct BrokerSettingsView: View {
     @Binding var alertsEnabled: Bool
     @State private var publicEnrollment: PublicEnrollment?
     @State private var showPairing = false
+    @State private var showRecoverySetup = false
     @State private var moveAvailable = false
 
     var body: some View {
@@ -36,6 +37,29 @@ struct BrokerSettingsView: View {
                 }
                 Section("Encrypted backup") {
                     let approvers = model.connections.filter { $0.configuration.role == .approver }
+                    if let recovery = model.recoveryBackup {
+                        LabeledContent("Offline recovery backup") {
+                            Text(Date(timeIntervalSince1970: TimeInterval(recovery.lastBackedUpAt) / 1_000)
+                                .formatted(date: .abbreviated, time: .shortened))
+                                .foregroundStyle(.secondary)
+                        }
+                        NavigationLink("Update recovery backup") {
+                            UpdateRecoveryBackupView(model: model)
+                        }
+                        .disabled(approvers.isEmpty)
+                        Button("Create new recovery key") { showRecoverySetup = true }
+                            .disabled(approvers.isEmpty || model.workInProgress)
+                    } else {
+                        Button("Set up offline recovery key", systemImage: "key.fill") { showRecoverySetup = true }
+                            .disabled(approvers.isEmpty || model.workInProgress)
+                            .accessibilityIdentifier("settings-setup-recovery-key")
+                    }
+                    NavigationLink("Restore with recovery key") {
+                        BackupBrokerSelection(connections: model.connections) { connection in
+                            RestoreWithRecoveryKeyView(model: model, connection: connection)
+                        }
+                    }
+                    .disabled(model.connections.isEmpty)
                     NavigationLink("Export backup") {
                         BackupBrokerSelection(connections: approvers) { connection in
                             ExportBackupView(model: model, connection: connection)
@@ -60,6 +84,7 @@ struct BrokerSettingsView: View {
             .navigationTitle("Settings")
             .modifier(CredentialVaultMoveAvailability(model: model, available: $moveAvailable))
             .sheet(isPresented: $showPairing) { PairingView(model: model) }
+            .sheet(isPresented: $showRecoverySetup) { RecoveryKeySetupView(model: model) }
             .sheet(item: $publicEnrollment) { enrollment in
                 EnrollmentView(enrollment: enrollment)
             }

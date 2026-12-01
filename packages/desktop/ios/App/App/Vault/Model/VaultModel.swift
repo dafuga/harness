@@ -24,6 +24,8 @@ protocol DeviceBroker {
     func completeImport(_ completion: PasswordImportCompletion, sign: BrokerClient.Sign) async throws
     func upload(_ blob: Data, recipientID: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws
     func download(sign: BrokerClient.Sign) async throws -> Data
+    func uploadRecoveryBackup(_ blob: Data, sign: BrokerClient.Sign) async throws -> BackupVersionInfo?
+    func downloadRecoveryBackup(versionID: String?, sign: BrokerClient.Sign) async throws -> BackupDownload
 }
 
 @available(iOS 17.0, *)
@@ -41,8 +43,16 @@ final class VaultModel {
     var connections: [BrokerConnection]
     var importReceipts: [StoredImportReceipt] = []
     var entries: [EntryLabel] = []
+    var recoveryBackup: RecoveryBackupMetadata?
+    var showRecoverySetupPrompt = false
     var error: String?
     var workInProgress = false
+
+    var shouldOfferRecoverySetup: Bool {
+        VaultRecoveryBackup.shouldOfferForExistingVault(
+            entryCount: entries.count, hasRecoveryBackup: recoveryBackup != nil
+        )
+    }
 
     init(
         vault: (any VaultStorage)? = nil,
@@ -109,6 +119,7 @@ final class VaultModel {
     func loadEntries() throws {
         entries = try vault.labels().sorted { $0.service.localizedStandardCompare($1.service) == .orderedAscending }
         importReceipts = try vault.importReceipts()
+        recoveryBackup = try vault.recoveryBackupMetadata()
     }
 
     @discardableResult

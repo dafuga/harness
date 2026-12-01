@@ -6,26 +6,57 @@ struct EntriesView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var editing: VaultEntry?
     @State private var deleting: EntryLabel?
+    @State private var showRecoverySetup = false
+    @State private var showRecoveryRestore = false
 
     var body: some View {
         NavigationStack {
             Group {
                 if model.entries.isEmpty {
-                    ContentUnavailableView("Your vault is empty", systemImage: "lock",
-                        description: Text("Add a credential using the service name your broker requests."))
+                    ContentUnavailableView {
+                        Label("Your vault is empty", systemImage: "lock")
+                    } description: {
+                        Text("Add a credential using the service name your broker requests.")
+                    } actions: {
+                        if !model.connections.isEmpty {
+                            Button("Restore with recovery key") { showRecoveryRestore = true }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("empty-restore-recovery-key")
+                        }
+                    }
                 } else {
-                    List(model.entries) { label in
-                        Button {
-                            Task {
-                                if let entry = await model.read(label), scenePhase != .background {
-                                    editing = entry
+                    List {
+                        if model.shouldOfferRecoverySetup {
+                            Section {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Label("Set up an offline recovery key", systemImage: "key.fill")
+                                        .font(.headline)
+                                    Text("Protect your existing logins in case you lose this iPhone or reset Face ID.")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                    Button("Set up recovery key") { showRecoverySetup = true }
+                                        .buttonStyle(.borderedProminent)
+                                        .accessibilityIdentifier("offer-recovery-key-setup")
+                                        .padding(.top, 2)
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                        Section {
+                            ForEach(model.entries) { label in
+                                Button {
+                                    Task {
+                                        if let entry = await model.read(label), scenePhase != .background {
+                                            editing = entry
+                                        }
+                                    }
+                                } label: {
+                                    Label(label.service, systemImage: "lock")
+                                }
+                                .swipeActions {
+                                    Button("Delete", role: .destructive) { deleting = label }
                                 }
                             }
-                        } label: {
-                            Label(label.service, systemImage: "lock")
-                        }
-                        .swipeActions {
-                            Button("Delete", role: .destructive) { deleting = label }
                         }
                     }
                 }
@@ -41,6 +72,16 @@ struct EntriesView: View {
             }
             .sheet(item: $editing) { entry in
                 EntryEditor(model: model, entry: entry)
+            }
+            .sheet(isPresented: $showRecoverySetup) {
+                RecoveryKeySetupView(model: model)
+            }
+            .sheet(isPresented: $showRecoveryRestore) {
+                NavigationStack {
+                    BackupBrokerSelection(connections: model.connections) { connection in
+                        RestoreWithRecoveryKeyView(model: model, connection: connection)
+                    }
+                }
             }
             .confirmationDialog("Delete this vault entry?", isPresented: Binding(
                 get: { deleting != nil },
