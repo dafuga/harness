@@ -15,7 +15,7 @@ async function home(page: Page, width: number) {
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
-	await Promise.all([waitForHubStatus(page, '/api/hub-home', 200), page.goto('/')]);
+	await Promise.all([waitForHubStatus(page, '/api/hub-home', 200), page.goto('/?page=tasks')]);
 	await expect(strip(page)).toContainText('64%');
 	return fixture;
 }
