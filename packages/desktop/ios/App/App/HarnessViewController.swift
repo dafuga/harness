@@ -31,8 +31,11 @@ class HarnessViewController: CAPBridgeViewController {
             return HarnessVaultPlugin.present(on: self, pairing: offer)
         }
         #if DEBUG && targetEnvironment(simulator)
-        // UI checks open the Vault over synthetic requests without driving the web view.
-        if ProcessInfo.processInfo.arguments.contains("--vault-ui-test") { HarnessVaultPlugin.present(on: self) }
+        // UI checks open the Vault over synthetic requests, or empty with the move offered, without driving the web view.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--vault-ui-test") || arguments.contains("--vault-move-fixture") {
+            HarnessVaultPlugin.present(on: self)
+        }
         #endif
     }
 }

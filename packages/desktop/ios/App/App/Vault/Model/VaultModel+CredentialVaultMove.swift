@@ -22,7 +22,11 @@ extension VaultModel {
 
     /// Whether the move can be offered. Asks for no Face ID.
     var credentialVaultMoveAvailable: Bool {
-        harnessVaultIsUnused && CredentialVaultLegacyStore().hasItems
+        #if DEBUG && targetEnvironment(simulator)
+        // UI checks see the offer without the other app's data.
+        if ProcessInfo.processInfo.arguments.contains("--vault-move-fixture") { return harnessVaultIsUnused }
+        #endif
+        return harnessVaultIsUnused && CredentialVaultLegacyStore().hasItems
     }
 
     /// What to tell the person when nothing was moved; nil when it worked or Face ID was cancelled.

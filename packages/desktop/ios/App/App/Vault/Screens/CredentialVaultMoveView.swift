@@ -12,10 +12,11 @@ struct CredentialVaultMoveView: View {
         ContentUnavailableView {
             Label("Move your Vault to Harness", systemImage: "arrow.right.circle")
         } description: {
-            Text("Harness can take over from the Credential Vault app on this iPhone, with the same computers and saved logins. It asks for Face ID once, and Credential Vault stays as it is.")
+            Text("Harness can take over from the Credential Vault app on this iPhone, keeping the same computers and saved logins. It asks for Face ID once and leaves Credential Vault as it is.")
         } actions: {
             Button("Move from Credential Vault", action: move)
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(moving || model.workInProgress)
                 .accessibilityIdentifier("move-credential-vault")
             if moving { ProgressView("Moving") }
@@ -23,6 +24,7 @@ struct CredentialVaultMoveView: View {
                 Text(failure)
                     .font(.footnote)
                     .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
                     .accessibilityIdentifier("move-credential-vault-error")
             }
         }
