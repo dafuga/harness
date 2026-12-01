@@ -1447,7 +1447,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "b6c75e3fb307c74e682680ac0aa0e67d7c89059d9c086ee4bb7fe366bd163822",
+				"contract_sha256": "8efa2cf2434c0acc57f550020edaa4169af93e7699e0b98970a4ee58c0cf2598",
 				"status": "review-complete",
 				"readyForKits": true,
 				"opusSpotCheck": "pass"
@@ -1667,7 +1667,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "a2be18c04d3b0316773db1239761edfdd6eb913dad00f88e0e4d9320b4d36c87",
+				"contract_sha256": "3b195929245765f91696f4db6e1598cbff962dc4498544011b3c8a0caf0a7bb5",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -2019,7 +2019,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "8a4d19d0ba7e75a2fa47eac515d2744707f352342ba8b4006599c00e7cc9c7fa",
+				"contract_sha256": "210fb1c35e3b25699c94a256653ee507c07f573d449b7928deb5552f938b8fc0",
 				"status": "review-complete",
 				"readyForKits": true
 			}

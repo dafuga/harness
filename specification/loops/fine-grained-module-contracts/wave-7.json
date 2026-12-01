@@ -191,7 +191,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "553fcc8756d1784de55b3ff0a87583d06fca0c11aa99adfdf0e6be9343f15729",
+				"contract_sha256": "2435d44497db8b251782982e759ca65ec4610b3256776db34a8cca24940a62a5",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -311,7 +311,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "a59ef41be78007d65caac836137d10cdcd8d15405a3ba3b99de2327a963f3545",
+				"contract_sha256": "c2dac02c15c2ffe3e9406e6f0e1021a72fdf0ee835b02fa596eb42b30d9912c0",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -343,7 +343,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "3b3a6eb944eee6fca0bb7d62342e5d854cc54dda6423750ae9d1367f2d8ff9f6",
+				"contract_sha256": "f3f0f1453237a567573e72a695c05f7bf897cba55279bcb77937a9f62ca1100f",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -436,7 +436,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "4edb98afbf7ec7b9abeb9b82a98ee59217ac864bad07783913445a62a0009906",
+				"contract_sha256": "a8f76c92e0ee9ae3541beb6df447a3fce88067edd975a635e7ae937e2374f052",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -579,7 +579,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "1525746e8695c6198e840e965547c716d4f7cacf0d8c1694d98d82473a1cba63",
+				"contract_sha256": "a2c17d3286bec8721825b2ade725b0d6be1388d840e5f0398b0e101208b76433",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -607,7 +607,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "1fc154a54a9b4277173c46011d307a5a7a6719afcb32a3268bf030caf2b0e0ae",
+				"contract_sha256": "76a0f09f1c6c784ffc36f73d804b32784325a6d84a15d68945ee14d877c853fc",
 				"status": "review-complete",
 				"readyForKits": true
 			}
