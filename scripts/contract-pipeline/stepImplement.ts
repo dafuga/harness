@@ -8,6 +8,7 @@ import { askStep } from './stepAsk';
 import { importLines, unresolvedImports } from './stepImports';
 import { dependencySources } from './stepContext';
 import { loadFrozen, runFrozen } from './stepFrozen';
+import { templateFor, templates } from './stepTemplates';
 import { judge, type Judged } from './stepTester';
 import {
 	meteredAsk,
@@ -32,25 +33,6 @@ const rules = [
 	'A .svelte file is Svelte 5: props with $props(), state with $state(), derived values with $derived(), callbacks as function props. A .ts file is strict TypeScript.',
 	'Keep it small and direct. No placeholder, no TODO, no code the contract does not ask for.'
 ];
-
-/** One starting shape per kind of file; the contract fills it in. */
-const templates: Record<string, string> = {
-	types:
-		'// Types only: export type / export interface with every field, optional mark and literal union the contract names. No runtime code.',
-	error:
-		'export class NameError extends Error {\n\tconstructor(message: string) {\n\t\tsuper(message);\n\t\tthis.name = "NameError";\n\t}\n}',
-	component:
-		'<script lang="ts">\n\t// imports from the dependencies\n\tinterface Props {\n\t\t// every prop the contract names, with its type\n\t}\n\tlet { /* props with their defaults; $bindable() for a two-way prop */ }: Props = $props();\n\t// $state and $derived values, then one function per user action\n</script>\n\n<!-- markup: every role, label, class, attribute and text the contract checks read; handlers as onclick={...} -->',
-	code: '// imports from the dependencies and from the other files of this module\nexport class Name {\n\tconstructor(/* what the contract inputs name */) {}\n\t// one public method per contract output: validate first, throw the contract error class with its exact message, then do the work\n}'
-};
-export const templateFor = (name: string) =>
-	name.endsWith('.types.ts')
-		? 'types'
-		: /Error\.ts$/.test(name)
-			? 'error'
-			: name.endsWith('.svelte')
-				? 'component'
-				: 'code';
 
 export interface Implemented {
 	result: StepTaskResult;
@@ -130,7 +112,10 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 					...others.map(({ name, text }) => `--- ${name}\n${text}`),
 					...(current
 						? ['Your current version of ' + file + ':', current]
-						: ['Start from this shape for this kind of file:', templates[templateFor(file)]]),
+						: [
+								'Start from this shape for this kind of file:',
+								templates[templateFor(file, task.module.id)]
+							]),
 					...(failures
 						? [
 								'These contract checks were run against your files and did not pass. The checks state the contract; correct your code where it differs from the contract, and return the complete file (unchanged if this file is not the cause).',
@@ -198,7 +183,7 @@ export async function implementTask(options: StepTaskOptions): Promise<Implement
 				judged?.undecided.length ??
 				(frozen ? details.exampleTests.length - frozen.proven.length : 0),
 			judged,
-			templates: [...new Set(files.map(templateFor))],
+			templates: [...new Set(files.map((file) => templateFor(file, task.module.id)))],
 			restore
 		};
 	} catch (error) {

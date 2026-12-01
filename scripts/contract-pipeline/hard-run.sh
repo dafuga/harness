@@ -67,7 +67,9 @@ def contract_checks(path):
 rows, cost = [], (load(out + '/pipeline/cost.json') or {}).get('reportedCostUsd', 0)
 for unit in units:
     r = load(f'{out}/build/{unit}.result.json')
-    rows.append({'unit': unit, 'pass': bool(r and r.get('nativePass')), 'rows': r and r.get('rows'),
+    implemented = bool(r and str(r.get('implementedBy', '')).startswith('haiku'))
+    rows.append({'unit': unit, 'pass': bool(r and r.get('contractPass' if implemented else 'nativePass')),
+                 'declaredCheckPass': r and r.get('nativePass'), 'judged': r and r.get('judged'), 'rows': r and r.get('rows'),
                  'stepPassed': r and r.get('stepPassed'), 'failed': r and r.get('failed'),
                  'proof': r and r.get('proof'), 'implementedBy': r and r.get('implementedBy'), 'implementRounds': r and r.get('implementRounds'),
                  'hiddenTests': r and r.get('hiddenTests') and {k: r['hiddenTests'].get(k) for k in ('ok', 'passed', 'total', 'failed', 'files')},
@@ -80,6 +82,8 @@ review = load(out + '/pipeline/opus-map-review.json')
 fixtures = [json.loads(line) for line in open(out + '/build/events.ndjson')
             if '"fixture-result"' in line] if os.path.exists(out + '/build/events.ndjson') else []
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
+           'passMeans': 'every contract check decided and passed (declared pilot check and existing unit tests are reported per module)',
+           'existingTestsAllPass': sum(1 for row in rows if (row['hiddenTests'] or {}).get('ok')),
            'checksPassed': sum(row['stepPassed'] or 0 for row in rows), 'checksTotal': sum(row['rows'] or 0 for row in rows),
            'fixtures': {'written': len(fixtures), 'passedUnasked': sum(1 for event in fixtures if event.get('ok'))},
            'implementedBy': 'haiku (existing code withheld)' if os.environ.get('HARNESS_STEP_IMPLEMENT') == '1' else 'existing code',

@@ -164,6 +164,8 @@ async function finishUnit(
 		costUsd: Number(built.costUsd.toFixed(4)),
 		buildSeconds: Math.round(buildMs / 100) / 10,
 		nativePass: check?.exitCode === 0 || proof?.ok === true,
+		// When the model implements, the contract checks decide: all passed, none left undecided.
+		contractPass: !built.failed.length && !built.assembly && !run.implemented?.undecided,
 		checkSeconds: check?.seconds,
 		checkTail: check && check.exitCode !== 0 && !proof?.ok ? check.tail : undefined
 	};
