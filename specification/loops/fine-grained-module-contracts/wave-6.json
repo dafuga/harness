@@ -586,7 +586,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "5142ea1374f68ebac0fc3a15f67b800955510a80e54e45a9d762d707ecf1881a",
+				"contract_sha256": "50024b07f5dd2406d195c550585443796434f7763bbeafdf8d43adf96ba70d94",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -2226,7 +2226,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "bcde5ff98529cd981cc920390fc852c008f0403dd857425c180087cc15920da2",
+				"contract_sha256": "832b355fb8c2dc8a5115fb6cbfc12e8c2efd205fc5a0c4be7da78158c0f05c6f",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -2263,7 +2263,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "b0352baac21108913e26f1b6723fd0987770482ab50e81b601c17391ec26a1b4",
+				"contract_sha256": "11991e87628006223d1c0f935b8a75ac3e14e2e0cac54aedffd3a679b0a9c0b7",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -2290,7 +2290,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "f7a3d76c527638aec2e2d4e9e08d041303dd0fdaf9000997d78402f671425b9a",
+				"contract_sha256": "35a3e6b0f2e022040173aad811df6190a2acda25a68279fddb37be0e92514c20",
 				"status": "review-complete",
 				"readyForKits": true
 			}
@@ -2595,7 +2595,7 @@
 				"reviewed_at": "2026-11-30T21:21:18Z",
 				"verdict": "pass",
 				"source": "dafuga/harness d2c0c10490",
-				"contract_sha256": "af3dc3931a3f7af85a1be2a33e57fd26b24e87a8036dc79adcc9c8bf494175f0",
+				"contract_sha256": "d7ae1fc113f18f7dd7b06f6e62497f5e91d4b485add869835de0a8faf090b1cd",
 				"status": "review-complete",
 				"readyForKits": true
 			}

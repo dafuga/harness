@@ -13,15 +13,15 @@ types, styles, migrations, native tools, and other units outside the example tes
 
 | Wave              | Contracts | States | Skipped | Author                                     |
 | ----------------- | --------: | -----: | ------: | ------------------------------------------ |
-| [H1](wave-1.json) |        59 |    279 |       1 | Sonnet 5.5                                 |
-| [H2](wave-2.json) |        80 |    512 |       0 | Sonnet 5.5, updated by Codex Sol           |
-| [H3](wave-3.json) |       122 |    939 |       6 | Sonnet 5.5                                 |
-| [H4](wave-4.json) |       117 |    825 |      18 | Sonnet 5.5                                 |
+| [H1](wave-1.json) |        59 |    372 |       1 | Sonnet 5.5                                 |
+| [H2](wave-2.json) |        80 |    577 |       0 | Sonnet 5.5, updated by Codex Sol           |
+| [H3](wave-3.json) |       122 |  1,067 |       6 | Sonnet 5.5                                 |
+| [H4](wave-4.json) |       117 |    857 |      18 | Sonnet 5.5                                 |
 | [H5](wave-5.json) |       112 |    347 |      16 | Codex Sol and 9 recovered Sonnet contracts |
 | [H6](wave-6.json) |       101 |    247 |      24 | Codex Sol                                  |
 | [H7](wave-7.json) |        27 |     59 |      47 | Codex Sol                                  |
 | [H8](wave-8.json) |       193 |    970 |       3 | Sonnet 5.5                                 |
-| Total             |       811 |  4,178 |     115 |                                            |
+| Total             |       811 |  4,496 |     115 |                                            |
 
 Of the 2,640 active units in the pinned registry, 2,056 already appear in a checked-in scenario.
 The module coordinator's earlier contracts account for 152 more, and these waves account for
@@ -107,3 +107,35 @@ review after repair. Opus 5.5 spot-checked 19 random passing contracts: 18 passe
 and one with a missing import path were repaired and passed another Sonnet review. The reviews
 read the source and ran no test suites. Each `review.contract_sha256` is the SHA-256 of the
 contract without its `review` key, as compact JSON with sorted keys.
+
+## Recheck of 97 older H1 to H4 reviews
+
+On 1 December 2026, 97 passing contracts still rested on reviews of older source: 65 had source or
+dependency changes and 32 reused an earlier Opus receipt without a new check. All 97 were reviewed
+against `f0fc7c0fda` by Sonnet 5.5, with added attention to error classes and messages, defaults,
+normalization, dedup branches, real dependencies and exact assertion operands.
+
+- The first review passed 18 and failed 79, mostly for unasserted branches and import or mock paths
+  that did not resolve from the test location.
+- Sonnet 5.5 repaired the failures. A repaired text passed only after a Sonnet session that did
+  not write it reviewed the whole contract. Several contracts needed more than one round.
+- Opus 5.5 spot-checked 10 passing contracts: 9 passed. The failed fixture, and one claim that
+  another contract never exercised, were repaired and reviewed again.
+- All 97 now pass: 79 with repaired text and 18 unchanged.
+
+The reviews read the source and ran read-only probes. No test suites ran.
+
+Known source defects are not asserted as correct behaviour:
+
+- A recurring result with `at: null` leaves the occurrence history `pending`.
+  `finishTrackerOccurrence` always sets `at`, so this needs a result supplied another way.
+- `XTabReader` does not recheck the page address before it selects a tab or collects posts
+  (Tracker item `ckcadm`).
+- The follow-up filter treats "Thank you so much for the update." as a request.
+
+The `service.projects-sessions-tracker-native-runtime` unit owns far more source than its contract
+covers, which is only the main class. It needs smaller units before that code has contracts.
+
+This recheck also rewrote 20 receipt hashes in other contracts that had hashed non-ASCII text
+unescaped. Each old hash matched the current text, and the new one escapes it, as the kit
+eligibility check does.
