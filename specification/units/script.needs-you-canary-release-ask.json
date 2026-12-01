@@ -45,7 +45,7 @@
 			},
 			{
 				"name": "releaseAskArgs",
-				"type": "string[]"
+				"type": "string[] | undefined"
 			}
 		],
 		"errors": [],
@@ -86,7 +86,7 @@
 				"outputs": [
 					{
 						"name": "releaseAskArgs",
-						"type": "string[]"
+						"type": "string[] | undefined"
 					}
 				],
 				"errors": [],
