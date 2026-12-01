@@ -41,11 +41,8 @@ export function trackerCosRound(
 			lastRun = now();
 			workstreams = urgentWorkstreamAlerts(store, lastRun);
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
-			const inbox = freshCosInbox(
-				store,
-				alerts().filter(({ kind }) => kind !== 'missing'),
-				now()
-			);
+			const present = alerts().filter(({ kind }) => kind !== 'missing');
+			const inbox = freshCosInbox(store, present, now());
 			const deliverable = inbox.open;
 			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
 			recordCosReceipts(
