@@ -3,6 +3,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
 import { watchCosDelivery } from './trackerCosDelivery';
+import { freshCosInbox, recordFoldedReceipts } from './trackerCosFreshness';
 import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
@@ -32,11 +33,16 @@ export function trackerCosRound(
 			if (!urgent && now() - lastRun < interval) return;
 			lastRun = now();
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
+			const inbox = freshCosInbox(
+				store,
+				alerts().filter(({ kind }) => kind !== 'missing'),
+				now()
+			);
+			const deliverable = inbox.open;
 			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
-			const deliverable = alerts().filter(({ kind }) => kind !== 'missing');
 			recordCosReceipts(
 				store,
-				unsentCosAlerts(store, raised().filter(acknowledged())),
+				[...unsentCosAlerts(store, raised().filter(acknowledged())), ...inbox.retired],
 				deliverable
 			);
 			const pending = unsentCosAlerts(store, deliverable);
@@ -54,6 +60,7 @@ export function trackerCosRound(
 			const open = deliverable.filter((alert) => !acknowledgedNow(alert));
 			watchCosDelivery(store, unsentCosAlerts(store, open), now());
 			await sendWatchdogAlerts(store, driver, open, signal);
+			recordFoldedReceipts(store, inbox);
 		}
 	};
 }

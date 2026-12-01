@@ -38,7 +38,7 @@ export async function sendWatchdogAlerts(
 	signal: AbortSignal
 ): Promise<void> {
 	const unsent = unsentCosAlerts(store, alerts).sort(
-		(a, b) => alertRank(a) - alertRank(b) || a.at - b.at
+		(a, b) => alertRank(a) - alertRank(b) || (a.queued_at ?? a.at) - (b.queued_at ?? b.at)
 	);
 	const batch = driver.selectBatch?.(unsent) ?? unsent.slice(0, driver.batchLimit ?? batchSize);
 	if (!batch.length) return;
@@ -72,6 +72,11 @@ export function cosReceiptReference(alert: TrackerWatchdogAlert): string {
 		.update(messageReceiptKey(alert) ?? alert.id)
 		.digest('hex')
 		.slice(0, 24);
+}
+
+/** @pure True for a message whose receipt follows its text instead of its queue ID. */
+export function cosMessageVersioned(alert: TrackerWatchdogAlert): boolean {
+	return messageReceiptKey(alert) !== undefined;
 }
 
 /** Explicit CoS messages are versioned by their full text, independent of host and queue ID. */
