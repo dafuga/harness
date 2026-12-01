@@ -32,7 +32,7 @@ export type BrowserAction =
 export type BrowserCheck =
 	| { kind: 'count'; target: BrowserTarget; equals: number }
 	| { kind: 'visible'; target: BrowserTarget; equals: boolean }
-	| { kind: 'text'; target: BrowserTarget; equals?: string; contains?: string }
+	| { kind: 'text'; target: BrowserTarget; equals?: string }
 	| { kind: 'attr'; target: BrowserTarget; name: string; equals: string | null }
 	| { kind: 'hasAttr'; target: BrowserTarget; name: string; equals: boolean }
 	| { kind: 'bound'; name: string; equals: unknown }

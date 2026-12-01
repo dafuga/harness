@@ -25,7 +25,7 @@ export interface BrowserRowHost {
 interface RowCtx {
 	unitId: string;
 	caseId: string;
-	errors: string[];
+	errors: Error[];
 	initialHistory: number;
 	screenshotPath?: string;
 	evidence?: LockedEvidence;
@@ -112,9 +112,10 @@ async function evaluateRowOutcome(
 		);
 		if (!acted) return rowRes(ctx, 'refused', 'No trusted user action was observed.', 'action');
 	}
-	const pageError = ctx.errors.length ? new Error(ctx.errors[0]) : undefined;
+	const pageError = ctx.errors[0];
 	if (pageError && ctx.evidence?.throws === undefined) {
-		return rowRes(ctx, 'refused', `Page error: ${ctx.errors.join('; ')}`, 'mount');
+		const msg = ctx.errors.map((e) => `${e.name}: ${e.message}`).join('; ');
+		return rowRes(ctx, 'refused', `Page error: ${msg}`, 'mount');
 	}
 	const observedValues: unknown[] = [];
 	for (const check of spec.checks) {
@@ -148,7 +149,11 @@ function handleCaughtError(
 	return rowRes(ctx, 'refused', msg, 'action');
 }
 
-export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string): BrowserRowHost {
+export function createBrowserRowHost(
+	repoRoot: string,
+	screenshotsDir?: string,
+	timeoutMs = 4_000
+): BrowserRowHost {
 	const normalizedRoot = resolve(repoRoot);
 	const servers = new Map<string, ServerEntry>();
 	let browser: Browser | null = null;
@@ -173,9 +178,9 @@ export function createBrowserRowHost(repoRoot: string, screenshotsDir?: string):
 			}
 			const server = await ensureServer(spec.pkgDir);
 			const page = await (await ensureBrowser()).newPage();
-			const errors: string[] = [];
-			page.setDefaultTimeout(4_000);
-			page.on('pageerror', (err) => errors.push(err.message));
+			const errors: Error[] = [];
+			page.setDefaultTimeout(timeoutMs);
+			page.on('pageerror', (err) => errors.push(err));
 			await initTrustedTracking(page);
 			await setupRoutes(page, spec);
 			try {

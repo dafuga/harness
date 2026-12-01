@@ -70,9 +70,19 @@ function typeOnlyTaskDoc() {
 			'Locked contract:\n' +
 			JSON.stringify({
 				exampleTests: [
-					{ ...base, caseId: 'phase-word', evidence: { lane: 'node', values: ['saving'] } },
-					{ ...base, caseId: 'phase-word', evidence: { lane: 'node', values: ['WRONG'] } },
-					{ ...base, caseId: 'missing-locked', evidence: { lane: 'node' } }
+					{
+						...base,
+						caseId: 'phase-word',
+						subject: 'RunEvent',
+						evidence: { lane: 'node', values: ['saving'] }
+					},
+					{
+						...base,
+						caseId: 'wrong-type',
+						subject: 'NonExistentType',
+						evidence: { lane: 'node', values: ['saving'] }
+					},
+					{ ...base, caseId: 'missing-subject', evidence: { lane: 'node' } }
 				]
 			})
 	};
@@ -171,7 +181,7 @@ test('shadow router checks exact locked values for type-only modules and leaves 
 			'--format',
 			'table'
 		]);
-		expect(exitCode).toBe(0);
+		expect(exitCode).toBe(1);
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -181,29 +191,30 @@ test('browser host enforces exact locked values, rejects empty/incomplete checks
 	const shotsDir = mkdtempSync(join(tmpdir(), 'efbk7s-shots-'));
 	const host = createBrowserRowHost(root, shotsDir);
 	try {
+		const unit = 'reports.component.select';
 		const spec = selectChoiceSpec();
-		const proven = await host.runRow('reports.component.select', 'choose-option', spec, {
+		const proven = await host.runRow(unit, 'choose-option', spec, {
 			lane: 'browser',
 			values: ['b']
 		});
 		expect(proven.verdict).toBe('proven');
 		expect(existsSync(proven.screenshotPath!)).toBe(true);
-		const wrong = await host.runRow('reports.component.select', 'choose-option', spec, {
+		const wrong = await host.runRow(unit, 'choose-option', spec, {
 			lane: 'browser',
 			values: ['WRONG']
 		});
 		expect(wrong.verdict).toBe('refused');
-		expect(
-			(await host.runRow('reports.component.select', 'empty', { ...spec, checks: [] })).verdict
-		).toBe('not-expressible');
-		const badText = await host.runRow('reports.component.select', 'bad-text', {
+		expect((await host.runRow(unit, 'empty', { ...spec, checks: [] })).verdict).toBe(
+			'not-expressible'
+		);
+		const badText = await host.runRow(unit, 'bad-text', {
 			...spec,
 			checks: [{ kind: 'text', target: { selector: 'select' } }]
 		});
 		expect(badText.verdict).toBe('not-expressible');
-		const wrongThrows = await host.runRow('reports.component.select', 'missing-throw', spec, {
+		const wrongThrows = await host.runRow(unit, 'missing-throw', spec, {
 			lane: 'browser',
-			throws: 'ExpectedBoom'
+			throws: 'Error: ExpectedBoom'
 		});
 		expect(wrongThrows.verdict).toBe('refused');
 	} finally {

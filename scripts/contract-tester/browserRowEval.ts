@@ -85,21 +85,11 @@ async function checkDomValue(page: Page, check: BrowserCheck): Promise<BrowserCh
 		return eq(await locateTarget(page, check.target).isVisible(), check.equals, 'visible');
 	}
 	if (check.kind === 'text') {
-		if (check.equals === undefined && check.contains === undefined) {
-			return { status: 'invalid', error: 'text check requires equals or contains.' };
+		if (check.equals === undefined) {
+			return { status: 'invalid', error: 'text check requires exact equals.' };
 		}
 		const actual = ((await locateTarget(page, check.target).textContent()) ?? '').trim();
-		if (check.equals !== undefined && actual !== check.equals) {
-			return eq(actual, check.equals, 'text');
-		}
-		if (check.contains !== undefined && !actual.includes(check.contains)) {
-			return {
-				status: 'fail',
-				observed: actual,
-				error: `text ${JSON.stringify(actual)} did not contain ${JSON.stringify(check.contains)}.`
-			};
-		}
-		return { status: 'pass', observed: actual };
+		return eq(actual, check.equals, 'text');
 	}
 	if (check.kind === 'attr') {
 		const actual = await locateTarget(page, check.target).getAttribute(check.name);

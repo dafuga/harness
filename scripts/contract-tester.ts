@@ -60,7 +60,8 @@ export async function runContractTester(args: string[]): Promise<number> {
 		console.log(
 			values.format === 'table' ? formatShadowTable(summaries) : JSON.stringify(summaries, null, 2)
 		);
-		return 0;
+		const failed = summaries.some((s) => s.refused > 0 || s.contractDefect > 0 || s.timedOut > 0);
+		return failed ? 1 : 0;
 	}
 	if (values.coverage) {
 		if (positionals.length) throw new Error('Coverage mode only accepts an inventory TSV.');
@@ -89,7 +90,7 @@ function reportResults(
 	{ started, workers, uniqueModules }: { started: number; workers: number; uniqueModules: number }
 ): number {
 	const cases = results.flatMap((module) => module.cases);
-	const counts = { pass: 0, fail: 0, invalid: 0, skipped: 0 };
+	const counts = { pass: 0, fail: 0, invalid: 0, skipped: 0, timeout: 0 };
 	for (const result of cases) counts[result.status]++;
 	const memory = process.memoryUsage();
 	console.log(
@@ -109,7 +110,7 @@ function reportResults(
 			2
 		)
 	);
-	return counts.fail || counts.invalid ? 1 : 0;
+	return counts.fail || counts.invalid || counts.timeout ? 1 : 0;
 }
 
 function count(raw: string, max: number): number {
