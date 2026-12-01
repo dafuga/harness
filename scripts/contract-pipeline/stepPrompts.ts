@@ -16,6 +16,7 @@ export interface StepModule {
 	behavior: unknown;
 	guidance?: string;
 	sources: { name: string; text: string }[];
+	dependencies?: { name: string; text: string }[];
 	references: { name: string; text: string }[];
 }
 
@@ -31,9 +32,15 @@ const rules = [
 const helpers = [
 	'Trusted helpers (already imported in the file when a row needs them):',
 	'- await expectContractError(() => realCall(args), ErrorClass, "exact message") checks class, constructor and message of a thrown or rejected error. The first argument is a function; the helper awaits it.',
-	'- Browser rows run inside browserCase(async ({ page, mount }) => { ...body... }). `page` is a Playwright Page. await mount("<path of the .svelte file from the package root, e.g. src/components/x/Y.svelte>", props, ["callbackPropName"]) mounts the real component with JSON-serialisable props. Each listed callback prop records its calls in the page: read them with await page.evaluate(() => (globalThis as any).contractCalls.callbackPropName) which returns an array of argument arrays.',
-	'- A browser row must perform a real Playwright user action (await page.getByRole(...).click(), .fill(), .press(), .check(), .selectOption()) before it asserts. page.evaluate dispatching a synthetic event does not count.',
-	'- Read browser values first, then assert: const text = await page.locator("p.note").textContent(); expect(text).toBe("locked value"); const n = await page.locator("li").count(); expect(n).toBe(2).'
+	'- Browser rows run inside browserCase(async ({ page, mount }) => { ...body... }). `page` is a Playwright Page. await mount(file, props, callbacks, options) mounts the real component in a real browser page. `file` is the path of the .svelte file from the package root, e.g. "src/components/x/Y.svelte".',
+	'- mount `props` must be plain JSON (strings, numbers, booleans, arrays, objects). A function or a snippet inside props fails. Give function props and child content through the next two arguments instead:',
+	'  - `callbacks`: names of function props to record, e.g. ["onroute", "workspace.navigate"] (a dotted name sets a function inside a props object). Read the recorded calls with await page.evaluate(() => (globalThis as any).contractCalls["onroute"]) which returns an array of argument arrays (one entry per call).',
+	'  - `options.returns`: function props that must return a value, e.g. { returns: { href: "/base/x", "workspace.path": "/p/x" } }. Each is recorded like a callback and returns the given JSON value on every call.',
+	'  - `options.snippets`: child content as HTML, e.g. { snippets: { children: "<option value=\\"a\\">A</option><option value=\\"b\\">B</option>" } }.',
+	'  Example: await mount("src/components/Menu.svelte", { label: "Sort" }, ["onpick"], { returns: { href: "/x" }, snippets: { children: "<li>One</li>" } });',
+	'- A browser row must perform a real Playwright user action (await page.getByRole(...).click(), .fill(), .press(), .check(), .selectOption()) before it asserts. page.evaluate dispatching a synthetic event does not count. selectOption alone does not count either (Playwright sets the value from script): for a <select>, first await select.click() and then await select.selectOption("value").',
+	'- Read browser values first, then assert: const text = await page.locator("p.note").textContent(); expect(text).toBe("locked value"); const n = await page.locator("li").count(); expect(n).toBe(2).',
+	'- Server-rendered HTML carries extra scoped class names and comment markers: class="note svelte-1abc" and <!---->. Match a class with class="[^"]*\\bnote\\b[^"]*" and strip <!--...--> before comparing text.'
 ];
 
 /** The cached module context shared by every step of one module. */
@@ -50,6 +57,9 @@ export function stepSystemPrompt(module: StepModule): string {
 		...(module.guidance ? ['Fixture guidance (apply it): ' + module.guidance] : []),
 		'',
 		...module.sources.map(fileBlock('Module source (read-only)')),
+		...(module.dependencies ?? []).map(
+			fileBlock('Imported by the module (read-only; exact paths, patterns and messages live here)')
+		),
 		...module.references.map(
 			fileBlock('Reference test (read-only; reuse its imports and fixtures)')
 		)
@@ -131,12 +141,15 @@ export function requirementLines(evidence: CaseEvidence | null, browser: boolean
 		);
 	if (browser)
 		lines.push(
-			'- await mount(...) of the real .svelte file, then at least one awaited Playwright action (click, fill, press, check, selectOption, dblclick, tap, type) on a real element'
+			'- await mount(...) of the real .svelte file, then at least one awaited Playwright action (click, fill, press, check, dblclick, tap, type) on a real element; selectOption needs a click on the same element first'
 		);
 	if (lines.length === 1)
 		lines.push('- at least one expect(...) on a value the real module returned');
 	return lines;
 }
+
+const observeLine =
+	'If the result does not show WHY the value differs, do not guess: add ONE line before the failing expect that prints the raw value, e.g. console.log("OBSERVED", html) or console.log("OBSERVED", JSON.stringify(result)) or console.log("OBSERVED", await page.content()). Keep every required assertion. The script returns what was printed with the next result, and removes the print line once the row passes.';
 
 function failureLines(failure: StepFailure | undefined, field: string): string[] {
 	if (!failure) return [];
@@ -150,8 +163,9 @@ function failureLines(failure: StepFailure | undefined, field: string): string[]
 		failure.previous,
 		'Exact result from the script:',
 		failure.diagnostic,
+		observeLine,
 		failure.attempt >= 2
-			? 'Two attempts failed. Re-read the module source for the branch this row exercises and build the fixture differently. Return the complete corrected ' +
+			? 'Two attempts failed. Do not send the same code again. Re-read the module source for the branch this row exercises and build the fixture differently. Return the complete corrected ' +
 				field +
 				'.'
 			: 'Fix only what the result reports. Return the complete corrected ' + field + '.'

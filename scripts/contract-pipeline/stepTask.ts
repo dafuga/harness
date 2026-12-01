@@ -14,6 +14,7 @@ import { readSkeleton, type StepDraft } from './stepAssemble';
 import type { StepAsk } from './stepAsk';
 import { stepBuild, type StepBuildResult } from './stepBuild';
 import { vitestStepCheck, type StepCheck } from './stepCheck';
+import { dependencySources } from './stepContext';
 import { stepSystemPrompt, type StepRow } from './stepPrompts';
 
 type StepTaskInput = Pick<
@@ -100,15 +101,17 @@ async function writeSystemPrompt(options: StepTaskOptions, testPath: string, det
 				text: (await readFile(resolve(cwd, name), 'utf8')).slice(0, 24_000)
 			}))
 		);
+	const sources = await read(
+		task.module.files.filter((name) => !tests.has(name) && !/\.css$/.test(name))
+	);
 	const text = stepSystemPrompt({
 		unit: task.module.id,
 		testPath,
 		contract: task.wantedContract,
 		behavior: details.behavior,
 		guidance: typeof details.fixtureGuidance === 'string' ? details.fixtureGuidance : undefined,
-		sources: await read(
-			task.module.files.filter((name) => !tests.has(name) && !/\.css$/.test(name))
-		),
+		sources,
+		dependencies: dependencySources(cwd, sources),
 		references: await read([...tests].filter((name) => name !== testPath))
 	});
 	const directory = join(out, 'step-prompts');

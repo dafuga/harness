@@ -15,6 +15,7 @@ import {
 } from './stepAssemble';
 import type { StepCheck } from './stepCheck';
 import { askStep, type StepAsk } from './stepAsk';
+import { bodyProblem, stripObservations } from './stepGuards';
 import { runLimited } from './stepLimit';
 import { casePrompt, setupPrompt, type StepFailure, type StepRow } from './stepPrompts';
 
@@ -94,7 +95,7 @@ async function buildSetup(options: StepBuildOptions): Promise<StepDraft> {
 	const empty: StepDraft = { imports: [], setup: '', bodies: new Map() };
 	const top = mergeImports(options.skeleton.imports).join('\n');
 	let failure: StepFailure | undefined;
-	for (let attempt = 1; attempt <= (options.attempts ?? 4); attempt++) {
+	for (let attempt = 1; attempt <= (options.attempts ?? 5); attempt++) {
 		const prompt = setupPrompt(options.rows, top, failure);
 		const request = { step: 'setup', attempt, prompt };
 		const reply = await askStep(options.ask, options.signal, request, setupReply);
@@ -130,7 +131,7 @@ async function buildCase(
 	const top = renderStepFile(options.skeleton, { ...setup, bodies: new Map() }, '\u0000');
 	const last: StepOutcome = { name: test.name, ok: false, attempts: 0, imports: [], body: '' };
 	let failure: StepFailure | undefined;
-	for (let attempt = 1; attempt <= (options.attempts ?? 4); attempt++) {
+	for (let attempt = 1; attempt <= (options.attempts ?? 5); attempt++) {
 		last.attempts = attempt;
 		const step = 'case-' + (index + 1);
 		const prompt = casePrompt(row, test, top, failure);
@@ -140,7 +141,7 @@ async function buildCase(
 			'problem' in reply ? reply.problem : await checkCase(options, setup, test, reply.data, index);
 		if (!('problem' in reply)) Object.assign(last, reply.data);
 		options.record?.({ event: 'step-result', step, attempt, ok: !problem, problem });
-		if (!problem) return { ...last, ok: true };
+		if (!problem) return { ...last, body: stripObservations(last.body), ok: true };
 		failure = { previous: last.body, diagnostic: problem, attempt };
 		last.diagnostic = problem;
 	}
@@ -165,9 +166,9 @@ async function checkCase(
 			test.name
 		);
 	return runScratch(options, 'case-' + (index + 1), render, (source) => {
+		const problem = bodyProblem(reply.body, test);
+		if (problem) throw new Error(problem);
 		if (test.evidence) verifyCaseOperands(source, test.name, test.evidence);
-		if (!/\b(?:expect|expectContractError)\s*\(/.test(reply.body))
-			throw new Error('The body has no expect(...) on a real observed value.');
 	});
 }
 
