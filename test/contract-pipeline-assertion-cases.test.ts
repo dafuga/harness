@@ -137,3 +137,19 @@ it('rejects a browser result asserted against a substring and an error checked o
 		)
 	).not.toThrow();
 });
+
+it('accepts a passing row with an awaited exact error assertion helper', async () => {
+	const { verifyPassingAssertionCases } =
+		await import('../scripts/contract-pipeline/verifyPassingAssertionCases');
+	const name = 'h12bs4 contract invalid #zero';
+	const source = [
+		'// @harness-contract-cases ' + JSON.stringify([name]),
+		'test(' +
+			JSON.stringify(name) +
+			", async () => { await expectContractError(() => run(0), RangeError, 'Too short'); });"
+	].join('\n');
+	expect(verifyPassingAssertionCases('test.ts', source, new Set([name]))).toEqual([name]);
+	expect(() => verifyPassingAssertionCases('test.ts', source, new Set())).toThrow(
+		'Missing passing contract assertions'
+	);
+});
