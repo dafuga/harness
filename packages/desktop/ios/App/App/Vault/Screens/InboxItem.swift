@@ -25,7 +25,7 @@ struct InboxItem: Identifiable {
 
     @MainActor var milliseconds: Int64 {
         switch kind {
-        case .release(let request): connection.releaseClock.remaining(request.expiresAt)
+        case .release(let request): connection.releaseClock.remaining(request)
         case .privateBrowser(let offer): connection.remaining(offer)
         case .vaultAdd(let request): connection.remaining(request)
         case .passwordImport(let request): connection.importClock.remaining(request.expiresAt)
