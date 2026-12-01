@@ -50,10 +50,15 @@ function nativeTrackerRequest(
 	if (words.length) throw new TypeError(`usage: tracker ${command}`);
 	if (command === 'sync') return { method: 'POST', path: '/sync' };
 	const path = command === 'ensure' ? '/health' : `/${command}`;
-	return {
-		method: 'GET',
-		path: path + (command === 'digest' && !values.json ? '?format=text' : '')
-	};
+	return { method: 'GET', path: path + (command === 'digest' ? digestQuery(values) : '') };
+}
+
+function digestQuery(values: Record<string, string | boolean | undefined>): string {
+	const params = new URLSearchParams();
+	if (!values.json) params.set('format', 'text');
+	if (values.brief) params.set('brief', '1');
+	const suffix = params.toString();
+	return suffix ? `?${suffix}` : '';
 }
 
 /** Commands that take only words. */

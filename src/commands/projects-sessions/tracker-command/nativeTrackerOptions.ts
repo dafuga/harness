@@ -139,7 +139,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['unflag', {}],
 	['rm', {}],
 	['status', {}],
-	['digest', {}],
+	['digest', { brief: flag }],
 	['sync', {}],
 	['watchdog', { item: text }],
 	['machines', { hours: text }],

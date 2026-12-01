@@ -4,6 +4,10 @@ import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
+import {
+	buildTrackerBriefDigest,
+	formatTrackerBriefDigest
+} from './tracker-item-read-repository/formatTrackerBriefDigest';
 import { formatTrackerDigest } from './tracker-item-read-repository/formatTrackerDigest';
 import { readTrackerProjectStatuses } from './tracker-item-read-repository/summarizeTrackerProjects';
 import { serializeTrackerItem } from './tracker-item-read-repository/serializeTrackerItem';
@@ -118,8 +122,14 @@ export class TrackerItemReadRepository {
 		});
 	}
 
-	/** Format a digest using the legacy CLI section order and summaries. */
-	digestText(nowMs: number, timeZone: string = defaultTimeZone): string {
+	/** Build the compact brief digest: project counts, in-progress and flagged items only. */
+	digestBrief(nowMs: number, timeZone: string = defaultTimeZone) {
+		const active = this.list({ status: 'in_progress', limit: -1 }, nowMs);
+		return buildTrackerBriefDigest(this.digest(nowMs, timeZone), active);
+	}
+	/** Format a digest using the legacy CLI section order or the compact brief layout. */
+	digestText(nowMs: number, timeZone: string = defaultTimeZone, brief = false): string {
+		if (brief) return formatTrackerBriefDigest(this.digestBrief(nowMs, timeZone));
 		return formatTrackerDigest(this.digest(nowMs, timeZone));
 	}
 

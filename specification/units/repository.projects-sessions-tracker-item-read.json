@@ -14,6 +14,8 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/TrackerItemReadError.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
@@ -29,6 +31,7 @@
 			"TrackerItemReadRepository.candidates",
 			"TrackerItemReadRepository.list",
 			"TrackerItemReadRepository.digest",
+			"TrackerItemReadRepository.digestBrief",
 			"TrackerItemReadRepository.digestText",
 			"TrackerItemReadRepository.resolve",
 			"TrackerDigest",
@@ -48,6 +51,12 @@
 			"buildTrackerDigest",
 			"StoredRecurringResult",
 			"TrackerDigestSources",
+			"TrackerBriefDigest",
+			"TrackerBriefInProgressItem",
+			"buildTrackerBriefDigest",
+			"formatTrackerBriefDigest",
+			"TrackerBriefInProgressItem",
+			"TrackerBriefDigest",
 			"formatTrackerDigest",
 			"serializeTrackerItem",
 			"trackerChaseFields",
@@ -113,6 +122,16 @@
 				"description": "IANA time zone used to group ordinary due dates and format the local time."
 			},
 			{
+				"name": "TrackerItemReadRepository.digestBrief.nowMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerItemReadRepository.digestBrief.timeZone",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "TrackerItemReadRepository.digestText.nowMs",
 				"type": "number",
 				"required": true,
@@ -124,6 +143,12 @@
 				"required": false,
 				"default": "Europe/Lisbon",
 				"description": "IANA time zone used to group ordinary due dates and format the local time."
+			},
+			{
+				"name": "TrackerItemReadRepository.digestText.brief",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "TrackerItemReadRepository.resolve.idOrPrefix",
@@ -164,6 +189,21 @@
 			{
 				"name": "buildTrackerDigest.projects",
 				"type": "TrackerProjectStatus[]",
+				"required": true
+			},
+			{
+				"name": "buildTrackerBriefDigest.digest",
+				"type": "TrackerDigest",
+				"required": true
+			},
+			{
+				"name": "buildTrackerBriefDigest.inProgress",
+				"type": "readonly TrackerItem[]",
+				"required": true
+			},
+			{
+				"name": "formatTrackerBriefDigest.brief",
+				"type": "TrackerBriefDigest",
 				"required": true
 			},
 			{
@@ -458,6 +498,29 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "TrackerItemReadRepository.digestBrief",
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.digestBrief.nowMs",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "TrackerItemReadRepository.digestBrief.timeZone",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerItemReadRepository.digestBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerItemReadRepository.digestText",
 				"inputs": [
 					{
@@ -472,6 +535,12 @@
 						"required": false,
 						"default": "Europe/Lisbon",
 						"description": "IANA time zone used to group ordinary due dates and format the local time."
+					},
+					{
+						"name": "TrackerItemReadRepository.digestText.brief",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -560,6 +629,47 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "buildTrackerBriefDigest",
+				"inputs": [
+					{
+						"name": "buildTrackerBriefDigest.digest",
+						"type": "TrackerDigest",
+						"required": true
+					},
+					{
+						"name": "buildTrackerBriefDigest.inProgress",
+						"type": "readonly TrackerItem[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTrackerBriefDigest",
+						"type": "TrackerBriefDigest"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatTrackerBriefDigest",
+				"inputs": [
+					{
+						"name": "formatTrackerBriefDigest.brief",
+						"type": "TrackerBriefDigest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrackerBriefDigest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "formatTrackerDigest",
