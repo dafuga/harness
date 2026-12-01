@@ -1,8 +1,36 @@
 import { EventEmitter } from 'node:events';
+import { request } from 'node:http';
 import { PassThrough } from 'node:stream';
 import { expect, vi } from 'vitest';
 import type { WebSocket } from 'ws';
 import { bridgeScreen } from '../../../src/services/execution-runtimes/container-viewer-gate-service/bridgeScreen';
+
+export function getViewerResponse(
+	port: number,
+	path: string,
+	headers: Record<string, string> = {},
+	body?: string
+) {
+	return new Promise<{ status: number; body: string; cookie?: string; location?: string }>(
+		(resolve, reject) => {
+			const options = { host: '127.0.0.1', port, path, headers, method: body ? 'POST' : 'GET' };
+			request(options, (response) => {
+				let body = '';
+				response.on('data', (chunk) => (body += chunk));
+				response.on('end', () =>
+					resolve({
+						status: response.statusCode ?? 0,
+						body,
+						cookie: response.headers['set-cookie']?.[0],
+						location: response.headers.location
+					})
+				);
+			})
+				.on('error', reject)
+				.end(body);
+		}
+	);
+}
 
 export async function proveScreenBackpressure() {
 	const socket = Object.assign(new EventEmitter(), { bufferedAmount: 0, send: vi.fn() });
