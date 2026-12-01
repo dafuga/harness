@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { withDeadline } from './browserRowDeadline';
 import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';
 import { runBrowserLaneRow } from './browserRowRoute';
 import { decideCallRow } from './callRow';
@@ -8,6 +9,9 @@ import { countVerdicts } from './requireAll';
 import { checkPlainNodeRenderRow, createSsrHost, type SsrHost } from './nodeRenderCheck';
 import type { LockedRow, LockedTaskDoc, ModuleShadowSummary, RowShadowResult } from './shadowTypes';
 import { isTypeOnlyModule, proveTypeOnlyRow } from './typeCompileProof';
+
+/** How long closing the render worker and the browser may take once every row is decided. */
+const CLOSE_MS = 10_000;
 
 function loadUnitSources(repoRoot: string, unitId: string): { kind: string; sources: string[] } {
 	const unitPath = join(repoRoot, 'specification/units', `${unitId}.json`);
@@ -128,7 +132,9 @@ export async function runShadowRouter(
 			summaries.push(summarizeModule(doc.module, results));
 		}
 	} finally {
-		await Promise.all([ssr.close(), browser.close()]);
+		// A close that never returns must not hold back verdicts that are already decided.
+		const closing = Promise.all([ssr.close(), browser.close()]);
+		await withDeadline(closing, CLOSE_MS, 'mount', 'Closing the lanes').catch(() => undefined);
 	}
 	return summaries.sort((a, b) => a.unitId.localeCompare(b.unitId));
 }

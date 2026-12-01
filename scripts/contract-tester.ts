@@ -141,11 +141,23 @@ function count(raw: string, max: number): number {
 	return value;
 }
 
+/**
+ * A finished run leaves at once, after its output is written. A handle left open by a tool it
+ * used (the esbuild service of a closed Vite server) must not keep the process, and whoever
+ * waits for it, until that caller's own time limit.
+ */
+function leave(code: number, worker: boolean): void {
+	process.exitCode = code;
+	if (!worker) process.stdout.write('', () => process.exit(code));
+}
+
 if (import.meta.main) {
+	const args = process.argv.slice(2);
+	const worker = args.some((arg) => arg.startsWith('--internal-'));
 	try {
-		process.exitCode = await runContractTester(process.argv.slice(2));
+		leave(await runContractTester(args), worker);
 	} catch (error) {
 		console.error(String(error));
-		process.exitCode = 2;
+		leave(2, worker);
 	}
 }
