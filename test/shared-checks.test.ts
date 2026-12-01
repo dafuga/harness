@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CheckResult } from '../scripts/shared-checks/sharedCheck.types';
@@ -8,6 +8,22 @@ function executed(result: CheckResult) {
 	return result.checks.filter((check) => check.source === 'executed').map((check) => check.id);
 }
 
+async function expectTestOnlyPlan(inputs: ReturnType<typeof fixture>) {
+	const { repo } = inputs;
+	writeFileSync(join(repo, 'test/unrelated.test.ts'), 'await import(process.env.UNKNOWN);');
+	writeFileSync(join(repo, 'test/edited.test.js'), '// baseline\n');
+	git(repo, 'add', 'test');
+	git(repo, 'commit', '-qm', 'Add an unrelated computed import');
+	git(repo, 'switch', '-qc', 'edit-test');
+	writeFileSync(join(repo, 'test/edited.test.js'), '// updated test\n');
+	writeFileSync(join(repo, 'notes.md'), 'Documentation\n');
+	git(repo, 'add', '.');
+	git(repo, 'commit', '-qm', 'Edit an existing test and add documentation');
+	const testOnly = await submit(inputs, git(repo, 'rev-parse', 'HEAD'), undefined);
+	expect(testOnly.result.checks.map(({ id }) => id)).not.toContain('test/unrelated.test.ts');
+	expect(testOnly.code, JSON.stringify(testOnly)).toBe(0);
+}
+
 test('independent check sessions batch one candidate tree, select affected tests and skip all checks on rerun', async () => {
 	const inputs = fixture();
 	try {
@@ -15,10 +31,8 @@ test('independent check sessions batch one candidate tree, select affected tests
 			submit(inputs, inputs.first, 'first1'),
 			submit(inputs, inputs.second, 'second2')
 		]);
-		expect(
-			first.map(({ code }) => code),
-			JSON.stringify(first)
-		).toEqual([0, 0]);
+		const codes = first.map(({ code }) => code);
+		expect(codes, JSON.stringify(first)).toEqual([0, 0]);
 		const combined = first[0].result;
 		expect(first[1].result).toEqual({ ...combined, commit: inputs.second });
 		expect(git(inputs.repo, 'show', `${combined.tree}:src/utils/values.js`)).toContain(
@@ -44,12 +58,9 @@ test('independent check sessions batch one candidate tree, select affected tests
 		expect(
 			readdirSync(join(inputs.home, 'checks')).filter((name) => name.startsWith('snapshot-'))
 		).toEqual([]);
-		const serial = await submit(inputs, inputs.first, undefined, {
-			home: join(inputs.folder, 'serial')
-		});
-		const serialSecond = await submit(inputs, inputs.second, undefined, {
-			home: join(inputs.folder, 'serial')
-		});
+		const serialOptions = { home: join(inputs.folder, 'serial') };
+		const serial = await submit(inputs, inputs.first, undefined, serialOptions);
+		const serialSecond = await submit(inputs, inputs.second, undefined, serialOptions);
 		expect([serial.code, serialSecond.code]).toEqual([0, 0]);
 		console.info('Shared queue fixture measurements', {
 			combinedMs: Math.max(...first.map(({ wallMs }) => wallMs)),
@@ -58,6 +69,7 @@ test('independent check sessions batch one candidate tree, select affected tests
 			workerRssMiB: Math.round((combined.workerRssBytes ?? 0) / 1048576),
 			executed: executed(combined).length
 		});
+		await expectTestOnlyPlan(inputs);
 	} finally {
 		rmSync(inputs.folder, { recursive: true, force: true });
 	}
@@ -199,12 +211,8 @@ function requestId(repo: string, commit: string): string {
 		'--format=%(objectname) %(refname:strip=3)',
 		'refs/harness/queued-checks'
 	);
-	return (
-		rows
-			.split('\n')
-			.find((row) => row.startsWith(`${commit} `))
-			?.split(' ')[1] ?? ''
-	);
+	const row = rows.split('\n').find((entry) => entry.startsWith(`${commit} `));
+	return row?.split(' ')[1] ?? '';
 }
 
 function isRunning(pid: number): boolean {

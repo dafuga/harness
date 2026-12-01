@@ -22,8 +22,8 @@ export async function withSharedCheckLease<T>(
 	const timer = setInterval(() => {
 		try {
 			held = writeLease(target, held);
-		} catch {
-			lost.abort(new ExpectedCliError('The shared check lease could not be renewed.'));
+		} catch (error) {
+			lost.abort(leaseFailure('The shared check lease could not be renewed.', error));
 		}
 	}, renewalMs);
 	try {
@@ -47,12 +47,27 @@ async function claimCheckLease(target: CheckLeaseTarget, signal: AbortSignal): P
 		if (!prior || expiry(target, prior) < Date.now()) {
 			try {
 				return writeLease(target, prior);
-			} catch {
-				if (readLease(target) === prior)
-					throw new ExpectedCliError('The shared Git remote did not accept the check lease.');
+			} catch (error) {
+				// A changed ref signals contention. A failed read cannot establish contention.
+				if (!leaseMoved(target, prior))
+					throw leaseFailure('The shared Git remote did not accept the check lease.', error);
 			}
 		}
 		await Bun.sleep(2_000);
+	}
+}
+
+function leaseFailure(message: string, error: unknown): ExpectedCliError {
+	return new ExpectedCliError(
+		error instanceof ExpectedCliError ? `${message} ${error.message}` : message
+	);
+}
+
+function leaseMoved(target: CheckLeaseTarget, prior: string | undefined): boolean {
+	try {
+		return readLease(target) !== prior;
+	} catch {
+		return false;
 	}
 }
 

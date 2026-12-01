@@ -20,6 +20,8 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+const plannerVersion = 2;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -27,11 +29,10 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
+	const previous = release ? undefined : currentCheckPlan(queue, candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
 	const finish = candidateOutcome(candidate, plan, started);
 	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
@@ -66,6 +67,11 @@ export async function executeCandidate(
 		);
 		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
 	});
+}
+
+function currentCheckPlan(queue: CheckQueue, candidate: CandidateTree): CheckPlan | undefined {
+	const cached = queue.plan(candidate);
+	return cached?.importsChecked && cached.plannerVersion === plannerVersion ? cached : undefined;
 }
 
 async function runCandidateChecks(
