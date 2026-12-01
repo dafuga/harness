@@ -1,4 +1,4 @@
-import { relative } from 'node:path';
+import { isAbsolute, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import type { ModuleStandIn } from './standIns.types';
@@ -8,6 +8,7 @@ import type { AstNode, ImportUse, StandInPlugins } from './standInVitePlugin.typ
 export const STAND_IN_RUNTIME = fileURLToPath(new URL('./standInRuntime.ts', import.meta.url));
 
 const PREFIX = '\0harness-contract-stand-in/';
+const LOOKUP = 'harness-contract-stand-in-lookup';
 const SCRIPT = /\.(svelte|[cm]?[jt]sx?)$/;
 const VERSION_QUERY = /^v=[\w-]+$/;
 
@@ -60,14 +61,25 @@ function standInIndex(id: string | undefined): number {
 
 /** The plugin that answers every import of a listed file with its stand-in module. */
 function replacePlugin(modules: ModuleStandIn[]): Plugin {
-	const files = modules.map((module) => module.file);
+	// What each stand-in replaces: its file, or what a SvelteKit specifier (`$app/state`) resolves to.
+	let targets: Promise<string[]> | undefined;
+	// Marks the lookups below, so a plugin that resolves on their behalf is not kept waiting for them.
+	const custom = { [LOOKUP]: true };
 	return {
 		name: 'harness-contract-stand-ins',
 		enforce: 'pre',
 		async resolveId(source, importer, options) {
 			if (source.startsWith(PREFIX)) return source;
+			if (options.custom?.[LOOKUP]) return null;
+			targets ??= Promise.all(
+				modules.map(async ({ file }) => {
+					if (isAbsolute(file)) return file;
+					const named = await this.resolve(file, undefined, { skipSelf: true, custom });
+					return moduleFile(named?.id ?? '') ?? file;
+				})
+			);
 			const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-			const at = resolved ? files.indexOf(moduleFile(resolved.id) ?? '') : -1;
+			const at = resolved ? (await targets).indexOf(moduleFile(resolved.id) ?? '') : -1;
 			return at === -1 ? null : `${PREFIX}${at}.js`;
 		},
 		load: (id) => (id.startsWith(PREFIX) ? standInModuleSource(modules[standInIndex(id)]) : null)
@@ -98,7 +110,8 @@ export function standInPlugins(modules: ModuleStandIn[], field: string, root: st
 				const at = use ? standInIndex((await this.resolve(use.source, id))?.id) : -1;
 				const missing = unlisted(use, at, listed);
 				if (missing === undefined) continue;
-				const from = relative(root, modules[at].file);
+				const named = modules[at].file;
+				const from = isAbsolute(named) ? relative(root, named) : named;
 				const fault = `${field}[${at}]: ${relative(root, file)} imports ${JSON.stringify(missing)} from ${from}, which the stand-in does not export.`;
 				faults.push(fault);
 				this.error(fault);

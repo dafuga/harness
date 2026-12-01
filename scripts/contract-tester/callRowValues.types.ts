@@ -9,3 +9,12 @@ export interface ValueContext {
 }
 
 export type Comparison = { equal: true } | { equal: false; unstatable: string | null };
+
+/** The data of a `$response` marker: what a stand-in for `fetch` answers. */
+export interface ResponseData {
+	status?: number;
+	headers?: Record<string, string>;
+	/** A JSON body; sent with `content-type: application/json` unless `headers` names a type. */
+	json?: unknown;
+	text?: string;
+}

@@ -34,6 +34,14 @@ function ownedBy(owner: StandInOwner, abs: string): boolean {
 	return (owner.owned ?? []).some((file) => real(file) === abs);
 }
 
+/**
+ * A module SvelteKit provides (`$app/state`, `$env/dynamic/private`): it is no file of the
+ * repository, so a stand-in names it by the very specifier the code imports.
+ */
+export function isKitModule(file: string): boolean {
+	return /^\$(app|env)\/[\w/-]+$/.test(file);
+}
+
 /** A row may not replace the code it checks: not the component, nor any file its unit owns. */
 export function resolveModuleFiles(
 	owner: StandInOwner,
@@ -43,6 +51,11 @@ export function resolveModuleFiles(
 	const seen = new Set<string>();
 	return modules.map((module, i) => {
 		const at = `${field}[${i}].file`;
+		if (isKitModule(module.file)) {
+			if (seen.has(module.file)) throw new StandInGap(at, `${module.file} is given twice.`);
+			seen.add(module.file);
+			return module;
+		}
 		const abs = repoFile(owner, module.file, at);
 		const why = 'a row may not replace the code it checks';
 		if (abs === real(owner.component)) {

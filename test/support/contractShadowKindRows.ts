@@ -77,7 +77,32 @@ export class ListCommand {
 	}
 }
 `,
-	'outside.cli.ts': `export const registerOutside = () => undefined;\n`
+	'outside.cli.ts': `export const registerOutside = () => undefined;\n`,
+	// A page, a layout that reads the current address, and the load function of the page.
+	'+page.svelte': `<script>
+	let { data, form } = $props();
+</script>
+<h1>{data.title}</h1>
+<ul>{#each data.items as item}<li class:done={item.done}>{item.name}</li>{/each}</ul>
+{#if form?.error}<p role="alert">{form.error}</p>{/if}
+`,
+	'+layout.svelte': `<script>
+	import { page } from '$app/state';
+	let { data, children } = $props();
+	const current = $derived(page.url.pathname === '/' ? 'page' : undefined);
+</script>
+<nav><a href="/" aria-current={current}>Home</a><span class="user">{data.user}</span></nav>
+<main>{@render children()}</main>
+`,
+	'+page.ts': `import { error, redirect } from '@sveltejs/kit';
+export async function load({ params, url, fetch, parent }) {
+	if (params.id === 'old') redirect(308, '/items/new');
+	const response = await fetch('/api/items/' + params.id);
+	if (response.status === 404) error(404, 'No item ' + params.id);
+	const { user } = await parent();
+	return { item: await response.json(), user, tab: url.searchParams.get('tab') ?? 'all' };
+}
+`
 };
 
 /** Writes the fixtures under the reports package, so its Vite server compiles them. */
@@ -151,4 +176,16 @@ export function commandLine(
 	const [exit, stdout, stderr] = ran;
 	const expect = { returns: { exit, stdout, stderr } };
 	return { file, export: 'registerGreet', argv, expect, ...more };
+}
+
+/** `load` of the fixture page for item `id`: `fetch` answers `response`, `parent` gives a user. */
+export function load(file: string, id: string, response: unknown, expect: unknown): InvokeData {
+	const url = { $url: `http://localhost/items/${id}?tab=open` };
+	const event = { params: { id }, url, fetch: { $fake: 'fetch' }, parent: { $fake: 'parent' } };
+	const fakes = {
+		fetch: { always: { resolves: response } },
+		parent: { always: { resolves: { user: 'Ada' } } }
+	};
+	const call = { pkgDir: KIND_PKG, file, export: 'load', args: [event], await: true };
+	return { ...call, fakes, expect };
 }

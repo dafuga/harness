@@ -59,7 +59,9 @@ function refFault(spec: InvokeSpec, marks: Marks): string | null {
 
 function fakeFault(spec: InvokeSpec, used: Set<string>, expected: Marks): string | null {
 	const fakes = spec.fakes ?? {};
-	if (named(expected, '$fake').length) return 'An expectation cannot hold a $fake.';
+	// Neither can be compared: a function has no value, and any two responses compare equal.
+	const banned = expected.find((mark) => mark.kind === '$fake' || mark.kind === '$response');
+	if (banned) return `An expectation cannot hold a ${banned.kind}.`;
 	const missing = [...used].find((name) => !Object.hasOwn(fakes, name));
 	if (missing) return `$fake ${missing} is not defined under fakes.`;
 	const unused = Object.keys(fakes).find((name) => !used.has(name));

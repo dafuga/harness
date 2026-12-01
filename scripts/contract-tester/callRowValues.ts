@@ -1,8 +1,17 @@
 import { inspect, isDeepStrictEqual } from 'node:util';
-import type { MarkerKind, ValueContext, Comparison } from './callRowValues.types';
+import { isResponseData, makeResponse } from './callRowResponse';
+import type { MarkerKind, ValueContext, Comparison, ResponseData } from './callRowValues.types';
 
 /** Single-key objects that stand for a value JSON cannot hold. README "Call rows" lists them. */
-export const MARKERS = ['$fake', '$ref', '$undefined', '$bytes', '$date'] as const;
+export const MARKERS = [
+	'$fake',
+	'$ref',
+	'$undefined',
+	'$bytes',
+	'$date',
+	'$url',
+	'$response'
+] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,7 +27,9 @@ const shapes: Record<MarkerKind, (raw: unknown) => boolean> = {
 	$undefined: (raw) => raw === true,
 	$bytes: (raw) =>
 		Array.isArray(raw) && raw.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255),
-	$date: (raw) => typeof raw === 'string' && !Number.isNaN(Date.parse(raw))
+	$date: (raw) => typeof raw === 'string' && !Number.isNaN(Date.parse(raw)),
+	$url: (raw) => typeof raw === 'string' && URL.canParse(raw),
+	$response: isResponseData
 };
 
 export function markerOf(value: unknown): { kind: MarkerKind; raw: unknown } | null {
@@ -53,7 +64,9 @@ const builders: Record<MarkerKind, (raw: unknown, context: ValueContext) => unkn
 	$ref: (raw, context) => context.ref(String(raw)),
 	$undefined: () => undefined,
 	$bytes: (raw) => Uint8Array.from(raw as number[]),
-	$date: (raw) => new Date(String(raw))
+	$date: (raw) => new Date(String(raw)),
+	$url: (raw) => new URL(String(raw)),
+	$response: (raw) => makeResponse(raw as ResponseData)
 };
 
 /** Turns row data into the real value: plain JSON stays as it is, markers become what they name. */

@@ -313,7 +313,7 @@ To change one member of the built store, add for example `"functions": [{ "path"
 ```
 
 - For this one render, every import that resolves to `file`, from the component or from anything it imports, gets only the listed exports. `exports` maps an export name to a JSON constant. `functions` has the shape described above, with `path` the export name. `default` is allowed as a name. A dotted `functions` path places a function inside an object listed in `exports`.
-- `file` is repo-relative with its real extension, whatever the import statement says (`'../../lib/stores/agents-providers/projectAgent.svelte'` is the file `projectAgent.svelte.ts`).
+- `file` is repo-relative with its real extension, whatever the import statement says (`'../../lib/stores/agents-providers/projectAgent.svelte'` is the file `projectAgent.svelte.ts`). A module SvelteKit provides is no file of the repository: name it as the code imports it, `$app/state`, `$app/navigation` or `$env/dynamic/private` (only `$app/...` and `$env/...` names are taken this way).
 - The row is rendered on a server of its own, so the stand-in never reaches another row, and the next row sees the real module again.
 - `not-expressible`: the same `file` twice; an export named twice (in `exports` and `functions`, or twice in `functions`); an entry with no exports; an unknown key.
 - `contract-defect`: `file` does not exist or leaves the repository; `file` is the rendered component or any file owned by the unit under test (a row may not replace the code it checks); the rendered code imports a name the stand-in does not list (the reason names the importing file and the name). List every name that is imported, not only the ones the check reads.
@@ -446,7 +446,7 @@ RuntimeAudio shows the error text only after `evidence.url(...)` has rejected, w
 
 ## Call rows
 
-In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`), an endpoint (`+server.ts`) and a command module are call rows too: see "Stores", "Endpoints" and "Command lines" below.
+In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`), an endpoint (`+server.ts`), a command module and a `load` function are call rows too: see "Stores", "Endpoints", "Command lines" and "Pages and layouts" below.
 
 | Field       | Meaning                                                                                                                                                                                                                                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -474,6 +474,8 @@ Values (`construct`, `args`, replies and expectations) are plain JSON. An object
 - `{ "$undefined": true }`: `undefined`.
 - `{ "$bytes": [1, 2, 255] }`: a `Uint8Array`.
 - `{ "$date": "2026-01-01T00:00:00.000Z" }`: a `Date`.
+- `{ "$url": "https://example.test/items/7?tab=open" }`: a `URL`.
+- `{ "$response": { "status": 404, "headers": {}, "json": { "name": "Seven" } } }`: a `Response`, for a stand-in of `fetch`. Every key is optional; `status` defaults to 200; give `json` or `text`, not both. A new response is made for every use. An expectation cannot hold one (`contract-defect`): read what the code made of it instead.
 
 Each fake has exactly one of `replies` and `always`, and optionally `expectCalls`:
 
@@ -710,6 +712,69 @@ A command module registers commands on a Commander program. With `argv`, the tar
 - State the whole result with `returns`, or single members with `observe` (`result.exit`, `result.stderr`). An action that throws anything else is a thrown error, judged by `expect.throws`.
 - The Commander setup is the one `executeCliCase.ts` uses for `cli` cases of the pilot suite; this lane also reads `process.exit`, `process.exitCode` and the process streams.
 - `not-expressible`: `argv` next to `args`, `await`, `asValue`, `then` or `request`; an `argv` entry that is not a string. `contract-defect`: a class given `construct` and no `method`. `refused`: the target is not exported or is not a function.
+
+### Pages and layouts
+
+A page (`+page.svelte`) or a layout (`+layout.svelte`) is rendered like any component, by a node render row (`ssr`, see "Node render rows"). Its `load` function (`+page.ts`, `+page.server.ts`, `+layout.ts`, `+layout.server.ts`) is a call row. Both rows belong to the unit that owns the files.
+
+The page gets what SvelteKit would hand it as props: `data`, and `form` when it reads one. A layout gets its `children` as a snippet:
+
+```json
+{
+	"caseId": "children-without-console-chat",
+	"kind": "state",
+	"evidence": { "lane": "node", "values": ["inside", 0], "throws": null },
+	"ssr": {
+		"pkgDir": "packages/reports",
+		"componentFile": "packages/reports/src/routes/+layout.svelte",
+		"props": {},
+		"snippets": { "children": "<p class=\"kid\">inside</p>" },
+		"modules": [
+			{
+				"file": "$app/state",
+				"exports": { "page": { "url": { "pathname": "/analytics", "search": "" } } }
+			}
+		],
+		"checks": [
+			{ "kind": "text", "selector": "p.kid", "equals": "inside" },
+			{ "kind": "count", "selector": "form", "equals": 0 }
+		]
+	}
+}
+```
+
+- `props.data` is the page data as JSON: `"props": { "data": { "mock": true }, "form": null }`. Nothing runs `load` for the render; the row states the data.
+- A page or layout that reads `page` from `$app/state` needs a stand-in for that module, as above: outside a real request SvelteKit has no page state and the read throws. List every name the rendered code imports from it. A plain object is enough for `page.url` when the code only reads `pathname` and `search`.
+- A page that takes its services from Svelte context (`getContext`) is given them by replacing the module that reads the context, with `modules`.
+- The limits of a node render row hold: no `onMount`, no effect, no click. A page whose `+layout.ts` says `ssr = false` can still be rendered here, as only that one file is rendered.
+
+A `load` function is called with the members of the event the row gives as one object:
+
+```json
+{
+	"caseId": "root-redirects-to-explorer",
+	"kind": "state",
+	"evidence": { "lane": "node", "values": [308, "/harness"], "throws": null },
+	"invoke": {
+		"pkgDir": "packages/reports",
+		"file": "packages/reports/src/routes/+page.server.ts",
+		"export": "load",
+		"args": [],
+		"expect": {
+			"observe": [
+				{ "value": "error.status", "equals": 308 },
+				{ "value": "error.location", "equals": "/harness" }
+			]
+		}
+	}
+}
+```
+
+- Event members are written in `args`: `[{ "params": { "id": "7" }, "url": { "$url": "http://localhost/items/7" }, "fetch": { "$fake": "fetch" }, "parent": { "$fake": "parent" }, "setHeaders": { "$fake": "setHeaders" } }]`. A member the row leaves out is `undefined`.
+- `fetch` is a fake whose reply resolves a `$response`: `{ "always": { "resolves": { "$response": { "json": { "name": "Seven" } } } }, "expectCalls": [["/api/items/7"]] }`. `parent` is a fake that resolves the parent data. Say `"await": true` for an `async` load.
+- Returned data is judged with `returns` or `result` paths. A thrown `redirect(308, '/harness')` is read with `error.status` and `error.location`; a thrown `error(404, 'Gone')` with `error.status` and `error.body.message`.
+- Give `pkgDir` when the file imports `$app/...`, `$env/...`, `$lib/...` or `./$types`. `$env` values come from the tester's worker, which runs with an almost empty environment: replace `$env/dynamic/private` with `modules` to state them.
+- Form `actions` are not covered: an action needs `request.formData()`, and row data has no form body. Such a row stays `not-expressible`.
 
 ### Requiring a full proof
 
