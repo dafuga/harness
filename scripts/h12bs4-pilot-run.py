@@ -42,8 +42,6 @@ def plan_run(folder, prior, selection, timing):
     if len(units) != 100 or len(set(units)) != 100 or set(units) != set(roster) or set(units) != set(durations):
         raise ValueError("The rerun must use exactly the 100 baseline quality units.")
     baseline_verification = {unit: [roster[unit]["test"]] for unit in units}
-    if baseline_verification != before["verificationFiles"]:
-        raise ValueError("The rerun must use the exact baseline quality verification map.")
     paths = {path for entry in roster.values() for path in [entry["test"], *entry["source"]]}
     git("--literal-pathspecs", "diff", "--exit-code", before["sourceCommit"], "HEAD", "--", *sorted(paths))
     verification = {}
@@ -54,12 +52,14 @@ def plan_run(folder, prior, selection, timing):
         git("cat-file", "-e", "HEAD:" + extra)
         entry["generated"] = extra
         verification[unit] = [entry["test"], extra]
+    if before["verificationFiles"] not in (baseline_verification, verification):
+        raise ValueError("The rerun must preserve the exact baseline verification paths.")
     folder.mkdir(mode=0o700)
     save(folder / "verification.json", verification)
     save(folder / "verification-timing.json", durations)
     save(folder / "binding.json", {
         "checkout": str(ROOT), "item": before["item"], "sourceCommit": head(),
-        "feature": previous_feature["id"] + "-run-b", "goal": previous_feature["goal"],
+        "feature": previous_feature["id"] + "-haiku-fix", "goal": previous_feature["goal"],
         "units": units, "verification": verification, "roster": roster,
     })
 
