@@ -96,6 +96,8 @@ export const invokeSchema = z.strictObject({
 	asValue: z.literal(true).optional(),
 	then: z.array(step).min(1).optional(),
 	request: request.optional(),
+	/** The judged call registers a Commander command and parses these arguments. */
+	argv: z.array(z.string()).optional(),
 	prepare: z.array(z.strictObject({ name, ...callShape })).optional(),
 	fakes: z.record(name, fake).optional(),
 	expect: expectation,

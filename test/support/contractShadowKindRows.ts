@@ -1,6 +1,8 @@
+import { expect } from 'vitest';
+import { decideCallRow } from '../../scripts/contract-tester/callRow';
 import type { LockedEvidence, LockedRow } from '../../scripts/contract-tester/shadowTypes';
-import { writeFixtures } from './contractBrowserFixtures';
-import type { InvokeData, KindFixtures } from './contractShadowKindRows.types';
+import { repoRoot, writeFixtures } from './contractBrowserFixtures';
+import type { InvokeData, KindCase, KindFixtures } from './contractShadowKindRows.types';
 
 export const KIND_UNIT = 'fixture.kinds';
 export const KIND_PKG = 'packages/reports';
@@ -48,7 +50,34 @@ export async function POST({ request, locals }) {
 }
 export const PUT = () => 'not a response';
 `,
-	'outside.items.ts': `export const readItem = async (id: string) => ({ title: 'real ' + id });\n`
+	'outside.items.ts': `export const readItem = async (id: string) => ({ title: 'real ' + id });\n`,
+	// A command module: a registration function and a class with an injected dependency.
+	'cli.ts': `import type { Command } from 'commander';
+export function registerGreet(program: Command) {
+	const greet = program.command('greet <name>').option('--shout');
+	greet.action((name: string, options: { shout?: boolean }) => {
+		console.log(options.shout ? ('Hello ' + name).toUpperCase() : 'Hello ' + name);
+	});
+	program.command('warn').action(() => {
+		console.error('careful');
+		process.exitCode = 3;
+	});
+	program.command('quit').action(() => {
+		process.stdout.write('bye\\n');
+		process.exit(4);
+	});
+	program.command('boom').action(() => {
+		throw new RangeError('broken');
+	});
+}
+export class ListCommand {
+	constructor(private deps: { list(): Promise<string[]> }) {}
+	register(program: Command) {
+		program.command('list').action(async () => console.log(JSON.stringify(await this.deps.list())));
+	}
+}
+`,
+	'outside.cli.ts': `export const registerOutside = () => undefined;\n`
 };
 
 /** Writes the fixtures under the reports package, so its Vite server compiles them. */
@@ -72,6 +101,15 @@ export function invokeRow(
 ): LockedRow {
 	const text = { arrange: 'see data', call: 'see data', assert: 'see data' };
 	return { caseId, kind: 'state', ...text, evidence: evidence ?? { lane: 'node' }, invoke };
+}
+
+/** Decides each row in the call lane and compares its verdict, and the reason where one is given. */
+export async function expectKindVerdicts(fx: KindFixtures, cases: KindCase[]): Promise<void> {
+	for (const [name, verdict, invoke, reason] of cases) {
+		const result = await decideCallRow(repoRoot, KIND_UNIT, invokeRow(name, invoke), fx.lookup);
+		expect(`${name}: ${result?.verdict}`, result?.reason).toBe(`${name}: ${verdict}`);
+		if (reason) expect(result?.reason).toContain(reason);
+	}
 }
 
 /** `expect.observe` data: each path with the value it must hold. */
@@ -101,4 +139,16 @@ export function endpoint(
 	const base = { method: 'GET', url: 'http://localhost/items/7', params: { id: '7' } };
 	const call = { pkgDir: KIND_PKG, file, export: String(request.method ?? 'GET') };
 	return { ...call, request: { ...base, ...request }, expect: observe(answer), ...more };
+}
+
+/** A command line of the fixture command module and what it must exit with and write. */
+export function commandLine(
+	file: string,
+	argv: string[],
+	ran: [exit: number, stdout: string, stderr: string],
+	more: InvokeData = {}
+): InvokeData {
+	const [exit, stdout, stderr] = ran;
+	const expect = { returns: { exit, stdout, stderr } };
+	return { file, export: 'registerGreet', argv, expect, ...more };
 }

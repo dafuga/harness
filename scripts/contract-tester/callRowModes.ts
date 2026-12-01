@@ -29,6 +29,12 @@ export function modeFault(spec: InvokeSpec): string | null {
 		if (extra)
 			return `invoke.${extra} cannot be used with invoke.asValue: the export is not called.`;
 	}
+	if (spec.argv) {
+		const extra = given(spec, ['args', 'await', 'asValue', 'then', 'request']);
+		if (extra) {
+			return `invoke.${extra} cannot be used with invoke.argv: the target is called with the program.`;
+		}
+	}
 	return spec.request ? requestFault(spec, spec.request) : null;
 }
 

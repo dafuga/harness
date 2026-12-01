@@ -2,15 +2,17 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { decideCallRow } from '../scripts/contract-tester/callRow';
 import { repoRoot } from './support/contractBrowserFixtures';
 import {
+	commandLine,
 	counter,
 	endpoint,
+	expectKindVerdicts,
 	invokeRow,
 	KIND_PKG,
 	KIND_UNIT,
 	observe,
 	writeKindFixtures
 } from './support/contractShadowKindRows';
-import type { KindCase, KindFixtures } from './support/contractShadowKindRows.types';
+import type { InvokeData, KindCase, KindFixtures } from './support/contractShadowKindRows.types';
 
 let fx: KindFixtures;
 
@@ -20,13 +22,7 @@ beforeAll(() => {
 
 afterAll(() => fx?.cleanup());
 
-async function expectVerdicts(cases: KindCase[]): Promise<void> {
-	for (const [name, verdict, invoke, reason] of cases) {
-		const result = await decideCallRow(repoRoot, KIND_UNIT, invokeRow(name, invoke), fx.lookup);
-		expect(`${name}: ${result?.verdict}`, result?.reason).toBe(`${name}: ${verdict}`);
-		if (reason) expect(result?.reason).toContain(reason);
-	}
-}
+const expectVerdicts = (cases: KindCase[]) => expectKindVerdicts(fx, cases);
 
 const add = (by?: number) => ({ method: 'add', ...(by === undefined ? {} : { args: [by] }) });
 const tooFar = { throws: { class: 'RangeError', message: 'too far' } };
@@ -104,29 +100,17 @@ test('endpoint: a handler answers the request of the row with a status, headers 
 	const fakes = { save: { replies: [{ resolves: 'id1' }], expectCalls: [['T']] } };
 	const saved = { 'result.status': 201, 'result.text': 'saved id1', 'result.headers.x-kind': 'k' };
 	const noItem = { expect: { throws: { class: 'TypeError', message: 'no item' } } };
+	const stoodT = stood({ title: 'T' });
+	const denied = { 'result.status': 401, 'result.json.message': 'Sign in first' };
+	const old = { ...user, url: 'http://localhost/items/7?old=1' };
+	const moved = { 'result.status': 307, 'result.headers.location': '/items/7' };
 	await expectVerdicts([
 		['json-answer', 'proven', endpoint(file, user, { ...ok, 'result.json': item('real 7') })],
 		['wrong-status', 'refused', endpoint(file, user, { ...ok, 'result.status': 201 })],
-		[
-			'import-stood-in',
-			'proven',
-			endpoint(file, user, { 'result.json': item('T') }, stood({ title: 'T' }))
-		],
+		['import-stood-in', 'proven', endpoint(file, user, { 'result.json': item('T') }, stoodT)],
 		['platform', 'proven', endpoint(file, region, { 'result.json.region': 'eu' })],
-		[
-			'thrown-error',
-			'proven',
-			endpoint(file, {}, { 'result.status': 401, 'result.json.message': 'Sign in first' })
-		],
-		[
-			'thrown-redirect',
-			'proven',
-			endpoint(
-				file,
-				{ ...user, url: 'http://localhost/items/7?old=1' },
-				{ 'result.status': 307, 'result.headers.location': '/items/7' }
-			)
-		],
+		['thrown-error', 'proven', endpoint(file, {}, denied)],
+		['thrown-redirect', 'proven', endpoint(file, old, moved)],
 		['other-throw', 'proven', endpoint(file, user, {}, { ...stood(null), ...noItem })],
 		['body-and-locals', 'proven', endpoint(file, { ...post, ...db }, saved, { fakes })],
 		['not-a-response', 'refused', endpoint(file, { method: 'PUT' }, ok), 'not a Response']
@@ -136,46 +120,76 @@ test('endpoint: a handler answers the request of the row with a status, headers 
 test('endpoint: a request that cannot be sent is a gap, and a wrong stand-in a defect', async () => {
 	const file = fx.file('+server.ts');
 	const ok = { 'result.status': 200 };
-	const modules = (name: string, exports: object) => ({
-		modules: [{ file: fx.file(name), exports }]
-	});
+	const gap = (name: string, request: InvokeData, reason: string): KindCase => {
+		return [name, 'not-expressible', endpoint(file, request, ok), reason];
+	};
+	const defect = (name: string, standIn: string, exports: object, reason: string): KindCase => {
+		const modules = [{ file: fx.file(standIn), exports }];
+		return [name, 'contract-defect', endpoint(file, user, ok, { modules }), reason];
+	};
 	await expectVerdicts([
 		['request-with-args', 'not-expressible', endpoint(file, user, ok, { args: [] }), 'invoke.args'],
+		gap('body-on-get', { body: { text: 'x' } }, 'invoke.request.body'),
+		gap('relative-url', { url: '/items/7' }, 'invoke.request.url'),
+		gap('event-twice', { event: { locals: {} } }, 'invoke.request.event.locals'),
+		defect('import-not-listed', 'outside.items.ts', { other: 1 }, '"readItem"'),
+		defect('replaces-own-code', 'counter.svelte.ts', { a: 1 }, 'invoke.modules[0].file'),
+		['no-such-handler', 'refused', endpoint(file, { method: 'DELETE' }, ok), 'not exported']
+	]);
+}, 120_000);
+
+test('command line: argv is parsed by the registered command; exit and output are judged', async () => {
+	const file = fx.file('cli.ts');
+	const unknown = "error: unknown command 'nope'\n";
+	const list = {
+		export: 'ListCommand',
+		construct: [{ list: { $fake: 'list' } }],
+		method: 'register'
+	};
+	const fakes = { list: { replies: [{ resolves: ['a', 'b'] }], expectCalls: [[]] } };
+	const broken = { expect: { throws: { class: 'RangeError', message: 'broken' } } };
+	await expectVerdicts([
+		['prints', 'proven', commandLine(file, ['greet', 'Ada'], [0, 'Hello Ada\n', ''])],
+		['wrong-output', 'refused', commandLine(file, ['greet', 'Ada'], [0, 'Hello Bob\n', ''])],
+		['option', 'proven', commandLine(file, ['greet', 'Ada', '--shout'], [0, 'HELLO ADA\n', ''])],
+		['parse-error', 'proven', commandLine(file, ['nope'], [1, '', unknown])],
+		['exit-code-left', 'proven', commandLine(file, ['warn'], [3, '', 'careful\n'])],
+		['process-exit', 'proven', commandLine(file, ['quit'], [4, 'bye\n', ''])],
+		['action-throws', 'proven', commandLine(file, ['boom'], [0, '', ''], broken)],
+		['injected', 'proven', commandLine(file, ['list'], [0, '["a","b"]\n', ''], { ...list, fakes })]
+	]);
+}, 120_000);
+
+test('command line: argv next to other call data is a gap, and a wrong target a defect', async () => {
+	const file = fx.file('cli.ts');
+	const ran: [number, string, string] = [0, 'Hello Ada\n', ''];
+	const argv = ['greet', 'Ada'];
+	const outside = { file: fx.file('outside.cli.ts'), export: 'registerOutside' };
+	const noMethod = { export: 'ListCommand', construct: [{}] };
+	await expectVerdicts([
 		[
-			'body-on-get',
+			'argv-with-args',
 			'not-expressible',
-			endpoint(file, { body: { text: 'x' } }, ok),
-			'invoke.request.body'
+			commandLine(file, argv, ran, { args: [] }),
+			'invoke.args'
 		],
+		['argv-not-text', 'not-expressible', commandLine(file, [1] as never, ran), 'invoke.argv.0'],
+		['not-owned', 'contract-defect', commandLine(file, argv, ran, outside), 'the unit owns'],
 		[
-			'relative-url',
-			'not-expressible',
-			endpoint(file, { url: '/items/7' }, ok),
-			'invoke.request.url'
-		],
-		[
-			'event-twice',
-			'not-expressible',
-			endpoint(file, { event: { locals: {} } }, ok),
-			'invoke.request.event.locals'
-		],
-		[
-			'import-not-listed',
+			'no-registration',
 			'contract-defect',
-			endpoint(file, user, ok, modules('outside.items.ts', { other: 1 })),
-			'"readItem"'
+			commandLine(file, argv, ran, noMethod),
+			'without a method'
 		],
 		[
-			'replaces-own-code',
-			'contract-defect',
-			endpoint(file, user, ok, modules('counter.svelte.ts', { a: 1 })),
-			'invoke.modules[0].file'
-		],
-		[
-			'no-such-handler',
+			'no-such-export',
 			'refused',
-			endpoint(file, { method: 'DELETE' }, ok),
-			'DELETE is not exported'
+			commandLine(file, argv, ran, { export: 'absent' }),
+			'not exported'
 		]
 	]);
+	const locked = { lane: 'node' as const, values: [{ exit: 1, stdout: '', stderr: '' }] };
+	const row = invokeRow('values-disagree', commandLine(file, argv, ran), locked);
+	const result = await decideCallRow(repoRoot, KIND_UNIT, row, fx.lookup);
+	expect(result).toMatchObject({ verdict: 'contract-defect' });
 }, 120_000);

@@ -446,7 +446,7 @@ RuntimeAudio shows the error text only after `evidence.url(...)` has rejected, w
 
 ## Call rows
 
-In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`) and an endpoint (`+server.ts`) are call rows too: see "Stores" and "Endpoints" below.
+In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`), an endpoint (`+server.ts`) and a command module are call rows too: see "Stores", "Endpoints" and "Command lines" below.
 
 | Field       | Meaning                                                                                                                                                                                                                                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -461,6 +461,7 @@ In `--shadow` mode, the call lane decides a node row only from its `invoke` fiel
 | `asValue`   | Optional `true`: the export is not called, it is the result itself (a store object the module exports). Give no `construct`, `method`, `args` or `await` with it.                                                                                                                                                                                       |
 | `then`      | Optional ordered list of steps made on the result after the judged call (see "Stores").                                                                                                                                                                                                                                                                 |
 | `request`   | Optional: the judged call is an endpoint handler answering this request (see "Endpoints"). Give no `args`, `await`, `asValue` or `then` with it.                                                                                                                                                                                                        |
+| `argv`      | Optional list of strings: the judged call registers a Commander command and parses these arguments (see "Command lines"). Give no `args`, `await`, `asValue`, `then` or `request` with it.                                                                                                                                                              |
 | `fakes`     | Optional map from a name to a scripted fake function (see below).                                                                                                                                                                                                                                                                                       |
 | `prepare`   | Optional ordered list of calls made before the judged call. Each step has a `name` and its own `file`, `export`, `construct`, `method`, `args` and `await`. Its result is kept under `name`. `file` must belong to the unit or to a unit listed in its `dependencies`.                                                                                  |
 | `expect`    | What must happen: at least one of `returns`, `throws` and `observe` (see below).                                                                                                                                                                                                                                                                        |
@@ -672,6 +673,43 @@ An endpoint is a `+server.ts` module that exports `GET`, `POST` and so on. `requ
 - SvelteKit's `error(404, 'Gone')` thrown by the handler is the result `{ "status": 404, "headers": {}, "json": { "message": "Gone" }, "text": "{\"message\":\"Gone\"}" }`. A thrown `redirect(303, '/next')` is `{ "status": 303, "headers": { "location": "/next" }, "text": "" }`. Any other thrown value is a thrown error, judged by `expect.throws` or an `error` path.
 - Imports are replaced with `modules`, and members of `locals`, `platform` and `event` are scripted with `fakes`, whose `expectCalls` checks what the handler passed.
 - `refused`: the handler returns something that is not a `Response`; `export` is missing or is not a function. `not-expressible`: a relative `url`; a `body` with `GET` or `HEAD`; `event.locals` (give `request.locals`); `request` next to `args`. A body that never ends (an open event stream) is a `timeout`.
+
+### Command lines
+
+A command module registers commands on a Commander program. With `argv`, the target named by `file`, `export`, `construct` and `method` is called once with a fresh program named `harness`, and the program then parses `argv` (the words after the program name). The result is `{ "exit", "stdout", "stderr" }`:
+
+```json
+{
+	"caseId": "prompt-prints-service-text",
+	"kind": "state",
+	"evidence": {
+		"lane": "node",
+		"values": [{ "exit": 0, "stdout": "Implement the module.\n", "stderr": "" }],
+		"throws": null
+	},
+	"invoke": {
+		"file": "src/commands/agents-providers/ModuleTaskCommand.ts",
+		"export": "ModuleTaskCommand",
+		"construct": [{ "prompt": { "$fake": "prompt" } }],
+		"method": "register",
+		"argv": ["prompt", "task-7"],
+		"fakes": {
+			"prompt": {
+				"replies": [{ "resolves": "Implement the module." }],
+				"expectCalls": [["task-7"]]
+			}
+		},
+		"expect": { "returns": { "exit": 0, "stdout": "Implement the module.\n", "stderr": "" } }
+	}
+}
+```
+
+- The target is a registration function: an exported function (`"export": "registerGreet"`), or a method of a class built with `construct`, whose arguments carry the injected dependencies as `$fake`. Each fake's `expectCalls` checks what the command passed to it.
+- `stdout` and `stderr` hold what Commander printed (help and its own errors, 80 columns wide), every `console.log` (stdout), `console.warn` and `console.error` (stderr) line, and what was written to `process.stdout` and `process.stderr`.
+- `exit` is Commander's exit code for a parse error or `--help`; else the code given to `process.exit`, which stops the command without ending the tester; else the `process.exitCode` the command left; else `0`.
+- State the whole result with `returns`, or single members with `observe` (`result.exit`, `result.stderr`). An action that throws anything else is a thrown error, judged by `expect.throws`.
+- The Commander setup is the one `executeCliCase.ts` uses for `cli` cases of the pilot suite; this lane also reads `process.exit`, `process.exitCode` and the process streams.
+- `not-expressible`: `argv` next to `args`, `await`, `asValue`, `then` or `request`; an `argv` entry that is not a string. `contract-defect`: a class given `construct` and no `method`. `refused`: the target is not exported or is not a function.
 
 ### Requiring a full proof
 

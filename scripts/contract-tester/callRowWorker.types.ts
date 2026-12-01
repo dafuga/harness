@@ -28,3 +28,10 @@ export interface Answer {
 	/** The parsed body, when the content type says JSON and the text is JSON. */
 	json?: unknown;
 }
+
+/** What a command line did: its exit code and everything it wrote. */
+export interface CliRun {
+	exit: number;
+	stdout: string;
+	stderr: string;
+}

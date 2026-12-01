@@ -1,3 +1,4 @@
+import { runCommandLine } from './callRowCli';
 import type { Observed } from './callRowJudge.types';
 import type { CallOutcome, InvokeSpec, ThenStep } from './callRowSchema.types';
 import { answerRequest } from './callRowRequest';
@@ -49,18 +50,19 @@ async function runStep(
 	return settled(returned, step.await, `${at}: result.${step.method}`);
 }
 
-/** The judged call itself: a plain call, or an endpoint handler answering the row's request. */
+/** The judged call itself: a plain call, a command line, or an endpoint answering a request. */
 async function start(
 	exports: Exports,
 	spec: InvokeSpec,
 	context: ValueContext,
 	loader: RowLoader
 ): Promise<Performed | CallOutcome> {
-	if (spec.request) {
+	if (spec.request || spec.argv) {
 		const target = resolveTarget(exports, spec, context);
 		if (!target.ok) return refused('bind/setup', target.reason);
 		if (!target.invoke) return refused('bind/setup', `Export ${spec.export} is not a function.`);
-		return answerRequest(target.invoke, spec.request, context, loader);
+		if (spec.argv) return { ok: true, value: await runCommandLine(target.invoke, spec.argv) };
+		return answerRequest(target.invoke, spec.request!, context, loader);
 	}
 	const started = perform(exports, spec, context);
 	if (!started.ok) return refused('bind/setup', started.reason);
