@@ -85,14 +85,17 @@ for unit in units:
 review = load(out + '/pipeline/opus-map-review.json')
 frozen = os.environ.get('HARNESS_HARD_FROZEN') or None
 contract_cost = load(out + '/pipeline/cost.json') or {}
-data = (load(os.environ.get('HARNESS_STEP_TESTER_TASKS', '') + '/row-data.json') or {}) if os.environ.get('HARNESS_STEP_TESTER_TASKS') else {}
+data_file = os.environ.get('HARNESS_STEP_TESTER_TASKS', '') + '/row-data.json' if os.environ.get('HARNESS_STEP_TESTER_TASKS') else ''
+data = (load(data_file) or {}) if data_file else {}
+data_carried = bool(os.environ.get('HARNESS_CHECK_DATA_CARRIED') == '1' or (data_file and os.path.exists(data_file) and int(t0) - os.path.getmtime(data_file) > 600))
+data_spent = bool(data) and not data_carried
 cost = {'contracts': {'usd': round(contract_cost.get('reportedCostUsd', 0), 4), 'spentInThisRun': not frozen, 'carriedOverFrom': frozen,
                       'stages': {name: round(stage.get('costUsd', 0), 4) for name, stage in (contract_cost.get('stages') or {}).items()}},
-        'checkData': {'usd': round((data.get('totals') or {}).get('costUsd', 0), 4), 'calls': (data.get('totals') or {}).get('calls', 0),
+        'checkData': {'usd': round((data.get('totals') or {}).get('costUsd', 0), 4), 'spentInThisRun': data_spent, 'calls': (data.get('totals') or {}).get('calls', 0),
                       'model': data.get('model'), 'from': os.environ.get('HARNESS_STEP_TESTER_TASKS') or None,
-                      'means': 'the last check-data stage only, run before this build; data proven by earlier stages was paid for then'},
+                      'means': 'the last check-data stage only; excluded from spentUsd when carried over from an earlier run'},
         'build': {'usd': round(build_cost, 4), 'calls': build_calls, 'means': 'implementation and repair calls of this run'}}
-cost['spentUsd'] = round((0 if frozen else cost['contracts']['usd']) + cost['checkData']['usd'] + cost['build']['usd'], 2)
+cost['spentUsd'] = round((0 if frozen else cost['contracts']['usd']) + (cost['checkData']['usd'] if data_spent else 0) + cost['build']['usd'], 4)
 fixtures = [json.loads(line) for line in open(out + '/build/events.ndjson')
             if '"fixture-result"' in line] if os.path.exists(out + '/build/events.ndjson') else []
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
