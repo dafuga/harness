@@ -2,7 +2,7 @@
 	"name": "tracker-stall-retros",
 	"goal": "Prove the hub creates one actionable retro and alerts Chief of Staff when stalled work is recorded",
 	"createdAt": "2026-12-01T00:26:20.311Z",
-	"updatedAt": "2026-12-01T01:49:41.649Z",
+	"updatedAt": "2026-12-01T02:11:36.853Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T02:11:36.853Z",
+			"evidence": "siblings-68b6bb40-6a98-4372-b2d8-fd2277f22b81.json"
 		},
 		{
 			"id": "verify",
