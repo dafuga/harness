@@ -141,19 +141,16 @@ async function compactExamples(table: Locator): Promise<void> {
 		0
 	);
 	const branch = table.getByRole('row').filter({ hasText: 'Branch' });
-	await expect(branch.getByRole('cell').nth(1)).toContainText('feature/orders');
+	const example = branch.locator('.example');
+	await expect(example).toContainText('feature/orders');
 	await expect(branch.getByRole('cell').last().getByRole('button')).toHaveAttribute(
 		'aria-haspopup',
 		'dialog'
 	);
-	const available = await branch
-		.getByRole('cell')
-		.nth(1)
-		.locator('code')
-		.evaluate((code) => {
-			const end = code.closest('tr')!.lastElementChild!.getBoundingClientRect().left;
-			return Math.min(innerWidth, end) - code.getBoundingClientRect().left;
-		});
+	const available = await example.locator('code').evaluate((code) => {
+		const end = code.closest('tr')!.lastElementChild!.getBoundingClientRect().left;
+		return Math.min(innerWidth, end) - code.getBoundingClientRect().left;
+	});
 	expect(available, 'example preview is visible beside the action').toBeGreaterThan(24);
 	const contained = await branch
 		.getByRole('cell')
@@ -165,15 +162,12 @@ async function compactExamples(table: Locator): Promise<void> {
 		});
 	expect(contained, 'info button fits within its trailing cell').toBe(true);
 	const settings = table.getByRole('row').filter({ hasText: 'Settings' });
-	const clipped = await settings
-		.getByRole('cell')
-		.nth(1)
-		.evaluate((cell) =>
-			[cell, ...cell.querySelectorAll('*')].some((element) => {
-				const style = getComputedStyle(element);
-				return style.textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth;
-			})
-		);
+	const clipped = await settings.locator('.example').evaluate((cell) =>
+		[cell, ...cell.querySelectorAll('*')].some((element) => {
+			const style = getComputedStyle(element);
+			return style.textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth;
+		})
+	);
 	expect(clipped, 'long example is visibly clipped with an ellipsis').toBe(true);
 }
 
