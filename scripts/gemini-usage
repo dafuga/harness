@@ -19,6 +19,8 @@ import time
 QUOTA_TITLE = "Models & Quota"
 TIME_UNITS = {"d": 86_400, "h": 3_600, "m": 60, "s": 1}
 CACHE_TTL_SECONDS = 60
+DESKTOP_CACHE_TTL_SECONDS = 15 * 60
+MAX_DESKTOP_CACHE_BYTES = 8192
 PLAN_RE = re.compile(r"\((Google AI (?:Ultra|Pro|Plus))\)")
 MODELS_RE = re.compile(r"^\s*Models within this group:\s*(.+)$", re.MULTILINE)
 LIMIT_RE = re.compile(
@@ -200,6 +202,86 @@ def read_quota_screen() -> str:
         shutil.rmtree(directory, ignore_errors=True)
 
 
+def desktop_cache_path() -> Path:
+    return Path.home() / ".cache" / "harness" / "tracker-quota" / "gemini-rate-limits.json"
+
+
+def limit_to_window(entry: object) -> dict[str, object] | None:
+    if not isinstance(entry, dict):
+        return None
+    left_raw = entry.get("left")
+    if not isinstance(left_raw, (int, float)) or isinstance(left_raw, bool):
+        return None
+    left = round(float(left_raw), 2)
+    if left < 0 or left > 100:
+        return None
+    resets_at = entry.get("resetsAt")
+    return {
+        "used": round(100.0 - left, 2),
+        "left": left,
+        "resets_at": resets_at if isinstance(resets_at, str) and resets_at else None,
+    }
+
+
+def read_desktop_cache(path: Path) -> tuple[dict[str, object] | None, float]:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(str(path), flags)
+    except OSError:
+        return None, 0.0
+    try:
+        stat = os.fstat(fd)
+        if (
+            stat.st_uid != os.getuid()
+            or (stat.st_mode & 0o077) != 0
+            or stat.st_size <= 0
+            or stat.st_size > MAX_DESKTOP_CACHE_BYTES
+        ):
+            return None, 0.0
+        with os.fdopen(fd, "r", encoding="utf-8") as stream:
+            fd = -1
+            payload = json.load(stream)
+    except (OSError, ValueError, TypeError):
+        return None, 0.0
+    finally:
+        if fd >= 0:
+            os.close(fd)
+    if not isinstance(payload, dict):
+        return None, 0.0
+    at_raw = payload.get("at")
+    limits_raw = payload.get("limits")
+    if (
+        not isinstance(at_raw, (int, float))
+        or isinstance(at_raw, bool)
+        or not isinstance(limits_raw, list)
+    ):
+        return None, 0.0
+    by_id = {
+        entry.get("id"): limit_to_window(entry)
+        for entry in limits_raw
+        if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+    }
+    seven_day = by_id.get("weekly")
+    five_hour = by_id.get("session")
+    if seven_day is None or five_hour is None:
+        return None, 0.0
+    plan = payload.get("plan")
+    read_at = payload.get("readAt")
+    reading: dict[str, object] = {
+        "plan": plan if isinstance(plan, str) and plan else None,
+        "read_at": read_at if isinstance(read_at, str) and read_at else None,
+        "shared_pool": True,
+        "source": "desktop-cache",
+        "seven_day": seven_day,
+        "five_hour": five_hour,
+    }
+    other_weekly = by_id.get("weekly-claude-gpt")
+    other_session = by_id.get("session-claude-gpt")
+    if other_weekly is not None and other_session is not None:
+        reading["claude_gpt"] = {"seven_day": other_weekly, "five_hour": other_session}
+    return reading, float(at_raw) / 1000.0
+
+
 def read_cache(path: Path) -> tuple[dict[str, object] | None, float]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -231,8 +313,18 @@ def load_quota(
     now_ts: float | None = None,
     fresh: bool = False,
     reader=read_quota_screen,
+    desktop_path: Path | None = None,
 ) -> dict[str, object] | None:
     now_ts = time.time() if now_ts is None else now_ts
+    desktop_reading, desktop_at = read_desktop_cache(
+        desktop_cache_path() if desktop_path is None else desktop_path
+    )
+    if (
+        not fresh
+        and desktop_reading is not None
+        and 0 <= now_ts - desktop_at < DESKTOP_CACHE_TTL_SECONDS
+    ):
+        return desktop_reading
     cached, saved_at = read_cache(cache_path)
     if not fresh and cached is not None and 0 <= now_ts - saved_at < CACHE_TTL_SECONDS:
         return cached
@@ -241,9 +333,15 @@ def load_quota(
     if reading is not None:
         write_cache(cache_path, reading, now_ts)
         return reading
-    if cached is not None:
+    stale = [
+        (ts, item)
+        for ts, item in ((desktop_at, desktop_reading), (saved_at, cached))
+        if item is not None
+    ]
+    if stale:
+        stale.sort(key=lambda pair: pair[0], reverse=True)
         print("gemini-usage: live read failed, using cached quota", file=sys.stderr)
-        return cached
+        return stale[0][1]
     return None
 
 

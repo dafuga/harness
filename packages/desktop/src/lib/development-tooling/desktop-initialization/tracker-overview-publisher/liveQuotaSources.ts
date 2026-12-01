@@ -30,6 +30,12 @@ export function liveQuotaSources(): QuotaSource[] {
 						creditsBalance: subscription.credits,
 						resetsAt: worst.resetsAt
 					}).catch(() => {});
+				} else if (provider === 'gemini') {
+					await publishGeminiRateLimits(now, {
+						plan: subscription.plan,
+						readAt: subscription.readAt,
+						limits
+					}).catch(() => {});
 				}
 			}
 			return subscription;
@@ -64,6 +70,17 @@ async function publishCodexRateLimits(
 	snapshot: { usedPercent: number; creditsBalance: string | null; resetsAt: string | null }
 ) {
 	await writeQuotaCacheFile('codex-rate-limits.json', { at, ...snapshot });
+}
+
+async function publishGeminiRateLimits(
+	at: number,
+	snapshot: {
+		plan: string | null;
+		readAt: string;
+		limits: readonly { id: string; label: string; left: number; resetsAt: string | null }[];
+	}
+) {
+	await writeQuotaCacheFile('gemini-rate-limits.json', { at, ...snapshot });
 }
 
 async function writeQuotaCacheFile(filename: string, payload: unknown) {

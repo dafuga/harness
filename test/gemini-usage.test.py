@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.machinery
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -51,8 +52,28 @@ CLAUDE AND GPT MODELS
     Quota available
 """
 
+SAMPLE_DESKTOP_CACHE = {
+    "at": int(SAMPLE_NOW * 1000),
+    "plan": "Google AI Ultra",
+    "readAt": "2026-12-01T21:02:53.000Z",
+    "limits": [
+        {
+            "id": "weekly",
+            "label": "Weekly · Gemini",
+            "left": 62.45,
+            "resetsAt": "2026-12-08T06:12:00.000Z",
+        },
+        {
+            "id": "session",
+            "label": "5-hour · Gemini",
+            "left": 54.43,
+            "resetsAt": "2026-12-01T21:12:00.000Z",
+        },
+    ],
+}
 
-class GeminiUsageTests(unittest.TestCase):
+
+class GeminiParseTests(unittest.TestCase):
     def test_parses_plan_windows_models_and_redacts_account(self) -> None:
         reading = gemini_usage.parse_quota_screen(SAMPLE_SCREEN, SAMPLE_NOW)
         assert reading is not None
@@ -77,8 +98,7 @@ class GeminiUsageTests(unittest.TestCase):
                 "five_hour": {"used": 0.0, "left": 100.0, "resets_at": None},
             },
         )
-        serialized = json.dumps(reading)
-        self.assertNotIn("user@example.invalid", serialized)
+        self.assertNotIn("user@example.invalid", json.dumps(reading))
 
     def test_compact_text_fits_cos_tick_summary_limit(self) -> None:
         reading = gemini_usage.parse_quota_screen(SAMPLE_SCREEN, SAMPLE_NOW)
@@ -99,9 +119,12 @@ class GeminiUsageTests(unittest.TestCase):
             gemini_usage.parse_quota_screen(SAMPLE_SCREEN.replace("%", " credits"), SAMPLE_NOW)
         )
 
+
+class GeminiCacheAndTickTests(unittest.TestCase):
     def test_cache_reuses_fresh_reading_and_falls_back_on_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cache_path = Path(tmp) / "quota.json"
+            missing = Path(tmp) / "gemini-rate-limits.json"
             calls = 0
 
             def live_reader() -> str:
@@ -109,15 +132,44 @@ class GeminiUsageTests(unittest.TestCase):
                 calls += 1
                 return SAMPLE_SCREEN
 
-            first = gemini_usage.load_quota(cache_path, now_ts=SAMPLE_NOW, reader=live_reader)
-            second = gemini_usage.load_quota(cache_path, now_ts=SAMPLE_NOW + 30, reader=live_reader)
+            first = gemini_usage.load_quota(
+                cache_path, now_ts=SAMPLE_NOW, reader=live_reader, desktop_path=missing
+            )
+            second = gemini_usage.load_quota(
+                cache_path, now_ts=SAMPLE_NOW + 30, reader=live_reader, desktop_path=missing
+            )
             self.assertEqual(calls, 1)
             self.assertEqual(first, second)
-
             fallback = gemini_usage.load_quota(
-                cache_path, now_ts=SAMPLE_NOW + 120, reader=lambda: ""
+                cache_path, now_ts=SAMPLE_NOW + 120, reader=lambda: "", desktop_path=missing
             )
             self.assertEqual(fallback, first)
+
+    def test_prefers_fresh_desktop_quota_cache_without_spawning_agy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "quota.json"
+            desktop_path = Path(tmp) / "gemini-rate-limits.json"
+            desktop_path.write_text(json.dumps(SAMPLE_DESKTOP_CACHE), encoding="utf-8")
+            os.chmod(desktop_path, 0o600)
+            calls = 0
+
+            def live_reader() -> str:
+                nonlocal calls
+                calls += 1
+                return SAMPLE_SCREEN
+
+            reading = gemini_usage.load_quota(
+                cache_path, now_ts=SAMPLE_NOW + 120, reader=live_reader, desktop_path=desktop_path
+            )
+            assert reading is not None
+            self.assertEqual(calls, 0)
+            self.assertEqual(reading["source"], "desktop-cache")
+            self.assertEqual(
+                gemini_usage.format_text(reading),
+                "plan Google AI Ultra\nseven_day 37.55% 2026-12-08T06:12Z\nfive_hour 45.57% 2026-12-01T21:12Z",
+            )
+            os.chmod(desktop_path, 0o644)
+            self.assertEqual(gemini_usage.read_desktop_cache(desktop_path), (None, 0.0))
 
     def test_cos_tick_quota_includes_gemini_usage_and_active_holds(self) -> None:
         auto_status = {
@@ -125,36 +177,26 @@ class GeminiUsageTests(unittest.TestCase):
             "active_runs": 1,
             "ready": [],
             "stuck": [],
-            "quota_holds": {
-                "codex": None,
-                "claude": None,
-                "gemini": "2026-12-01T21:00:00.000Z",
-            },
+            "quota_holds": {"codex": None, "claude": None, "gemini": "2026-12-01T21:00:00.000Z"},
         }
-        helper_outputs = {
+        outputs = {
             "claude-usage": (0, "seven_day 90.0 2026-12-02T12:00:00+00:00"),
             "gemini-usage": (
                 0,
                 "plan Google AI Ultra\nseven_day 38.06% 2026-12-08T06:11Z\nfive_hour 47.6% 2026-12-01T21:11Z",
             ),
         }
-
-        def fake_find(name: str):
-            return Path(f"/mock/bin/{name}") if name in helper_outputs else None
-
-        def fake_run_cmd(cmd: list[str], timeout: int = 12):
-            name = Path(cmd[0]).name
-            return helper_outputs[name]
-
         with (
             mock.patch.object(cos_tick, "run_json", return_value=auto_status),
-            mock.patch.object(cos_tick, "find_usage_helper", side_effect=fake_find),
-            mock.patch.object(cos_tick, "run_cmd", side_effect=fake_run_cmd),
+            mock.patch.object(
+                cos_tick, "find_usage_helper", side_effect=lambda n: Path(f"/mock/{n}")
+            ),
+            mock.patch.object(
+                cos_tick, "run_cmd", side_effect=lambda cmd, timeout=12: outputs[Path(cmd[0]).name]
+            ),
             mock.patch.object(cos_tick, "codex_usage_line", return_value=None),
         ):
-            lines = cos_tick.section_quota()
-
-        joined = "\n".join(lines)
+            joined = "\n".join(cos_tick.section_quota())
         self.assertIn('quota_holds: {"gemini": "2026-12-01T21:00:00.000Z"}', joined)
         self.assertIn(
             "gemini-usage: plan Google AI Ultra | seven_day 38.06% 2026-12-08T06:11Z | five_hour 47.6% 2026-12-01T21:11Z",
