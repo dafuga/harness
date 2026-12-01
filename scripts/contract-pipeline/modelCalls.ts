@@ -119,7 +119,7 @@ export class SonnetCallTimeout extends Error {}
 // Use the approved 75-second writer window. Self-review windows use measured p99 plus margin.
 function silenceWindow(stage: Stage, unitCount: number): number {
 	if (stage === 'plan') return 75_000;
-	if (stage === 'write') return 75_000;
+	if (stage === 'write' || stage === 'map-review') return 75_000;
 	if (stage === 'self-review') return unitCount === 1 ? 60_000 : 45_000;
 	return 30_000;
 }

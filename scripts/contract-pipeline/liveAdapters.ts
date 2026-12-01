@@ -36,7 +36,7 @@ const claudeEvent = z.object({
 
 export function expectedModel(stage: Stage): string {
 	if (stage === 'build') return 'claude-haiku-5-5';
-	return stage === 'audit' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
+	return stage === 'audit' || stage === 'map-review' ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
 }
 
 export function matchesModel(reported: string | undefined, expected: string): boolean {

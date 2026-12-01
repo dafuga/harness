@@ -1,6 +1,8 @@
 // @harness-uid u_h2cj5iwl23
 import type { CaseEvidence } from './assertionOperands';
 import type { StepCase } from './stepAssemble';
+import { factLines } from './stepFacts';
+import { laneLines, laneSwitched } from './stepLane';
 import { literalLines } from './stepLiterals';
 
 export interface StepRow {
@@ -118,12 +120,14 @@ export function casePrompt(
 		'Arrange: ' + row.arrange,
 		'Call: ' + row.call,
 		'Assert: ' + row.assert,
-		...requirementLines(test.evidence, test.browser),
+		...requirementLines(test.evidence, test.browser && !laneSwitched(test)),
+		...laneLines(test),
 		...literalLines(row),
 		'File top already written (use these imports and helpers; do not redeclare them):',
 		top,
 		...exampleLines(examples),
-		...failureLines(failure, 'body')
+		...failureLines(failure, 'body'),
+		...factLines(row.assert, failure?.attempt)
 	].join('\n');
 }
 

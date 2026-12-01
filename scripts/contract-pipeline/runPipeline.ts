@@ -19,6 +19,7 @@ import {
 import { generatedContractTest } from './contractAssertionCases';
 import { normalizeResponsibility, validateMap } from './validateMap';
 import { planContracts } from './planPhase';
+import { reviewMap } from './mapReview';
 import { publishShapes } from './shapePhase';
 import type {
 	Draft,
@@ -37,11 +38,11 @@ export async function runPipeline(
 ) {
 	await beginArtifacts(options, scope);
 	const run = pipelineSession(scope, options, io);
-	const { map, shapes: plannedShapes } = await planContracts(
-		run,
-		options.feature.goal,
-		Boolean(io.locked)
-	);
+	const planned = await planContracts(run, options.feature.goal, Boolean(io.locked));
+	const plannedShapes = planned.shapes;
+	// A map the checker refuses never reaches the paid Opus review.
+	if (!io.locked) validateMap(planned.map, scope);
+	const map = io.locked ? planned.map : await reviewMap(run, planned.map, options.out);
 	const modules = validateMap(map, scope);
 	await saveMap(options.out, map, scope);
 	run.record({ event: 'map-checked', modules: modules.length });

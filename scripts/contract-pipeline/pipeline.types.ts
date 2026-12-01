@@ -28,6 +28,7 @@ export type Stage =
 	| 'arbitrate'
 	| 'self-review'
 	| 'audit'
+	| 'map-review'
 	| 'build'
 	| 'build-sonnet';
 

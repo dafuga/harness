@@ -7,6 +7,7 @@ import { renderStepFile, type StepCase, type StepDraft, type StepSkeleton } from
 import type { StepCheck } from './stepCheck';
 import { askStep, type StepAsk } from './stepAsk';
 import { bodyProblem, stripObservations } from './stepGuards';
+import { laneNote, switchLane } from './stepLane';
 import { runLimited } from './stepLimit';
 import { casePrompt, type StepFailure, type StepRow } from './stepPrompts';
 import { reviewRows } from './stepReview';
@@ -120,7 +121,9 @@ async function buildCase(
 	retry?: SiblingRetry<StepOutcome>
 ): Promise<StepOutcome> {
 	const row = options.rows[index];
-	const top = renderStepFile(options.skeleton, { ...setup, bodies: new Map() }, '\u0000');
+	const renderTop = () =>
+		renderStepFile(options.skeleton, { ...setup, bodies: new Map() }, '\u0000');
+	let top = renderTop();
 	const last: StepOutcome = retry
 		? { ...retry.from }
 		: { name: test.name, ok: false, attempts: 0, imports: [], body: '' };
@@ -143,6 +146,11 @@ async function buildCase(
 		if (!problem) return { ...last, body: stripObservations(last.body), ok: true };
 		failure = { previous: last.body, diagnostic: problem, attempt };
 		last.diagnostic = problem;
+		if (switchLane(options, test, attempt)) {
+			top = renderTop();
+			failure.diagnostic = laneNote + '\n' + problem;
+			options.record?.({ event: 'lane-switched', step, row: test.name, attempt });
+		}
 	}
 	return last;
 }

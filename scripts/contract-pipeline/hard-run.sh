@@ -1,0 +1,59 @@
+#!/bin/sh
+# One command, no coordinator: Sonnet map -> Opus review of the map -> Sonnet contracts -> Haiku step
+# builds -> declared checks, every module in parallel. Run from the checkout root:
+#   sh scripts/contract-pipeline/hard-run.sh <tracker-item> <new-out-dir> <verification-map.json> <unit...>
+# Result: <out>/summary.json (passed of total, minutes per stage, cost, failures and why).
+set -u
+item="$1"; out="$2"; vmap="$3"; shift 3
+n=$#; wide=$n; [ "$wide" -gt 32 ] && wide=32
+goal="${HARNESS_HARD_GOAL:-Describe the pinned modules and preserve supported behavior with ground-truth quality evidence. State exact errors, defaults, normalization, dedupe and runtime dependencies; add a real verification case for a changed branch when missing.}"
+clean() {
+	env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" TMPDIR="${TMPDIR:-/tmp}" \
+		PATH="${HARNESS_RIG_BIN:+$HARNESS_RIG_BIN:}$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" "$@"
+}
+mkdir -p "$out"; t0=$(date +%s)
+clean bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
+	--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-12}" --parallel "$wide" --from-scratch \
+	--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
+contracts=$?; t1=$(date +%s)
+build=1
+if [ "$contracts" -eq 0 ]; then
+	# A task published without a declared check gets the pilot check over its verification files.
+	python3 - "$out/pipeline/tasks" <<'PY'
+import glob, json, sys
+for path in glob.glob(sys.argv[1] + '/*.json'):
+    task = json.load(open(path))
+    if not task.get('check') and not task.get('wantedContract', {}).get('check'):
+        files = ['./' + file for file in task.get('verificationFiles') or []]
+        task['check'] = {'argv': ['bun', 'scripts/h12bs4-pilot-verify.ts', *files]}
+        json.dump(task, open(path, 'w'), indent=1)
+PY
+	clean HARNESS_STEP_MODULES="${HARNESS_STEP_MODULES:-$n}" HARNESS_STEP_PARALLEL="${HARNESS_STEP_PARALLEL:-3}" \
+		HARNESS_STEP_ATTEMPTS="${HARNESS_STEP_ATTEMPTS:-4}" HARNESS_STEP_FRESH=1 \
+		bun scripts/contract-pipeline/stepBuildCli.ts "$out/pipeline/tasks" "$out/build" "$@" > "$out/build.log" 2>&1
+	build=$?
+fi
+t2=$(date +%s)
+python3 - "$out" "$contracts" "$build" "$t0" "$t1" "$t2" "$@" <<'PY'
+import json, os, sys
+out, contracts, build, t0, t1, t2, *units = sys.argv[1:]
+def load(path):
+    try: return json.load(open(path))
+    except Exception: return None
+rows, cost = [], (load(out + '/pipeline/cost.json') or {}).get('reportedCostUsd', 0)
+for unit in units:
+    r = load(f'{out}/build/{unit}.result.json')
+    rows.append({'unit': unit, 'pass': bool(r and r.get('nativePass')), 'rows': r and r.get('rows'),
+                 'stepPassed': r and r.get('stepPassed'), 'failed': r and r.get('failed'),
+                 'proof': r and r.get('proof'), 'why': None if r else 'no build result'})
+    cost += (r or {}).get('costUsd', 0)
+review = load(out + '/pipeline/opus-map-review.json')
+summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
+           'minutes': round((int(t2) - int(t0)) / 60, 1), 'contractMinutes': round((int(t1) - int(t0)) / 60, 1),
+           'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': round(cost, 2),
+           'contractsExit': int(contracts), 'buildExit': int(build),
+           'mapReview': review and {'changed': [v['id'] for v in review['verdicts'] if v['verdict'] == 'CHANGES']},
+           'failed': [row for row in rows if not row['pass']]}
+json.dump(summary, open(out + '/summary.json', 'w'), indent=1)
+print(json.dumps({k: v for k, v in summary.items() if k != 'failed'}))
+PY

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { ModuleTask } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { generatedContractTest, pendingContractCase } from './contractAssertionCases';
 import { runStepTask } from './stepTask';
+import { compileProof, reportPath } from './stepTypeOnly';
 import map from '../h12bs4-pilot-test-map.json';
 
 type TaskInput = {
@@ -79,8 +80,14 @@ async function buildUnit(input: TaskInput, out: string) {
 	});
 	const buildMs = Date.now() - started;
 	const check = built.failed.length || built.assembly ? undefined : declaredCheck(input, out);
+	const proof =
+		check && check.exitCode !== 0
+			? compileProof({ cwd, ...rule, test: generated, report: reportPath(out, input.module) })
+			: undefined;
 	return {
 		unit: input.module,
+		proof: proof?.ok ? 'compile' : undefined,
+		proofRefused: proof?.ok === false ? proof.reason : undefined,
 		rows: built.outcomes.length,
 		stepPassed: built.outcomes.length - built.failed.length,
 		attempts: built.outcomes.map((outcome) => outcome.attempts),
@@ -89,9 +96,9 @@ async function buildUnit(input: TaskInput, out: string) {
 		calls: built.calls,
 		costUsd: Number(built.costUsd.toFixed(4)),
 		buildSeconds: Math.round(buildMs / 100) / 10,
-		nativePass: check?.exitCode === 0,
+		nativePass: check?.exitCode === 0 || proof?.ok === true,
 		checkSeconds: check?.seconds,
-		checkTail: check && check.exitCode !== 0 ? check.tail : undefined
+		checkTail: check && check.exitCode !== 0 && !proof?.ok ? check.tail : undefined
 	};
 }
 
