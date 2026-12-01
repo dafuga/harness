@@ -16,6 +16,8 @@ import {
 	prepareAssertionCases
 } from './contractAssertionCases';
 import { compactTaskPrompt } from './compactTaskPrompt';
+import { stepRunner } from './stepRunner';
+import { stepBuildEnabled } from './stepTask';
 import { redactSecrets } from '../../src/utils/agents-providers/redactSecrets';
 import { appendEvent } from './pipelineArtifacts';
 import type { ModelResult } from './pipeline.types';
@@ -41,6 +43,8 @@ export function compactTask(
 			if (input.provider !== 'claude' || !matchesModel(input.model, buildModel))
 				throw new Error('Compact module task expected ' + buildModel + '.');
 			const completion = input.prompt.startsWith('Harness completion check:');
+			if (stage === 'build' && !completion && stepBuildEnabled(task))
+				return stepRunner(task, out, input);
 			const generated = generatedContractTest(task.verificationFiles);
 			const lockedCases = await prepareAssertionCases(task, input.cwd);
 			const operands = generated

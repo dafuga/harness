@@ -14,6 +14,8 @@ import {
 	type StepSkeleton
 } from './stepAssemble';
 import type { StepCheck } from './stepCheck';
+import { askStep, type StepAsk } from './stepAsk';
+import { runLimited } from './stepLimit';
 import { casePrompt, setupPrompt, type StepFailure, type StepRow } from './stepPrompts';
 
 export const setupReply = z.strictObject({
@@ -24,14 +26,6 @@ export const caseReply = z.strictObject({
 	imports: z.array(z.string().min(8).max(400)).max(12),
 	body: z.string().min(10).max(12_000)
 });
-
-/** One short model call. `step` names the piece, for receipts. */
-export type StepAsk = (request: {
-	step: string;
-	attempt: number;
-	prompt: string;
-	schema: z.ZodType;
-}) => Promise<unknown>;
 
 export interface StepBuildOptions {
 	cwd: string;
@@ -101,7 +95,9 @@ async function buildSetup(options: StepBuildOptions): Promise<StepDraft> {
 	const top = mergeImports(options.skeleton.imports).join('\n');
 	let failure: StepFailure | undefined;
 	for (let attempt = 1; attempt <= (options.attempts ?? 4); attempt++) {
-		const reply = await askStep(options, 'setup', attempt, setupPrompt(options.rows, top, failure), setupReply);
+		const prompt = setupPrompt(options.rows, top, failure);
+		const request = { step: 'setup', attempt, prompt };
+		const reply = await askStep(options.ask, options.signal, request, setupReply);
 		if ('problem' in reply) {
 			failure = { previous: failure?.previous ?? '', diagnostic: reply.problem, attempt };
 			continue;
@@ -115,7 +111,10 @@ async function buildSetup(options: StepBuildOptions): Promise<StepDraft> {
 	return empty;
 }
 
-async function checkSetup(options: StepBuildOptions, draft: StepDraft): Promise<string | undefined> {
+async function checkSetup(
+	options: StepBuildOptions,
+	draft: StepDraft
+): Promise<string | undefined> {
 	const invalid = setupProblem(draft.setup);
 	if (invalid) return invalid;
 	return runScratch(options, 'setup', () => renderSetupProbe(options.skeleton, draft));
@@ -134,11 +133,11 @@ async function buildCase(
 	for (let attempt = 1; attempt <= (options.attempts ?? 4); attempt++) {
 		last.attempts = attempt;
 		const step = 'case-' + (index + 1);
-		const reply = await askStep(options, step, attempt, casePrompt(row, test, top, failure), caseReply);
+		const prompt = casePrompt(row, test, top, failure);
+		const request = { step, attempt, prompt };
+		const reply = await askStep(options.ask, options.signal, request, caseReply);
 		const problem =
-			'problem' in reply
-				? reply.problem
-				: await checkCase(options, setup, test, reply.data, index);
+			'problem' in reply ? reply.problem : await checkCase(options, setup, test, reply.data, index);
 		if (!('problem' in reply)) Object.assign(last, reply.data);
 		options.record?.({ event: 'step-result', step, attempt, ok: !problem, problem });
 		if (!problem) return { ...last, ok: true };
@@ -195,37 +194,4 @@ async function runScratch(
 	} finally {
 		await rm(resolve(options.cwd, scratch), { force: true });
 	}
-}
-
-async function askStep<T extends z.ZodType>(
-	options: StepBuildOptions,
-	step: string,
-	attempt: number,
-	prompt: string,
-	schema: T
-): Promise<{ data: z.infer<T> } | { problem: string }> {
-	try {
-		return { data: schema.parse(await options.ask({ step, attempt, prompt, schema })) };
-	} catch (error) {
-		options.signal.throwIfAborted();
-		const reason = error instanceof Error ? error.message.slice(0, 300) : 'unknown';
-		return { problem: 'The reply did not contain the requested code (' + reason + ').' };
-	}
-}
-
-async function runLimited<T, R>(
-	items: T[],
-	width: number,
-	job: (item: T, index: number) => Promise<R>
-): Promise<R[]> {
-	const results = new Array<R>(items.length);
-	let next = 0;
-	const lane = async () => {
-		while (next < items.length) {
-			const index = next++;
-			results[index] = await job(items[index], index);
-		}
-	};
-	await Promise.all(Array.from({ length: Math.max(1, Math.min(width, items.length)) }, lane));
-	return results;
 }

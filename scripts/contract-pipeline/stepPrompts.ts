@@ -50,7 +50,9 @@ export function stepSystemPrompt(module: StepModule): string {
 		...(module.guidance ? ['Fixture guidance (apply it): ' + module.guidance] : []),
 		'',
 		...module.sources.map(fileBlock('Module source (read-only)')),
-		...module.references.map(fileBlock('Reference test (read-only; reuse its imports and fixtures)'))
+		...module.references.map(
+			fileBlock('Reference test (read-only; reuse its imports and fixtures)')
+		)
 	].join('\n');
 }
 
@@ -88,7 +90,9 @@ export function casePrompt(
 ): string {
 	return [
 		'STEP: write the body of ONE test: ' + JSON.stringify(test.name),
-		'Return `body`: only the statements that go inside ' + wrapper(test) + '. Return `imports` only for names the file top below does not import yet (usually an empty list).',
+		'Return `body`: only the statements that go inside ' +
+			wrapper(test) +
+			'. Return `imports` only for names the file top below does not import yet (usually an empty list).',
 		'Row title: ' + row.title,
 		'Arrange: ' + row.arrange,
 		'Call: ' + row.call,
@@ -129,7 +133,8 @@ export function requirementLines(evidence: CaseEvidence | null, browser: boolean
 		lines.push(
 			'- await mount(...) of the real .svelte file, then at least one awaited Playwright action (click, fill, press, check, selectOption, dblclick, tap, type) on a real element'
 		);
-	if (lines.length === 1) lines.push('- at least one expect(...) on a value the real module returned');
+	if (lines.length === 1)
+		lines.push('- at least one expect(...) on a value the real module returned');
 	return lines;
 }
 
@@ -137,12 +142,18 @@ function failureLines(failure: StepFailure | undefined, field: string): string[]
 	if (!failure) return [];
 	return [
 		'',
-		'ATTEMPT ' + failure.attempt + ' WAS RUN BY THE SCRIPT AND DID NOT PASS. Your previous ' + field + ':',
+		'ATTEMPT ' +
+			failure.attempt +
+			' WAS RUN BY THE SCRIPT AND DID NOT PASS. Your previous ' +
+			field +
+			':',
 		failure.previous,
 		'Exact result from the script:',
 		failure.diagnostic,
 		failure.attempt >= 2
-			? 'Two attempts failed. Re-read the module source for the branch this row exercises and build the fixture differently. Return the complete corrected ' + field + '.'
+			? 'Two attempts failed. Re-read the module source for the branch this row exercises and build the fixture differently. Return the complete corrected ' +
+				field +
+				'.'
 			: 'Fix only what the result reports. Return the complete corrected ' + field + '.'
 	];
 }

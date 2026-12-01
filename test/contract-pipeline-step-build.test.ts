@@ -5,9 +5,14 @@ import { afterEach, expect, it } from 'vitest';
 import type { CaseEvidence } from '../scripts/contract-pipeline/assertionOperands';
 import { verifyLockedOperands } from '../scripts/contract-pipeline/contractAssertionCases';
 import { mergeImports, readSkeleton } from '../scripts/contract-pipeline/stepAssemble';
-import { stepBuild, type StepAsk } from '../scripts/contract-pipeline/stepBuild';
+import type { StepAsk } from '../scripts/contract-pipeline/stepAsk';
+import { stepBuild } from '../scripts/contract-pipeline/stepBuild';
 import { cleanDiagnostic, readReport, stepWorkspace } from '../scripts/contract-pipeline/stepCheck';
-import { casePrompt, requirementLines, setupPrompt } from '../scripts/contract-pipeline/stepPrompts';
+import {
+	casePrompt,
+	requirementLines,
+	setupPrompt
+} from '../scripts/contract-pipeline/stepPrompts';
 
 const names = ['h12bs4 contract ok #sum', 'h12bs4 contract rejected #negative'];
 const evidence: CaseEvidence[] = [
@@ -36,7 +41,10 @@ afterEach(async () => {
 	for (const directory of directories.splice(0)) await rm(directory, { recursive: true });
 });
 
-async function run(replies: Record<string, unknown[]>, failing: (source: string) => string | undefined) {
+async function run(
+	replies: Record<string, unknown[]>,
+	failing: (source: string) => string | undefined
+) {
 	const cwd = await mkdtemp(join(tmpdir(), 'step-build-'));
 	directories.push(cwd);
 	const prompts: { step: string; prompt: string }[] = [];
@@ -137,7 +145,9 @@ it('spells out every locked requirement of a row in its step prompt', () => {
 	const [first, second] = readSkeleton(skeletonSource, evidence).cases;
 	expect(requirementLines(first.evidence, false).join('\n')).toContain('toBe(3)');
 	const prompt = casePrompt(rows[1], second, 'TOP');
-	expect(prompt).toContain('await expectContractError(() => <the real call>, RangeError, "No negatives.");');
+	expect(prompt).toContain(
+		'await expectContractError(() => <the real call>, RangeError, "No negatives.");'
+	);
 	expect(prompt).toContain('Call: add(-1, 2)');
 	expect(prompt).not.toContain('add(1, 2)');
 	expect(setupPrompt(rows, 'TOP')).toContain('2. a negative -> add(-1, 2)');
@@ -151,7 +161,17 @@ it('merges imports by module and cleans a failure report for the next prompt', (
 	expect(stepWorkspace('test/a.test.ts')).toBe('.');
 	const report = {
 		testResults: [
-			{ assertionResults: [{ status: 'failed', fullName: 'a', failureMessages: ['expected 1 to be 2\n    at /repo/x.ts:1:1\n    at /repo/node_modules/v.js:2:2'] }] }
+			{
+				assertionResults: [
+					{
+						status: 'failed',
+						fullName: 'a',
+						failureMessages: [
+							'expected 1 to be 2\n    at /repo/x.ts:1:1\n    at /repo/node_modules/v.js:2:2'
+						]
+					}
+				]
+			}
 		]
 	};
 	expect(readReport(report, '', '/repo')).toEqual({

@@ -133,7 +133,9 @@ export function syntaxProblem(source: string): string | undefined {
 	if (!first) return;
 	const { line } = file.getLineAndCharacterOfPosition(first.start);
 	const text = ts.flattenDiagnosticMessageText(first.messageText, ' ');
-	return 'Syntax error: ' + text + ' near: ' + (source.split('\n')[line] ?? '').trim().slice(0, 160);
+	return (
+		'Syntax error: ' + text + ' near: ' + (source.split('\n')[line] ?? '').trim().slice(0, 160)
+	);
 }
 
 /** Top-level statements a setup may not contain: tests belong to the row steps. */

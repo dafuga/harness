@@ -11,7 +11,8 @@ import { liveAdapters } from './liveAdapters';
 import { appendEvent } from './pipelineArtifacts';
 import type { PipelineAdapters } from './pipeline.types';
 import { readSkeleton, type StepDraft } from './stepAssemble';
-import { stepBuild, type StepAsk, type StepBuildResult } from './stepBuild';
+import type { StepAsk } from './stepAsk';
+import { stepBuild, type StepBuildResult } from './stepBuild';
 import { vitestStepCheck, type StepCheck } from './stepCheck';
 import { stepSystemPrompt, type StepRow } from './stepPrompts';
 
@@ -35,10 +36,14 @@ export interface StepTaskOptions {
 	check?: StepCheck;
 }
 
-export interface StepTaskResult extends StepBuildResult {
+export interface StepReceipts {
 	calls: number;
 	costUsd: number;
+	inputTokens: number;
+	outputTokens: number;
 }
+
+export type StepTaskResult = StepBuildResult & StepReceipts;
 
 type Details = {
 	behavior?: unknown;
@@ -48,22 +53,27 @@ type Details = {
 
 /** True when the task is an assertion build the step runner can take instead of one large prompt. */
 export function stepBuildEnabled(task: Pick<ModuleTask, 'verificationFiles'>): boolean {
-	return process.env.HARNESS_STEP_BUILD === '1' && Boolean(generatedContractTest(task.verificationFiles));
+	return (
+		process.env.HARNESS_STEP_BUILD === '1' && Boolean(generatedContractTest(task.verificationFiles))
+	);
 }
 
 /** Run the step chain for one admitted module task inside its checkout. */
 export async function runStepTask(options: StepTaskOptions): Promise<StepTaskResult> {
 	const { task, cwd, out } = options;
 	const testPath = generatedContractTest(task.verificationFiles);
-	if (!testPath || !task.instructions) throw new Error('Step build needs a generated contract test.');
+	if (!testPath || !task.instructions)
+		throw new Error('Step build needs a generated contract test.');
 	await prepareAssertionCases(task as ModuleTask, cwd);
-	const details = JSON.parse(task.instructions.slice(task.instructions.indexOf('\n') + 1)) as Details;
+	const details = JSON.parse(
+		task.instructions.slice(task.instructions.indexOf('\n') + 1)
+	) as Details;
 	const current = await readFile(resolve(cwd, testPath), 'utf8');
 	const skeleton = readSkeleton(current, assertionOperands(current));
 	if (skeleton.cases.length !== details.exampleTests.length)
 		throw new Error('The locked rows and the skeleton tests differ in number.');
 	const promptFile = await writeSystemPrompt(options, testPath, details);
-	const receipts = { calls: 0, costUsd: 0 };
+	const receipts: StepReceipts = { calls: 0, costUsd: 0, inputTokens: 0, outputTokens: 0 };
 	const result = await stepBuild({
 		cwd,
 		testPath,
@@ -96,7 +106,9 @@ async function writeSystemPrompt(options: StepTaskOptions, testPath: string, det
 		contract: task.wantedContract,
 		behavior: details.behavior,
 		guidance: typeof details.fixtureGuidance === 'string' ? details.fixtureGuidance : undefined,
-		sources: await read(task.module.files.filter((name) => !tests.has(name) && !/\.css$/.test(name))),
+		sources: await read(
+			task.module.files.filter((name) => !tests.has(name) && !/\.css$/.test(name))
+		),
 		references: await read([...tests].filter((name) => name !== testPath))
 	});
 	const directory = join(out, 'step-prompts');
@@ -109,7 +121,7 @@ async function writeSystemPrompt(options: StepTaskOptions, testPath: string, det
 function meteredAsk(
 	options: StepTaskOptions,
 	sharedPromptFile: string,
-	receipts: { calls: number; costUsd: number }
+	receipts: StepReceipts
 ): StepAsk {
 	const adapters = options.adapters ?? liveAdapters(options.cwd);
 	return async ({ step, attempt, prompt, schema }) => {
@@ -128,6 +140,11 @@ function meteredAsk(
 				signal: AbortSignal.any([options.signal, AbortSignal.timeout(120_000)])
 			});
 			receipts.costUsd += model.costUsd;
+			receipts.inputTokens +=
+				(model.usage?.input_tokens ?? 0) +
+				(model.usage?.cache_creation_input_tokens ?? 0) +
+				(model.usage?.cache_read_input_tokens ?? 0);
+			receipts.outputTokens += model.usage?.output_tokens ?? 0;
 			appendEvent(options.out, {
 				...event,
 				durationMs: Date.now() - started,

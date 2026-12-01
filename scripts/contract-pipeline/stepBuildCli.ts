@@ -57,7 +57,8 @@ async function buildUnit(input: TaskInput, out: string) {
 	const started = Date.now();
 	const generated = generatedContractTest(input.verificationFiles);
 	const rule = (map as Record<string, Rule>)[input.verificationFiles[0]];
-	if (!generated || !rule) throw new Error('No generated test or test-map rule for ' + input.module);
+	if (!generated || !rule)
+		throw new Error('No generated test or test-map rule for ' + input.module);
 	if (process.env.HARNESS_STEP_FRESH !== '0' || !existsSync(generated)) {
 		await mkdir(dirname(generated), { recursive: true });
 		await writeFile(generated, '// ' + pendingContractCase + '\n');
@@ -99,7 +100,10 @@ function declaredCheck(input: TaskInput, out: string) {
 	if (!argv) throw new Error('The task input declares no check for ' + input.module);
 	const started = Date.now();
 	const child = Bun.spawnSync(argv, {
-		env: { ...process.env, HARNESS_COMPLETION_LCOV: join(out, 'coverage', input.module, 'lcov.info') },
+		env: {
+			...process.env,
+			HARNESS_COMPLETION_LCOV: join(out, 'coverage', input.module, 'lcov.info')
+		},
 		stdout: 'pipe',
 		stderr: 'pipe'
 	});
