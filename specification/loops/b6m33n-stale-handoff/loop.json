@@ -1,0 +1,74 @@
+{
+	"name": "b6m33n-stale-handoff",
+	"goal": "An answered prompt or older handoff never assigns staff work to Daniel",
+	"createdAt": "2026-11-29T13:43:47.436Z",
+	"updatedAt": "2026-11-29T13:52:40.452Z",
+	"template": "regression-prevention",
+	"templateLineage": ["regression-prevention"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the regression, prior working behavior, root cause, and evidence.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:43:56.507Z",
+			"evidence": "Reproduced on origin/main 793c3c3af6: block 'waiting on Daniel Persona ID step', then resolve the ID flag; digest relists the stale blocker under To unblock (Daniel). Root cause: summarize sets needs_daniel false on resolved, so listTrackerUnblocks treats it as an unflagged blocker with no age check. The brief also prints Last handoff with no superseded marker."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the regression; name the coverage gap and reusable test or shared guard change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:43:59.517Z",
+			"evidence": "tracker-item-read-digest and chief-review tests cover open flags and unflagged blockers, never a blocker older than an answer; tracker-host-brief tests never compare handoff age with the answer. New shared fixture test tracker-stale-handoff covers the lifecycle."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:52:29.990Z",
+			"evidence": "At 33273091c8, vitest tracker-stale-handoff: 2 failed (stale ID blocker listed under To unblock; brief had no superseded warning), 2 passed."
+		},
+		{
+			"id": "propose",
+			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:52:31.912Z",
+			"evidence": "Skip a blocker whose blocked_reason clock is older than the answered_at clock until it is written again; label it in BLOCKED; warn on a recovery brief whose handoff predates the answer. Guard: tracker-stale-handoff.test.ts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:52:33.526Z",
+			"evidence": "Fix commit 086ca2ce6b: splitTrackerAsks, buildTrackerDigest, formatTrackerDigest, trackerBriefNotes. Guard runs in normal vitest."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:52:36.865Z",
+			"evidence": "loop record green passed at 086ca2ce6b with the unchanged test."
+		},
+		{
+			"id": "guard",
+			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
+			"status": "complete",
+			"completedAt": "2026-11-29T13:52:40.452Z",
+			"evidence": "Detached temp worktree: product source from the red commit made the 2 tests fail (stale blocker under Daniel; missing handoff warning); restored fix passed 4/4. Temp worktree removed."
+		},
+		{
+			"id": "verify",
+			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

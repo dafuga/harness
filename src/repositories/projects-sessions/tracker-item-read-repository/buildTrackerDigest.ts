@@ -10,7 +10,12 @@ import type {
 import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
-import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
+import {
+	splitTrackerAsks,
+	listTrackerUnblocks,
+	isStaleDecision,
+	isBlockerOlderThanAnswer
+} from './splitTrackerAsks';
 import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
 import type { StoredRecurringResult, TrackerDigestSources } from './buildTrackerDigest.types';
 
@@ -122,6 +127,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		stage: trackerPlanningStage(row),
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
 		needs_daniel: needsDaniel,
+		...(isBlockerOlderThanAnswer(row) && { blocker_superseded: true }),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })
