@@ -41,7 +41,9 @@ function fakeRun(replies: Record<string, unknown[]>) {
 			prompts.push(prompt);
 			if (prompt.includes('SMALL STEPS')) return replies.outline.shift();
 			const caseId = /"listed":\{"row":\{"caseId":"([^"]+)"/.exec(prompt)?.[1] ?? '';
-			return replies[caseId].shift();
+			const reply = replies[caseId].shift();
+			if (reply instanceof Error) throw reply;
+			return reply;
 		}
 	} as unknown as PipelineRun;
 	const work = { unit: { id: 'demo.unit' }, sourceBindings: { uses: [], provides: [] } };
@@ -86,6 +88,7 @@ it('asks again only for the row whose run failed, with the result', async () => 
 		1
 	);
 	expect(prompts[3]).toContain('"previous":{');
+	expect(prompts[3].indexOf('"sources"')).toBeLessThan(prompts[3].indexOf('"listed"'));
 	expect(draft.exampleTests).toHaveLength(2);
 	const pick = events.filter((event) => event.caseId === 'pick').map((event) => event.ok);
 	expect(pick).toEqual([false, true]);
@@ -98,4 +101,19 @@ it('refuses a browser row without usable fixture data or with a value no check e
 	expect(rowProblem(row([1], { ...fixture, props: '{bad' }))).toContain('cannot be turned');
 	expect(rowProblem(row([1, 'x'], fixture))).toContain('["x"]');
 	expect(rowProblem(row([1], fixture))).toBeUndefined();
+});
+
+it('retries one row whose call timed out without restarting the module', async () => {
+	const { run, work, prompts, events } = fakeRun({
+		outline: [listed],
+		sum: [
+			new Error('Sonnet produced no stream output for 75 seconds.'),
+			written('node', [3], null)
+		],
+		pick: [written('browser', [1], fixture)]
+	});
+	const draft = await smallWrite(work, 'WRITER PROMPT', run, async () => undefined);
+	expect(prompts.filter((prompt) => prompt.includes('this call only lists'))).toHaveLength(1);
+	expect(draft.exampleTests.map((row) => row.caseId)).toEqual(['sum', 'pick']);
+	expect(events.filter((event) => event.event === 'check-call-failed')).toHaveLength(1);
 });

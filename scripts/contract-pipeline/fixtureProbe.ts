@@ -1,6 +1,7 @@
 // @harness-uid u_h2cj5iwl23
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { callGate } from './callGate';
 import { stepWorkspace, vitestStepCheck } from './stepCheck';
 import { fixtureBody, placeFixtures, type RowFixture } from './stepFixture';
 
@@ -18,20 +19,7 @@ export type FixtureProbe = (
 ) => Promise<string | undefined>;
 
 /** Real browser runs are heavy: only a few at once across all modules. */
-const width = Math.max(1, Number(process.env.HARNESS_CONTRACT_PROBES ?? 4));
-let running = 0;
-const queue: (() => void)[] = [];
-async function slot<T>(job: () => Promise<T>): Promise<T> {
-	if (running >= width) await new Promise<void>((go) => queue.push(go));
-	else running++;
-	try {
-		return await job();
-	} finally {
-		const next = queue.shift();
-		if (next) next();
-		else running--;
-	}
-}
+const slot = callGate(Number(process.env.HARNESS_CONTRACT_PROBES ?? 4));
 
 /** Mount and run one fixture against the real component. Returns what went wrong, or nothing. */
 export const probeFixture: FixtureProbe = (fixture, target) => {

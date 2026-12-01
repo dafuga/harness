@@ -155,16 +155,16 @@ export function checkWriterPrompt(
 			...rules,
 			...(problem
 				? [
-						'The script built this row from your data and ran it against the real source; it did not pass. Correct the fixture, the action or the expected values from what the result shows, re-reading the source. Result: ' +
-							problem.diagnostic
+						'The script built this row from your data (evidence.previous) and ran it against the real source; it did not pass. evidence.result is what the run printed. Correct the fixture, the action or the expected values from it, re-reading the source.'
 					]
 				: [])
 		],
 		{
+			sources: scope.sources.get(work.unit.id),
+			sourceBindings: work.sourceBindings,
 			listed,
 			previous: problem?.row,
-			sourceBindings: work.sourceBindings,
-			sources: scope.sources.get(work.unit.id)
+			result: problem?.diagnostic
 		}
 	);
 }

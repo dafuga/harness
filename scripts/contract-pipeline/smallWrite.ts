@@ -1,5 +1,6 @@
 // @harness-uid u_h2cj5iwl23
 import type { z } from 'zod';
+import { callGate } from './callGate';
 import { probeFixture, type FixtureProbe } from './fixtureProbe';
 import { checkWriterPrompt, outlineNote } from './modelPrompts';
 import { completeAssertionRow, outlineChangesSchema } from './pipelineSchemas';
@@ -15,6 +16,9 @@ export function smallWriteEnabled(batch: WriterWork[]): boolean {
 		process.env.HARNESS_CONTRACT_SMALL === '1' && batch.length === 1 && !!batch[0].sourceBindings
 	);
 }
+
+/** Sonnet output is served at a fixed total rate: too many small calls at once all go silent and time out. */
+const rowCall = callGate(Number(process.env.HARNESS_CONTRACT_CALLS ?? 12));
 
 const tries = () => Math.max(1, Number(process.env.HARNESS_CONTRACT_CHECK_TRIES ?? 3));
 
@@ -71,13 +75,29 @@ async function writeRow(
 	let problem: string | undefined;
 	for (let attempt = 1; attempt <= tries(); attempt++) {
 		const failed = row && problem ? { row, diagnostic: problem } : undefined;
-		const written = await run.call(
-			'write',
-			completeAssertionRow,
-			checkWriterPrompt(run.scope, work, context, failed),
-			unit.id,
-			{ unitCount: 1, effort }
-		);
+		const written = await rowCall(() =>
+			run.call(
+				'write',
+				completeAssertionRow,
+				checkWriterPrompt(run.scope, work, context, failed),
+				unit.id,
+				{
+					unitCount: 1,
+					effort
+				}
+			)
+		).catch((error: Error) => {
+			// One slow or failed small call costs that call, never the module.
+			run.record({
+				event: 'check-call-failed',
+				unit: unit.id,
+				caseId: outline.caseId,
+				attempt,
+				reason: error.message.slice(0, 200)
+			});
+			return undefined;
+		});
+		if (!written) continue;
 		const { caseId, state, kind, subject, title } = outline;
 		row = { ...written, caseId, state, kind, subject, title };
 		if (row.evidence.lane !== 'browser') row.fixture = null;
@@ -96,5 +116,6 @@ async function writeRow(
 		run.record({ ...event, attempt, ok: !problem, problem: problem?.slice(0, 400) });
 		if (!problem) return row;
 	}
-	return row as Row;
+	if (!row) throw new Error('No call returned the row ' + outline.caseId + ' of ' + unit.id);
+	return row;
 }
