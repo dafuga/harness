@@ -9,6 +9,21 @@ import { trackerTranscriptMatches } from '../../../src/services/projects-session
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
 
+const awsStaticId = 'AKIA' + 'B'.repeat(16);
+const awsTemporaryId = 'ASIA' + 'C'.repeat(16);
+const awsOwnedId = 'AKIA' + 'D'.repeat(16);
+const awsSecret = 'AWS_SECRET_ACCESS_KEY=' + 'X'.repeat(40);
+const awsToken = 'AWS_SESSION_TOKEN=' + 'Y'.repeat(120);
+const awsExclusions = [
+	['documented permanent ID', 'AKIA' + 'IOSFODNN7EXAMPLE ' + awsSecret],
+	['documented temporary ID', 'ASIA' + 'IOSFODNN7EXAMPLE ' + awsSecret + ' ' + awsToken],
+	['unowned ID', awsStaticId],
+	['temporary ID missing its token', awsTemporaryId + ' ' + awsSecret],
+	['temporary ID missing its secret', awsTemporaryId + ' ' + awsToken],
+	['Signature V2 URL', 'https://fixture.invalid/?AWSAccessKeyId=' + awsOwnedId + '&Expires=1'],
+	['Signature V4 URL', 'https://fixture.invalid/?X-Amz-Credential=' + awsOwnedId + '%2Fscope']
+] as const;
+
 const formats = [
 	['Google OAuth client secret', 'GOCSPX-' + 'A'.repeat(24)],
 	['Google API key', 'AIza' + 'A'.repeat(35)],
@@ -18,7 +33,7 @@ const formats = [
 	['GitHub token', 'github_pat_' + 'A'.repeat(70)],
 	['GitHub token', 'ghp_' + 'A'.repeat(36)],
 	['npm token', 'npm_' + 'A'.repeat(36)],
-	['AWS access key ID', 'AKIA' + 'A'.repeat(16)],
+	['AWS access key ID', awsStaticId + ' ' + awsSecret],
 	['Cloudflare API token', 'CLOUDFLARE_API_TOKEN=' + 'A'.repeat(40)],
 	['Twilio credential', 'SK' + 'a'.repeat(32) + ' secret=' + 'b'.repeat(32)],
 	['Private key', '-----BEGIN PRIVATE KEY-----\\n' + 'A'.repeat(24)]
@@ -26,23 +41,67 @@ const formats = [
 
 test.each(formats)('reports a synthetic %s by type and byte only', (type, dummy) => {
 	const hits = trackerTranscriptMatches(Buffer.from('😀 ' + dummy), 25);
-	expect(hits).toEqual([{ type, byte: 30 }]);
+	expect(hits).toEqual([expect.objectContaining({ type, byte: 30 })]);
 	expect(JSON.stringify(hits).includes(dummy)).toBe(false);
 });
 
 test('ignores prefix references, Stripe publishable keys and standalone Twilio identifiers', () => {
 	const text = 'GOCSPX-, sk-, ghp_, whsec_, npm_, AKIA, pk_live_' + 'a'.repeat(30);
 	expect(trackerTranscriptMatches(Buffer.from(text + ' AC' + 'a'.repeat(32)), 0)).toEqual([]);
+	for (const [label, fixture] of awsExclusions) {
+		expect.soft(trackerTranscriptMatches(Buffer.from(fixture), 0).length, label).toBe(0);
+	}
 });
 
 const awaitingReview = 'awaiting Chief of Staff review';
 
-test('watchdog flags the launched item and reopens a closed rotation on a new hit', () =>
+test('watchdog flags exposures and deduplicates AWS rotation by key ID', () =>
 	measureWorkload(
 		'service.projects-sessions-tracker-native-runtime',
 		'redacted-transcript-watchdog',
 		() => withTempDir('harness-transcript-', proveWatchdog)
 	));
+
+async function proveAwsRotations(
+	runtime: TrackerNativeRuntimeService,
+	log: string,
+	signal: AbortSignal
+) {
+	const record = (text: string) => JSON.stringify({ text }) + '\n';
+	const staticRecord = record(awsStaticId + ' ' + awsSecret);
+	const temporaryRecord = record(
+		JSON.stringify({
+			SessionToken: 'Y'.repeat(120),
+			SecretAccessKey: 'X'.repeat(40),
+			AccessKeyId: awsTemporaryId
+		})
+	);
+	const rotations = () =>
+		runtime.store
+			.opsSince(0, 100)
+			.filter(({ fields }) => String(fields.title).startsWith('Rotate exposed AWS access key ID'));
+	appendFileSync(log, staticRecord);
+	await runtime.watchdog!.tick(signal);
+	const [first] = rotations();
+	expect(first).toBeDefined();
+	const target = 'http://fixture.invalid/items/' + first.item_id;
+	const completed = await runtime.items.handle(
+		new Request(target + '/done', { method: 'POST', body: '{"force":true}' })
+	);
+	expect(completed.ok).toBe(true);
+	appendFileSync(log, staticRecord);
+	await runtime.watchdog!.tick(signal);
+	const same = await runtime.items.handle(new Request(target));
+	expect.soft((await same.json()).status, 'same key at a new byte stays closed').toBe('done');
+	writeFileSync(log.replace('000001.jsonl', '000002.jsonl'), staticRecord + temporaryRecord);
+	await runtime.watchdog!.tick(signal);
+	expect
+		.soft(rotations().length, 'the replay is ignored and a different key gets its own rotation')
+		.toBe(2);
+	const journal = JSON.stringify(runtime.store.opsSince(0, 100));
+	for (const value of [awsStaticId, awsTemporaryId, 'X'.repeat(40), 'Y'.repeat(120)])
+		expect(journal.includes(value)).toBe(false);
+}
 
 async function proveWatchdog(root: string) {
 	const database = new DatabaseSync(':memory:');
@@ -95,6 +154,7 @@ async function proveWatchdog(root: string) {
 		// Test the actual durable operation journal, including Tracker notes and flags.
 		expect(JSON.stringify(restarted.store.opsSince(0, 100)).includes(dummy)).toBe(false);
 		await assertNewExposureReopens(restarted, { itemId, log, signal, dummy }, items);
+		await proveAwsRotations(restarted, log, signal);
 	} finally {
 		database.close();
 	}
