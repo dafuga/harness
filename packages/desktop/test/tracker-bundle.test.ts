@@ -22,7 +22,6 @@ import {
 } from './tracker-bundle-fixture';
 
 vi.mock('node:fs/promises', { spy: true });
-
 const revision = 'a'.repeat(40);
 const fixtures: string[] = [];
 afterEach(() => {
@@ -64,13 +63,13 @@ function agentJson(agent: string): Record<string, unknown> {
 }
 
 const darwin = test.runIf(process.platform === 'darwin');
-
 darwin(
 	'first install on a Mac with a Tracker configuration creates the service for its role',
 	async () => {
-		const { app, home, layout } = fixture();
+		const bundle = fixture();
+		const { app, home, layout } = bundle;
 		writeTrackerConfig(home, 'spoke');
-		await proveInstallerLock({ app, home, layout });
+		await proveInstallerLock(bundle);
 		const launchd = fakeLaunchd();
 		const outcome = await installBundledTracker({ app, revision, home, host: launchd.host });
 		expect(outcome.status).toBe('installed');

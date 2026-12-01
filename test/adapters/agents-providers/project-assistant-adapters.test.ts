@@ -122,7 +122,9 @@ describe('tool set and redaction', () => {
 	test('exposes exactly the reviewed tools and nothing that deploys or merges', async () => {
 		const { adapter } = fakeGitHub();
 		const tracker = new TrackerCliAdapter({ agent: 'demo', owner: 'o', run: async () => '[]' });
-		const fetchHealth = vi.fn<typeof fetch>().mockResolvedValue(new Response(null));
+		const fetchHealth = Object.assign(vi.fn<typeof fetch>().mockResolvedValue(new Response(null)), {
+			preconnect: vi.fn<typeof fetch.preconnect>()
+		});
 		const health = new HealthProbeAdapter({ staging: 'https://example.com/health' }, fetchHealth);
 		await expect(health.probe('constructor')).rejects.toThrow('Unknown health target.');
 		expect(fetchHealth).not.toHaveBeenCalled();
