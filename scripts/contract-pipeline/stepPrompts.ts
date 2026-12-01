@@ -2,6 +2,7 @@
 import type { CaseEvidence } from './assertionOperands';
 import type { StepCase } from './stepAssemble';
 import { factLines } from './stepFacts';
+import type { RowFixture } from './stepFixture';
 import { laneLines, laneSwitched } from './stepLane';
 import { literalLines } from './stepLiterals';
 
@@ -12,6 +13,8 @@ export interface StepRow {
 	assert: string;
 	/** Advice from the contract author after this row could not be proven. Not part of the locked row. */
 	guidance?: string;
+	/** A multi-step browser check written as data by the contract author; the script runs it first. */
+	fixture?: RowFixture | null;
 }
 
 export interface StepModule {

@@ -16,7 +16,7 @@ import { stepBuild, type StepBuildResult } from './stepBuild';
 import { stepWorkspace, vitestStepCheck, type StepCheck } from './stepCheck';
 import { dependencySources } from './stepContext';
 import { stepSystemPrompt, type StepRow } from './stepPrompts';
-import { typedStepCheck, typeOnlyUnit } from './stepTypeCheck';
+import { typedStepCheck, typeOnlyNote, typeOnlyUnit } from './stepTypeCheck';
 
 type StepTaskInput = Pick<
 	ModuleTask,
@@ -76,6 +76,9 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 	const skeleton = readSkeleton(current, assertionOperands(current));
 	if (skeleton.cases.length !== details.exampleTests.length)
 		throw new Error('The locked rows and the skeleton tests differ in number.');
+	if (typeOnlyUnit(cwd, owned(task)))
+		for (const row of details.exampleTests)
+			row.guidance = [typeOnlyNote, row.guidance].filter(Boolean).join(' ');
 	const promptFile = await writeSystemPrompt(options, testPath, details);
 	const receipts: StepReceipts = { calls: 0, costUsd: 0, inputTokens: 0, outputTokens: 0 };
 	const result = await stepBuild({
@@ -102,10 +105,14 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 function unitCheck(options: StepTaskOptions, testPath: string): StepCheck {
 	const { task, cwd } = options;
 	const check = options.check ?? vitestStepCheck(cwd);
-	const tests = new Set(task.verificationFiles);
-	const sources = task.module.files.filter((name) => !tests.has(name));
+	const sources = owned(task);
 	if (!typeOnlyUnit(cwd, sources)) return check;
 	return typedStepCheck(check, { cwd, workspace: stepWorkspace(testPath), sources });
+}
+
+function owned(task: StepTaskInput): string[] {
+	const tests = new Set(task.verificationFiles);
+	return task.module.files.filter((name) => !tests.has(name));
 }
 
 async function writeSystemPrompt(options: StepTaskOptions, testPath: string, details: Details) {

@@ -1,5 +1,6 @@
 // @harness-uid u_h2cj5iwl23
 import { z } from 'zod';
+import { rowFixture } from './stepFixture';
 import { unitIdPattern } from '../../src/core/development-tooling/unitTypes';
 import { wantedContractSchema } from '../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 
@@ -45,6 +46,7 @@ const evidenceSchema = z.strictObject({
 
 const assertionRow = z.strictObject({
 	evidence: evidenceSchema.optional(),
+	fixture: rowFixture.nullable().optional(),
 	title: text,
 	state: id,
 	arrange: text,

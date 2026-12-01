@@ -25,7 +25,9 @@ export function checkShapes(owner: string, actual: Shape[], expected: string[]):
 }
 
 export function checkDraft(draft: Draft, work: WriterWork): void {
-	if (Buffer.byteLength(JSON.stringify(draft)) > 12_000)
+	// Fixture data is run by the script, not read by the builder, so it is outside the size limit.
+	const sized = (key: string, value: unknown) => (key === 'fixture' ? undefined : value);
+	if (Buffer.byteLength(JSON.stringify(draft, sized)) > 12_000)
 		throw new Error('Contract draft exceeds 12,000 bytes.');
 	checkBehavior(draft, work);
 	if (work.sourceBindings) {

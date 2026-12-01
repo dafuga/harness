@@ -4,6 +4,7 @@ import { verifyCaseOperands } from './assertionOperands';
 import { renderStepFile, type StepCase, type StepDraft, type StepSkeleton } from './stepAssemble';
 import { askStep, type StepAsk } from './stepAsk';
 import type { StepCheck } from './stepCheck';
+import { fixtureBody, fixtureNote } from './stepFixture';
 import { bodyProblem, nativeTags, stripObservations } from './stepGuards';
 import { laneNote, switchLane } from './stepLane';
 import { casePrompt, type StepFailure, type StepRow } from './stepPrompts';
@@ -68,6 +69,14 @@ export async function buildCase(
 		retry.from && !retry.fresh
 			? { previous: last.body, diagnostic: last.diagnostic ?? '', attempt: last.attempts }
 			: undefined;
+	const written = retry.from ? undefined : fixtureBody(options.rows[index].fixture);
+	if (written) {
+		const problem = await checkFixture(options, setup, test, written, index);
+		options.record?.({ event: 'fixture-result', row: test.name, ok: !problem, problem });
+		if (!problem) return { ...last, body: written, ok: true };
+		Object.assign(last, { body: written, diagnostic: problem });
+		failure = { previous: written, diagnostic: fixtureNote + '\n' + problem, attempt: 0 };
+	}
 	let seen = failure && failureSignature(failure.diagnostic);
 	const end = last.attempts + retry.tries;
 	for (let attempt = last.attempts + 1; attempt <= end; attempt++) {
@@ -119,6 +128,25 @@ export async function checkCase(
 		const component = options.testPath.includes('.component.');
 		const problem = bodyProblem(reply.body, test, options.rows[index], setup.setup, component);
 		if (problem) throw new Error(problem);
+		if (test.evidence) verifyCaseOperands(source, test.name, test.evidence);
+	});
+}
+
+/** A test the script wrote from fixture data: the locked values are checked, then it runs alone. */
+function checkFixture(
+	options: CaseOptions,
+	setup: StepDraft,
+	test: StepCase,
+	body: string,
+	index: number
+): Promise<string | undefined> {
+	const draft = {
+		imports: setup.imports,
+		setup: setup.setup,
+		bodies: new Map([[test.name, body]])
+	};
+	const render = () => renderStepFile(options.skeleton, draft, test.name);
+	return runScratch(options, 'case-' + (index + 1), render, (source) => {
 		if (test.evidence) verifyCaseOperands(source, test.name, test.evidence);
 	});
 }

@@ -25,6 +25,10 @@ export function typeOnlyUnit(cwd: string, sources: string[]): boolean {
 	);
 }
 
+/** Told to the builder with every row of a type-only unit: the script does the compiling. */
+export const typeOnlyNote =
+	'This module exports only types, so nothing runs. Do not start tsc, the TypeScript API or a child process, and write no scratch file: once this test passes, the script itself compiles this test file against the real types, and that compile is the run the row names. Import the named types with `import type` from the owned source, declare each value the row lists as a typed constant (const event: RunEvent = { ... }), give every parameter a type, and assert fields read back from those constants. Where the row expects exit code 0, count the fields that differ from what you assigned and expect that count toBe(0).';
+
 const refused =
 	'The test passed its run, but the file does not type-check. This module exports only types, so it is accepted only when the test file compiles against the real types with no error. Keep every assertion and every locked value; change only what the compiler names:';
 
