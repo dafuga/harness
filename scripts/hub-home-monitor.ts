@@ -62,16 +62,18 @@ export async function observeHome(
 			? previous
 			: { condition, since: now, alerted: false };
 	if (condition === 'current' || episode.alerted || now - episode.since < repeatMs) return episode;
-	await notify(condition);
+	await notify(condition, episode.since);
 	return { ...episode, alerted: true };
 }
 
-async function notify(item: string, condition: Exclude<HomeCheck, 'current'>) {
+async function notify(item: string, condition: Exclude<HomeCheck, 'current'>, since: number) {
 	const detail =
 		condition === 'stale'
 			? 'Production Harness Hub Home says no linked computer answered on two consecutive checks.'
 			: 'The signed-in production Harness Hub Home check could not verify a current reading.';
-	const process = Bun.spawn([join(homedir(), '.local/bin/tracker'), 'alert', item, detail], {
+	// Tracker deduplicates identical messages. Keep retries stable and distinguish a recurrence.
+	const message = `${detail} First observed at ${new Date(since).toISOString()}.`;
+	const process = Bun.spawn([join(homedir(), '.local/bin/tracker'), 'alert', item, message], {
 		stdout: 'ignore',
 		stderr: 'ignore'
 	});
@@ -94,8 +96,8 @@ async function readState(): Promise<MonitorState | undefined> {
 async function monitor(item: string) {
 	const condition = await readHubHome().catch(() => 'unverified' as const);
 	const previous = await readState();
-	const state = await observeHome(previous, condition, Date.now(), (reason) =>
-		notify(item, reason)
+	const state = await observeHome(previous, condition, Date.now(), (reason, since) =>
+		notify(item, reason, since)
 	);
 	await mkdir(dirname(statePath), { recursive: true, mode: 0o700 });
 	const temporary = statePath + '.tmp';
