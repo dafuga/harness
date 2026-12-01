@@ -14,6 +14,7 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
+	hostConcurrencySchema,
 	trackerMachineAgentsSchema,
 	trackerMachineRamSchema,
 	trackerUtilizationSchema
@@ -148,7 +149,8 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 		...(includeHomeFields && {
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
-			resources: machineResources(row)
+			resources: machineResources(row),
+			concurrency: hostConcurrencySchema.safeParse(row.concurrency).data
 		}),
 		...(agents && {
 			modelProcessCount: agents.claude + agents.codex,

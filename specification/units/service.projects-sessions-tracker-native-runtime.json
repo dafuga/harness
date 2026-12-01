@@ -46,6 +46,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/openTrackerReviewStore.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/readTrackerDuePreview.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterFailover.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterProjectCapacity.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands.ts",
@@ -185,6 +186,7 @@
 			"TrackerHostAdapterConfig",
 			"TrackerWorkerClient",
 			"TrackerGuestAuthWriter",
+			"TrackerHostLaunchEffects",
 			"trackerMachineSample",
 			"trackerRunnerSample",
 			"composeTrackerLinks",
@@ -199,6 +201,7 @@
 			"readTrackerDuePreview",
 			"trackerDueItemPreview",
 			"adapterFailover",
+			"adapterProjectCapacity",
 			"trackerAnswerDelivery",
 			"PendingTrackerAnswer",
 			"TrackerAnswerAttempt",
@@ -689,6 +692,18 @@
 				"name": "adapterFailover.now",
 				"type": "() => number",
 				"required": true
+			},
+			{
+				"name": "adapterProjectCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true,
+				"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
+			},
+			{
+				"name": "adapterProjectCapacity.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true,
+				"description": "Project routes considered for this host’s advertised capacity."
 			},
 			{
 				"name": "trackerAnswerDelivery.store",
@@ -1297,6 +1312,12 @@
 				"required": false
 			},
 			{
+				"name": "trackerHostAdmission.concurrency",
+				"type": "HostConcurrencyService",
+				"required": false,
+				"description": "Optional managed allocator that previews or consumes the shared paced start permit."
+			},
+			{
 				"name": "trackerHostAdmission.now",
 				"type": "() => number",
 				"required": false
@@ -1515,7 +1536,7 @@
 			},
 			{
 				"name": "trackerHostLaunch.effects",
-				"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+				"type": "TrackerHostLaunchEffects",
 				"required": false,
 				"default": {}
 			},
@@ -3768,6 +3789,32 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "adapterProjectCapacity",
+				"inputs": [
+					{
+						"name": "adapterProjectCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true,
+						"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
+					},
+					{
+						"name": "adapterProjectCapacity.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true,
+						"description": "Project routes considered for this host’s advertised capacity."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterProjectCapacity",
+						"type": "unknown",
+						"description": "Map from eligible projects to the minimum free disk amount and percent across the route and worktree directory."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "trackerAnswerDelivery",
 				"inputs": [
 					{
@@ -4962,6 +5009,12 @@
 						"required": false
 					},
 					{
+						"name": "trackerHostAdmission.concurrency",
+						"type": "HostConcurrencyService",
+						"required": false,
+						"description": "Optional managed allocator that previews or consumes the shared paced start permit."
+					},
+					{
 						"name": "trackerHostAdmission.now",
 						"type": "() => number",
 						"required": false
@@ -5383,7 +5436,7 @@
 					},
 					{
 						"name": "trackerHostLaunch.effects",
-						"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+						"type": "TrackerHostLaunchEffects",
 						"required": false,
 						"default": {}
 					}
@@ -8478,6 +8531,16 @@
 		},
 		{
 			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
 			"via": "import",
 			"origin": "derived"
 		},
