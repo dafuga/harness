@@ -1,0 +1,65 @@
+{
+	"name": "v4393j-ios-vault-shared-check",
+	"goal": "Shared check gives iPhone Vault Swift changes a real pass/fail on a Mac instead of blocked: unclassified-change",
+	"createdAt": "2026-12-01T16:23:14.795Z",
+	"updatedAt": "2026-12-01T16:33:53.387Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:33:30.459Z",
+			"evidence": "A change to Swift under ios/App/App/Vault returned blocked (unclassified-change) with 0 checks, so tracker land failed (PRs 745, 748). Expected a real pass/fail on a Mac. Reproduced by checkPlan on a fixture repo returning mode unknown."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:33:31.495Z",
+			"evidence": "shared-checks.test.ts only exercised TypeScript candidates; no fixture ever planned a native Swift change. Added fixtures for Vault, driver, uncovered and non-Mac cases."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:33:48.437Z",
+			"evidence": "Recorded red checkpoint: bunx vitest run test/shared-check-ios-vault*.test.ts failed with expected 'unknown' to be 'focused' before the repair."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:33:50.360Z",
+			"evidence": "iosVaultPlan adds an iOS type-check and all Swift-compiling Vault tests on macOS; covered files do not widen. Off macOS, the Capacitor plugin and non-Vault Swift stay blocked."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:33:53.387Z",
+			"evidence": "Recorded green: same command and unchanged tests pass at the fix commit."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
