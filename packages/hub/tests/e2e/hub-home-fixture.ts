@@ -1,4 +1,4 @@
-import { headerButton, needCards, planArtifacts, showColumn } from './hub-home-click-through';
+import { needCards, planArtifacts, showColumn } from './hub-home-click-through';
 import type { Page } from '@playwright/test';
 import { expect } from '../../../../test/support/browserTest';
 import {
@@ -12,7 +12,7 @@ import {
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-import { fit, liveWorkspaceFixture } from './hub-workspace-fixture';
+import { fit, liveWorkspaceFixture, openTasks, workspaceDialog } from './hub-workspace-fixture';
 
 export { fit };
 
@@ -144,6 +144,7 @@ export async function unavailableHome(
 		waitForHubStatus(page, '/api/hub-home', 200),
 		page.goto('/')
 	]);
+	await openTasks(page);
 	await fit(page, page.viewportSize()!.width);
 	await capture('root');
 	const notice = page.getByRole('status').filter({ hasText: 'same Google account' });
@@ -152,8 +153,7 @@ export async function unavailableHome(
 		'href',
 		'/downloads/Harness-mac-arm64.zip'
 	);
-	const opener = headerButton(page, 'Projects');
-	await opener.click();
+	const opener = await workspaceDialog(page, 'Projects');
 	const dialog = page.getByRole('dialog', { name: 'Projects', exact: true });
 	await expect(dialog.getByText('Loading projects…')).toHaveCount(0);
 	await capture('projects');

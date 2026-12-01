@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { column, headerButton } from './hub-home-click-through';
+import { column } from './hub-home-click-through';
+import { discussPlan, openTasks, workspaceDialog } from './hub-workspace-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /** Design details of the header dialogs that the screenshot matrix does not assert. */
@@ -9,17 +10,18 @@ async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, mode);
+	if (mode === 'default') fixture.snapshot.plans[0].project = 'Chief of Staff';
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return fixture;
 }
 
 async function openDialog(page: Page, title: 'Quota' | 'Plans' | 'Scheduled' | 'Projects') {
-	const opener =
-		title === 'Quota'
-			? page.getByRole('button', { name: 'Quota details' })
-			: headerButton(page, title);
-	await opener.click();
+	if (title === 'Quota') {
+		await openTasks(page);
+		await page.getByRole('button', { name: 'Quota details' }).click();
+	} else await workspaceDialog(page, title);
 	const dialog = page.getByRole('dialog', { name: title, exact: true });
 	await expect(dialog).toBeVisible();
 	return dialog;
@@ -101,8 +103,8 @@ test('an almost-out limit gets one callout with what, how much and the reset', a
 });
 
 test('the phone chat step names the agent in the dialog header', async ({ page }) => {
-	await home(page, 'default', 390);
-	await headerButton(page, 'Agents').click();
+	const fixture = await home(page, 'default', 390);
+	await discussPlan(page, fixture);
 	const dialog = page.getByRole('dialog', { name: 'Agents', exact: true });
 	await dialog
 		.getByRole('button', { name: /Chief of Staff/ })
@@ -114,11 +116,12 @@ test('the phone chat step names the agent in the dialog header', async ({ page }
 	await expect(dialog).toBeVisible();
 });
 
-test('the four page buttons fit the phone header', async ({ page }) => {
+test('the main page buttons fit the phone tab bar', async ({ page }) => {
 	await home(page, 'default', 390);
-	const nav = page.getByRole('navigation', { name: 'Pages' });
-	for (const name of ['Projects', 'Scheduled', 'Plans', 'Agents'] as const)
-		await expect(headerButton(page, name)).toBeInViewport({ ratio: 1 });
+	const nav = page.getByRole('navigation', { name: 'Main tabs' });
+	for (const name of [/^Home$/, /^Tasks/, /^Reminders/, /^Agents$/])
+		await expect(nav.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+	await expect(nav.getByText('More', { exact: true })).toBeInViewport({ ratio: 1 });
 	expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
@@ -132,6 +135,7 @@ test('an iPhone shows each computer name whole, with no hole above the numbers',
 	const nodes = ['daniel-primary-mbp', 'harbor-mbp-2', 'grok-box'];
 	overview.machines = nodes.map((name) => ({ ...machine, name }));
 	await page.reload();
+	await openTasks(page);
 	const names = page.getByRole('list', { name: 'Computers' }).locator('.hb-meter-head strong');
 	await expect(names).toHaveCount(3);
 	const cut = (all: Element[]) =>
@@ -152,7 +156,7 @@ test('Daniel can add a session he created so it is listed under Agents', async (
 	const [chief] = fixture.snapshot.agents;
 	fixture.snapshot.agents.push({ ...chief, id: 'mine', name: 'mine', question: null });
 	await page.reload();
-	await headerButton(page, 'Agents').click();
+	await discussPlan(page, fixture);
 	const dialog = page.getByRole('dialog', { name: 'Agents', exact: true });
 	await expect(dialog.getByRole('button', { name: /Chief of Staff/ }).first()).toBeVisible();
 	await expect(dialog.getByRole('button', { name: /^mine/ })).toHaveCount(0);
@@ -161,5 +165,5 @@ test('Daniel can add a session he created so it is listed under Agents', async (
 	await expect(dialog.getByRole('button', { name: /^mine/ })).toBeVisible();
 	await expect(dialog.getByRole('button', { name: 'Remove mine' })).toBeVisible();
 	await page.keyboard.press('Escape');
-	await expect(headerButton(page, 'Agents')).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Open plans', exact: true })).toBeFocused();
 });
