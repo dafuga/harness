@@ -13,7 +13,8 @@ export function compactTaskPrompt(
 	input: TaskRunInput,
 	files: SourceFile[],
 	referenceTests: ReferenceTest[],
-	completion: boolean
+	completion: boolean,
+	fallbackDiagnostic?: string
 ) {
 	const assertionTest = generatedContractTest(task.verificationFiles) && !completion;
 	const action = completion
@@ -37,6 +38,7 @@ export function compactTaskPrompt(
 			verificationFiles: task.verificationFiles,
 			hostPlatform: process.platform,
 			diagnostics,
+			haikuFailure: completion ? undefined : fallbackDiagnostic,
 			referenceTests,
 			files
 		})

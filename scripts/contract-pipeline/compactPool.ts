@@ -17,23 +17,25 @@ import { compactTask } from './compactTask';
 import { pipelinePool } from './pipelinePool';
 import type { CompactBuildOptions, CompactPool } from './pipeline.types';
 
-export function compactPool(options: CompactBuildOptions): CompactPool {
+export function compactPool(options: CompactBuildOptions, sonnet = false): CompactPool {
 	const width = Math.min(options.parallel, 10);
 	const workers = pipelinePool(width);
 	const claims = pipelinePool(Math.min(width, 4));
 	const queue = new ModuleTaskService(options.root);
 	const workspaces = new ModuleCompletionWorkspacePool();
 	let serial = 0;
-	const launch = (task: ModuleTask) => {
+	const launch = (task: ModuleTask, diagnostic?: string) => {
 		if (!serial)
 			appendEvent(options.out, {
 				event: 'build-pool',
+				model: sonnet ? 'sonnet' : 'haiku',
 				requested: options.parallel,
 				activeLimit: width
 			});
-		const worker = 'compact-' + ++serial;
+		const worker = (sonnet ? 'compact-sonnet-' : 'compact-') + ++serial;
 		return workers(
-			() => buildWithRetry(task, worker, options, { claims, queue, workspaces }),
+			() =>
+				buildWithRetry(task, worker, options, { claims, queue, workspaces, sonnet, diagnostic }),
 			false
 		);
 	};
@@ -62,26 +64,41 @@ async function buildWithRetry(
 	{
 		claims,
 		queue,
-		workspaces
+		workspaces,
+		sonnet,
+		diagnostic
 	}: {
 		claims: ReturnType<typeof pipelinePool>;
 		queue: ModuleTaskService;
+		sonnet: boolean;
+		diagnostic?: string;
 		workspaces: ModuleCompletionWorkspacePool;
 	}
 ): Promise<string> {
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		options.signal.throwIfAborted();
-		const signal = AbortSignal.any([options.signal, AbortSignal.timeout(225_000)]);
+		const signal = AbortSignal.any([
+			options.signal,
+			AbortSignal.timeout(options.fallbackSonnet ? (sonnet ? 150_000 : 105_000) : 225_000)
+		]);
 		const started = Date.now();
 		appendEvent(options.out, {
 			event: 'build-attempt-start',
+			model: task.model,
 			unit: task.module.id,
 			attempt,
 			atMs: started
 		});
-		const result = await startClaim(task, worker, { options, claims, workspaces, signal });
+		const result = await startClaim(task, worker, {
+			options,
+			claims,
+			workspaces,
+			signal,
+			diagnostic
+		});
 		appendEvent(options.out, {
 			event: 'build-result',
+			model: task.model,
 			unit: task.module.id,
 			attempt,
 			status: result.status,
@@ -96,13 +113,18 @@ async function buildWithRetry(
 			throw new ContractAssertionFailure(
 				result.result.error.slice(unchangedAssertionFailure.length)
 			);
-		if (result.status !== 'failed' || attempt === 2 || options.signal.aborted) return result.status;
+		if (result.status !== 'failed' || sonnet || attempt === 2 || options.signal.aborted)
+			return result.status;
 		if (
 			generatedContractTest(task.verificationFiles) &&
 			process.env.HARNESS_RUN_D_EVIDENCE === '1'
 		) {
 			const reason = 'result' in result ? (result.result.error ?? '') : '';
-			if (!/provider limit|process exited|resource temporarily|spawn|timed out/i.test(reason))
+			if (
+				(!options.fallbackSonnet ||
+					('result' in result && (result.result.checkRounds?.length ?? 0) > 0)) &&
+				!/provider limit|process exited|resource temporarily|spawn|timed out/i.test(reason)
+			)
 				return result.status;
 		}
 		if ('result' in result && result.result.error?.includes('provider limit'))
@@ -119,12 +141,15 @@ async function startClaim(
 		options,
 		claims,
 		signal,
-		workspaces
+		workspaces,
+		sonnet,
+		diagnostic
 	}: {
 		options: CompactBuildOptions;
 		claims: ReturnType<typeof pipelinePool>;
 		signal: AbortSignal;
 		workspaces: ModuleCompletionWorkspacePool;
+		diagnostic?: string;
 	}
 ) {
 	let result: ReturnType<ModuleTaskWorkerService['once']> | undefined;
@@ -132,7 +157,8 @@ async function startClaim(
 		signal.throwIfAborted();
 		let release!: () => void;
 		const claimed = new Promise<void>((resolve) => (release = resolve));
-		const model = compactTask(task, options.out, 0.4);
+		const sonnet = task.model === 'claude-sonnet-5-5';
+		const model = compactTask(task, options.out, sonnet ? 0.85 : 0.4, diagnostic);
 		let failedChecks = 0;
 		const worker = new ModuleTaskWorkerService(
 			options.root,
@@ -146,15 +172,21 @@ async function startClaim(
 			{
 				allowTaskChecks: true,
 				freshHaikuCheckRepair: true,
+				freshSonnetCheckRepair: sonnet,
 				contractCheckFailure: generatedContractTest(task.verificationFiles)
 					? (output) => {
 							const mismatch = output
 								.split('\n')
 								.find((line) => line.startsWith(unchangedAssertionFailure));
 							if (mismatch) return mismatch;
-							if (process.env.HARNESS_RUN_D_EVIDENCE === '1' && ++failedChecks >= 2)
+							if (
+								(options.fallbackSonnet || process.env.HARNESS_RUN_D_EVIDENCE === '1') &&
+								++failedChecks >= 2
+							)
 								return (
-									'Declared contract check failed after one Haiku repair: ' +
+									'Declared contract check failed after one ' +
+									(sonnet ? 'Sonnet' : 'Haiku') +
+									' repair: ' +
 									output.trim().slice(-900)
 								);
 						}

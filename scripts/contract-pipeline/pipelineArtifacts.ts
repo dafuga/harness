@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { generatedContractTest } from './contractAssertionCases';
 import { appendFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -90,7 +91,7 @@ export function lockedTask(
 		instructions: implementationInstructions(unit, draft),
 		model: 'claude-haiku-5-5',
 		provider: 'claude',
-		intelligence: 'medium'
+		intelligence: tests && generatedContractTest(tests) ? 'low' : 'medium'
 	});
 }
 

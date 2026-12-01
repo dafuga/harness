@@ -20,6 +20,7 @@ export async function checkModuleTask(check: CheckedModuleInput): Promise<void> 
 			coverage,
 			turn,
 			freshHaikuCheckRepair: options.freshHaikuCheckRepair,
+			freshSonnetCheckRepair: options.freshSonnetCheckRepair,
 			contractCheckFailure: options.contractCheckFailure
 		});
 		if (error) {

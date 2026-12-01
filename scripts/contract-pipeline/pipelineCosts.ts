@@ -17,7 +17,11 @@ export async function writePipelineCosts(out: string): Promise<void> {
 	for (const line of receipts.trim().split('\n')) {
 		const event: PipelineCostEvent = JSON.parse(line);
 		const build = event.event.startsWith('build-model');
-		const name = build ? 'build' : event.stage;
+		const name = build
+			? event.buildModel === 'claude-sonnet-5-5'
+				? 'build-sonnet'
+				: 'build'
+			: event.stage;
 		if (!name) continue;
 		const data = (stages[name] ??= { calls: 0, metered: 0, costUsd: 0 });
 		if (event.event === 'start' || event.event === 'build-model-start') data.calls++;

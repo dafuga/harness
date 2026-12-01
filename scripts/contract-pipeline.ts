@@ -110,7 +110,7 @@ export async function runContractPipelineCommand(
 			buildWorkers === undefined
 				? undefined
 				: streamBuild(
-						{ root: cwd, out, item, parallel: buildWorkers, signal },
+						{ root: cwd, out, item, parallel: buildWorkers, signal, fallbackSonnet: true },
 						feature,
 						scope.revision
 					);

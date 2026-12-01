@@ -4,7 +4,8 @@ import type {
 	ModuleTaskInput,
 	TaskFeature
 } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
-import { ContractAssertionFailure } from './contractAssertionCases';
+import { ContractAssertionFailure, generatedContractTest } from './contractAssertionCases';
+import { failureReason, haikuFailure, sonnetBuildFallback } from './sonnetBuildFallback';
 import { compactPool } from './compactPool';
 import { appendEvent } from './pipelineArtifacts';
 import type { CompactBuildOptions, ContractCheckReview, StreamingBuild } from './pipeline.types';
@@ -16,6 +17,9 @@ export function streamBuild(
 ): StreamingBuild {
 	const service = new ModuleTaskService(options.root);
 	const launch = compactPool(options);
+	const sonnet = options.fallbackSonnet
+		? sonnetBuildFallback(options, service, revision)
+		: undefined;
 	let admissions = Promise.resolve();
 	const outcomes: Promise<string>[] = [];
 	const reviews = new Map<string, ContractCheckReview>();
@@ -44,9 +48,39 @@ export function streamBuild(
 					durationMs: Date.now() - start,
 					tasks: tasks.length
 				});
-				for (const task of tasks) {
+				for (const [index, task] of tasks.entries()) {
+					const input = inputs.find(({ id }) => id === task.id) ?? inputs[index];
+					const shouldFallback = sonnet && generatedContractTest(task.verificationFiles);
+					const initial = launch(task);
+					if (shouldFallback) {
+						outcomes.push(
+							initial
+								.then(
+									async (status) =>
+										status === 'failed'
+											? sonnet.run(
+													task,
+													input,
+													await failureReason(service, task.id, status),
+													reviews.get(task.id)
+												)
+											: status,
+									(error: unknown) =>
+										sonnet.run(task, input, haikuFailure(error), reviews.get(task.id))
+								)
+								.catch((error: unknown) => {
+									appendEvent(options.out, {
+										event: 'sonnet-fallback-error',
+										unit: task.module.id,
+										message: haikuFailure(error)
+									});
+									return 'failed';
+								})
+						);
+						continue;
+					}
 					outcomes.push(
-						launch(task)
+						initial
 							.catch(async (error: unknown) => {
 								if (error instanceof ContractAssertionFailure) {
 									appendEvent(options.out, {
@@ -103,7 +137,10 @@ export function streamBuild(
 			clearTimeout(scheduled);
 			flush();
 			await admissions;
-			const results = await Promise.all(outcomes).finally(() => launch.close());
+			const results = await Promise.all(outcomes).finally(async () => {
+				await launch.close();
+				await sonnet?.close();
+			});
 			const reviewed = results.filter((result) => result === 'review').length;
 			appendEvent(options.out, { event: 'build-finished', tasks: results.length, reviewed });
 			if (problem) throw problem;

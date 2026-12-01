@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-01T09:14:32.222Z","name":"haiku-sonnet-fallback","goal":"Escalate terminal Haiku assertion builds once without weakening verification.","template":"regression-prevention","templateLineage":["regression-prevention"]}

@@ -15,6 +15,7 @@ export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
 	/** Compact Haiku workers can repair from the pinned contract without a saved session. */
 	freshHaikuCheckRepair?: boolean;
+	freshSonnetCheckRepair?: boolean;
 	contractCheckFailure?: (output: string) => string | undefined;
 	/** Restrict the claim to the exact admitted task. */
 	taskId?: string;
@@ -44,6 +45,7 @@ export interface TaskCheckOptions {
 	turn(input: TaskRunInput): Promise<TaskExecution>;
 	coverage?: DeclaredCoverage;
 	freshHaikuCheckRepair?: boolean;
+	freshSonnetCheckRepair?: boolean;
 	contractCheckFailure?: (output: string) => string | undefined;
 }
 

@@ -59,7 +59,7 @@ def plan_run(folder, prior, selection, timing):
     save(folder / "verification-timing.json", durations)
     save(folder / "binding.json", {
         "checkout": str(ROOT), "item": before["item"], "sourceCommit": head(),
-        "feature": previous_feature["id"] + "-run-d", "goal": previous_feature["goal"],
+        "feature": previous_feature["id"] + "-sonnet-fallback", "goal": previous_feature["goal"],
         "units": units, "verification": verification, "roster": roster,
     })
 
@@ -85,14 +85,14 @@ def queue_results(binding):
     queue = json.loads(git("show", "refs/harness/tasks:queue.json"))
     matches = [task for task in queue["tasks"] if task["feature"]["id"] == binding["feature"]]
     indexed = {}
-    for task in sorted(matches, key=lambda value: value["id"].endswith(".contract-fix")):
+    for task in sorted(matches, key=lambda value: (value["id"].endswith(".sonnet"), value["id"].endswith(".contract-fix"))):
         unit = task["module"]["id"]
         if unit not in binding["roster"] or task["sourceCommit"] != binding["sourceCommit"]:
             raise ValueError("Task receipt has the wrong source or cohort.")
         if (task.get("result") or {}).get("sourceCommit", task["sourceCommit"]) != binding["sourceCommit"]:
             raise ValueError("Task result does not match its pinned source.")
         prior = indexed.get(unit)
-        if prior and (prior["status"] != "failed" or task["id"] != prior["id"] + ".contract-fix"):
+        if prior and (prior["status"] != "failed" or task["id"] not in {prior["id"] + suffix for suffix in (".contract-fix", ".sonnet", ".contract-fix.sonnet")}):
             raise ValueError("Unexpected duplicate task for a bound unit.")
         indexed[unit] = task
     return indexed
@@ -151,7 +151,7 @@ def integrate(folder):
     if patch:
         subprocess.run(["git", "apply", "--index", "--whitespace=nowarn"], input=patch, check=True)
         git("-c", "user.name=Harness Pilot", "-c", "user.email=harness-pilot@users.noreply.github.com",
-            "commit", "-m", "chore: integrate the bound Run D checkpoints")
+            "commit", "-m", "chore: integrate the bound Sonnet fallback checkpoints")
     started = time.time()
     reviews = [unit for unit, task in tasks.items() if task["status"] == "review"]
     suites, status = combined_tests(folder, binding, set(reviews))
@@ -176,7 +176,7 @@ def pipeline(folder):
                GIT_COMMITTER_NAME="Harness Pilot", GIT_COMMITTER_EMAIL="harness-pilot@users.noreply.github.com")
     command = ["timeout", "-k", "15s", "30m", "bun", "scripts/contract-pipeline.ts",
                "--item", binding["item"], "--feature", binding["feature"], "--goal", binding["goal"],
-               "--budget-usd", "240", "--parallel", "18", "--writer-effort", "low", "--from-scratch",
+               "--budget-usd", "420", "--parallel", "18", "--writer-effort", "low", "--from-scratch",
                "--verification-map", str(folder / "verification.json"),
                "--verification-timing", str(folder / "verification-timing.json"),
                "--out", str(run_path(folder)), "--build-workers", "10", *binding["units"]]

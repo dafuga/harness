@@ -21,7 +21,15 @@ export type Boundary = PlannedModule['dependencies'][number];
 export type Draft = z.infer<typeof contractDraftSchema>;
 export type WriterEffort = 'low' | 'medium';
 
-export type Stage = 'plan' | 'shape' | 'write' | 'arbitrate' | 'self-review' | 'audit' | 'build';
+export type Stage =
+	| 'plan'
+	| 'shape'
+	| 'write'
+	| 'arbitrate'
+	| 'self-review'
+	| 'audit'
+	| 'build'
+	| 'build-sonnet';
 
 export interface PipelineScope {
 	revision: string;
@@ -148,9 +156,12 @@ export interface CompactBuildOptions {
 	item: string;
 	parallel: number;
 	signal: AbortSignal;
+	fallbackSonnet?: boolean;
 }
 
-export type CompactPool = ((task: ModuleTask) => Promise<string>) & { close(): Promise<void> };
+export type CompactPool = ((task: ModuleTask, diagnostic?: string) => Promise<string>) & {
+	close(): Promise<void>;
+};
 
 export interface StreamingBuild {
 	locked(task: ModuleTaskInput, review?: ContractCheckReview): void;
@@ -160,6 +171,7 @@ export interface StreamingBuild {
 export interface PipelineCostEvent {
 	event: string;
 	stage?: Stage;
+	buildModel?: string;
 	costUsd?: number;
 }
 

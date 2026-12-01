@@ -60,15 +60,17 @@ export async function reviewBenchmark(
 	if (reviews.errors.length) process.exitCode = 1;
 }
 
+function taskRound(id: string): number {
+	return id.endsWith('.sonnet') ? 2 : id.endsWith('.contract-fix') ? 1 : 0;
+}
+
 async function loadAuditRows(out: string, timedReport: string, pending?: ReadonlySet<string>) {
 	const run = benchmark.parse(await readJson(join(out, 'run.json')));
 	const feature = z.object({ id: z.string() }).parse(await readJson(join(out, 'feature.json')));
 	const byUnit = new Map(
 		(await new ModuleTaskService(process.cwd()).list()).tasks
 			.filter((task) => task.feature.id === feature.id && task.sourceCommit === run.sourceCommit)
-			.sort(
-				(a, b) => Number(a.id.endsWith('.contract-fix')) - Number(b.id.endsWith('.contract-fix'))
-			)
+			.sort((a, b) => taskRound(a.id) - taskRound(b.id))
 			.map((task) => [task.module.id, task])
 	);
 	const plan = await readJson(join(out, 'module-map.json')).catch(() => ({ modules: [] }));
@@ -106,7 +108,7 @@ async function loadEvidence(
 	task: ModuleTask | undefined,
 	checks: { paths: string[]; combined: Array<string | undefined> }
 ) {
-	const round = task?.id.endsWith('.contract-fix') ? '3.' : '2.';
+	const round = task?.id.replace(/\.sonnet$/, '').endsWith('.contract-fix') ? '3.' : '2.';
 	const draft = await readJson(join(unit.out, 'drafts', round + unit.id + '.json')).catch(
 		() => null
 	);

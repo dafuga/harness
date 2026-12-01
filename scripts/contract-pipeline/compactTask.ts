@@ -28,11 +28,18 @@ const reply = z.strictObject({
 		.max(64)
 });
 
-export function compactTask(task: ModuleTask, out: string, budget: number): TaskRunner {
+export function compactTask(
+	task: ModuleTask,
+	out: string,
+	budget: number,
+	fallbackDiagnostic?: string
+): TaskRunner {
 	return {
 		async run(input) {
-			if (input.provider !== 'claude' || !matchesModel(input.model, expectedModel('build')))
-				throw new Error('Compact module tasks require exact Haiku 5.5.');
+			const stage = task.model === 'claude-sonnet-5-5' ? 'build-sonnet' : 'build';
+			const buildModel = expectedModel(stage);
+			if (input.provider !== 'claude' || !matchesModel(input.model, buildModel))
+				throw new Error('Compact module task expected ' + buildModel + '.');
 			const completion = input.prompt.startsWith('Harness completion check:');
 			const generated = generatedContractTest(task.verificationFiles);
 			const lockedCases = await prepareAssertionCases(task, input.cwd);
@@ -54,22 +61,25 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 			const started = Date.now();
 			appendEvent(out, {
 				event: 'build-model-start',
+				buildModel,
 				unit: task.module.id,
 				completion,
 				atMs: started
 			});
 			const model = await liveAdapters(input.cwd)
 				.model({
-					stage: 'build',
+					stage,
+					effort: input.intelligence === 'low' ? 'low' : 'medium',
 					unit: task.module.id,
 					schema: reply,
-					prompt: compactTaskPrompt(task, input, files, references, completion),
+					prompt: compactTaskPrompt(task, input, files, references, completion, fallbackDiagnostic),
 					budget,
 					signal: input.signal
 				})
 				.catch((error: unknown) => {
 					appendEvent(out, {
 						event: 'build-model-error',
+						buildModel,
 						unit: task.module.id,
 						completion,
 						atMs: Date.now(),
@@ -90,6 +100,7 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 			);
 			appendEvent(out, {
 				event: 'build-model',
+				buildModel,
 				atMs: Date.now(),
 				durationMs: Date.now() - started,
 				unit: task.module.id,
@@ -103,7 +114,7 @@ export function compactTask(task: ModuleTask, out: string, budget: number): Task
 				retainForCheck
 			});
 			if (!completion && result.status === 'failed' && !retainForCheck)
-				throw new Error('Haiku declined the assertion draft: ' + reason);
+				throw new Error(buildModel + ' declined the assertion draft: ' + reason);
 			if (
 				input.prompt.startsWith('Harness completion check: security-review') &&
 				result.edits.length

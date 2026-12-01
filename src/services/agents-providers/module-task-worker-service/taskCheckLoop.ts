@@ -45,7 +45,7 @@ export async function taskCheckLoop(
 		if (rounds.length >= maxCheckRounds)
 			return `Declared task check failed after ${rounds.length} rounds.`;
 		const resume = resumableSession(execution);
-		if (!resume && !allowsFreshHaikuRepair(execution, options))
+		if (!resume && !allowsFreshClaudeRepair(execution, options))
 			return 'Declared task check failed and the provider did not report a resumable session.';
 		current = repairTaskTurn(input, execution, resume, output);
 	}
@@ -81,11 +81,11 @@ function resumableSession(execution: TaskExecution): string | undefined {
 	return undefined;
 }
 
-function allowsFreshHaikuRepair(execution: TaskExecution, options: TaskCheckOptions): boolean {
+function allowsFreshClaudeRepair(execution: TaskExecution, options: TaskCheckOptions): boolean {
 	return (
-		options.freshHaikuCheckRepair === true &&
 		execution.provider === 'claude' &&
-		execution.model === 'claude-haiku-5-5'
+		((options.freshHaikuCheckRepair === true && execution.model === 'claude-haiku-5-5') ||
+			(options.freshSonnetCheckRepair === true && execution.model === 'claude-sonnet-5-5'))
 	);
 }
 

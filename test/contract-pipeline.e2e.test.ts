@@ -228,3 +228,105 @@ it('keeps the Opus audit outside the benchmark clock', async () => {
 		await fixture.dispose();
 	}
 });
+
+it('hands a checked Haiku failure to Sonnet, preserves the check and reports Sonnet failure', async () => {
+	const fixture = await moduleTaskFixture();
+	const service = new ModuleTaskService(fixture.root);
+	const testPath = 'packages/mock/test/h12bs4-contract-evidence/orders.test.ts';
+	try {
+		const { mkdir } = await import('node:fs/promises');
+		await mkdir(join(fixture.root, 'packages/mock/test/h12bs4-contract-evidence'), {
+			recursive: true
+		});
+		await writeFile(join(fixture.root, testPath), 'Harness contract cases await a locked draft');
+		await fixture.git.run(['add', testPath]);
+		await fixture.git.run(['commit', '-qm', 'test: add generated contract test fixture']);
+		const source = await fixture.git.run(['rev-parse', 'HEAD']);
+		const input = JSON.parse(await readFile(await fixture.input(), 'utf8'));
+		const check = { argv: ['bun', '-e', 'process.exit(1)'] };
+		const contracts = {
+			exampleTests: [
+				{
+					state: 'ready',
+					caseId: 'ready',
+					title: 'order',
+					call: 'orders',
+					arrange: 'default',
+					assert: 'one'
+				}
+			]
+		};
+		const models: string[] = [];
+		vi.stubEnv('PATH', join(fixture.root, 'fixture-bin') + ':' + process.env.PATH);
+		vi.stubEnv('HARNESS_RUN_D_EVIDENCE', '1');
+		vi.mocked(taskProcess)
+			.mockReset()
+			.mockImplementation(async (_argv, run) => {
+				models.push(run.model);
+				return {
+					code: 0,
+					stdout: [
+						{ type: 'system', subtype: 'init', model: run.model },
+						{
+							type: 'result',
+							total_cost_usd: 0.01,
+							structured_output: { status: 'passed', summary: 'Fixture candidate', edits: [] }
+						}
+					]
+						.map((event) => JSON.stringify(event))
+						.join('\n')
+				};
+			});
+		const stream = streamBuild(
+			{
+				root: fixture.root,
+				out: fixture.root,
+				item: 'test00',
+				parallel: 1,
+				signal: new AbortController().signal,
+				fallbackSonnet: true
+			},
+			{ id: input.feature, goal: 'Validate orders', tldr: 'Validate orders' },
+			source
+		);
+		stream.locked({
+			...input,
+			provider: 'claude',
+			model: 'claude-haiku-5-5',
+			verificationFiles: [testPath],
+			instructions: 'Locked\n' + JSON.stringify(contracts),
+			check
+		});
+		await expect(stream.finish()).rejects.toThrow('0/1');
+		const { task: haiku } = await service.show(input.id);
+		const events = (await readFile(join(fixture.root, 'events.ndjson'), 'utf8'))
+			.trim()
+			.split('\n')
+			.map((line) => JSON.parse(line));
+		expect(events.filter((event) => event.event === 'sonnet-fallback-error')).toEqual([]);
+		const { task: sonnet } = await service.show(input.id + '.sonnet');
+		expect(haiku.status).toBe('failed');
+		expect(sonnet.status).toBe('failed');
+		expect(sonnet.check).toEqual(haiku.check);
+		expect(sonnet.sourceCommit).toBe(haiku.sourceCommit);
+		expect(models).toEqual([
+			'claude-haiku-5-5',
+			'claude-haiku-5-5',
+			'claude-sonnet-5-5',
+			'claude-sonnet-5-5'
+		]);
+		const notifications = (await readFile(join(fixture.root, 'tracker.ndjson'), 'utf8'))
+			.trim()
+			.split('\n')
+			.map((line) => JSON.parse(line));
+		expect(notifications).toEqual(
+			expect.arrayContaining([
+				['note', 'test00', expect.stringContaining('service.orders')],
+				['alert', 'test00', expect.stringContaining('one Sonnet repair')]
+			])
+		);
+	} finally {
+		vi.unstubAllEnvs();
+		await fixture.dispose();
+	}
+}, 15_000);
