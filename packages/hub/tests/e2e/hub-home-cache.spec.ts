@@ -63,7 +63,7 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	await showColumn(page, 'Needs you');
 	await expect(rowOf(page, 'harbor')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-	const navigation = page.getByRole('navigation', { name: 'Pages', exact: true });
+	const navigation = page.getByRole('navigation', { name: 'Main tabs', exact: true });
 	expect(
 		await navigation.evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)
 	).toBe(true);
