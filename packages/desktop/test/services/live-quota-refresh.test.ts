@@ -68,6 +68,12 @@ test('keeps refreshing after a failure and never overlaps a slow reading', async
 	stop();
 });
 
+const sampleGeminiLimits = [
+	{ id: 'weekly', label: 'Weekly · Gemini', left: 62.45, resetsAt: '2026-12-08T06:12:00.000Z' },
+	{ id: 'session', label: '5-hour · Gemini', left: 54.43, resetsAt: '2026-12-01T21:12:00.000Z' },
+	{ id: 'weekly-claude-gpt', label: 'Weekly · Claude and GPT', left: 100, resetsAt: null }
+];
+
 test('caches the full Gemini quota reading alongside tracker pressure without account identity', async () => {
 	vi.useRealTimers();
 	const home = await mkdtemp(join(tmpdir(), 'harness-live-quota-'));
@@ -79,16 +85,7 @@ test('caches the full Gemini quota reading alongside tracker pressure without ac
 		plan: 'Google AI Ultra',
 		account: null,
 		readAt: new Date(now).toISOString(),
-		limits: [
-			{ id: 'weekly', label: 'Weekly · Gemini', left: 62.45, resetsAt: '2026-12-08T06:12:00.000Z' },
-			{
-				id: 'session',
-				label: '5-hour · Gemini',
-				left: 54.43,
-				resetsAt: '2026-12-01T21:12:00.000Z'
-			},
-			{ id: 'weekly-claude-gpt', label: 'Weekly · Claude and GPT', left: 100, resetsAt: null }
-		],
+		limits: sampleGeminiLimits,
 		credits: null,
 		history: [],
 		agents: []
@@ -104,21 +101,7 @@ test('caches the full Gemini quota reading alongside tracker pressure without ac
 			at: now,
 			plan: 'Google AI Ultra',
 			readAt: new Date(now).toISOString(),
-			limits: [
-				{
-					id: 'weekly',
-					label: 'Weekly · Gemini',
-					left: 62.45,
-					resetsAt: '2026-12-08T06:12:00.000Z'
-				},
-				{
-					id: 'session',
-					label: '5-hour · Gemini',
-					left: 54.43,
-					resetsAt: '2026-12-01T21:12:00.000Z'
-				},
-				{ id: 'weekly-claude-gpt', label: 'Weekly · Claude and GPT', left: 100, resetsAt: null }
-			]
+			limits: sampleGeminiLimits
 		});
 		expect(detailed).not.toHaveProperty('account');
 	} finally {
