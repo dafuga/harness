@@ -2,7 +2,7 @@
 	"name": "v4393j-ios-vault-shared-check",
 	"goal": "Shared check gives iPhone Vault Swift changes a real pass/fail on a Mac instead of blocked: unclassified-change",
 	"createdAt": "2026-12-01T16:23:14.795Z",
-	"updatedAt": "2026-12-01T16:33:53.387Z",
+	"updatedAt": "2026-12-01T16:34:35.268Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:34:35.268Z",
+			"evidence": "siblings-9f4a84c9-cc68-41b1-96fe-c287164aa884.json"
 		},
 		{
 			"id": "verify",
