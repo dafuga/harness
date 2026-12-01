@@ -44,6 +44,7 @@ import { composeTrackerFleet } from './tracker-native-runtime-service/composeTra
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
+import { watchTrackerStalls } from './tracker-native-runtime-service/trackerStallRetros';
 
 /** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
 export class TrackerNativeRuntimeService {
@@ -145,6 +146,11 @@ function composeItemApi(
 ) {
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
+	if (role === 'hub' && !runtime.hostEffectsHeld)
+		watchTrackerStalls(store, {
+			planLaunch: runtime.watchdog?.chiefOfStaff ? planLaunch : undefined,
+			validateModel
+		});
 	return new TrackerLocalApiService(store, items, {
 		now,
 		phoneReplica:

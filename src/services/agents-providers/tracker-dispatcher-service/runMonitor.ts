@@ -8,7 +8,7 @@ import type {
 	TrackerReceiptUsage,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
-import { inactive, matchesRequest, minute, skip } from './launchEligibility';
+import { inactive, isDueNow, matchesRequest, minute, skip } from './launchEligibility';
 import { failRun, finishRun, recordRun, reviseRun } from './runReceipt';
 
 export function monitorRun(
@@ -128,13 +128,11 @@ function overdueReason(
 	if (pastRunCap(run, policy, now)) return `ran past the ${policy.maxRunMinutes ?? 480} min cap`;
 	if (event.idleReview && item.awaitingAnswer) return null;
 	const activity = lastActivity(run, item, event.activityAt);
-	if (
-		run.eta_at == null ||
-		now <= run.eta_at ||
-		now - activity <= (policy.stallMinutes ?? 45) * minute
-	)
-		return null;
-	return `stalled past its ETA (no activity for over ${policy.stallMinutes ?? 45} min)`;
+	const stallMinutes = policy.stallMinutes ?? 45;
+	if (now - activity <= stallMinutes * minute) return null;
+	const idle = ` (no activity for over ${stallMinutes} min)`;
+	if (run.eta_at != null && now > run.eta_at) return `stalled past its ETA${idle}`;
+	return isDueNow(item.due, policy.timezone, now) ? `stalled past its due time${idle}` : null;
 }
 
 function lastActivity(run: TrackerRunReceipt, item: TrackerDispatchItem, activityAt = 0) {
