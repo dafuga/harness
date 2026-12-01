@@ -82,6 +82,29 @@ function home() {
 	return { ...snapshot, agents: listHomeAgents(snapshot.agents, ['mine']).agents };
 }
 
+function expectBoundedThreadWithDecision() {
+	const previous = Array.from({ length: 20 }, (_, index) => ({
+		at: at(index + 1),
+		text: `Hub message: History ${index + 1}`
+	}));
+	const fullThread = buildHomeSnapshot(
+		{
+			items: [
+				{ ...chat, notes_log: previous },
+				{ ...chiefWork, answer: 'Confirmed', answeredAt: at(22) }
+			],
+			runs,
+			machines: []
+		},
+		noProviders,
+		now
+	).agents.find((agent) => agent.id === 'cos');
+	expect(fullThread?.messages.map((entry) => entry.text)).toEqual([
+		...previous.slice(1).map((_, index) => `History ${index + 2}`),
+		'Confirmed'
+	]);
+}
+
 test("Chief of Staff's thread is its Hub chat, with each message's receipt and keyed reply", () => {
 	const chief = home().agents.find((agent) => agent.id === 'cos');
 	expect(chief?.messages).toEqual([
@@ -98,6 +121,7 @@ test("Chief of Staff's thread is its Hub chat, with each message's receipt and k
 		}),
 		expect.objectContaining({ from: 'you', text: 'And docs', status: 'stored', reason: busy })
 	]);
+	expectBoundedThreadWithDecision();
 	const [answered, , waiting] = chief!.messages;
 	expect(messageStatusText(answered, 'Chief of Staff')).toBe('Replied');
 	expect(messageStatusText(waiting, 'Chief of Staff')).toBe(`Not delivered yet: ${busy}`);
