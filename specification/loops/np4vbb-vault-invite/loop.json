@@ -1,0 +1,45 @@
+{
+	"name": "np4vbb-vault-invite",
+	"goal": "A fresh Harness iPhone takes a trusted Mac's one-time invite file and pairs with one Face ID, with no QR scan",
+	"createdAt": "2026-12-01T16:14:08.420Z",
+	"updatedAt": "2026-12-01T16:14:21.886Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:14:18.606Z",
+			"evidence": "specification/features/planned/vault-first-enrolment.md: build step 4; invite file intake, built-in origins only, one Face ID, launch variable removed"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:14:20.283Z",
+			"evidence": "VaultInvite.swift, VaultInviteSheet.swift, VaultInviteFixture.swift, HarnessViewController intake; simulator Debug build passed; check-ios-limits 0 findings"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:14:21.886Z",
+			"evidence": "red b4291f5771: npx vitest run test/credential-vault-ios-handoff.e2e.test.ts 3 failed; after repair 3 passed (3 iOS Vault files: 6 passed). Mock simulator run, screenshots inspected: paired, Face ID cancelled, arrival with Vault open, unlisted origin deleted with no prompt"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

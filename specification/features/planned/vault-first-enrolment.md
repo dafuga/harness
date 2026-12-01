@@ -10,7 +10,7 @@ reviewedAt: null
 
 ## Overview
 
-A fresh Harness iPhone (a new phone, or one where the old Credential Vault app is gone) can become a credential broker approver without a camera scan. **Move from Credential Vault** covers only a phone that still has the old app. Decided 1 December 2026 (`np4vb`): the trusted Mac sends the invite, and the new phone replaces the old one with a backup that can be restored. No code has shipped.
+A fresh Harness iPhone (a new phone, or one where the old Credential Vault app is gone) can become a credential broker approver without a camera scan. **Move from Credential Vault** covers only a phone that still has the old app. Decided 1 December 2026 (`np4vb`): the trusted Mac sends the invite, and the new phone replaces the old one with a backup that can be restored. The iPhone file intake is built. The Mac sender, replace and restore are in draft `credential-broker` PR #21. Nothing has been rolled out.
 
 ## Rules
 
@@ -20,10 +20,11 @@ A fresh Harness iPhone (a new phone, or one where the old Credential Vault app i
 
 ## What exists today
 
-- The iPhone accepts a `vault-pair:v2:` offer from the `HARNESS_VAULT_PAIR_OFFER` launch variable and shows the same review and Face ID step as a scan. Nothing on the Mac sends it.
+- The iPhone takes the invite file when Harness becomes active, whether or not the Vault is open, then starts Face ID. The launch-variable handover is gone.
 - The offer is a five-minute bearer value. It must not appear in a process argument list, a log, a screen or a tracker note.
-- The broker accepts a further approver when its device ID and signing key are new. It refuses a known ID with a different key. A fresh phone uses `harness-iphone`; the moved phone uses `daniel-iphone-mac`.
-- `vault pair` saves a `credential-broker.pair.v1` Keychain record before it installs the pin. The save refuses an existing record for the same origin, so a second pairing stops there. The broker repository only writes this record; its instructions say to review it before replacing it.
+- On the live broker nothing sends an invite yet. The broker accepts a further approver when its device ID and signing key are new, and refuses a known ID with a different key.
+- A fresh phone is `harness-iphone-<12 hex characters of the origin digest>`, the same ID for any fresh phone. The moved phone uses `daniel-iphone-mac`. The broker replacement handles a repeated ID.
+- `vault pair` saves a `credential-broker.pair.v1` Keychain record before it installs the pin. The save refuses an existing record for the same origin, so a second pairing stops there without the replacement below.
 - Sealed account enrolment, the channel the tracker note suggested, has Swift and TypeScript parts on main but no app runs it. It waits on `1yw97w` and `zgfvhk`.
 
 ## Invite delivery: trusted Mac file transfer
@@ -37,7 +38,7 @@ A fresh Harness iPhone (a new phone, or one where the old Credential Vault app i
 
 Only a Mac the iPhone already trusts for development can write the file. That is the same Mac that installs Harness. Any process running as Daniel on that Mac has the same ability, which is why step 5 limits where an offer can point. This works for development-signed installs only, not TestFlight or the App Store. The first release covers the primary Mac broker only; an offer from the box would first have to reach the Mac over SSH standard input.
 
-Not yet proven: that the copy works against the installed Harness signature on a physical iPhone. That check, with a dummy file, is the first build step. If it fails, stop and reopen this decision.
+Checked 1 December 2026, 15:11 Lisbon: `devicectl` copied a 27-byte dummy file into the installed `com.dafuga.harness` container on a physical iPhone, and the listing showed it with mode 0600. Not yet proven: the installed app reading a copied invite on that phone.
 
 ## Later transport: sealed account mailbox
 
@@ -50,9 +51,9 @@ Sealing alone is not enough. The sealed format (HPKE base mode) does not identif
 When the broker has exactly one approver, `vault pair --send-to` retires that one. With more than one, it refuses unless `--replace <device ID>` names one; whoever runs the command resolves this, not Daniel.
 
 1. Check that the approver to retire exists before creating an offer.
-2. After the phone submits, keep the old Keychain record under a timestamped backup account and keep a copy of `devices.json`.
+2. After the phone submits, rename the old Keychain item to a timestamped backup account, without reading its secret, and keep a copy of `devices.json`. Renaming is proven only for an item made by the same helper binary. Before rollout, check an item made by an older, differently signed helper, which may show a macOS prompt.
 3. In one locked write, remove the old pin and add the new one. Reload the pins.
-4. Save the new record under the origin. If any step fails, restore the old record and pins. Cancellation or expiry before step 2 changes nothing.
+4. Save the new record under the origin, after the pins. If any step fails, restore the old record and pins. Cancellation or expiry before step 2 changes nothing.
 5. `vault pair --restore <backup>` returns the previous pin and record, and removes the new pin.
 
 A lost or retired phone loses approval authority at once, and the broker keeps one approver, as today. Replacement never deletes or overwrites the broker's stored Vault backups.
@@ -77,7 +78,7 @@ This must agree with `qt1rdb` (Face ID decision key) and `rb1qbj` (offline recov
 A real end-to-end run costs nothing but takes about five minutes with Daniel's iPhone and Face ID, so the mock comes first.
 
 - The sender takes a `devicectl` adapter. The fake records arguments, environment, output and file modes. Tests use a synthetic offer and a temporary broker with synthetic keys, and prove the offer appears in none of the recorded values.
-- The simulator extends `--pairing-fixture`: it places a synthetic file in the app container and shows the MOCK label. The fixture is compiled only into debug simulator builds; a test proves a release build lacks it.
+- The simulator takes `--vault-ui-test --pairing-fixture --vault-invite-fixture`: it places a synthetic file in the app container, pairs without network and shows the MOCK label. The fixture is compiled only into debug simulator builds; `test/credential-vault-ios-handoff.e2e.test.ts` proves a release build lacks it.
 - Cover: success, expiry, malformed file, unlisted origin, Face ID cancellation, more than one approver, backups left intact, file deleted on every path, copy failure, replace rollback, restore, and an unknown `--replace` ID.
 - Real release check, only after approval: enrol the physical iPhone once, approve one synthetic request, then read back the approver IDs (never keys or the offer).
 
@@ -87,8 +88,8 @@ The broker change replaces a release on the live Primary Mac broker. That instal
 
 ## Build order
 
-1. Dummy-file copy check on the physical iPhone.
-2. Mock `devicectl` adapter and simulator fixture, with failing tests.
-3. `credential-broker`: sender, replace and restore.
-4. Harness iOS: file intake and origin limit; remove the launch variable.
-5. Approved rollout and the real release check.
+1. Done: dummy-file copy check on the physical iPhone.
+2. Done: mock `devicectl` adapter (broker PR #21) and simulator fixture, with failing tests.
+3. In review: `credential-broker` sender, replace and restore (draft PR #21).
+4. Done: Harness iOS file intake and origin limit; launch variable removed.
+5. Approved rollout and the real release check. It follows the `qt1rdb` cutover, and PR #21 must be rebased onto what is then live.
