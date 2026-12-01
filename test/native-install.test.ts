@@ -1,9 +1,9 @@
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { createTempDirectory } from './support/temporary';
 import { activateNativeTarget } from '../scripts/native-install/activateNativeTarget';
 import { nativeInstallPlan } from '../scripts/native-install/nativeInstallPlan';
 import {
@@ -65,7 +65,7 @@ afterEach(async () => {
 	await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 async function stateRoot() {
-	const root = await mkdtemp(join(tmpdir(), 'harness-native-install-MOCK-'));
+	const root = await createTempDirectory('harness-native-install-MOCK-');
 	roots.push(root);
 	return root;
 }
