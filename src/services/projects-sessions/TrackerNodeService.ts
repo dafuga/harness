@@ -19,6 +19,7 @@ import {
 } from './tracker-node-service/trackerNodeListeners';
 import { trackerNodeOwnership } from './tracker-node-service/trackerNodeOwnership';
 import { trackerNodeRuntime } from './tracker-node-service/trackerNodeRuntime';
+import { configuredAgentChannels } from './tracker-node-service/configuredAgentChannels';
 import { TrackerNodeStartupError } from './tracker-node-service/TrackerNodeStartupError';
 import { holdLegacySupervisorSocket } from './tracker-node-service/holdLegacySupervisorSocket';
 
@@ -27,7 +28,7 @@ export class TrackerNodeService {
 	async start(config: TrackerNodeConfig): Promise<TrackerNodeOwner> {
 		const checkpoint = verifyTrackerLegacyFence(config);
 		verifyTrackerDatabasePath(config.database);
-		const options = trackerNodeRuntime(config);
+		const options = trackerNodeOptions(config);
 		const release = tryAcquireTrackerSqliteLease(config.database + '.supervisor-lock.sqlite');
 		if (!release) throw new TrackerNodeStartupError('Tracker journal is already owned');
 
@@ -56,6 +57,16 @@ export class TrackerNodeService {
 			throw error;
 		}
 	}
+}
+
+function trackerNodeOptions(config: TrackerNodeConfig) {
+	return {
+		...trackerNodeRuntime(config),
+		agentChannels: configuredAgentChannels(
+			config,
+			process.env.HARNESS_TRACKER_AGENT_CHANNEL_BINDING
+		)
+	};
 }
 
 async function bindTrackerNode(

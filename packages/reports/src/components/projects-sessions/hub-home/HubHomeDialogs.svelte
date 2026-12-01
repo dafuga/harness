@@ -145,6 +145,7 @@
 			{#if selected === 'agents'}
 				<HubHomeAgents
 					agents={view.agents}
+					channelSetup={view.owner && !view.native}
 					added={view.controlled}
 					{changeSession}
 					{agentId}

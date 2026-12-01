@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_aigdzmrsfg -->
 <script lang="ts">
+	import HubHomeAgentChannels from './HubHomeAgentChannels.svelte';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { hasWebLink } from '$reports/utils/strings/linkSegments';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
@@ -22,10 +23,7 @@
 		overviewTone,
 		messageStatusText
 	} from './hubHomePresentation';
-	import {
-		isPending,
-		receiptText
-	} from './hubHomeMessages';
+	import { isPending, receiptText } from './hubHomeMessages';
 	import { taskTypeText } from './hubHomeStatusText';
 	import type { ChangeSession, SendHomeChat } from './hubHomeView.types';
 	import HubHomeAddSession from './HubHomeAddSession.svelte';
@@ -35,6 +33,7 @@
 	let {
 		agents,
 		added = [],
+		channelSetup = false,
 		changeSession,
 		agentId,
 		send,
@@ -44,6 +43,7 @@
 	}: {
 		agents: HomeAgent[] | null;
 		added?: string[];
+		channelSetup?: boolean;
 		changeSession?: ChangeSession;
 		agentId?: string;
 		send: SendHomeChat;
@@ -64,11 +64,9 @@
 		selected = id;
 		chatOpen = true;
 	}
-
 	function submitted(message: HomeChatInput, result: HomeChatReceipt) {
 		pending = [...pending, { message, receipt: result }];
 	}
-
 	$effect(() => {
 		const timer = setInterval(() => {
 			for (const entry of pending.filter((entry) => entry.receipt.status === 'queued')) {
@@ -119,7 +117,9 @@
 											<hx-span class="po-item-title">{agent.name}</hx-span>
 											{#if !linkedActivity}<hx-span class="po-item-meta">{activity}</hx-span>{/if}
 											<hx-span class="po-item-meta hh-agent-where"
-												>{[agent.machine, agent.model, taskTypeText(agent.taskType)].filter(Boolean).join(' · ')}</hx-span
+												>{[agent.machine, agent.model, taskTypeText(agent.taskType)]
+													.filter(Boolean)
+													.join(' · ')}</hx-span
 											>
 										</hx-span>
 										<Pill
@@ -149,7 +149,9 @@
 				<hx-div
 					><hx-h3 class="po-name">{active.name}</hx-h3>
 					<hx-p class="po-sessions"
-						>{[active.machine, active.model, taskTypeText(active.taskType)].filter(Boolean).join(' · ')}</hx-p
+						>{[active.machine, active.model, taskTypeText(active.taskType)]
+							.filter(Boolean)
+							.join(' · ')}</hx-p
 					>
 				</hx-div>
 				<Pill
@@ -157,6 +159,7 @@
 					state={overviewTone(active.state)}
 					><hx-span class="po-mark" aria-hidden="true"></hx-span>{agentLabels[active.state]}</Pill
 				>
+				{#if channelSetup}<HubHomeAgentChannels agentId={active.id} name={active.name} />{/if}
 			</hx-header>
 			<hx-ol class="hh-thread" aria-label="Tracker conversation">
 				{#each active.messages.filter((message) => message.id !== 'question') as message (message.id)}

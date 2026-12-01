@@ -119,6 +119,7 @@ export class TrackerNativeRuntimeService {
 		const controller = new AbortController();
 		const lifetime = AbortSignal.any([signal, controller.signal]);
 		const links = this.links.map((link) => link.run(lifetime));
+		if (this.outgoingDrafts.channels) links.push(this.outgoingDrafts.channels.run(lifetime));
 		try {
 			await Promise.all(links);
 		} finally {
