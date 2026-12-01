@@ -24,7 +24,9 @@ protocol DeviceBroker {
     func completeImport(_ completion: PasswordImportCompletion, sign: BrokerClient.Sign) async throws
     func upload(_ blob: Data, recipientID: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws
     func download(sign: BrokerClient.Sign) async throws -> Data
-    func uploadRecoveryBackup(_ blob: Data, sign: BrokerClient.Sign) async throws -> BackupVersionInfo?
+    func uploadRecoveryBackup(
+        _ blob: Data, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws -> BackupVersionInfo?
     func downloadRecoveryBackup(versionID: String?, sign: BrokerClient.Sign) async throws -> BackupDownload
 }
 

@@ -16,7 +16,11 @@ extension VaultModel {
             var latestVersionID: String?
             for connection in approvers {
                 let api = try client(for: connection)
-                let version = try await api.uploadRecoveryBackup(blob, sign: signer(for: connection))
+                let version = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.uploadRecoveryBackup(
+                        blob, challengeSign: signer(for: connection), sign: decisionSign
+                    )
+                }
                 latestVersionID = version?.id ?? latestVersionID
             }
             let metadata = RecoveryBackupMetadata(
