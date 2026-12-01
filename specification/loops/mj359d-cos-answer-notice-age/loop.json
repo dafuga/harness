@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-answer-notice-age",
 	"goal": "Tracker's notice that an answer reached no session is retired unsent once it has waited twelve hours, so Chief of Staff is not woken days later about a run that ended",
 	"createdAt": "2026-12-01T16:29:31.546Z",
-	"updatedAt": "2026-12-01T16:37:08.695Z",
+	"updatedAt": "2026-12-01T16:48:26.148Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:48:26.148Z",
+			"evidence": "At 336c245615 on main 0bddac7bdf: the unchanged red command passes (3 tests); 44 tests pass in the eight delivery test files and 13 in tracker-finished-sessions and tracker-chief-review-beside. A read-only run of the rule on a private copy of the primary Mac's store retired 63 of 65 waiting answer notices; the two left were 0.2 and 2.0 hours old. ESLint and Prettier pass on the changed files. tsc reports 2 errors, both in packages/hub/src/routes/browserApi.ts, which this change does not touch. harness audit shows no finding in a changed file. The sibling scan is recorded with no confirmed site. No UI path is affected, so no screenshots apply. The shared check, rollout and the one-hour live watch are tracked on mj359d."
 		}
 	],
 	"evaluators": [

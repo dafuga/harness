@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-notes-fold-batch",
 	"goal": "A waiting Chief of Staff message is retired when its item has a later note, one text sent to several items is delivered once naming them, and waiting routine messages go out several per send two minutes apart",
 	"createdAt": "2026-12-01T15:49:39.515Z",
-	"updatedAt": "2026-12-01T16:28:04.363Z",
+	"updatedAt": "2026-12-01T16:48:20.508Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:48:20.508Z",
+			"evidence": "At 336c245615 on main 0bddac7bdf: the unchanged red command passes (12 tests); 44 tests pass in the eight delivery test files (tracker-cos-answer-notice, -batch, -freshness, -channel, -delivery, -acknowledged, tracker-chief-review-cadence, tracker-host-watchdog) and 13 in tracker-finished-sessions and tracker-chief-review-beside. ESLint and Prettier pass on the changed files. tsc reports 2 errors, both in packages/hub/src/routes/browserApi.ts, which this change does not touch. harness audit shows no finding in a changed file. The sibling scan is recorded with no confirmed site. No UI path is affected, so no screenshots apply. The shared check, rollout and the one-hour live watch are tracked on mj359d."
 		}
 	],
 	"evaluators": [
