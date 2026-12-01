@@ -12,7 +12,7 @@ import {
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-import { liveWorkspaceFixture } from './hub-workspace-fixture';
+import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
 
 function projectId(index: number) {
 	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -217,7 +217,7 @@ export async function needsYouHome(
 			delete agent.confirm;
 		}
 	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
+	await openTasks(page);
 	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;
