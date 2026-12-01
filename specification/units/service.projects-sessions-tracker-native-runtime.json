@@ -136,6 +136,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptExposure.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptExposure.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptRecords.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
@@ -440,7 +441,14 @@
 			"TrackerTaskTableStore",
 			"recordTrackerTranscriptExposure",
 			"TrackerTranscriptExposure",
+			"TrackerTranscriptFile",
+			"TrackerTranscriptRotation",
+			"trackerSecretTypes",
 			"trackerTranscriptMatches",
+			"trackerTranscriptDigest",
+			"trackerReportedValueKey",
+			"trackerTranscriptCursor",
+			"trackerStoredItem",
 			"trackerTranscriptScan",
 			"transcriptFiles",
 			"watchHostSessions",
@@ -2838,6 +2846,76 @@
 				"name": "trackerTranscriptMatches.offset",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "trackerTranscriptMatches.samples",
+				"type": "ReadonlySet<string>",
+				"required": false
+			},
+			{
+				"name": "trackerTranscriptDigest.bytes",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptDigest.type",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.session",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.type",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.digest",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.file",
+				"type": "FileHandle",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.dev",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.ino",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.session",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerStoredItem.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "trackerStoredItem.id",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "trackerTranscriptScan.store",
@@ -7964,11 +8042,133 @@
 						"name": "trackerTranscriptMatches.offset",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "trackerTranscriptMatches.samples",
+						"type": "ReadonlySet<string>",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerTranscriptMatches",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerTranscriptDigest",
+				"inputs": [
+					{
+						"name": "trackerTranscriptDigest.bytes",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptDigest.type",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTranscriptDigest",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerReportedValueKey",
+				"inputs": [
+					{
+						"name": "trackerReportedValueKey.session",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerReportedValueKey.type",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerReportedValueKey.digest",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerReportedValueKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerTranscriptCursor",
+				"inputs": [
+					{
+						"name": "trackerTranscriptCursor.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.file",
+						"type": "FileHandle",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.dev",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.ino",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTranscriptCursor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerStoredItem",
+				"inputs": [
+					{
+						"name": "trackerStoredItem.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "trackerStoredItem.id",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerStoredItem",
 						"type": "unknown"
 					}
 				],
