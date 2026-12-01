@@ -109,6 +109,10 @@ extension VaultModel {
     }
 
     /// Everything that can be checked before the biometric prompt.
+}
+
+@available(iOS 17.0, *)
+extension VaultModel {
     private func checkedLogin(for release: VaultRelease, answer: RequestAnswer) throws -> EntryLabel? {
         guard answer.approved else { return nil }
         let request = release.request

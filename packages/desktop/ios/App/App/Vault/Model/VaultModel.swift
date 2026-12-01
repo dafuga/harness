@@ -106,42 +106,6 @@ final class VaultModel {
         }
     }
 
-    func withDecisionKey<T>(
-        at connection: BrokerConnection, context: LAContext,
-        _ operation: (BrokerClient.Sign) async throws -> T
-    ) async throws -> T {
-        if let fixtureSign { return try await operation(fixtureSign) }
-        let needsEnrollment = !keys.hasDecisionSigningKey(for: connection)
-        let key = try keys.decisionSigningKey(for: connection, context: context, create: true)
-        let decisionSign: BrokerClient.Sign = { input in
-            guard self.isCurrent(connection) else { throw DeviceVaultError.invalidConfiguration }
-            return try key.signature(for: input).rawRepresentation
-        }
-        if needsEnrollment {
-            try await enrollDecisionKeyIfNeeded(key, at: connection, decisionSign: decisionSign)
-        }
-        do {
-            return try await operation(decisionSign)
-        } catch BrokerError.http(428) {
-            try await enrollDecisionKeyIfNeeded(key, at: connection, decisionSign: decisionSign)
-            return try await operation(decisionSign)
-        }
-    }
-
-    private func enrollDecisionKeyIfNeeded(
-        _ key: SecureEnclave.P256.Signing.PrivateKey, at connection: BrokerConnection,
-        decisionSign: BrokerClient.Sign
-    ) async throws {
-        do {
-            try await client(for: connection).enrollDecisionKey(
-                publicKey: key.publicKey.x963Representation,
-                sign: signer(for: connection), decisionSign: decisionSign
-            )
-        } catch BrokerError.http(409) {
-            // The broker already pinned this device's decision key.
-        }
-    }
-
     func loadEntries() throws {
         entries = try vault.labels().sorted { $0.service.localizedStandardCompare($1.service) == .orderedAscending }
         importReceipts = try vault.importReceipts()
@@ -166,5 +130,32 @@ final class VaultModel {
             }
             return false
         }
+    }
+}
+
+@available(iOS 17.0, *)
+extension VaultModel {
+    func withDecisionKey<T>(
+        at connection: BrokerConnection, context: LAContext,
+        _ operation: (BrokerClient.Sign) async throws -> T
+    ) async throws -> T {
+        if let fixtureSign { return try await operation(fixtureSign) }
+        let key = try keys.decisionSigningKey(for: connection, context: context, create: true)
+        let decisionSign: BrokerClient.Sign = { input in
+            guard self.isCurrent(connection) else { throw DeviceVaultError.invalidConfiguration }
+            return try key.signature(for: input).rawRepresentation
+        }
+        return try await DecisionKeyRoute.perform(
+            isConfirmed: { try keys.isDecisionKeyConfirmed(for: connection) },
+            confirm: { try keys.confirmDecisionKey(for: connection) },
+            enrol: {
+                try await client(for: connection).enrollDecisionKey(
+                    publicKey: key.publicKey.x963Representation,
+                    sign: signer(for: connection), decisionSign: decisionSign
+                )
+            },
+            withDecisionKey: { try await operation(decisionSign) },
+            withSigningKey: { try await operation(signer(for: connection)) }
+        )
     }
 }

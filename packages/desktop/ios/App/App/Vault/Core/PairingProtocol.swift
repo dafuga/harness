@@ -97,16 +97,6 @@ public struct PairingEnrollment: Codable, Sendable {
     public let importKey: String
     public let recoveryKey: String
 
-    public init(
-        deviceId: String, signingKey: String, decisionKey: String, importKey: String, recoveryKey: String
-    ) {
-        self.deviceId = deviceId
-        self.signingKey = signingKey
-        self.decisionKey = decisionKey
-        self.importKey = importKey
-        self.recoveryKey = recoveryKey
-    }
-
     fileprivate func validate() throws {
         guard BrokerProtocol.validDeviceID(deviceId) else { throw PairingError.invalidEnrollment }
         let signing = try BrokerProtocol.decode(signingKey, size: 65)

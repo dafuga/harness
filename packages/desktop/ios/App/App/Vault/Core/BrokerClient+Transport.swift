@@ -25,6 +25,9 @@ extension BrokerClient {
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 
+}
+
+extension BrokerClient {
     private struct DecisionKeyEnrollment: Encodable {
         let decisionKey: String
         let decisionKeySignature: String
@@ -137,7 +140,10 @@ extension BrokerClient {
     }
 }
 
+/// Chooses the phone key that signs a decision at one broker. The broker enforces which key it accepts;
+/// this keeps the phone from locking itself out while a broker moves to the Face ID key.
 public enum DecisionKeyRoute {
+    /// `confirm` records that this broker holds the decision key. After that the old key is never used again.
     @MainActor
     public static func perform<T>(
         isConfirmed: () throws -> Bool, confirm: () throws -> Void,
@@ -145,18 +151,38 @@ public enum DecisionKeyRoute {
         withDecisionKey: @MainActor () async throws -> T,
         withSigningKey: @MainActor () async throws -> T
     ) async throws -> T {
-        func enrolOnce() async throws {
-            do { try await enrol() } catch BrokerError.http(409) {}
-        }
-        if try !isConfirmed() {
-            try confirm()
-            try await enrolOnce()
+        if try isConfirmed() {
+            do {
+                return try await withDecisionKey()
+            } catch BrokerError.http(401) {
+                // A broker that was rolled back and upgraded again needs the same key enrolled again.
+                do { try await enrol() } catch { throw BrokerError.http(401) }
+                return try await withDecisionKey()
+            }
         }
         do {
-            return try await withDecisionKey()
-        } catch BrokerError.http(428) {
-            try await enrolOnce()
-            return try await withDecisionKey()
+            try await enrol()
+        } catch BrokerError.http(409) {
+            // The broker already holds a decision key for this phone.
+        } catch let error as BrokerError where lacksEnrolment(error) {
+            do {
+                return try await withSigningKey()
+            } catch BrokerError.http(401) {
+                // This broker took the decision key at pairing and has no enrol route.
+                let result = try await withDecisionKey()
+                try confirm()
+                return result
+            }
+        }
+        try confirm()
+        return try await withDecisionKey()
+    }
+
+    /// Older brokers reject the new challenge path with 400 or 404; a sign-in gate hides a route not yet opened.
+    private static func lacksEnrolment(_ error: BrokerError) -> Bool {
+        switch error {
+        case .http(400), .http(404), .routeProtected: return true
+        default: return false
         }
     }
 }

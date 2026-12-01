@@ -98,10 +98,10 @@ export class VaultDeviceRepository {
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();
 	}
 
+	/** Until a device is pinned with a Face-ID decision key, its existing key still decides. */
 	private decisionKey(deviceId: string): KeyObject {
-		const { decisionKey } = this.approver(deviceId);
-		if (!decisionKey) throw new VaultBrokerError(428, 'Decision key is not enrolled.');
-		return decisionKey;
+		const { key, decisionKey } = this.approver(deviceId);
+		return decisionKey ?? key;
 	}
 
 	private verifyProof(key: KeyObject, path: string, proof: VaultProof): void {

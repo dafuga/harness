@@ -73,25 +73,25 @@ test('unknown and recovery devices cannot get approval challenges', () => {
 	expect(() => recovery.devices.issue(recovery.phone.deviceId)).toThrow('does not allow');
 });
 
+const binding = {
+	recipeDigest: 'e'.repeat(64),
+	runnerFingerprint: 'f'.repeat(64),
+	method: 'oauth-device' as const,
+	mode: 'read' as const,
+	account: 'synthetic-owner',
+	session: 'session-1',
+	action: 'read-roster',
+	host: 'mb2',
+	leaseMs: 900_000
+};
+const deny = {
+	decision: 'deny' as const,
+	requestId: 'a'.repeat(32),
+	runnerFingerprint: binding.runnerFingerprint,
+	recipeDigest: binding.recipeDigest
+};
 test('decisions require a distinct enrolled decision key and reject the polling key', () => {
 	const { phone, devices } = setup();
-	const binding = {
-		recipeDigest: 'e'.repeat(64),
-		runnerFingerprint: 'f'.repeat(64),
-		method: 'oauth-device' as const,
-		mode: 'read' as const,
-		account: 'synthetic-owner',
-		session: 'session-1',
-		action: 'read-roster',
-		host: 'mb2',
-		leaseMs: 900_000
-	};
-	const deny = {
-		decision: 'deny' as const,
-		requestId: 'a'.repeat(32),
-		runnerFingerprint: binding.runnerFingerprint,
-		recipeDigest: binding.recipeDigest
-	};
 	const pollingNonce = devices.issue(phone.deviceId).nonce;
 	expect(() =>
 		devices.authenticateDecision(
@@ -103,23 +103,6 @@ test('decisions require a distinct enrolled decision key and reject the polling 
 	expect(() =>
 		devices.authenticateDecision(
 			phone.decide(origin, decisionNonce, deny, binding, 'decision'),
-			binding
-		)
-	).not.toThrow();
-
-	// Until a device is pinned with a decision key, its existing key still decides.
-	const legacy = setup('approver', false);
-	const unpinnedNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
-	expect(() =>
-		legacy.devices.authenticateDecision(
-			legacy.phone.decide(origin, unpinnedNonce, deny, binding, 'decision'),
-			binding
-		)
-	).toThrow('invalid or expired');
-	const legacyNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
-	expect(() =>
-		legacy.devices.authenticateDecision(
-			legacy.phone.decide(origin, legacyNonce, deny, binding, 'polling'),
 			binding
 		)
 	).not.toThrow();
@@ -138,6 +121,24 @@ test('decisions require a distinct enrolled decision key and reject the polling 
 				origin
 			)
 	).toThrow('Decision key must differ from signing key');
+});
+
+test('a device without a pinned decision key keeps deciding with its existing key', () => {
+	const legacy = setup('approver', false);
+	const unpinnedNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
+	expect(() =>
+		legacy.devices.authenticateDecision(
+			legacy.phone.decide(origin, unpinnedNonce, deny, binding, 'decision'),
+			binding
+		)
+	).toThrow('invalid or expired');
+	const legacyNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
+	expect(() =>
+		legacy.devices.authenticateDecision(
+			legacy.phone.decide(origin, legacyNonce, deny, binding, 'polling'),
+			binding
+		)
+	).not.toThrow();
 });
 
 test('decision routes reject polling-key proofs and require the decision key', () => {

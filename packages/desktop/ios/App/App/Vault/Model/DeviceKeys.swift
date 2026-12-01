@@ -67,8 +67,13 @@ struct DeviceKeys {
         return key
     }
 
-    func hasDecisionSigningKey(for connection: BrokerConnection) -> Bool {
-        (try? keychain.read(connection.keyAccount("decision-signing-key"))) != nil
+    /// Set only after the broker accepted the decision key; a stored key alone proves nothing.
+    func isDecisionKeyConfirmed(for connection: BrokerConnection) throws -> Bool {
+        try keychain.read(connection.keyAccount("decision-key-confirmed")) != nil
+    }
+
+    func confirmDecisionKey(for connection: BrokerConnection) throws {
+        try keychain.write(Data([1]), to: connection.keyAccount("decision-key-confirmed"))
     }
 
     func decisionSigningKey(

@@ -113,7 +113,7 @@
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
 				"type": "VaultProof",
 				"required": true,
-				"description": "Decision proof signed with CB-DEVICE-V2 using the Face-ID decision key."
+				"description": "Decision proof signed with CB-DEVICE-V2 using the Face-ID decision key, or the existing key while none is pinned."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.binding",
@@ -141,12 +141,12 @@
 			{
 				"name": "VaultDeviceRepository.authenticateDecisionRoute",
 				"type": "void",
-				"description": "Returns nothing when the V1 proof verifies against the pinned decision key; the nonce is consumed either way."
+				"description": "Returns nothing when the V1 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision",
 				"type": "void",
-				"description": "Returns nothing when the V2 proof verifies against the pinned decision key; the nonce is consumed either way."
+				"description": "Returns nothing when the V2 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
 			},
 			{
 				"name": "VaultDeviceRepository.issueSigned",
@@ -174,11 +174,6 @@
 				"name": "VaultBrokerError",
 				"type": "thrown",
 				"description": "401 'Device proof is invalid or expired.' when the nonce was not issued to this device, was already used, is past its 30 s window, or the signature does not verify."
-			},
-			{
-				"name": "VaultBrokerError",
-				"type": "thrown",
-				"description": "428 'Decision key is not enrolled.' when an approver device has no distinct decision key pinned."
 			},
 			{
 				"name": "ExpectedCliError",
@@ -330,7 +325,7 @@
 					{
 						"name": "VaultDeviceRepository.authenticateDecisionRoute",
 						"type": "void",
-						"description": "Returns nothing when the V1 proof verifies against the pinned decision key; the nonce is consumed either way."
+						"description": "Returns nothing when the V1 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
 					}
 				],
 				"errors": [
@@ -343,11 +338,6 @@
 						"name": "VaultBrokerError",
 						"type": "thrown",
 						"description": "403 'The device role does not allow approvals.' for a recovery device."
-					},
-					{
-						"name": "VaultBrokerError",
-						"type": "thrown",
-						"description": "428 'Decision key is not enrolled.' when an approver device has no distinct decision key pinned."
 					},
 					{
 						"name": "VaultBrokerError",
