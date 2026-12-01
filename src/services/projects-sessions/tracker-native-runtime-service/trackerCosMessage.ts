@@ -35,7 +35,7 @@ export function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 export function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
 	const summary = cosSummary(alerts);
 	const slots = new Map(
-		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
+		alerts.flatMap(({ host, slots }) => (slots ? [[host, plainCosText(slots)] as const] : []))
 	);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
 	const withSlots = lines.length
@@ -45,12 +45,8 @@ export function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
 	return fitCosPreview(summary, cosMessageLimit);
 }
 
-/** Rendered rows from before references and the composer budget are used to recover old receipts. */
-export function cosAlertLine(alert: TrackerWatchdogAlert) {
-	return `${cosAlertPrefix(alert, true)}${plain(alert.reason).slice(0, 500)}`;
-}
-
-function plain(text: string) {
+/** @pure One line of text: control and line-break characters become spaces. */
+export function plainCosText(text: string) {
 	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
 }
 
@@ -59,9 +55,9 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 	const header =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
 		`Watchdog receipts: ${references} || `;
-	const labels = alerts.map((alert) => cosAlertPrefix(alert) + cosFoldedLabel(alert));
+	const labels = alerts.map((alert) => rowLabel(alert) + cosFoldedLabel(alert));
 	const previews = alerts.map(({ reason }) =>
-		Array.from(plain(reason).trim()).slice(0, cosAlertPreviewLength).join('')
+		Array.from(plainCosText(reason).trim()).slice(0, cosAlertPreviewLength).join('')
 	);
 	const spare = cosMessageLimit - Buffer.byteLength(header + labels.join(rowSeparator));
 	const shown = (alerts.every(routine) ? sharePreviews(previews, spare) : undefined) ?? previews;
@@ -113,10 +109,10 @@ function fitCosPreview(summary: string, budget: number) {
 	return Buffer.from(summary).subarray(0, budget).toString('utf8').replace(/�$/u, '');
 }
 
-function cosAlertPrefix({ item_id, kind, host, also }: TrackerWatchdogAlert, includeHost = false) {
-	const scheduler = kind === staleDispatchHeartbeatKind;
+/** The row's items: the one it was raised for, then the others sent the same text. */
+function rowLabel({ item_id, kind, host, also }: TrackerWatchdogAlert) {
+	if (kind === staleDispatchHeartbeatKind) return `[scheduler] ${host}: `;
 	const items = [item_id, ...(also ?? [])].map((id) => id.slice(0, 6));
 	const more = items.length > namedItems ? `,+${items.length - namedItems}` : '';
-	const label = scheduler ? 'scheduler' : items.slice(0, namedItems).join(',') + more;
-	return `[${label}] ${scheduler || includeHost ? `${host}: ` : ''}`;
+	return `[${items.slice(0, namedItems).join(',')}${more}] `;
 }

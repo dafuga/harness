@@ -18,7 +18,7 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
-import { cosAlertLine, cosMessage, selectCosBatch } from './trackerCosMessage';
+import { cosMessage, plainCosText as plain, selectCosBatch } from './trackerCosMessage';
 
 const panes = new WatchdogPaneService();
 
@@ -107,6 +107,17 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 		isChiefReviewAlert(kind) ||
 		isCosQuestion(alert)
 	);
+}
+
+/** Rendered rows from before references and the composer budget are used to recover old receipts. */
+function cosAlertLine(alert: TrackerWatchdogAlert) {
+	return `${cosAlertPrefix(alert, true)}${plain(alert.reason).slice(0, 500)}`;
+}
+
+function cosAlertPrefix({ item_id, kind, host }: TrackerWatchdogAlert, includeHost = false) {
+	const scheduler = kind === staleDispatchHeartbeatKind;
+	const label = scheduler ? 'scheduler' : item_id.slice(0, 6);
+	return `[${label}] ${scheduler || includeHost ? `${host}: ` : ''}`;
 }
 
 /** Only one pane of exactly that name, and only while its prompt is empty and waiting. */
