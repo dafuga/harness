@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-ZPExKa/source
+
+ ❯ test/services/projects-sessions/tracker-local-api.test.ts (3 tests | 1 failed) 7274ms
+   ✓ commits item and notes under the actor, serves the overview feed and returns tombstones 40ms
+   ✓ rejects invalid inputs and journals shortened add and update titles 10ms
+   × blocks, unblocks and reopens an item with durable notes 7192ms
+     → Matcher did not succeed in time.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-local-api.test.ts > blocks, unblocks and reopens an item with durable notes
+Error: Matcher did not succeed in time.
+ ❯ Object.received test/support/trackerStallRetrosFixture.ts:119:66
+    117|   async received(reason: string, receipt?: string) {
+    118|    const wait = { timeout: 5_000 };
+    119|    await expect.poll(() => readCosPrompts(root).join(' '), wait).toCon…
+       |                                                                  ^
+    120|    const delivered = () => JSON.parse(store.getMeta('watchdog_cos_sent…
+    121|    const id =
+ ❯ verifyLocalStall test/support/trackerStallRetrosFixture.ts:81:13
+ ❯ test/support/trackerStallRetrosFixture.ts:37:5
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+ ❯ test/services/projects-sessions/tracker-local-api.test.ts:166:2
+
+Caused by: AssertionError: expected 'Tracker watchdog alerts for Chief of …' to contain 'The deployed gate failed twice.'
+
+Expected: "The deployed gate failed twice."
+Received: "Tracker watchdog alerts for Chief of Staff. Review these items. Watchdog receipts: fe590a941d718e0072dc57e7 || [worker] Synthetic alert alert."
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:46:26
+   Duration  12.44s (transform 1.09s, setup 140ms, collect 1.46s, tests 7.27s, environment 0ms, prepare 29ms)
+
