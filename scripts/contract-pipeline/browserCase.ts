@@ -6,10 +6,11 @@ import { basename, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect } from 'vite';
 
-/** Function props that return a JSON value, child content given as HTML, and the starting address. */
+/** Function props that return a value, child content as HTML, two-way props, the starting address. */
 type MountOptions = {
 	returns?: Record<string, unknown>;
 	snippets?: Record<string, string>;
+	bindings?: string[];
 	path?: string;
 };
 type BrowserFixture = {
@@ -147,14 +148,17 @@ async function mount(
 
 const mountSource = `
 import {mount, tick} from 'svelte';
+import {SvelteMap} from 'svelte/reactivity';
 globalThis.contractCalls = {};
+globalThis.contractBound = {};
+const bound = new SvelteMap();
 const place = (props, path, value) => {
   const keys = path.split('.');
   let owner = props;
   for (const key of keys.slice(0, -1)) owner = owner[key] ??= {};
   owner[keys.at(-1)] = value;
 };
-globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snippets = {}}) => {
+globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snippets = {}, bindings = []}) => {
   const {default: Component} = await import(/* @vite-ignore */ file);
   for (const name of new Set([...callbacks, ...Object.keys(returns)])) {
     globalThis.contractCalls[name] = [];
@@ -176,6 +180,11 @@ globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snipp
         });
       anchor.before(holder.content);
     });
+  for (const name of bindings) {
+    const write = (value) => { bound.set(name, value); globalThis.contractBound[name] = value; };
+    write(props[name]);
+    Object.defineProperty(props, name, {enumerable: true, get: () => bound.get(name), set: write});
+  }
   mount(Component, {target: document.querySelector('#contract-target'), props});
   await tick();
 };

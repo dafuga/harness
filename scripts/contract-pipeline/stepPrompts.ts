@@ -1,6 +1,7 @@
 // @harness-uid u_h2cj5iwl23
 import type { CaseEvidence } from './assertionOperands';
 import type { StepCase } from './stepAssemble';
+import { literalLines } from './stepLiterals';
 
 export interface StepRow {
 	title: string;
@@ -41,6 +42,7 @@ const helpers = [
 	'  - `options.returns`: function props that must return a value, e.g. { returns: { href: "/base/x", "workspace.path": "/p/x" } }. Each is recorded like a callback and returns the given JSON value on every call.',
 	'  - `options.snippets`: child content as HTML, e.g. { snippets: { children: "<option value=\\"a\\">A</option><option value=\\"b\\">B</option>" } }.',
 	'  When the component hands its child content an object ({@render children(nav)}), an element of the snippet HTML can call one of that object\'s functions when clicked: <button data-contract-call="source" data-contract-args=\'[{"name":"Widget"},null,"$element"]\'>Open source</button> calls nav.source({ name: "Widget" }, undefined, thatButton). The arguments are JSON; null is passed as undefined and "$element" is the clicked element.',
+	'  - `options.bindings`: names of two-way props (declared with $bindable, used as bind:value by a parent), e.g. { bindings: ["value"] }. Give each one a starting value in `props` ({ value: "" }); a two-way prop left undefined fails. After the user action read what the component wrote back: const bound = await page.evaluate(() => (globalThis as any).contractBound["value"]); expect(bound).toBe("b"). When a row is about a bound or selected value, assert this bound value; the DOM value alone does not prove the binding.',
 	'  Example: await mount("src/components/Menu.svelte", { label: "Sort" }, ["onpick"], { returns: { href: "/x" }, snippets: { children: "<li>One</li>" } });',
 	'- mount loads the case page (http://127.0.0.1:<port>/__contract_case) and renders the component inside <main id="contract-target">. Before mount the page is about:blank: history, location and storage calls fail there, so make them after mount. When the component reads the address as it starts, pass `options.path`, e.g. { path: "/explorer/branch/main?tab=tests" }: mount sets that address before the component starts. Never call waitForLoadState("networkidle"). Scope a locator that could also match the wrapper: page.locator("#contract-target main.hx-main").',
 	'- A recorded call keeps its function arguments inside the page. To deliver an event to a listener the component registered through a recorded prop: await page.evaluate(() => (globalThis as any).contractCalls["bridge.onEvent"][0][0]({ type: "started" })).',
@@ -115,6 +117,7 @@ export function casePrompt(
 		'Call: ' + row.call,
 		'Assert: ' + row.assert,
 		...requirementLines(test.evidence, test.browser),
+		...literalLines(row),
 		'File top already written (use these imports and helpers; do not redeclare them):',
 		top,
 		...exampleLines(examples),

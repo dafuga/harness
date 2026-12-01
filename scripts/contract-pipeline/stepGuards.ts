@@ -1,11 +1,18 @@
 // @harness-uid u_h2cj5iwl23
 import type { StepCase } from './stepAssemble';
+import { literalProblem } from './stepLiterals';
+import type { StepRow } from './stepPrompts';
 
 const hxTag = /<\/?hx-[a-z]|(?:locator|querySelector(?:All)?|\$\$?)\(\s*['"`]hx-[a-z]/;
 const observation = /^[ \t]*console\.(?:log|info|debug)\(.*\);?[ \t]*\n?/gm;
 
 /** Exact faults a row body can be refused for before any run is spent on it. */
-export function bodyProblem(body: string, test: StepCase): string | undefined {
+export function bodyProblem(
+	body: string,
+	test: StepCase,
+	row?: Pick<StepRow, 'arrange' | 'call'>,
+	setup = ''
+): string | undefined {
 	if (!/\b(?:expect|expectContractError)\s*\(/.test(body))
 		return 'The body has no expect(...) on a real observed value.';
 	if (hxTag.test(body))
@@ -24,7 +31,8 @@ export function bodyProblem(body: string, test: StepCase): string | undefined {
 		return 'Return only the statements inside browserCase. `page` and `mount` are already in scope.';
 	return (
 		borrowedClassProblem(body, test.evidence?.throws?.className) ??
-		weakProofProblem(body, test.evidence?.values ?? [])
+		weakProofProblem(body, test.evidence?.values ?? []) ??
+		literalProblem(body, setup, row)
 	);
 }
 
@@ -36,7 +44,7 @@ const fallbacks: [unknown, RegExp, string][] = [
 ];
 
 /** Shapes that pass without proving anything: the strict review refuses each of them. */
-function weakProofProblem(body: string, values: unknown[]): string | undefined {
+function weakProofProblem(body: string, values: readonly unknown[]): string | undefined {
 	for (const [value, pattern, shown] of fallbacks)
 		if (values.includes(value) && pattern.test(body))
 			return (

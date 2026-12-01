@@ -86,7 +86,8 @@ export async function runStepTask(options: StepTaskOptions): Promise<StepTaskRes
 		record: (event) => appendEvent(out, { ...event, unit: task.module.id, atMs: Date.now() }),
 		parallel: options.parallel,
 		attempts: options.attempts,
-		kept: options.kept
+		kept: options.kept,
+		review: process.env.HARNESS_STEP_REVIEW !== '0'
 	});
 	return { ...result, ...receipts };
 }

@@ -20,7 +20,7 @@ export async function runCompactBuildCommand(
 	process.once('SIGINT', cancel);
 	const launch = compactPool({ root, out, item: run.item, parallel, signal: stop.signal });
 	try {
-		const outcomes = await Promise.allSettled(owned.map(launch));
+		const outcomes = await Promise.allSettled(owned.map((task) => launch(task)));
 		if (outcomes.some((outcome) => outcome.status === 'rejected' || outcome.value !== 'review'))
 			process.exitCode = 1;
 	} finally {
