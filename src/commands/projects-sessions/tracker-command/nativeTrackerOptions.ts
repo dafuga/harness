@@ -88,7 +88,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['progress', {}],
 	['flag', decisionOptions],
 	['release', decisionOptions],
-	['review', {}],
+	['review', { accept: flag }],
 	['chase', { note: text }],
 	['remind', { at: text, reminder: flag }],
 	['priority', {}],

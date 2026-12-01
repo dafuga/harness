@@ -7,7 +7,8 @@ export interface TrackerItemRoute {
 	verb: string | undefined;
 	action: ('add' | TrackerItemAction) | undefined;
 	manual: boolean;
-	release: boolean;
+	/** A step that exists only while an ask is under review. */
+	reviewOnly: boolean;
 }
 
 export interface TrackerItemWrite {

@@ -11,6 +11,7 @@
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/acceptHeldBlock.ts",
 			"src/services/projects-sessions/tracker-local-api-service/keepAnsweredBlockReason.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
@@ -41,6 +42,7 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"acceptHeldBlock",
 			"keepAnsweredBlockReason",
 			"planChiefReviewStep",
 			"readChiefReviews",
@@ -105,6 +107,21 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.step",
+				"type": "Step",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.itemStatus",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.review",
+				"type": "ChiefReview",
 				"required": true
 			},
 			{
@@ -666,6 +683,34 @@
 					{
 						"name": "TrackerLocalApiService.handle",
 						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "acceptHeldBlock",
+				"inputs": [
+					{
+						"name": "acceptHeldBlock.step",
+						"type": "Step",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.itemStatus",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.review",
+						"type": "ChiefReview",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acceptHeldBlock",
+						"type": "Step"
 					}
 				],
 				"errors": [],

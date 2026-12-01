@@ -91,6 +91,11 @@ function reviewMode(chiefOnly: boolean, approved: boolean): ChiefReview['mode'] 
 	return approved ? 'approved' : 'review';
 }
 
+/** A draft that is only a block: Chief of Staff can accept it without writing an answer. */
+export function isHeldBlockOnly({ mode, fields }: ChiefReview): boolean {
+	return mode !== 'approved' && !fields.needs_daniel && typeof fields.blocked_reason === 'string';
+}
+
 export function readChiefReview(value: string | null | undefined): ChiefReview | null {
 	return value ? (JSON.parse(value) as ChiefReview) : null;
 }
