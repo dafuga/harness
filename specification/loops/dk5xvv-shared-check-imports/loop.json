@@ -2,7 +2,7 @@
 	"name": "dk5xvv-shared-check-imports",
 	"goal": "Prove tracked ESLint and Desktop modules resolve in both snapshots, completion configuration receives a known classification, and genuinely missing imports still fail.",
 	"createdAt": "2026-12-01T10:16:36.691Z",
-	"updatedAt": "2026-12-01T10:18:48.904Z",
+	"updatedAt": "2026-12-01T10:20:05.454Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T10:20:04.010Z",
+			"evidence": "693ba2ef1a. Classifies paths by workspace and repository rules received other where global was expected. Both import-link cases passed on current main."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T10:20:05.454Z",
+			"evidence": "Classify the completion manifest with other repository-wide policy files so its changes report the actual breadth."
 		},
 		{
 			"id": "green",
