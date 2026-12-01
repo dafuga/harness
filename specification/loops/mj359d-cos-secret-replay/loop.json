@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-secret-replay",
 	"goal": "Old transcript secret hits are never raised again after a reboot or an answered verdict, and published sample keys raise nothing",
 	"createdAt": "2026-12-01T18:56:30.723Z",
-	"updatedAt": "2026-12-01T19:18:53.608Z",
+	"updatedAt": "2026-12-01T19:21:01.242Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T19:21:01.242Z",
+			"evidence": "siblings-6120e537-5eca-4c31-a422-cd66cba646eb.json"
 		},
 		{
 			"id": "verify",

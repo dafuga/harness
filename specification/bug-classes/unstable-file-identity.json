@@ -1,0 +1,182 @@
+{
+	"schemaVersion": 1,
+	"revision": "b04981c280ed4196f5fec2700cb04b4bb6c2c1ed",
+	"bugClass": {
+		"id": "unstable-file-identity",
+		"title": "Persistent markers rely on reboot-unstable device identity",
+		"cause": "Persistent scan cursors or finding markers use device, inode, or path metadata as a file’s identity. When those values change across reboot or remount, existing files are treated as new, causing rescans and duplicate findings.",
+		"criteria": "Classify another site when persistent scan progress or answered-finding state is keyed by device/inode/path metadata such that a reboot, remount, or path change can invalidate the key and reprocess previously seen files. Either invalidated scan cursors or invalidated finding markers is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "st_dev",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "st_ino",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "ino",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "dev",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "mtimeMs",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "birthtimeMs",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "realpathSync",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "fs.stat",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "statSync",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cursor",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "marker",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "deviceId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "inode",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "filePath",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "stat",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "lstat",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "realpath",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "writeFile",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "upsert",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"cursor",
+			"marker",
+			"device",
+			"inode",
+			"path",
+			"scan",
+			"finding",
+			"report",
+			"file"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "test/services/",
+				"weight": -4
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -4
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	}
+}
