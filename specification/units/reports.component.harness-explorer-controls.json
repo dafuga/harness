@@ -13,7 +13,8 @@
 			"reports.component.harness-harness-icon",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-input",
-			"reports.component.shared-primitives-atoms-html-label"
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-dictation-field"
 		]
 	},
 	"owns": {
@@ -90,6 +91,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

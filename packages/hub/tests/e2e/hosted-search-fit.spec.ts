@@ -6,6 +6,7 @@ import {
 	type Page,
 	type TestInfo
 } from '../../../../test/support/browserTest';
+import { dictate, mockDictation } from '../../../../test/support/dictationMock';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { atlas, hostedFixture } from './hosted-fixture';
@@ -69,6 +70,7 @@ for (const width of widths) {
 	test(`at ${width} pixels the search, the revision fields and the account fit the bar apart`, async ({
 		page
 	}, info) => {
+		if (width === 390) await mockDictation(page);
 		await hostedFixture(page);
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto(`/projects/${atlas}/harness/pages`);
@@ -84,7 +86,16 @@ for (const width of widths) {
 		const input = await box(field(page));
 		expect(input.width).toBeGreaterThanOrEqual(120);
 		expect([input.x >= 0, input.x + input.width <= width]).toEqual([true, true]);
-		await field(page).fill('atlas');
+		if (width === 390) {
+			const dialog = page.getByRole('dialog', { name: 'Search project' });
+			await remember(page, info, width, '-dictation');
+			await dialog.getByRole('button', { name: 'Start dictation' }).click();
+			await expect(dialog.getByText(/^Listening…/)).toBeVisible();
+			await dictate(page, 'atlas');
+			await expect(field(page)).toHaveValue('atlas');
+		} else {
+			await field(page).fill('atlas');
+		}
 		await expect(found(page).getByRole('option')).toHaveText([/Page.*Atlas activity/]);
 		const list = await box(found(page));
 		await remember(page, info, width);
