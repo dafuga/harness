@@ -15,6 +15,7 @@
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
+			"reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
 			"reports.component.shared-primitives-atoms-html-p"
@@ -22,7 +23,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications"]
+		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications", "HubHome.accountPanel"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -57,6 +58,18 @@
 				"outputs": [
 					{
 						"name": "HubHome.notifications",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.accountPanel",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.accountPanel",
 						"type": "markup"
 					}
 				],
@@ -147,12 +160,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-personal-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-spec-document",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.style.hub-home-index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -168,6 +191,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
 			"via": "import",
 			"origin": "derived"
 		},

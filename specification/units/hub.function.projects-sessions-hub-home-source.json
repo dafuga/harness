@@ -4,35 +4,39 @@
 	"uid": "u_pfflsnhfco",
 	"kind": "function",
 	"title": "hubHomeSource",
-	"responsibility": "Owns the hubHomeSource shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live updates across pages.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts"],
 		"symbols": ["HubHomeSource", "provideHubHomeSource", "hubHomeSource"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "provideHubHomeSource.browser",
 				"type": "HostedBrowser",
-				"required": true
+				"required": true,
+				"description": "Hosted browser environment providing the authenticated API client and session state."
 			},
 			{
 				"name": "provideHubHomeSource.wanted",
 				"type": "() => string | undefined",
-				"required": true
+				"required": true,
+				"description": "Reactive getter returning the signed-in account ID to read for, or undefined."
 			}
 		],
 		"outputs": [
 			{
 				"name": "provideHubHomeSource",
-				"type": "HubHomeSource"
+				"type": "HubHomeSource",
+				"description": "Reactive Hub Home source registered in Svelte context for descendant pages and components."
 			},
 			{
 				"name": "hubHomeSource",
-				"type": "HubHomeSource"
+				"type": "HubHomeSource",
+				"description": "The HubHomeSource instance previously provided in the current Svelte component context."
 			}
 		],
 		"errors": [],
@@ -44,18 +48,21 @@
 					{
 						"name": "provideHubHomeSource.browser",
 						"type": "HostedBrowser",
-						"required": true
+						"required": true,
+						"description": "Hosted browser environment providing the authenticated API client and session state."
 					},
 					{
 						"name": "provideHubHomeSource.wanted",
 						"type": "() => string | undefined",
-						"required": true
+						"required": true,
+						"description": "Reactive getter returning the signed-in account ID to read for, or undefined."
 					}
 				],
 				"outputs": [
 					{
 						"name": "provideHubHomeSource",
-						"type": "HubHomeSource"
+						"type": "HubHomeSource",
+						"description": "Reactive Hub Home source registered in Svelte context for descendant pages and components."
 					}
 				],
 				"errors": [],
@@ -67,7 +74,8 @@
 				"outputs": [
 					{
 						"name": "hubHomeSource",
-						"type": "HubHomeSource"
+						"type": "HubHomeSource",
+						"description": "The HubHomeSource instance previously provided in the current Svelte component context."
 					}
 				],
 				"errors": [],

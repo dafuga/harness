@@ -1457,7 +1457,7 @@
 				"outputs": [
 					{
 						"name": "CheckQueue.add",
-						"type": "void"
+						"type": "string"
 					}
 				],
 				"errors": [],

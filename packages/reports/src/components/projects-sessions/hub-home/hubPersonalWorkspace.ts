@@ -1,3 +1,4 @@
+// @harness-uid u_qw7hofbasq
 import type { HubCalendarEntry } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
 import type { HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';

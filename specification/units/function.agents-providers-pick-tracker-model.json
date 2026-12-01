@@ -45,11 +45,14 @@
 			"PinReplacementContext",
 			"claudeOnly",
 			"claudePreferenceNote",
+			"geminiPreferenceNote",
 			"activePreferenceEnd",
 			"namedDuringPreference",
 			"replacesPin",
 			"preferredClaudeRoute",
+			"preferredGeminiRoute",
 			"switchedSelection",
+			"switchedPinSelection",
 			"nextRouteRung",
 			"redirectTrackerRung",
 			"retryTrackerModel",
@@ -199,17 +202,26 @@
 			{
 				"name": "claudePreferenceNote.until",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "ISO timestamp string or label marking when the Claude preference ends."
+			},
+			{
+				"name": "geminiPreferenceNote.until",
+				"type": "string",
+				"required": true,
+				"description": "ISO timestamp string or label marking when the Gemini preference ends."
 			},
 			{
 				"name": "activePreferenceEnd.until",
 				"type": "string | null | undefined",
-				"required": true
+				"required": true,
+				"description": "Configured preference end timestamp, or null or undefined when no preference is set."
 			},
 			{
 				"name": "activePreferenceEnd.now",
 				"type": "number",
-				"required": false
+				"required": false,
+				"description": "Optional epoch milliseconds to check against the preference end; defaults to Date.now()."
 			},
 			{
 				"name": "namedDuringPreference.item",
@@ -256,17 +268,20 @@
 			{
 				"name": "preferredClaudeRoute.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose task type determines the preferred Claude route."
 			},
 			{
 				"name": "preferredClaudeRoute.ladder",
 				"type": "TrackerModelRung[]",
-				"required": true
+				"required": true,
+				"description": "Configured model ladder used to resolve route steps."
 			},
 			{
 				"name": "preferredClaudeRoute.restricted",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether safety floor reasons exclude the cheapest Claude rungs."
 			},
 			{
 				"name": "preferredClaudeRoute.context",
@@ -276,30 +291,90 @@
 				"description": "Routing settings and the model-status.md table."
 			},
 			{
+				"name": "preferredGeminiRoute.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item routed while Gemini is preferred."
+			},
+			{
+				"name": "preferredGeminiRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Configured model ladder used to resolve Neon or fallback Claude rungs."
+			},
+			{
+				"name": "preferredGeminiRoute.restricted",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether safety floor reasons exclude the cheapest fallback Claude rungs."
+			},
+			{
+				"name": "preferredGeminiRoute.context",
+				"type": "TrackerRouteContext",
+				"required": false,
+				"default": {},
+				"description": "Optional routing settings, model-status.md table, and fallback flag when Gemini is unavailable."
+			},
+			{
 				"name": "switchedSelection.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose saved Codex pin is being switched."
 			},
 			{
 				"name": "switchedSelection.ladder",
 				"type": "TrackerModelRung[]",
-				"required": true
+				"required": true,
+				"description": "Configured model ladder used to resolve the replacement rung."
 			},
 			{
 				"name": "switchedSelection.kind",
 				"type": "TrackerModelSelection['kind']",
-				"required": true
+				"required": true,
+				"description": "Work kind recorded with the switched selection."
 			},
 			{
 				"name": "switchedSelection.until",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Preference end timestamp included in the selection reason when switching for an active preference."
+			},
+			{
+				"name": "switchedSelection.provider",
+				"type": "string",
+				"required": false,
+				"default": "claude",
+				"description": "Preferred provider to switch to ('claude' or 'gemini'); defaults to 'claude'."
 			},
 			{
 				"name": "switchedSelection.context",
 				"type": "TrackerRouteContext",
 				"required": true,
 				"description": "Routing settings and the model-status.md table."
+			},
+			{
+				"name": "switchedPinSelection.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose saved model pin is checked for replacement."
+			},
+			{
+				"name": "switchedPinSelection.rung",
+				"type": "TrackerModelRung",
+				"required": true,
+				"description": "Resolved rung of the item's saved model."
+			},
+			{
+				"name": "switchedPinSelection.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Configured model ladder used to resolve any replacement rung."
+			},
+			{
+				"name": "switchedPinSelection.context",
+				"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
+				"required": true,
+				"description": "Selection kind, active provider preferences, Codex quota state, preference start time, and routing settings."
 			},
 			{
 				"name": "nextRouteRung.steps",
@@ -316,7 +391,8 @@
 			{
 				"name": "redirectTrackerRung.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose earlier model choice is evaluated for replacement."
 			},
 			{
 				"name": "redirectTrackerRung.choice",
@@ -327,7 +403,8 @@
 			{
 				"name": "redirectTrackerRung.options",
 				"type": "TrackerModelSelectionOptions",
-				"required": true
+				"required": true,
+				"description": "Model selection options including active preferences, Codex exhaustion, and ladder configuration."
 			},
 			{
 				"name": "retryTrackerModel.item",
@@ -345,7 +422,8 @@
 				"name": "retryTrackerModel.options",
 				"type": "TrackerRetryOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Optional retry configuration including ladder settings, task table, and failure evidence."
 			},
 			{
 				"name": "geminiOverflowRungs.ladder",
@@ -766,7 +844,8 @@
 					{
 						"name": "claudePreferenceNote.until",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "ISO timestamp string or label marking when the Claude preference ends."
 					}
 				],
 				"outputs": [
@@ -779,17 +858,38 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "geminiPreferenceNote",
+				"inputs": [
+					{
+						"name": "geminiPreferenceNote.until",
+						"type": "string",
+						"required": true,
+						"description": "ISO timestamp string or label marking when the Gemini preference ends."
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiPreferenceNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "activePreferenceEnd",
 				"inputs": [
 					{
 						"name": "activePreferenceEnd.until",
 						"type": "string | null | undefined",
-						"required": true
+						"required": true,
+						"description": "Configured preference end timestamp, or null or undefined when no preference is set."
 					},
 					{
 						"name": "activePreferenceEnd.now",
 						"type": "number",
-						"required": false
+						"required": false,
+						"description": "Optional epoch milliseconds to check against the preference end; defaults to Date.now()."
 					}
 				],
 				"outputs": [
@@ -875,17 +975,20 @@
 					{
 						"name": "preferredClaudeRoute.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose task type determines the preferred Claude route."
 					},
 					{
 						"name": "preferredClaudeRoute.ladder",
 						"type": "TrackerModelRung[]",
-						"required": true
+						"required": true,
+						"description": "Configured model ladder used to resolve route steps."
 					},
 					{
 						"name": "preferredClaudeRoute.restricted",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Whether safety floor reasons exclude the cheapest Claude rungs."
 					},
 					{
 						"name": "preferredClaudeRoute.context",
@@ -905,27 +1008,76 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "preferredGeminiRoute",
+				"inputs": [
+					{
+						"name": "preferredGeminiRoute.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item routed while Gemini is preferred."
+					},
+					{
+						"name": "preferredGeminiRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Configured model ladder used to resolve Neon or fallback Claude rungs."
+					},
+					{
+						"name": "preferredGeminiRoute.restricted",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether safety floor reasons exclude the cheapest fallback Claude rungs."
+					},
+					{
+						"name": "preferredGeminiRoute.context",
+						"type": "TrackerRouteContext",
+						"required": false,
+						"default": {},
+						"description": "Optional routing settings, model-status.md table, and fallback flag when Gemini is unavailable."
+					}
+				],
+				"outputs": [
+					{
+						"name": "preferredGeminiRoute",
+						"type": "ClaudeRoute"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "switchedSelection",
 				"inputs": [
 					{
 						"name": "switchedSelection.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose saved Codex pin is being switched."
 					},
 					{
 						"name": "switchedSelection.ladder",
 						"type": "TrackerModelRung[]",
-						"required": true
+						"required": true,
+						"description": "Configured model ladder used to resolve the replacement rung."
 					},
 					{
 						"name": "switchedSelection.kind",
 						"type": "TrackerModelSelection['kind']",
-						"required": true
+						"required": true,
+						"description": "Work kind recorded with the switched selection."
 					},
 					{
 						"name": "switchedSelection.until",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Preference end timestamp included in the selection reason when switching for an active preference."
+					},
+					{
+						"name": "switchedSelection.provider",
+						"type": "string",
+						"required": false,
+						"default": "claude",
+						"description": "Preferred provider to switch to ('claude' or 'gemini'); defaults to 'claude'."
 					},
 					{
 						"name": "switchedSelection.context",
@@ -938,6 +1090,43 @@
 					{
 						"name": "switchedSelection",
 						"type": "Omit<TrackerModelSelection, 'taskType'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "switchedPinSelection",
+				"inputs": [
+					{
+						"name": "switchedPinSelection.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose saved model pin is checked for replacement."
+					},
+					{
+						"name": "switchedPinSelection.rung",
+						"type": "TrackerModelRung",
+						"required": true,
+						"description": "Resolved rung of the item's saved model."
+					},
+					{
+						"name": "switchedPinSelection.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Configured model ladder used to resolve any replacement rung."
+					},
+					{
+						"name": "switchedPinSelection.context",
+						"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
+						"required": true,
+						"description": "Selection kind, active provider preferences, Codex quota state, preference start time, and routing settings."
+					}
+				],
+				"outputs": [
+					{
+						"name": "switchedPinSelection",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -974,7 +1163,8 @@
 					{
 						"name": "redirectTrackerRung.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose earlier model choice is evaluated for replacement."
 					},
 					{
 						"name": "redirectTrackerRung.choice",
@@ -985,7 +1175,8 @@
 					{
 						"name": "redirectTrackerRung.options",
 						"type": "TrackerModelSelectionOptions",
-						"required": true
+						"required": true,
+						"description": "Model selection options including active preferences, Codex exhaustion, and ladder configuration."
 					}
 				],
 				"outputs": [
@@ -1016,7 +1207,8 @@
 						"name": "retryTrackerModel.options",
 						"type": "TrackerRetryOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Optional retry configuration including ladder settings, task table, and failure evidence."
 					}
 				],
 				"outputs": [

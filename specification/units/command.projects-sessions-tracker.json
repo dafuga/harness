@@ -55,6 +55,7 @@
 			"nativeJsonCommands",
 			"formatNativeTrackerInspection",
 			"formatNativeTrackerAdapterReply",
+			"renderNativeTrackerLaunch",
 			"formatNativeTrackerItem",
 			"nativeItemSuffix",
 			"nativeItemPrefix",
@@ -179,6 +180,26 @@
 			{
 				"name": "formatNativeTrackerAdapterReply.reply",
 				"type": "NativeTrackerAdapterReply",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.data",
+				"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.ok",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.json",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.legacyRefusal",
+				"type": "() => Promise<number>",
 				"required": true
 			},
 			{
@@ -627,6 +648,10 @@
 				"type": "string"
 			},
 			{
+				"name": "renderNativeTrackerLaunch",
+				"type": "unknown"
+			},
+			{
 				"name": "formatNativeTrackerItem",
 				"type": "string"
 			},
@@ -975,6 +1000,39 @@
 					{
 						"name": "formatNativeTrackerAdapterReply",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
+				"inputs": [
+					{
+						"name": "renderNativeTrackerLaunch.data",
+						"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.ok",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.json",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.legacyRefusal",
+						"type": "() => Promise<number>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderNativeTrackerLaunch",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

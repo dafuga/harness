@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.endpoint.api-hub-personal",
+	"uid": "u_3gjukogf6c",
+	"kind": "endpoint",
+	"title": "/api/hub-personal",
+	"responsibility": "Owns the /api/hub-personal HTTP endpoint.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-personal/+server.ts"],
+		"symbols": ["GET", "POST"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "GET",
+				"type": "unknown"
+			},
+			{
+				"name": "POST",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.config.hub-env",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-personal/+server.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-personal/+server.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

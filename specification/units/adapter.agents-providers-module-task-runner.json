@@ -24,6 +24,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
@@ -59,6 +60,8 @@
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
+			"CollectTaskOptions",
+			"collectTaskProcess",
 			"geminiTaskCommand",
 			"completeGeminiTask",
 			"managedTaskSessions",
@@ -158,6 +161,27 @@
 				"name": "codexWritableRoots.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
+			},
+			{
+				"name": "collectTaskProcess.child",
+				"type": "TaskChild",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.input",
+				"type": "TaskRunInput",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.meter",
+				"type": "ProviderSessionAdapter",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.options",
+				"type": "CollectTaskOptions",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "geminiTaskCommand.selection",
@@ -789,6 +813,40 @@
 					{
 						"name": "codexWritableRoots",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectTaskProcess",
+				"inputs": [
+					{
+						"name": "collectTaskProcess.child",
+						"type": "TaskChild",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.input",
+						"type": "TaskRunInput",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.meter",
+						"type": "ProviderSessionAdapter",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.options",
+						"type": "CollectTaskOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectTaskProcess",
+						"type": "Promise<TaskProcessResult>"
 					}
 				],
 				"errors": [],

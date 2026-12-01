@@ -1,3 +1,4 @@
+// @harness-uid u_qw7hofbasq
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 import type { HubScope, HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type {

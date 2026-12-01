@@ -1,0 +1,226 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-agent-card",
+	"uid": "u_mygkvq3bci",
+	"kind": "component",
+	"title": "HubAgentCard",
+	"responsibility": "Renders a clickable personal agent list card showing avatar initials, status chip, optional area tag, and current activity line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte"],
+		"symbols": ["HubAgentCard", "agentInitials", "showsAreaTag", "openAgentChat", "agentLine"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubAgentCard.agent",
+				"type": "PersonalAgentSummary",
+				"required": true,
+				"description": "Personal agent summary containing id, name, area, status, activity, and optional follows label."
+			},
+			{
+				"name": "HubAgentCard.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope; displays the Work/Personal area tag only when set to 'both'."
+			},
+			{
+				"name": "HubAgentCard.onOpenChat",
+				"type": "(agentId: string, trigger: HTMLElement) => void",
+				"required": true,
+				"description": "Callback invoked with the agent ID and trigger button element when the card is activated."
+			},
+			{
+				"name": "HubAgentCard.onOpenDetail",
+				"type": "(agentId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback reserved for navigating to the agent detail route; unused by the card markup. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAgentCard",
+				"type": "markup",
+				"description": "List item button markup displaying the agent avatar, name, status badge, conditional area tag, and activity line."
+			},
+			{
+				"name": "agentInitials",
+				"type": "string",
+				"description": "Derives up to two uppercase initials from the agent name."
+			},
+			{
+				"name": "showsAreaTag",
+				"type": "boolean",
+				"description": "Returns true only when scope is 'both' so the card displays the agent's Work or Personal tag."
+			},
+			{
+				"name": "openAgentChat",
+				"type": "void",
+				"description": "Forwards the agent ID and trigger element to onOpenChat."
+			},
+			{
+				"name": "agentLine",
+				"type": "string",
+				"description": "Formats the activity subtitle, appending followsLabel when present."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentInitials",
+				"inputs": [
+					{
+						"name": "agentInitials.name",
+						"type": "string",
+						"required": true,
+						"description": "Agent display name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentInitials",
+						"type": "string",
+						"description": "Two-letter uppercase avatar initials from the first two words or first two characters."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "showsAreaTag",
+				"inputs": [
+					{
+						"name": "showsAreaTag.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Current hub scope filter."
+					}
+				],
+				"outputs": [
+					{
+						"name": "showsAreaTag",
+						"type": "boolean",
+						"description": "True when scope equals 'both', otherwise false."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "openAgentChat",
+				"inputs": [
+					{
+						"name": "openAgentChat.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the selected agent."
+					},
+					{
+						"name": "openAgentChat.trigger",
+						"type": "HTMLElement",
+						"required": true,
+						"description": "HTML element that triggered opening the chat."
+					},
+					{
+						"name": "openAgentChat.onOpenChat",
+						"type": "(agentId: string, trigger: HTMLElement) => void",
+						"required": true,
+						"description": "Callback function to open the agent chat."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openAgentChat",
+						"type": "void",
+						"description": "No return value; invokes onOpenChat synchronously."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "agentLine",
+				"inputs": [
+					{
+						"name": "agentLine.agent",
+						"type": "PersonalAgentSummary",
+						"required": true,
+						"description": "Personal agent summary object."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentLine",
+						"type": "string",
+						"description": "Single-line summary combining agent.activity and optional followsLabel."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

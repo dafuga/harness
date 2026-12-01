@@ -140,14 +140,14 @@ test('a change of Select reaches its consumers, the pages that show them, and th
 		'desktop.page.root',
 		'desktop.page.settings',
 		'hub.page.projects-project-id-harness-path',
-		'hub.page.projects'
+		'hub.page.projects',
+		'hub.page.root'
 	];
 	const between = ['desktop.component.runtime-evidence', 'hub.component.members-panel'];
 	expect(report.units.indirect).toEqual(
 		expect.arrayContaining([...shown, 'hub.page.projects-project-id-members', ...between])
 	);
-	expect(report.units.indirect).not.toContain('hub.page.root');
-	// shared-select-reports.spec.ts renders no Select; only false unresolved imports selected it.
+	expect(report.units.indirect).not.toContain('hub.page.public-site-about');
 	const own = ['test/components/select.test.ts'];
 	const theirs = ['runtime-screens', 'runtime-evidence'].map(
 		(name) => `desktop/test/components/${name}.test.ts`

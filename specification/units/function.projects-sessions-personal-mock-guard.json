@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-personal-mock-guard",
+	"uid": "u_72cflul75q",
+	"kind": "function",
+	"title": "personalMockGuard",
+	"responsibility": "Resolves whether Work/Personal mock mode is enabled and refuses mock mode by throwing on production builds, environments, or non-loopback hosts.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/personalMockGuard.ts",
+			"src/utils/projects-sessions/personalMockGuard.types.ts"
+		],
+		"symbols": [
+			"PersonalMockProductionError",
+			"PersonalMockProductionError.constructor",
+			"resolvePersonalMockMode",
+			"PersonalMockEnv",
+			"PersonalMockContext",
+			"PersonalMockState"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PersonalMockProductionError.constructor.reason",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable explanation of why mock mode was refused in this environment."
+			},
+			{
+				"name": "resolvePersonalMockMode.env",
+				"type": "PersonalMockEnv",
+				"required": true,
+				"description": "Environment variables checked for HARNESS_PERSONAL_MOCK=1 and production environment flags."
+			},
+			{
+				"name": "resolvePersonalMockMode.context",
+				"type": "PersonalMockContext",
+				"required": false,
+				"default": {},
+				"description": "Optional build and host metadata checked before allowing mock mode; defaults to {}."
+			}
+		],
+		"outputs": [
+			{
+				"name": "resolvePersonalMockMode",
+				"type": "PersonalMockState",
+				"description": "Resolved mock state with enabled flag, 'MOCK' or null badge, and '[MOCK]' or empty logPrefix."
+			}
+		],
+		"errors": [
+			{
+				"name": "PersonalMockProductionError",
+				"type": "thrown",
+				"description": "Thrown when HARNESS_PERSONAL_MOCK=1 is set in a production build, production environment, or non-loopback host."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "resolvePersonalMockMode",
+				"inputs": [
+					{
+						"name": "resolvePersonalMockMode.env",
+						"type": "PersonalMockEnv",
+						"required": true,
+						"description": "Environment variables checked for HARNESS_PERSONAL_MOCK=1 and production environment flags."
+					},
+					{
+						"name": "resolvePersonalMockMode.context",
+						"type": "PersonalMockContext",
+						"required": false,
+						"default": {},
+						"description": "Optional build and host metadata checked before allowing mock mode; defaults to {}."
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolvePersonalMockMode",
+						"type": "PersonalMockState",
+						"description": "Resolved mock state with enabled flag, 'MOCK' or null badge, and '[MOCK]' or empty logPrefix."
+					}
+				],
+				"errors": [
+					{
+						"name": "PersonalMockProductionError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PersonalMockProductionError.constructor",
+				"inputs": [
+					{
+						"name": "PersonalMockProductionError.constructor.reason",
+						"type": "string",
+						"required": true,
+						"description": "Human-readable explanation of why mock mode was refused in this environment."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockProductionError.constructor",
+						"type": "unknown",
+						"description": "Initializes a PersonalMockProductionError instance with the refusal reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/personalMockGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/personalMockGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

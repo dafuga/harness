@@ -44,6 +44,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerTelemetry.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerTelemetry.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/openTrackerReviewStore.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/readCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/readTrackerDuePreview.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterFailover.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
@@ -58,6 +59,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
@@ -66,7 +69,10 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDeliveryAsk.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosInbox.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosMessage.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerDueDelegation.ts",
@@ -198,6 +204,11 @@
 			"composeTrackerTelemetry",
 			"TrackerTelemetryParts",
 			"openTrackerReviewStore",
+			"codexRateLimitFreshnessMs",
+			"cachedCodexRateLimitSchema",
+			"readCodexRateLimitCache",
+			"readCodexLogRateLimits",
+			"readCodexRateLimits",
 			"readTrackerDuePreview",
 			"trackerDueItemPreview",
 			"adapterFailover",
@@ -224,6 +235,14 @@
 			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
+			"readCodexLogRateLimits",
+			"readCodexRateLimitCache",
+			"readCodexRateLimits",
+			"observeCodexRateLimits",
+			"watchCodexRateLimits",
+			"isCodexRateLimitExhausted",
+			"CodexRateLimitReading",
+			"ReadCodexRateLimitsOptions",
 			"compactClaudeContext",
 			"clearContextCompaction",
 			"contextCloseKey",
@@ -242,8 +261,16 @@
 			"TrackerCosSafetyNotice",
 			"TrackerCosRoundPorts",
 			"cosSafetyMessage",
+			"freshCosInbox",
+			"recordFoldedReceipts",
+			"cosFoldedLabel",
+			"TrackerCosInboxQueue",
+			"TrackerCosFolds",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
+			"selectCosBatch",
+			"cosMessage",
+			"plainCosText",
 			"trackerCosRound",
 			"trackerHostResume",
 			"trackerCrashResume",
@@ -259,6 +286,8 @@
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
+			"trackerContextLimit",
+			"trackerHardContextLimit",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -282,6 +311,7 @@
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
 			"cosReceiptReference",
+			"cosMessageVersioned",
 			"trackerHostEffectsSchema",
 			"trackerHostInventory",
 			"hasManualTrackerPane",
@@ -393,9 +423,11 @@
 			"readTrackerProviderPreference",
 			"writeTrackerProviderPreference",
 			"trackerClaudePreferredUntil",
+			"trackerGeminiPreferredUntil",
 			"trackerClaudePreferredSince",
 			"activeTrackerProviderPreference",
 			"observeTrackerProviderPreference",
+			"TrackerPreferredProvider",
 			"TrackerProviderPreference",
 			"automaticQueueHold",
 			"automaticHostHold",
@@ -467,6 +499,7 @@
 			"TrackerHandoffTarget",
 			"TrackerCompactionAttempts",
 			"TrackerHandoffAttempt",
+			"TrackerHardStopHost",
 			"readTrackerWatchdogPeer",
 			"trackerWatchdogPort",
 			"TrackerWatchdogPort",
@@ -673,6 +706,51 @@
 			{
 				"name": "openTrackerReviewStore.now",
 				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimitCache.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimitCache.directory",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readCodexLogRateLimits.roots",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "readCodexLogRateLimits.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readCodexLogRateLimits.signal",
+				"type": "AbortSignal",
+				"required": false
+			},
+			{
+				"name": "readCodexRateLimits.now",
+				"type": "ReadCodexRateLimitsOptions[\"now\"]",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimits.quotaDir",
+				"type": "ReadCodexRateLimitsOptions[\"quotaDir\"]",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimits.logRoots",
+				"type": "ReadCodexRateLimitsOptions[\"logRoots\"]",
+				"required": false
+			},
+			{
+				"name": "readCodexRateLimits.signal",
+				"type": "ReadCodexRateLimitsOptions[\"signal\"]",
 				"required": true
 			},
 			{
@@ -903,6 +981,46 @@
 				"required": true
 			},
 			{
+				"name": "observeCodexRateLimits.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta' | 'writeMeta' | 'node' | 'appendLocal'>",
+				"required": true
+			},
+			{
+				"name": "observeCodexRateLimits.reading",
+				"type": "CodexRateLimitReading | null",
+				"required": true
+			},
+			{
+				"name": "observeCodexRateLimits.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "watchCodexRateLimits.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "watchCodexRateLimits.options",
+				"type": "ReadCodexRateLimitsOptions",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.quotaDir",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "compactClaudeContext.host",
 				"type": "{ store: TrackerPersistenceService; driver: TrackerWatchdogPort; now: number }",
 				"required": true
@@ -1040,6 +1158,56 @@
 				"required": true
 			},
 			{
+				"name": "freshCosInbox.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "freshCosInbox.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "freshCosInbox.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.folded",
+				"type": "TrackerCosInboxQueue[\"folded\"]",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.open",
+				"type": "TrackerCosInboxQueue[\"open\"]",
+				"required": true
+			},
+			{
+				"name": "cosFoldedLabel.earlier",
+				"type": "TrackerWatchdogAlert[\"earlier\"]",
+				"required": true
+			},
+			{
+				"name": "selectCosBatch.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "cosMessage.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "plainCosText.text",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerCosRound.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1076,7 +1244,7 @@
 			},
 			{
 				"name": "trackerCrashResume.next",
-				"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+				"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source' | 'attempt'>",
 				"required": true
 			},
 			{
@@ -1440,6 +1608,11 @@
 			},
 			{
 				"name": "cosReceiptReference.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
+				"name": "cosMessageVersioned.alert",
 				"type": "TrackerWatchdogAlert",
 				"required": true
 			},
@@ -2358,6 +2531,16 @@
 				"required": true
 			},
 			{
+				"name": "trackerGeminiPreferredUntil.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerGeminiPreferredUntil.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "trackerClaudePreferredSince.store",
 				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
 				"required": true
@@ -2366,6 +2549,11 @@
 				"name": "trackerClaudePreferredSince.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "trackerClaudePreferredSince.provider",
+				"type": "TrackerPreferredProvider",
+				"required": false
 			},
 			{
 				"name": "activeTrackerProviderPreference.store",
@@ -3794,6 +3982,90 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readCodexRateLimitCache",
+				"inputs": [
+					{
+						"name": "readCodexRateLimitCache.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimitCache.directory",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexRateLimitCache",
+						"type": "CodexRateLimitReading | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCodexLogRateLimits",
+				"inputs": [
+					{
+						"name": "readCodexLogRateLimits.roots",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "readCodexLogRateLimits.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readCodexLogRateLimits.signal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexLogRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCodexRateLimits",
+				"inputs": [
+					{
+						"name": "readCodexRateLimits.now",
+						"type": "ReadCodexRateLimitsOptions[\"now\"]",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimits.quotaDir",
+						"type": "ReadCodexRateLimitsOptions[\"quotaDir\"]",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimits.logRoots",
+						"type": "ReadCodexRateLimitsOptions[\"logRoots\"]",
+						"required": false
+					},
+					{
+						"name": "readCodexRateLimits.signal",
+						"type": "ReadCodexRateLimitsOptions[\"signal\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readTrackerDuePreview",
 				"inputs": [
 					{
@@ -4242,6 +4514,85 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "observeCodexRateLimits",
+				"inputs": [
+					{
+						"name": "observeCodexRateLimits.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta' | 'writeMeta' | 'node' | 'appendLocal'>",
+						"required": true
+					},
+					{
+						"name": "observeCodexRateLimits.reading",
+						"type": "CodexRateLimitReading | null",
+						"required": true
+					},
+					{
+						"name": "observeCodexRateLimits.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeCodexRateLimits",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchCodexRateLimits",
+				"inputs": [
+					{
+						"name": "watchCodexRateLimits.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "watchCodexRateLimits.options",
+						"type": "ReadCodexRateLimitsOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchCodexRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCodexRateLimitExhausted",
+				"inputs": [
+					{
+						"name": "isCodexRateLimitExhausted.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "isCodexRateLimitExhausted.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "isCodexRateLimitExhausted.quotaDir",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCodexRateLimitExhausted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "compactClaudeContext",
 				"inputs": [
 					{
@@ -4561,6 +4912,134 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "freshCosInbox",
+				"inputs": [
+					{
+						"name": "freshCosInbox.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "freshCosInbox.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					},
+					{
+						"name": "freshCosInbox.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "freshCosInbox",
+						"type": "TrackerCosInboxQueue"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordFoldedReceipts",
+				"inputs": [
+					{
+						"name": "recordFoldedReceipts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordFoldedReceipts.folded",
+						"type": "TrackerCosInboxQueue[\"folded\"]",
+						"required": true
+					},
+					{
+						"name": "recordFoldedReceipts.open",
+						"type": "TrackerCosInboxQueue[\"open\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordFoldedReceipts",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosFoldedLabel",
+				"inputs": [
+					{
+						"name": "cosFoldedLabel.earlier",
+						"type": "TrackerWatchdogAlert[\"earlier\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosFoldedLabel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "selectCosBatch",
+				"inputs": [
+					{
+						"name": "selectCosBatch.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectCosBatch",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosMessage",
+				"inputs": [
+					{
+						"name": "cosMessage.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plainCosText",
+				"inputs": [
+					{
+						"name": "plainCosText.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plainCosText",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerCosRound",
 				"inputs": [
 					{
@@ -4626,7 +5105,7 @@
 					},
 					{
 						"name": "trackerCrashResume.next",
-						"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+						"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source' | 'attempt'>",
 						"required": true
 					},
 					{
@@ -5334,6 +5813,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "cosMessageVersioned",
+				"inputs": [
+					{
+						"name": "cosMessageVersioned.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosMessageVersioned",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerHostInventory",
@@ -7158,6 +7655,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerGeminiPreferredUntil",
+				"inputs": [
+					{
+						"name": "trackerGeminiPreferredUntil.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerGeminiPreferredUntil.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGeminiPreferredUntil",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerClaudePreferredSince",
 				"inputs": [
 					{
@@ -7169,6 +7689,11 @@
 						"name": "trackerClaudePreferredSince.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "trackerClaudePreferredSince.provider",
+						"type": "TrackerPreferredProvider",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -8808,6 +9333,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-telemetry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-gemini-hard-stop",
 			"via": "import",
 			"origin": "derived"
 		},

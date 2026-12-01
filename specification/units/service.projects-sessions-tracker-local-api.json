@@ -72,6 +72,7 @@
 			"trackerRejectItem",
 			"isTrackerManualLaunch",
 			"isTrackerLaunchCancellation",
+			"guardTrackerLaunchOverlap",
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
@@ -440,6 +441,26 @@
 			{
 				"name": "isTrackerLaunchCancellation.verb",
 				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.store",
+				"type": "TrackerLocalApiDependencies[\"store\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.options",
+				"type": "TrackerLocalApiDependencies[\"options\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.item",
+				"type": "TrackerItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.force",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -1269,6 +1290,39 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "guardTrackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "guardTrackerLaunchOverlap.store",
+						"type": "TrackerLocalApiDependencies[\"store\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.options",
+						"type": "TrackerLocalApiDependencies[\"options\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.item",
+						"type": "TrackerItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.force",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardTrackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "planTrackerManualLaunch",
