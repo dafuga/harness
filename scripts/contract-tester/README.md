@@ -98,7 +98,59 @@ A module that has no runtime exports:
 }
 ```
 
+## Node render rows
+
+In `--shadow` mode, a row with `evidence.lane: "node"` and an `ssr` field is decided by rendering the component to HTML in a child process (no browser, no clicks) and reading the HTML by selector. Use it for a check that only reads what the component renders from its props.
+
+```json
+{
+	"caseId": "account-default-absent",
+	"evidence": { "lane": "node", "values": [0, false], "throws": null },
+	"ssr": {
+		"pkgDir": "packages/desktop",
+		"componentFile": "packages/desktop/src/components/projects-sessions/nav-bar/NavBar.svelte",
+		"props": { "workspace": { "name": "Demo" } },
+		"snippets": { "children": "<span>inside</span>" },
+		"checks": [
+			{ "kind": "count", "selector": "div.account", "equals": 0 },
+			{ "kind": "hasClass", "selector": "header", "name": "with-account", "equals": false }
+		]
+	}
+}
+```
+
+- `pkgDir` is the package folder of the component; `componentFile` is a source file the unit owns, repo-relative. `props` is plain JSON (no functions). `snippets` maps a snippet prop name to HTML text; leave it out when the component takes none.
+- Check kinds: `count` (number of elements matching the selector), `text` (exact trimmed text of the one matching element), `attr` (`name`, `equals` a string, or `null` for an absent attribute), `hasAttr` (`name`, `equals` true or false), `hasClass` (`name`, `equals` true or false).
+- Selectors: tag, `.class`, `#id`, `[attr]`, `[attr="value"]` and the other attribute operators, compounds, descendant and child combinators, and comma lists. Anything else is `not-expressible`.
+- Every check yields one observed value, in order. `evidence.values` must be exactly that list: here `[0, false]`.
+- A component that throws while rendering is decided against `evidence.throws` (`{ "className", "message" }`, real class and exact message).
+- A row that needs a click, typing, a callback or a two-way prop is a browser row, not a node render row.
+
 ## Browser rows
+
+A browser row written by the contract pipeline carries a `fixture`:
+
+```json
+{
+	"file": "packages/reports/src/components/Select.svelte",
+	"props": "{\"label\":\"Pick\",\"value\":\"a\"}",
+	"answers": [{ "prop": "onchange", "how": "records", "value": null }],
+	"bindings": ["value"],
+	"children": "<option value=\"a\">a</option><option value=\"b\">b</option>",
+	"path": null,
+	"actions": [
+		{ "do": "select", "role": "combobox", "name": "Pick", "selector": null, "value": "b" }
+	],
+	"checks": [
+		{ "read": "bound", "role": null, "name": null, "selector": null, "of": "value", "expect": "b" }
+	]
+}
+```
+
+- `props` is the JSON text of the props object. A two-way prop named in `bindings` needs an initial value in `props` when the component gives it a default.
+- `answers`: a function prop and what it does: `records` (only counts calls), `returns`, `resolves` (`value` is JSON text), `rejects` (`value` is the error message).
+- `actions`: `click`, `fill`, `press`, `select`, each on a target given by `role` + `name`, or by `selector`.
+- `checks` `read`: `count`, `text`, `attribute` (`of` names it; `expect: null` means absent), `value`, `visible`, `calls` (`of` names the recorded prop), `lastCallFirstArgument`, `bound` (`of` names the two-way prop), `path`, `historyAdded`. `expect` is a string, number, boolean or null and is compared exactly.
 
 In `--shadow` mode, a row with `evidence.lane: "browser"` is decided from its structured `browser` spec, or else from the contract pipeline's `fixture` (mapped by `pipelineFixture.ts`). A fixture field that cannot be mapped exactly makes the row `not-expressible`, and the reason names the field. A row whose fixture is `null` is `not-expressible`.
 
