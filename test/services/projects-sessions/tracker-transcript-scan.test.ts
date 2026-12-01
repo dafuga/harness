@@ -1,5 +1,5 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
@@ -65,7 +65,8 @@ test('watchdog flags exposures and deduplicates AWS rotation by key ID', () =>
 async function proveAwsRotations(
 	runtime: TrackerNativeRuntimeService,
 	log: string,
-	signal: AbortSignal
+	signal: AbortSignal,
+	create: (config?: ReturnType<typeof transcriptOnlyConfig>) => TrackerNativeRuntimeService
 ) {
 	const record = (text: string) => JSON.stringify({ text }) + '\n';
 	const staticRecord = record(awsStaticId + ' ' + awsSecret);
@@ -94,20 +95,34 @@ async function proveAwsRotations(
 	const same = await runtime.items.handle(new Request(target));
 	expect.soft((await same.json()).status, 'same key at a new byte stays closed').toBe('done');
 	writeFileSync(log.replace('000001.jsonl', '000002.jsonl'), staticRecord + temporaryRecord);
-	await runtime.watchdog!.tick(signal);
+	await create().watchdog!.tick(signal);
 	expect
 		.soft(rotations().length, 'the replay is ignored and a different key gets its own rotation')
 		.toBe(2);
+	const ownedConfig = transcriptOnlyConfig(dirname(log), [awsOwnedId]);
+	const owningRuntime = create(ownedConfig);
+	appendFileSync(
+		log,
+		awsExclusions
+			.slice(-2)
+			.map(([, text]) => record(text))
+			.join('')
+	);
+	await owningRuntime.watchdog!.tick(signal);
+	expect(rotations()).toHaveLength(2);
+	appendFileSync(log, record(awsOwnedId));
+	await owningRuntime.watchdog!.tick(signal);
+	expect(rotations()).toHaveLength(3);
 	const journal = JSON.stringify(runtime.store.opsSince(0, 100));
-	for (const value of [awsStaticId, awsTemporaryId, 'X'.repeat(40), 'Y'.repeat(120)])
+	for (const value of [awsStaticId, awsTemporaryId, awsOwnedId, 'X'.repeat(40), 'Y'.repeat(120)])
 		expect(journal.includes(value)).toBe(false);
 }
 
 async function proveWatchdog(root: string) {
 	const database = new DatabaseSync(':memory:');
 	const config = transcriptOnlyConfig(root);
-	const create = () =>
-		new TrackerNativeRuntimeService(database, { ...trackerNodeRuntime(config), now: () => 1 });
+	const create = (loaded = config) =>
+		new TrackerNativeRuntimeService(database, { ...trackerNodeRuntime(loaded), now: () => 1 });
 	const itemId = 'abc123def4';
 	const runtime = create();
 	runtime.store.appendLocal({ itemId, fields: { title: 'Fixture', kind: 'task', status: 'open' } });
@@ -142,25 +157,21 @@ async function proveWatchdog(root: string) {
 		expect(items).toHaveLength(2);
 		// The watchdog's asks wait for Chief of Staff; nothing reaches Daniel yet.
 		const held = { needs_daniel: false, question: null, review_status: awaitingReview };
-		expect(items).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ id: itemId, ...held }),
-				expect.objectContaining({
-					title: expect.stringContaining('Rotate exposed Google OAuth client secret'),
-					...held
-				})
-			])
-		);
+		expect(items.find(({ id }: { id: string }) => id === itemId)).toMatchObject(held);
+		expect(items.find(({ id }: { id: string }) => id !== itemId)).toMatchObject({
+			title: expect.stringContaining('Rotate exposed Google OAuth client secret'),
+			...held
+		});
 		// Test the actual durable operation journal, including Tracker notes and flags.
 		expect(JSON.stringify(restarted.store.opsSince(0, 100)).includes(dummy)).toBe(false);
 		await assertNewExposureReopens(restarted, { itemId, log, signal, dummy }, items);
-		await proveAwsRotations(restarted, log, signal);
+		await proveAwsRotations(restarted, log, signal, create);
 	} finally {
 		database.close();
 	}
 }
 
-function transcriptOnlyConfig(root: string) {
+function transcriptOnlyConfig(root: string, ownedAwsKeyIds?: string[]) {
 	const file = join(root, 'tracker.json');
 	const syncSecretFile = join(root, 'sync');
 	writeFileSync(syncSecretFile, 'synthetic-tracker-sync-key', { mode: 0o600 });
@@ -178,7 +189,7 @@ function transcriptOnlyConfig(root: string) {
 			hostEffects: {
 				mode: 'active',
 				checkpoint: 'fixture',
-				watchdog: { transcriptRoots: [root] }
+				watchdog: { transcriptRoots: [root], ownedAwsKeyIds }
 			}
 		}),
 		{ mode: 0o600 }
