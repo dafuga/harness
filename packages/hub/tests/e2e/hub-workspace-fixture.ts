@@ -21,6 +21,7 @@ export async function liveWorkspaceFixture(page: Page) {
 export async function workspaceDialog(page: Page, name: 'Projects' | 'Scheduled' | 'Plans') {
 	const desktop = page.getByRole('navigation', { name: 'Pages' });
 	const phone = page.getByRole('navigation', { name: 'Main tabs' });
+	await expect(desktop.or(phone)).toBeVisible();
 	const navigation = (await desktop.isVisible()) ? desktop : phone;
 	if (navigation === phone) await phone.getByText('More', { exact: true }).click();
 	await navigation.getByRole('button', { name, exact: true }).click();
