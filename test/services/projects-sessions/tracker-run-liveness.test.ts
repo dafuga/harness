@@ -18,7 +18,11 @@ const signal = new AbortController().signal;
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 
-function launchRuntime(database: DatabaseSync, clock: { now: number }) {
+function launchRuntime(
+	database: DatabaseSync,
+	clock: { now: number },
+	recoverDroppedSessions = false
+) {
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
 		type: 'session',
 		session: { key, id: run.item_id, state: 'live', startedAt: clock.now }
@@ -34,7 +38,7 @@ function launchRuntime(database: DatabaseSync, clock: { now: number }) {
 		now: () => clock.now,
 		manualLaunch: true,
 		dispatch: {
-			policy: fixturePolicy(() => clock.now),
+			policy: { ...fixturePolicy(() => clock.now), recoverDroppedSessions },
 			runner: {
 				start,
 				overdue,
@@ -67,33 +71,54 @@ function runRows(database: DatabaseSync) {
 	return database.prepare('SELECT attempt, state, outcome FROM runs ORDER BY id').all();
 }
 
-test('the scheduler reports an overdue live run without ending it or starting another', async () => {
-	const database = new DatabaseSync(':memory:');
-	const clock = { now: noon };
-	const { runtime, start, overdue, observe } = launchRuntime(database, clock);
-	try {
-		seed(runtime);
-		await runtime.scheduler!.tick(signal);
-		clock.now += 600 * minute;
-		await runtime.scheduler!.tick(signal);
-		expect(start).toHaveBeenCalledTimes(1);
-		expect(runRows(database)).toEqual([{ attempt: 1, state: 'running', outcome: null }]);
-		expect(overdue).toHaveBeenCalledWith(
-			expect.objectContaining({ item_id: itemId }),
-			'ran past the 480 min cap; its session is still alive'
-		);
-		observe.mockResolvedValue({ type: 'monitor', session: 'exited', exitCode: 1 });
-		await runtime.scheduler!.tick(signal);
-		expect(new TrackerItemReadRepository(database).list({ parent: itemId })).toMatchObject([
-			{
-				title: `Retro: ${itemId}`,
-				notes: expect.stringContaining('session exited without tracker done')
+test.each([
+	{ session: 'exited', recover: false, outcome: 'failed' },
+	{ session: 'exited', recover: true, outcome: 'failed' },
+	{ session: 'lost', recover: true, outcome: 'abandoned' }
+] as const)(
+	'reports an overdue live run and handles $session with recovery=$recover',
+	async ({ session, recover, outcome }) => {
+		const database = new DatabaseSync(':memory:');
+		const clock = { now: noon };
+		const { runtime, start, overdue, observe } = launchRuntime(database, clock, recover);
+		try {
+			seed(runtime);
+			await runtime.scheduler!.tick(signal);
+			clock.now += 600 * minute;
+			await runtime.scheduler!.tick(signal);
+			expect(start).toHaveBeenCalledTimes(1);
+			expect(runRows(database)).toEqual([{ attempt: 1, state: 'running', outcome: null }]);
+			expect(overdue).toHaveBeenCalledWith(
+				expect.objectContaining({ item_id: itemId }),
+				'ran past the 480 min cap; its session is still alive'
+			);
+			observe.mockResolvedValue({ type: 'monitor', session, exitCode: 1 });
+			await runtime.scheduler!.tick(signal);
+			expect(runRows(database)[0]).toMatchObject({ state: 'finished', outcome });
+			const retros = () => new TrackerItemReadRepository(database).list({ parent: itemId });
+			if (recover) {
+				expect(retros(), 'the watchdog owns escalation while recovery is pending').toEqual([]);
+				runtime.store.appendLocal({
+					itemId,
+					fields: {
+						status: 'blocked',
+						blocked_reason: 'Tracker recovery: relaunch budget exhausted.'
+					}
+				});
 			}
-		]);
-	} finally {
-		database.close();
+			expect(retros()).toMatchObject([
+				{
+					title: `Retro: ${itemId}`,
+					notes: expect.stringContaining(
+						recover ? 'relaunch budget exhausted' : 'session exited without tracker done'
+					)
+				}
+			]);
+		} finally {
+			database.close();
+		}
 	}
-});
+);
 
 test('the host raises one Chief of Staff alert for an overdue run', async () => {
 	const database = new DatabaseSync(':memory:');
