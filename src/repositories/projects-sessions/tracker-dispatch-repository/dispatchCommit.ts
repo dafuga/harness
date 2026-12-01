@@ -47,16 +47,20 @@ function operationFields(
 	const finished = writes?.runs?.find((run) => newlyFinished(run, snapshot.runs));
 	const fields = {
 		...(writes?.item && dispatchJournalFields(writes.item)),
-		...(finished && finishedRunFields(finished, snapshot.runs))
+		...(finished && finishedRunFields(finished, snapshot.runs, writes?.recoveryPending))
 	};
 	return Object.keys(fields).length ? fields : undefined;
 }
 
-function finishedRunFields(run: TrackerRunReceipt, previous: readonly TrackerRunReceipt[]) {
+function finishedRunFields(
+	run: TrackerRunReceipt,
+	previous: readonly TrackerRunReceipt[],
+	recoveryPending: boolean | undefined
+) {
 	const release = previous.some((old) => old.node === run.node && old.id === run.id);
 	return {
 		...(release && { area_release: run.auto_token, area_attempt: run.attempt }),
-		...trackerTerminalStall(run)
+		...(!recoveryPending && trackerTerminalStall(run))
 	};
 }
 
