@@ -22,6 +22,21 @@ export function bodyProblem(body: string, test: StepCase): string | undefined {
 		return 'This row runs in Node, not in a browser: do not call browserCase. Call the module directly, or render the component with render() from svelte/server as the reference test does.';
 	if (test.browser && /\bbrowserCase\s*\(/.test(body))
 		return 'Return only the statements inside browserCase. `page` and `mount` are already in scope.';
+	return borrowedClassProblem(body, test.evidence?.throws?.className);
+}
+
+/** A class taken from the caught error proves nothing unless the row also pins the error's name. */
+function borrowedClassProblem(body: string, className?: string): string | undefined {
+	if (!className || !new RegExp('\\b(?:const|let)\\s+' + className + '\\s*=').test(body)) return;
+	if (new RegExp('\\.name\\s*\\)\\s*\\.toBe\\(\\s*[\'"`]' + className + '[\'"`]').test(body))
+		return;
+	return (
+		'The body takes ' +
+		className +
+		' from the caught error itself, so the class is not proven. Import the class when the module exports it. When it is not exported, keep the line and also assert the caught error\'s name: expect((caught as Error).name).toBe("' +
+		className +
+		'").'
+	);
 }
 
 /** Remove the one-line prints a row used to observe a value once the row has passed. */

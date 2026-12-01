@@ -42,6 +42,22 @@ it('refuses a row body for exact faults before a run is spent on it', () => {
 	);
 });
 
+it('refuses an error class borrowed from the caught error unless its name is pinned', () => {
+	const thrown: StepCase = {
+		...node,
+		evidence: { lane: 'node', values: [], throws: { className: 'ReadFailure', message: 'no' } }
+	};
+	const borrowed =
+		'const ReadFailure = (caught as Error).constructor as never;\n' +
+		'await expectContractError(() => read(), ReadFailure, "no");';
+	expect(bodyProblem(borrowed, thrown)).toContain('class is not proven');
+	const pinned = 'expect((caught as Error).name).toBe("ReadFailure");\n' + borrowed;
+	expect(bodyProblem(pinned, thrown)).toBe(undefined);
+	expect(bodyProblem('await expectContractError(() => read(), ReadFailure, "no");', thrown)).toBe(
+		undefined
+	);
+});
+
 it('returns what a body printed and removes the print once the row passed', () => {
 	const output = [
 		' RUN  v3',

@@ -6,8 +6,12 @@ import { basename, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect } from 'vite';
 
-/** Function props that return a JSON value, and child content given as HTML. */
-type MountOptions = { returns?: Record<string, unknown>; snippets?: Record<string, string> };
+/** Function props that return a JSON value, child content given as HTML, and the starting address. */
+type MountOptions = {
+	returns?: Record<string, unknown>;
+	snippets?: Record<string, string>;
+	path?: string;
+};
 type BrowserFixture = {
 	page: Page;
 	mount: (
@@ -132,6 +136,7 @@ async function mount(
 		throw new Error('Mount the real workspace .svelte component, got: ' + basename(file));
 	await page.goto(url + '/__contract_case');
 	await page.waitForFunction(() => typeof (globalThis as any).__contractMount === 'function');
+	if (input.path) await page.evaluate((path) => history.replaceState(null, '', path), input.path);
 	await page.evaluate(
 		async (input) => {
 			await (globalThis as any).__contractMount(input);
@@ -160,9 +165,15 @@ globalThis.__contractMount = async ({file, props, callbacks, returns = {}, snipp
     });
   }
   for (const [name, html] of Object.entries(snippets))
-    place(props, name, (anchor) => {
+    place(props, name, (anchor, ...given) => {
       const holder = document.createElement('template');
       holder.innerHTML = html;
+      for (const element of holder.content.querySelectorAll('[data-contract-call]'))
+        element.addEventListener('click', () => {
+          const args = JSON.parse(element.dataset.contractArgs ?? '[]');
+          const sent = args.map((arg) => arg === '$element' ? element : arg ?? undefined);
+          given[0]?.()[element.dataset.contractCall](...sent);
+        });
       anchor.before(holder.content);
     });
   mount(Component, {target: document.querySelector('#contract-target'), props});
