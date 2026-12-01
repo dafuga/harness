@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-backlog-freshness",
 	"goal": "Chief of Staff receives each session message once and while it is current: one item's undelivered messages fold into its newest, and undelivered messages whose item moved on are retired instead of arriving two days late",
 	"createdAt": "2026-12-01T11:56:31.999Z",
-	"updatedAt": "2026-12-01T12:13:39.317Z",
+	"updatedAt": "2026-12-01T12:19:18.520Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -27,21 +27,21 @@
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
 			"status": "complete",
 			"completedAt": "2026-12-01T12:01:02.194Z",
-			"evidence": "loop record --phase red at 3d33494c50: 'bunx vitest run test/services/projects-sessions/tracker-cos-freshness.test.ts' failed 6 of 6 in a clean snapshot; the replay sent 14 messages where 1 is expected (expected [ …(14) ] to deeply equal [ Array(1) ]). The rendered-count assertion added to tracker-cos-channel.test.ts also fails on the unchanged build."
+			"evidence": "loop record --phase red at 08a1ccfa6f: 'bunx vitest run test/services/projects-sessions/tracker-cos-freshness.test.ts' failed 6 of 6 in a clean snapshot; the replay sent 14 messages where 1 is expected (expected [ …(14) ] to deeply equal [ Array(1) ]). The rendered-count assertion added to tracker-cos-channel.test.ts also fails on the unchanged build."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
 			"status": "complete",
 			"completedAt": "2026-12-01T12:09:36.263Z",
-			"evidence": "290a2d7517 adds trackerCosFreshness.ts (retire waiting session messages whose item changed status, started or resumed a run, ended its last run, or waited twelve hours; fold one item's waiting messages into its newest) and calls it from trackerCosRound before receipts and sending. No regression test was changed after the red commit 08e3375f40."
+			"evidence": "c4cdc29d86 adds trackerCosFreshness.ts (retire waiting session messages whose item changed status, started or resumed a run, ended its last run, or waited twelve hours; fold one item's waiting messages into its newest) and calls it from trackerCosRound before receipts and sending. No regression test was changed after the red commit 08a1ccfa6f."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
 			"status": "complete",
 			"completedAt": "2026-12-01T12:09:39.345Z",
-			"evidence": "loop record --phase green passed at 290a2d7517 with the unchanged red command (tracker-cos-freshness 7 tests, tracker-cos-acknowledged 9 tests)."
+			"evidence": "loop record --phase green passed at c4cdc29d86 with the unchanged red command (tracker-cos-freshness 7 tests, tracker-cos-acknowledged 9 tests)."
 		},
 		{
 			"id": "siblings",
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T12:19:18.520Z",
+			"evidence": "At c4cdc29d86 on main 19b6cb256d: loop record green passed the unchanged red command (16 tests); 5 focused delivery test files pass, 32 tests. ESLint and Prettier pass on the changed files. tsc reports 3 errors, all in files this change does not touch and all present on main. harness audit shows no finding in a file this change adds. Ten tests in six other Tracker files fail on this Mac and fail identically on an untouched main checkout (hub and spoke sync 401, held-slot summary). A read-only run of the new step on a private copy of the primary Mac's database turned 225 waiting messages into 8, none older than 2.1 hours. No UI path is affected, so no screenshots apply. Rollout and the one-hour live watch are tracked on mj359d."
 		}
 	],
 	"evaluators": [
