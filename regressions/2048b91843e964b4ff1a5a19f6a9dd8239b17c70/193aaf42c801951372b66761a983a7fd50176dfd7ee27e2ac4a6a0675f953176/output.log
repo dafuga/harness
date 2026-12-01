@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-FnllSC/source
+
+ ✓ test/adapters/execution-runtimes/bounded-command.test.ts (8 tests | 7 skipped) 90ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  10:34:00
+   Duration  7.41s (transform 250ms, setup 303ms, collect 75ms, tests 90ms, environment 0ms, prepare 60ms)
+
