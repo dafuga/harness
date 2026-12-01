@@ -8,6 +8,10 @@ import { TrackerNativeRuntimeService } from '../../src/services/projects-session
 import type { TrackerSlotFixture, TrackerSlotPane } from './trackerSlotFixture.types';
 import { driverProgram, tmuxProgram } from './trackerSlotFixturePrograms';
 
+import { measureWorkload } from './measureWorkload';
+import { withTempDir } from './temporary';
+
+const noon = Date.parse('2026-11-25T12:00:00Z');
 const node = 'daniel-primary-mbp';
 const signal = new AbortController().signal;
 export const protectedPanes = ['cos', 'credential-broker-mac', 'deploy-abc123', 'rng-poker-keeper'];
@@ -188,3 +192,16 @@ function slotConfig(root: string) {
 	);
 	return loadTrackerNodeConfig(path);
 }
+
+export const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<void>) =>
+	measureWorkload('service.projects-sessions-tracker-native-runtime', name, () =>
+		withTempDir('hnt-slot-', async (root) => {
+			const fixture = trackerSlotFixture(root, noon);
+			try {
+				await prove(fixture);
+				expect(fixture.allPanes()).toEqual(expect.arrayContaining(protectedPanes));
+			} finally {
+				fixture.database.close();
+			}
+		})
+	);

@@ -5,7 +5,7 @@ import {
 	isTrackerPlumbingAsk,
 	trackerReviewer
 } from '../../../utils/projects-sessions/trackerReviewer';
-import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
+import { trackerCosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindowStart';
 import type { TrackerOperation } from '../TrackerOperationRepository.types';
 import { hasPublishedAsk } from './hasPublishedAsk';
 import { closedReviewFields } from './closedChiefReviewFields';
@@ -36,7 +36,7 @@ function reviewedAskFields(
 	const { fields, actor, hlc } = operation;
 	const chiefOnly = isTrackerPlumbingAsk(actor, ask.text, String(fields.title));
 	const approved = !migrate && !chiefOnly && trackerReviewer(actor) !== null;
-	if (approved && cosSendWindowStart(trackerClockMilliseconds(hlc)) !== null)
+	if (approved && trackerCosSendWindowStart(trackerClockMilliseconds(hlc)) !== null)
 		return {
 			...fields,
 			chief_review: null,

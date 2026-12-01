@@ -10,7 +10,7 @@ import type { TrackerHealthReport } from '../../services/projects-sessions/Track
 import { rotateTrackerLog } from '../../services/projects-sessions/tracker-health-service/rotateTrackerLog';
 import { recoverTrackerHost } from '../../services/projects-sessions/tracker-health-service/recoverTrackerHost';
 import { restartTrackerService } from '../../services/projects-sessions/tracker-health-service/restartTrackerService';
-import { selectedTrackerConfig } from './tracker-command/runNativeTracker';
+import { selectedTrackerConfig } from './tracker-command/selectedTrackerConfig';
 
 const usage =
 	'Usage: harness tracker health [--alert | --recover] [--json] [--config <path>] [--log <service log>]...';

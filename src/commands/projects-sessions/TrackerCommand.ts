@@ -11,7 +11,8 @@ import { TrackerRehearsalCommand } from './TrackerRehearsalCommand';
 import { TrackerServeCommand } from './TrackerServeCommand';
 import { TrackerServiceCommand } from './TrackerServiceCommand';
 import { TrackerSuperviseCommand } from './TrackerSuperviseCommand';
-import { runNativeTracker, selectedTrackerConfig } from './tracker-command/runNativeTracker';
+import { runNativeTracker } from './tracker-command/runNativeTracker';
+import { selectedTrackerConfig } from './tracker-command/selectedTrackerConfig';
 
 export class TrackerCommand {
 	register(program: Command): void {

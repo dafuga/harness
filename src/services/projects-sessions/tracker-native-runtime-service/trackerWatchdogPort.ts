@@ -11,7 +11,7 @@ import {
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
-import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
+import { trackerCosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindowStart';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -120,7 +120,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		},
 		async send(alerts, signal, queue) {
 			const now = Date.now();
-			if (cosSendWindowStart(now) === null) return false;
+			if (trackerCosSendWindowStart(now) === null) return false;
 			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
