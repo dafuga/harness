@@ -3,6 +3,7 @@ import type { SqliteDatabase, SqliteStatement } from '../../core/development-too
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
+import { readUrgentTrackerWorkstreams } from './tracker-item-read-repository/readUrgentTrackerWorkstreams';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import {
 	buildTrackerBriefDigest,
@@ -41,6 +42,7 @@ const visibleAttention = '(remind_at IS NULL OR remind_at <= ?)';
 const filterColumns = ['kind', 'owner', 'agent', 'parent'] as const;
 const itemStatuses = new Set(['open', 'in_progress', 'blocked', 'done', 'ignored']);
 const defaultTimeZone = 'Europe/Lisbon';
+const activeItems = `${visibleItems} AND ${activeStatus}`;
 
 /** Read public Tracker items and digests from an initialized SQLite store. */
 export class TrackerItemReadRepository {
@@ -112,14 +114,12 @@ export class TrackerItemReadRepository {
 				)`
 			)
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
-		return buildTrackerDigest(rows, nowMs, timeZone, {
+		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
-			projects: readTrackerProjectStatuses(
-				this.database,
-				`${visibleItems} AND ${activeStatus}`,
-				nowMs
-			)
+			projects: readTrackerProjectStatuses(this.database, activeItems, nowMs)
 		});
+		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
+		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
 	}
 
 	/** Build the compact brief digest: project counts, in-progress and flagged items only. */

@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-api-hub-lists",
+	"title": "Owner-Only /api/hub-lists Endpoint with Production Mock Guard",
+	"kind": "headless",
+	"units": ["hub.endpoint.api-hub-lists"],
+	"builds": [],
+	"states": [
+		{
+			"id": "auth-401-403-isolation",
+			"title": "Enforces 401 signed out and 403 non-owner with zero data leak",
+			"coverage": "required"
+		},
+		{
+			"id": "production-mock-guard",
+			"title": "Refuses HubListsMockStore in production environments, production builds, and non-loopback hosts, and selects R2 store in live mode",
+			"coverage": "required"
+		},
+		{
+			"id": "get-and-post-actions-validation",
+			"title": "Validates POST actions + expectedRevision with Zod and maps domain errors to 400/403/404/409",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/routes/hub-lists.test.ts",
+			"cwd": "packages/hub",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "endpoint-output",
+			"kind": "output",
+			"states": [
+				"auth-401-403-isolation",
+				"production-mock-guard",
+				"get-and-post-actions-validation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "endpoint-assertions",
+			"kind": "assertions",
+			"states": [
+				"auth-401-403-isolation",
+				"production-mock-guard",
+				"get-and-post-actions-validation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "endpoint-cases",
+			"kind": "trace",
+			"states": [
+				"auth-401-403-isolation",
+				"production-mock-guard",
+				"get-and-post-actions-validation"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

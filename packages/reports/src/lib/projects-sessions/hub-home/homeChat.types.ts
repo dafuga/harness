@@ -20,6 +20,9 @@ export interface HomeChatInput {
 	until?: string;
 }
 
+/** The Mac assigns the source of an answer at its trusted entry point. */
+export type HomeAnswerOrigin = 'web' | 'mac' | 'iphone' | 'paired-device';
+
 export type HomeChatStatus = 'queued' | 'sent' | 'refused' | 'unconfirmed';
 
 export interface HomeChatReceipt {

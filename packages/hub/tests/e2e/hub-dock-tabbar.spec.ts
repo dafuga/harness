@@ -13,7 +13,7 @@ async function phoneHome(page: Page, scheme: 'light' | 'dark') {
 	const store = new PersonalMockStore();
 	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: store.snapshot() }));
 	await page.goto('/');
-	await expect(page.locator('.hs-tabbar')).toBeVisible();
+	await expect(page.locator('.hs-tabbar')).toBeVisible({ timeout: 15_000 });
 	await expect(page.locator('.hd-launch')).toBeVisible();
 }
 

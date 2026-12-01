@@ -1,0 +1,403 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-new-list-dialog",
+	"uid": "u_wdnch5gndt",
+	"kind": "component",
+	"title": "HubNewListDialog",
+	"responsibility": "Validate create and edit fields for a list, including its scope, tracking, and allowed agents.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.modal",
+			"reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-option",
+			"reports.component.shared-primitives-atoms-html-select",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubNewListDialog.svelte"
+		],
+		"symbols": [
+			"HubNewListDialog",
+			"NewListDraft",
+			"agentsForArea",
+			"initialDraft",
+			"canCreateList",
+			"chooseArea",
+			"removeAgent",
+			"addAgent",
+			"submitNewList"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubNewListDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the dialog is shown."
+			},
+			{
+				"name": "HubNewListDialog.mode",
+				"type": "'create' | 'edit'",
+				"required": false,
+				"default": "create",
+				"description": "Whether the dialog is creating a list or editing an existing one."
+			},
+			{
+				"name": "HubNewListDialog.initialList",
+				"type": "HubList | null",
+				"required": false,
+				"default": null,
+				"description": "Existing values to edit, or null to start a new draft."
+			},
+			{
+				"name": "HubNewListDialog.currentScope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active workspace scope used to select the initial area for a new list."
+			},
+			{
+				"name": "HubNewListDialog.agents",
+				"type": "readonly HubListAgentOption[]",
+				"required": true,
+				"description": "Agents available to be assigned given the selected list scope."
+			},
+			{
+				"name": "HubNewListDialog.onSubmit",
+				"type": "(payload: HubListCreateInput) => Promise<void> | void",
+				"required": true,
+				"description": "Saves the validated list fields and can reject with a user-facing error."
+			},
+			{
+				"name": "HubNewListDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Closes the dialog."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewListDialog",
+				"type": "markup",
+				"description": "Validate create and edit fields for a list, including its scope, tracking, and allowed agents."
+			},
+			{
+				"name": "agentsForArea",
+				"type": "unknown",
+				"description": "Agents eligible in the selected list area."
+			},
+			{
+				"name": "initialDraft",
+				"type": "NewListDraft",
+				"description": "Editable form state populated from the existing list or create defaults."
+			},
+			{
+				"name": "canCreateList",
+				"type": "boolean",
+				"description": "Whether the list name and selected area are ready to submit."
+			},
+			{
+				"name": "chooseArea",
+				"type": "NewListDraft",
+				"description": "Updated draft for the selected area with invalid assignments removed."
+			},
+			{
+				"name": "removeAgent",
+				"type": "NewListDraft",
+				"description": "Draft with the chosen agent assignment removed."
+			},
+			{
+				"name": "addAgent",
+				"type": "NewListDraft",
+				"description": "Draft with the eligible agent assignment added."
+			},
+			{
+				"name": "submitNewList",
+				"type": "Promise<boolean>",
+				"description": "Whether the validated form was saved successfully."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentsForArea",
+				"inputs": [
+					{
+						"name": "agentsForArea.agents",
+						"type": "readonly HubListAgentOption[]",
+						"required": true,
+						"description": "Agents available to be assigned given the selected list scope."
+					},
+					{
+						"name": "agentsForArea.area",
+						"type": "HubListArea | null",
+						"required": true,
+						"description": "Work or Personal classification of the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentsForArea",
+						"type": "unknown",
+						"description": "Agents eligible in the selected list area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "initialDraft",
+				"inputs": [
+					{
+						"name": "initialDraft.initialList",
+						"type": "HubList | null",
+						"required": true,
+						"description": "Existing values to edit, or null to start a new draft."
+					},
+					{
+						"name": "initialDraft.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					},
+					{
+						"name": "initialDraft.agents",
+						"type": "readonly HubListAgentOption[]",
+						"required": true,
+						"description": "Agents available to be assigned given the selected list scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "initialDraft",
+						"type": "NewListDraft",
+						"description": "Editable form state populated from the existing list or create defaults."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canCreateList",
+				"inputs": [
+					{
+						"name": "canCreateList.draft",
+						"type": "NewListDraft",
+						"required": true,
+						"description": "Text entered in the item editor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "canCreateList",
+						"type": "boolean",
+						"description": "Whether the list name and selected area are ready to submit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chooseArea",
+				"inputs": [
+					{
+						"name": "chooseArea.draft",
+						"type": "NewListDraft",
+						"required": true,
+						"description": "Text entered in the item editor."
+					},
+					{
+						"name": "chooseArea.agents",
+						"type": "readonly HubListAgentOption[]",
+						"required": true,
+						"description": "Agents available to be assigned given the selected list scope."
+					},
+					{
+						"name": "chooseArea.area",
+						"type": "HubListArea",
+						"required": true,
+						"description": "Work or Personal classification of the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chooseArea",
+						"type": "NewListDraft",
+						"description": "Updated draft for the selected area with invalid assignments removed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "removeAgent",
+				"inputs": [
+					{
+						"name": "removeAgent.draft",
+						"type": "NewListDraft",
+						"required": true,
+						"description": "Text entered in the item editor."
+					},
+					{
+						"name": "removeAgent.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Agent whose access is being toggled."
+					}
+				],
+				"outputs": [
+					{
+						"name": "removeAgent",
+						"type": "NewListDraft",
+						"description": "Draft with the chosen agent assignment removed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addAgent",
+				"inputs": [
+					{
+						"name": "addAgent.draft",
+						"type": "NewListDraft",
+						"required": true,
+						"description": "Text entered in the item editor."
+					},
+					{
+						"name": "addAgent.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Agent whose access is being toggled."
+					}
+				],
+				"outputs": [
+					{
+						"name": "addAgent",
+						"type": "NewListDraft",
+						"description": "Draft with the eligible agent assignment added."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "submitNewList",
+				"inputs": [
+					{
+						"name": "submitNewList.draft",
+						"type": "NewListDraft",
+						"required": true,
+						"description": "Text entered in the item editor."
+					},
+					{
+						"name": "submitNewList.onSubmit",
+						"type": "(input: HubListCreateInput) => Promise<void> | void",
+						"required": true,
+						"description": "Saves the validated list fields and can reject with a user-facing error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "submitNewList",
+						"type": "Promise<boolean>",
+						"description": "Whether the validated form was saved successfully."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-list-due-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-option",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-select",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewListDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewListDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -53,6 +53,20 @@ async function proveTmuxPaneIdentity(root: string) {
 	expect(keys[7]).toContain("Don'\\''t send; run this");
 	expect(keys[7]).toContain('send-keys -t %9 Enter');
 	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
+	await proveGeminiChat(tmux, root, signal);
+}
+
+async function proveGeminiChat(tmux: TrackerTmuxAdapter, root: string, signal: AbortSignal) {
+	const layout = join(root, 'layout-tracker-claude-aqua');
+	writeFileSync(layout, readFileSync(layout, 'utf8').replace(/claude$/, 'bash'));
+	writeFileSync(join(root, 'submitted'), '0');
+	const [, pane] = await tmux.scan(signal);
+	expect(await tmux.nudge({ pane, cli: 'gemini', message: 'MOCK Hub check' }, signal)).toBe(true);
+	const keys = JSON.parse(readFileSync(join(root, 'keys.json'), 'utf8'));
+	expect(keys[1]).toBe('tracker-claude-aqua');
+	expect(keys[7]).toContain("send-keys -t %9 -l 'MOCK Hub check'");
+	expect(keys[7]).not.toContain('Enter');
+	expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
 }
 
 const tmuxFixture = `
@@ -72,7 +86,11 @@ const count = existsSync(submitted) ? Number(readFileSync(submitted, 'utf8')) : 
 switch (args[2]) {
 	case 'list-panes': case 'display-message': process.stdout.write(raw + '\\n'); break;
 	case 'capture-pane':
-		if (count === 1) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
+		if (raw.endsWith('|bash')) {
+			const input = count === 1 ? 'MOCK Hub check' : 'Auto mode: edits & safe commands auto-approved (shift+tab to cycle)';
+			process.stdout.write('MOCK Antigravity CLI\\n──────────────\\n> ' + input + '\\n──────────────\\n? for shortcuts    auto · Gemini 4 Neon · medium\\n');
+		}
+		else if (count === 1) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
 		else if (count === 2) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
 		else process.stdout.write('fixture\\n\\n› \\n\\n100% context left\\n');
 		break;

@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { cosReceiptReference } from './trackerHostCos';
@@ -26,7 +27,8 @@ export function trackerAlertAcknowledged(
 	return (alert) => {
 		if (store.getMeta(receiptKey(cosReceiptReference(alert))) !== null) return true;
 		const { item_id, kind, at } = alert;
-		if (slotKinds.has(kind) || ownState.test(kind)) return false;
+		if (kind === urgentWorkstreamAlertKind || slotKinds.has(kind) || ownState.test(kind))
+			return false;
 		const row = query.get(item_id) as TrackerAcknowledgementRow | undefined;
 		// A tie is delivered: repeating an alert costs less than losing one.
 		return Boolean(row && at < acknowledgedAt(row));

@@ -1,3 +1,9 @@
+// @harness-uid u_6gputhxcuc
+import {
+	countDueLists,
+	projectListsToCalendarEntries
+} from '$reports/lib/projects-sessions/hub-home/hubLists';
+import type { HubListsSnapshot } from '$reports/lib/projects-sessions/hub-home/hubLists.types';
 import type { HubCalendarEntry } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
 import type { HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
@@ -17,15 +23,7 @@ export {
 	mergedAgentSummaries
 } from './hubPersonalAgentsProjection';
 
-const CHANNELS = new Set([
-	'gmail',
-	'slack',
-	'imessage',
-	'sms',
-	'telegram',
-	'github-comment',
-	'post'
-]);
+const CHANNELS = new Set('gmail slack imessage sms telegram github-comment post'.split(' '));
 
 /** Converts a store draft into the shared HomeOutgoingDraft shape used by HubSendCard. */
 export function toOutgoingDraft(draft: PersonalWorkspaceDraft): HomeOutgoingDraft {
@@ -52,22 +50,37 @@ export function toOutgoingDraft(draft: PersonalWorkspaceDraft): HomeOutgoingDraf
 	};
 }
 
+/** Mock lists run on their own fixed clock; live lists share the page's clock. */
+export function listsNow(view: HomeView, lists: HubListsSnapshot | null): number {
+	return lists?.mock ? Date.parse(lists.nowIso) : view.now;
+}
+
+function countDueReminders(
+	view: HomeView,
+	personal: PersonalWorkspaceSnapshot | null,
+	lists: HubListsSnapshot | null
+): number {
+	const dates = [
+		...(view.reminders ?? []).map((reminder) => reminder.at),
+		...(personal?.reminders ?? []).map((reminder) => reminder.dueAt)
+	];
+	const due = dates.filter((at) => Date.parse(at) <= view.now).length;
+	return due + countDueLists(lists?.lists ?? [], listsNow(view, lists));
+}
+
 /** Global alerts always count both Work and Personal so nothing is hidden by the switch. */
 export function buildGlobalAlerts(
 	view: HomeView,
-	personal: PersonalWorkspaceSnapshot | null
+	personal: PersonalWorkspaceSnapshot | null,
+	lists: HubListsSnapshot | null = null
 ): HubGlobalAlerts {
 	const machines = view.computers?.snapshot?.liveOverview?.machines ?? [];
 	const overloaded = machines.filter((machine) => machine.status === 'overloaded').length;
 	const openReplies = (personal?.replyTasks ?? []).filter((task) => task.column !== 'done').length;
-	const dueLive = (view.reminders ?? []).filter((r) => Date.parse(r.at) <= view.now).length;
-	const duePersonal = (personal?.reminders ?? []).filter(
-		(r) => Date.parse(r.dueAt) <= view.now
-	).length;
 	return {
 		overloaded,
 		needsYou: view.openAsks.length + openReplies,
-		remindersDue: dueLive + duePersonal
+		remindersDue: countDueReminders(view, personal, lists)
 	};
 }
 
@@ -140,12 +153,17 @@ function personalCalendarEntries(personal: PersonalWorkspaceSnapshot | null): Hu
 	return [...reminders, ...events];
 }
 
-/** Combines live Hub reminders and personal reminders/calendar items into calendar entries. */
+/** Combines live Hub reminders, personal reminders/calendar items and due lists. */
 export function mergedCalendarEntries(
 	view: HomeView,
-	personal: PersonalWorkspaceSnapshot | null
+	personal: PersonalWorkspaceSnapshot | null,
+	lists: HubListsSnapshot | null = null
 ): HubCalendarEntry[] {
-	return [...liveReminderEntries(view), ...personalCalendarEntries(personal)];
+	return [
+		...liveReminderEntries(view),
+		...personalCalendarEntries(personal),
+		...projectListsToCalendarEntries(lists?.lists ?? [])
+	];
 }
 
 function historyText(kind: string, agentName: string, override?: string): string {

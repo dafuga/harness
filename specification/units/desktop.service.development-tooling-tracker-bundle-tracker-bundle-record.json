@@ -4,75 +4,70 @@
 	"uid": "u_tb5vh2cjta",
 	"kind": "service",
 	"title": "trackerBundleRecord",
-	"responsibility": "Owns the trackerBundleRecord service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Persists the active bundled Tracker release and retains earlier installer-owned releases for rollback.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleRecord.ts"
 		],
-		"symbols": ["readRecord", "writeRecord", "recordRelease", "withLock"]
+		"symbols": ["readRecord", "writeRecord", "recordRelease"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "readRecord.file",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Absolute file path for the lock or receipt used by this operation."
 			},
 			{
 				"name": "writeRecord.file",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Absolute file path for the lock or receipt used by this operation."
 			},
 			{
 				"name": "writeRecord.record",
 				"type": "TrackerBundleRecord",
-				"required": true
+				"required": true,
+				"description": "Latest bundle release record to store."
 			},
 			{
 				"name": "recordRelease.input",
 				"type": "{ file: string; releases: string; revision: string }",
-				"required": true
+				"required": true,
+				"description": "Bundle installer paths, host adapter and candidate revision, or a record update request."
 			},
 			{
 				"name": "recordRelease.release",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Immutable staged release identifier."
 			},
 			{
 				"name": "recordRelease.keep",
 				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "withLock.file",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "withLock.work",
-				"type": "() => Promise<T>",
-				"required": true
+				"required": true,
+				"description": "Earlier release identifiers that must survive pruning."
 			}
 		],
 		"outputs": [
 			{
 				"name": "readRecord",
-				"type": "Promise<TrackerBundleRecord>"
+				"type": "Promise<TrackerBundleRecord>",
+				"description": "Existing bundle release record, or an empty default."
 			},
 			{
 				"name": "writeRecord",
-				"type": "Promise<void>"
+				"type": "Promise<void>",
+				"description": "Completion after atomically replacing the bundle release record."
 			},
 			{
 				"name": "recordRelease",
-				"type": "Promise<TrackerBundleRecord>"
-			},
-			{
-				"name": "withLock",
-				"type": "Promise<T | null>"
+				"type": "Promise<TrackerBundleRecord>",
+				"description": "Updated bundled release history with protected rollback releases retained."
 			}
 		],
 		"errors": [],
@@ -84,13 +79,15 @@
 					{
 						"name": "readRecord.file",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Absolute file path for the lock or receipt used by this operation."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readRecord",
-						"type": "Promise<TrackerBundleRecord>"
+						"type": "Promise<TrackerBundleRecord>",
+						"description": "Existing bundle release record, or an empty default."
 					}
 				],
 				"errors": [],
@@ -102,18 +99,21 @@
 					{
 						"name": "writeRecord.file",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Absolute file path for the lock or receipt used by this operation."
 					},
 					{
 						"name": "writeRecord.record",
 						"type": "TrackerBundleRecord",
-						"required": true
+						"required": true,
+						"description": "Latest bundle release record to store."
 					}
 				],
 				"outputs": [
 					{
 						"name": "writeRecord",
-						"type": "Promise<void>"
+						"type": "Promise<void>",
+						"description": "Completion after atomically replacing the bundle release record."
 					}
 				],
 				"errors": [],
@@ -125,46 +125,27 @@
 					{
 						"name": "recordRelease.input",
 						"type": "{ file: string; releases: string; revision: string }",
-						"required": true
+						"required": true,
+						"description": "Bundle installer paths, host adapter and candidate revision, or a record update request."
 					},
 					{
 						"name": "recordRelease.release",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Immutable staged release identifier."
 					},
 					{
 						"name": "recordRelease.keep",
 						"type": "string[]",
-						"required": true
+						"required": true,
+						"description": "Earlier release identifiers that must survive pruning."
 					}
 				],
 				"outputs": [
 					{
 						"name": "recordRelease",
-						"type": "Promise<TrackerBundleRecord>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withLock",
-				"inputs": [
-					{
-						"name": "withLock.file",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "withLock.work",
-						"type": "() => Promise<T>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "withLock",
-						"type": "Promise<T | null>"
+						"type": "Promise<TrackerBundleRecord>",
+						"description": "Updated bundled release history with protected rollback releases retained."
 					}
 				],
 				"errors": [],

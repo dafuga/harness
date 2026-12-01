@@ -1,0 +1,368 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-lists-page",
+	"uid": "u_b2angbod3a",
+	"kind": "component",
+	"title": "HubListsPage",
+	"responsibility": "Render the scoped Lists index and its empty or deleted states, with controls to open or create a list.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-list-card",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubListsPage.svelte"],
+		"symbols": [
+			"HubListsPage",
+			"ListsEmptyKind",
+			"AREA_WORD",
+			"otherArea",
+			"listsEmptyKind",
+			"visibleListsForScope",
+			"otherAreaCount",
+			"otherAreaSentence",
+			"summaryLine"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListsPage.lists",
+				"type": "readonly HubList[]",
+				"required": true,
+				"description": "Lists data available to the view in the signed-in owner’s workspace."
+			},
+			{
+				"name": "HubListsPage.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "HubListsPage.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for due dates and recent activity."
+			},
+			{
+				"name": "HubListsPage.offline",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the displayed snapshot is read-only while disconnected."
+			},
+			{
+				"name": "HubListsPage.deletedListBanner",
+				"type": "{ listName: string; onUndo: () => void } | null",
+				"required": false,
+				"default": null,
+				"description": "Name and restore callback for a recently deleted list, if available."
+			},
+			{
+				"name": "HubListsPage.onOpenList",
+				"type": "(listId: string) => void",
+				"required": true,
+				"description": "Opens the selected list, or returns to the index if the section receives null."
+			},
+			{
+				"name": "HubListsPage.onNewList",
+				"type": "() => void",
+				"required": true,
+				"description": "Opens the list creation dialog."
+			},
+			{
+				"name": "HubListsPage.onSwitchScope",
+				"type": "(scope: HubScope) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Changes the workspace scope used for the Lists index."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListsPage",
+				"type": "markup",
+				"description": "Render the scoped Lists index and its empty or deleted states, with controls to open or create a list."
+			},
+			{
+				"name": "AREA_WORD",
+				"type": "Record<HubListArea, string>",
+				"description": "Area names keyed by the Work and Personal identifiers."
+			},
+			{
+				"name": "otherArea",
+				"type": "HubListArea",
+				"description": "The Work or Personal area outside the selected single-area scope."
+			},
+			{
+				"name": "listsEmptyKind",
+				"type": "ListsEmptyKind",
+				"description": "The empty-state variant for the current scope and available lists."
+			},
+			{
+				"name": "visibleListsForScope",
+				"type": "HubList[]",
+				"description": "Active lists matching the selected Work, Personal, or Both scope."
+			},
+			{
+				"name": "otherAreaCount",
+				"type": "number",
+				"description": "Number of active lists in the other area."
+			},
+			{
+				"name": "otherAreaSentence",
+				"type": "string",
+				"description": "Singular or plural prompt describing lists in the other area."
+			},
+			{
+				"name": "summaryLine",
+				"type": "HubListsSummary",
+				"description": "Counts and labels describing the Lists index in this scope."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "otherArea",
+				"inputs": [
+					{
+						"name": "otherArea.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "otherArea",
+						"type": "HubListArea",
+						"description": "The Work or Personal area outside the selected single-area scope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "listsEmptyKind",
+				"inputs": [
+					{
+						"name": "listsEmptyKind.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists data available to the view in the signed-in owner’s workspace."
+					},
+					{
+						"name": "listsEmptyKind.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listsEmptyKind",
+						"type": "ListsEmptyKind",
+						"description": "The empty-state variant for the current scope and available lists."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "visibleListsForScope",
+				"inputs": [
+					{
+						"name": "visibleListsForScope.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists data available to the view in the signed-in owner’s workspace."
+					},
+					{
+						"name": "visibleListsForScope.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleListsForScope",
+						"type": "HubList[]",
+						"description": "Active lists matching the selected Work, Personal, or Both scope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "otherAreaCount",
+				"inputs": [
+					{
+						"name": "otherAreaCount.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists data available to the view in the signed-in owner’s workspace."
+					},
+					{
+						"name": "otherAreaCount.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "otherAreaCount",
+						"type": "number",
+						"description": "Number of active lists in the other area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "otherAreaSentence",
+				"inputs": [
+					{
+						"name": "otherAreaSentence.count",
+						"type": "number",
+						"required": true,
+						"description": "Number of active lists in the other area."
+					},
+					{
+						"name": "otherAreaSentence.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "otherAreaSentence",
+						"type": "string",
+						"description": "Singular or plural prompt describing lists in the other area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "summaryLine",
+				"inputs": [
+					{
+						"name": "summaryLine.lists",
+						"type": "readonly HubList[]",
+						"required": true,
+						"description": "Lists data available to the view in the signed-in owner’s workspace."
+					},
+					{
+						"name": "summaryLine.scope",
+						"type": "HubScope",
+						"required": true,
+						"description": "Selected Work, Personal, or Both scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "summaryLine",
+						"type": "HubListsSummary",
+						"description": "Counts and labels describing the Lists index in this scope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-list-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-lists-page",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListsPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListsPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

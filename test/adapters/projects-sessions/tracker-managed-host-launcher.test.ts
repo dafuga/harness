@@ -1,5 +1,4 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import type * as Os from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
@@ -15,7 +14,12 @@ import {
 	verifyClaudeRefusals,
 	verifyUnusableWorktree
 } from '../../support/trackerClaudeStartupFixture';
-import { verifyNativeInvocations } from '../../support/trackerNativeInvocationAssertions';
+import {
+	managedTrackerTools,
+	verifyNativeInvocations,
+	verifySecretSafety,
+	verifyTrackerCliUpgrade
+} from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -39,7 +43,8 @@ test(
 async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	git('commit', '--allow-empty', '-m', 'Fixture source');
 	const paths = managedFixtureBindings(root);
-	const managed = loadManagedFixture(root, paths.config);
+	const trackerBinDirectory = managedTrackerTools(root);
+	const managed = loadManagedFixture(root, { ...paths.config, trackerBinDirectory });
 	const { trackerManagedHostLauncher } =
 		await import('../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher');
 	const scoped = {
@@ -83,7 +88,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		{ key: native.key, state: 'exited', exitCode: 0 }
 	]);
 	await restarted.start(docker, signal);
-	verifyWorkerInvocations(paths.profiles);
+	verifyWorkerInvocations(paths.profiles, trackerBinDirectory);
 	await verifyNativeLinux(
 		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
 		native
@@ -162,7 +167,10 @@ function launchInput(repo: string, runId: number, backend: 'native' | 'docker') 
 	} satisfies TrackerHostStartRequest;
 }
 
-function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindings>['profiles']) {
+function verifyWorkerInvocations(
+	profiles: ReturnType<typeof managedFixtureBindings>['profiles'],
+	trackerBinDirectory: string
+) {
 	const read = (profile: string) =>
 		readFileSync(join(profile, 'invoked.ndjson'), 'utf8')
 			.trim()
@@ -198,19 +206,5 @@ function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindi
 	expect(Buffer.byteLength(docker[0].brief)).toBeLessThan(16_000);
 	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
 	verifyNativeInvocations(native[0], claude[0], { dockerWorktree: docker[0].cwd, client });
-}
-
-function verifySecretSafety(profiles: { native: string; docker: string }, briefs: string[]) {
-	const skill = 'skills/secret-safe-computer-use/SKILL.md';
-	const install = spawnSync('/bin/bash', ['deploy/vault/install-secret-safe-skill.sh'], {
-		env: { PATH: process.env.PATH, HOME: profiles.native }
-	});
-	expect(install.status).toBe(0);
-	const codex = readFileSync(join(profiles.native, '.codex', skill), 'utf8');
-	expect(readFileSync(join(profiles.native, '.claude', skill), 'utf8')).toBe(codex);
-	const rule = codex.split('---\n')[2].trim();
-	for (const brief of briefs) {
-		expect(brief.startsWith(rule + '\n\n')).toBe(true);
-		expect(brief.split(rule)).toHaveLength(2);
-	}
+	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
 }

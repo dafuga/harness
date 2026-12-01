@@ -2,6 +2,7 @@
 import { TrackerHostProcessAdapter } from '../../../adapters/projects-sessions/TrackerHostProcessAdapter';
 import { TrackerAdapterLeaseAdapter } from '../../../adapters/projects-sessions/TrackerAdapterLeaseAdapter';
 import { trackerTesterLogin } from '../tracker-adapter-poll-service/readTrackerIntake';
+import { isBuildFlexityTester } from '../tracker-adapter-poll-service/githubIntakeRecord';
 import { trackerGithubCli } from './trackerGithubCli';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
@@ -37,7 +38,10 @@ export function trackerHostAdapter(
 						titlePrefix: followUp.titlePrefix,
 						instructions: followUp.issueInstructions,
 						priority: (_item, event) =>
-							trackerTesterLogin(followUp, event.actor) ? 'urgent' : 'normal',
+							trackerTesterLogin(followUp, event.actor) ||
+							(event.kind === 'issue' && isBuildFlexityTester(source.target, event.actor))
+								? 'urgent'
+								: 'normal',
 						matchesItem: (item) =>
 							[item.agent, item.project].some(
 								(name) => name?.toLowerCase() === source.project.toLowerCase()

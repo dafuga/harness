@@ -1,5 +1,6 @@
 // @harness-uid u_bt6e76o6y5
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
+import { HUB_LISTS_PATH } from '$reports/lib/projects-sessions/hub-home/hubLists';
 import type { Pending, AuthOptions } from './NativeAuthService.types';
 import { NativeSignInError } from './NativeAuthService.types';
 import { NativeSignInService } from '../../../services/accounts-access/NativeSignInService';
@@ -36,8 +37,12 @@ async function readOverview(options: AuthOptions): Promise<OverviewSnapshot> {
 	}
 }
 
-/** A fixed route, using only the current native account in the main process. */
-async function outgoingDrafts(
+/**
+ * A fixed route, using only the current native account in the main process: a GET without input,
+ * a POST of the input otherwise. An answer for an account that changed meanwhile is refused.
+ */
+async function accountRequest(
+	path: typeof homeOutgoingPath | typeof HUB_LISTS_PATH,
 	{ http, store }: AuthOptions,
 	input: Record<string, unknown>,
 	isCurrent: () => boolean
@@ -49,10 +54,22 @@ async function outgoingDrafts(
 	const request = Object.keys(input).length
 		? { method: 'POST', body: JSON.stringify(input) }
 		: undefined;
-	const response = await http.request(homeOutgoingPath, credential, request);
+	const response = await http.request(path, credential, request);
 	const result: unknown = await response.json();
 	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
 	return result;
+}
+
+/** One ask's design preview, only for the account that asked. */
+async function askDesign(
+	{ http, store }: AuthOptions,
+	id: string,
+	isCurrent: () => boolean
+): Promise<DesignCanvasData | null> {
+	if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	const session = store.generation;
+	const value = await http.json(`/api/hub-home/design?id=${id}`);
+	return isCurrent() && store.generation === session ? (value as DesignCanvasData) : null;
 }
 
 export class NativeAuthService {
@@ -98,20 +115,21 @@ export class NativeAuthService {
 		return readOverview(this.options);
 	}
 
-	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
-		if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const value = await http.json(`/api/hub-home/design?id=${id}`);
-		return this.generation === generation && store.generation === session
-			? (value as DesignCanvasData)
-			: null;
+		return askDesign(this.options, id, () => this.generation === generation);
 	}
 
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		return outgoingDrafts(this.options, input, () => this.generation === generation);
+		const current = () => this.generation === generation;
+		return accountRequest(homeOutgoingPath, this.options, input, current);
+	}
+
+	homeLists(input: Record<string, unknown>): Promise<unknown> {
+		const generation = this.generation;
+		const current = () => this.generation === generation;
+		return accountRequest(HUB_LISTS_PATH, this.options, input, current);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {
@@ -170,7 +188,6 @@ export class NativeAuthService {
 			throw new NativeSignInError('Native handoff expired or was refused.');
 		return this.signIn.exchange(pending);
 	}
-
 	private now(): number {
 		return this.options.now?.() ?? Date.now();
 	}

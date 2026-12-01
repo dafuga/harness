@@ -4,7 +4,7 @@
 	"uid": "u_lkvgwgi2xf",
 	"kind": "adapter",
 	"title": "trackerClaudeTrust",
-	"responsibility": "Recognizes the Claude folder-trust dialog and answers it once for an unattended, launcher-owned checkout of an owned repository.",
+	"responsibility": "Recognizes folder-trust dialogs and confirms them once for unattended, launcher-owned checkouts of owned repositories.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -12,7 +12,12 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeTrust.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeTrust.types.ts"
 		],
-		"symbols": ["claudeTrustDialog", "confirmOwnedWorktreeTrust", "TrackerClaudeTrustPane"]
+		"symbols": [
+			"claudeTrustDialog",
+			"confirmOwnedWorktreeTrust",
+			"TrackerClaudeTrustPane",
+			"confirmGeminiWorktreeTrust"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -36,6 +41,16 @@
 				"name": "confirmOwnedWorktreeTrust.signal",
 				"type": "AbortSignal",
 				"required": true
+			},
+			{
+				"name": "confirmGeminiWorktreeTrust.pane",
+				"type": "TrackerClaudeTrustPane",
+				"required": true
+			},
+			{
+				"name": "confirmGeminiWorktreeTrust.signal",
+				"type": "AbortSignal",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -46,10 +61,20 @@
 			{
 				"name": "confirmOwnedWorktreeTrust",
 				"type": "Promise<boolean>"
+			},
+			{
+				"name": "confirmGeminiWorktreeTrust",
+				"type": "Promise<void>"
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Error",
+				"description": "The start was cancelled, or tmux or the private trust receipt could not be accessed.",
+				"type": "Error"
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "claudeTrustDialog",
@@ -96,6 +121,35 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "confirmGeminiWorktreeTrust",
+				"inputs": [
+					{
+						"name": "confirmGeminiWorktreeTrust.pane",
+						"type": "TrackerClaudeTrustPane",
+						"required": true
+					},
+					{
+						"name": "confirmGeminiWorktreeTrust.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "confirmGeminiWorktreeTrust",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"description": "The start was cancelled, or tmux or the private trust receipt could not be accessed.",
+						"type": "Error"
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

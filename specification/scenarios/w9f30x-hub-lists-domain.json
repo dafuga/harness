@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-lists-domain",
+	"title": "Hub Lists Share-Ready Domain Types, Projections, Action Factory & Pure Reducer",
+	"kind": "headless",
+	"units": [
+		"reports.module.projects-sessions-hub-home-hub-lists",
+		"reports.module.projects-sessions-hub-home-hub-lists-actions",
+		"reports.module.projects-sessions-hub-home-hub-lists-item-reducer",
+		"reports.module.projects-sessions-hub-home-hub-lists-reducer"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "sorting-home-recent-alldone",
+			"title": "Sorts On Home first, then updatedAt descending, with all-done lists last",
+			"coverage": "required"
+		},
+		{
+			"id": "scope-summary-and-filtering",
+			"title": "Computes scoped list count, on-Home count, and remaining items with singular/plural grammar",
+			"coverage": "required"
+		},
+		{
+			"id": "home-visibility-end-of-day",
+			"title": "Keeps all-done tracked lists on Home until end of Lisbon day, then removes until items are added",
+			"coverage": "required"
+		},
+		{
+			"id": "reminders-projection-snooze-and-due-now",
+			"title": "Projects due lists with remaining items into Reminders entries, honors snoozedUntil, and formats neutral Due now",
+			"coverage": "required"
+		},
+		{
+			"id": "multiline-paste-and-link-tokenization",
+			"title": "Splits multi-line paste cleanly and extracts only http/https links safely",
+			"coverage": "required"
+		},
+		{
+			"id": "crud-reorder-tick-delete-undo",
+			"title": "Handles add, tick, untick, edit, reorder, delete/restore item, clear/restore done, and delete/restore list",
+			"coverage": "required"
+		},
+		{
+			"id": "agent-permissions-visibility-and-undo-receipt",
+			"title": "Allows listed agents to add/tick/create and emit receipts, enforces agent visibility, refuses unlisted agents, and supports Undo for all 3 receipt kinds",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/lib/hub-lists-domain.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "domain-output",
+			"kind": "output",
+			"states": [
+				"sorting-home-recent-alldone",
+				"scope-summary-and-filtering",
+				"home-visibility-end-of-day",
+				"reminders-projection-snooze-and-due-now",
+				"multiline-paste-and-link-tokenization",
+				"crud-reorder-tick-delete-undo",
+				"agent-permissions-visibility-and-undo-receipt"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "domain-assertions",
+			"kind": "assertions",
+			"states": [
+				"sorting-home-recent-alldone",
+				"scope-summary-and-filtering",
+				"home-visibility-end-of-day",
+				"reminders-projection-snooze-and-due-now",
+				"multiline-paste-and-link-tokenization",
+				"crud-reorder-tick-delete-undo",
+				"agent-permissions-visibility-and-undo-receipt"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "domain-cases",
+			"kind": "trace",
+			"states": [
+				"sorting-home-recent-alldone",
+				"scope-summary-and-filtering",
+				"home-visibility-end-of-day",
+				"reminders-projection-snooze-and-due-now",
+				"multiline-paste-and-link-tokenization",
+				"crud-reorder-tick-delete-undo",
+				"agent-permissions-visibility-and-undo-receipt"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

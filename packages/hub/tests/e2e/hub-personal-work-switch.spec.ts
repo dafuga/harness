@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -8,6 +8,7 @@ test.setTimeout(90_000);
 
 const SIZES = {
 	desktop: { width: 1440, height: 900 },
+	tablet: { width: 820, height: 1180 },
 	phone: { width: 390, height: 844 }
 } as const;
 
@@ -15,6 +16,14 @@ async function shot(page: Page, name: string, fullPage = true) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	const dir = process.env.SCREENSHOT_DIR ?? 'test-results/personal-pr632';
 	mkdirSync(dir, { recursive: true });
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(
+			Array.from(document.images)
+				.filter((image) => image.getClientRects().length > 0)
+				.map((image) => image.decode())
+		);
+	});
 	await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled', fullPage });
 }
 
@@ -67,6 +76,46 @@ async function assertNoOverflow(page: Page) {
 	expect(overflow).toBeLessThanOrEqual(2);
 }
 
+async function checkNavHint(page: Page, tasks: Locator, touch: boolean, scheme: string) {
+	const hint = page.getByRole('tooltip').filter({ hasText: /^Tasks$/ });
+	if (touch) {
+		const box = (await tasks.boundingBox())!;
+		const client = await page.context().newCDPSession(page);
+		try {
+			await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+			await client.send('Input.dispatchTouchEvent', {
+				type: 'touchStart',
+				touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+			});
+			await expect(hint).toBeVisible();
+			await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+			await expect(hint).toBeVisible();
+			await shot(page, `phone-tasks-hint-${scheme}`, false);
+			const label = (await hint.boundingBox())!;
+			const dock = (await page.locator('.hd-bar').boundingBox())!;
+			expect(label.y + label.height, 'Tasks hint clears the Agents dock').toBeLessThanOrEqual(
+				dock.y
+			);
+			await expect(tasks).not.toHaveAttribute('aria-current', 'page');
+		} finally {
+			await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+			await client.detach();
+		}
+	} else {
+		await tasks.hover();
+		await expect(hint).toBeVisible();
+		await page.mouse.move(0, 0);
+		await expect(hint).toBeHidden();
+		await tasks.focus();
+		await page.keyboard.press('Shift+Tab');
+		await page.keyboard.press('Tab');
+		await expect(tasks).toBeFocused();
+		await expect(hint).toBeVisible();
+	}
+	await page.keyboard.press('Escape');
+	await expect(hint).toBeHidden();
+}
+
 for (const size of ['desktop', 'phone'] as const) {
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
@@ -86,6 +135,36 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(page.locator('[data-page="personal"]')).toHaveCount(0);
 			await assertNoOverflow(page);
 			await shot(page, `home-both-${size}-${scheme}`);
+			const nav =
+				size === 'phone'
+					? page.getByRole('navigation', { name: 'Main tabs' })
+					: page.getByRole('navigation', { name: 'Pages' });
+			if (size === 'phone') {
+				const more = nav.locator('summary');
+				await more.click();
+				await expect(nav.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+				await shot(page, `home-more-${size}-${scheme}`, false);
+				await expect(more).toHaveAccessibleName('More');
+				await expect(more.locator('svg[aria-hidden="true"]')).toBeVisible();
+				const menu = (await nav.locator('.hs-more-list').boundingBox())!;
+				const dock = (await page.locator('.hd-bar').boundingBox())!;
+				expect(menu.y + menu.height).toBeLessThanOrEqual(dock.y);
+				await more.click();
+			}
+			const home = nav.getByRole('button', { name: 'Home', exact: true });
+			await expect(home).toHaveAttribute('aria-current', 'page');
+			await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
+			await expect(home).toHaveText('');
+			const tasks = nav.getByRole('button', { name: /Tasks/ });
+			await checkNavHint(page, tasks, size === 'phone', scheme);
+			if (size === 'desktop') {
+				await page.setViewportSize(SIZES.tablet);
+				await expect(home).toBeVisible();
+				await expect(home.locator('svg[aria-hidden="true"]')).toBeVisible();
+				await assertNoOverflow(page);
+				await shot(page, `home-both-tablet-${scheme}`, false);
+				await page.setViewportSize(SIZES.desktop);
+			}
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
 			await scopeGroup.getByRole('button', { name: 'Personal' }).click();
@@ -96,8 +175,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
 
 			// Navigate to Tasks board and inspect reply card + Reply detail.
-			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
-			await nav.getByRole('button', { name: /Tasks/ }).click();
+			await tasks.click();
 			await expect(page.getByText('Reply to Camille')).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);

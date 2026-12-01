@@ -1,28 +1,52 @@
 // @harness-uid u_k2msamt5dy
-/**
- * Page expressions against the Tasks board. A Tracker ask is a card in its "Needs you" column,
- * and its options are in the panel the card opens. Both are found by the ask's question.
- */
-const detailWith = (marker: string) =>
-	`[...document.querySelectorAll('.hb-detail')].find((panel) => panel.querySelector('.hh-ask-question')?.textContent.includes(${JSON.stringify(marker)}))`;
-const cardWith = (marker: string) =>
-	`[...document.querySelectorAll('#hb-column-needs .hb-card')].find((card) => card.querySelector('.hb-question')?.textContent.includes(${JSON.stringify(marker)}))`;
-const choices = "[...detail.querySelectorAll('.hh-choices .hh-choice')]";
+const cards = 'li.hb-card[data-needs]';
+const details = 'dialog[open] [data-harness-component="board-detail"]';
+const marked = (selector: string, question: string, marker: string) =>
+	`[...document.querySelectorAll(${JSON.stringify(selector)})].find((element) =>
+		element.querySelector(${JSON.stringify(question)})?.textContent.includes(${JSON.stringify(marker)}))`;
+const detailWith = (marker: string) => marked(details, '.hh-ask-question', marker);
+const choices = "[...detail.querySelectorAll('.hh-choices button.hh-choice')]";
 const labelOf = "choice.querySelector('strong')?.textContent.trim()";
-/** A long column draws only the cards in view, and the newest ask is last. */
-const towardsNewest = `if (!document.querySelector('#hb-column-needs')) document.querySelector('.hs-nav-item[data-page="tasks"]')?.click(); else document.querySelector('#hb-column-needs .hb-cards > li:last-child')?.scrollIntoView({ block: 'end' });`;
+const tasksTab = '.hs-shell button[data-page="tasks"]:not([aria-current="page"])';
 
-/**
- * One step towards the ask's options: open Tasks, then the card, then read the panel. The labels,
- * an empty list while the panel shows none, or null while there is no such card.
- */
+/** Open the matching Needs you card, then read its choices on the next poll. */
 export function rowLabelsScript(marker: string): string {
-	return `(() => { const detail = ${detailWith(marker)}; if (detail) return ${choices}.map((choice) => ${labelOf}); const card = ${cardWith(marker)}; if (card) { card.querySelector('.hb-open')?.click(); return []; } ${towardsNewest} return null; })()`;
+	// The nonce is in the task title, which the board search indexes.
+	const nonce = /^\[canary-([a-f\d]{6})-web\]$/u.exec(marker)?.[1] ?? '';
+	return `(() => {
+		const detail = ${detailWith(marker)};
+		if (detail) return ${choices}.map((choice) => ${labelOf});
+		if (!document.querySelector('.hb-board')) {
+			const tasks = [...document.querySelectorAll(${JSON.stringify(tasksTab)})]
+				.find((button) => button.getClientRects().length > 0);
+			tasks?.click();
+			return null;
+		}
+		const card = ${marked(cards, '.hb-line', marker)};
+		if (card) {
+			card.querySelector('button[id^="hh-ask-"]')?.click();
+			return [];
+		}
+		const search = document.querySelector('.hb-search');
+		const nonce = ${JSON.stringify(nonce)};
+		if (nonce && search && search.value !== nonce) {
+			search.value = nonce;
+			search.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		return null;
+	})()`;
 }
 
-/** Press one option in the ask's open panel. False when it is missing or disabled. */
+/** Press one option in the open detail for this exact ask. */
 export function pressOptionScript(marker: string, label: string): string {
-	return `(() => { const detail = ${detailWith(marker)}; if (!detail) return false; const button = ${choices}.find((choice) => ${labelOf} === ${JSON.stringify(label)}); if (!button || button.disabled) return false; button.click(); return true; })()`;
+	return `(() => {
+		const detail = ${detailWith(marker)};
+		if (!detail) return false;
+		const button = ${choices}.find((choice) => ${labelOf} === ${JSON.stringify(label)});
+		if (!button || button.disabled) return false;
+		button.click();
+		return true;
+	})()`;
 }
 
 /** One yes or no. The account itself never leaves the page. */

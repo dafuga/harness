@@ -17,23 +17,25 @@ scripted check to run after it is deployed:
 - For each surface (Hub web, Mac app, iPhone) it raises its own test ask, labelled as a release
   canary, on a new item that never launches a session. The ask names one randomly chosen option.
 - Hub web is answered by the script in its own tab of the automation Chrome, on production, by
-  opening Tasks, opening the ask's card under "Needs you" and pressing that option in its panel.
-  An ask that opens without option buttons fails. Personal scope hides that board; the script does
-  not change the scope.
+  opening the Needs you card on the board, then pressing that option in the answer dialog.
+  A dialog without option buttons fails.
 - Chief of Staff holds a new ask as a draft that no surface shows. The script then alerts Chief of
   Staff once for that test item and waits up to ten minutes for the release before the surface's
   own wait starts. No release, or an ask held until 08:00 Lisbon, is not seen. The script never
   releases an ask.
 - A surface named in `--tap` is answered by Daniel by hand. This is the only way for the Mac app
   and the iPhone.
-- A surface passes only when the Tracker then reads back its own app's `answered_by`, with
-  `answer_option` and `answer` equal to the named option, on an ask that was unanswered when the
-  surface was reached. `answered_by` is `Daniel via Hub` for Hub web, `daniel` for the Mac app and
-  `Daniel` for the iPhone. `test/needs-you-canary-answer-paths.test.ts` reads each from that app's
-  write code, so a change there fails the test.
-- `answered_by` names the write path, not the device or the person's hands. A Hub tap in a phone
-  browser reads as Hub web, and `daniel` is also what `tracker answer` writes without `--by`, so the
-  Mac result also rests on the instruction.
+- A surface passes only when the Tracker reads back the expected option and label on an ask
+  that was unanswered when the surface was reached.
+- Home answers keep `answered_by=Daniel via Hub`. The answering Mac records `answer_origin`
+  using local IPC for `mac`, the approved iOS pairing for `iphone`, and the approved browser
+  pairing or hosted publisher for `web`. Other paired clients are recorded as `paired-device`.
+  The canary requires the origin to match. A correct Home answer with no origin remains
+  unconfirmed and holds the release. A mismatched origin fails.
+- The Mac Needs you page and iPhone replica intent keep their existing `answered_by` values,
+  `daniel` and `Daniel` respectively. These paths still rely on the instruction to use the
+  named app. A phone browser counts as Hub web.
+
 - Every test item is closed afterwards, passed or not. A cleanup that fails is not a pass.
 - A Tracker restart or release does not end the run: a command the service did not answer is
   repeated for up to five minutes. A refusal is not repeated. If the service stays down longer, the

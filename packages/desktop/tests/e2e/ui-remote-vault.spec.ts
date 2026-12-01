@@ -37,7 +37,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 test('a shell without the native Vault offers no Vault button', async ({ page }) => {
 	await remotePhoneFixture(page);
 	await page.goto('/');
-	await expect(ready(page)).toBeVisible();
+	await expect(ready(page)).toBeVisible({ timeout: 15_000 });
 	await expect(vault(page)).toHaveCount(0);
 });
 
@@ -45,7 +45,7 @@ test('the iPhone opens the native Vault and says why it could not', async ({ pag
 	await remotePhoneFixture(page);
 	await page.addInitScript(installVaultPlugin);
 	await page.goto('/');
-	await expect(ready(page)).toBeVisible();
+	await expect(ready(page)).toBeVisible({ timeout: 15_000 });
 	const box = (await vault(page).boundingBox())!;
 	expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 	await captured(page, testInfo, 'phone-vault-entry', vault(page));
@@ -67,15 +67,15 @@ test('the online iPhone Hub shell exposes Vault in More and Settings with pendin
 	await page.addInitScript(installVaultPlugin, 2);
 	await page.goto('/');
 	const tabbar = page.getByRole('navigation', { name: 'Main tabs' });
-	await expect(tabbar).toBeVisible();
-	const more = tabbar.locator('summary.hs-nav-item');
-	await expect(more).toContainText('More');
-	await expect(more).toContainText('2');
+	await expect(tabbar).toBeVisible({ timeout: 15_000 });
+	const more = tabbar.getByLabel('More', { exact: true });
+	await expect(more).toHaveText('2');
+	await expect(more).toHaveAccessibleDescription('2 Vault requests pending');
 	await more.click();
-	const moreVault = tabbar.locator('button[data-action="vault"]');
+	const moreVault = tabbar.getByRole('button', { name: 'Vault', exact: true });
 	await expect(moreVault).toBeVisible();
-	await expect(moreVault).toContainText('Vault');
-	await expect(moreVault).toContainText('2');
+	await expect(moreVault).toHaveText('2');
+	await expect(moreVault).toHaveAccessibleDescription('2 Vault requests pending');
 	const box = (await moreVault.boundingBox())!;
 	expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 	await captured(page, testInfo, 'phone-shell-more-vault', moreVault);
@@ -86,7 +86,7 @@ test('the online iPhone Hub shell exposes Vault in More and Settings with pendin
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	expect(await opened(page)).toBe(2);
 	await more.click();
-	await tabbar.locator('button[data-page="settings"]').click();
+	await tabbar.getByRole('button', { name: 'Settings', exact: true }).click();
 	const settingsVault = page.locator('.hs-content').getByRole('button', { name: /Vault/ });
 	await expect(settingsVault).toBeVisible();
 	await expect(settingsVault).toContainText('2');

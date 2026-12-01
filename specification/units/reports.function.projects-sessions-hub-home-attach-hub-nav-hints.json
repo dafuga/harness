@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-attach-hub-nav-hints",
+	"uid": "u_7vsfhelzdx",
+	"kind": "function",
+	"title": "attachHubNavHints",
+	"responsibility": "Show navigation names on pointer hover, visible keyboard focus, and touch hold, and clamp the tooltip to the viewport.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/attachHubNavHints.ts"],
+		"symbols": ["attachHubNavHints", "positionHubNavHint"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "attachHubNavHints.shell",
+				"type": "HTMLElement",
+				"required": true,
+				"description": "Navigation container where mouse, touch, and focus events are delegated."
+			},
+			{
+				"name": "attachHubNavHints.showHint",
+				"type": "ShowNavHint",
+				"required": true,
+				"description": "Updates the hint target or clears it when given null."
+			},
+			{
+				"name": "positionHubNavHint.control",
+				"type": "HTMLElement",
+				"required": true,
+				"description": "Named navigation control that anchors the tooltip."
+			},
+			{
+				"name": "positionHubNavHint.tip",
+				"type": "HTMLElement",
+				"required": true,
+				"description": "Rendered tooltip whose dimensions are used to position it."
+			}
+		],
+		"outputs": [
+			{
+				"name": "attachHubNavHints",
+				"type": "{ destroy(): void }",
+				"description": "A destroy function that removes listeners and clears pending timers."
+			},
+			{
+				"name": "positionHubNavHint",
+				"type": "() => void",
+				"description": "A cleanup callback that stops positioning the tooltip on scroll and resize."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "attachHubNavHints",
+				"inputs": [
+					{
+						"name": "attachHubNavHints.shell",
+						"type": "HTMLElement",
+						"required": true,
+						"description": "Navigation container where mouse, touch, and focus events are delegated."
+					},
+					{
+						"name": "attachHubNavHints.showHint",
+						"type": "ShowNavHint",
+						"required": true,
+						"description": "Updates the hint target or clears it when given null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "attachHubNavHints",
+						"type": "{ destroy(): void }",
+						"description": "A destroy function that removes listeners and clears pending timers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "positionHubNavHint",
+				"inputs": [
+					{
+						"name": "positionHubNavHint.control",
+						"type": "HTMLElement",
+						"required": true,
+						"description": "Named navigation control that anchors the tooltip."
+					},
+					{
+						"name": "positionHubNavHint.tip",
+						"type": "HTMLElement",
+						"required": true,
+						"description": "Rendered tooltip whose dimensions are used to position it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "positionHubNavHint",
+						"type": "()",
+						"description": "A cleanup callback that stops positioning the tooltip on scroll and resize."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.tooltip-place",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/attachHubNavHints.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/attachHubNavHints.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,464 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hub-lists-item-reducer",
+	"uid": "u_hl52itembc",
+	"kind": "module",
+	"title": "hubListsItemReducer",
+	"responsibility": "Apply item edits, completion, ordering, and receipts to a Lists snapshot without mutating the input.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts"],
+		"symbols": [
+			"fail",
+			"findActiveList",
+			"replaceList",
+			"formatChangedToday",
+			"commitItems",
+			"mkItems",
+			"addReceipt",
+			"itemActionReducers"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "fail.code",
+				"type": "HubListPermissionError['code']",
+				"required": true,
+				"description": "Stable category for a Lists validation, permission, or lookup failure."
+			},
+			{
+				"name": "fail.msg",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable reason for a rejected item operation."
+			},
+			{
+				"name": "findActiveList.s",
+				"type": "T.HubListsSnapshot",
+				"required": true,
+				"description": "Current snapshot before applying the item mutation."
+			},
+			{
+				"name": "findActiveList.id",
+				"type": "string",
+				"required": true,
+				"description": "List identifier to look up in the active records."
+			},
+			{
+				"name": "replaceList.s",
+				"type": "T.HubListsSnapshot",
+				"required": true,
+				"description": "Current snapshot before applying the item mutation."
+			},
+			{
+				"name": "replaceList.u",
+				"type": "T.HubList",
+				"required": true,
+				"description": "Updated list record that replaces the former revision in the snapshot."
+			},
+			{
+				"name": "formatChangedToday.nowIso",
+				"type": "string",
+				"required": true,
+				"description": "Current instant in ISO format for recording a change."
+			},
+			{
+				"name": "formatChangedToday.items",
+				"type": "readonly T.HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "commitItems.s",
+				"type": "T.HubListsSnapshot",
+				"required": true,
+				"description": "Current snapshot before applying the item mutation."
+			},
+			{
+				"name": "commitItems.list",
+				"type": "T.HubList",
+				"required": true,
+				"description": "List record used for the projection or change."
+			},
+			{
+				"name": "commitItems.items",
+				"type": "readonly T.HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "commitItems.ctx",
+				"type": "T.ReduceContext & { changeText?: string }",
+				"required": true,
+				"description": "Actor, clock, and change information for applying the mutation."
+			},
+			{
+				"name": "mkItems.texts",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Validated item texts to create in order."
+			},
+			{
+				"name": "mkItems.start",
+				"type": "number",
+				"required": true,
+				"description": "First position to assign to newly created items."
+			},
+			{
+				"name": "mkItems.actor",
+				"type": "T.HubListActorRef",
+				"required": true,
+				"description": "Owner, member or agent to record for item attribution."
+			},
+			{
+				"name": "mkItems.c",
+				"type": "T.ReduceContext",
+				"required": true,
+				"description": "Reducer context supplying minting and clock functions."
+			},
+			{
+				"name": "addReceipt.s",
+				"type": "T.HubListsSnapshot",
+				"required": true,
+				"description": "Current snapshot before applying the item mutation."
+			},
+			{
+				"name": "addReceipt.list",
+				"type": "T.HubList",
+				"required": true,
+				"description": "List record used for the projection or change."
+			},
+			{
+				"name": "addReceipt.items",
+				"type": "T.HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "addReceipt.ctx",
+				"type": "T.ReduceContext & { actor: T.HubListActorRef; kind: T.HubListChatReceipt['kind'] }",
+				"required": true,
+				"description": "Actor, clock, and change information for applying the mutation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "fail",
+				"type": "never",
+				"description": "Rejects the mutation with the provided Lists domain error."
+			},
+			{
+				"name": "findActiveList",
+				"type": "T.HubList",
+				"description": "Existing nondeleted list matching the requested identifier."
+			},
+			{
+				"name": "replaceList",
+				"type": "T.HubListsSnapshot",
+				"description": "Snapshot with the targeted list record replaced."
+			},
+			{
+				"name": "formatChangedToday",
+				"type": "string",
+				"description": "Change summary counting list items added during the current Lisbon date."
+			},
+			{
+				"name": "commitItems",
+				"type": "T.HubListsSnapshot",
+				"description": "Snapshot with item changes and list activity metadata applied."
+			},
+			{
+				"name": "mkItems",
+				"type": "T.HubListItem[]",
+				"description": "New attributed items in the supplied text order."
+			},
+			{
+				"name": "addReceipt",
+				"type": "T.HubListsSnapshot",
+				"description": "Snapshot with an agent change receipt appended when the context calls for one."
+			},
+			{
+				"name": "itemActionReducers",
+				"type": "unknown",
+				"description": "Handlers that implement item updates and receipt undo actions."
+			}
+		],
+		"errors": [
+			{
+				"name": "HubListPermissionError",
+				"type": "thrown",
+				"description": "List or item mutation rejected for an invalid input, missing record, or insufficient permission."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "fail",
+				"inputs": [
+					{
+						"name": "fail.code",
+						"type": "HubListPermissionError['code']",
+						"required": true,
+						"description": "Stable category for a Lists validation, permission, or lookup failure."
+					},
+					{
+						"name": "fail.msg",
+						"type": "string",
+						"required": true,
+						"description": "Human-readable reason for a rejected item operation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fail",
+						"type": "never",
+						"description": "Rejects the mutation with the provided Lists domain error."
+					}
+				],
+				"errors": [
+					{
+						"name": "HubListPermissionError",
+						"type": "thrown",
+						"description": "List or item mutation rejected for an invalid input, missing record, or insufficient permission."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findActiveList",
+				"inputs": [
+					{
+						"name": "findActiveList.s",
+						"type": "T.HubListsSnapshot",
+						"required": true,
+						"description": "Current snapshot before applying the item mutation."
+					},
+					{
+						"name": "findActiveList.id",
+						"type": "string",
+						"required": true,
+						"description": "List identifier to look up in the active records."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findActiveList",
+						"type": "T.HubList",
+						"description": "Existing nondeleted list matching the requested identifier."
+					}
+				],
+				"errors": [
+					{
+						"name": "HubListPermissionError",
+						"type": "thrown",
+						"description": "List or item mutation rejected for an invalid input, missing record, or insufficient permission."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "replaceList",
+				"inputs": [
+					{
+						"name": "replaceList.s",
+						"type": "T.HubListsSnapshot",
+						"required": true,
+						"description": "Current snapshot before applying the item mutation."
+					},
+					{
+						"name": "replaceList.u",
+						"type": "T.HubList",
+						"required": true,
+						"description": "Updated list record that replaces the former revision in the snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replaceList",
+						"type": "T.HubListsSnapshot",
+						"description": "Snapshot with the targeted list record replaced."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatChangedToday",
+				"inputs": [
+					{
+						"name": "formatChangedToday.nowIso",
+						"type": "string",
+						"required": true,
+						"description": "Current instant in ISO format for recording a change."
+					},
+					{
+						"name": "formatChangedToday.items",
+						"type": "readonly T.HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatChangedToday",
+						"type": "string",
+						"description": "Change summary counting list items added during the current Lisbon date."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "commitItems",
+				"inputs": [
+					{
+						"name": "commitItems.s",
+						"type": "T.HubListsSnapshot",
+						"required": true,
+						"description": "Current snapshot before applying the item mutation."
+					},
+					{
+						"name": "commitItems.list",
+						"type": "T.HubList",
+						"required": true,
+						"description": "List record used for the projection or change."
+					},
+					{
+						"name": "commitItems.items",
+						"type": "readonly T.HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					},
+					{
+						"name": "commitItems.ctx",
+						"type": "T.ReduceContext & { changeText?: string }",
+						"required": true,
+						"description": "Actor, clock, and change information for applying the mutation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitItems",
+						"type": "T.HubListsSnapshot",
+						"description": "Snapshot with item changes and list activity metadata applied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mkItems",
+				"inputs": [
+					{
+						"name": "mkItems.texts",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Validated item texts to create in order."
+					},
+					{
+						"name": "mkItems.start",
+						"type": "number",
+						"required": true,
+						"description": "First position to assign to newly created items."
+					},
+					{
+						"name": "mkItems.actor",
+						"type": "T.HubListActorRef",
+						"required": true,
+						"description": "Owner, member or agent to record for item attribution."
+					},
+					{
+						"name": "mkItems.c",
+						"type": "T.ReduceContext",
+						"required": true,
+						"description": "Reducer context supplying minting and clock functions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mkItems",
+						"type": "T.HubListItem[]",
+						"description": "New attributed items in the supplied text order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addReceipt",
+				"inputs": [
+					{
+						"name": "addReceipt.s",
+						"type": "T.HubListsSnapshot",
+						"required": true,
+						"description": "Current snapshot before applying the item mutation."
+					},
+					{
+						"name": "addReceipt.list",
+						"type": "T.HubList",
+						"required": true,
+						"description": "List record used for the projection or change."
+					},
+					{
+						"name": "addReceipt.items",
+						"type": "T.HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					},
+					{
+						"name": "addReceipt.ctx",
+						"type": "T.ReduceContext & { actor: T.HubListActorRef; kind: T.HubListChatReceipt['kind'] }",
+						"required": true,
+						"description": "Actor, clock, and change information for applying the mutation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "addReceipt",
+						"type": "T.HubListsSnapshot",
+						"description": "Snapshot with an agent change receipt appended when the context calls for one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-list-permission-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubListsItemReducer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

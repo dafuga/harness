@@ -137,6 +137,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptExposure.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
@@ -443,6 +444,7 @@
 			"trackerTranscriptMatches",
 			"trackerTranscriptScan",
 			"transcriptFiles",
+			"urgentWorkstreamAlerts",
 			"watchHostSessions",
 			"WatchdogSessionHost",
 			"WatchdogSessionScan",
@@ -2864,6 +2866,16 @@
 				"type": "number",
 				"required": false,
 				"default": 0
+			},
+			{
+				"name": "urgentWorkstreamAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "urgentWorkstreamAlerts.now",
+				"type": "number",
+				"required": true
 			},
 			{
 				"name": "watchHostSessions.hosts",
@@ -8022,6 +8034,29 @@
 					{
 						"name": "transcriptFiles",
 						"type": "AsyncGenerator<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "urgentWorkstreamAlerts",
+				"inputs": [
+					{
+						"name": "urgentWorkstreamAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "urgentWorkstreamAlerts.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "urgentWorkstreamAlerts",
+						"type": "TrackerWatchdogAlert[]"
 					}
 				],
 				"errors": [],

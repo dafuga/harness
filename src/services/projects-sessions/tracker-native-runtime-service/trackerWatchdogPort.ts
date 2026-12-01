@@ -11,6 +11,7 @@ import {
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
@@ -138,6 +139,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === urgentWorkstreamAlertKind ||
 		kind === staleDispatchHeartbeatKind ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||
@@ -194,7 +196,7 @@ async function deliverToSession(
 	const found = await tmux.scan(signal, names);
 	const [pane] = found;
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = panes.idlePrompt(pane);
+	const cli = panes.deliveryPrompt(pane);
 	if (!cli || (expected && expected.cli !== cli)) return 'busy';
 	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
 }
