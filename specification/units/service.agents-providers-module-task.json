@@ -173,6 +173,13 @@
 				"examples": ["task.module-contracts"]
 			},
 			{
+				"name": "ModuleTaskService.retry.deferAnalytics",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Defer analytics reconciliation to the caller draining the shared worker batch."
+			},
+			{
 				"name": "ModuleTaskService.review.id",
 				"type": "string",
 				"required": true,
@@ -1437,6 +1444,13 @@
 						"required": true,
 						"description": "Identifier of the task to return to queued status. Retry is allowed for failed tasks or running tasks whose claim is confirmed abandoned in the same workspace.",
 						"examples": ["task.module-contracts"]
+					},
+					{
+						"name": "ModuleTaskService.retry.deferAnalytics",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Defer analytics reconciliation to the caller draining the shared worker batch."
 					}
 				],
 				"outputs": [

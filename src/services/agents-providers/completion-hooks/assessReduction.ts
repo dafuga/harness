@@ -71,7 +71,9 @@ export async function assessReduction(
 		}
 		if (after!.bytes.source >= before!.bytes.source || after!.bytes.tests >= before!.bytes.tests)
 			throw new CompletionCheckError('The candidate did not reduce both source and test bytes.');
-		if (input.task.check) {
+		if (input.task.check && measure.declaredCoverage && after!.testDurationMs !== undefined) {
+			receipt.candidateCheck = { status: 'passed', exitCode: 0, durationMs: after!.testDurationMs };
+		} else if (input.task.check) {
 			const { receipt: check } = await runTaskCheck(
 				input.task.check,
 				scratch.root,

@@ -21,12 +21,12 @@ bun scripts/contract-pipeline.ts \
   function.execution-runtimes-rank-resource-placement
 ```
 
-The planner runs once before any owner or writer. The script validates the map against registered units, file ownership and dependency edges. Internal cycles and duplicate normalized responsibilities stop the run. External dependencies come from the pinned registry. Include both ends of a connection to check its types. Pass `--from-scratch` to omit prior contracts from the writer prompts.
+The streaming planner writes responsibilities for numbered entries while owners publish shapes from the pinned registry edges. Writers start once both are checked. The non-streaming planner runs before owners and may propose named bindings. The script validates the map against registered units, file ownership and dependency edges. Internal cycles and duplicate normalized responsibilities stop the run. External dependencies come from the pinned registry. Include both ends of a connection to check its types. Pass `--from-scratch` to omit prior contracts from the writer prompts.
 
 Owners publish named shapes before writing begins. The script passes those shapes to their consumers and records each handoff in the run receipt. Proposed shape changes and planner decisions also reach the coordinating Tracker run through `tracker alert --peer`. Owners and writers run in disjoint batches of up to 13 units with up to `--parallel` concurrent calls (8 by default). Harness resource admission applies to each call. Claude sessions have no workspace tools.
 
-Sonnet 5.5 writes the contracts, then receives a separate prompt within the same Claude Code
-session to check and revise its drafts. The prompt includes exact findings from the deterministic
+For batches larger than 16, the first 12 modules get individual writer sessions. A verification timing map orders those sessions by longest test duration. Sonnet 5.5 writes the contracts, then receives a separate prompt within the same Claude Code
+session to check and revise its drafts. The reply contains only changed drafts under the same response schema as the first call. The prompt includes exact findings from the deterministic
 checker. A valid draft locks after the final deterministic check. A remaining invalid draft
 receives an individual correction so its batchmates can proceed. Non-streaming runs can arbitrate
 one round of proposed connection changes, republish affected owner shapes, and reconcile writers.
@@ -35,7 +35,7 @@ Writers and same-session checks use the same system prompt file with instruction
 owner shapes. One call per effort warms the five-minute cache. Planning, shaping and compact
 Haiku calls disable caching because they use one-shot inputs. Use
 `--compare-writer-effort` to assign equal low- and medium-effort groups, or
-`--writer-effort low|medium` to select one effort. Medium is the default after the independent audit of the 50/50 live comparison.
+`--writer-effort low|medium` to select one effort. Low is the default for the Fable-follow-up benchmark. The independent audit of the previous split remains separately reported.
 
 The new output directory contains the pinned commit, module map, published shapes, checked drafts and `events.ndjson`. Events include peer messages, timings, reported model IDs, provider token counts when available and API-equivalent costs. The budget is split across the maximum possible calls and passed to Claude Code as a per-session API cap. The offline tests use simulated model and Tracker responses and make zero paid calls.
 
@@ -68,3 +68,8 @@ every contract and build with its pinned source, module checkpoint and test outc
 API-equivalent cost per requested module and how many calls returned no cost receipt.
 
 Use the audit command with --retry-failed to review only modules without a returned verdict.
+
+A stalled Sonnet call is bounded by 45 seconds plus 35 seconds per assigned module and by 30
+seconds of silence after stream output starts. A timed-out writer starts a fresh session once.
+A matching declared verification command carries a tree-bound LCOV report into reduction. The
+ten build slots reuse isolated reduction worktrees and reconcile analytics after the batch.

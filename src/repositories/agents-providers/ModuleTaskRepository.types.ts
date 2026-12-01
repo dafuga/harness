@@ -31,6 +31,8 @@ export interface TaskRunInput extends TaskSelection {
 	/** Verified extracted frames for this unit; passed as native image inputs. */
 	images?: string[];
 	signal: AbortSignal;
+	/** Optional notification after a stdout chunk has been retained. */
+	onOutput?: () => void;
 	platform?: TaskPlatform;
 	/** Present only when a worker will run a declared check and may resume this conversation. */
 	session?: { resume?: string };

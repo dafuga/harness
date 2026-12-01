@@ -1,36 +1,54 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
 import { claudePaneFixture } from '../../support/claudePaneFixture';
 import { withTempDir } from '../../support/temporary';
 
+const clock = vi.hoisted(() => ({ elapsed: 0 }));
+
+vi.mock('node:timers/promises', async (importOriginal) => ({
+	...(await importOriginal<typeof import('node:timers/promises')>()),
+	async setTimeout<T>(milliseconds: number, value?: T, options?: { signal?: AbortSignal }) {
+		options?.signal?.throwIfAborted();
+		clock.elapsed += milliseconds;
+		return value;
+	}
+}));
+
 const long = `Tracker alerts. ${'filler item ready | '.repeat(45)}end.`;
 const short = 'Tracker item [abc123] has been waiting for 5 minutes.';
 
 async function nudge(mode: string, message: string) {
+	clock.elapsed = 0;
+	const realNow = Date.now();
+	const now = vi.spyOn(Date, 'now').mockImplementation(() => realNow + clock.elapsed);
 	let outcome = { sent: false, submitted: false, draft: '', enters: 0, combined: false };
-	await withTempDir('hnt-claude-pane-', async (root) => {
-		const executable = join(root, 'tmux-fixture');
-		writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
-		writeFileSync(join(root, 'mode'), mode);
-		const tmux = new TrackerTmuxAdapter({ executable, node: 'daniel-primary-mbp' });
-		const signal = AbortSignal.timeout(18_000);
-		const [pane] = await tmux.scan(signal, /^cos$/);
-		const sent = await tmux.nudge({ pane, cli: 'claude', message }, signal);
-		const commands: { text: string | null; enter: boolean }[] = readFileSync(
-			join(root, 'commands'),
-			'utf8'
-		)
-			.trim()
-			.split('\n')
-			.map((line) => JSON.parse(line));
-		const { submitted, draft, enters } = JSON.parse(readFileSync(join(root, 'state'), 'utf8'));
-		const combined = commands.some((command) => command.text !== null && command.enter);
-		outcome = { sent, submitted, draft, enters, combined };
-	});
-	return outcome;
+	try {
+		await withTempDir('hnt-claude-pane-', async (root) => {
+			const executable = join(root, 'tmux-fixture');
+			writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
+			writeFileSync(join(root, 'mode'), mode);
+			const tmux = new TrackerTmuxAdapter({ executable, node: 'daniel-primary-mbp' });
+			const signal = AbortSignal.timeout(18_000);
+			const [pane] = await tmux.scan(signal, /^cos$/);
+			const sent = await tmux.nudge({ pane, cli: 'claude', message }, signal);
+			const commands: { text: string | null; enter: boolean }[] = readFileSync(
+				join(root, 'commands'),
+				'utf8'
+			)
+				.trim()
+				.split('\n')
+				.map((line) => JSON.parse(line));
+			const { submitted, draft, enters } = JSON.parse(readFileSync(join(root, 'state'), 'utf8'));
+			const combined = commands.some((command) => command.text !== null && command.enter);
+			outcome = { sent, submitted, draft, enters, combined };
+		});
+		return outcome;
+	} finally {
+		now.mockRestore();
+	}
 }
 
 const delivered = { sent: true, submitted: true, draft: '', combined: false };
@@ -49,9 +67,8 @@ test('a short message is submitted even when the working footer never appears', 
 });
 
 test('Enter is sent again when the draft is still in the box after five seconds', async () => {
-	const started = Date.now();
 	expect(await nudge('drops-first-enter', long)).toEqual({ ...delivered, enters: 2 });
-	expect(Date.now() - started).toBeGreaterThanOrEqual(5000);
+	expect(clock.elapsed).toBeGreaterThanOrEqual(5000);
 }, 20_000);
 
 test('a draft that never leaves the box is reported as not sent', async () => {

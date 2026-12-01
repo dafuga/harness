@@ -28,6 +28,7 @@
 			"scripts/contract-pipeline/pipelineCosts.ts",
 			"scripts/contract-pipeline/pipelinePool.ts",
 			"scripts/contract-pipeline/pipelineSchemas.ts",
+			"scripts/contract-pipeline/planPhase.ts",
 			"scripts/contract-pipeline/reviewBenchmark.ts",
 			"scripts/contract-pipeline/runPipeline.ts",
 			"scripts/contract-pipeline/shapePhase.ts",
@@ -43,6 +44,7 @@
 			"uniqueNames",
 			"checkedCall",
 			"completeJobs",
+			"retryTimedModel",
 			"runCompactBuildCommand",
 			"compactPool",
 			"compactTask",
@@ -53,7 +55,9 @@
 			"loadVerificationFiles",
 			"loadScope",
 			"modelCaller",
+			"SonnetCallTimeout",
 			"planPrompt",
+			"compactPlanPrompt",
 			"ownerPrompt",
 			"ownerBatchPrompt",
 			"writerPrompt",
@@ -113,6 +117,9 @@
 			"contractDraftSchema",
 			"draftBatchSchema",
 			"arbitrationSchema",
+			"draftChangesSchema",
+			"compactPlanSchema",
+			"planContracts",
 			"reviewBenchmark",
 			"runPipeline",
 			"publishShapes",
@@ -227,6 +234,30 @@
 				"type": "Promise<T>[]",
 				"required": true,
 				"description": "Work promises that must all settle before returning or reporting a failure."
+			},
+			{
+				"name": "retryTimedModel.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "Run context for recording a retry of a timed-out Sonnet request."
+			},
+			{
+				"name": "retryTimedModel.stage",
+				"type": "Stage",
+				"required": true,
+				"description": "The Sonnet role of the attempt being retried."
+			},
+			{
+				"name": "retryTimedModel.call",
+				"type": "() => Promise<T>",
+				"required": true,
+				"description": "A function executing one deadline-bound model request."
+			},
+			{
+				"name": "retryTimedModel.unit",
+				"type": "string",
+				"required": false,
+				"description": "Optional module ID associated with this planned call."
 			},
 			{
 				"name": "runCompactBuildCommand.argv",
@@ -348,6 +379,18 @@
 				"type": "string",
 				"required": true,
 				"description": "The feature-level goal used to judge scope or requested changes."
+			},
+			{
+				"name": "compactPlanPrompt.scope",
+				"type": "PipelineScope",
+				"required": true,
+				"description": "Pinned roster, source excerpts and actual registered symbols."
+			},
+			{
+				"name": "compactPlanPrompt.goal",
+				"type": "string",
+				"required": true,
+				"description": "Feature objective the planner must preserve."
 			},
 			{
 				"name": "ownerPrompt.scope",
@@ -630,6 +673,24 @@
 				"type": "T[]",
 				"required": true,
 				"description": "The submitted results keyed by module ID. Their submitted order may differ."
+			},
+			{
+				"name": "planContracts.run",
+				"type": "PipelineRun",
+				"required": true,
+				"description": "Current pinned scope, model adapters and shared scheduling context."
+			},
+			{
+				"name": "planContracts.goal",
+				"type": "string",
+				"required": true,
+				"description": "Feature objective covered by the plan."
+			},
+			{
+				"name": "planContracts.streaming",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether to publish shapes in parallel from the fixed registered edges."
 			},
 			{
 				"name": "reviewBenchmark.directory",
@@ -1258,6 +1319,50 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "retryTimedModel",
+				"inputs": [
+					{
+						"name": "retryTimedModel.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "Run context for recording a retry of a timed-out Sonnet request."
+					},
+					{
+						"name": "retryTimedModel.stage",
+						"type": "Stage",
+						"required": true,
+						"description": "The Sonnet role of the attempt being retried."
+					},
+					{
+						"name": "retryTimedModel.call",
+						"type": "() => Promise<T>",
+						"required": true,
+						"description": "A function executing one deadline-bound model request."
+					},
+					{
+						"name": "retryTimedModel.unit",
+						"type": "string",
+						"required": false,
+						"description": "Optional module ID associated with this planned call."
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryTimedModel",
+						"type": "Promise<T>",
+						"description": "Resolves with the first successful response after at most one timeout retry."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Propagates model errors other than an initial deadline and repeats an expired call once."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "runCompactBuildCommand",
 				"inputs": [
 					{
@@ -1557,6 +1662,32 @@
 						"name": "planPrompt",
 						"type": "string",
 						"description": "The instruction and bounded evidence sent to the single planner call."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "compactPlanPrompt",
+				"inputs": [
+					{
+						"name": "compactPlanPrompt.scope",
+						"type": "PipelineScope",
+						"required": true,
+						"description": "Pinned roster, source excerpts and actual registered symbols."
+					},
+					{
+						"name": "compactPlanPrompt.goal",
+						"type": "string",
+						"required": true,
+						"description": "Feature objective the planner must preserve."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactPlanPrompt",
+						"type": "string",
+						"description": "A numbered prompt asking only for distinct responsibilities from the locked roster."
 					}
 				],
 				"errors": [],
@@ -2205,6 +2336,44 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "planContracts",
+				"inputs": [
+					{
+						"name": "planContracts.run",
+						"type": "PipelineRun",
+						"required": true,
+						"description": "Current pinned scope, model adapters and shared scheduling context."
+					},
+					{
+						"name": "planContracts.goal",
+						"type": "string",
+						"required": true,
+						"description": "Feature objective covered by the plan."
+					},
+					{
+						"name": "planContracts.streaming",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether to publish shapes in parallel from the fixed registered edges."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planContracts",
+						"type": "Promise<{ map: ModuleMap; shapes?: PublishedShapes }>",
+						"description": "The validated candidate role map and any owner shapes produced concurrently."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects for a missing or repeated roster ordinal, dependency cycle or unavailable required owner shape."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "reviewBenchmark",
 				"inputs": [
 					{
@@ -2459,6 +2628,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.development-tooling-contracts-command-contracts-types",
 			"via": "import",
 			"origin": "derived"
@@ -2479,7 +2653,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.agents-providers-completion-hooks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-analytics",
 			"via": "import",
 			"origin": "derived"
 		},

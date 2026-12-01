@@ -114,21 +114,44 @@ function boundedSonnet(
 	request: ModelRequest,
 	timeoutMs: number
 ): Promise<ModelResult> {
-	const deadline = AbortSignal.timeout(timeoutMs);
-	const signal = AbortSignal.any([request.signal, deadline]);
+	const timed = new AbortController();
+	const signal = AbortSignal.any([request.signal, timed.signal]);
 	return new Promise((resolve, reject) => {
-		const abort = () =>
-			reject(
-				request.signal.aborted
-					? request.signal.reason
-					: new SonnetCallTimeout('Sonnet exceeded its call deadline.')
+		const limit = setTimeout(
+			() => timed.abort(new SonnetCallTimeout('Sonnet exceeded its call deadline.')),
+			timeoutMs
+		);
+		let idle: ReturnType<typeof setTimeout> | undefined;
+		const onOutput = () => {
+			if (signal.aborted) return;
+			clearTimeout(idle);
+			idle = setTimeout(
+				() =>
+					timed.abort(new SonnetCallTimeout('Sonnet produced no stream output for 30 seconds.')),
+				30_000
 			);
+		};
+		const cleanup = () => {
+			clearTimeout(limit);
+			clearTimeout(idle);
+			signal.removeEventListener('abort', abort);
+		};
+		const abort = () => {
+			cleanup();
+			reject(signal.reason);
+		};
 		signal.addEventListener('abort', abort, { once: true });
 		void Promise.resolve()
-			.then(() => model({ ...request, signal }))
-			.then(resolve, reject)
-			.finally(() => {
-				signal.removeEventListener('abort', abort);
-			});
+			.then(() => model({ ...request, signal, onOutput }))
+			.then(
+				(result) => {
+					cleanup();
+					resolve(result);
+				},
+				(error) => {
+					cleanup();
+					reject(error);
+				}
+			);
 	});
 }

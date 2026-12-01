@@ -3,6 +3,8 @@ import {
 	TaskQueueContentionError,
 	type ModuleTask
 } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
+import { ModuleCompletionWorkspacePool } from '../../src/services/agents-providers/completion-hooks/ModuleCompletionWorkspacePool';
+import { ModuleTaskAnalyticsService } from '../../src/services/agents-providers/ModuleTaskAnalyticsService';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../src/services/agents-providers/ModuleTaskWorkerService';
 import { appendEvent } from './pipelineArtifacts';
@@ -15,8 +17,9 @@ export function compactPool(options: CompactBuildOptions): CompactPool {
 	const workers = pipelinePool(width);
 	const claims = pipelinePool(Math.min(width, 4));
 	const queue = new ModuleTaskService(options.root);
+	const workspaces = new ModuleCompletionWorkspacePool();
 	let serial = 0;
-	return (task) => {
+	const launch = (task: ModuleTask) => {
 		if (!serial)
 			appendEvent(options.out, {
 				event: 'build-pool',
@@ -24,16 +27,42 @@ export function compactPool(options: CompactBuildOptions): CompactPool {
 				activeLimit: width
 			});
 		const worker = 'compact-' + ++serial;
-		return workers(() => buildWithRetry(task, worker, options, claims, queue), false);
+		return workers(
+			() => buildWithRetry(task, worker, options, { claims, queue, workspaces }),
+			false
+		);
 	};
+	return Object.assign(launch, {
+		async close() {
+			const cleared = performance.now();
+			await workspaces.close();
+			const cleanupMs = Math.round(performance.now() - cleared);
+			if (!serial) return;
+			const analytics = performance.now();
+			const analyticsEvents = await new ModuleTaskAnalyticsService().sync(options.root);
+			appendEvent(options.out, {
+				event: 'build-batch-finalized',
+				cleanupMs,
+				analyticsEvents,
+				analyticsMs: Math.round(performance.now() - analytics)
+			});
+		}
+	});
 }
 
 async function buildWithRetry(
 	task: ModuleTask,
 	worker: string,
 	options: CompactBuildOptions,
-	claims: ReturnType<typeof pipelinePool>,
-	queue: ModuleTaskService
+	{
+		claims,
+		queue,
+		workspaces
+	}: {
+		claims: ReturnType<typeof pipelinePool>;
+		queue: ModuleTaskService;
+		workspaces: ModuleCompletionWorkspacePool;
+	}
 ): Promise<string> {
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		options.signal.throwIfAborted();
@@ -45,7 +74,7 @@ async function buildWithRetry(
 			attempt,
 			atMs: started
 		});
-		const result = await startClaim(task, worker, options, claims, signal);
+		const result = await startClaim(task, worker, { options, claims, workspaces, signal });
 		appendEvent(options.out, {
 			event: 'build-result',
 			unit: task.module.id,
@@ -57,7 +86,7 @@ async function buildWithRetry(
 		if (result.status !== 'failed' || attempt === 2 || options.signal.aborted) return result.status;
 		if ('result' in result && result.result.error?.includes('provider limit'))
 			await Bun.sleep(12_000 + Math.random() * 12_000);
-		await queue.retry(task.id);
+		await queue.retry(task.id, true);
 	}
 	throw new Error('Compact build exhausted its retry.');
 }
@@ -65,9 +94,17 @@ async function buildWithRetry(
 async function startClaim(
 	task: ModuleTask,
 	id: string,
-	options: CompactBuildOptions,
-	claims: ReturnType<typeof pipelinePool>,
-	signal: AbortSignal
+	{
+		options,
+		claims,
+		signal,
+		workspaces
+	}: {
+		options: CompactBuildOptions;
+		claims: ReturnType<typeof pipelinePool>;
+		signal: AbortSignal;
+		workspaces: ModuleCompletionWorkspacePool;
+	}
 ) {
 	let result: ReturnType<ModuleTaskWorkerService['once']> | undefined;
 	await claims(async () => {
@@ -84,7 +121,13 @@ async function startClaim(
 				}
 			},
 			options.item,
-			{ allowTaskChecks: true, taskId: task.id }
+			{
+				allowTaskChecks: true,
+				taskId: task.id,
+				completionWorkspaces: workspaces,
+				deferAnalytics: true,
+				reuseDeclaredCoverage: true
+			}
 		);
 		result = runOnce(worker, id, task.module.id, signal);
 		void result.then(release, release);

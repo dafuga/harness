@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { retryTimedModel } from './checkedCall';
 import { incomingBoundaries } from './peerHandoffs';
 import { compactPlanPrompt, planPrompt } from './modelPrompts';
 import { compactPlanSchema, moduleMapSchema } from './pipelineSchemas';
@@ -12,12 +13,16 @@ export async function planContracts(
 	streaming: boolean
 ): Promise<{ map: ModuleMap; shapes?: PublishedShapes }> {
 	if (!streaming) {
-		const proposed = await run.call('plan', moduleMapSchema, planPrompt(run.scope, goal));
+		const proposed = await retryTimedModel(run, 'plan', () =>
+			run.call('plan', moduleMapSchema, planPrompt(run.scope, goal))
+		);
 		return { map: retainExternalBoundaries(proposed, run.scope) };
 	}
 	const graph = registeredGraph(run);
 	const ordered = validateMap(graph, run.scope);
-	const proposed = run.call('plan', compactPlanSchema, compactPlanPrompt(run.scope, goal));
+	const proposed = retryTimedModel(run, 'plan', () =>
+		run.call('plan', compactPlanSchema, compactPlanPrompt(run.scope, goal))
+	);
 	const shapes = publishShapes(incomingBoundaries(ordered), [], run);
 	const [roles, owners] = await Promise.allSettled([proposed, shapes]);
 	if (roles.status === 'rejected') throw roles.reason;

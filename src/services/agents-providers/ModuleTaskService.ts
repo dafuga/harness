@@ -24,6 +24,7 @@ import { ModuleTaskAnalyticsService } from './ModuleTaskAnalyticsService';
 /** Admit immutable feature context and wanted contracts before work is eligible for pickup. */
 export class ModuleTaskService {
 	readonly repository: ModuleTaskRepository;
+	private registry?: { revision: string; units: Promise<Map<string, ComponentManifest>> };
 	constructor(private readonly root = process.cwd()) {
 		this.repository = new ModuleTaskRepository(root);
 	}
@@ -54,16 +55,30 @@ export class ModuleTaskService {
 		const tree = await CommitTreeAdapter.open(this.root, 'HEAD');
 		if (expectedRevision && tree.revision !== expectedRevision)
 			throw new ExpectedCliError('The planned task source commit has changed.');
-		const units = await new UnitRegistryRepository(this.root).read(tree);
-		const active = new Map(
-			units.manifests.filter((unit) => unit.status === 'active').map((unit) => [unit.id, unit])
-		);
+		const active = await this.activeUnits(tree);
 		const recorded = await this.repository.update(
 			(queue) =>
 				entries.map((entry) => admitTask(queue, entry, active.get(entry.module), tree.revision)),
 			tree.revision
 		);
 		return { tasks: recorded.value, commit: recorded.commit };
+	}
+	private activeUnits(tree: CommitTreeAdapter) {
+		if (this.registry?.revision === tree.revision) return this.registry.units;
+		const units = new UnitRegistryRepository(this.root)
+			.read(tree)
+			.then(
+				({ manifests }) =>
+					new Map(
+						manifests.filter((unit) => unit.status === 'active').map((unit) => [unit.id, unit])
+					)
+			);
+		const entry = { revision: tree.revision, units };
+		this.registry = entry;
+		void units.catch(() => {
+			if (this.registry === entry) this.registry = undefined;
+		});
+		return units;
 	}
 	async list() {
 		const snapshot = await this.repository.read();
@@ -90,7 +105,7 @@ export class ModuleTaskService {
 		const selection = taskSelection(task, claudeOnly);
 		return { prompt: moduleTaskPrompt(task, commit), selection };
 	}
-	async retry(id: string) {
+	async retry(id: string, deferAnalytics: boolean = false) {
 		const owner = await this.repository.owner();
 		const result = await this.repository.update((queue) =>
 			recoverTask(
@@ -98,7 +113,7 @@ export class ModuleTaskService {
 				owner.workspace
 			)
 		);
-		await new ModuleTaskAnalyticsService().sync(this.root);
+		if (!deferAnalytics) await new ModuleTaskAnalyticsService().sync(this.root);
 		return result;
 	}
 	review(id: string, input: unknown) {

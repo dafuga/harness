@@ -45,5 +45,6 @@ export type FileCoverage = Partial<Record<'lines' | 'functions' | 'branches', Co
 export interface ModuleMeasurement {
 	bytes: { source: number; tests: number };
 	testExitCode?: number;
+	testDurationMs?: number;
 	coverage?: Record<string, FileCoverage>;
 }

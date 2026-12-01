@@ -214,4 +214,5 @@ test('CLI installs module foundations and generates their declared resources', a
 	}
 }, 600_000);
 import './completion-hooks.cases';
+import './completion-pool.cases';
 import './completion-measurement.cases';

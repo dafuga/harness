@@ -24,6 +24,7 @@ export async function runCompactBuildCommand(
 		if (outcomes.some((outcome) => outcome.status === 'rejected' || outcome.value !== 'review'))
 			process.exitCode = 1;
 	} finally {
+		await launch.close();
 		process.removeListener('SIGTERM', cancel);
 		await writePipelineCosts(out).catch(() =>
 			console.error('Unable to write pipeline cost receipts.')

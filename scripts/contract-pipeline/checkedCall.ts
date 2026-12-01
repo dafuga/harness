@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { SonnetCallTimeout } from './modelCalls';
 import type { z } from 'zod';
 import type { PipelineRun, Stage, WriterEffort } from './pipeline.types';
 
@@ -15,19 +16,27 @@ export async function checkedCall<T>(
 	run: PipelineRun
 ): Promise<T> {
 	const { stage, unit, unitCount, effort, prompt, schema, check } = request;
-	const first = await run.call(stage, schema, prompt, unit, { unitCount, effort });
+	const first = await retryTimedModel(
+		run,
+		stage,
+		() => run.call(stage, schema, prompt, unit, { unitCount, effort }),
+		unit
+	);
 	try {
 		check(first);
 		return first;
 	} catch (error) {
 		const reason = error instanceof Error ? error.message : String(error);
 		run.record({ event: 'checker-rejected', stage, unit, effort, reason });
-		const revised = await run.call(
+		const revised = await retryTimedModel(
+			run,
 			stage,
-			schema,
-			prompt + '\nCorrect this exact checker error: ' + reason,
-			unit,
-			{ unitCount, effort }
+			() =>
+				run.call(stage, schema, prompt + '\nCorrect this exact checker error: ' + reason, unit, {
+					unitCount,
+					effort
+				}),
+			unit
 		);
 		try {
 			check(revised);
@@ -51,4 +60,19 @@ export async function completeJobs<T>(jobs: Promise<T>[]): Promise<T[]> {
 		if (result.status === 'rejected') throw result.reason;
 		return result.value;
 	});
+}
+
+export async function retryTimedModel<T>(
+	run: PipelineRun,
+	stage: Stage,
+	call: () => Promise<T>,
+	unit?: string
+): Promise<T> {
+	try {
+		return await call();
+	} catch (error) {
+		if (!(error instanceof SonnetCallTimeout)) throw error;
+		run.record({ event: 'model-retry', stage, unit });
+		return call();
+	}
 }

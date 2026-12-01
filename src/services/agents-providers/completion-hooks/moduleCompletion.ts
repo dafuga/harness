@@ -1,5 +1,5 @@
 // @harness-uid u_xghv2ih7cg
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
@@ -8,6 +8,7 @@ import type { TaskRunInput } from '../../../repositories/agents-providers/Module
 import { taskWrites } from '../module-task-worker-service/taskClaim';
 import { ModuleTaskWorktreeAdapter } from '../../../adapters/agents-providers/ModuleTaskWorktreeAdapter';
 import { assessReduction, measureBaseline, verificationOnlyReduction } from './assessReduction';
+import { openCompletionCandidate } from './ModuleCompletionWorkspacePool';
 import { CompletionCheckError } from './CompletionCheckError';
 import { loadCompletionConfig } from './completionConfig';
 import {
@@ -71,24 +72,20 @@ async function withModuleCandidate(
 		result.sourceCommit ?? input.task.sourceCommit
 	);
 	const directory = await mkdtemp(join(tmpdir(), 'harness-module-completion-'));
-	const scratch = new GitAdapter(join(await realpath(directory), 'worktree'));
-	let added = false;
 	try {
-		await owner.run([
-			'-c',
-			'core.hooksPath=/dev/null',
-			'worktree',
-			'add',
-			'--detach',
-			scratch.root,
-			base
-		]);
-		added = true;
-		await input.prepare?.(scratch.root);
-		const candidate = { scratch, input, base, verification, reportDirectory: directory };
-		await reviewModule(candidate, check, receipt);
+		const lease = await (input.context.workspacePool?.acquire(owner, base) ??
+			openCompletionCandidate(owner, base, directory));
+		try {
+			await input.prepare?.(lease.scratch.root);
+			await reviewModule(
+				{ scratch: lease.scratch, input, base, verification, reportDirectory: directory },
+				check,
+				receipt
+			);
+		} finally {
+			await lease.release();
+		}
 	} finally {
-		if (added) await owner.run(['worktree', 'remove', '--force', scratch.root]);
 		await rm(directory, { recursive: true, force: true });
 	}
 }
@@ -109,7 +106,8 @@ async function reviewModule(
 		source,
 		tests,
 		command: candidate.verification,
-		signal: context.signal
+		signal: context.signal,
+		declaredCoverage: context.declaredCoverage
 	};
 	if (measured) {
 		const readable = await measureBaseline(candidate, receipt, measure);

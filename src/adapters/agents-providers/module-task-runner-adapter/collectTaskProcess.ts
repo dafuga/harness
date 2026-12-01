@@ -28,7 +28,7 @@ export function collectTaskProcess(
 		meter.event(line);
 		if (input.provider === 'claude') controller.sample();
 	});
-	const output = captureOutput(child);
+	const output = captureOutput(child, input.onOutput);
 	child.stderr.resume();
 	child.stdin.on('error', () => {});
 	return awaitSettlement(child, input, {
@@ -41,7 +41,7 @@ export function collectTaskProcess(
 	});
 }
 
-function captureOutput(child: TaskChild) {
+function captureOutput(child: TaskChild, onOutput?: () => void) {
 	const decoder = new StringDecoder('utf8');
 	const limit = parsePositiveIntegerEnvironmentValue(process.env.HARNESS_TASK_OUTPUT_BYTES, 8e6);
 	let stdout = '';
@@ -49,7 +49,14 @@ function captureOutput(child: TaskChild) {
 	child.stdout.on('data', (chunk: Buffer) => {
 		if (overflow) return;
 		stdout += decoder.write(chunk);
-		if (stdout.length <= limit) return;
+		if (stdout.length <= limit) {
+			try {
+				onOutput?.();
+			} catch {
+				/* A progress observer cannot swallow the output or exit. */
+			}
+			return;
+		}
 		overflow = true;
 		killGroup(child);
 	});

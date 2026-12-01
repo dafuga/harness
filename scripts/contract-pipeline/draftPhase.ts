@@ -125,7 +125,12 @@ async function writeAndReview(
 			resume: sessionId
 		}
 	);
-	run.record({ event: 'self-review-changes', unit: unit.id, units: changes.map(({ id }) => id) });
+	run.record({
+		event: 'self-review-changes',
+		unit: unit.id,
+		changeCount: changes.length,
+		units: changes.map(({ id }) => id)
+	});
 	return mergeChanges(ids, first.changes, changes).map(({ draft }) => draft);
 }
 

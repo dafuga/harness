@@ -40,6 +40,7 @@ export interface PipelineOptions {
 	compareWriterEffort?: boolean;
 	writerPriority?: Record<string, number>;
 	verificationFiles?: Record<string, string[]>;
+	verificationCommand?: string[];
 	out: string;
 	signal: AbortSignal;
 }
@@ -52,6 +53,7 @@ export interface ModelRequest {
 	sharedPromptFile?: string;
 	effort?: WriterEffort;
 	resume?: string;
+	onOutput?: () => void;
 	budget: number;
 	signal: AbortSignal;
 }
@@ -137,7 +139,7 @@ export interface CompactBuildOptions {
 	signal: AbortSignal;
 }
 
-export type CompactPool = (task: ModuleTask) => Promise<string>;
+export type CompactPool = ((task: ModuleTask) => Promise<string>) & { close(): Promise<void> };
 
 export interface StreamingBuild {
 	locked(task: ModuleTaskInput): void;

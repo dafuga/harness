@@ -15,7 +15,7 @@ import { componentVersion } from '../src/utils/development-tooling/componentVers
 import { loadSide } from '../src/workflows/development-tooling/loadRevisions';
 import { VerificationRecordValidator } from '../src/validators/verification-evidence/VerificationRecordValidator';
 import { observedTaskOperation } from './support/taskProfiles';
-import { baselineRepo, type VerifyRepo } from './support/verifyRepo';
+import { baselineRepoWithRecord, type VerifyRepo } from './support/verifyRepo';
 
 /**
  * One checker may check the records of several commits: it answers each exactly as a checker made
@@ -25,9 +25,9 @@ const repos: VerifyRepo[] = [];
 afterEach(async () => Promise.all(repos.splice(0).map((repo) => repo.dispose())));
 
 test('a checker shared by the records of a chain answers as a fresh checker for each', async () => {
-	const repo = await baselineRepo();
+	const { repo, verified } = await baselineRepoWithRecord();
 	repos.push(repo);
-	const records = [await repo.verify()];
+	const records = [verified];
 	for (const [from, to] of [
 		['toLowerCase', 'toUpperCase'],
 		['toUpperCase', 'toLowerCase']

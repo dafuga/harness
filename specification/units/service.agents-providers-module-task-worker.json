@@ -12,6 +12,8 @@
 			"src/services/agents-providers/ModuleTaskWorkerService.ts",
 			"src/services/agents-providers/module-task-worker-service/QuotaFallback.ts",
 			"src/services/agents-providers/module-task-worker-service/WorkerOutsideModuleError.ts",
+			"src/services/agents-providers/module-task-worker-service/checkModuleTask.ts",
+			"src/services/agents-providers/module-task-worker-service/declaredCoverage.ts",
 			"src/services/agents-providers/module-task-worker-service/formatTaskWrites.ts",
 			"src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
 			"src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
@@ -33,6 +35,10 @@
 			"QuotaFallback.claudeOnly",
 			"QuotaFallback.after",
 			"WorkerOutsideModuleError",
+			"checkModuleTask",
+			"declaredCoverage",
+			"checkedTree",
+			"releaseDeclaredCoverage",
 			"formatTaskWrites",
 			"preflightClaim",
 			"defaultQuotaPauseMs",
@@ -53,6 +59,8 @@
 			"ProviderRejection",
 			"TaskDispatch",
 			"CheckedTask",
+			"TaskCheckOptions",
+			"CheckedModuleInput",
 			"workspacePreflight",
 			"taskBlockers"
 		]
@@ -138,6 +146,48 @@
 				"name": "QuotaFallback.after.retry",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "declaredCoverage.root",
+				"type": "string",
+				"required": true,
+				"description": "The owner checkout used to resolve the committed verification configuration."
+			},
+			{
+				"name": "declaredCoverage.task",
+				"type": "ModuleTask",
+				"required": true,
+				"description": "The admitted task and declared verification command."
+			},
+			{
+				"name": "declaredCoverage.revision",
+				"type": "string",
+				"required": true,
+				"description": "Pinned source or verified repair commit supplying the coverage command."
+			},
+			{
+				"name": "checkedTree.coverage",
+				"type": "DeclaredCoverage",
+				"required": true,
+				"description": "The report destination and checkout that owns the immutable checkpoint objects."
+			},
+			{
+				"name": "checkedTree.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git adapter rooted in the isolated task worktree."
+			},
+			{
+				"name": "checkedTree.task",
+				"type": "ModuleTask",
+				"required": true,
+				"description": "Admitted task with an exact working revision and writable scope."
+			},
+			{
+				"name": "releaseDeclaredCoverage.coverage",
+				"type": "DeclaredCoverage",
+				"required": true,
+				"description": "Temporary coverage files allocated for one task attempt."
 			},
 			{
 				"name": "formatTaskWrites.cwd",
@@ -226,6 +276,12 @@
 				"required": true
 			},
 			{
+				"name": "runTaskCheck.coverageReport",
+				"type": "string",
+				"required": false,
+				"description": "Optional LCOV destination passed only to a matched declared verification command."
+			},
+			{
 				"name": "taskCheckLoop.task",
 				"type": "ModuleTask",
 				"required": true
@@ -238,11 +294,6 @@
 			{
 				"name": "taskCheckLoop.result",
 				"type": "NonNullable<ModuleTask['result']>",
-				"required": true
-			},
-			{
-				"name": "taskCheckLoop.turn",
-				"type": "(input: TaskRunInput) => Promise<TaskExecution>",
 				"required": true
 			},
 			{
@@ -712,6 +763,18 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "checkModuleTask.check",
+				"type": "CheckedModuleInput",
+				"required": true,
+				"description": "Pinned module, runner and result state, process input, and optional verification and pooling policies."
+			},
+			{
+				"name": "taskCheckLoop.options",
+				"type": "TaskCheckOptions",
+				"required": true,
+				"description": "Provider turn callback and an optional tree-bound coverage capture for the declared verification command."
 			}
 		],
 		"outputs": [
@@ -1044,6 +1107,134 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "checkModuleTask",
+				"inputs": [
+					{
+						"name": "checkModuleTask.check",
+						"type": "CheckedModuleInput",
+						"required": true,
+						"description": "Pinned module, runner and result state, process input, and optional verification and pooling policies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkModuleTask",
+						"type": "Promise<void>",
+						"description": "Resolves after declared tests and completion checks have finished and current owned changes have been saved for review."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects on invalid coverage evidence setup, a provider or verification failure, or failed checkpoint preservation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "declaredCoverage",
+				"inputs": [
+					{
+						"name": "declaredCoverage.root",
+						"type": "string",
+						"required": true,
+						"description": "The owner checkout used to resolve the committed verification configuration."
+					},
+					{
+						"name": "declaredCoverage.task",
+						"type": "ModuleTask",
+						"required": true,
+						"description": "The admitted task and declared verification command."
+					},
+					{
+						"name": "declaredCoverage.revision",
+						"type": "string",
+						"required": true,
+						"description": "Pinned source or verified repair commit supplying the coverage command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "declaredCoverage",
+						"type": "Promise<DeclaredCoverage | undefined>",
+						"description": "A temporary report destination when the declared command matches the configured module verification."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects if the committed configuration or private coverage directory cannot be read or initialized."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkedTree",
+				"inputs": [
+					{
+						"name": "checkedTree.coverage",
+						"type": "DeclaredCoverage",
+						"required": true,
+						"description": "The report destination and checkout that owns the immutable checkpoint objects."
+					},
+					{
+						"name": "checkedTree.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git adapter rooted in the isolated task worktree."
+					},
+					{
+						"name": "checkedTree.task",
+						"type": "ModuleTask",
+						"required": true,
+						"description": "Admitted task with an exact working revision and writable scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkedTree",
+						"type": "Promise<string>",
+						"description": "The Git tree ID covering the current scoped changes plus the pinned source."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects if the checkout moved or changed files outside its admitted scope."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "releaseDeclaredCoverage",
+				"inputs": [
+					{
+						"name": "releaseDeclaredCoverage.coverage",
+						"type": "DeclaredCoverage",
+						"required": true,
+						"description": "Temporary coverage files allocated for one task attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "releaseDeclaredCoverage",
+						"type": "Promise<void>",
+						"description": "Resolves after removing the task-owned report directory."
+					}
+				],
+				"errors": [
+					{
+						"name": "Operational failure",
+						"type": "rejected",
+						"description": "Rejects if the private directory cannot be removed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "formatTaskWrites",
 				"inputs": [
 					{
@@ -1196,6 +1387,12 @@
 						"name": "runTaskCheck.signal",
 						"type": "AbortSignal",
 						"required": true
+					},
+					{
+						"name": "runTaskCheck.coverageReport",
+						"type": "string",
+						"required": false,
+						"description": "Optional LCOV destination passed only to a matched declared verification command."
 					}
 				],
 				"outputs": [
@@ -1226,9 +1423,10 @@
 						"required": true
 					},
 					{
-						"name": "taskCheckLoop.turn",
-						"type": "(input: TaskRunInput) => Promise<TaskExecution>",
-						"required": true
+						"name": "taskCheckLoop.options",
+						"type": "TaskCheckOptions",
+						"required": true,
+						"description": "Provider turn callback and an optional tree-bound coverage capture for the declared verification command."
 					}
 				],
 				"outputs": [
@@ -2016,6 +2214,11 @@
 		},
 		{
 			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-completion-hooks",
 			"via": "import",
 			"origin": "derived"
 		},

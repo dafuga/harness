@@ -8,7 +8,6 @@ import { ModuleTaskAnalyticsService } from './ModuleTaskAnalyticsService';
 import { dispatchTaskAttempt } from './module-task-worker-service/dispatchTaskAttempt';
 import {
 	taskWorkspace,
-	snapshotTaskWork,
 	prepareTaskWorkspace,
 	taskFrameInputs
 } from './module-task-worker-service/taskWorkspace';
@@ -22,7 +21,7 @@ import { ModuleTaskRepository } from '../../repositories/agents-providers/Module
 import { ModuleTaskService } from './ModuleTaskService';
 import { finishTask } from './module-task-worker-service/taskClaim';
 import { preflightClaim } from './module-task-worker-service/preflightClaim';
-import { taskCheckLoop } from './module-task-worker-service/taskCheckLoop';
+import { checkModuleTask } from './module-task-worker-service/checkModuleTask';
 import { QuotaFallback } from './module-task-worker-service/QuotaFallback';
 import type {
 	CheckedTask,
@@ -101,7 +100,7 @@ export class ModuleTaskWorkerService {
 		);
 		if (this.options.pruneWorktree && !result.error && result.checkpointCommit)
 			await pruneTaskWorktree(this.root, result.worktree);
-		await new ModuleTaskAnalyticsService().sync(this.root);
+		if (!this.options.deferAnalytics) await new ModuleTaskAnalyticsService().sync(this.root);
 		const status = result.error ? ('failed' as const) : ('review' as const);
 		return { status, task: task.id, result };
 	}
@@ -121,17 +120,19 @@ export class ModuleTaskWorkerService {
 			);
 	}
 	private async runChecked(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {
-		const completion = { runner: this.runner, signal: input.signal };
-		const error = await taskCheckLoop(task, input, result, async (turn) => {
-			const execution = await this.run(task, turn, { result, quota });
-			Object.assign(result, execution);
-			return result.executions.at(-1)!;
+		await checkModuleTask({
+			root: this.root,
+			task,
+			input,
+			result,
+			options: this.options,
+			runner: this.runner,
+			turn: async (turn) => {
+				const execution = await this.run(task, turn, { result, quota });
+				Object.assign(result, execution);
+				return result.executions.at(-1)!;
+			}
 		});
-		if (error) {
-			result.error = error;
-			result.failureCause = 'check';
-		}
-		await snapshotTaskWork(this.root, task, result, error ? undefined : completion);
 	}
 
 	private async run(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {

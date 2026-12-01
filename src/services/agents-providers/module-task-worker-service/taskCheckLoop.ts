@@ -1,4 +1,7 @@
 // @harness-uid u_b4uzqkb2i6
+import { rm } from 'node:fs/promises';
+import type { TaskCheckOptions } from './taskDispatch.types';
+import { checkedTree } from './declaredCoverage';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type {
 	ModuleTask,
@@ -17,8 +20,9 @@ export async function taskCheckLoop(
 	task: ModuleTask,
 	input: TaskRunInput,
 	result: NonNullable<ModuleTask['result']>,
-	turn: (input: TaskRunInput) => Promise<TaskExecution>
+	options: TaskCheckOptions
 ): Promise<string | undefined> {
+	const { turn, coverage } = options;
 	if (!task.check) {
 		await turn(input);
 		return undefined;
@@ -32,9 +36,20 @@ export async function taskCheckLoop(
 		const execution = await turn(current);
 		const changed = await taskWrites(git, expected);
 		await formatTaskWrites(input.cwd, changed, input.signal);
-		const { output, receipt } = await runTaskCheck(task.check, input.cwd, input.signal);
+		const tree = coverage && (await checkedTree(coverage, git, expected));
+		if (coverage) await rm(coverage.report, { force: true });
+		const { output, receipt } = await runTaskCheck(
+			task.check,
+			input.cwd,
+			input.signal,
+			coverage?.report
+		);
 		rounds.push(receipt);
-		await taskWrites(git, expected);
+		if (coverage && receipt.status === 'passed') {
+			const after = await checkedTree(coverage, git, expected);
+			if (tree === after)
+				coverage.proof = { tree: after, root: git.root, durationMs: receipt.durationMs };
+		} else await taskWrites(git, expected);
 		if (receipt.status === 'passed') return undefined;
 		if (receipt.status !== 'failed')
 			return `Declared task check ended with status ${receipt.status}.`;

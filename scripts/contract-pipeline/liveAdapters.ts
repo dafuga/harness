@@ -75,6 +75,7 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 			'--verbose',
 			'--output-format',
 			'stream-json',
+			...(request.onOutput ? ['--include-partial-messages'] : []),
 			'--model',
 			model,
 			'--effort',
@@ -106,7 +107,8 @@ async function askClaude(cwd: string, request: ModelRequest): Promise<ModelResul
 			intelligence,
 			cwd,
 			prompt: request.prompt,
-			signal: request.signal
+			signal: request.signal,
+			onOutput: request.onOutput
 		}
 	);
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');

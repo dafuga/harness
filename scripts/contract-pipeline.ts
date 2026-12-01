@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { GitAdapter } from '../src/adapters/git-source-history/GitAdapter';
+import { loadCompletionConfig } from '../src/services/agents-providers/completion-hooks/completionConfig';
 import { featureSchema } from '../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { liveAdapters } from './contract-pipeline/liveAdapters';
 import { loadScope, loadVerificationFiles } from './contract-pipeline/loadScope';
@@ -93,6 +95,10 @@ export async function runContractPipelineCommand(
 		const verificationFiles = values['verification-map']
 			? await loadVerificationFiles(cwd, scope, values['verification-map'])
 			: undefined;
+		const verificationCommand =
+			buildWorkers && verificationFiles
+				? (await loadCompletionConfig(new GitAdapter(cwd), scope.revision)).moduleVerification
+				: undefined;
 		const signal = controller.signal;
 		const timing = values['verification-timing'];
 		const writerPriority = timing
@@ -118,6 +124,7 @@ export async function runContractPipelineCommand(
 					parallel,
 					budget,
 					verificationFiles,
+					verificationCommand,
 					signal,
 					writerEffort,
 					compareWriterEffort: values['compare-writer-effort'],

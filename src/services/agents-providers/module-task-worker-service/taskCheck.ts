@@ -10,7 +10,8 @@ const logTailLength = 6000;
 export async function runTaskCheck(
 	check: NonNullable<ModuleTask['check']>,
 	cwd: string,
-	signal: AbortSignal
+	signal: AbortSignal,
+	coverageReport?: string
 ) {
 	const [program, ...args] = check.argv;
 	const startedAt = performance.now();
@@ -20,7 +21,10 @@ export async function runTaskCheck(
 			signal,
 			timeoutMs: check.timeoutMs ?? 180_000,
 			maxBuffer: 1024 * 1024,
-			env: { HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME }
+			env: {
+				HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME,
+				HARNESS_COMPLETION_LCOV: coverageReport
+			}
 		});
 		return {
 			receipt: {

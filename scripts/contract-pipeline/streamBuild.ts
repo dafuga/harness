@@ -70,7 +70,7 @@ export function streamBuild(
 			clearTimeout(scheduled);
 			flush();
 			await admissions;
-			const results = await Promise.all(outcomes);
+			const results = await Promise.all(outcomes).finally(() => launch.close());
 			const reviewed = results.filter((result) => result === 'review').length;
 			appendEvent(options.out, { event: 'build-finished', tasks: results.length, reviewed });
 			if (problem) throw problem;

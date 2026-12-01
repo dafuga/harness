@@ -15,13 +15,25 @@ export async function moduleCompletionMeasurement(
 	reportDir: string,
 	record: (reading: ModuleMeasurement) => void
 ) {
-	const { git, source, tests, command, signal } = input;
+	const { git, source, tests, command, signal, declaredCoverage } = input;
 	const reading: ModuleMeasurement = { bytes: await moduleFileBytes(git, commit, source, tests) };
 	record(reading);
 	if (!tests.length || (tests.some((path) => !/\.(test|spec)\.[jt]sx?$/.test(path)) && !command))
 		throw new CompletionCheckError(
 			'Declare runnable verificationFiles or configure moduleVerification.'
 		);
+	signal.throwIfAborted();
+	const proof = declaredCoverage?.proof;
+	if (proof && (await git.run(['rev-parse', commit + '^{tree}'])) === proof.tree) {
+		try {
+			reading.coverage = lcovCoverage(await readLcov(declaredCoverage.report), proof.root, source);
+			reading.testExitCode = 0;
+			reading.testDurationMs = proof.durationMs;
+			return reading;
+		} catch (error) {
+			if (!(error instanceof CompletionCheckError)) throw error;
+		}
+	}
 	const report = join(reportDir, 'lcov.info');
 	const [program, ...args] = command
 		? command.flatMap((arg) => (arg === '{tests}' ? tests.map((path) => './' + path) : [arg]))
@@ -34,13 +46,15 @@ export async function moduleCompletionMeasurement(
 				reportDir,
 				...tests.map((path) => './' + path)
 			];
+	const started = performance.now();
 	const result = await new BoundedCommandAdapter().run(program, args, {
 		cwd: git.root,
 		signal,
-		timeoutMs: 180_000,
+		timeoutMs: declaredCoverage?.timeoutMs ?? 180_000,
 		env: { HARNESS_COMPLETION_LCOV: report }
 	});
 	reading.testExitCode = result.code;
+	reading.testDurationMs = Math.round(performance.now() - started);
 	if (result.code !== 0) throw new CompletionCheckError('Module verification tests failed.');
 	reading.coverage = lcovCoverage(await readLcov(report), git.root, source);
 	return reading;

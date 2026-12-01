@@ -71,14 +71,21 @@ export function lockedTask(
 	options: PipelineOptions,
 	index: number
 ): ModuleTaskInput {
-	const { feature, verificationFiles } = options;
+	const { feature, verificationFiles, verificationCommand } = options;
+	const tests = verificationFiles?.[unit.id];
+	const argv =
+		tests &&
+		verificationCommand?.flatMap((arg) =>
+			arg === '{tests}' ? tests.map((path) => './' + path) : [arg]
+		);
 	return taskInputSchema.parse({
 		id: `${feature.id}.${index + 1}`,
 		feature: feature.id,
 		title: 'Implement ' + unit.id,
 		module: unit.id,
 		moduleGoal: unit.responsibility,
-		verificationFiles: verificationFiles?.[unit.id],
+		verificationFiles: tests,
+		check: argv ? { argv } : undefined,
 		wantedContract: draft.contract,
 		instructions: implementationInstructions(unit, draft),
 		model: 'claude-haiku-5-5',

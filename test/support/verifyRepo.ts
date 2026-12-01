@@ -93,8 +93,14 @@ export class PreparationFailed extends Error {
  * commit.
  */
 export async function baselineRepo(
-	extend: (repo: VerifyRepo) => Promise<void> = () => Promise.resolve()
+	extend?: (repo: VerifyRepo) => Promise<void>
 ): Promise<VerifyRepo> {
+	return (await baselineRepoWithRecord(extend)).repo;
+}
+
+export async function baselineRepoWithRecord(
+	extend: (repo: VerifyRepo) => Promise<void> = () => Promise.resolve()
+): Promise<{ repo: VerifyRepo; verified: VerifyOutcome }> {
 	const project = await unitProject('lib');
 	const repo = repoAt(project.root);
 	for (const [path, contents] of Object.entries(fixtureSources)) await repo.write(path, contents);
@@ -120,7 +126,7 @@ export async function baselineRepo(
 	const prepared = await repo.verify();
 	if (prepared.exitCode !== 0 || prepared.record.failures.length > 0)
 		throw new PreparationFailed(repo, prepared);
-	return repo;
+	return { repo, verified: prepared };
 }
 
 /** An independent copy of a prepared repository, including its scratch records. */
