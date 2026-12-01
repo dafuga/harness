@@ -136,3 +136,27 @@ extension BrokerClient {
         return response.mimeType == "text/html" && [200, 401, 403].contains(response.statusCode)
     }
 }
+
+public enum DecisionKeyRoute {
+    @MainActor
+    public static func perform<T>(
+        isConfirmed: () throws -> Bool, confirm: () throws -> Void,
+        enrol: @MainActor () async throws -> Void,
+        withDecisionKey: @MainActor () async throws -> T,
+        withSigningKey: @MainActor () async throws -> T
+    ) async throws -> T {
+        func enrolOnce() async throws {
+            do { try await enrol() } catch BrokerError.http(409) {}
+        }
+        if try !isConfirmed() {
+            try confirm()
+            try await enrolOnce()
+        }
+        do {
+            return try await withDecisionKey()
+        } catch BrokerError.http(428) {
+            try await enrolOnce()
+            return try await withDecisionKey()
+        }
+    }
+}

@@ -107,14 +107,22 @@ test('decisions require a distinct enrolled decision key and reject the polling 
 		)
 	).not.toThrow();
 
+	// Until a device is pinned with a decision key, its existing key still decides.
 	const legacy = setup('approver', false);
+	const unpinnedNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
+	expect(() =>
+		legacy.devices.authenticateDecision(
+			legacy.phone.decide(origin, unpinnedNonce, deny, binding, 'decision'),
+			binding
+		)
+	).toThrow('invalid or expired');
 	const legacyNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
 	expect(() =>
 		legacy.devices.authenticateDecision(
 			legacy.phone.decide(origin, legacyNonce, deny, binding, 'polling'),
 			binding
 		)
-	).toThrow('Decision key is not enrolled');
+	).not.toThrow();
 
 	expect(
 		() =>
