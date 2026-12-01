@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-01T02:38:49.893Z","name":"frozen-haiku-candidate-handoff","goal":"Verify a Haiku test candidate even when the author cannot execute Vitest and preserve the real failure reason.","template":"bug-fix","templateLineage":["bug-fix"]}
