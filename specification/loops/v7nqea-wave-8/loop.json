@@ -1,0 +1,69 @@
+{
+	"name": "v7nqea-wave-8",
+	"goal": "Reproduce each reported defect on main, repair confirmed failures, and verify unchanged focused cases and similar sites",
+	"createdAt": "2026-11-30T23:20:25.950Z",
+	"updatedAt": "2026-11-30T23:53:49.162Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:24:58.980Z",
+			"evidence": "Tracker notes enumerate 13 reports. Confirmed failures in API, service, CLI and application data paths with disposable fixtures; quota transcript files have a conflicting area claim."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:25:00.542Z",
+			"evidence": "Twelve existing cases now cover text flags, inherited keys, remote host boundaries, malformed first canvas, failed sharing and rename, overlapping refreshes, backpressure, linked preference, config errors, lock contention and zero outstanding canary surfaces."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:26:39.999Z",
+			"evidence": "Committed exact red checkpoint 9a15dae365. Twelve failing cases across root (7), desktop (4), Hub (1) with product assertions; 56 other cases passed."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:27:03.992Z",
+			"evidence": "Applied small fixes at the reported call sites, reusing an existing advisory lease for serialized stale lock recovery. Test files are unchanged after 9a15dae365."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:53:13.381Z",
+			"evidence": "The unchanged focused regression command passed all 68 cases on d9acc29705 after 12 intended failures on 9a15dae365."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-30T23:53:49.162Z",
+			"evidence": "siblings-a4afd186-7764-42ff-acf8-1b61f39ef245.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
