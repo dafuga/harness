@@ -1,10 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerHostWork } from '../../../utils/projects-sessions/trackerHostWork.types';
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
-import type { TrackerDispatchSchedulerService } from '../TrackerDispatchSchedulerService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import type { TrackerMachineService } from '../TrackerMachineService';
 import type { TrackerFleetReport } from '../TrackerMachineService.types';
 import { localCheckWaitProofs } from './trackerCheckWaitEvidence';
 import { trackerMachineWaitRows } from './trackerMachineWaitRows';
@@ -32,13 +30,16 @@ export function composeTrackerTelemetry(
 	if (!hub) return { tick: undefined, samples: undefined };
 	let samples: readonly unknown[] = [];
 	const exchanges = links.map((link) =>
-		telemetryExchange({ store, runs, options, ...parts, link, reportChecks: link === hub }, (received) => {
-			// Only the hub has the fleet view; a Mac peer answers with run history alone.
-			if (link !== hub) return;
-			samples = received;
-			machines.ingest(received as readonly TrackerFleetReport[]);
-			options.dispatch?.telemetry?.onMachines?.(samples);
-		})
+		telemetryExchange(
+			{ store, runs, options, ...parts, link, reportChecks: link === hub },
+			(received) => {
+				// Only the hub has the fleet view; a Mac peer answers with run history alone.
+				if (link !== hub) return;
+				samples = received;
+				machines.ingest(received as readonly TrackerFleetReport[]);
+				options.dispatch?.telemetry?.onMachines?.(samples);
+			}
+		)
 	);
 	// Links report independently, so a hub that is slow or down cannot hold back the Mac peer.
 	const tick = async (signal: AbortSignal) => {
@@ -63,12 +64,9 @@ function telemetryExchange(
 		store: TrackerPersistenceService;
 		runs: TrackerRunReadRepository;
 		options: TrackerNativeRuntimeOptions;
-		machines: TrackerMachineService;
-		scheduler?: TrackerDispatchSchedulerService;
-		quotaUsage?: TrackerTelemetryParts['quotaUsage'];
 		link: NonNullable<TrackerNativeRuntimeOptions['links']>[number];
 		reportChecks: boolean;
-	},
+	} & Pick<TrackerTelemetryParts, 'machines' | 'scheduler' | 'quotaUsage'>,
 	onMachines: (machines: readonly unknown[]) => void
 ) {
 	const now = options.now ?? Date.now;
