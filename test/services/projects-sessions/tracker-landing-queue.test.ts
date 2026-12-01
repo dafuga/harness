@@ -1,10 +1,14 @@
 import { contestedLanding } from '../../support/trackerLandingAuthority';
+import { measureWorkload } from '../../support/measureWorkload';
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi, onTestFinished } from 'vitest';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { trackerLandingAuthority } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
+import {
+	trackerLandingAuthority,
+	trackerReplayFreezeAlerts
+} from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import {
 	reconcileLanding,
 	trackerLandPull
@@ -29,8 +33,9 @@ function queueFixture(node = 'hub') {
 	return {
 		store,
 		port: trackerLandingAuthority(store, () => now),
-		advance: () => {
-			now += 130000;
+		clock: () => now,
+		advance: (elapsed = 130000) => {
+			now += elapsed;
 		}
 	};
 }
@@ -83,22 +88,50 @@ test('the first ticket owns the repo across hosts and an uncertain merge never t
 	expect(port({ ...a, action: 'release' }, 'first').allowed).toBe(true);
 	expect(port({ ...b, action: 'wait' }, 'second').allowed).toBe(true);
 });
-test('a pinned replay excludes other landings across hosts until its owner thaws it', () => {
-	const { port, advance } = queueFixture();
-	const landing = { id, pr, repo, ticket: randomUUID() };
-	const replay = { id, repo, ticket: randomUUID(), base };
-	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
-	expect(port({ ...replay, action: 'freeze' }, 'second').allowed).toBe(true);
-	expect(port({ ...landing, action: 'renew' }, 'first').reason).toContain('frozen');
-	expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(false);
-	expect(port({ ...replay, action: 'freeze', base: head }, 'third').allowed).toBe(false);
+test('a pinned replay excludes other landings across hosts until its owner thaws it', () =>
+	measureWorkload('service.projects-sessions-tracker-hub-sync', 'release-replay-freeze', () => {
+		const { port, advance } = queueFixture();
+		const landing = { id, pr, repo, ticket: randomUUID() };
+		const replay = { id, repo, ticket: randomUUID(), base };
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+		expect(port({ ...replay, action: 'freeze' }, 'second')).toMatchObject({
+			allowed: true,
+			freezeTicket: replay.ticket
+		});
+		expect(port({ ...replay, action: 'freeze', ticket: randomUUID() }, 'third')).toMatchObject({
+			allowed: true,
+			freezeTicket: replay.ticket
+		});
+		expect(
+			port({ ...landing, repo: 'other/project', ticket: randomUUID(), action: 'wait' }, 'first')
+				.allowed
+		).toBe(true);
+		expect(port({ ...replay, action: 'thaw', ticket: randomUUID() }, 'second').allowed).toBe(false);
+		expect(port({ ...landing, action: 'renew' }, 'first').reason).toContain('frozen');
+		expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(false);
+		expect(port({ ...replay, action: 'freeze', base: head }, 'third').allowed).toBe(false);
+		advance();
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(false);
+		expect(port({ ...replay, id: 'another123', action: 'thaw' }, 'third').allowed).toBe(false);
+		expect(port({ ...replay, action: 'thaw' }, 'third').allowed).toBe(true);
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+		expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(true);
+		expect(port({ ...replay, action: 'freeze' }, 'second').reason).toContain('in flight');
+	}));
+test('a replay freeze raises one stable alert at 75 minutes until thaw', () => {
+	const { port, advance, clock, store } = queueFixture();
+	const request = { id, repo, ticket: randomUUID(), base };
+	port({ ...request, action: 'freeze' }, 'first');
+	const alerts = trackerReplayFreezeAlerts(store, clock);
+	advance(75 * 60_000 - 1);
+	expect(alerts()).toEqual([]);
+	advance(1);
+	const first = alerts();
+	expect(first).toMatchObject([{ item_id: id, kind: 'replay-freeze', at: clock() }]);
 	advance();
-	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(false);
-	expect(port({ ...replay, id: 'another123', action: 'thaw' }, 'third').allowed).toBe(false);
-	expect(port({ ...replay, action: 'thaw' }, 'third').allowed).toBe(true);
-	expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
-	expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(true);
-	expect(port({ ...replay, action: 'freeze' }, 'second').reason).toContain('in flight');
+	expect(trackerReplayFreezeAlerts(store, clock)()).toEqual(first);
+	port({ ...request, action: 'thaw' }, 'second');
+	expect(alerts()).toEqual([]);
 });
 test.each([2, 3])(
 	'main moving at read %i refuses the merge and frees the slot',

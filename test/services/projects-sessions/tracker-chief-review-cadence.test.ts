@@ -60,3 +60,40 @@ for (const kind of ['chief-review', 'chief-only-review', 'chief-review-emergency
 			),
 		25_000
 	);
+
+test(
+	'a replay overrun reaches Chief of Staff at night and the decision remains queued',
+	() =>
+		cosDeliveryFixture(({ store }) =>
+			withTempDir('hnt-replay-alert-', async (root) => {
+				const executable = join(root, 'tmux-fixture');
+				writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
+				writeFileSync(join(root, 'mode'), 'window-80x24');
+				const started = performance.now();
+				const clock = Date.UTC(2026, 11, 1, 0, 30);
+				const date = vi
+					.spyOn(Date, 'now')
+					.mockImplementation(() => clock + performance.now() - started);
+				try {
+					const driver = trackerWatchdogPort(
+						{ tmux: executable, chiefOfStaff: true },
+						'daniel-primary-mbp'
+					);
+					const signal = AbortSignal.timeout(22_000);
+					const queue = [
+						{ ...alert('chief-review', clock), id: 'held-ask', item_id: 'held100000' },
+						{ ...alert('replay-freeze', clock), id: 'replay', item_id: 'replay0000' }
+					];
+					await sendWatchdogAlerts(store, driver, queue, signal);
+					await sendWatchdogAlerts(store, driver, queue, signal);
+					const prompts = readCosPrompts(root);
+					expect(prompts).toHaveLength(1);
+					expect(prompts[0]).toContain('[replay]');
+					expect(prompts[0]).not.toContain('[held10]');
+				} finally {
+					date.mockRestore();
+				}
+			})
+		),
+	25_000
+);
