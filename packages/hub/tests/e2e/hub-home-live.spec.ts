@@ -2,6 +2,7 @@ import { expect, test } from '../../../../test/support/browserTest';
 import { column, needCards, openAsk } from './hub-home-click-through';
 import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture';
 import { homeData, mockup } from './hub-home-fixture-data';
+import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
 test.setTimeout(90000);
@@ -18,6 +19,7 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	if (mac.overview.status !== 'ready') throw new Error('Expected a ready Tracker fixture');
 	await linkedComputersFixture(page, mac);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(needCards(page)).toHaveCount(1);
 	await expect(page.getByRole('button', { name: /Sessions running/ })).toContainText(
 		String(mac.overview.liveSessions)
@@ -33,7 +35,7 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 		await page.screenshot({ path: test.info().outputPath('live-home.png'), fullPage: true });
 });
 
-test('with no Mac linked and nothing stored, Home asks to connect a Mac as the fallback', async ({
+test('with no Mac linked and nothing stored, Tasks asks to connect a Mac as the fallback', async ({
 	page
 }) => {
 	await hubHomeFixture(page, 'default');
@@ -41,6 +43,7 @@ test('with no Mac linked and nothing stored, Home asks to connect a Mac as the f
 		route.fulfill({ json: { granted: false, snapshot: null } })
 	);
 	await page.goto('/');
+	await openTasks(page);
 	await expect(page.getByRole('status').filter({ hasText: 'Connect your Mac' })).toContainText(
 		'same Google account'
 	);
@@ -63,6 +66,7 @@ test('with nothing stored on the Hub, a card answer goes to the linked Mac over 
 	const chats: unknown[] = [];
 	await linkedComputersFixture(page, fixture.snapshot, chats);
 	await page.goto('/');
+	await openTasks(page);
 	const panel = await openAsk(page, 'Chief of Staff');
 	await panel.getByRole('button', { name: new RegExp(asked.options[1].label) }).click();
 	await expect.poll(() => chats.length).toBe(1);
