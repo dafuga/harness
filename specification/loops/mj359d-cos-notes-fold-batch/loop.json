@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-notes-fold-batch",
 	"goal": "A waiting Chief of Staff message is retired when its item has a later note, one text sent to several items is delivered once naming them, and waiting routine messages go out several per send two minutes apart",
 	"createdAt": "2026-12-01T15:49:39.515Z",
-	"updatedAt": "2026-12-01T15:49:54.207Z",
+	"updatedAt": "2026-12-01T16:04:45.325Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:04:39.532Z",
+			"evidence": "loop record --phase red at 121bc62ccc: 'bunx vitest run test/services/projects-sessions/tracker-cos-freshness.test.ts test/services/projects-sessions/tracker-cos-batch.test.ts' failed 4 of 12 in a clean snapshot: the later-note message was sent (expected [ …(2) ] to deeply equal [ 'Blocked on the fixture repair.' ]), six same-text messages went out apart, and seven routine messages gave one send in three rounds (expected [ Array(1) ] to have a length of 3 but got 1)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:04:42.138Z",
+			"evidence": "455ffd7b76: trackerCosFreshness.ts retires a waiting message whose item has a non-watchdog note an hour or more later (questions exempt) and folds one text sent to several items into the first, naming the others (schema field also); trackerCosMessage.ts (moved from trackerWatchdogPort.ts) shares the 450 bytes between up to four routine previews; backlog wait 5 to 2 minutes. No test changed after the red commit."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T16:04:45.325Z",
+			"evidence": "loop record --phase green passed at 455ffd7b76 with the unchanged red command (tracker-cos-freshness 10 tests, tracker-cos-batch 2 tests). Also passing on the fix: tracker-cos-channel, tracker-cos-delivery, tracker-cos-acknowledged, tracker-chief-review-cadence, tracker-host-watchdog (41 tests in 7 files)."
 		},
 		{
 			"id": "siblings",
