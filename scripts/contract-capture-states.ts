@@ -1,6 +1,10 @@
 import { realpath } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { captureContractStates, type ThemeMode } from './contract-tester/captureStates';
+import {
+	captureContractStates,
+	captureExitCode,
+	type ThemeMode
+} from './contract-tester/captureStates';
 import { parseUnitFilter } from './contract-tester/shadowRouter';
 
 function parseThemes(raw?: string): ThemeMode[] | undefined {
@@ -19,12 +23,13 @@ export async function runCaptureStatesCli(args: string[]): Promise<number> {
 		options: {
 			out: { type: 'string' },
 			units: { type: 'string' },
-			themes: { type: 'string' }
+			themes: { type: 'string' },
+			'allow-skipped': { type: 'boolean' }
 		}
 	});
 	if (positionals.length !== 1 || !values.out) {
 		throw new Error(
-			'Usage: bun scripts/contract-capture-states.ts <contractOrTasksDir> --out <dir> [--units <file|csv>] [--themes light,dark]'
+			'Usage: bun scripts/contract-capture-states.ts <contractOrTasksDir> --out <dir> [--units <file|csv>] [--themes light,dark] [--allow-skipped]'
 		);
 	}
 	const root = await realpath(process.cwd());
@@ -33,7 +38,7 @@ export async function runCaptureStatesCli(args: string[]): Promise<number> {
 		themes: parseThemes(values.themes)
 	});
 	console.log(JSON.stringify(summaries, null, 2));
-	return summaries.some((s) => s.failed.length > 0) ? 1 : 0;
+	return captureExitCode(summaries, { allowSkipped: values['allow-skipped'] });
 }
 
 if (import.meta.main) {

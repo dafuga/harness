@@ -1,11 +1,14 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
-import ts from 'typescript';
+import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import type { FailureStage, LockedRow, RowShadowResult, ShadowVerdict } from './shadowTypes';
+import { ownedSource, readJsonPath, typeCheckSchema, type TypeCheckSpec } from './typeCheckSpec';
+import { compileProof } from './typeProgram';
+import { buildValueProof, judgeValueProof } from './typeValueProof';
 
-function typeRes(
-	ctx: { unitId: string; caseId: string },
+type Ctx = { unitId: string; caseId: string };
+
+export function typeRes(
+	ctx: Ctx,
 	verdict: ShadowVerdict,
 	reason: string,
 	stage?: FailureStage
@@ -25,126 +28,89 @@ export function isTypeOnlyModule(sourceFiles: string[]): boolean {
 	return true;
 }
 
-function extractExportedTypes(sourcePath: string): Set<string> {
-	const text = readFileSync(sourcePath, 'utf8');
-	const names = new Set<string>();
-	const regex = /^\s*export\s+(?:interface|type)\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
-	let match: RegExpExecArray | null;
-	while ((match = regex.exec(text))) names.add(match[1]);
-	return names;
-}
-
-function resolveSubjectType(subject?: string): string | null {
-	if (!subject) return null;
-	const root = subject.trim().split('.')[0]?.trim() ?? '';
-	return /^[A-Za-z_][A-Za-z0-9_]*$/.test(root) ? root : null;
-}
-
-function extractObjectLiteral(text: string): string | null {
-	const start = text.indexOf('{');
-	if (start === -1) return null;
-	let depth = 0;
-	for (let i = start; i < text.length; i++) {
-		if (text[i] === '{') depth++;
-		else if (text[i] === '}') {
-			depth--;
-			if (depth === 0) return text.slice(start, i + 1);
+/** Contract-level problems found from the row data alone, before compiling anything. */
+function rowDefect(ctx: Ctx, row: LockedRow, spec: TypeCheckSpec): RowShadowResult | null {
+	if (!('type' in spec)) return null;
+	if (spec.read && !spec.compiles) {
+		return typeRes(
+			ctx,
+			'contract-defect',
+			'A compiles:false row cannot read values.',
+			'bind/setup'
+		);
+	}
+	for (const entry of spec.read ?? []) {
+		const found = readJsonPath(spec.value, entry.path);
+		if (!found.found || !isDeepStrictEqual(found.value, entry.equals)) {
+			const reason = `typeCheck.read ${entry.path} does not equal ${JSON.stringify(entry.equals)} in typeCheck.value.`;
+			return typeRes(ctx, 'contract-defect', reason, 'bind/setup');
 		}
+	}
+	// What the row observes: the read values, or else whether the value compiles.
+	const observed = spec.read ? spec.read.map((entry) => entry.equals) : [spec.compiles];
+	const values = row.evidence?.values;
+	if (Array.isArray(values) && values.length > 0 && !isDeepStrictEqual(values, observed)) {
+		const reason = `typeCheck observes ${JSON.stringify(observed)} but evidence.values are ${JSON.stringify(values)}.`;
+		return typeRes(ctx, 'contract-defect', reason, 'bind/setup');
 	}
 	return null;
 }
 
-function checkTypeScriptSnippet(sourcePath: string, snippet: string): ts.Diagnostic[] {
-	const tempDir = mkdtempSync(join(tmpdir(), 'harness-type-proof-'));
-	const proofFile = join(tempDir, 'proof.ts');
-	try {
-		const relImport = resolve(sourcePath).replace(/\.ts$/, '');
-		writeFileSync(
-			proofFile,
-			`import type * as TargetTypes from ${JSON.stringify(relImport)};\n${snippet}\n`
-		);
-		const options: ts.CompilerOptions = {
-			noEmit: true,
-			strict: true,
-			skipLibCheck: true,
-			target: ts.ScriptTarget.ESNext,
-			module: ts.ModuleKind.ESNext,
-			moduleResolution: ts.ModuleResolutionKind.Bundler,
-			baseUrl: dirname(sourcePath)
-		};
-		const program = ts.createProgram([proofFile], options);
-		const sf = program.getSourceFile(proofFile);
-		return sf ? [...program.getSemanticDiagnostics(sf)] : [];
-	} finally {
-		rmSync(tempDir, { recursive: true, force: true });
+function parseSpec(ctx: Ctx, row: LockedRow): TypeCheckSpec | RowShadowResult {
+	const raw = row.typeCheck;
+	if (raw === undefined || raw === null) {
+		return typeRes(ctx, 'not-expressible', 'type row has no typeCheck data');
 	}
+	const parsed = typeCheckSchema.safeParse(raw);
+	if (!parsed.success) {
+		const reason = `typeCheck is malformed: ${parsed.error.issues.map((i) => i.message).join('; ')}`;
+		return typeRes(ctx, 'contract-defect', reason, 'bind/setup');
+	}
+	const throws = row.evidence?.throws;
+	if (throws !== undefined && throws !== null && throws !== false) {
+		return typeRes(ctx, 'not-expressible', 'A type row cannot expect a thrown error.');
+	}
+	return parsed.data;
 }
 
-function formatDiag(diags: ts.Diagnostic[]): string {
-	const first = diags[0];
-	return first
-		? `TS${first.code}: ${ts.flattenDiagnosticMessageText(first.messageText, ' ')}`
-		: 'no diagnostic';
-}
-
+/**
+ * Decides a type row from its `typeCheck` data only (free text is never read). Accepts every
+ * source file the unit owns; any compile error in those files refuses the row.
+ */
 export async function proveTypeOnlyRow(
 	unitId: string,
 	row: LockedRow,
-	sourcePath: string
+	unitSources: string | string[]
 ): Promise<RowShadowResult> {
+	const sources = Array.isArray(unitSources) ? unitSources : [unitSources];
 	const ctx = { unitId, caseId: row.caseId ?? 'unnamed' };
-	const exportedTypes = extractExportedTypes(sourcePath);
-	if (exportedTypes.size === 0) {
-		return typeRes(ctx, 'contract-defect', 'No exported interface or type.', 'bind/setup');
+	const spec = parseSpec(ctx, row);
+	if ('verdict' in spec) return spec;
+	const typeFile = ownedSource(sources, spec.file);
+	if (!typeFile) {
+		const reason = `typeCheck.file ${spec.file} is not a source file owned by ${unitId}.`;
+		return typeRes(ctx, 'contract-defect', reason, 'bind/setup');
 	}
-	if (row.evidence?.throws !== undefined) {
-		return typeRes(ctx, 'not-expressible', 'Type-only compile proof does not run throw checks.');
+	const defect = rowDefect(ctx, row, spec);
+	if (defect) return defect;
+	const proof = buildValueProof('type' in spec ? spec : null);
+	const compiled = compileProof(sources, typeFile, proof.lines);
+	if (compiled.sourceErrors.length > 0) {
+		const reason = `Unit source does not compile: ${compiled.sourceErrors.slice(0, 3).join(' | ')}`;
+		return typeRes(ctx, 'refused', reason, 'bind/setup');
 	}
-	const typeName = resolveSubjectType(row.subject);
-	if (!typeName) {
-		return typeRes(
-			ctx,
-			'not-expressible',
-			'Type-only check must name an exported target type in subject.'
-		);
+	if ('valueExports' in spec) {
+		const expected = [...spec.valueExports].sort();
+		if (isDeepStrictEqual(compiled.valueExports, expected)) {
+			const reason = `compile-proof: ${spec.file} has exactly the runtime exports ${JSON.stringify(expected)}.`;
+			return typeRes(ctx, 'proven', reason);
+		}
+		const reason = `Runtime exports ${JSON.stringify(compiled.valueExports)} differ from locked ${JSON.stringify(expected)}.`;
+		return typeRes(ctx, 'refused', reason, 'assertion');
 	}
-	if (!exportedTypes.has(typeName)) {
-		return typeRes(
-			ctx,
-			'refused',
-			`Named subject type "${typeName}" is not exported by ${basename(sourcePath)}.`,
-			'bind/setup'
-		);
+	if (!compiled.exportedTypes.has(spec.type)) {
+		const reason = `Named type "${spec.type}" is not exported by ${spec.file}.`;
+		return typeRes(ctx, 'refused', reason, 'bind/setup');
 	}
-	const literal = extractObjectLiteral(row.call) ?? extractObjectLiteral(row.arrange);
-	if (!literal) return typeRes(ctx, 'not-expressible', 'No object literal fixture found.');
-	const okDiags = checkTypeScriptSnippet(
-		sourcePath,
-		`const _ok: TargetTypes.${typeName} = ${literal};`
-	);
-	if (okDiags.length > 0) {
-		return typeRes(
-			ctx,
-			'refused',
-			`Type "${typeName}" rejected fixture (${formatDiag(okDiags)}).`,
-			'assertion'
-		);
-	}
-	const badDiags = checkTypeScriptSnippet(
-		sourcePath,
-		`const _bad: TargetTypes.${typeName} = { __harnessInvalidProof__: 1 as const };`
-	);
-	if (badDiags.length === 0) {
-		return typeRes(
-			ctx,
-			'refused',
-			`Vacuous proof: "${typeName}" accepted invalid object.`,
-			'assertion'
-		);
-	}
-	return typeRes(
-		ctx,
-		'proven',
-		`compile-proof: TargetTypes.${typeName} accepted fixture and rejected invalid shape (${formatDiag(badDiags)}).`
-	);
+	return judgeValueProof(ctx, spec, proof, compiled.proofLineErrors);
 }

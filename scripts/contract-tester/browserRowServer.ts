@@ -3,14 +3,11 @@ import { createServer as createHttpServer, type Server } from 'node:http';
 import { resolve } from 'node:path';
 import type { Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect, type ViteDevServer } from 'vite';
+import { captureErrorsInPage } from './browserRowErrors';
 import { MOUNT_SCRIPT, MOUNT_SOURCE, OBSERVED_ACTIONS } from './browserRowMountSource';
 import type { BrowserRowSpec } from './browserRowTypes';
-
-export interface ServerEntry {
-	http: Server;
-	vite: ViteDevServer;
-	url: string;
-}
+import type { ServerEntry } from './browserRowLane.types';
+export type { ServerEntry } from './browserRowLane.types';
 
 export async function startPackageServer(repoRoot: string, pkgDir: string): Promise<ServerEntry> {
 	const workspace = resolve(repoRoot, pkgDir);
@@ -58,7 +55,29 @@ export async function startPackageServer(repoRoot: string, pkgDir: string): Prom
 	return { http, vite, url: `http://127.0.0.1:${addr.port}` };
 }
 
+/**
+ * Svelte CSS modules pull in Vite's client, whose HMR socket has no server here (hmr is off) and
+ * rejects with "WebSocket closed without opened". That is tester noise, not a module page error,
+ * so only the `vite-hmr` socket is replaced by one that never opens; other sockets are untouched.
+ */
+async function silenceViteHmrSocket(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const Real = globalThis.WebSocket;
+		class Unopened extends EventTarget {
+			readyState = 0;
+			send() {}
+			close() {}
+		}
+		globalThis.WebSocket = new Proxy(Real, {
+			construct: (target, args: [string, string | string[] | undefined]) =>
+				args[1] === 'vite-hmr' ? new Unopened() : new target(...args)
+		});
+	});
+}
+
 export async function initTrustedTracking(page: Page): Promise<void> {
+	await silenceViteHmrSocket(page);
+	await captureErrorsInPage(page);
 	await page.addInitScript((events) => {
 		for (const name of events) {
 			document.addEventListener(

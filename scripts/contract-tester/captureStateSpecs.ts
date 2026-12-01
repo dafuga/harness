@@ -43,10 +43,7 @@ function synthesizeDefaultFixtures(unit: UnitDoc): {
 		if (!prop) continue;
 		const type = String(input.type ?? '').toLowerCase();
 		if (type.includes('snippet')) {
-			const desc = String(input.description ?? '').toLowerCase();
-			snippets[prop] = desc.includes('option')
-				? '<option value="">None</option><option value="open">Open</option><option value="closed">Closed</option>'
-				: '<span>Sample content</span>';
+			if (input.required) snippets[prop] = '<span>Sample content</span>';
 			continue;
 		}
 		if (type === 'boolean') booleanProps.add(prop);
@@ -86,22 +83,15 @@ export function detectModuleThemes(
 	return ['light'];
 }
 
-function applyStateHeuristic(
+/** A state name matches only "default" or the exact name of a boolean contract prop. */
+function applyStateName(
 	stateId: string,
 	baseProps: Record<string, unknown>,
 	booleanProps: Set<string>
 ): { matched: boolean; props: Record<string, unknown> } {
-	const props = { ...baseProps };
-	const normalized = stateId.toLowerCase();
-	if (normalized === 'default') return { matched: true, props };
-	let matched = false;
-	for (const flag of booleanProps) {
-		if (normalized === flag.toLowerCase() || normalized.includes(flag.toLowerCase())) {
-			props[flag] = true;
-			matched = true;
-		}
-	}
-	return { matched, props };
+	if (stateId === 'default') return { matched: true, props: { ...baseProps } };
+	if (!booleanProps.has(stateId)) return { matched: false, props: { ...baseProps } };
+	return { matched: true, props: { ...baseProps, [stateId]: true } };
 }
 
 function hasExplicitFixture(rec: Partial<ContractStateEntry>): boolean {
@@ -123,7 +113,7 @@ function resolveStateEntry(
 		booleanProps: Set<string>;
 	}
 ): ContractStateEntry | null {
-	const h = applyStateHeuristic(id, base.props, base.booleanProps);
+	const h = applyStateName(id, base.props, base.booleanProps);
 	if (!h.matched && !hasExplicitFixture(rec)) return null;
 	return {
 		...rec,
@@ -184,10 +174,7 @@ export function extractStatesFromSpec(
 		);
 	}
 	if (byId.size === 0 && skipped.length === 0) {
-		byId.set('default', { id: 'default', props: { ...base.props }, snippets: base.snippets });
-		for (const flag of base.booleanProps) {
-			byId.set(flag, { id: flag, props: { ...base.props, [flag]: true }, snippets: base.snippets });
-		}
+		skipped.push({ state: '*', reason: 'Contract lists no states; nothing is invented.' });
 	}
 	return { states: [...byId.values()], skipped };
 }

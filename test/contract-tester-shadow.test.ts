@@ -21,6 +21,7 @@ import {
 	runShadowRouter
 } from '../scripts/contract-tester/shadowRouter';
 import type { LockedRow } from '../scripts/contract-tester/shadowTypes';
+import { runContextCheck } from './contract-tester-type-rows.cases';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -73,13 +74,13 @@ function typeOnlyTaskDoc() {
 					{
 						...base,
 						caseId: 'phase-word',
-						subject: 'RunEvent',
+						typeCheck: runContextCheck('RunEvent'),
 						evidence: { lane: 'node', values: ['saving'] }
 					},
 					{
 						...base,
 						caseId: 'wrong-type',
-						subject: 'NonExistentType',
+						typeCheck: runContextCheck('NonExistentType'),
 						evidence: { lane: 'node', values: ['saving'] }
 					},
 					{ ...base, caseId: 'missing-subject', evidence: { lane: 'node' } }

@@ -41,7 +41,13 @@ export interface LockedRow {
 	assert: string;
 	evidence?: LockedEvidence;
 	browser?: BrowserRowSpec;
+	/** Contract pipeline browser fixture (pure data); mapped by pipelineFixture.ts. */
+	fixture?: unknown;
 	ssr?: NodeSsrSpec;
+	/** Type-lane check data, validated by typeCheckSpec.ts (see README "Type rows"). */
+	typeCheck?: unknown;
+	/** Node call lane data, validated by callRowSchema.ts (see README "Call rows"). */
+	invoke?: unknown;
 }
 
 export interface LockedTaskDoc {
@@ -69,5 +75,9 @@ export interface ModuleShadowSummary {
 	contractDefect: number;
 	timedOut: number;
 	notExpressible: number;
+	/** Row counts keyed by verdict; `not-expressible` rows are the ones left to a fallback judge. */
+	verdicts: Record<ShadowVerdict, number>;
+	/** True for a requested unit that no task document names (only reported by `--require-all`). */
+	missing?: boolean;
 	rows: RowShadowResult[];
 }
