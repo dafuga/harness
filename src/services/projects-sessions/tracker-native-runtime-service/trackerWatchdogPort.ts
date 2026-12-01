@@ -56,17 +56,14 @@ export function trackerWatchdogPort(
 	};
 }
 
-const minute = 60_000;
-/** One message per half hour, sooner while more alerts than one message holds are waiting. */
-const cosInterval = 30 * minute;
-const backlogInterval = 5 * minute;
+const cosInterval = 30 * 60_000;
+const backlogInterval = 5 * 60_000;
 
 /** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
 const cosMessageLimit = 450;
 const cosBatchLimit = 4;
 const cosAlertPreviewLength = 200;
 
-/** Group decisions separately and fit complete previews before reducing the batch. */
 function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	if (!alerts.length) return [];
 	const batch = [alerts[0]];
@@ -124,8 +121,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		async send(alerts, signal, queue) {
 			const now = Date.now();
 			const privateBatch = chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
-			if (!privateBatch && cosSendWindowStart(now) === null) return false;
-			if (!privateBatch && now < nextCosTick && !alerts.some(skipsCosTick)) return false;
+			if (!privateBatch && !canSendRegularCos(alerts, now, nextCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
@@ -139,6 +135,10 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 
 function isPrivateUrgentAlert({ kind }: TrackerWatchdogAlert) {
 	return kind === stallAlertKind || kind === urgentQueueAlertKind;
+}
+
+function canSendRegularCos(alerts: readonly TrackerWatchdogAlert[], now: number, next: number) {
+	return cosSendWindowStart(now) !== null && (now >= next || alerts.some(skipsCosTick));
 }
 
 /** Decisions and outages cannot wait behind the routine cadence. */
