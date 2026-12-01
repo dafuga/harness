@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import type * as FsPromises from 'node:fs/promises';
+import { crc32 } from 'node:zlib';
 import { expect, test, vi } from 'vitest';
 import { trackerTranscriptMatches } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -25,17 +26,27 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 });
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+const base62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const githubToken = (prefix: string, body: string) => {
+	let n = crc32(Buffer.from(body, 'ascii')) >>> 0;
+	let check = '';
+	for (let i = 0; i < 6; i++) {
+		check = base62[n % 62] + check;
+		n = Math.floor(n / 62);
+	}
+	return `${prefix}_${body}${check}`;
+};
 
 const formats = [
 	['Google OAuth client secret', 'GOCSPX-' + 'A'.repeat(24)],
 	['Google API key', 'AIza' + 'A'.repeat(35)],
 	['Stripe API key', 'rk_live_' + 'A'.repeat(24)],
-	['Stripe webhook signing secret', 'whsec_' + 'A'.repeat(24)],
+	['Stripe webhook signing secret', 'whsec_' + 'A'.repeat(32)],
 	['OpenAI API key', 'sk-proj-' + 'A'.repeat(24)],
 	['GitHub token', 'github_pat_' + 'A'.repeat(70)],
-	['GitHub token', 'ghp_' + 'A'.repeat(36)],
+	['GitHub token', githubToken('ghp', 'A'.repeat(30))],
 	['npm token', 'npm_' + 'A'.repeat(36)],
-	['AWS access key ID', 'AKIA' + 'A'.repeat(16)],
+	['AWS access key ID', 'AKIA' + 'A'.repeat(16) + ' aws_secret_access_key=' + 'B'.repeat(40)],
 	['Cloudflare API token', 'CLOUDFLARE_API_TOKEN=' + 'A'.repeat(40)],
 	['Twilio credential', 'SK' + 'a'.repeat(32) + ' secret=' + 'b'.repeat(32)],
 	['Private key', '-----BEGIN PRIVATE KEY-----\\n' + 'A'.repeat(24)]
@@ -50,6 +61,24 @@ test.each(formats)('reports a synthetic %s by type and byte only', (type, dummy)
 test('ignores prefix references, Stripe publishable keys and standalone Twilio identifiers', () => {
 	const text = 'GOCSPX-, sk-, ghp_, whsec_, npm_, AKIA, pk_live_' + 'a'.repeat(30);
 	expect(trackerTranscriptMatches(Buffer.from(text + ' AC' + 'a'.repeat(32)), 0)).toEqual([]);
+});
+
+test('ignores AWS examples, presigned URLs, unpaired IDs, bad GitHub checksums, short Stripe and lowercase OpenAI fixtures', () => {
+	const secretKey = 'aws_secret_access_key=' + 'B'.repeat(40);
+	const session = 'aws_session_token=' + 'C'.repeat(40);
+	const exampleAws = `AKIAIOSFODNN7EXAMPLE ${secretKey}`;
+	const presigned = `https://bucket.s3.amazonaws.com/f?AWSAccessKeyId=ASIA${'D'.repeat(16)}&${secretKey}&${session}`;
+	const unpaired = `AKIA${'E'.repeat(16)}\nASIA${'F'.repeat(16)} ${secretKey}`;
+	const badGithub = 'ghs_' + 'A'.repeat(36);
+	const shortStripe = `sk_live_${'A'.repeat(20)} whsec_${'A'.repeat(24)}`;
+	const lowercaseOpenAi = 'sk-proj-unit-test-fixture-value-here';
+	const text = [exampleAws, presigned, unpaired, badGithub, shortStripe, lowercaseOpenAi].join('\n');
+	expect(trackerTranscriptMatches(Buffer.from(text), 0)).toEqual([]);
+
+	const pairedAsia = `ASIA${'G'.repeat(16)} ${secretKey} ${session}`;
+	expect(trackerTranscriptMatches(Buffer.from(pairedAsia), 10)).toMatchObject([
+		{ type: 'AWS access key ID', byte: 10 }
+	]);
 });
 
 test('skips a published sample and returns each other distinct value once', () => {
