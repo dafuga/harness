@@ -2,7 +2,7 @@
 	"name": "tracker-stall-retros",
 	"goal": "Prove the hub creates one actionable retro and alerts Chief of Staff when stalled work is recorded",
 	"createdAt": "2026-12-01T00:26:20.311Z",
-	"updatedAt": "2026-12-01T01:02:29.769Z",
+	"updatedAt": "2026-12-01T01:49:41.649Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T01:49:39.312Z",
+			"evidence": "The primary Chief of Staff tmux port sends private session-stall and urgent-launch alerts independently of its routine cadence and quiet hours."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T01:49:41.649Z",
+			"evidence": "Harness clean snapshots on harbor-mbp-2: cd1e0e396f failed at the missing technical-stall prompt. The identical tracked lifecycle test passed at 2559439436 and checked daytime wake, overnight receipts, and held routine and decision alerts."
 		},
 		{
 			"id": "siblings",
