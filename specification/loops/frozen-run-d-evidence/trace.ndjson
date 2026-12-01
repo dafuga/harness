@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-01T03:17:39.857Z","name":"frozen-run-d-evidence","goal":"Enforce exact contract assertion operands, named exceptions, and trusted browser actions.","template":"bug-fix","templateLineage":["bug-fix"]}

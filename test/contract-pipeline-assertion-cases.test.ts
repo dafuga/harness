@@ -75,7 +75,8 @@ it('generates locked named test bodies and rejects an altered case list', async 
 							title: 'normal result',
 							call: 'run()',
 							arrange: 'default fixture',
-							assert: 'returns 2'
+							assert: 'returns 2',
+							evidence: { lane: 'browser', values: [2], throws: null }
 						}
 					]
 				})
@@ -85,10 +86,54 @@ it('generates locked named test bodies and rejects an altered case list', async 
 		const skeleton = await readFile(join(cwd, path), 'utf8');
 		expect(skeleton).toContain('default fixture => returns 2');
 		expect(skeleton).toContain('Implement this locked assertion.');
+		expect(skeleton).toContain('browserCase(async ({ page, mount })');
 		expect(() => assertLockedCases(skeleton.replace('ready-case', 'different'), names)).toThrow(
 			'altered'
 		);
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
+});
+
+it('rejects a browser result asserted against a substring and an error checked only by message', async () => {
+	const evidence = await import('../scripts/contract-pipeline/contractAssertionCases');
+	const browser = {
+		lane: 'browser',
+		values: ['Done', 2],
+		throws: null
+	} as const;
+	const browserBody =
+		"test('loaded', () => { expect(html).toContain('Done'); expect(count).toBe(2); });";
+	expect(() => evidence.verifyCaseOperands(browserBody, 'loaded', browser)).toThrow(
+		'browser action'
+	);
+	const valid =
+		"test('loaded', () => browserCase(async ({ page, mount }) => { await mount('src/Example.svelte'); await page.getByRole('button').click(); expect(await page.title()).toBe('Done'); expect(count).toBe(2); }));";
+	expect(() => evidence.verifyCaseOperands(valid, 'loaded', browser)).not.toThrow();
+	expect(() =>
+		evidence.verifyCaseOperands(
+			valid.replace("toBe('Done')", "toContain('Done')"),
+			'loaded',
+			browser
+		)
+	).toThrow('missing exact');
+	const error = {
+		lane: 'node',
+		values: [],
+		throws: { className: 'RangeError', message: 'Too short' }
+	} as const;
+	expect(() =>
+		evidence.verifyCaseOperands(
+			"test('error', () => expect(run).toThrow('Too short'));",
+			'error',
+			error
+		)
+	).toThrow('exact thrown');
+	expect(() =>
+		evidence.verifyCaseOperands(
+			"test('error', async () => { await expectContractError(() => run(0), RangeError, 'Too short'); });",
+			'error',
+			error
+		)
+	).not.toThrow();
 });
