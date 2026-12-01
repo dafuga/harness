@@ -1,3 +1,4 @@
+import { adaptNavbarBrowserRow, adaptVideoEvidenceBrowserRow } from './browserRowSpecsExtra';
 import type { BrowserRowSpec } from './browserRowTypes';
 import type { LockedRow } from './shadowTypes';
 
@@ -176,6 +177,16 @@ function adaptExplorerFrameBrowserRow(row: LockedRow): BrowserRowSpec | null {
 			]
 		};
 	}
+	if (row.caseId === 'commit-change-closes') {
+		return {
+			...explorerFrameBase('abc'),
+			actions: [
+				{ kind: 'click', target: { role: 'button', name: 'Open source' } },
+				{ kind: 'setProp', path: 'host.scope.commit', value: 'def' }
+			],
+			checks: [{ kind: 'count', target: { role: 'dialog', name: 'Widget' }, equals: 0 }]
+		};
+	}
 	return null;
 }
 
@@ -190,6 +201,12 @@ export function adaptBrowserRow(unitId: string, row: LockedRow): BrowserRowSpec 
 	}
 	if (unitId === 'reports.component.harness-explorer-frame') {
 		return adaptExplorerFrameBrowserRow(row);
+	}
+	if (unitId === 'reports.component.verification-evidence-video-evidence') {
+		return adaptVideoEvidenceBrowserRow(row);
+	}
+	if (unitId === 'reports.component.harness-harness-navbar') {
+		return adaptNavbarBrowserRow(row);
 	}
 	return null;
 }
