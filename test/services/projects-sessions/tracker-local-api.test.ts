@@ -4,9 +4,8 @@ import { TrackerItemReadRepository } from '../../../src/repositories/projects-se
 import { TrackerRecurringRepository } from '../../../src/repositories/projects-sessions/TrackerRecurringRepository';
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../src/services/projects-sessions/TrackerLocalApiService';
-import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import { stallRetroRuntime, verifyStallRetros } from '../../support/trackerStallRetrosFixture';
 
 let database: DatabaseSync;
 let store: TrackerPersistenceService;
@@ -132,13 +131,7 @@ test('rejects invalid inputs and journals shortened add and update titles', asyn
 });
 
 test('blocks, unblocks and reopens an item with durable notes', async () => {
-	const runtime = new TrackerNativeRuntimeService(database, {
-		node: 'fixture-mac',
-		role: 'hub',
-		now: () => now,
-		planLaunch: (fields) => fields,
-		validateModel: () => {}
-	});
+	const runtime = stallRetroRuntime(database, () => now);
 	({ store, items: api } = runtime);
 	const { id } = await (
 		await request('/items', 'POST', { title: 'Synthetic bridge review' })
@@ -152,7 +145,7 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 		status: 'blocked',
 		needs_daniel: false
 	});
-	expect(await retroChildren(id)).toEqual([]);
+	expect(await (await request(`/items?status=all&parent=${id}`)).json()).toEqual([]);
 	await mark('flag', { question: 'Which fixture?' });
 	expect(await (await mark('unblock', { note: 'Available' })).json()).toMatchObject({
 		status: 'in_progress',
@@ -169,45 +162,11 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	});
 	expect(await (await mark('unflag')).json()).toMatchObject({ needs_daniel: false });
 	expect(await (await mark('reopen')).json()).toMatchObject({ status: 'open' });
-	await verifyStallRetros(id, mark);
 	await verifyProjectFollowUp();
-});
-
-async function retroChildren(id: string) {
-	return (await request(`/items?status=all&parent=${id}`)).json();
-}
-
-async function verifyStallRetros(
-	id: string,
-	mark: (verb: string, body?: object) => Promise<Response>
-) {
-	await mark('start');
-	await mark('block', { reason: 'The deployed gate failed twice. Waiting for the replay window.' });
-	const [retro] = await retroChildren(id);
-	expect(retro).toMatchObject({
-		title: 'Retro: Synthetic bridge review',
-		parent: id,
-		owner: 'Chief of Staff',
-		model: 'gpt-6.2-sol:low',
-		notes: expect.stringMatching(/root cause[\s\S]+monitoring[\s\S]+relaunch/i)
+	await verifyStallRetros(runtime, id, (elapsed) => {
+		now += elapsed;
 	});
-	expect(Object.values(readWatchdogAlerts(store))).toContainEqual(
-		expect.objectContaining({
-			item_id: id,
-			kind: 'session-stall',
-			reason: expect.stringContaining('gate failed twice')
-		})
-	);
-	await mark('unblock');
-	await mark('block', { reason: 'A new blocker: checkout verification failed.' });
-	expect(await retroChildren(id)).toMatchObject([
-		{ id: retro.id, notes: expect.stringContaining('checkout verification failed') }
-	]);
-	now += 24 * 60 * 60_000 + 1;
-	await mark('unblock');
-	await mark('block', { reason: 'The deployed gate failed twice. Waiting for the replay window.' });
-	expect(await retroChildren(id)).toMatchObject([{ id: retro.id }]);
-}
+});
 
 const proposal = {
 	title: 'Elan proposal ready for review',
