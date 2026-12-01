@@ -1,0 +1,56 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-mv6TkG/source
+
+ ❯ test/repositories/accounts-access/vault-device.test.ts (6 tests | 2 failed) 16ms
+   ✓ a challenge answers exactly one signed proof 4ms
+   ✓ expired challenges, other paths and other origins are refused 1ms
+   ✓ a signed challenge start is short-lived, single-use and scoped to its route 2ms
+   ✓ unknown and recovery devices cannot get approval challenges 0ms
+   × decisions require a distinct enrolled decision key and reject the polling key 4ms
+     → expected [Function] to throw an error
+   × decision routes reject polling-key proofs and require the decision key 2ms
+     → expected [Function] to throw error including 'invalid or expired' but got 'devices.authenticateDecisionRoute is …'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/repositories/accounts-access/vault-device.test.ts > decisions require a distinct enrolled decision key and reject the polling key
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ test/repositories/accounts-access/vault-device.test.ts:101:4
+     99|    binding
+    100|   )
+    101|  ).toThrow('invalid or expired');
+       |    ^
+    102|  const decisionNonce = devices.issue(phone.deviceId).nonce;
+    103|  expect(() =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/repositories/accounts-access/vault-device.test.ts > decision routes reject polling-key proofs and require the decision key
+AssertionError: expected [Function] to throw error including 'invalid or expired' but got 'devices.authenticateDecisionRoute is …'
+
+Expected: "invalid or expired"
+Received: "devices.authenticateDecisionRoute is not a function"
+
+ ❯ test/repositories/accounts-access/vault-device.test.ts:150:4
+    148|    'required'
+    149|   )
+    150|  ).toThrow('invalid or expired');
+       |    ^
+    151|  const second = devices.issueSigned(phone.prove(origin, scope.requestP…
+    152|  expect(() =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  14:47:52
+   Duration  3.54s (transform 106ms, setup 136ms, collect 27ms, tests 16ms, environment 0ms, prepare 30ms)
+
