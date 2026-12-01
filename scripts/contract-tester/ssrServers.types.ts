@@ -11,4 +11,6 @@ export interface ServerRequest {
 	op: 'load' | 'render';
 	pkgDir: string;
 	standIns?: SsrStandIns;
+	/** The row field the module stand-ins come from, named in a fault; `ssr.modules` by default. */
+	field?: string;
 }

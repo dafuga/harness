@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { invokeSchema } from './callRowSchema';
+import type { ModuleStandIn } from './standIns.types';
 
 export type InvokeSpec = z.infer<typeof invokeSchema>;
 
@@ -14,6 +15,8 @@ export type FakeReply = NonNullable<FakeSpec['always']>;
 
 export type ScriptedError = Extract<FakeReply, { throws: unknown }>['throws'];
 
+export type ThenStep = NonNullable<InvokeSpec['then']>[number];
+
 export type Observation = NonNullable<InvokeSpec['expect']['observe']>[number];
 
 export type Json = z.infer<ReturnType<typeof z.json>>;
@@ -24,6 +27,8 @@ export interface CallJob {
 	spec: InvokeSpec;
 	/** The unit's own loadable source files, searched for an error class named without a file. */
 	classFiles: string[];
+	/** Set when the row gives `pkgDir`: the modules are loaded through that package's Vite server. */
+	vite?: { pkgDir: string; modules: ModuleStandIn[] };
 }
 
 export interface CallOutcome {

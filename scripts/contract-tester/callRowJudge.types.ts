@@ -8,6 +8,8 @@ export type Constructor = new (...args: unknown[]) => unknown;
 export interface Observed {
 	threw: boolean;
 	value: unknown;
+	/** What each finished `then` step returned, in order. */
+	steps?: unknown[];
 }
 
 export interface JudgeInput {

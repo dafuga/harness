@@ -63,7 +63,8 @@ function checkObservations({ spec, observed, fakes, context }: JudgeInput): Call
 	const roots = {
 		result: observed.threw ? undefined : observed.value,
 		error: observed.threw ? observed.value : undefined,
-		fakes: fakes.state()
+		fakes: fakes.state(),
+		steps: observed.steps ?? []
 	};
 	for (const item of spec.expect.observe ?? []) {
 		const actual = applyTest(readPath(roots, item.value.split('.')), item.test, context);

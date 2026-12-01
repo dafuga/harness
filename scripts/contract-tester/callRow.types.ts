@@ -9,3 +9,6 @@ export interface UnitFiles {
 	/** Source files of the units it declares as dependencies. */
 	reachable: string[];
 }
+
+/** The files of a unit by id, or null for a unit without a registry entry. */
+export type UnitFilesLookup = (unitId: string) => UnitFiles | null;

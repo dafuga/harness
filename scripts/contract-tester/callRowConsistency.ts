@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { modeFault, stepsFault } from './callRowModes';
 import type { FakeReply, InvokeSpec } from './callRowSchema.types';
 import { scanMarkers } from './callRowValues';
 import type { MarkerKind } from './callRowValues.types';
@@ -17,7 +18,8 @@ function replyData(reply: FakeReply): unknown[] {
 function inputData(spec: InvokeSpec): unknown[] {
 	const fakes = Object.values(spec.fakes ?? {});
 	const replies = fakes.flatMap((fake) => (fake.always ? [fake.always] : (fake.replies ?? [])));
-	return [spec.construct, spec.args, ...replies.flatMap(replyData)];
+	const steps = (spec.then ?? []).map((step) => ('set' in step ? step.value : step.args));
+	return [spec.construct, spec.args, ...steps, ...replies.flatMap(replyData)];
 }
 
 /** Data the row expects to see: results, observations and the arguments the fakes must receive. */
@@ -76,10 +78,10 @@ function shapeFault(spec: InvokeSpec): string | null {
 	const wantsError = expect.throws !== undefined || roots.includes('error');
 	if (wantsResult && wantsError) return 'The row expects both a result and a thrown error.';
 	const constructs = spec.construct !== undefined && spec.method === undefined;
-	if (constructs && (spec.args !== undefined || wantsResult)) {
+	if (constructs && (spec.args !== undefined || (wantsResult && !spec.then))) {
 		return 'A construction without a method takes no args and can only be expected to throw.';
 	}
-	return null;
+	return stepsFault(spec);
 }
 
 function testFault(spec: InvokeSpec): string | null {
@@ -129,7 +131,8 @@ export function rowFault(spec: InvokeSpec, evidence?: LockedEvidence): RowFault 
 	const input = collect([...inputData(spec), ...prepared]);
 	const expected = collect(expectedData(spec));
 	const unreadable = input.fault ?? expected.fault;
-	if (unreadable) return { gap: unreadable };
+	const unusable = unreadable ?? modeFault(spec);
+	if (unusable) return { gap: unusable };
 	const defect =
 		shapeFault(spec) ??
 		testFault(spec) ??

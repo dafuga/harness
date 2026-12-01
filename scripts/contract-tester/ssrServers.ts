@@ -29,7 +29,11 @@ async function isolatedServer(repoRoot: string, req: ServerRequest): Promise<Row
 	// A load always starts clean; the render that follows it reuses that server, then drops it.
 	if (isolated && (req.op === 'load' || isolated.key !== key)) await releaseIsolated();
 	if (!isolated) {
-		const { plugins, faults } = standInPlugins(modules, 'ssr.modules', resolve(repoRoot));
+		const { plugins, faults } = standInPlugins(
+			modules,
+			req.field ?? 'ssr.modules',
+			resolve(repoRoot)
+		);
 		isolated = { key, faults, server: await startServer(repoRoot, req.pkgDir, plugins) };
 	}
 	return isolated;

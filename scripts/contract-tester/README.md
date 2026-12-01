@@ -446,20 +446,24 @@ RuntimeAudio shows the error text only after `evidence.url(...)` has rejected, w
 
 ## Call rows
 
-In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). Module mocks and command-line rows are not supported; such rows stay `not-expressible`.
+In `--shadow` mode, the call lane decides a node row only from its `invoke` field. It never reads `arrange`, `call` or `assert`. `invoke` describes one judged call (a function, a constructor or a method) as plain JSON. The call runs in a fresh child process per row, so rows share no module state. The tester rejects unknown keys (`not-expressible`). A store (`*.svelte.ts`) is a call row too: see "Stores" below.
 
-| Field       | Meaning                                                                                                                                                                                                                                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file`      | Repository-relative path of the module, exactly as listed in the unit's `owns.source`. Any other file is a `contract-defect`. Svelte files cannot be loaded (`not-expressible`).                                                                                                                      |
-| `export`    | Name of an export of `file` (`default` for the default export). A missing export is `refused`.                                                                                                                                                                                                        |
-| `construct` | Optional list of constructor arguments. When present, `export` is a class and is built with `new Export(...construct)`.                                                                                                                                                                               |
-| `method`    | Optional method name. With `construct` it is called on the new instance. Without `construct` it is called on the export itself (a static method or a member of an exported object). With `construct` and no `method`, the construction is the judged call: give no `args` and expect only a `throws`. |
-| `args`      | List of arguments of the judged call. Default `[]`.                                                                                                                                                                                                                                                   |
-| `await`     | `true` when the call returns a promise; the settled value or the rejection is judged. Default `false`: a call that returns a promise is `refused`.                                                                                                                                                    |
-| `fakes`     | Optional map from a name to a scripted fake function (see below).                                                                                                                                                                                                                                     |
-| `prepare`   | Optional ordered list of calls made before the judged call. Each step has a `name` and its own `file`, `export`, `construct`, `method`, `args` and `await`. Its result is kept under `name`. `file` must belong to the unit or to a unit listed in its `dependencies`.                                |
-| `expect`    | What must happen: at least one of `returns`, `throws` and `observe` (see below).                                                                                                                                                                                                                      |
-| `timeoutMs` | Optional deadline from 100 to 60000, default 10000. A call still running at the deadline (an endless loop or a promise that never settles) is stopped and the row is `timeout`.                                                                                                                       |
+| Field       | Meaning                                                                                                                                                                                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`      | Repository-relative path of the module, exactly as listed in the unit's `owns.source`. Any other file is a `contract-defect`. A `*.svelte.ts` module needs `pkgDir`; a `.svelte` component cannot be loaded (`not-expressible`).                                                                                                                        |
+| `export`    | Name of an export of `file` (`default` for the default export). A missing export is `refused`.                                                                                                                                                                                                                                                          |
+| `construct` | Optional list of constructor arguments. When present, `export` is a class and is built with `new Export(...construct)`.                                                                                                                                                                                                                                 |
+| `method`    | Optional method name. With `construct` it is called on the new instance. Without `construct` it is called on the export itself (a static method or a member of an exported object). With `construct` and no `method`, the construction is the judged call: give no `args` and expect only a `throws`.                                                   |
+| `args`      | List of arguments of the judged call. Default `[]`.                                                                                                                                                                                                                                                                                                     |
+| `await`     | `true` when the call returns a promise; the settled value or the rejection is judged. Default `false`: a call that returns a promise is `refused`.                                                                                                                                                                                                      |
+| `pkgDir`    | Optional package folder (`packages/desktop`). When given, every module of the row is loaded through that package's Vite server, as the server render lane loads components: Svelte runes are compiled, and package aliases and SvelteKit's `$app/*` modules resolve. Starting the server has its own 60 second limit, which is not part of `timeoutMs`. |
+| `modules`   | Optional, needs `pkgDir`: replaces imported modules for this one row. It has the shape and the refusal rules of `ssr.modules` in "Node render rows"; the reason names `invoke.modules[...]`.                                                                                                                                                            |
+| `asValue`   | Optional `true`: the export is not called, it is the result itself (a store object the module exports). Give no `construct`, `method`, `args` or `await` with it.                                                                                                                                                                                       |
+| `then`      | Optional ordered list of steps made on the result after the judged call (see "Stores").                                                                                                                                                                                                                                                                 |
+| `fakes`     | Optional map from a name to a scripted fake function (see below).                                                                                                                                                                                                                                                                                       |
+| `prepare`   | Optional ordered list of calls made before the judged call. Each step has a `name` and its own `file`, `export`, `construct`, `method`, `args` and `await`. Its result is kept under `name`. `file` must belong to the unit or to a unit listed in its `dependencies`.                                                                                  |
+| `expect`    | What must happen: at least one of `returns`, `throws` and `observe` (see below).                                                                                                                                                                                                                                                                        |
+| `timeoutMs` | Optional deadline from 100 to 60000, default 10000. A call still running at the deadline (an endless loop or a promise that never settles) is stopped and the row is `timeout`.                                                                                                                                                                         |
 
 Values (`construct`, `args`, replies and expectations) are plain JSON. An object with exactly one of these keys stands for a value JSON cannot hold:
 
@@ -480,7 +484,7 @@ Each fake has exactly one of `replies` and `always`, and optionally `expectCalls
 
 - `returns`: the exact result, by deep strict equality. An extra key, a missing key or a key whose value is `undefined` makes the row `refused`.
 - `throws`: `{ "class", "message" }` with an optional `file`. The thrown value must be an instance of exactly that class (not a subclass, and not another error that only carries its name) and have exactly that message. The class is the export named `class` of `file` when given (a file of the unit or of a unit in its `dependencies`), otherwise of one of the unit's own source files, otherwise a built-in such as `Error` or `TypeError`.
-- `observe`: a list of `{ "value": path, "equals": value }`. A path is `result`, `result.user.0.id`, `error.message`, `fakes.<name>.callCount` or `fakes.<name>.calls.<call>.<argument>.<path>` (indexes start at 0). An optional `test` turns the value into `true` or `false` first: `"defined"`, `"nonEmptyString"` or `{ "equalTo": value }`.
+- `observe`: a list of `{ "value": path, "equals": value }`. A path is `result`, `result.user.0.id`, `error.message`, `fakes.<name>.callCount`, `fakes.<name>.calls.<call>.<argument>.<path>` or `steps.<step>.<path>`, what a `then` step returned (indexes start at 0). An optional `test` turns the value into `true` or `false` first: `"defined"`, `"nonEmptyString"` or `{ "equalTo": value }`.
 
 `returns` cannot be combined with `throws` or with an `error` path (`contract-defect`). A call that throws is accepted only when `throws` or an `error` path says so. When the result cannot be stated in row data (a function, a class instance, `NaN`) and differs from the expectation, the row is `not-expressible`.
 
@@ -579,6 +583,42 @@ A value built by a dependency unit and passed with `$ref`:
 	}
 }
 ```
+
+### Stores
+
+A store is a `*.svelte.ts` module that keeps rune state. Give `pkgDir`, so the module is compiled by Svelte, then say in `then` what is done to the store, and read its state with `observe`:
+
+```json
+{
+	"caseId": "remember-newest-first",
+	"kind": "state",
+	"evidence": { "lane": "node", "values": ["d2", 1, ""], "throws": null },
+	"invoke": {
+		"pkgDir": "packages/desktop",
+		"file": "packages/desktop/src/lib/development-tooling/stores/deploymentActivity.svelte.ts",
+		"export": "createDeploymentActivityStore",
+		"args": [{}],
+		"then": [
+			{ "method": "remember", "args": [{ "id": "d1", "finishedAt": "2026-01-01T00:00:00.000Z" }] },
+			{ "method": "remember", "args": [{ "id": "d2" }] }
+		],
+		"expect": {
+			"observe": [
+				{ "value": "result.items.0.id", "equals": "d2" },
+				{ "value": "result.activeCount", "equals": 1 },
+				{ "value": "result.error", "equals": "" }
+			]
+		}
+	}
+}
+```
+
+- The judged call makes the store: here `createDeploymentActivityStore({})`. Its result is `result`. For a class, give `construct` and no `method`: the new instance is the result. For a store object the module exports, give `"asValue": true`.
+- A `then` step is `{ "method", "args", "await" }` (a method called on the result; `await` as for the judged call) or `{ "set": "name", "value": <JSON> }` (`result.name = value`). Steps run in order. `args` and `value` take the markers above, so a step can be handed a `$fake`.
+- `observe` paths are read after the last step. `result.count` reads a getter like any member. `steps.0` is what the first step returned; a `set` step returns `undefined`.
+- A step that throws ends the row as a thrown error, judged by `expect.throws` or an `error` path. A method that does not exist, a member that cannot be set (a getter without a setter) and a promise without `"await": true` are `refused`, and the reason names `invoke.then[n]`.
+- `contract-defect`: a `steps.<n>` path that names no step; a `pkgDir` that is not a folder of the repository. `not-expressible`: a `*.svelte.ts` file without `pkgDir`; `modules` without `pkgDir`; `asValue` next to `args`.
+- The module is compiled as for a server render. State, getters and `$derived` values work; `$effect` never runs. A check that needs an effect, or the store inside a mounted component, is a browser row.
 
 ### Requiring a full proof
 

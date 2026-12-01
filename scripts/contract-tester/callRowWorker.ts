@@ -1,34 +1,24 @@
-import { resolve } from 'node:path';
 import { clearInterval, setInterval } from 'node:timers';
-import { pathToFileURL } from 'node:url';
 import { createFakes } from './callRowFakes';
 import { judgeCall } from './callRowJudge';
-import type { Constructor, Observed } from './callRowJudge.types';
+import type { Constructor } from './callRowJudge.types';
+import { CALL_LOADED_MARK, openLoader } from './callRowLoader';
 import type {
 	CallJob,
 	CallOutcome,
-	CallShape,
 	FakeReply,
 	InvokeSpec,
 	ScriptedError
 } from './callRowSchema.types';
+import { observeCall } from './callRowSubject';
+import { perform } from './callRowTarget';
 import { materialize, readPath } from './callRowValues';
 import type { ValueContext } from './callRowValues.types';
 import { builtinErrorClass } from './lockedEvidence';
-import type { Exports, Loader, Performed } from './callRowWorker.types';
+import type { Exports, Loader, RowLoader } from './callRowWorker.types';
 
 function setupFailure(reason: string): CallOutcome {
 	return { verdict: 'not-expressible', stage: 'bind/setup', reason };
-}
-
-function moduleLoader(): Loader {
-	const loaded = new Map<string, Promise<Exports>>();
-	return (file) => {
-		const pending =
-			loaded.get(file) ?? (import(pathToFileURL(resolve(file)).href) as Promise<Exports>);
-		loaded.set(file, pending);
-		return pending;
-	};
 }
 
 function classFinder(job: CallJob, load: Loader) {
@@ -64,57 +54,6 @@ async function scriptedClasses(spec: InvokeSpec, find: ReturnType<typeof classFi
 	return classes;
 }
 
-function receiverOf(entry: unknown, shape: CallShape, context: ValueContext): Performed {
-	if (!shape.construct) return { ok: true, value: entry };
-	if (typeof entry !== 'function') {
-		return { ok: false, reason: `Export ${shape.export} is not a class.` };
-	}
-	const args = shape.construct.map((item) => materialize(item, context));
-	return { ok: true, value: Reflect.construct(entry, args) };
-}
-
-/** Runs one call shape: a function call, a construction, or a method call on the instance or export. */
-function perform(exports: Exports, shape: CallShape, context: ValueContext): Performed {
-	if (!Object.hasOwn(exports, shape.export)) {
-		return { ok: false, reason: `${shape.export} is not exported by ${shape.file}.` };
-	}
-	const entry = exports[shape.export];
-	const args = (shape.args ?? []).map((item) => materialize(item, context));
-	const receiver = receiverOf(entry, shape, context);
-	if (!receiver.ok || (shape.construct && !shape.method)) return receiver;
-	const target = shape.method ? readPath(receiver.value, [shape.method]) : entry;
-	if (typeof target !== 'function') {
-		const what = shape.method ? `${shape.export}.${shape.method}` : `Export ${shape.export}`;
-		return { ok: false, reason: `${what} is not a function.` };
-	}
-	return {
-		ok: true,
-		value: Reflect.apply(target, shape.method ? receiver.value : undefined, args)
-	};
-}
-
-function isThenable(value: unknown): value is PromiseLike<unknown> {
-	return typeof readPath(value, ['then']) === 'function';
-}
-
-async function observeCall(
-	exports: Exports,
-	spec: InvokeSpec,
-	context: ValueContext
-): Promise<Observed | CallOutcome> {
-	try {
-		const started = perform(exports, spec, context);
-		if (!started.ok) return { verdict: 'refused', stage: 'bind/setup', reason: started.reason };
-		if (!isThenable(started.value)) return { threw: false, value: started.value };
-		if (spec.await) return { threw: false, value: await started.value };
-		started.value.then(undefined, () => undefined);
-		const reason = 'The call returned a promise, but the row does not say "await": true.';
-		return { verdict: 'refused', stage: 'action', reason };
-	} catch (error) {
-		return { threw: true, value: error };
-	}
-}
-
 async function runPrepare(
 	spec: InvokeSpec,
 	load: Loader,
@@ -133,14 +72,36 @@ async function runPrepare(
 	return null;
 }
 
+/** Loads the row's modules; a stand-in the loaded code cannot use is the row's own fault. */
+async function loadRow(
+	job: CallJob
+): Promise<{ loader: RowLoader; exports: Exports } | CallOutcome> {
+	const { spec } = job;
+	let loader: RowLoader | undefined;
+	try {
+		loader = await openLoader(job);
+		const exports = await loader.load(spec.file);
+		for (const step of spec.prepare ?? []) await loader.load(step.file);
+		if (!loader.faults.length) return { loader, exports };
+	} catch (error) {
+		if (!loader?.faults.length) {
+			const how = job.vite ? `through the Vite server of ${job.vite.pkgDir}` : 'in the Node worker';
+			return setupFailure(`Cannot load ${spec.file} ${how}: ${String(error)}`);
+		}
+	}
+	return {
+		verdict: 'contract-defect',
+		stage: 'bind/setup',
+		reason: `Cannot use ${loader.faults[0]}`
+	};
+}
+
 async function decide(job: CallJob): Promise<CallOutcome> {
 	const { spec } = job;
-	const load = moduleLoader();
-	const exports = await load(spec.file).catch((error: unknown) => String(error));
-	if (typeof exports === 'string') {
-		return setupFailure(`Cannot load ${spec.file} in the Node worker: ${exports}`);
-	}
-	const findClass = classFinder(job, load);
+	const loaded = await loadRow(job);
+	if ('verdict' in loaded) return loaded;
+	const { loader, exports } = loaded;
+	const findClass = classFinder(job, loader.load);
 	const classes = await scriptedClasses(spec, findClass);
 	if (typeof classes === 'string') return setupFailure(classes);
 	const refs = new Map<string, unknown>();
@@ -157,9 +118,11 @@ async function decide(job: CallJob): Promise<CallOutcome> {
 					(error.message === undefined ? [] : [error.message])
 			)
 	});
-	const unprepared = await runPrepare(spec, load, context, refs);
+	// From here on the parent counts the row's own deadline, not the time loading took.
+	await Bun.write(Bun.stdout, `\n${CALL_LOADED_MARK}\n`);
+	const unprepared = await runPrepare(spec, loader.load, context, refs);
 	if (unprepared) return unprepared;
-	const observed = await observeCall(exports, spec, context);
+	const observed = await observeCall(exports, spec, context, loader);
 	if ('verdict' in observed) return observed;
 	return judgeCall({ spec, observed, fakes, context, findClass });
 }

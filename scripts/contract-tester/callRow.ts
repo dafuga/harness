@@ -4,13 +4,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rowFault } from './callRowConsistency';
 import { invokeSchema } from './callRowSchema';
+import { CALL_LOADED_MARK } from './callRowLoader';
 import type { CallJob, CallOutcome, InvokeSpec } from './callRowSchema.types';
+import { isSvelteModule, planVite } from './callRowVite';
 import type { LockedRow, RowShadowResult } from './shadowTypes';
 import { runWorkerProcess, WorkerTimeoutError } from './workerProcess';
-import type { Decision, UnitFiles } from './callRow.types';
+import type { Decision, UnitFiles, UnitFilesLookup } from './callRow.types';
 
 const entry = fileURLToPath(new URL('../contract-tester.ts', import.meta.url));
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** How long a package's Vite server may take to start and load the row's modules. */
+const VITE_LOAD_MS = 60_000;
 const verdicts = ['proven', 'refused', 'contract-defect', 'not-expressible'];
 
 const gap = (reason: string): CallOutcome => ({ verdict: 'not-expressible', reason });
@@ -51,12 +55,25 @@ function insideRepo(repoRoot: string, file: string): boolean {
 	return realpathSync(resolve(repoRoot, file)) === join(realpathSync(repoRoot), file);
 }
 
-function loadable(repoRoot: string, file: string): boolean {
-	if (/\.svelte(\.[jt]s)?$|\.d\.ts$/.test(file) || !/\.[cm]?[jt]sx?$/.test(file)) return false;
+/** A Svelte module loads only through a package's Vite server; a component never loads here. */
+function loadable(repoRoot: string, file: string, vite: boolean): boolean {
+	if (/\.svelte$|\.d\.ts$/.test(file) || !/\.[cm]?[jt]sx?$/.test(file)) return false;
+	if (isSvelteModule(file) && !vite) return false;
 	return existsSync(resolve(repoRoot, file));
 }
 
-function bindFiles(repoRoot: string, spec: InvokeSpec, files: UnitFiles): CallOutcome | CallJob {
+function cannotLoad(file: string, vite: boolean): CallOutcome {
+	if (!isSvelteModule(file) || vite) return gap(`The Node call lane cannot load ${file}.`);
+	const why = 'a Svelte module is compiled by the Vite server of its package';
+	return gap(`The Node call lane cannot load ${file} without invoke.pkgDir (${why}).`);
+}
+
+function bindFiles(
+	unit: { root: string; id: string },
+	spec: InvokeSpec,
+	files: UnitFiles
+): CallOutcome | CallJob {
+	const repoRoot = unit.root;
 	if (!files.owned.includes(spec.file)) {
 		return defect(`invoke.file ${spec.file} is not a source file the unit owns.`);
 	}
@@ -69,12 +86,26 @@ function bindFiles(repoRoot: string, spec: InvokeSpec, files: UnitFiles): CallOu
 	}
 	if (!insideRepo(repoRoot, spec.file))
 		return defect(`${spec.file} resolves outside the repository.`);
-	if (!loadable(repoRoot, spec.file)) return gap(`The Node call lane cannot load ${spec.file}.`);
-	const others = files.owned.filter((file) => file !== spec.file && loadable(repoRoot, file));
-	return { token: randomUUID(), spec, classFiles: [spec.file, ...others] };
+	const vite = planVite({ ...unit, owned: files.owned }, spec);
+	if (vite && 'verdict' in vite) return vite;
+	const served = vite !== undefined;
+	if (!loadable(repoRoot, spec.file, served)) return cannotLoad(spec.file, served);
+	const others = files.owned.filter(
+		(file) => file !== spec.file && loadable(repoRoot, file, served)
+	);
+	return {
+		token: randomUUID(),
+		spec,
+		classFiles: [spec.file, ...others],
+		...(vite ? { vite } : {})
+	};
 }
 
-function planCall(repoRoot: string, unitId: string, row: LockedRow): CallOutcome | CallJob {
+function planCall(
+	unit: { root: string; id: string },
+	row: LockedRow,
+	lookup: UnitFilesLookup
+): CallOutcome | CallJob {
 	if (row.evidence?.lane === 'browser')
 		return defect('A browser-lane row cannot carry invoke data.');
 	const others = [row.browser, row.ssr, row.fixture, row.typeCheck];
@@ -89,9 +120,9 @@ function planCall(repoRoot: string, unitId: string, row: LockedRow): CallOutcome
 	}
 	const fault = rowFault(parsed.data, row.evidence);
 	if (fault) return 'gap' in fault ? gap(fault.gap) : defect(fault.defect);
-	const files = readUnitFiles(repoRoot, unitId);
-	if (!files) return gap(`Unit ${unitId} has no specification/units entry to name its files.`);
-	return bindFiles(repoRoot, parsed.data, files);
+	const files = lookup(unit.id);
+	if (!files) return gap(`Unit ${unit.id} has no specification/units entry to name its files.`);
+	return bindFiles(unit, parsed.data, files);
 }
 
 /** Says when a failed load may only be import aliases that the package has not generated yet. */
@@ -108,7 +139,8 @@ function aliasHint(repoRoot: string, file: string): string {
 
 async function runJob(repoRoot: string, job: CallJob): Promise<Decision> {
 	const timeoutMs = job.spec.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-	const request = { root: repoRoot, entry, flag: '--internal-call-worker', timeoutMs };
+	const loading = job.vite ? { ms: VITE_LOAD_MS, mark: CALL_LOADED_MARK } : undefined;
+	const request = { root: repoRoot, entry, flag: '--internal-call-worker', timeoutMs, loading };
 	try {
 		const exit = await runWorkerProcess({
 			...request,
@@ -128,6 +160,10 @@ async function runJob(repoRoot: string, job: CallJob): Promise<Decision> {
 		return decided;
 	} catch (error) {
 		if (!(error instanceof WorkerTimeoutError)) throw error;
+		if (error.loading) {
+			const reason = `Loading through the Vite server of ${job.vite?.pkgDir} did not finish within ${error.ms}ms; the worker was stopped.`;
+			return { verdict: 'timeout', stage: 'bind/setup', reason };
+		}
 		const reason = `The call did not finish within ${timeoutMs}ms; the worker was stopped.`;
 		return { verdict: 'timeout', stage: 'action', reason };
 	}
@@ -140,10 +176,11 @@ async function runJob(repoRoot: string, job: CallJob): Promise<Decision> {
 export async function decideCallRow(
 	repoRoot: string,
 	unitId: string,
-	row: LockedRow
+	row: LockedRow,
+	lookup: UnitFilesLookup = (id) => readUnitFiles(repoRoot, id)
 ): Promise<RowShadowResult | null> {
 	if (row.invoke === undefined || row.invoke === null) return null;
-	const plan = planCall(repoRoot, unitId, row);
+	const plan = planCall({ root: repoRoot, id: unitId }, row, lookup);
 	const decision = 'verdict' in plan ? plan : await runJob(repoRoot, plan);
 	return { unitId, caseId: row.caseId ?? 'unnamed', lane: 'node', ...decision };
 }

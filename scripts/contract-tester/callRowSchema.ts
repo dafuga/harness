@@ -44,8 +44,14 @@ const callShape = {
 	await: z.boolean().optional()
 };
 
+/** What is done to the result after the judged call: a method call on it, or a member set on it. */
+const step = z.union([
+	z.strictObject({ method: name, args: values.optional(), await: z.boolean().optional() }),
+	z.strictObject({ set: name, value: z.json() })
+]);
+
 const observation = z.strictObject({
-	value: z.string().regex(/^(result|error|fakes)(\.[\w$-]+)*$/),
+	value: z.string().regex(/^(result|error|fakes|steps)(\.[\w$-]+)*$/),
 	test: z
 		.union([
 			z.literal('defined'),
@@ -68,6 +74,13 @@ const expectation = z
 
 export const invokeSchema = z.strictObject({
 	...callShape,
+	/** Package folder whose Vite server loads the modules (Svelte runes, aliases, `$app/*`). */
+	pkgDir: text.optional(),
+	/** Replaced imports; the shape of `ssr.modules`, validated by standInSchema.ts. */
+	modules: z.unknown().optional(),
+	/** The export is not called: it is the result itself. */
+	asValue: z.literal(true).optional(),
+	then: z.array(step).min(1).optional(),
 	prepare: z.array(z.strictObject({ name, ...callShape })).optional(),
 	fakes: z.record(name, fake).optional(),
 	expect: expectation,

@@ -4,7 +4,11 @@ import { delimiter, join } from 'node:path';
 import type { WorkerRequest, WorkerExit } from './workerProcess.types';
 
 export class WorkerTimeoutError extends Error {
-	constructor(ms: number) {
+	constructor(
+		readonly ms: number,
+		/** True when the deadline passed while the worker was still loading. */
+		readonly loading = false
+	) {
 		super(`Node case worker timed out after ${ms}ms.`);
 		this.name = 'TimeoutError';
 	}
@@ -52,11 +56,20 @@ export function runWorkerProcess(request: WorkerRequest): Promise<WorkerExit> {
 		let output = '';
 		let errors = '';
 		let timedOut = false;
-		const timeout = setTimeout(() => {
-			timedOut = true;
-			child.kill('SIGKILL');
-		}, request.timeoutMs);
-		child.stdout?.setEncoding('utf8').on('data', (chunk: string) => (output += chunk));
+		let loading = request.loading;
+		const arm = (ms: number) =>
+			setTimeout(() => {
+				timedOut = true;
+				child.kill('SIGKILL');
+			}, ms);
+		let timeout = arm(loading?.ms ?? request.timeoutMs);
+		child.stdout?.setEncoding('utf8').on('data', (chunk: string) => {
+			output += chunk;
+			if (!loading || timedOut || !output.includes(loading.mark)) return;
+			loading = undefined;
+			clearTimeout(timeout);
+			timeout = arm(request.timeoutMs);
+		});
 		child.stderr?.setEncoding('utf8').on('data', (chunk: string) => (errors += chunk));
 		child.stdin?.on('error', () => undefined);
 		child.on('error', (error) => {
@@ -65,7 +78,8 @@ export function runWorkerProcess(request: WorkerRequest): Promise<WorkerExit> {
 		});
 		child.on('close', (code) => {
 			clearTimeout(timeout);
-			if (timedOut) reject(new WorkerTimeoutError(request.timeoutMs));
+			if (timedOut && loading) reject(new WorkerTimeoutError(loading.ms, true));
+			else if (timedOut) reject(new WorkerTimeoutError(request.timeoutMs));
 			else resolve({ code, output, errors });
 		});
 		child.stdin?.end(request.input);
