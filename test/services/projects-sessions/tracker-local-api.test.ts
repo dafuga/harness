@@ -146,7 +146,9 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	const mark = (verb: string, body?: object) =>
 		request(`/items/${id}/${verb}`, 'POST', body, 'Chief of Staff');
 	expect((await mark('unblock')).status).toBe(409);
-	expect(await (await mark('block', { reason: 'Waiting for fixture' })).json()).toMatchObject({
+	expect(
+		await (await mark('block', { reason: 'Waiting for Andriy to provide the fixture' })).json()
+	).toMatchObject({
 		status: 'blocked',
 		needs_daniel: false
 	});
@@ -155,7 +157,10 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	expect(await (await mark('unblock', { note: 'Available' })).json()).toMatchObject({
 		status: 'in_progress',
 		needs_daniel: true,
-		notes_log: [{ text: 'blocked: Waiting for fixture' }, { text: 'unblocked: Available' }]
+		notes_log: [
+			{ text: 'blocked: Waiting for Andriy to provide the fixture' },
+			{ text: 'unblocked: Available' }
+		]
 	});
 	expect((await mark('done')).status).toBe(409);
 	expect(await (await mark('done', { force: true })).json()).toMatchObject({
