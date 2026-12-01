@@ -33,6 +33,7 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerNodeMachineSampler.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
@@ -75,6 +76,7 @@
 			"unavailable",
 			"trackerNodeApi",
 			"trackerNodeSync",
+			"trackerNodeMachineSampler",
 			"trackerNodeNotifications",
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
@@ -327,6 +329,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerNodeMachineSampler.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
 				"name": "trackerNodeNotifications.config",
 				"type": "TrackerNodeConfig",
 				"required": true
@@ -486,6 +493,10 @@
 			},
 			{
 				"name": "trackerNodeSync",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerNodeMachineSampler",
 				"type": "unknown"
 			},
 			{
@@ -1105,6 +1116,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerNodeMachineSampler",
+				"inputs": [
+					{
+						"name": "trackerNodeMachineSampler.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNodeMachineSampler",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerNodeNotifications",
 				"inputs": [
 					{
@@ -1397,6 +1426,11 @@
 		},
 		{
 			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-host-concurrency-telemetry",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -7,6 +7,7 @@ export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
 	/** Remove the detached task worktree after a successful review checkpoint is committed. */
 	pruneWorktree?: boolean;
+	tryAdmission?: () => (() => void) | null;
 	/** Whether auto tasks must stay on Claude; defaults to the local Tracker's preference. */
 	preference?: ProviderPreferenceReader;
 }

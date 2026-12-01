@@ -27,27 +27,38 @@ export function trackerHostResourceAdmission(
 	config: TrackerHostLaunchConfig,
 	{
 		resources,
-		occupied
-	}: { resources?: TrackerHostResources; occupied: () => TrackerOccupiedRun[] }
+		occupied,
+		adaptive
+	}: { resources?: TrackerHostResources; occupied: () => TrackerOccupiedRun[]; adaptive: boolean }
 ) {
-	const budget = config.nonHarborSessionLimit;
+	const budget = adaptive ? undefined : config.nonHarborSessionLimit;
 	return (item: TrackerDispatchItem, route: TrackerHostTarget): string | null => {
-		const project = (item.project ?? item.agent)?.trim().toLowerCase();
-		if (budget && trackerBudgetNode(store.node) && project !== trackerHomeProject) {
-			if (budgetedRuns(store, occupied()) >= budget)
-				return `${trackerResourceHoldPrefix}${budget}/${budget} non-Harbor sessions running`;
-		}
+		const budgetHold = legacyBudgetHold(store, item, budget, occupied);
+		if (budgetHold) return budgetHold;
 		if (!resources) return null;
 		const hold = trackerHostResourceHold(resources, {
 			node: store.node,
 			paths: [homedir(), ...launchPaths(config, route)],
-			limits: config
+			limits: config,
+			adaptive
 		});
-		if (hold) return hold;
+		if (hold || adaptive) return hold;
 		return trackerHostRamSlots(store.node, resources) < 1
 			? `${trackerResourceHoldPrefix}RAM available above the ${trackerMacSessionMemoryReservePercent}% reserve is under 1 GiB`
 			: null;
 	};
+}
+
+function legacyBudgetHold(
+	store: TrackerPersistenceService,
+	item: TrackerDispatchItem,
+	budget: number | undefined,
+	occupied: () => TrackerOccupiedRun[]
+) {
+	if (!budget || !trackerBudgetNode(store.node)) return null;
+	const project = (item.project ?? item.agent)?.trim().toLowerCase();
+	if (project === trackerHomeProject || budgetedRuns(store, occupied()) < budget) return null;
+	return `${trackerResourceHoldPrefix}${budget}/${budget} non-Harbor sessions running`;
 }
 
 export function trackerHostRamSlots(node: string, resources?: TrackerHostResources): number {

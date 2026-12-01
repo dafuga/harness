@@ -13,7 +13,7 @@
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.types.ts"
 		],
 		"symbols": [
-			"trackerDesktopLaunchHost",
+			"trackerPinnedLaunchHost",
 			"trackerLaunchPlacement",
 			"TrackerPlacementReservation",
 			"TrackerPlacedLaunch",
@@ -24,7 +24,7 @@
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "trackerDesktopLaunchHost.item",
+				"name": "trackerPinnedLaunchHost.item",
 				"type": "TrackerModelItem",
 				"required": true
 			},
@@ -46,7 +46,7 @@
 		],
 		"outputs": [
 			{
-				"name": "trackerDesktopLaunchHost",
+				"name": "trackerPinnedLaunchHost",
 				"type": "string | undefined"
 			},
 			{
@@ -58,17 +58,17 @@
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "trackerDesktopLaunchHost",
+				"name": "trackerPinnedLaunchHost",
 				"inputs": [
 					{
-						"name": "trackerDesktopLaunchHost.item",
+						"name": "trackerPinnedLaunchHost.item",
 						"type": "TrackerModelItem",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "trackerDesktopLaunchHost",
+						"name": "trackerPinnedLaunchHost",
 						"type": "string | undefined"
 					}
 				],

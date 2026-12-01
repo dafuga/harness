@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
+	hostConcurrencySchema,
 	trackerMemoryPressureSchema,
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
@@ -114,7 +115,8 @@ const liveOverview = z.object({
 					.array(z.object({ key: text(300), title: text(500), origin: short.nullable() }))
 					.max(100)
 					.optional(),
-				utilization: trackerUtilizationSchema.optional()
+				utilization: trackerUtilizationSchema.optional(),
+				concurrency: hostConcurrencySchema.optional().catch(undefined)
 			})
 		)
 		.max(200),
