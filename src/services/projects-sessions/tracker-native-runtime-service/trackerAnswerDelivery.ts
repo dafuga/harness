@@ -106,7 +106,7 @@ async function deliverAnswer(
 		});
 		return;
 	}
-	if (answer.keepBlocked && run.state === 'finished') return;
+	if (run.state === 'finished') return;
 	if (at - answeredAt < (local ? alertGrace : remoteAlertGrace)) return;
 	recordWatchdogAlert(
 		store,
