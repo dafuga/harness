@@ -1,0 +1,100 @@
+{
+ "id": "hard-1796141708.4",
+ "title": "Implement relay.model.relay-host-types",
+ "feature": "hard-1796141708",
+ "module": "relay.model.relay-host-types",
+ "moduleGoal": "RelayHost.types.ts defines the relay Worker data model and has no runtime behavior. It holds RelayEnv bindings, HostScope, and the stored HostRecord, DeviceRecord, PairingRecord, RateRecord and RateBucket. It also defines SocketRole, ConnectClaims, SocketAttachment, DeviceAttachment, PairingAction, PublicRoute and PairingRoute.",
+ "verificationFiles": [
+  "packages/relay/test/services/rate-limit.test.ts",
+  "packages/relay/test/h12bs4-contract-evidence/relay.model.relay-host-types.test.ts"
+ ],
+ "instructions": "Implement the locked wanted contract within the files owned by this module.\n{\"behavior\":{\"errors\":\"none: the file only declares types; no throw, return or branch exists.\",\"defaults\":\"none: no runtime defaults; optional fields (HARNESS_ENVIRONMENT, HARNESS_RELAY_ALLOWED_ORIGINS, holder, accountLinked) are simply absent.\",\"normalization\":\"none: no runtime code transforms values.\",\"deduplication\":\"none: no collection or key handling exists.\",\"dependencies\":\"Only a type-only import of RelayPairingState from remote/src/index, erased at compile time and used to derive PairingRecord.state. The registered credentialHash dependency is not imported by this file.\"},\"dependencies\":[[\"remote.entry.index\",\"credentialHash\"]],\"provides\":[],\"uses\":[],\"states\":[{\"id\":\"no-runtime-exports\",\"description\":\"Importing the module yields a namespace with no runtime keys.\"},{\"id\":\"types-erased\",\"description\":\"Declared type names do not exist as runtime values.\"}],\"rules\":[\"Module has no runtime behavior.\",\"PairingRecord.state excludes 'expired'.\",\"Credentials are stored only as hashes.\",\"PublicRoute path is rebuilt from validated parts, never copied from a request.\"],\"exampleTests\":[{\"evidence\":{\"lane\":\"node\",\"values\":[0],\"throws\":null},\"fixture\":null,\"title\":\"Namespace has no runtime keys\",\"state\":\"no-runtime-exports\",\"arrange\":\"No fixture; import the module namespace.\",\"assert\":\"Object.keys(m).length equals 0\",\"caseId\":\"relay-host-types-no-keys\",\"call\":\"import * as m from 'packages/relay/src/models/networking-security/RelayHost.types.ts'; Object.keys(m).length\",\"kind\":\"state\",\"subject\":\"no-runtime-exports\",\"typeCheck\":{\"file\":\"packages/relay/src/models/networking-security/RelayHost.types.ts\",\"valueExports\":[]}},{\"evidence\":{\"lane\":\"node\",\"values\":[\"undefined\"],\"throws\":null},\"fixture\":null,\"title\":\"Type names are not runtime values\",\"state\":\"types-erased\",\"arrange\":\"No fixture; import the module namespace.\",\"assert\":\"typeof m.RelayEnv equals \\\"undefined\\\"\",\"caseId\":\"relay-host-types-erased\",\"call\":\"import * as m from the same module; typeof m.RelayEnv\",\"kind\":\"state\",\"subject\":\"types-erased\",\"typeCheck\":{\"file\":\"packages/relay/src/models/networking-security/RelayHost.types.ts\",\"valueExports\":[]}}]}",
+ "wantedContract": {
+  "responsibility": "Type-only module (RelayHost.types.ts) defining the relay Worker data model. It exports interfaces RelayEnv, HostScope, HostRecord, DeviceRecord, PairingRecord, RateRecord, ConnectClaims and type aliases RateBucket, SocketRole, SocketAttachment, DeviceAttachment, PairingAction, PublicRoute, PairingRoute. It has no runtime code. Its only import is the type-only RelayPairingState from remote/src/index.",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "RelayEnv",
+    "type": "interface { REMOTE_HOSTS: DurableObjectNamespace; HARNESS_ENVIRONMENT?: string; HARNESS_RELAY_ALLOWED_ORIGINS?: string }",
+    "description": "Worker bindings. Only REMOTE_HOSTS is required."
+   },
+   {
+    "name": "HostScope",
+    "type": "interface { owns(hostId: string): boolean; directory(ownerId: string): DurableObjectStub }",
+    "description": "What a host object knows about itself."
+   },
+   {
+    "name": "HostRecord",
+    "type": "interface { hostId; ownerId; accountLinked?: true; hostKey; credentialHash; name; generation: number; registeredAt }",
+    "description": "Stored host. Credentials are kept as hashes only."
+   },
+   {
+    "name": "DeviceRecord",
+    "type": "interface { holder?; deviceId; credentialHash; generation: number; createdAt; lastSeenAt: string | null }",
+    "description": "Stored device."
+   },
+   {
+    "name": "PairingRecord",
+    "type": "interface { pairingId; state: Exclude<RelayPairingState,'expired'>; expiresAt: number; attempts: number; request?; account?: true; holder?; challenge?; deviceId?; approval? }",
+    "description": "expiresAt is milliseconds since the epoch. request is { ephemeralKey, sealed }."
+   },
+   {
+    "name": "RateRecord",
+    "type": "interface { startedAt: number; count: number }",
+    "description": "One fixed rate-limit window."
+   },
+   {
+    "name": "RateBucket",
+    "type": "'connect' | 'pairing'",
+    "description": "Names the rate-limited operation."
+   },
+   {
+    "name": "SocketRole",
+    "type": "'host' | 'device'",
+    "description": "Which side of the relay a socket is."
+   },
+   {
+    "name": "ConnectClaims",
+    "type": "interface { role: SocketRole; credential: string; deviceId: string }",
+    "description": "deviceId is empty for a host."
+   },
+   {
+    "name": "SocketAttachment",
+    "type": "{ role:'host'; closed: boolean } | { role:'device'; deviceId: string; connectionId: string; closed: boolean }",
+    "description": "Survives hibernation."
+   },
+   {
+    "name": "DeviceAttachment",
+    "type": "Extract<SocketAttachment, { role: 'device' }>",
+    "description": "The device variant of SocketAttachment."
+   },
+   {
+    "name": "PairingAction",
+    "type": "'poll' | 'exchange'",
+    "description": "Pairing step a request performs."
+   },
+   {
+    "name": "PublicRoute",
+    "type": "{kind:'health';path} | {kind:'connect';path;hostId} | {kind:'pairing';path;hostId;pairingId;action: PairingAction}",
+    "description": "path is rebuilt from validated parts."
+   },
+   {
+    "name": "PairingRoute",
+    "type": "Extract<PublicRoute, { kind: 'pairing' }>",
+    "description": "The pairing variant of PublicRoute."
+   }
+  ],
+  "errors": []
+ },
+ "model": "claude-haiku-5-5",
+ "provider": "claude",
+ "intelligence": "low",
+ "check": {
+  "argv": [
+   "bun",
+   "scripts/h12bs4-pilot-verify.ts",
+   "./packages/relay/test/services/rate-limit.test.ts",
+   "./packages/relay/test/h12bs4-contract-evidence/relay.model.relay-host-types.test.ts"
+  ]
+ }
+}
