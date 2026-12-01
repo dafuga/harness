@@ -38,11 +38,11 @@ class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @available(iOS 17.0, *)
     @MainActor
-    static func present(on host: UIViewController) {
+    static func present(on host: UIViewController, pairing offer: String? = nil) {
         UNUserNotificationCenter.current().delegate = VaultNotifications.shared
         let screen = UIHostingController(rootView: AnyView(EmptyView()))
         screen.rootView = AnyView(VaultSceneHost {
-            VaultRootView(notifications: .shared) { [weak screen] in
+            VaultRootView(notifications: .shared, pairingHandoff: offer) { [weak screen] in
                 screen?.dismiss(animated: true)
             }
         })

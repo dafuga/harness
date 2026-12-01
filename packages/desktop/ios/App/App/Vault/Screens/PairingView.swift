@@ -3,6 +3,8 @@ import SwiftUI
 @available(iOS 17.0, *)
 struct PairingView: View {
     let model: VaultModel
+    /// An offer the computer handed over at launch. It is reviewed like a scanned one.
+    var handoff: String?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State var offer: PairingOffer?
@@ -21,7 +23,8 @@ struct PairingView: View {
                     review(offer)
                 } else if let issue {
                     ContentUnavailableView {
-                        Label("Can’t use this QR code", systemImage: "qrcode.viewfinder")
+                        Label(handoff == nil ? "Can’t use this QR code" : "Can’t use this pairing offer",
+                              systemImage: "qrcode.viewfinder")
                     } description: {
                         Text(issue)
                     } actions: {
@@ -44,6 +47,7 @@ struct PairingView: View {
             if phase == .background { reset() }
         }
         .onDisappear { work?.cancel() }
+        .task { if let handoff { scan(handoff) } }
         #if DEBUG && targetEnvironment(simulator)
         .task {
             if ProcessInfo.processInfo.arguments.contains("--pairing-fixture") {
