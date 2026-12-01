@@ -1,0 +1,148 @@
+// @harness-uid u_h2cj5iwl23
+import type { CaseEvidence } from './assertionOperands';
+import type { StepCase } from './stepAssemble';
+
+export interface StepRow {
+	title: string;
+	arrange: string;
+	call: string;
+	assert: string;
+}
+
+export interface StepModule {
+	unit: string;
+	testPath: string;
+	contract: unknown;
+	behavior: unknown;
+	guidance?: string;
+	sources: { name: string; text: string }[];
+	references: { name: string; text: string }[];
+}
+
+const rules = [
+	'You write ONE small piece of a Vitest contract test for an existing module. A script calls you once per piece, runs your piece, and tells you the exact result.',
+	'The module source below is correct and read-only. Never ask for more context and never describe a plan: every reply must contain the requested code.',
+	'Expected values are locked by the contract. Never change, drop, round or reword a locked value. When a run reports a different value, change the fixture, the arguments or the user action so the real module produces the locked value.',
+	'Call the real module. Never compare a value to itself, never assert on a copy of the fixture, never stub the module under test.',
+	'Imports are relative to the test file path given below. Copy import paths and fixture style from the reference test.',
+	'Svelte hx-* atoms compile to native HTML (hx-p is <p>, hx-li is <li>, hx-span is <span>, hx-button is <button>, hx-nav is <nav>). Select native tags, classes, roles or data-harness-component attributes; never an hx-* tag.'
+];
+
+const helpers = [
+	'Trusted helpers (already imported in the file when a row needs them):',
+	'- await expectContractError(() => realCall(args), ErrorClass, "exact message") checks class, constructor and message of a thrown or rejected error. The first argument is a function; the helper awaits it.',
+	'- Browser rows run inside browserCase(async ({ page, mount }) => { ...body... }). `page` is a Playwright Page. await mount("<path of the .svelte file from the package root, e.g. src/components/x/Y.svelte>", props, ["callbackPropName"]) mounts the real component with JSON-serialisable props. Each listed callback prop records its calls in the page: read them with await page.evaluate(() => (globalThis as any).contractCalls.callbackPropName) which returns an array of argument arrays.',
+	'- A browser row must perform a real Playwright user action (await page.getByRole(...).click(), .fill(), .press(), .check(), .selectOption()) before it asserts. page.evaluate dispatching a synthetic event does not count.',
+	'- Read browser values first, then assert: const text = await page.locator("p.note").textContent(); expect(text).toBe("locked value"); const n = await page.locator("li").count(); expect(n).toBe(2).'
+];
+
+/** The cached module context shared by every step of one module. */
+export function stepSystemPrompt(module: StepModule): string {
+	return [
+		...rules,
+		'',
+		...helpers,
+		'',
+		'Module: ' + module.unit,
+		'Test file path: ' + module.testPath,
+		'Contract: ' + JSON.stringify(module.contract),
+		'Behavior notes: ' + JSON.stringify(module.behavior),
+		...(module.guidance ? ['Fixture guidance (apply it): ' + module.guidance] : []),
+		'',
+		...module.sources.map(fileBlock('Module source (read-only)')),
+		...module.references.map(fileBlock('Reference test (read-only; reuse its imports and fixtures)'))
+	].join('\n');
+}
+
+function fileBlock(label: string) {
+	return (file: { name: string; text: string }) =>
+		'=== ' + label + ': ' + file.name + ' ===\n' + file.text + '\n=== end ' + file.name + ' ===';
+}
+
+/** Step 1: imports and shared fixtures only. */
+export function setupPrompt(rows: StepRow[], top: string, failure?: StepFailure): string {
+	return [
+		'STEP: write the shared top of the test file. No test bodies in this step.',
+		'Return `imports` (one complete import statement per entry) for the module under test and everything the rows below need, and `setup` (constants and small helper functions that build the fixtures; no test(, it( or describe( calls, no import statements).',
+		'Keep helpers generic: a function that builds a valid default input and accepts overrides is better than one helper per row.',
+		'These imports already exist; do not repeat them:',
+		top,
+		'Rows the later steps will write (arrange and call only):',
+		...rows.map((row, index) => index + 1 + '. ' + row.arrange + ' -> ' + row.call),
+		...failureLines(failure, 'setup')
+	].join('\n');
+}
+
+export interface StepFailure {
+	previous: string;
+	diagnostic: string;
+	attempt: number;
+}
+
+/** One row: the model returns only the statements inside that test. */
+export function casePrompt(
+	row: StepRow,
+	test: StepCase,
+	top: string,
+	failure?: StepFailure
+): string {
+	return [
+		'STEP: write the body of ONE test: ' + JSON.stringify(test.name),
+		'Return `body`: only the statements that go inside ' + wrapper(test) + '. Return `imports` only for names the file top below does not import yet (usually an empty list).',
+		'Row title: ' + row.title,
+		'Arrange: ' + row.arrange,
+		'Call: ' + row.call,
+		'Assert: ' + row.assert,
+		...requirementLines(test.evidence, test.browser),
+		'File top already written (use these imports and helpers; do not redeclare them):',
+		top,
+		...failureLines(failure, 'body')
+	].join('\n');
+}
+
+function wrapper(test: StepCase): string {
+	return test.browser
+		? 'browserCase(async ({ page, mount }) => { HERE })'
+		: 'test(name, async () => { HERE })';
+}
+
+/** The machine-checked requirements of one row, spelled out as literal lines to include. */
+export function requirementLines(evidence: CaseEvidence | null, browser: boolean): string[] {
+	const lines = ['The script checks this body for ALL of the following before it runs it:'];
+	for (const value of evidence?.values ?? [])
+		lines.push(
+			'- an exact assertion with the locked literal ' +
+				JSON.stringify(value) +
+				' as the expected argument: expect(<real observed value>).toBe(' +
+				JSON.stringify(value) +
+				') (toEqual, toStrictEqual and toHaveLength also count; toContain and toMatch do not)'
+		);
+	if (evidence?.throws)
+		lines.push(
+			'- exactly this error check: await expectContractError(() => <the real call>, ' +
+				evidence.throws.className +
+				', ' +
+				JSON.stringify(evidence.throws.message) +
+				');'
+		);
+	if (browser)
+		lines.push(
+			'- await mount(...) of the real .svelte file, then at least one awaited Playwright action (click, fill, press, check, selectOption, dblclick, tap, type) on a real element'
+		);
+	if (lines.length === 1) lines.push('- at least one expect(...) on a value the real module returned');
+	return lines;
+}
+
+function failureLines(failure: StepFailure | undefined, field: string): string[] {
+	if (!failure) return [];
+	return [
+		'',
+		'ATTEMPT ' + failure.attempt + ' WAS RUN BY THE SCRIPT AND DID NOT PASS. Your previous ' + field + ':',
+		failure.previous,
+		'Exact result from the script:',
+		failure.diagnostic,
+		failure.attempt >= 2
+			? 'Two attempts failed. Re-read the module source for the branch this row exercises and build the fixture differently. Return the complete corrected ' + field + '.'
+			: 'Fix only what the result reports. Return the complete corrected ' + field + '.'
+	];
+}
