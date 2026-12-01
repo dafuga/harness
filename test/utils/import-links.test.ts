@@ -8,6 +8,8 @@ test('a file path next to import.meta stays a file link and directory paths stay
 		"const signing = resolve(import.meta.dirname, '../scripts/package-mac.ts');",
 		"const output = join(import.meta.dirname, '../../.cache/evidence');",
 		"const root = resolve(import.meta.dirname, '..');",
+		"const packages = resolve(import.meta.dirname, '../..');",
+		"const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));",
 		"const assets = join(import.meta.dirname, './assets/');",
 		"const entitlements = join(import.meta.dirname, 'entitlements.plist');",
 		"const mode = import.meta.env.MODE ?? 'development';",
@@ -36,4 +38,24 @@ test('bundler queries and declaration files resolve to their tracked file', () =
 		'src/lib/icon.svg',
 		'./gone?url'
 	]);
+	const configs = [
+		['eslint.config.js', './eslint.harness-rules.js', 'eslint.harness-rules.js'],
+		['eslint.harness-rules.js', './eslint.reuse-rules.js', 'eslint.reuse-rules.js'],
+		[
+			'packages/desktop/eslint.harness-rules.js',
+			'../../eslint.reuse-rules.js',
+			'eslint.reuse-rules.js'
+		],
+		[
+			'packages/desktop/scripts/package-mac.ts',
+			'./brand-assets',
+			'packages/desktop/scripts/brand-assets.ts'
+		]
+	];
+	const files = new Set(configs.map(([, , target]) => target));
+	const imports = configs.map(([from, specifier]) => {
+		const [reference] = scanImports(`import '${specifier}';`, 'ts');
+		return resolveImport(from, reference, { ...context, files }).path;
+	});
+	expect(imports).toEqual(configs.map(([, , target]) => target));
 });
