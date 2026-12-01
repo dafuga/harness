@@ -11,6 +11,7 @@
 		"source": [
 			"src/repositories/projects-sessions/TrackerOperationRepository.ts",
 			"src/repositories/projects-sessions/TrackerOperationRepository.types.ts",
+			"src/repositories/projects-sessions/tracker-operation-repository/chiefOwnBlockFields.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.types.ts",
 			"src/repositories/projects-sessions/tracker-operation-repository/closedChiefReviewFields.ts",
@@ -43,6 +44,7 @@
 			"TrackerOperationFilter",
 			"TrackerLocalOperation",
 			"TrackerLocalCommit",
+			"chiefOwnBlockFields",
 			"chiefReviewFields",
 			"readChiefReview",
 			"ChiefReview",
@@ -144,6 +146,21 @@
 				"name": "TrackerOperationRepository.countOpsSince.onlyNode",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "chiefOwnBlockFields.operation",
+				"type": "TrackerOperation",
+				"required": true
+			},
+			{
+				"name": "chiefOwnBlockFields.current",
+				"type": "CurrentChiefReview | undefined",
+				"required": true
+			},
+			{
+				"name": "chiefOwnBlockFields.reviewed",
+				"type": "TrackerOperation['fields']",
+				"required": true
 			},
 			{
 				"name": "chiefReviewFields.operation",
@@ -301,6 +318,10 @@
 			{
 				"name": "TrackerOperationRepository.countOpsSince",
 				"type": "number"
+			},
+			{
+				"name": "chiefOwnBlockFields",
+				"type": "TrackerOperation['fields']"
 			},
 			{
 				"name": "chiefReviewFields",
@@ -504,6 +525,34 @@
 					{
 						"name": "TrackerOperationRepository.countOpsSince",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chiefOwnBlockFields",
+				"inputs": [
+					{
+						"name": "chiefOwnBlockFields.operation",
+						"type": "TrackerOperation",
+						"required": true
+					},
+					{
+						"name": "chiefOwnBlockFields.current",
+						"type": "CurrentChiefReview | undefined",
+						"required": true
+					},
+					{
+						"name": "chiefOwnBlockFields.reviewed",
+						"type": "TrackerOperation['fields']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chiefOwnBlockFields",
+						"type": "TrackerOperation['fields']"
 					}
 				],
 				"errors": [],
