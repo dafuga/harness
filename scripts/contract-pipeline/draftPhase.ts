@@ -3,6 +3,7 @@ import { sourceContractBindings } from './sourceContractBindings';
 import { behaviorCues, checkDraft } from './checkDraft';
 import { completeJobs } from './checkedCall';
 import { writerBatchPrompt, writerPrompt, writerSelfReviewPrompt } from './modelPrompts';
+import { completeBatches } from './partialSet';
 import { connectionUses } from './peerHandoffs';
 import { SonnetCallTimeout } from './modelCalls';
 import { saveDraft } from './pipelineArtifacts';
@@ -27,7 +28,7 @@ export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promi
 		canRequestChanges: decisions === undefined
 	}));
 	const batches = writerBatches(work, run);
-	const results = await completeJobs(
+	const results = await completeBatches(
 		batches.map(async (batch) => {
 			const drafts = await draftBatch(batch, run);
 			return batch.map(({ unit }, index) => [unit.id, drafts[index]] as const);

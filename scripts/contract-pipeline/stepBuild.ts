@@ -2,10 +2,16 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderStepFile, type StepCase, type StepDraft } from './stepAssemble';
-import { buildCase, checkCase, type CaseOptions, type StepOutcome } from './stepCase';
+import {
+	buildCase,
+	checkCase,
+	type CaseOptions,
+	type CaseStart,
+	type StepOutcome
+} from './stepCase';
 import { runLimited } from './stepLimit';
 import { reviewRows } from './stepReview';
-import { repairRows } from './stepRowRepair';
+import { repairRow, repairRows } from './stepRowRepair';
 import { buildSetup } from './stepSetup';
 import { retryWithSiblings } from './stepSiblings';
 
@@ -73,6 +79,8 @@ async function firstPass(
 	const cases = options.skeleton.cases;
 	const tries = options.attempts ?? 4;
 	const kept = (name: string) => options.kept?.bodies.has(name);
+	const rebuild = (test: StepCase, at: number, start: CaseStart) =>
+		buildCase(options, setup, test, at, start);
 	const open = cases.map((test, index) => ({ test, index })).filter(({ test }) => !kept(test.name));
 	const leads = [false, true]
 		.map((lane) => open.find(({ test }) => test.browser === lane)?.index)
@@ -91,7 +99,10 @@ async function firstPass(
 		if (kept(test.name)) return Promise.resolve(keptOutcome(test.name, options.kept!));
 		if (from?.ok) return Promise.resolve(from);
 		const start = { from, examples: examples(test), tries: tries - (from ? 1 : 0) };
-		return buildCase(options, setup, test, index, start);
+		// A stuck row goes back to the contract author at once, not after the whole module.
+		return buildCase(options, setup, test, index, start).then((outcome) =>
+			outcome.stuck ? repairRow(options, outcome, index, start.examples, rebuild) : outcome
+		);
 	});
 }
 

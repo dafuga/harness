@@ -42,7 +42,10 @@ export async function prepareAssertionCases(task: ModuleTask, cwd: string): Prom
 	);
 	const evidence = details.exampleTests.map((row) => row.evidence ?? null);
 	const file = resolve(cwd, path);
-	if (!task.module.files.includes(path) || (await realpath(file)) !== file)
+	if (
+		!task.module.files.includes(path) ||
+		(await realpath(file)) !== resolve(await realpath(cwd), path)
+	)
 		throw new Error('Contract assertion file is outside the admitted scope.');
 	const current = await readFile(file, 'utf8');
 	if (current.includes(pendingContractCase)) {

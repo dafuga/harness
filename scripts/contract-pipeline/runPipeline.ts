@@ -17,6 +17,7 @@ import {
 	saveShapes
 } from './pipelineArtifacts';
 import { generatedContractTest } from './contractAssertionCases';
+import { writtenContracts } from './partialSet';
 import { normalizeResponsibility, validateMap } from './validateMap';
 import { planContracts } from './planPhase';
 import { reviewMap } from './mapReview';
@@ -47,16 +48,14 @@ export async function runPipeline(
 	await saveMap(options.out, map, scope);
 	run.record({ event: 'map-checked', modules: modules.length });
 	if (io.locked) run.lock = streamLocks(modules, options, run, io.locked);
-	const { drafts, shapes } = await writeContracts(
-		modules,
-		options.feature.goal,
-		run,
-		plannedShapes
-	);
-	checkSet(modules, drafts, shapes);
+	const all = await writeContracts(modules, options.feature.goal, run, plannedShapes);
+	const { shapes } = all;
+	// With keep-going on, a module whose contract could not be written is left out and reported.
+	const { modules: written, drafts } = writtenContracts(modules, all.drafts, run.record);
+	checkSet(written, drafts, shapes);
 	run.record({ event: 'set-checked', contracts: drafts.length });
 	options.signal.throwIfAborted();
-	await publishTasks(options, modules, drafts);
+	await publishTasks(options, written, drafts);
 	run.record({ event: 'published', tasks: drafts.length });
 }
 
@@ -100,7 +99,7 @@ async function writeContracts(
 	const decisions = run.lock ? [] : undefined;
 	const drafts = await draftContracts({ modules, shapes, decisions }, run);
 	const requests = drafts.flatMap((draft, index) =>
-		draft.requests.map((request) => ({ ...request, consumer: modules[index].id }))
+		(draft?.requests ?? []).map((request) => ({ ...request, consumer: modules[index].id }))
 	);
 	if (!requests.length) return { drafts, shapes };
 

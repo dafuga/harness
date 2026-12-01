@@ -10,6 +10,8 @@ export interface StepRow {
 	arrange: string;
 	call: string;
 	assert: string;
+	/** Advice from the contract author after this row could not be proven. Not part of the locked row. */
+	guidance?: string;
 }
 
 export interface StepModule {
@@ -125,6 +127,9 @@ export function casePrompt(
 		...requirementLines(test.evidence, test.browser && !laneSwitched(test)),
 		...laneLines(test),
 		...literalLines(row),
+		...(row.guidance
+			? ['The contract author read the failed runs. Follow this: ' + row.guidance]
+			: []),
 		'File top already written (use these imports and helpers; do not redeclare them):',
 		top,
 		...exampleLines(examples),

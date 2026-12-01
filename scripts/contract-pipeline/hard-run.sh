@@ -15,7 +15,7 @@ mkdir -p "$out"; t0=$(date +%s)
 # The map may cover more modules than this run: keep the selected ones.
 python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); json.dump({u:m[u] for u in sys.argv[3:]},open(sys.argv[2],"w"),indent=1)' \
 	"$vmap" "$out/verification.json" "$@" && vmap="$out/verification.json"
-clean bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
+clean HARNESS_CONTRACT_KEEP_GOING=1 bun scripts/contract-pipeline.ts --item "$item" --feature "hard-$t0" --goal "$goal" \
 	--out "$out/pipeline" --budget-usd "${HARNESS_HARD_BUDGET:-72}" --parallel "$wide" --from-scratch \
 	--verification-map "$vmap" "$@" > "$out/contracts.log" 2>&1
 contracts=$?; t1=$(date +%s)
