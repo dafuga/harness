@@ -2,11 +2,9 @@
 	"name": "e7jpnp-contract-review",
 	"goal": "Verify six contract review findings on main and prove each confirmed repair through its existing cases",
 	"createdAt": "2026-12-01T08:06:10.443Z",
-	"updatedAt": "2026-12-01T08:07:33.988Z",
+	"updatedAt": "2026-12-01T08:13:47.586Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:13:23.114Z",
+			"evidence": "Immutable run at 179c066b52: four intended failures and nineteen passes."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:13:25.239Z",
+			"evidence": "The fix encodes pairing text, checks the QA ledger before recorder work, settles pending/missed history without a timestamp, and filters gratitude with an intensifier followed by a reason."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:13:47.586Z",
+			"evidence": "The unchanged four-suite command passed all 23 cases."
 		},
 		{
 			"id": "siblings",
