@@ -12,6 +12,7 @@ import {
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 
 function projectId(index: number) {
 	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -65,6 +66,7 @@ export async function hubHomeFixture(
 	{ live = false, outgoingDrafts = false, freezeTime = true } = {}
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
+	await liveWorkspaceFixture(page);
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({ json: { computers: [] } })
 	);
