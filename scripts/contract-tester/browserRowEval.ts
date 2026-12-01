@@ -61,6 +61,13 @@ export async function runBrowserAction(page: Page, action: BrowserAction): Promi
 		);
 		return;
 	}
+	if (action.kind === 'setDomProp') {
+		await locateTarget(page, action.target).evaluate(
+			(el, { name, value }) => Object.defineProperty(el, name, { value, configurable: true }),
+			{ name: action.name, value: action.value }
+		);
+		return;
+	}
 	if (action.kind === 'dispatchEvent') {
 		await locateTarget(page, action.target).dispatchEvent(action.event);
 		return;

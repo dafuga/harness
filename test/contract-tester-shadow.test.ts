@@ -153,6 +153,62 @@ test('browser row host proves structured user actions with screenshot and refuse
 			componentFile: 'packages/reports/src/components/shared-primitives/ComparePanes.svelte'
 		});
 		expect(wrongModule.verdict).toBe('refused');
+
+		const callbackSpec: BrowserRowSpec = {
+			pkgDir: 'packages/reports',
+			componentFile:
+				'packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte',
+			callbacks: ['onroute'],
+			returns: { href: '/explorer/target' },
+			props: {
+				base: '/explorer',
+				repository: 'harness',
+				scope: {
+					location: { branch: 'main', category: 'overview' },
+					branch: 'main',
+					tip: 'aaa1111',
+					commit: 'aaa1111',
+					atTip: true,
+					mode: 'current'
+				},
+				index: {
+					defaultBranch: 'main',
+					branches: [{ name: 'main', head: 'aaa1111' }],
+					revisions: [
+						{
+							commit: 'aaa1111',
+							short: 'aaa1111',
+							branches: ['main'],
+							at: '2026-12-01',
+							summary: 'x'
+						}
+					]
+				},
+				commits: [
+					{
+						commit: 'aaa1111',
+						short: 'aaa1111',
+						branches: ['main'],
+						at: '2026-12-01',
+						summary: 'x'
+					}
+				]
+			},
+			actions: [{ kind: 'click', target: { role: 'link', name: 'Harness' } }],
+			checks: [{ kind: 'callCount', name: 'onroute', equals: 1 }]
+		};
+		const cbOk = await host.runRow(
+			'reports.component.harness-harness-navbar',
+			'cb-ok',
+			callbackSpec
+		);
+		expect(cbOk.verdict).toBe('proven');
+		const cbWrong = await host.runRow('reports.component.harness-harness-navbar', 'cb-wrong', {
+			...callbackSpec,
+			checks: [{ kind: 'callCount', name: 'onroute', equals: 0 }]
+		});
+		expect(cbWrong.verdict).toBe('refused');
+		expect(cbWrong.stage).toBe('assertion');
 	} finally {
 		await host.close();
 		rmSync(shotsDir, { recursive: true, force: true });
