@@ -1,10 +1,12 @@
-import { contestedLanding } from '../../support/trackerLandingAuthority';
+import {
+	contestedLanding,
+	landingGitFixture,
+	landingQueueFixture
+} from '../../support/trackerLandingAuthority';
 import { measureWorkload } from '../../support/measureWorkload';
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { randomUUID } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
-import { expect, test, vi, onTestFinished } from 'vitest';
-import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
+import { expect, test } from 'vitest';
 import {
 	trackerLandingAuthority,
 	trackerReplayFreezeAlerts
@@ -22,58 +24,9 @@ const base = '1'.repeat(40),
 const target = { repo: 'fixture/project', id: 'fixture123', pr: 123 };
 const { repo, id, pr } = target;
 const signal = new AbortController().signal;
-
-function queueFixture(node = 'hub') {
-	const db = new DatabaseSync(':memory:');
-	onTestFinished(() => db.close());
-	const store = new TrackerPersistenceService(db, node);
-	for (const itemId of [id, 'fixture456'])
-		store.appendLocal({ itemId, fields: { title: itemId, status: 'open' } });
-	let now = 1000;
-	return {
-		store,
-		port: trackerLandingAuthority(store, () => now),
-		clock: () => now,
-		advance: (elapsed = 130000) => {
-			now += elapsed;
-		}
-	};
-}
-function gitFixture(options: { headSha?: string; treeSha?: string; remote?: string } = {}) {
-	const commitSha = options.headSha ?? head;
-	const treeSha = options.treeSha ?? tree;
-	const original = { repo: options.remote ?? repo, branch: 'feature', sha: commitSha };
-	const open = {
-		headRefName: 'feature',
-		headRefOid: commitSha,
-		baseRefName: 'main' as const,
-		state: 'OPEN' as 'OPEN' | 'MERGED' | 'CLOSED',
-		isCrossRepository: false as const,
-		isDraft: false,
-		closingIssuesReferences: [],
-		mergeCommit: null as null | { oid: string }
-	};
-	let merged = false;
-	return {
-		checkout: vi.fn(async () => original),
-		defaultBranch: vi.fn(async () => 'main'),
-		base: vi.fn(async () => base),
-		tree: vi.fn(async () => treeSha),
-		rebase: vi.fn(async () => commitSha),
-		publish: vi.fn(async () => {}),
-		check: vi.fn(async () => ({ mode: 'focused' as const, checkCount: 1, tree: treeSha })),
-		factoryChanges: vi.fn(async () => false),
-		checkFactories: vi.fn(async () => {}),
-		pull: vi.fn(async () =>
-			merged ? { ...open, state: 'MERGED' as const, mergeCommit: { oid: squash } } : open
-		),
-		merge: vi.fn(async () => {
-			merged = true;
-			return '';
-		}),
-		verifyMerged: vi.fn(async () => {})
-	};
-}
+const queueFixture = (node = 'hub') => landingQueueFixture(id, node);
+const gitFixture = (options?: { headSha?: string; treeSha?: string; remote?: string }) =>
+	landingGitFixture({ repo, base, head, squash, tree }, options);
 test('the first ticket owns the repo across hosts and an uncertain merge never times out', () => {
 	const { port, advance } = queueFixture();
 	const a = { ...target, ticket: randomUUID() },

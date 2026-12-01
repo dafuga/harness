@@ -4,9 +4,10 @@ import { node, type authority } from './trackerJobsAuthority';
 import { TrackerSyncAuthService } from '../../src/services/networking-security/TrackerSyncAuthService';
 import { trackerAreaCommands } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { randomUUID } from 'node:crypto';
-import { expect } from 'vitest';
-import type { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
-import type { trackerLandingAuthority } from '../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
+import { DatabaseSync } from 'node:sqlite';
+import { expect, onTestFinished, vi } from 'vitest';
+import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
+import { trackerLandingAuthority } from '../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import type { LandingRequest } from '../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import type { TrackerSpokeRequest } from '../../src/services/projects-sessions/TrackerSpokeSyncService.types';
 
@@ -71,6 +72,62 @@ export function receiptLookup() {
 			mode: 'focused'
 		})
 	});
+}
+
+export function landingQueueFixture(id: string, node = 'hub') {
+	const db = new DatabaseSync(':memory:');
+	onTestFinished(() => db.close());
+	const store = new TrackerPersistenceService(db, node);
+	for (const itemId of [id, 'fixture456'])
+		store.appendLocal({ itemId, fields: { title: itemId, status: 'open' } });
+	let now = 1000;
+	return {
+		store,
+		port: trackerLandingAuthority(store, () => now),
+		clock: () => now,
+		advance: (elapsed = 130000) => {
+			now += elapsed;
+		}
+	};
+}
+
+export function landingGitFixture(
+	defaults: { repo: string; base: string; head: string; squash: string; tree: string },
+	options: { headSha?: string; treeSha?: string; remote?: string } = {}
+) {
+	const commitSha = options.headSha ?? defaults.head;
+	const treeSha = options.treeSha ?? defaults.tree;
+	const original = { repo: options.remote ?? defaults.repo, branch: 'feature', sha: commitSha };
+	const open = {
+		headRefName: 'feature',
+		headRefOid: commitSha,
+		baseRefName: 'main' as const,
+		state: 'OPEN' as 'OPEN' | 'MERGED' | 'CLOSED',
+		isCrossRepository: false as const,
+		isDraft: false,
+		closingIssuesReferences: [],
+		mergeCommit: null as null | { oid: string }
+	};
+	let merged = false;
+	return {
+		checkout: vi.fn(async () => original),
+		defaultBranch: vi.fn(async () => 'main'),
+		base: vi.fn(async () => defaults.base),
+		tree: vi.fn(async () => treeSha),
+		rebase: vi.fn(async () => commitSha),
+		publish: vi.fn(async () => {}),
+		check: vi.fn(async () => ({ mode: 'focused' as const, checkCount: 1, tree: treeSha })),
+		factoryChanges: vi.fn(async () => false),
+		checkFactories: vi.fn(async () => {}),
+		pull: vi.fn(async () =>
+			merged ? { ...open, state: 'MERGED' as const, mergeCommit: { oid: defaults.squash } } : open
+		),
+		merge: vi.fn(async () => {
+			merged = true;
+			return '';
+		}),
+		verifyMerged: vi.fn(async () => {})
+	};
 }
 
 export function landingJobs(

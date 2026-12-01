@@ -25,7 +25,8 @@
 			"src/services/projects-sessions/tracker-hub-sync/trackerEmberLandingReview.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts",
-			"src/services/projects-sessions/tracker-hub-sync/trackerLandingReceipts.ts"
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingReceipts.ts",
+			"src/services/projects-sessions/tracker-hub-sync/trackerReplayFreeze.ts"
 		],
 		"symbols": [
 			"TrackerHubSyncService",
