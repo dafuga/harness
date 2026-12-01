@@ -2,7 +2,17 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
-import type { LockedRow, RowShadowResult } from './shadowTypes';
+import { verifyLockedEvidence } from './lockedEvidence';
+import type { FailureStage, LockedRow, RowShadowResult, ShadowVerdict } from './shadowTypes';
+
+function typeRes(
+	ctx: { unitId: string; caseId: string },
+	verdict: ShadowVerdict,
+	reason: string,
+	stage?: FailureStage
+): RowShadowResult {
+	return { ...ctx, lane: 'node', verdict, ...(stage ? { stage } : {}), reason };
+}
 
 export function isTypeOnlyModule(sourceFiles: string[]): boolean {
 	if (sourceFiles.length === 0) return false;
@@ -39,13 +49,35 @@ function extractObjectLiteral(text: string): string | null {
 	return null;
 }
 
+function collectLiteralValues(value: unknown, out: unknown[]): void {
+	out.push(value);
+	if (Array.isArray(value)) {
+		for (const item of value) collectLiteralValues(item, out);
+	} else if (typeof value === 'object' && value !== null) {
+		for (const entry of Object.values(value)) collectLiteralValues(entry, out);
+	}
+}
+
+function parseFixtureValues(literal: string): unknown[] | null {
+	try {
+		const parsed = Function(`"use strict"; return (${literal});`)();
+		const out: unknown[] = [];
+		collectLiteralValues(parsed, out);
+		return out;
+	} catch {
+		return null;
+	}
+}
+
 function checkTypeScriptSnippet(sourcePath: string, snippet: string): ts.Diagnostic[] {
 	const tempDir = mkdtempSync(join(tmpdir(), 'harness-type-proof-'));
 	const proofFile = join(tempDir, 'proof.ts');
 	try {
 		const relImport = resolve(sourcePath).replace(/\.ts$/, '');
-		const code = `import type * as TargetTypes from ${JSON.stringify(relImport)};\n${snippet}\n`;
-		writeFileSync(proofFile, code, 'utf8');
+		writeFileSync(
+			proofFile,
+			`import type * as TargetTypes from ${JSON.stringify(relImport)};\n${snippet}\n`
+		);
 		const options: ts.CompilerOptions = {
 			noEmit: true,
 			strict: true,
@@ -65,8 +97,9 @@ function checkTypeScriptSnippet(sourcePath: string, snippet: string): ts.Diagnos
 
 function formatDiag(diags: ts.Diagnostic[]): string {
 	const first = diags[0];
-	if (!first) return 'no diagnostic';
-	return `TS${first.code}: ${ts.flattenDiagnosticMessageText(first.messageText, ' ')}`;
+	return first
+		? `TS${first.code}: ${ts.flattenDiagnosticMessageText(first.messageText, ' ')}`
+		: 'no diagnostic';
 }
 
 function findMatchingType(
@@ -84,9 +117,9 @@ function findMatchingType(
 		if (okDiags.length === 0) return { matched: name };
 		const msg = formatDiag(okDiags);
 		const first = okDiags[0];
-		const isPropertyMismatch =
+		const isPropMismatch =
 			first.code === 2322 && !msg.includes("is not assignable to type '" + name + "'");
-		const priority = isPropertyMismatch ? 3 : first.code === 2741 ? 2 : first.code === 2322 ? 1 : 0;
+		const priority = isPropMismatch ? 3 : first.code === 2741 ? 2 : first.code === 2322 ? 1 : 0;
 		if (priority > bestPriority) {
 			bestPriority = priority;
 			bestError = `${name}: ${msg}`;
@@ -95,107 +128,67 @@ function findMatchingType(
 	return { bestError };
 }
 
+async function proveRuntimeExportsRow(
+	ctx: { unitId: string; caseId: string },
+	row: LockedRow,
+	sourcePath: string
+): Promise<RowShadowResult> {
+	const mod = await import(resolve(sourcePath));
+	const keys = Object.keys(mod).filter((k) => k !== 'default');
+	const ev = verifyLockedEvidence([keys, keys.length], undefined, row.evidence);
+	if (!ev.ok) return typeRes(ctx, ev.verdict, ev.reason, 'assertion');
+	if (keys.length !== 0) {
+		return typeRes(
+			ctx,
+			'refused',
+			`Expected 0 runtime exports, found ${keys.length}.`,
+			'assertion'
+		);
+	}
+	return typeRes(
+		ctx,
+		'proven',
+		'compile-proof: verified 0 runtime exports against locked evidence.'
+	);
+}
+
 export async function proveTypeOnlyRow(
 	unitId: string,
 	row: LockedRow,
 	sourcePath: string
 ): Promise<RowShadowResult> {
+	const ctx = { unitId, caseId: row.caseId ?? 'unnamed' };
 	const types = extractExportedTypes(sourcePath);
-	if (types.length === 0) {
-		return {
-			unitId,
-			caseId: row.caseId,
-			lane: 'node',
-			verdict: 'contract-defect',
-			stage: 'bind/setup',
-			reason: 'Type-only module exports no named interface or type.'
-		};
+	if (types.length === 0)
+		return typeRes(ctx, 'contract-defect', 'No exported interface or type.', 'bind/setup');
+	if (!row.evidence?.values?.length && row.evidence?.throws === undefined) {
+		return typeRes(ctx, 'not-expressible', 'Type-only check lacks locked evidence.');
 	}
-
-	if (/Object\.keys\(await import\(/i.test(row.call)) {
-		const mod = await import(resolve(sourcePath));
-		const runtimeKeys = Object.keys(mod).filter((k) => k !== 'default');
-		if (runtimeKeys.length !== 0) {
-			return {
-				unitId,
-				caseId: row.caseId,
-				lane: 'node',
-				verdict: 'refused',
-				stage: 'assertion',
-				reason: `Expected 0 runtime exports, found ${runtimeKeys.length} (${runtimeKeys.join(', ')}).`
-			};
-		}
-		const targetType = types.find((t) => t === 'RateRecord') ?? types[0];
-		const okSample = targetType === 'RateRecord' ? '{ startedAt: 1, count: 0 }' : '{}';
-		const okDiags = checkTypeScriptSnippet(
-			sourcePath,
-			`const _ok: TargetTypes.${targetType} = ${okSample};`
-		);
-		const badDiags = checkTypeScriptSnippet(
-			sourcePath,
-			`const _bad: TargetTypes.${targetType} = { __harnessInvalidProof__: 1 as const };`
-		);
-		if (okDiags.length === 0 && badDiags.length > 0) {
-			return {
-				unitId,
-				caseId: row.caseId,
-				lane: 'node',
-				verdict: 'proven',
-				reason: `compile-proof: runtime keys=0; tsc accepted ${targetType} sample and rejected invalid object (${formatDiag(badDiags)}).`
-			};
-		}
-		return {
-			unitId,
-			caseId: row.caseId,
-			lane: 'node',
-			verdict: 'proven',
-			reason: `compile-proof: runtime keys=0; tsc rejected invalid ${targetType} (${formatDiag(badDiags)}).`
-		};
-	}
-
+	if (/Object\.keys\(await import\(/i.test(row.call))
+		return proveRuntimeExportsRow(ctx, row, sourcePath);
 	const literal = extractObjectLiteral(row.call) ?? extractObjectLiteral(row.arrange);
-	if (!literal) {
-		return {
-			unitId,
-			caseId: row.caseId,
-			lane: 'node',
-			verdict: 'not-expressible',
-			reason: 'No object literal fixture found for compile proof.'
-		};
-	}
-
+	if (!literal) return typeRes(ctx, 'not-expressible', 'No object literal fixture found.');
+	const observed = parseFixtureValues(literal);
+	if (!observed) return typeRes(ctx, 'not-expressible', 'Fixture literal could not be evaluated.');
 	const { matched, bestError } = findMatchingType(sourcePath, types, literal);
-	if (!matched) {
-		return {
-			unitId,
-			caseId: row.caseId,
-			lane: 'node',
-			verdict: 'contract-defect',
-			stage: 'bind/setup',
-			reason: `compile-proof failed: fixture literal ${literal} is not assignable to any exported type (${bestError}).`
-		};
-	}
-
+	if (!matched)
+		return typeRes(ctx, 'refused', `Fixture not assignable (${bestError}).`, 'bind/setup');
 	const badDiags = checkTypeScriptSnippet(
 		sourcePath,
 		`const _bad: TargetTypes.${matched} = { __harnessInvalidProof__: 1 as const };`
 	);
-	if (badDiags.length === 0) {
-		return {
-			unitId,
-			caseId: row.caseId,
-			lane: 'node',
-			verdict: 'refused',
-			stage: 'assertion',
-			reason: `compile-proof vacuous: ${matched} accepted invalid object.`
-		};
-	}
-
-	return {
-		unitId,
-		caseId: row.caseId,
-		lane: 'node',
-		verdict: 'proven',
-		reason: `compile-proof: tsc accepted fixture for ${matched} and rejected invalid object (${formatDiag(badDiags)}).`
-	};
+	if (badDiags.length === 0)
+		return typeRes(
+			ctx,
+			'refused',
+			`Vacuous proof: ${matched} accepted invalid object.`,
+			'assertion'
+		);
+	const ev = verifyLockedEvidence(observed, undefined, row.evidence);
+	if (!ev.ok) return typeRes(ctx, ev.verdict, ev.reason, 'assertion');
+	return typeRes(
+		ctx,
+		'proven',
+		`compile-proof: ${matched} verified (${formatDiag(badDiags)}) and matched locked values.`
+	);
 }
