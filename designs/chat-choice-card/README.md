@@ -21,11 +21,17 @@ Each name below has a `-light.png` and a `-dark.png` version.
 - `iphone-4-narrow-long`: long labels at 390 and 320 pt, a clickable link, and the full-text sheet.
 - `directions`: the three directions to choose from.
 
-## Directions
+## Chosen direction
 
-- **A. Tiles in the thread, one tap (recommended).** All other images show A. It looks and behaves
-  like the Needs-you card, so there is one pattern to learn and build. The card can scroll out of
-  view if the conversation continues.
+**A. Tiles in the thread, one tap.** Daniel, 1 Dec: "Now lets go with in thread tiles." Every image
+except `directions` shows A. It looks and behaves like the Needs-you card, so there is one pattern to
+learn and build. The card can scroll out of view if the conversation continues. All states in the
+brief are drawn for A on Hub web, Mac and iPhone, light and dark; none are missing.
+
+## Explored, not chosen
+
+`directions-{light,dark}.png` shows all three.
+
 - **B. Docked above the message box.** The question stays in reach while you ask follow-ups, and the
   thread keeps a one-line marker. It takes much of the phone screen and needs a rule for several
   open questions.
@@ -80,9 +86,10 @@ Each name below has a `-light.png` and a `-dark.png` version.
 
 ## Open questions for Daniel
 
-1. Which direction: A, B or C?
-2. Should only risky options ask for confirmation (as drawn), or the whole question as it does today?
-3. Should multi-select be part of the first build? It needs new ask data.
+Direction is decided (A). Two questions remain, with recommendations:
+
+1. Should only risky options ask for confirmation (as drawn), or the whole question as it does today? Recommendation: only risky options. Today "Keep on staging" in a deploy question also stops at a confirm step, which is friction for a safe choice. Cost: confirm becomes per option.
+2. Should multi-select be part of the first build? It needs new ask data. Recommendation: no. Ship single-choice and "Other" first; the multi-select sheet is drawn and can follow once asks can carry several picks.
 
 ## Checks on the mockups
 
