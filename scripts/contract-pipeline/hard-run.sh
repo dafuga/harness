@@ -64,7 +64,7 @@ def contract_checks(path):
             'passedFirst': sum(1 for event in events if event['attempt'] == 1 and event['ok']),
             'unproven': sum(1 for event in last.values() if not event['ok']),
             'browserRun': sum(1 for event in last.values() if event['lane'] == 'browser')}
-rows, cost = [], (load(out + '/pipeline/cost.json') or {}).get('reportedCostUsd', 0)
+rows, build_cost, build_calls = [], 0, 0
 for unit in units:
     r = load(f'{out}/build/{unit}.result.json')
     implemented = bool(r and str(r.get('implementedBy', '')).startswith('haiku'))
@@ -80,8 +80,19 @@ for unit in units:
                  'calls': r and r.get('calls'), 'costUsd': r and r.get('costUsd'), 'buildSeconds': r and r.get('buildSeconds'),
                  'checkTail': r and (r.get('checkTail') or '')[-600:], 'revised': r and r.get('revised'),
                  'why': r.get('why') if r else 'no build result'})
-    cost += (r or {}).get('costUsd', 0)
+    build_cost += (r or {}).get('costUsd') or 0
+    build_calls += (r or {}).get('calls') or 0
 review = load(out + '/pipeline/opus-map-review.json')
+frozen = os.environ.get('HARNESS_HARD_FROZEN') or None
+contract_cost = load(out + '/pipeline/cost.json') or {}
+data = (load(os.environ.get('HARNESS_STEP_TESTER_TASKS', '') + '/row-data.json') or {}) if os.environ.get('HARNESS_STEP_TESTER_TASKS') else {}
+cost = {'contracts': {'usd': round(contract_cost.get('reportedCostUsd', 0), 4), 'spentInThisRun': not frozen, 'carriedOverFrom': frozen,
+                      'stages': {name: round(stage.get('costUsd', 0), 4) for name, stage in (contract_cost.get('stages') or {}).items()}},
+        'checkData': {'usd': round((data.get('totals') or {}).get('costUsd', 0), 4), 'calls': (data.get('totals') or {}).get('calls', 0),
+                      'model': data.get('model'), 'from': os.environ.get('HARNESS_STEP_TESTER_TASKS') or None,
+                      'means': 'the last check-data stage only, run before this build; data proven by earlier stages was paid for then'},
+        'build': {'usd': round(build_cost, 4), 'calls': build_calls, 'means': 'implementation and repair calls of this run'}}
+cost['spentUsd'] = round((0 if frozen else cost['contracts']['usd']) + cost['checkData']['usd'] + cost['build']['usd'], 2)
 fixtures = [json.loads(line) for line in open(out + '/build/events.ndjson')
             if '"fixture-result"' in line] if os.path.exists(out + '/build/events.ndjson') else []
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
@@ -99,7 +110,8 @@ summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
            'frozenFrom': os.environ.get('HARNESS_HARD_FROZEN') or None,
            'contractChecks': contract_checks(out + '/pipeline/events.ndjson'),
            'minutes': round((int(t2) - int(t0)) / 60, 1), 'contractMinutes': round((int(t1) - int(t0)) / 60, 1),
-           'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': round(cost, 2),
+           'buildMinutes': round((int(t2) - int(t1)) / 60, 1), 'costUsd': cost['spentUsd'], 'cost': cost,
+           'costMeans': 'costUsd is what this run spent: contracts unless carried over from frozenFrom, the last check-data stage, and the build; cost splits it by stage',
            'contractsExit': int(contracts), 'buildExit': int(build),
            'mapReview': review and {'changed': [v['id'] for v in review['verdicts'] if v['verdict'] == 'CHANGES']},
            'revisedRows': [{'unit': row['unit'], **item} for row in rows for item in row['revised'] or []],
