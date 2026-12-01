@@ -2,6 +2,7 @@
 import type { StepCase } from './stepAssemble';
 import { literalProblem } from './stepLiterals';
 import type { StepRow } from './stepPrompts';
+import { proofProblem } from './stepProof';
 
 const hxTag = /<\/?hx-[a-z]|(?:locator|querySelector(?:All)?|\$\$?)\(\s*['"`]hx-[a-z]/;
 const observation = /^[ \t]*console\.(?:log|info|debug)\(.*\);?[ \t]*\n?/gm;
@@ -10,8 +11,9 @@ const observation = /^[ \t]*console\.(?:log|info|debug)\(.*\);?[ \t]*\n?/gm;
 export function bodyProblem(
 	body: string,
 	test: StepCase,
-	row?: Pick<StepRow, 'arrange' | 'call'>,
-	setup = ''
+	row?: Pick<StepRow, 'arrange' | 'call'> & Partial<Pick<StepRow, 'assert'>>,
+	setup = '',
+	component = false
 ): string | undefined {
 	if (!/\b(?:expect|expectContractError)\s*\(/.test(body))
 		return 'The body has no expect(...) on a real observed value.';
@@ -32,7 +34,8 @@ export function bodyProblem(
 	return (
 		borrowedClassProblem(body, test.evidence?.throws?.className) ??
 		weakProofProblem(body, test.evidence?.values ?? []) ??
-		literalProblem(body, setup, row)
+		literalProblem(body, setup, row) ??
+		proofProblem(body, test, row, setup, component)
 	);
 }
 

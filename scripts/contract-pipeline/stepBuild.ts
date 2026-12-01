@@ -165,7 +165,8 @@ async function checkCase(
 			test.name
 		);
 	return runScratch(options, 'case-' + (index + 1), render, (source) => {
-		const problem = bodyProblem(reply.body, test, options.rows[index], setup.setup);
+		const component = options.testPath.includes('.component.');
+		const problem = bodyProblem(reply.body, test, options.rows[index], setup.setup, component);
 		if (problem) throw new Error(problem);
 		if (test.evidence) verifyCaseOperands(source, test.name, test.evidence);
 	});

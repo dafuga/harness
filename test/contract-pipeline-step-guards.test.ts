@@ -79,6 +79,7 @@ it('refuses a second mount in one row and allows a live prop change', () => {
 	);
 	const live =
 		'await mount("src/A.svelte", { open: true });\n' +
+		'expect(await page.locator("dialog").count()).toBe(1);\n' +
 		'await page.evaluate(() => (globalThis as any).contractSetProp("open", false));\n' +
 		'expect(await page.locator("dialog").count()).toBe(0);';
 	expect(bodyProblem(live, browser)).toBe(undefined);
