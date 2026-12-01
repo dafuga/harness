@@ -13,6 +13,7 @@ import { detectLaneFault } from '../scripts/contract-tester/laneFaults';
 import { isTypeOnlyModule, proveTypeOnlyRow } from '../scripts/contract-tester/typeCompileProof';
 import pilot from '../specification/loops/generic-contract-tester/pilot.json';
 import { readContractCatalog } from '../src/commands/development-tooling/contracts-command/readContractCatalog';
+import { runContextCheck } from './contract-tester-type-rows.cases';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const call = {
@@ -125,6 +126,7 @@ test('shadow router proves type-only modules against named subject type and refu
 		'packages/desktop/src/models/development-tooling/RunContext.types.ts'
 	);
 	expect(isTypeOnlyModule([runCtx])).toBe(true);
+	const created = { category: 'page', entityId: 'e1', threadId: null, requestSaved: false };
 	const ok = await proveTypeOnlyRow(
 		'desktop.model.run-context-types',
 		{
@@ -134,7 +136,8 @@ test('shadow router proves type-only modules against named subject type and refu
 			arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
 			call: 'read status event phase',
 			assert: "event.phase is 'saving'",
-			evidence: { lane: 'node', values: ['saving'] }
+			evidence: { lane: 'node', values: ['saving'] },
+			typeCheck: runContextCheck()
 		},
 		runCtx
 	);
@@ -148,7 +151,8 @@ test('shadow router proves type-only modules against named subject type and refu
 			arrange: "created = {category:'page',entityId:'e1',threadId:null,requestSaved:false}",
 			call: 'read created.threadId',
 			assert: 'created.threadId is null',
-			evidence: { lane: 'node', values: [null] }
+			evidence: { lane: 'node', values: [null] },
+			typeCheck: runContextCheck('CreatedEntity', created, [{ path: 'threadId', equals: null }])
 		},
 		runCtx
 	);

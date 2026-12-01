@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BoundCase, BoundModule, CaseResult, NodeCase } from './caseSchema.types';
+import { runWorkerProcess, WorkerTimeoutError } from './workerProcess';
 import { needsWorkspace } from './workspaceFixture';
 
 export async function runSuite(
@@ -76,13 +77,6 @@ function unavailable(
 	return { id: test.id, kind: test.kind, status, detail, ms: 0 };
 }
 
-class WorkerTimeoutError extends Error {
-	constructor(ms: number) {
-		super(`Node case worker timed out after ${ms}ms.`);
-		this.name = 'TimeoutError';
-	}
-}
-
 async function runNodeModule(
 	tests: NodeCase[],
 	root: string,
@@ -115,43 +109,23 @@ async function readWorkerResults(
 		timeoutMs
 	}: { root: string; entry: string; directory?: string; timeoutMs: number }
 ): Promise<CaseResult[]> {
-	const worker = Bun.spawn(
-		[process.execPath, '--no-env-file', entry, '--experimental', '--internal-node-worker'],
-		{
-			cwd: root,
-			env: {
-				PATH: '/usr/bin:/bin',
-				TZ: 'UTC',
-				LC_ALL: 'C',
-				GIT_CONFIG_GLOBAL: '/dev/null',
-				GIT_CONFIG_NOSYSTEM: '1',
-				HARNESS_CONTRACT_TMPDIR: directory
-			},
-			stdin: new Blob([JSON.stringify(tests)]),
-			stdout: 'pipe',
-			stderr: 'ignore'
-		}
-	);
-	let timedOut = false;
-	const timeout = setTimeout(() => {
-		timedOut = true;
-		worker.kill('SIGKILL');
-	}, timeoutMs);
-	try {
-		const [code, output] = await Promise.all([worker.exited, new Response(worker.stdout).text()]);
-		if (timedOut) throw new WorkerTimeoutError(timeoutMs);
-		if (code !== 0) throw new Error('Node case worker exited with non-zero status.');
-		const result = JSON.parse(output) as CaseResult[];
-		if (
-			!Array.isArray(result) ||
-			result.length !== tests.length ||
-			result.some((item, index) => !matchesCase(tests[index], item))
-		)
-			throw new Error('Unexpected case worker result.');
-		return result;
-	} finally {
-		clearTimeout(timeout);
-	}
+	const { code, output } = await runWorkerProcess({
+		root,
+		entry,
+		flag: '--internal-node-worker',
+		input: JSON.stringify(tests),
+		directory,
+		timeoutMs
+	});
+	if (code !== 0) throw new Error('Node case worker exited with non-zero status.');
+	const result = JSON.parse(output) as CaseResult[];
+	if (
+		!Array.isArray(result) ||
+		result.length !== tests.length ||
+		result.some((item, index) => !matchesCase(tests[index], item))
+	)
+		throw new Error('Unexpected case worker result.');
+	return result;
 }
 
 function matchesCase(test: NodeCase, result: CaseResult): boolean {

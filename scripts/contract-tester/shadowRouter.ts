@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';
+import { runBrowserLaneRow } from './browserRowRoute';
+import { decideCallRow } from './callRow';
 import { detectLaneFault } from './laneFaults';
+import { countVerdicts } from './requireAll';
 import { checkPlainNodeRenderRow, createSsrHost, type SsrHost } from './nodeRenderCheck';
 import type { LockedRow, LockedTaskDoc, ModuleShadowSummary, RowShadowResult } from './shadowTypes';
 import { isTypeOnlyModule, proveTypeOnlyRow } from './typeCompileProof';
@@ -29,19 +32,10 @@ async function evaluateRow(
 ): Promise<RowShadowResult> {
 	const caseId = row.caseId ?? 'unnamed';
 	const lane: 'node' | 'browser' = row.evidence?.lane === 'browser' ? 'browser' : 'node';
-	if (info.typeOnly && info.sources[0]) {
-		return proveTypeOnlyRow(unitId, row, info.sources[0]);
+	if ((info.typeOnly || row.typeCheck !== undefined) && info.sources.length > 0) {
+		return proveTypeOnlyRow(unitId, row, info.sources);
 	}
-	if (lane === 'browser') {
-		if (row.browser) return hosts.browser.runRow(unitId, caseId, row.browser, row.evidence);
-		return {
-			unitId,
-			caseId,
-			lane,
-			verdict: 'not-expressible',
-			reason: 'Browser contract check lacks a structured browser spec.'
-		};
-	}
+	if (lane === 'browser') return runBrowserLaneRow(hosts.browser, unitId, row);
 	const fault = detectLaneFault(unitId, row);
 	if (fault) return fault;
 
@@ -89,6 +83,7 @@ function summarizeModule(unitId: string, results: RowShadowResult[]): ModuleShad
 		contractDefect,
 		timedOut,
 		notExpressible,
+		verdicts: countVerdicts(results),
 		rows: results
 	};
 }
@@ -114,7 +109,10 @@ export async function runShadowRouter(
 			const rows = parseLockedRows(doc);
 			const results: RowShadowResult[] = [];
 			for (const row of rows) {
-				results.push(await evaluateRow(doc.module, row, { sources, typeOnly }, { ssr, browser }));
+				const called = await decideCallRow(repoRoot, doc.module, row);
+				results.push(
+					called ?? (await evaluateRow(doc.module, row, { sources, typeOnly }, { ssr, browser }))
+				);
 			}
 			summaries.push(summarizeModule(doc.module, results));
 		}
