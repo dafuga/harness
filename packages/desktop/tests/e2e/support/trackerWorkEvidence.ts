@@ -68,6 +68,7 @@ export async function verifyPlanWork(page: Page, mode: string) {
 export async function verifyBoardPages(page: Page, messages: HomeChatInput[]) {
 	const pages = page.getByRole('navigation', { name: 'Pages' });
 	await pages.getByRole('button', { name: 'Plans', exact: true }).click();
+	await page.getByRole('button', { name: 'Open plans', exact: true }).click();
 	const plans = page.getByRole('dialog', { name: 'Plans', exact: true });
 	await checkDetail(
 		page,
@@ -78,16 +79,15 @@ export async function verifyBoardPages(page: Page, messages: HomeChatInput[]) {
 	await page.keyboard.press('Escape');
 	await expect(plans).toHaveCount(0);
 	await pages.getByRole('button', { name: 'Scheduled', exact: true }).click();
+	await page.getByRole('button', { name: 'Open scheduled', exact: true }).click();
 	const scheduled = page.getByRole('dialog', { name: 'Scheduled', exact: true });
-	await verifyScheduledChat(page, 'mac', messages, scheduled);
+	await expect(scheduled.getByRole('button', { name: scheduledTitle, exact: true })).toBeVisible();
+	await page.goto('/tracker?view=work');
+	await verifyScheduledChat(page, 'mac', messages);
 }
 
-export async function verifyScheduledChat(
-	page: Page,
-	mode: string,
-	messages: HomeChatInput[],
-	list: Locator = page.getByRole('region', { name: 'Scheduled', exact: true })
-) {
+export async function verifyScheduledChat(page: Page, mode: string, messages: HomeChatInput[]) {
+	const list = page.getByRole('region', { name: 'Scheduled', exact: true });
 	const opener = list.getByRole('button', { name: scheduledTitle, exact: true });
 	await opener.click();
 	const dialog = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });

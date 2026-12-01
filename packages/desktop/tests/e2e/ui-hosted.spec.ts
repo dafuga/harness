@@ -1,6 +1,8 @@
 import type { Call, Event } from './ui-hosted.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { todayIso } from '../../../reports/src/lib/projects-sessions/hub-home/hubCalendarModel';
 import { openHomeProjects } from './support/homeProjects';
+import { tasks } from './app-board-fixture';
 import {
 	alpha,
 	captureHostedSignIn,
@@ -28,13 +30,14 @@ const entity = (project: string, branch: string, rest = '') =>
 	`/projects/${project}/harness/branch/${branch}/pages/page%3Aactivity${rest}`;
 const saved = '2026-10-12T08:00:00.000Z';
 
-/** The signed-in board Home: the open question under Needs you, then Projects behind its button. */
 async function expectSignedInHome(page: Page) {
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	await captureSignedInHome(page);
+	await tasks(page, 'mac').click();
 	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
 	await expect(
 		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
 	).toBeVisible();
-	await captureSignedInHome(page);
 	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	const projects = await openHomeProjects(page);
@@ -74,7 +77,6 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await projects.getByRole('link', { name: 'Open Tracker Orion' }).click();
 	await expect(page).toHaveURL(/\/tracker\?project=Tracker\+Orion$/);
 	await expect(page.getByRole('heading', { name: 'Tracker Orion', exact: true })).toBeVisible();
-	/** A project's inbox opens on what needs an answer; its quiet task is under All. */
 	const filters = page.getByRole('navigation', { name: 'Filter items' });
 	await filters.getByRole('button', { name: /^All / }).click();
 	await expect(page.getByText('Orion task')).toBeVisible();
@@ -93,15 +95,20 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toHaveCount(0);
 });
 
-test('signed-in Home lists personal reminders and Needs you leaves them out', async ({ page }) => {
+test('Reminders lists personal reminders and Needs you leaves them out', async ({ page }) => {
+	const now = Date.now();
 	await hostedFixture(page);
+	await page.clock.setFixedTime(new Date(now));
 	await page.goto('/');
-	const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-	await expect(reminders.getByRole('listitem')).toContainText(/Water the sample plant\s*Due now/);
-	/** The board has no header link here: its "Needs you" number opens that column. */
+	await page.getByRole('button', { name: /^Reminders(?: \d+)?$/ }).click();
+	if (todayIso(now - 3_600_000).slice(0, 7) !== todayIso(now).slice(0, 7))
+		await page.getByRole('button', { name: 'Previous month' }).click();
+	await page.getByRole('button', { name: 'Show as a list' }).click();
+	const reminder = page.getByRole('listitem').filter({ hasText: 'Water the sample plant' });
+	await expect(reminder).toContainText('Due now');
 	await page.goto('/?view=needs-you');
 	await expect(page.getByText('Review the launch plan')).toBeVisible();
-	await expect(reminders).toHaveCount(0);
+	await expect(reminder).toHaveCount(0);
 });
 
 test('typed-code recovery displays the code and polls at the Hub interval', async ({ page }) => {
