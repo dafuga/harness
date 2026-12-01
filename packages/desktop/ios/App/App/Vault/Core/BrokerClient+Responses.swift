@@ -106,3 +106,34 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
         }
     }
 }
+
+/// The broker's time as last heard, and how long a queued item may still be answered.
+@available(iOS 17.0, *)
+struct BrokerClock {
+    private let serverTime: Int64
+    private let receivedAt = ContinuousClock.now
+
+    init() { serverTime = 0 }
+
+    init(serverTime: Int64) throws {
+        guard (0...4_102_444_800_000).contains(serverTime) else { throw BrokerError.malformedResponse }
+        self.serverTime = serverTime
+    }
+
+    var isSynchronized: Bool { serverTime > 0 }
+
+    var now: Int64 {
+        let elapsed = receivedAt.duration(to: .now).components
+        return serverTime + elapsed.seconds * 1_000 + elapsed.attoseconds / 1_000_000_000_000_000
+    }
+
+    func remaining(_ expiresAt: Int64, maximumLifetime: Int64 = 120_000) -> Int64 {
+        guard expiresAt > serverTime, expiresAt - serverTime <= maximumLifetime else { return 0 }
+        return max(0, expiresAt - now)
+    }
+
+    /// How long a queued sign-in may still be answered. Zero hides it.
+    func remaining(_ request: BrokerRequest) -> Int64 {
+        remaining(request.expiresAt)
+    }
+}
