@@ -10,3 +10,6 @@ export interface TrackerCosInboxQueue {
 	/** Waiting messages that are delivered when their carrier is: older ones, or the same text. */
 	folded: { carrier: TrackerWatchdogAlert; older: TrackerWatchdogAlert[] }[];
 }
+
+/** Each carrier's fold, by the carrier's alert ID. */
+export type TrackerCosFolds = Map<string, TrackerCosInboxQueue['folded'][number]>;

@@ -6,9 +6,7 @@ import { isCosQuestion } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { cosMessageVersioned, recordCosReceipts, unsentCosAlerts } from './trackerHostCos';
-import type { TrackerCosInboxQueue } from './trackerCosFreshness.types';
-
-type Folds = Map<string, TrackerCosInboxQueue['folded'][number]>;
+import type { TrackerCosFolds, TrackerCosInboxQueue } from './trackerCosFreshness.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const hour = 60 * 60_000;
@@ -41,7 +39,7 @@ export function freshCosInbox(
 			(now - alert.at >= inboxLifetime || movedOn(alert))
 	);
 	const hidden = new Set(retired.map(({ id }) => id));
-	const folds: Folds = new Map();
+	const folds: TrackerCosFolds = new Map();
 	for (const group of itemGroups(alerts.filter(({ id }) => !hidden.has(id)))) {
 		const newest = group[group.length - 1];
 		const older = group.filter(({ id, at }) => waiting.has(id) && at < newest.at);
@@ -70,7 +68,7 @@ export function freshCosInbox(
  * One text sent to several items goes out once, in the queue place of the first, naming the other
  * items. The messages it stands for are returned, and are delivered when it is.
  */
-function foldSameText(waiting: readonly TrackerWatchdogAlert[], folds: Folds) {
+function foldSameText(waiting: readonly TrackerWatchdogAlert[], folds: TrackerCosFolds) {
 	const groups = new Map<string, TrackerWatchdogAlert[]>();
 	for (const alert of waiting.filter(foldable)) {
 		const key = `${alert.kind}\n${alert.reason}`;
