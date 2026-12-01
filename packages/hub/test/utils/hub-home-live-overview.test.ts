@@ -26,6 +26,15 @@ const liveRuns = () => tracker.runs.filter((run) => run.ended_at === null);
 const itemOf = (id: string) => tracker.items.find((item) => item.id === id)!;
 const rowOf = async (itemId: string) => (await rows()).find((row) => row.itemId === itemId);
 
+function nonWorkItems() {
+	const fields = { status: 'open' as const, due: tracker.recordedAt, auto: null };
+	return [
+		{ ...tracker.items[0], ...fields, id: 'boardidea1', kind: 'plan' },
+		{ ...tracker.items[0], ...fields, id: 'boardrem1', kind: 'reminder' },
+		{ ...tracker.items[0], ...fields, id: 'boardlife1', owner: 'Daniel', kind: 'task' }
+	];
+}
+
 describe('what the linked Mac reports', () => {
 	test('every live run of every computer is one row with its recorded facts', async () => {
 		const running = (await rows()).filter((row) => row.state === 'running');
@@ -49,6 +58,8 @@ describe('what the linked Mac reports', () => {
 	});
 
 	test('every Tracker project is listed with its own counts', async () => {
+		const otherItems = nonWorkItems();
+		tracker.items.push(...otherItems);
 		const answer = await recordedMacAnswer(tracker);
 		const projects = answer.liveOverview?.projects ?? [];
 
@@ -61,6 +72,15 @@ describe('what the linked Mac reports', () => {
 			expect(project.counts.open).toBe(own.filter((item) => item.status === 'open').length);
 		}
 		expect(answer.liveOverview?.readAt).toBe(tracker.recordedAt);
+		const { board } = answer.liveOverview;
+		const todo = board.cards.filter(({ column }: { column: string }) => column === 'todo');
+		const nonWork = new Set(otherItems.map(({ id }) => id));
+		expect(todo.filter(({ row }: { row: { itemId: string } }) => nonWork.has(row.itemId))).toEqual(
+			[]
+		);
+		expect(board.counts.reduce((sum: number, count: { todo: number }) => sum + count.todo, 0)).toBe(
+			todo.length
+		);
 	});
 
 	test('the stage is the one Tracker records, never one guessed from status', async () => {

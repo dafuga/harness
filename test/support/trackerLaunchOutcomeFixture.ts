@@ -5,6 +5,7 @@ import type { TrackerNativeRuntimeService } from '../../src/services/projects-se
 import { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 import { watchLaunchRequests } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
 import { trackerNodeApi } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
+import { trackerLaunchWait } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait';
 
 export async function verifyLaunchWatchdogBoundary(
 	runtime: TrackerNativeRuntimeService,
@@ -34,7 +35,6 @@ export async function verifyLaunchWatchdogBoundary(
 	]);
 	runtime.store.appendLocal({ itemId: requestId, fields: { auto: null, status: 'ignored' } });
 }
-
 export async function verifyIdleWatchdogAlert(
 	runtime: TrackerNativeRuntimeService,
 	itemId: string,
@@ -59,7 +59,6 @@ export async function verifyIdleWatchdogAlert(
 		]
 	});
 }
-
 export async function verifyHostLaunchOutcomes(
 	runtime: TrackerNativeRuntimeService,
 	database: DatabaseSync,
@@ -67,6 +66,14 @@ export async function verifyHostLaunchOutcomes(
 ) {
 	seedUnlaunchableItems(runtime, database);
 	try {
+		const plan = database.prepare("SELECT auto FROM items WHERE id = 'plan123456'");
+		const legacy = await runtime.items.handle(new Request('http://t.test/items/plan123456'));
+		expect.soft(trackerLaunchWait(runtime, await legacy.json()).reason).toContain('item is a plan');
+		runtime.store.appendLocal({ itemId: 'plan123456', fields: { auto: null } });
+		const launch = await launchReply(runtime, 'plan123456', '');
+		expect.soft(launch.status).toBe(409);
+		expect.soft((await launch.json()).error).toContain('Change it to a task');
+		expect.soft(plan.get()).toEqual({ auto: null });
 		await runtime.scheduler!.tick(signal);
 		const started = await launchReply(runtime, 'next100001');
 		expect(started.status).toBe(200);
@@ -100,7 +107,6 @@ export async function verifyHostLaunchOutcomes(
 		}
 	}
 }
-
 function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: DatabaseSync) {
 	const computer = runtime.store.node;
 	for (const [id, overrides] of [
@@ -132,9 +138,9 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		)
 		.run(runtime.now(), runtime.now());
 }
-function launchReply(runtime: TrackerNativeRuntimeService, id: string) {
+function launchReply(runtime: TrackerNativeRuntimeService, id: string, query = '?outcome=run') {
 	return trackerNodeApi(
-		new Request(`http://tracker-fixture.invalid/items/${id}/launch?outcome=run`, {
+		new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
 			method: 'POST',
 			body: '{}'
 		}),

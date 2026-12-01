@@ -31,6 +31,7 @@ export function formatTrackerDigest(digest: TrackerDigest): string {
 				.filter(Boolean)
 				.join(' · ')
 		),
+		...section('OPEN, NOT QUEUED', digest.open_not_queued, () => '', 'for Chief of Staff'),
 		...section('AUTOMATIC LAUNCH HOLDS', digest.launch_holds, describeTrackerScheduleHold),
 		...section('Chased (7d)', digest.chased_7d, (item) =>
 			[

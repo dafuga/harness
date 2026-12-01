@@ -1,0 +1,65 @@
+{
+	"name": "2gh15j-unqueued-tracker-work",
+	"goal": "Prove eligible open work is surfaced to Chief of Staff with no queue entry, plans receive an immediate actionable launch refusal, and Hub To do counts work separately from ideas, reminders and personal items.",
+	"createdAt": "2026-11-29T18:51:05.456Z",
+	"updatedAt": "2026-11-29T19:11:55.193Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T18:54:48.780Z",
+			"evidence": "Trace: digest lacks unqueued work; the item write accepts a plan launch; launch wait falls back to ready; board uses resting rows for non-task records."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T18:54:53.734Z",
+			"evidence": "Extend the repository digest matrix, native host launch outcome fixture, and five-column Hub case with synthetic unqueued work, invalid launch requests and non-work board records."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:07:40.308Z",
+			"evidence": "At c74e67bf99 the recorded tests fail on ready, incorrect launch acceptance, missing digest work and three inflated Hub cards. Browser red at 272010b4d3 confirms 10 vs 7 and 21 vs 18."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:07:44.978Z",
+			"evidence": "Classify the open digest backlog and stored plan requests, refuse new plan launch writes, and filter linked board To do records before counting."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:11:55.193Z",
+			"evidence": "Identical recorded tests failed at 2623ab2e44 and passed at 157c585fbd. All seven browser cases passed on harbor-mbp-2 at 157c585fbd across desktop, tablet and phone layouts."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

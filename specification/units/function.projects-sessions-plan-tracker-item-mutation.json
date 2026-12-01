@@ -536,6 +536,11 @@
 			"unit": "function.projects-sessions-tracker-ask-transitions",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-unattended-hold",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

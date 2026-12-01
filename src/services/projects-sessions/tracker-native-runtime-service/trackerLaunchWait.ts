@@ -74,6 +74,7 @@ export function machineOffline(sampledAt: string | undefined, now: number) {
 function itemWait(item: TrackerItem): string | undefined {
 	if (item.deleted) return 'item is deleted';
 	if (item.status === 'done' || item.status === 'ignored') return `item is ${item.status}`;
+	if (item.kind === 'plan') return 'item is a plan; only tasks can launch';
 	if (item.status === 'blocked') return item.blocked_reason ?? 'item is blocked';
 	return isTrackerAwaitingAnswer(item) ? 'waiting on Daniel' : undefined;
 }
