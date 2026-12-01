@@ -1,5 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync } from 'node:fs';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
 import type {
 	TrackerDispatchItem,
@@ -45,17 +49,37 @@ export function trackerHostAdmission(
 		occupied: () => occupiedHostRuns(store)
 	});
 	return (item, intent, rung) => {
+		if (isCoordinatorTask(item)) return coordinatorRetiredReason;
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = providerAdmissionHold(store, rung?.cli, now(), { config, route, item });
-		if (unavailable) return unavailable;
-		const shortage = hostHold(item, route);
-		if (shortage) return shortage;
-		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
-		return adapterDue ? adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk }) : null;
+		return (
+			providerAdmissionHold(store, rung?.cli, now(), { config, route, item }) ??
+			hostHold(item, route) ??
+			adapterDueHold(store.node, { item, intent, config, route, dueDisk: adapter?.dueDisk })
+		);
 	};
+}
+
+function adapterDueHold(
+	node: string,
+	{
+		item,
+		intent,
+		config,
+		route,
+		dueDisk
+	}: {
+		item: TrackerDispatchItem;
+		intent: Parameters<TrackerDispatchPolicy['admit']>[1];
+		config: TrackerHostLaunchConfig;
+		route: TrackerHostTarget;
+		dueDisk: TrackerHostAdapterConfig['dueDisk'];
+	}
+) {
+	if (intent.source !== 'due' || item.adapterDueOwner !== node) return null;
+	return adapterDueDiskHold({ config, route, dueDisk });
 }
 
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
