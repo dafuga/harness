@@ -1,0 +1,63 @@
+{
+	"name": "tracker-fixture-clock",
+	"goal": "Prove signed hub and spoke integration succeeds with a fixed Tracker business clock while wire authentication still validates request age",
+	"createdAt": "2026-11-29T02:34:44.805Z",
+	"updatedAt": "2026-11-29T02:41:16.845Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:35:30.769Z",
+			"evidence": "At aecb096ded, tracker-native-sync.test.ts fails both integration cases with Fixture sync failed with status 401; runtime business time must not set wire signature age."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:35:31.831Z",
+			"evidence": "The convergence test already covers real signed push/pull with a fixed runtime clock. It lacked an explicit check that a signature timestamped on that clock is rejected as stale. Strengthened the existing case at the same responder."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:41:14.762Z",
+			"evidence": "Harness clean snapshot 0c7e5874323dfd5865aa57a968d3e5f58f9c2a22 rejected the real signed push with Fixture sync failed with status 401 before the expected lost-receipt condition."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:41:16.845Z",
+			"evidence": "The composed responder now defaults to the same wall clock as wire clients, so the scheduling clock can remain fixed."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Review sibling responders and signed clients for mixed clocks",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

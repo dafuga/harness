@@ -30,7 +30,7 @@ export function composeTrackerResponder(
 		runs: () => runs,
 		duePolicy,
 		...permits,
-		now,
+		// Wire authentication defaults to wall time, matching the signed clients.
 		...syncResponder,
 		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
 		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
