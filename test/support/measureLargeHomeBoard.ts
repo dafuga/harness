@@ -27,6 +27,7 @@ async function refillLargeHomeBoard(page: Page) {
 }
 
 async function scrollToLast(list: Locator) {
+	await list.scrollIntoViewIfNeeded();
 	return list.evaluate(async (element, selector) => {
 		const { ownerDocument } = element;
 		const view = ownerDocument.defaultView!;

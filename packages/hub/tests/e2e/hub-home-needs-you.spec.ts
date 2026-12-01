@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { openTasks } from './hub-workspace-fixture';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import { captureNeedsYou } from './hub-home-capture';
@@ -56,6 +57,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(page.getByRole('region', { name: 'Agents', exact: true })).toHaveCount(0);
 		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
 		await page.getByRole('link', { name: 'Home', exact: true }).click();
+		await openTasks(page);
 		await showColumn(page, 'Needs you');
 		await expect(rows).toHaveCount(2);
 

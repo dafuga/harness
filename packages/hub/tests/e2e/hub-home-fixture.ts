@@ -144,9 +144,10 @@ export async function unavailableHome(
 		waitForHubStatus(page, '/api/hub-home', 200),
 		page.goto('/')
 	]);
+	await capture('root');
 	await openTasks(page);
 	await fit(page, page.viewportSize()!.width);
-	await capture('root');
+	await capture('tasks');
 	const notice = page.getByRole('status').filter({ hasText: 'same Google account' });
 	await expect(notice).toContainText('Connect your Mac');
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toHaveAttribute(

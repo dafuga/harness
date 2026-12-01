@@ -45,10 +45,11 @@ for (const viewport of manifest.viewports) {
 				await expect(
 					page.getByRole('heading', { level: 1, name: 'Home', exact: true })
 				).toBeVisible();
+				await capture(page, path, 'root');
 				await openTasks(page);
 				await homeState(page, mode);
 				await fit(page, viewport.width);
-				await capture(page, path, 'root');
+				await capture(page, path, 'tasks');
 				const fullMatrix =
 					mode === 'default' || (scheme === 'dark' && ['phone', 'laptop'].includes(viewport.id));
 				if (fullMatrix) await dialogs(page, path, fixture);

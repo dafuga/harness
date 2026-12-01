@@ -42,7 +42,7 @@ async function linkedHome(page: Page, size: keyof typeof sizes) {
 	const fixture = await hubHomeFixture(page, 'default');
 	// Nothing is uploaded to the Hub: Home comes only from the linked Mac.
 	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { granted: false, snapshot: null, controlled: ['harbor'] } })
+		route.fulfill({ json: { granted: true, snapshot: null, controlled: ['harbor'] } })
 	);
 	const snapshot: OwnerHomeSnapshot = structuredClone(fixture.snapshot);
 	const chief = snapshot.agents.find((agent) => agent.id === 'cos')!;
