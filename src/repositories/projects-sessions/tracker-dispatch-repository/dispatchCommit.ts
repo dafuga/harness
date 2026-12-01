@@ -13,6 +13,10 @@ import { dispatchJournalFields } from './dispatchJournalFields';
 import { recordLaunchEvents } from './dispatchLaunchEvents';
 import type { TrackerPersistenceService } from '../../../services/projects-sessions/TrackerPersistenceService';
 import { legacyUnstarted, persistDispatchRun } from './dispatchRunRows';
+import {
+	trackerStallFields,
+	trackerTerminalStall
+} from '../../../services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 
 export const dueStartKey = 'due_scheduler_last_grant';
 
@@ -40,17 +44,27 @@ function operationFields(
 	snapshot: TrackerDispatchSnapshot,
 	writes: TrackerDispatchDecision['writes']
 ) {
-	const finished = writes?.runs?.find(
-		(run) =>
-			run.state === 'finished' &&
-			snapshot.runs.some((old) => old.id === run.id && old.state !== 'finished')
+	const finished = writes?.runs?.find((run) => newlyFinished(run, snapshot.runs));
+	const fields = {
+		...(writes?.item && dispatchJournalFields(writes.item)),
+		...(finished && finishedRunFields(finished, snapshot.runs))
+	};
+	return Object.keys(fields).length ? fields : undefined;
+}
+
+function finishedRunFields(run: TrackerRunReceipt, previous: readonly TrackerRunReceipt[]) {
+	const release = previous.some((old) => old.node === run.node && old.id === run.id);
+	return {
+		...(release && { area_release: run.auto_token, area_attempt: run.attempt }),
+		...trackerTerminalStall(run)
+	};
+}
+
+function newlyFinished(run: TrackerRunReceipt, previous: readonly TrackerRunReceipt[]) {
+	return (
+		run.state === 'finished' &&
+		!previous.some((old) => old.node === run.node && old.id === run.id && old.state === 'finished')
 	);
-	return writes?.item || finished
-		? {
-				...(writes?.item && dispatchJournalFields(writes.item)),
-				...(finished && { area_release: finished.auto_token, area_attempt: finished.attempt })
-			}
-		: undefined;
 }
 
 export function retireLegacyRun(
@@ -59,15 +73,17 @@ export function retireLegacyRun(
 	now: number
 ) {
 	store.commitLocal(() => {
-		store.database
+		const reason = 'legacy launch expired before startup';
+		const { changes } = store.database
 			.prepare(
 				`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',
-				failure_reason = 'legacy launch expired before startup', ended_at = ?
+				failure_reason = ?, ended_at = ?
 			WHERE r.id = ? AND r.item_id = ? AND r.auto_token = ? AND r.queued_at = ?
 			AND ${legacyUnstarted}
 			AND NOT EXISTS (SELECT 1 FROM meta WHERE k = 'harness_dispatch_run:' || r.id)`
 			)
-			.run(now, run.id, run.item_id, run.auto_token, run.queued_at);
-		return { result: undefined };
+			.run(reason, now, run.id, run.item_id, run.auto_token, run.queued_at);
+		const fields = trackerStallFields('abandoned', reason, String(run.id));
+		return { result: undefined, operation: changes ? { itemId: run.item_id, fields } : undefined };
 	});
 }
