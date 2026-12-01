@@ -1,0 +1,57 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-QHuqEj/source
+
+ ❯ test/contract-pipeline-assertion-cases.test.ts (3 tests | 2 failed) 34ms
+   ✓ copies only runtime source bindings and rejects omitted default/error evidence 16ms
+   × generates locked named test bodies and rejects an altered case list 13ms
+     → expected '// @harness-contract-cases ["h12bs4 c…' to contain 'browserCase(async ({ page, mount })'
+   × rejects a browser result asserted against a substring and an error checked only by message 3ms
+     → expected [Function] to throw error including 'browser action' but got 'evidence.verifyCaseOperands is not a …'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/contract-pipeline-assertion-cases.test.ts > generates locked named test bodies and rejects an altered case list
+AssertionError: expected '// @harness-contract-cases ["h12bs4 c…' to contain 'browserCase(async ({ page, mount })'
+
+- Expected
++ Received
+
+- browserCase(async ({ page, mount })
++ // @harness-contract-cases ["h12bs4 contract ready #ready-case"]
++ import { expect, test } from 'vitest';
++ // 1 normal result: run() with default fixture => returns 2
++ test("h12bs4 contract ready #ready-case", () => { throw new Error('Implement this locked assertion.'); });
++
+
+ ❯ test/contract-pipeline-assertion-cases.test.ts:89:20
+     87|   expect(skeleton).toContain('default fixture => returns 2');
+     88|   expect(skeleton).toContain('Implement this locked assertion.');
+     89|   expect(skeleton).toContain('browserCase(async ({ page, mount })');
+       |                    ^
+     90|   expect(() => assertLockedCases(skeleton.replace('ready-case', 'diffe…
+     91|    'altered'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/contract-pipeline-assertion-cases.test.ts > rejects a browser result asserted against a substring and an error checked only by message
+AssertionError: expected [Function] to throw error including 'browser action' but got 'evidence.verifyCaseOperands is not a …'
+
+Expected: "browser action"
+Received: "evidence.verifyCaseOperands is not a function"
+
+ ❯ test/contract-pipeline-assertion-cases.test.ts:107:76
+    105|  const browserBody =
+    106|   "test('loaded', () => { expect(html).toContain('Done'); expect(count…
+    107|  expect(() => evidence.verifyCaseOperands(browserBody, 'loaded', brows…
+       |                                                                            ^
+    108|   'browser action'
+    109|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  03:43:43
+   Duration  6.60s (transform 218ms, setup 269ms, collect 377ms, tests 34ms, environment 0ms, prepare 56ms)
+
