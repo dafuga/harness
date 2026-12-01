@@ -67,7 +67,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CompletionCheckError.constructor.message",
@@ -289,7 +289,7 @@
 			{
 				"name": "ModuleCompletionWorkspacePool.acquire",
 				"type": "Promise<ModuleScratchLease>",
-				"description": "A borrowed sparse-independent worktree and a release action for its lease."
+				"description": "A detached worktree for the pinned revision and a release action for its lease."
 			},
 			{
 				"name": "ModuleCompletionWorkspacePool.close",
@@ -396,14 +396,24 @@
 					{
 						"name": "ModuleCompletionWorkspacePool.acquire",
 						"type": "Promise<ModuleScratchLease>",
-						"description": "A borrowed sparse-independent worktree and a release action for its lease."
+						"description": "A detached worktree for the pinned revision and a release action for its lease."
 					}
 				],
 				"errors": [
 					{
-						"name": "Operational failure",
-						"type": "rejected",
-						"description": "Rejects if the pool is closed, a scratch identity has changed or Git cannot prepare the pinned candidate."
+						"name": "ModuleScratchWorkspaceError",
+						"type": "thrown",
+						"description": "The completion pool is closed or the recorded isolated worktree was replaced."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Git could not read or update the admitted completion workspace or its pinned objects."
+					},
+					{
+						"name": "Filesystem I/O failure",
+						"type": "thrown",
+						"description": "The worker could not create, resolve or remove its temporary completion path."
 					}
 				],
 				"errorStatus": "declared"
@@ -420,9 +430,19 @@
 				],
 				"errors": [
 					{
-						"name": "Operational failure",
-						"type": "rejected",
-						"description": "Rejects if any slot remains leased or cannot be removed."
+						"name": "ModuleScratchWorkspaceError",
+						"type": "thrown",
+						"description": "At least one pooled worktree still has an active lease."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Git could not read or update the admitted completion workspace or its pinned objects."
+					},
+					{
+						"name": "Filesystem I/O failure",
+						"type": "thrown",
+						"description": "The worker could not remove the temporary completion directory."
 					}
 				],
 				"errorStatus": "declared"
@@ -490,8 +510,24 @@
 						"type": "Promise<boolean>"
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Git could not read or update the admitted completion workspace or its pinned objects."
+					},
+					{
+						"name": "Cancellation reason",
+						"type": "thrown",
+						"description": "The caller cancelled verification."
+					},
+					{
+						"name": "CompletionCheckError",
+						"type": "thrown",
+						"description": "Required verification files, command execution or coverage evidence failed without an available fallback."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "assessReduction",
@@ -515,11 +551,22 @@
 				],
 				"errors": [
 					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Git could not read or update the admitted completion workspace or its pinned objects."
+					},
+					{
+						"name": "Cancellation reason",
+						"type": "thrown",
+						"description": "The caller cancelled verification."
+					},
+					{
 						"name": "CompletionCheckError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Required verification files, command execution or coverage evidence failed without an available fallback."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "verificationOnlyReduction",
@@ -542,7 +589,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "loadCompletionConfig",
@@ -828,11 +875,22 @@
 				],
 				"errors": [
 					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Git could not read or update the admitted completion workspace or its pinned objects."
+					},
+					{
+						"name": "Cancellation reason",
+						"type": "thrown",
+						"description": "The caller cancelled verification."
+					},
+					{
 						"name": "CompletionCheckError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Required verification files, command execution or coverage evidence failed without an available fallback."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "completeOrchestration",
