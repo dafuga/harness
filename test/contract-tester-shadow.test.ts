@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runContractTester } from '../scripts/contract-tester';
 import { createBrowserRowHost } from '../scripts/contract-tester/browserRowHost';
-import type { BrowserRowSpec } from '../scripts/contract-tester/browserRowTypes';
 import {
 	hasClass,
 	nodeText,
@@ -20,74 +19,13 @@ import {
 	parseUnitFilter,
 	runShadowRouter
 } from '../scripts/contract-tester/shadowRouter';
-import type { LockedRow } from '../scripts/contract-tester/shadowTypes';
-import { runContextCheck } from './contract-tester-type-rows.cases';
+import {
+	selectChoiceSpec,
+	selectSsrRow,
+	typeOnlyTaskDoc
+} from './support/contractBrowserSelectFixtures';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-
-function selectChoiceSpec(): BrowserRowSpec {
-	return {
-		pkgDir: 'packages/reports',
-		componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
-		props: { label: 'Sort', value: '' },
-		bindings: ['value'],
-		snippets: {
-			children:
-				'<option value="">None</option><option value="a">A</option><option value="b">B</option>'
-		},
-		actions: [{ kind: 'selectOption', target: { role: 'combobox', name: 'Sort' }, value: 'b' }],
-		checks: [{ kind: 'bound', name: 'value', equals: 'b' }]
-	};
-}
-
-function selectSsrRow(values: unknown[]): LockedRow {
-	return {
-		caseId: 'label-rendered',
-		kind: 'state',
-		arrange: 'Select with label Sort and title Sort items',
-		call: 'render Select',
-		assert: 'select title attribute is Sort items',
-		evidence: { lane: 'node', values },
-		ssr: {
-			pkgDir: 'packages/reports',
-			componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
-			props: { label: 'Sort', title: 'Sort items' },
-			snippets: { children: '<option value="">None</option>' },
-			checks: [{ kind: 'attr', selector: 'select', name: 'title', equals: 'Sort items' }]
-		}
-	};
-}
-
-function typeOnlyTaskDoc() {
-	const base = {
-		kind: 'state',
-		arrange: "event = {runId:'r1',kind:'status',phase:'saving',detail:'d'}",
-		call: 'read status event phase',
-		assert: "event.phase is 'saving'"
-	};
-	return {
-		module: 'desktop.model.run-context-types',
-		instructions:
-			'Locked contract:\n' +
-			JSON.stringify({
-				exampleTests: [
-					{
-						...base,
-						caseId: 'phase-word',
-						typeCheck: runContextCheck('RunEvent'),
-						evidence: { lane: 'node', values: ['saving'] }
-					},
-					{
-						...base,
-						caseId: 'wrong-type',
-						typeCheck: runContextCheck('NonExistentType'),
-						evidence: { lane: 'node', values: ['saving'] }
-					},
-					{ ...base, caseId: 'missing-subject', evidence: { lane: 'node' } }
-				]
-			})
-	};
-}
 
 test('htmlQuery helpers parse tags, attributes, classes, and text accurately', () => {
 	const tree = parseHtml(

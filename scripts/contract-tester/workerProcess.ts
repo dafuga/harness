@@ -1,30 +1,13 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
+import type { WorkerRequest, WorkerExit } from './workerProcess.types';
 
 export class WorkerTimeoutError extends Error {
 	constructor(ms: number) {
 		super(`Node case worker timed out after ${ms}ms.`);
 		this.name = 'TimeoutError';
 	}
-}
-
-export interface WorkerRequest {
-	root: string;
-	/** The tester entry script; the worker is that script started with `flag`. */
-	entry: string;
-	flag: string;
-	/** Written to the worker's stdin. */
-	input: string;
-	timeoutMs: number;
-	directory?: string;
-	keepStderr?: boolean;
-}
-
-export interface WorkerExit {
-	code: number | null;
-	output: string;
-	errors: string;
 }
 
 let bunPath: string | undefined;

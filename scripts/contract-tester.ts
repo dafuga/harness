@@ -5,11 +5,12 @@ import { bindCases } from './contract-tester/bindCases';
 import { suiteSchema } from './contract-tester/caseSchema';
 import { runNodeWorker } from './contract-tester/nodeWorker';
 import { runSuite } from './contract-tester/runSuite';
+import type { Options } from './contract-tester.types';
 
 const USAGE =
 	'Usage: bun scripts/contract-tester.ts --experimental <cases.json> [--workers N] [--repeat N] [--node-only] or --experimental --shadow <tasksDir> [--units <file|csv>] [--format json|table] [--require-all] or --experimental --coverage <inventory.tsv>';
 
-function parse(args: string[]) {
+export function parse(args: string[]) {
 	return parseArgs({
 		args,
 		allowPositionals: true,
@@ -33,8 +34,6 @@ function parse(args: string[]) {
 		}
 	});
 }
-
-type Options = ReturnType<typeof parse>['values'];
 
 /** Runs this process as one of the tester's own child workers; false when it is not one. */
 async function runWorker(values: Options): Promise<boolean> {

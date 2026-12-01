@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import type { FailureStage, LockedRow, RowShadowResult, ShadowVerdict } from './shadowTypes';
-import { ownedSource, readJsonPath, typeCheckSchema, type TypeCheckSpec } from './typeCheckSpec';
+import { ownedSource, readJsonPath, typeCheckSchema } from './typeCheckSpec';
+import type { TypeCheckSpec } from './typeCheckSpec.types';
 import { compileProof } from './typeProgram';
 import { buildValueProof, judgeValueProof } from './typeValueProof';
-
-type Ctx = { unitId: string; caseId: string };
+import type { Ctx } from './typeCompileProof.types';
 
 export function typeRes(
 	ctx: Ctx,
@@ -73,6 +73,20 @@ function parseSpec(ctx: Ctx, row: LockedRow): TypeCheckSpec | RowShadowResult {
 	return parsed.data;
 }
 
+function judgeExports(
+	ctx: Ctx,
+	spec: Extract<TypeCheckSpec, { valueExports: string[] }>,
+	actual: string[]
+): RowShadowResult {
+	const expected = [...spec.valueExports].sort();
+	if (isDeepStrictEqual(actual, expected)) {
+		const reason = `compile-proof: ${spec.file} has exactly the runtime exports ${JSON.stringify(expected)}.`;
+		return typeRes(ctx, 'proven', reason);
+	}
+	const reason = `Runtime exports ${JSON.stringify(actual)} differ from locked ${JSON.stringify(expected)}.`;
+	return typeRes(ctx, 'refused', reason, 'assertion');
+}
+
 /**
  * Decides a type row from its `typeCheck` data only (free text is never read). Accepts every
  * source file the unit owns; any compile error in those files refuses the row.
@@ -99,15 +113,7 @@ export async function proveTypeOnlyRow(
 		const reason = `Unit source does not compile: ${compiled.sourceErrors.slice(0, 3).join(' | ')}`;
 		return typeRes(ctx, 'refused', reason, 'bind/setup');
 	}
-	if ('valueExports' in spec) {
-		const expected = [...spec.valueExports].sort();
-		if (isDeepStrictEqual(compiled.valueExports, expected)) {
-			const reason = `compile-proof: ${spec.file} has exactly the runtime exports ${JSON.stringify(expected)}.`;
-			return typeRes(ctx, 'proven', reason);
-		}
-		const reason = `Runtime exports ${JSON.stringify(compiled.valueExports)} differ from locked ${JSON.stringify(expected)}.`;
-		return typeRes(ctx, 'refused', reason, 'assertion');
-	}
+	if ('valueExports' in spec) return judgeExports(ctx, spec, compiled.valueExports);
 	if (!compiled.exportedTypes.has(spec.type)) {
 		const reason = `Named type "${spec.type}" is not exported by ${spec.file}.`;
 		return typeRes(ctx, 'refused', reason, 'bind/setup');

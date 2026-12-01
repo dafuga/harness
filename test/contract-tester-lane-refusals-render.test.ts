@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
@@ -62,15 +62,20 @@ test('3: htmlQuery supports combinators and compounds and throws on anything els
 	}
 });
 
-function fakeHost(body: string): SsrHost {
+const SELECT = 'packages/reports/src/components/shared-primitives/Select.svelte';
+
+/** A host that renders `body` and whose unit owns exactly `ownedFiles` (null: no unit spec). */
+function fakeHost(body: string, ownedFiles: string[] | null = [SELECT]): SsrHost {
 	return {
+		root: resolve(root),
+		owned: () => ownedFiles?.map((file) => resolve(root, file)) ?? undefined,
 		load: async () => ({ kind: 'ok', body: '', head: '' }),
 		render: async () => ({ kind: 'ok', body, head: '' }),
 		close: async () => {}
 	};
 }
 
-function ssrRow(checks: NodeSsrCheck[], values: unknown[], componentFile = 'x.svelte'): LockedRow {
+function ssrRow(checks: NodeSsrCheck[], values: unknown[], componentFile = SELECT): LockedRow {
 	return {
 		caseId: 'r',
 		kind: 'state',
@@ -102,10 +107,13 @@ test('6b: a synchronous infinite loop in a component is a typed timeout and the 
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, 'Loop.svelte'), '<script>\n\twhile (true) {}\n</script>\n<p>never</p>\n');
 	writeFileSync(join(dir, 'Ok.svelte'), `${LIST}\n`);
-	const host = createSsrHost(root);
+	const file = (name: string) => `packages/reports/${rel}/${name}`;
+	const host = createSsrHost(root, () => [
+		resolve(root, file('Loop.svelte')),
+		resolve(root, file('Ok.svelte'))
+	]);
 	try {
 		const check: NodeSsrCheck[] = [{ kind: 'count', selector: 'ul li.item', equals: 2 }];
-		const file = (name: string) => `packages/reports/${rel}/${name}`;
 		const loop = await checkPlainNodeRenderRow(
 			'u',
 			ssrRow(check, [2], file('Loop.svelte')),
@@ -120,3 +128,31 @@ test('6b: a synchronous infinite loop in a component is a typed timeout and the 
 		rmSync(dir, { recursive: true, force: true });
 	}
 }, 60_000);
+
+test('an ssr row may only render a source file its unit owns, and is never proven otherwise', async () => {
+	const check: NodeSsrCheck[] = [{ kind: 'count', selector: 'ul li.item', equals: 2 }];
+	let rendered = 0;
+	const counting = (owned: string[] | null): SsrHost => ({
+		...fakeHost(LIST, owned),
+		render: async () => {
+			rendered += 1;
+			return { kind: 'ok', body: LIST, head: '' };
+		}
+	});
+	const other = 'packages/reports/src/components/Select.svelte';
+	const foreign = await checkPlainNodeRenderRow('u', ssrRow(check, [2]), counting([other]));
+	expect(foreign?.verdict).toBe('contract-defect');
+	expect(foreign?.reason).toContain('not a source file owned by unit u');
+	const noSpec = await checkPlainNodeRenderRow('u', ssrRow(check, [2]), counting(null));
+	expect(noSpec?.verdict).toBe('contract-defect');
+	const outside = await checkPlainNodeRenderRow(
+		'u',
+		ssrRow(check, [2], '../elsewhere/Select.svelte'),
+		counting([SELECT])
+	);
+	expect(outside?.verdict).toBe('contract-defect');
+	expect(rendered).toBe(0);
+	const owned = await checkPlainNodeRenderRow('u', ssrRow(check, [2]), counting([SELECT]));
+	expect(owned?.verdict).toBe('proven');
+	expect(rendered).toBe(1);
+});

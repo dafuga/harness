@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { createBrowserRowHost } from '../scripts/contract-tester/browserRowHost';
@@ -96,7 +96,10 @@ test('node worker timeout produces timeout status rather than invalid', () => {
 });
 
 test('SSR and browser shadow lanes return timeout verdict on timeout', async () => {
+	const select = 'packages/reports/src/components/shared-primitives/Select.svelte';
 	const hangingSsr: SsrHost = {
+		root: resolve(root),
+		owned: () => [join(root, select)],
 		load: async () => ({ kind: 'ok', body: '', head: '' }),
 		render: () => new Promise(() => {}),
 		close: async () => {}
@@ -112,7 +115,7 @@ test('SSR and browser shadow lanes return timeout verdict on timeout', async () 
 			evidence: { lane: 'node', values: ['x'] },
 			ssr: {
 				pkgDir: 'packages/reports',
-				componentFile: 'packages/reports/src/components/shared-primitives/Select.svelte',
+				componentFile: select,
 				checks: [{ kind: 'text', selector: 'label', equals: 'x' }]
 			}
 		},

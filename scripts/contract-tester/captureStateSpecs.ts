@@ -6,7 +6,9 @@ import type {
 	ThemeMode,
 	UnitDoc
 } from './captureStateTypes';
-import type { LockedRow, LockedTaskDoc } from './shadowTypes';
+import { registerRowStates, registerSpecStates } from './captureStateRegistration';
+import type { ContractInput, RegisterState } from './captureStateSpecs.types';
+import type { LockedTaskDoc } from './shadowTypes';
 
 export type { ContractStateEntry, SkippedStateEntry, ThemeMode, UnitDoc };
 
@@ -29,6 +31,16 @@ export function resolveComponentTarget(
 	return match ? { pkgDir: match[1], componentFile: file } : null;
 }
 
+/** The sample value for a prop, or null when the contract gives none and the prop is optional. */
+function sampleProp(input: ContractInput, type: string): { value: unknown } | null {
+	if (Array.isArray(input.examples) && input.examples.length > 0)
+		return { value: input.examples[0] };
+	if (input.default !== undefined && input.default !== 'undefined (omitted)')
+		return { value: input.default };
+	if (!input.required) return null;
+	return { value: type === 'number' ? 0 : type === 'boolean' ? false : 'Sample' };
+}
+
 function synthesizeDefaultFixtures(unit: UnitDoc): {
 	props: Record<string, unknown>;
 	snippets: Record<string, string>;
@@ -47,11 +59,8 @@ function synthesizeDefaultFixtures(unit: UnitDoc): {
 			continue;
 		}
 		if (type === 'boolean') booleanProps.add(prop);
-		if (Array.isArray(input.examples) && input.examples.length > 0) props[prop] = input.examples[0];
-		else if (input.default !== undefined && input.default !== 'undefined (omitted)')
-			props[prop] = input.default;
-		else if (input.required)
-			props[prop] = type === 'number' ? 0 : type === 'boolean' ? false : 'Sample';
+		const sample = sampleProp(input, type);
+		if (sample) props[prop] = sample.value;
 	}
 	return { props, snippets, booleanProps };
 }
@@ -131,7 +140,7 @@ export function extractStatesFromSpec(
 	const byId = new Map<string, ContractStateEntry>();
 	const skipped: SkippedStateEntry[] = [];
 	const seenSkipped = new Set<string>();
-	const register = (id: string, rec: Partial<ContractStateEntry>, reason: string) => {
+	const register: RegisterState = (id, rec, reason) => {
 		if (!id || byId.has(id) || seenSkipped.has(id)) return;
 		const entry = resolveStateEntry(id, rec, base);
 		if (entry) byId.set(id, entry);
@@ -140,39 +149,8 @@ export function extractStatesFromSpec(
 			skipped.push({ state: id, reason });
 		}
 	};
-	for (const item of Array.isArray(spec.states) ? spec.states : []) {
-		if (typeof item === 'string') {
-			register(
-				item.trim(),
-				{},
-				'Unknown state name: no matching contract prop or explicit fixture.'
-			);
-		} else if (typeof item === 'object' && item !== null) {
-			const rec = item as Partial<ContractStateEntry> & { id?: string; name?: string };
-			register(
-				String(rec.id ?? rec.name ?? '').trim(),
-				rec,
-				'Unknown state name: no matching contract prop or explicit fixture.'
-			);
-		}
-	}
-	for (const row of Array.isArray(spec.exampleTests) ? (spec.exampleTests as LockedRow[]) : []) {
-		const id = (row.state ?? (row.kind === 'state' ? row.caseId : undefined))?.trim() ?? '';
-		register(
-			id,
-			{
-				props: row.browser?.props ?? row.ssr?.props,
-				snippets: row.browser?.snippets ?? row.ssr?.snippets,
-				callbacks: row.browser?.callbacks,
-				returns: row.browser?.returns,
-				bindings: row.browser?.bindings,
-				path: row.browser?.path,
-				routes: row.browser?.routes,
-				actions: row.browser?.actions
-			},
-			'Unknown state name: no matching contract prop or structured row fixture.'
-		);
-	}
+	registerSpecStates(spec, register);
+	registerRowStates(spec, register);
 	if (byId.size === 0 && skipped.length === 0) {
 		skipped.push({ state: '*', reason: 'Contract lists no states; nothing is invented.' });
 	}
