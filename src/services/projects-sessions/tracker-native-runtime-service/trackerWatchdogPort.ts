@@ -18,6 +18,7 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
+import { cosFoldedLabel } from './trackerCosFreshness';
 
 const panes = new WatchdogPaneService();
 
@@ -155,6 +156,7 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 			.map(
 				(alert) =>
 					cosAlertPrefix(alert) +
+					cosFoldedLabel(alert) +
 					Array.from(plain(alert.reason).trim()).slice(0, cosAlertPreviewLength).join('')
 			)
 			.join(rowSeparator)

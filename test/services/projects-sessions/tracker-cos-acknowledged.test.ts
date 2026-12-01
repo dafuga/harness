@@ -51,16 +51,20 @@ async function withItem(
 		change(at: number, fields: Record<string, string | number | null>): void;
 	}) => Promise<void>
 ) {
-	await cosDeliveryFixture(async ({ store }) => {
-		let clock = noon;
-		Object.defineProperty(store, 'now', { value: () => clock });
-		const change = (at: number, fields: Record<string, string | number | null>) => {
-			clock = at;
-			store.appendLocal({ itemId, fields });
-		};
-		change(noon - 60 * minute, { title: 'Design pass', kind: 'task', status: 'in_progress' });
-		await prove({ store, change });
-	});
+	// The store stamps each change with this clock, so the item starts an hour before noon.
+	let clock = noon - 60 * minute;
+	await cosDeliveryFixture(
+		async ({ store }) => {
+			const change = (at: number, fields: Record<string, string | number | null>) => {
+				clock = at;
+				store.appendLocal({ itemId, fields });
+			};
+			change(clock, { title: 'Design pass', kind: 'task', status: 'in_progress' });
+			await prove({ store, change });
+		},
+		'fixture-hub',
+		() => clock
+	);
 }
 
 const batches = Array.from({ length: 11 }, (_, index) => `BATCH READY ${index + 1}`);
@@ -73,7 +77,10 @@ for (const [name, fields] of [
 ] as const)
 	test(`${name} retires the alerts still queued behind the first batch`, () =>
 		withItem(async ({ store, change }) => {
-			batches.forEach((reason, index) => raise(store, reason, noon - (20 - index) * minute));
+			// Session health alerts, which queue one by one. One item's messages go out as its newest.
+			batches.forEach((reason, index) =>
+				raise(store, reason, noon - (20 - index) * minute, 'overdue')
+			);
 			const cos = channel(store);
 			await cos.run(noon - minute);
 			expect(cos.sent).toEqual(batches.slice(0, 4));
