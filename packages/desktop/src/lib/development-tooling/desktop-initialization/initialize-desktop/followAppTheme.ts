@@ -1,5 +1,5 @@
 // @harness-uid u_mwrs45xkqf
-import { appThemeCanvas } from '../../../../../../reports/src/utils/shared-primitives/appTheme';
+import { appThemeCanvas } from '$reports/utils/shared-primitives/appTheme';
 import type { ThemedWindow, NativeAppearance } from './followAppTheme.types';
 
 /**

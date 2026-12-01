@@ -2717,13 +2717,13 @@
 			"unit": "desktop.adapter.electron-environment",
 			"from": "packages/desktop/src/adapters/ElectronEnvironmentAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
-			"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
+			"definition": "54c7aceb361dabc846124a8cebaa44ad8b8a61121aa75399d2a9b3d2e68b1e7e",
 			"relocationDefinition": "da0290089728366cb117aeb9d8c013df801f3ad2bdc391ed95872f71b3af03ce",
 			"review": {
-				"commit": "a834c24e86afe2206ce7435350b59d0f5d7c739a",
+				"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
-				"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
-				"reason": "Exposes the local Home reader and message writer together through the Electron environment."
+				"reason": "Add owner-reviewed outgoing draft bridge actions in Electron environment adapter.",
+				"definition": "54c7aceb361dabc846124a8cebaa44ad8b8a61121aa75399d2a9b3d2e68b1e7e"
 			},
 			"previousReviews": [
 				{
@@ -2743,6 +2743,12 @@
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
 					"definition": "8d7d82daa9134114f57743b33f4405f0e7860762a6cc5a972d24eb778565a4e7",
 					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				},
+				{
+					"commit": "a834c24e86afe2206ce7435350b59d0f5d7c739a",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/ElectronEnvironmentAdapter.ts",
+					"definition": "b6e8709201c6fb7079be4112819f711ad44c97affe48d13d2d95621adb53f5dd",
+					"reason": "Exposes the local Home reader and message writer together through the Electron environment."
 				}
 			]
 		},
@@ -3827,13 +3833,13 @@
 			"unit": "workflow.manage-units",
 			"from": "src/workflows/manageUnits.ts",
 			"to": "src/cli/program/manageUnits.ts",
-			"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
+			"definition": "0cb92e11f713b44ed47781622782896bfce5dafd6465f4f45e9d2cd04cfffd6e",
 			"relocationDefinition": "9724dcb63f8d4269c25b93b40fe77fac47ecd44518b088f3f0e8b47a79c03353",
 			"review": {
-				"commit": "664955c2295b36d2fe9e48134af32549a8082a7c",
+				"commit": "2718024c4132d5199ffd870cefd58e1d2eeed2aa",
 				"path": "src/cli/program/manageUnits.ts",
-				"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
-				"reason": "Surface specification storage warnings in units check."
+				"reason": "Preserve unit checks for fresh game and app generator scaffolds.",
+				"definition": "0cb92e11f713b44ed47781622782896bfce5dafd6465f4f45e9d2cd04cfffd6e"
 			},
 			"previousReviews": [
 				{
@@ -3859,6 +3865,12 @@
 					"path": "src/cli/program/manageUnits.ts",
 					"definition": "47681cf8af14b3c81b5c7b90b4f4ce019d36795f3961baaddc323baf30c14110",
 					"reason": "Report missing, copied and duplicate unit uids in units check."
+				},
+				{
+					"commit": "664955c2295b36d2fe9e48134af32549a8082a7c",
+					"path": "src/cli/program/manageUnits.ts",
+					"definition": "b1f16c862f67adf0c36c200102c5a229dfd51310558cf6c65d3daa9b220bd368",
+					"reason": "Surface specification storage warnings in units check."
 				}
 			]
 		},
@@ -4488,13 +4500,13 @@
 			"unit": "desktop.adapter.capacitor-environment",
 			"from": "packages/desktop/src/adapters/CapacitorEnvironmentAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-			"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
+			"definition": "cea2b51e8566e68d389a0fbcdf99d05ba665819394e799057e604128705de7ad",
 			"relocationDefinition": "a8686e0c6a99b21cf67d3b48283b7791fe3c0230f56e99b01fb0a072a81d2c94",
 			"review": {
-				"commit": "e5d8b2e82ca0d521f40127e94e074203e6c0a0fa",
+				"commit": "8b2697e50401ccab09eac8d33340bd5e60e05c2a",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-				"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
-				"reason": "Reads Tracker Home and sends contextual Chief of Staff messages through the paired Mac connection."
+				"reason": "Add owner-reviewed outgoing draft bridge actions in Capacitor environment adapter.",
+				"definition": "cea2b51e8566e68d389a0fbcdf99d05ba665819394e799057e604128705de7ad"
 			},
 			"previousReviews": [
 				{
@@ -4538,6 +4550,12 @@
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
 					"definition": "ce6d36c3ba09207e29ea0c473ec1e6f253e2ea87063f2c1de0205fe6eedb7c6b",
 					"reason": "Add owner-scoped computer discovery and account pairing while retaining explicit Mac approval and QR pairing."
+				},
+				{
+					"commit": "e5d8b2e82ca0d521f40127e94e074203e6c0a0fa",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
+					"definition": "0f7d724ac9ead0302768c7f4142342f7c346de569e5f6d3878b27ee4c379ce9d",
+					"reason": "Reads Tracker Home and sends contextual Chief of Staff messages through the paired Mac connection."
 				}
 			]
 		},

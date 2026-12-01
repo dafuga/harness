@@ -27,7 +27,7 @@ import { trustedSender } from './trustedSender';
 import { prepareDesktopStorage, preserveMacProfile } from './macSafeStorage';
 import { guardDesktopNavigation } from './guardDesktopNavigation';
 import { followAppTheme } from './followAppTheme';
-import { appThemeCanvas } from '../../../../../../reports/src/utils/shared-primitives/appTheme';
+import { appThemeCanvas } from '$reports/utils/shared-primitives/appTheme';
 
 protocol.registerSchemesAsPrivileged([
 	{ scheme: 'harness', privileges: { standard: true, secure: true, supportFetchAPI: true } }

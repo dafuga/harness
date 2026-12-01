@@ -4,16 +4,16 @@ import { SvelteSet } from 'svelte/reactivity';
 import {
 	homeShowsDecision,
 	listedHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+} from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
 	OwnerHomeSnapshot
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
 import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
 import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
