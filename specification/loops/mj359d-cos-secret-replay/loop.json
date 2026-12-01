@@ -2,7 +2,7 @@
 	"name": "mj359d-cos-secret-replay",
 	"goal": "Old transcript secret hits are never raised again after a reboot or an answered verdict, and published sample keys raise nothing",
 	"createdAt": "2026-12-01T18:56:30.723Z",
-	"updatedAt": "2026-12-01T18:57:54.605Z",
+	"updatedAt": "2026-12-01T19:18:53.608Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T19:18:48.281Z",
+			"evidence": "Red at 33e9a85d5f: tracker-transcript-scan.test.ts fails, 3 reports where 2 expected."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T19:18:50.419Z",
+			"evidence": "Cursors key by path and inode; each session, type and value digest reports once; stripe-php sample skipped; old answers carried over."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T19:18:53.608Z",
+			"evidence": "Green at 77533cd311: same test and command pass, 18 of 18."
 		},
 		{
 			"id": "siblings",
