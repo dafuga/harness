@@ -15,7 +15,7 @@ export function verifyPassingAssertionCases(path: string, text: string, passed: 
 			name &&
 			ts.isStringLiteralLike(name) &&
 			callback &&
-			/\b(?:expect|assert)[.(]/.test(callback.getText(body))
+			/(?:\b(?:expect|assert)[.(]|\bexpectContractError\s*\()/.test(callback.getText(body))
 		)
 			realAssertions.add(name.text);
 	}
