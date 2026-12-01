@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"revision": "1a4260747df161044fb459dee2bb6672a5410bbb",
+	"bugClass": {
+		"id": "unreadable-default-entry",
+		"title": "Default selection can land on unreadable catalog entries",
+		"cause": "When no item is explicitly selected, a catalog loader chooses the first entry without checking whether its manifest or backing file can be read. An unreadable default then prevents the page from opening with usable content or a visible catalog. The loader should select the earliest readable entry and keep the catalog available; an explicitly selected unreadable entry should surface its error. The same cause can occur independently in hosted or local loaders.",
+		"criteria": "A site exhibits this cause if its optional-selection path defaults to the first catalog item without validating readability, so an unreadable manifest or file breaks the default view; qualifying cases may occur in hosted or local loading paths independently. Explicit selection of an unreadable item should produce an error, while no selection should fall through to the earliest readable item and preserve the catalog.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "??",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "findIndex(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "selectedIndex ?? 0",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "entries[0]",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "manifest.json",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"manifest",
+			"catalog",
+			"selectedindex",
+			"readfile",
+			"designs",
+			"onmount"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	}
+}
