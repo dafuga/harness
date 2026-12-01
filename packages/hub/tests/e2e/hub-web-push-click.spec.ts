@@ -15,6 +15,9 @@ test('a link naming a decision opens it in Chief of Staff chat, once', async ({ 
 	await expect(chat.getByText('Ship harbor?')).toBeVisible();
 	await expect(page).toHaveURL(/\/$/);
 	await shot(page, 'notification-click-ask-desktop');
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	await expect(chat).toHaveCount(0);
 });
 
 for (const size of ['desktop', 'phone'] as const) {

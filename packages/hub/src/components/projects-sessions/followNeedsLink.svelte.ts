@@ -1,9 +1,7 @@
 // @harness-uid u_edh24hc4bb
 import { onMount, tick, untrack } from 'svelte';
 import { replaceState } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { needsTarget } from './hubHomeNeedsTarget';
-import type { OpenHomeCosAsk } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.types';
 import type { NeedsLinkHome } from './followNeedsLink.svelte.types';
 
 /** The linked computers answer within this; after it, the list is shown as it stands. */
@@ -11,29 +9,41 @@ const patienceMs = 20_000;
 
 /** Used once: a reload of the page must not reopen the chat. */
 function forgetAddress() {
-	if (new URL(location.href).searchParams.has('needs')) replaceState(resolve('/'), {});
+	const url = new URL(location.href);
+	if (!url.searchParams.has('needs')) return;
+	url.searchParams.delete('needs');
+	replaceState(url, {});
 }
 
-/** The board's Needs you number. Pressing it also picks Blocked on a phone's one column. */
-const needsNumber = () => document.querySelector<HTMLElement>('.hb-stat-needs');
+/** The Tasks shortcut also selects the Needs you column on a compact board. */
+const needsShortcut = () =>
+	document.querySelector<HTMLElement>('.hb-stat-needs, .hb-segment[data-column=needs]');
 
-async function showList(close: (() => void) | null) {
-	close?.();
+async function showNeeds(home: NeedsLinkHome) {
+	if (home.dialog) home.close();
+	home.showTasks();
 	await tick();
-	needsNumber()?.click();
+	needsShortcut()?.click();
 	await tick();
+}
+
+function showList() {
 	const list = document.getElementById('hh-needs-title')?.closest('section');
 	list?.scrollIntoView({ block: 'start' });
-	// The row that opens the chat, never one of its answer buttons: Enter must not answer.
 	list?.querySelector<HTMLElement>('.hh-needs-talk')?.focus({ preventScroll: true });
 }
 
-async function showAsk(itemId: string, openAsk: OpenHomeCosAsk, close: (() => void) | null) {
-	close?.();
-	await tick();
-	// A card behind "Show more" or a filter has no button; the chat opens all the same.
-	const trigger = document.getElementById(`hh-ask-${itemId}`) ?? needsNumber();
-	if (trigger) openAsk(trigger, itemId);
+function showAsk(itemId: string, home: NeedsLinkHome) {
+	// A filtered or off-screen card can still open in chat.
+	const trigger = [
+		document.getElementById(`hh-ask-${itemId}`),
+		needsShortcut(),
+		document
+			.getElementById('hh-needs-title')
+			?.closest('section')
+			?.querySelector<HTMLElement>('.hh-needs-talk')
+	].find((element) => element?.getClientRects().length);
+	if (trigger) home.openAsk(trigger, itemId);
 }
 
 /** Hears the address a notification opened, and the worker's message to an open tab. */
@@ -83,9 +93,12 @@ export function followNeedsLink(home: () => NeedsLinkHome): void {
 			clearTimeout(timer);
 			needs = null;
 			forgetAddress();
-			const { openAsk, close, dialog } = home();
-			if (target.kind === 'ask') void showAsk(target.itemId, openAsk, dialog ? close : null);
-			else if (target.kind === 'list') void showList(dialog ? close : null);
+			if (target.kind === 'none') return;
+			const current = home();
+			void showNeeds(current).then(() => {
+				if (target.kind === 'ask') showAsk(target.itemId, current);
+				else showList();
+			});
 		});
 	});
 }

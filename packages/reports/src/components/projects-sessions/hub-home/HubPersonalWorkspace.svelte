@@ -106,6 +106,11 @@
 		if (page !== 'agents') detailAgentId = null;
 	}
 
+	export function showWorkTasks(): void {
+		if (scope === 'personal') scope = 'both';
+		navigate('tasks');
+	}
+
 	function openAgentDetail(agentId: string): void {
 		chatAgentId = null;
 		chosenPage = 'agents';

@@ -17,14 +17,14 @@ async function spaced(page: Page) {
 		const parts = [...document.querySelector('.hh-notify')!.children].map((part) =>
 			part.getBoundingClientRect()
 		);
-		// On the board the row sits under the top bar and above the stats strip.
+		// Notifications sit between the Hub header and the workspace shell.
 		const row = document.querySelector('.hh-notify')!;
 		const above = row.previousElementSibling ?? row.closest('.hh-page')!.previousElementSibling!;
 		return {
 			wide: document.documentElement.scrollWidth - innerWidth,
 			left: notify.left,
 			above: notify.top - above.getBoundingClientRect().bottom,
-			below: box('.hb-board').top - notify.bottom,
+			below: box('.hs-shell').top - notify.bottom,
 			between: parts.slice(1).map((part, index) => {
 				const last = parts[index];
 				return part.top >= last.bottom ? part.top - last.bottom : part.left - last.right;

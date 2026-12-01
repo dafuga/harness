@@ -36,6 +36,7 @@
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
+	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string | undefined>();
 	let list = $state<ProjectSummary[] | null>(null);
@@ -119,7 +120,14 @@
 	});
 	followNeedsLink(() => {
 		const dialog = selected !== null;
-		return { asks: view.openAsks, openAsk: cosChat.openAsk, close, dialog, reload: source.refresh };
+		return {
+			asks: view.openAsks,
+			openAsk: cosChat.openAsk,
+			close,
+			dialog,
+			showTasks: () => workspace?.showWorkTasks(),
+			reload: source.refresh
+		};
 	});
 	function open(section: HomeSection, id?: string) {
 		if (!selected)
@@ -176,6 +184,7 @@
 					{needsOnly}
 				/>
 			{:else}<HubPersonalWorkspace
+					bind:this={workspace}
 					{view}
 					personal={personal.snapshot}
 					actions={personal.actions}
