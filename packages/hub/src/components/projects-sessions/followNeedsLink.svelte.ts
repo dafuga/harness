@@ -12,6 +12,7 @@ function forgetAddress() {
 	const url = new URL(location.href);
 	if (!url.searchParams.has('needs')) return;
 	url.searchParams.delete('needs');
+	// eslint-disable-next-line svelte/no-navigation-without-resolve -- The current address already contains the app base.
 	replaceState(url, {});
 }
 
