@@ -176,7 +176,6 @@
 	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />
 {/if}
 
-
 {#if chatAgent}
 	<HubPersonalChatOverlay
 		agent={chatAgent}
