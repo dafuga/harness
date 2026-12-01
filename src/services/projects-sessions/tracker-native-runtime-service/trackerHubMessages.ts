@@ -5,11 +5,21 @@ import {
 	hubPaneMessage
 } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
+import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import {
+	isAddressedTrackerCli,
+	recordedPaneKey,
+	trackerPaneDeliveryAttempt
+} from './trackerPaneDeliveryAttempt';
+import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 
-const retryMs = 15_000;
+type Destination = {
+	name: string;
+	expected: { startedAt: number; cli: TrackerAddressedCli; key?: string };
+};
 
 /**
  * Types each stored session message of the last day into its run's pane, from the computer that
@@ -19,10 +29,8 @@ const retryMs = 15_000;
 export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 	const { store, driver } = input;
 	const now = input.now ?? Date.now;
-	const tried = new Map<string, number>();
 	return async (signal: AbortSignal) => {
 		for (const { itemId, message } of pendingHubMessages(store, now())) {
-			if ((tried.get(message.id) ?? -Infinity) > now() - retryMs) continue;
 			const session = deliverySession(store, itemId, message);
 			if (!session) continue;
 			if ('refused' in session) {
@@ -30,11 +38,35 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 				continue;
 			}
 			if (!driver.deliver) return;
-			tried.set(message.id, now());
-			const text = hubPaneMessage(message.id, message.text);
-			const result = await driver.deliver({ session: session.name, message: text }, signal);
+			const result = await trackerPaneDeliveryAttempt(
+				store,
+				driver.deliver,
+				{
+					at: now(),
+					identity: `hub:${message.id}`,
+					session: session.name,
+					message: hubPaneMessage(message.id, message.text),
+					expected: session.expected
+				},
+				signal
+			);
 			if (result === 'delivered')
 				recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
+			if (result === 'failed') {
+				const reason = `Tracker could not confirm this Hub message for item ${itemId} after retrying. Chief of Staff, check the composer in ${session.name}.`;
+				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
+				recordWatchdogAlert(
+					store,
+					{
+						itemId,
+						kind: 'pane-delivery',
+						session: session.name,
+						identity: message.id,
+						reason
+					},
+					now()
+				);
+			}
 		}
 	};
 }
@@ -43,15 +75,18 @@ function deliverySession(
 	store: TrackerPersistenceService,
 	itemId: string,
 	{ target }: HubThreadMessage
-): { name: string } | { refused: string } | null {
+): Destination | { refused: string } | null {
 	if (target.kind === 'cos' || target.node !== store.node) return null;
 	const run = store.database
-		.prepare('SELECT item_id, state, ended_at, tmux FROM runs WHERE id = ?')
+		.prepare('SELECT item_id, state, ended_at, tmux, cli, started_at FROM runs WHERE id = ?')
 		.get(target.runId) as LocalRun | undefined;
 	const label = `run ${target.runId} on ${target.node}`;
 	if (run?.item_id !== itemId)
 		return { refused: `${label} is not this item's session; it was not sent anywhere else` };
 	if (run.ended_at !== null || run.state !== 'running')
 		return { refused: `${label} has ended; it was not sent to any other session` };
-	return run.tmux ? { name: run.tmux } : null;
+	const { tmux, started_at: startedAt, cli } = run;
+	if (!tmux || startedAt == null || !isAddressedTrackerCli(cli))
+		return { refused: `${label} has no supported terminal composer` };
+	return { name: tmux, expected: { startedAt, cli, key: recordedPaneKey(store, target.runId) } };
 }

@@ -17,6 +17,8 @@ export interface TrackerManagedReceipt {
 	socket?: typeof trackerClaudeAquaSocket;
 	issuedAt: number;
 	checkClaudeStartup?: true;
+	checkCodexStartup?: true;
+	checkGeminiStartup?: true;
 }
 
 export interface TrackerManagedCommand {

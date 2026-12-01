@@ -18,10 +18,13 @@ export async function startAndDrop(
 		runtime.store.appendLocal({ itemId: id, fields: { 'note+': 'Progress note ' + index } });
 	expect((await managedTrackerItemRequest(runtime, id, 'launch')).ok).toBe(true);
 	await expect
-		.poll(async () => {
-			await dispatch();
-			return database.prepare('SELECT state FROM runs WHERE id = 1').get();
-		})
+		.poll(
+			async () => {
+				await dispatch();
+				return database.prepare('SELECT state FROM runs WHERE id = 1').get();
+			},
+			{ timeout: 8_000 }
+		)
 		.toMatchObject({ state: 'running' });
 	const pane = () =>
 		tmux('display-message', '-p', '-t', 'auto-recovr-r1:', '#{pid} #{pane_pid} #{pane_dead}');

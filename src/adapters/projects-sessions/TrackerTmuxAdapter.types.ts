@@ -16,17 +16,25 @@ export interface TrackerTmuxPane {
 	socket: string;
 }
 
+export type TrackerAddressedCli = WatchdogCli | 'gemini';
+
+export type TrackerTmuxNudgeResult = 'delivered' | 'busy' | 'unsubmitted';
+
 export interface TrackerTmuxNudge {
 	pane: Pick<WatchdogPane, 'key' | 'name' | 'activity' | 'createdAt' | 'x' | 'y'>;
-	cli: WatchdogCli;
+	cli: TrackerAddressedCli;
 	message: string;
 	/** Which sessions may match; defaults to Chief of Staff or Tracker worker names. */
 	names?: RegExp;
+	/** A run-addressed message may use an available composer while its turn is in progress. */
+	delivery?: 'submit' | 'observe';
+	strictReceipt?: boolean;
+	resumeDraft?: boolean;
 }
 
 export interface TrackerTmuxClose {
 	pane: TrackerTmuxNudge['pane'];
-	cli: WatchdogCli | 'gemini';
+	cli: TrackerAddressedCli;
 	attempt?: string;
 	observed?: boolean;
 	/** Close even without an empty composer: the pane has been silent since its run ended. */

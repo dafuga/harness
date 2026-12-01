@@ -7,6 +7,7 @@ import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema
 import {
 	isChiefReviewAlert,
 	isCosQuestion,
+	isRunInterventionAlert,
 	staleDispatchHeartbeatKind
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -104,6 +105,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
+		recoverIdleDraft: (pane, signal) => tmux.recoverIdleDraft(pane, signal),
 		inventory: (signal) => tmux.inventory(signal),
 		nudge: (input, signal) => tmux.nudge(input, signal),
 		deliver: (input, signal) => deliverToSession(tmux, input, signal),
@@ -138,6 +140,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
 		kind === urgentQueueAlertKind ||
+		isRunInterventionAlert(kind) ||
 		kind === staleDispatchHeartbeatKind ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||
@@ -183,20 +186,26 @@ function cosAlertPrefix({ item_id, kind, host }: TrackerWatchdogAlert, includeHo
 	return `[${label}] ${scheduler || includeHost ? `${host}: ` : ''}`;
 }
 
-/** Only one pane of exactly that name, and only while its prompt is empty and waiting. */
+/** Only one pane of exactly that name and owned by this run. */
 async function deliverToSession(
 	tmux: TrackerTmuxAdapter,
-	{ session, message, expected }: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
+	{
+		session,
+		message,
+		expected,
+		observeOnly
+	}: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
 	signal: AbortSignal
-): Promise<'delivered' | 'busy' | 'missing'> {
+): ReturnType<NonNullable<TrackerWatchdogPort['deliver']>> {
 	if (!/^[A-Za-z0-9._-]{1,100}$/.test(session)) return 'missing';
 	const names = new RegExp(`^${session.replace(/[.]/g, '\\.')}$`);
 	const found = await tmux.scan(signal, names);
 	const [pane] = found;
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = panes.idlePrompt(pane);
-	if (!cli || (expected && expected.cli !== cli)) return 'busy';
-	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
+	const cli = expected?.cli ?? panes.idlePrompt(pane);
+	if (!cli) return 'busy';
+	const delivery = expected && (observeOnly ? 'observe' : 'submit');
+	return tmux.submitNudge({ pane, cli, message, names, delivery }, signal);
 }
 
 function matchesAnswerPane(

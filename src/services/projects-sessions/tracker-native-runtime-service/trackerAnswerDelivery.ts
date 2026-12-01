@@ -2,13 +2,18 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import {
+	isAddressedTrackerCli,
+	recordedPaneKey,
+	trackerPaneDeliveryAttempt
+} from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { PendingTrackerAnswer, TrackerAnswerAttempt } from './trackerAnswerDelivery.types';
 
 const pollInterval = 15_000;
-const alertGrace = 2 * 60_000;
+const localAlertGrace = 2 * 60_000;
 const remoteAlertGrace = 10 * 60_000;
 const receiptPrefix = 'Tracker answer ';
 const alertKind = 'answer-delivery';
@@ -76,18 +81,6 @@ function clearResolvedAnswerAlerts(
 		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
 }
 
-function recordedPaneKey(store: TrackerPersistenceService, runId: number): string | undefined {
-	const row = store.database
-		.prepare(
-			`SELECT coalesce(r.watch_pane,
-		json_extract(m.v, '$.hostSessionId')) AS key
-		FROM runs r LEFT JOIN meta m ON m.k = 'harness_dispatch_run:' || r.id
-		WHERE r.id = ?`
-		)
-		.get(runId) as { key: string | null } | undefined;
-	return row?.key?.includes(':%') ? row.key : undefined;
-}
-
 async function deliverAnswer(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
@@ -96,18 +89,14 @@ async function deliverAnswer(
 ) {
 	const { id, generation } = answer;
 	const local = run.node === store.node;
-	if (local && (await submitAnswer(store, driver, { answer, run }, signal))) {
-		store.appendLocal({
-			itemId: id,
-			actor: 'Tracker',
-			fields: {
-				'note+': `${receiptPrefix}${generation} delivered to ${run.tmux} on ${store.node} (run #${run.id}).`
-			}
-		});
+	const result = local ? await submitAnswer(store, driver, { answer, run, at }, signal) : undefined;
+	if (result === 'delivered') {
+		answerReceipt(store, { answer, run }, 'delivered').record();
 		return;
 	}
 	if (answer.keepBlocked && run.state === 'finished') return;
-	if (at - answeredAt < (local ? alertGrace : remoteAlertGrace)) return;
+	if (!answerNeedsAlert(result, at - answeredAt, local)) return;
+	if (result === 'failed') answerReceipt(store, { answer, run }, 'not delivered').record();
 	recordWatchdogAlert(
 		store,
 		{
@@ -116,33 +105,68 @@ async function deliverAnswer(
 			identity: generation,
 			host: run.node,
 			session: run.tmux,
-			reason: `The recorded answer has no delivery receipt from run #${run.id} on ${run.node}. Tracker will retry when an eligible pane is available. Chief of Staff, check the session or its relaunch.`
+			reason:
+				result === 'failed'
+					? `No confirmation after retrying the answer for item ${id} in run #${run.id} on ${run.node}. Chief of Staff, check the session.`
+					: `No delivery receipt for the answer to item ${id} from run #${run.id} on ${run.node}. Chief of Staff, check the session or its relaunch.`
 		},
 		at
 	);
 }
 
+function answerNeedsAlert(
+	result: Awaited<ReturnType<typeof submitAnswer>>,
+	elapsed: number,
+	local: boolean
+) {
+	if (result) return result === 'failed';
+	return elapsed >= (local ? localAlertGrace : remoteAlertGrace);
+}
+
+function answerReceipt(
+	store: TrackerPersistenceService,
+	{ answer, run }: Pick<TrackerAnswerAttempt, 'answer' | 'run'>,
+	state: 'not delivered' | 'delivered'
+) {
+	const receipt = `${receiptPrefix}${answer.generation} ${state} to ${run.tmux} on ${store.node} (run #${run.id}).`;
+	const exists = () =>
+		Boolean(
+			store.database
+				.prepare('SELECT 1 FROM item_notes WHERE item_id = ? AND text = ? LIMIT 1')
+				.get(answer.id, receipt)
+		);
+	return {
+		exists,
+		record() {
+			if (!exists())
+				store.appendLocal({ itemId: answer.id, actor: 'Tracker', fields: { 'note+': receipt } });
+		}
+	};
+}
+
 async function submitAnswer(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	{ answer, run }: Pick<TrackerAnswerAttempt, 'answer' | 'run'>,
+	{ answer, run, at }: Pick<TrackerAnswerAttempt, 'answer' | 'run' | 'at'>,
 	signal: AbortSignal
 ) {
 	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
 	const { tmux, cli, started_at: startedAt } = run;
-	if (!live || !tmux || startedAt == null || (cli !== 'codex' && cli !== 'claude')) return false;
-	const result = await driver
-		.deliver?.(
-			{
-				session: tmux,
-				message: answerPrompt(answer),
-				expected: { startedAt, cli, key: recordedPaneKey(store, run.id) }
-			},
-			signal
-		)
-		.catch(() => undefined);
-	signal.throwIfAborted();
-	return result === 'delivered';
+	if (!live || !tmux || startedAt == null || !driver.deliver || !isAddressedTrackerCli(cli))
+		return undefined;
+	return trackerPaneDeliveryAttempt(
+		store,
+		driver.deliver,
+		{
+			identity: `answer:${answer.generation}:${run.id}`,
+			exhausted: answerReceipt(store, { answer, run }, 'not delivered').exists(),
+			at,
+			session: tmux,
+			message: answerPrompt(answer),
+			expected: { startedAt, cli, key: recordedPaneKey(store, run.id) }
+		},
+		signal
+	);
 }
 
 function answerPrompt({ id, answeredAt, choice, privateReview }: PendingTrackerAnswer) {

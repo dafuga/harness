@@ -26,6 +26,7 @@ if (args[0] !== 'resume' && prompt.includes('Your tracker item is recovr1234.'))
 // Recorded last, so a recorded launch already has its conversation on disk.
 const launch = { cwd: process.cwd(), args };
 fs.appendFileSync(join(__dirname, 'codex-launches'), JSON.stringify(launch) + '\\n');
+process.stdout.write('• Working (esc to interrupt)\\n');
 setTimeout(() => {}, 120000);
 `;
 
@@ -44,7 +45,6 @@ export async function verifyCrashRestartResumes(
 	const model = (id: number) =>
 		database.prepare('SELECT cli,model,effort FROM runs WHERE id = ?').get(id);
 	expect(model(restarted)).toEqual(model(1));
-	// The run counts as started before the provider process has finished booting.
 	await expect.poll(() => itemLaunches(root).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
 	const [first, second] = itemLaunches(root);
 	expect(second.cwd).toBe(realpathSync(first.cwd));

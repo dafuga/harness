@@ -22,6 +22,7 @@ import { trackerContextLimit } from './trackerHandoffTarget';
 
 const launchRules = [
 	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+	'Use the standing Harness landing route if a shared or exact check is blocked by known main breakage or CI billing. First, verify the cause, run change-relevant tests plus tsc, ESLint and Prettier locally on the exact PR head, and name the skipped check and reason in the PR. Use `gh pr merge --squash --match-head-commit <full-tested-head>` when the required GitHub checks, reviews and protections allow it. The standing Harness authorization covers merge and the authorized Tracker install. Follow the item scope and keep the production approval boundary.',
 	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
 	'',
 	'## Tests',
@@ -79,7 +80,7 @@ export function formatTrackerHostBrief(
 		recovery && trackerOpenQuestion(item),
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
-		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
+		'Keep working through verification. A progress report is a milestone. Pause when the task is done, a true blocker prevents all remaining work, or you file a context checkpoint.',
 		`At ${trackerContextLimit.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,

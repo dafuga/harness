@@ -38,6 +38,10 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).toContain('known main breakage or CI billing');
+	expect(harness).toContain('--match-head-commit');
+	expect(harness).toContain('name the skipped check');
+	expect(harness).toContain('Keep working through verification');
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {

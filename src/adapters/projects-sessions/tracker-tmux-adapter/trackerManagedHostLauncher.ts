@@ -11,7 +11,7 @@ import type {
 } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import {
 	checkTrackerManagedReceipt,
-	confirmManagedClaudeStartup,
+	confirmManagedProviderStartup,
 	trackerManagedEvidence,
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
@@ -187,8 +187,9 @@ async function inspectManagedSession(
 		signal
 	);
 	const session = trackerManagedEvidence(path, record, presence);
-	return session && record.checkClaudeStartup
-		? confirmManagedClaudeStartup(
+	return session &&
+		(record.checkClaudeStartup || record.checkCodexStartup || record.checkGeminiStartup)
+		? confirmManagedProviderStartup(
 				{ path, receipt: record, tmux, socket, live: presence === 'live' },
 				session,
 				signal
