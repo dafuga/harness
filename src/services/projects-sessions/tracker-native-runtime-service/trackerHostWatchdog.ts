@@ -35,7 +35,7 @@ const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
 
 export function trackerHostWatchdog(
 	store: TrackerPersistenceService,
-	config: NonNullable<TrackerHostEffects['watchdog']>,
+	config: NonNullable<TrackerHostEffects['watchdog']> & { ownedAwsKeyIds?: readonly string[] },
 	options: Pick<
 		WatchdogSessionScan,
 		'now' | 'launch' | 'settle' | 'idleWork' | 'automaticEnabled' | 'slotCap' | 'dispatchAlerts'
@@ -44,7 +44,12 @@ export function trackerHostWatchdog(
 	const { now, automaticEnabled } = options;
 	const driver = trackerWatchdogPort(config, store.node);
 	ensureTrackerRunSchema(store.database);
-	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
+	const scanTranscripts = trackerTranscriptScan(
+		store,
+		config.transcriptRoots ?? [],
+		now,
+		config.ownedAwsKeyIds
+	);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
 	const readItems = () => items.list({ status: 'all', limit: -1 });

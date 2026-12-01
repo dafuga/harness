@@ -88,16 +88,25 @@ Enable transcript detection on a Tracker node by adding `transcriptRoots` to its
 existing watchdog configuration. List the actual Codex `sessions` and Claude
 `projects` directories, including managed profiles when present. Use absolute paths.
 On nodes without a pane watchdog, set `hostEffects.watchdog` to an object containing
-only `transcriptRoots` to enable scanning without pane inspection, nudging or recovery.
+`transcriptRoots` to enable scanning without pane inspection, nudging or recovery.
+Set the optional `hostEffects.watchdog.ownedAwsKeyIds` array to access key IDs
+confirmed to belong to accounts you operate. Only list identifiers. Keep secret
+access keys and session tokens out of the config.
 The scanner reads newly written text in JSONL files named with provider session UUIDs.
 It also sees tool output embedded in those records. It never opens screenshot images,
 audio, or other binary attachments. Restrict access to transcripts and configure
 retention independently.
 
 After enabling, the watchdog records a local starting timestamp and scans files
-modified since that point. It maintains byte cursors across restarts and emits one
-open rotation task per credential type per transcript. A later occurrence after
-closure reopens that task. The Tracker alert carries the
+modified since that point. It maintains byte cursors across restarts. AWS access
+key IDs in documentation examples and presigned URL parameters are ignored. The
+scanner reports configured owned IDs or AWS credential sets where the ID and
+secret access key appear together in a transcript record. Temporary credential
+sets also require the session token. Each AWS key ID maps to one rotation task
+across byte offsets, transcripts, and restarts. Later sightings leave closed
+AWS rotation tasks closed. For other credential types the scanner keeps one open
+rotation task per type per transcript and reopens it after a later occurrence.
+The Tracker alert carries the
 credential type, session UUID and byte position. A managed launch marker can link it
 to the source item. Unlinked hits still open a flagged rotation item. Review provider
 metadata to identify and rotate affected credentials without reopening the output.

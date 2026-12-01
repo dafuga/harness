@@ -107,7 +107,7 @@ function verdict(command: string, { code, output }: TrackerVerifyResult) {
 
 /** The last lines go into a synced note, so output that looks like a credential is withheld. */
 function outputTail(output: string) {
-	const [secret] = trackerTranscriptMatches(Buffer.from(output), 0);
+	const [secret] = trackerTranscriptMatches(Buffer.from(output), 0, 'redact-output');
 	if (secret) return `[output withheld: it matched the ${secret.type} format]`;
 	return output.trim().split('\n').slice(-5).join(' | ').slice(-300);
 }

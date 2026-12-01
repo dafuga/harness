@@ -4,5 +4,6 @@ export interface TrackerTranscriptExposure {
 	byte: number;
 	session: string;
 	identity: string;
+	awsKeyHash?: string;
 	itemId?: string;
 }

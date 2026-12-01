@@ -10,6 +10,7 @@ import { recordTrackerTranscriptExposure } from './trackerTranscriptExposure';
 
 const windowBytes = 128 * 1024;
 const overlapBytes = 1024;
+const awsPrefixBytes = 64;
 const launchHeaderBytes = 512 * 1024;
 const windowsPerTick = 16;
 const marker = 'tracker_secret_scan_started';
@@ -19,8 +20,10 @@ const transcriptName = /(?:^|[-/])([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\
 export function trackerTranscriptScan(
 	store: TrackerPersistenceService,
 	roots: readonly string[],
-	now: () => number
+	now: () => number,
+	ownedAwsKeyIds: readonly string[] = []
 ) {
+	const ownedKeys = new Set(ownedAwsKeyIds);
 	return async (signal: AbortSignal) => {
 		const started = Number(store.getMeta(marker) ?? now());
 		if (store.getMeta(marker) == null) store.writeMeta({ [marker]: String(started) });
@@ -28,7 +31,7 @@ export function trackerTranscriptScan(
 		for (const root of new Set(roots)) {
 			for await (const file of transcriptFiles(root)) {
 				signal.throwIfAborted();
-				if (await scanTranscript(store, file, started, now())) remaining--;
+				if (await scanTranscript(store, file, { started, now: now(), ownedKeys })) remaining--;
 				if (!remaining) return;
 			}
 		}
@@ -51,8 +54,7 @@ export async function* transcriptFiles(directory: string, depth = 0): AsyncGener
 async function scanTranscript(
 	store: TrackerPersistenceService,
 	path: string,
-	started: number,
-	now: number
+	{ started, now, ownedKeys }: { started: number; now: number; ownedKeys: ReadonlySet<string> }
 ): Promise<boolean> {
 	const session = transcriptName.exec(basename(path))?.[1];
 	if (!session) return false;
@@ -74,7 +76,7 @@ async function scanTranscript(
 		const cursor = Number(store.getMeta(key) ?? 0);
 		if (cursor && stat.size === cursor) return false;
 		const offset = Math.max(0, cursor > stat.size ? 0 : cursor - overlapBytes);
-		return await scanWindow(store, file, { session, identity, key, offset }, now);
+		return await scanWindow(store, file, { session, identity, key, offset, ownedKeys }, now);
 	} finally {
 		await file.close();
 	}
@@ -87,8 +89,15 @@ async function scanWindow(
 		session,
 		identity,
 		key,
-		offset
-	}: { session: string; identity: string; key: string; offset: number },
+		offset,
+		ownedKeys
+	}: {
+		session: string;
+		identity: string;
+		key: string;
+		offset: number;
+		ownedKeys: ReadonlySet<string>;
+	},
 	now: number
 ): Promise<boolean> {
 	const buffer = Buffer.alloc(windowBytes);
@@ -97,7 +106,9 @@ async function scanWindow(
 	try {
 		await file.read(head, 0, head.length, 0);
 		const itemId = launcherItem(head);
-		for (const hit of trackerTranscriptMatches(buffer.subarray(0, bytesRead), offset)) {
+		for (const hit of trackerTranscriptMatches(buffer.subarray(0, bytesRead), offset, ownedKeys)) {
+			// The prior window already saw these IDs with their full query-parameter prefix.
+			if (hit.awsKeyHash && offset && hit.byte - offset < awsPrefixBytes) continue;
 			recordTrackerTranscriptExposure(store, { ...hit, session, identity, itemId }, now);
 		}
 		store.writeMeta({ [key]: String(offset + bytesRead) });

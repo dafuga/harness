@@ -2,11 +2,9 @@
 	"name": "qkvw07-aws-scanner",
 	"goal": "Prove AWS example and presigned URL IDs do not flag, real credential sets and configured owned IDs flag, and repeated IDs never reopen rotation items.",
 	"createdAt": "2026-12-01T08:39:31.966Z",
-	"updatedAt": "2026-12-01T08:40:24.021Z",
+	"updatedAt": "2026-12-01T08:43:44.877Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,12 +25,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:43:43.415Z",
+			"evidence": "Committed regression d3c3eee48f reproduced all seven AWS false-positive shapes and reopening after a new byte offset. The standard scanner suite reported two failing cases."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T08:43:44.877Z",
+			"evidence": "Narrow AWS-only detection in the transcript scanner and preserve verification-output redaction. Deduplicate AWS rotations permanently with a key-derived hash."
 		},
 		{
 			"id": "green",

@@ -12,18 +12,16 @@ export function recordTrackerTranscriptExposure(
 	exposure: TrackerTranscriptExposure,
 	now: number
 ): void {
-	const { type, byte, session, identity, itemId } = exposure;
-	const event = createHash('sha256')
-		.update(identity + ':' + type)
-		.digest('hex');
-	const marker = 'tracker_secret_report:' + event;
-	if (Number(store.getMeta(marker) ?? -1) >= byte) return;
+	const report = unreportedTranscriptEvent(store, exposure);
+	if (!report) return;
+	const { event, marker } = report;
+	const { type, byte, session, itemId, awsKeyHash } = exposure;
 	const items = new TrackerItemReadRepository(store.database);
 	const source = storedItem(items, itemId);
 	const rotationId = event.slice(0, 10);
 	const previousRotation = storedItem(items, rotationId);
 	const persist = () => store.writeMeta({ [marker]: String(byte) });
-	if (previousRotation && previousRotation.status !== 'done') {
+	if (previousRotation && (awsKeyHash || previousRotation.status !== 'done')) {
 		persist();
 		return;
 	}
@@ -60,6 +58,21 @@ export function recordTrackerTranscriptExposure(
 		{ itemId: rotationId, fields: { ...fields, needs_daniel: 1, question } },
 		persist
 	);
+}
+
+function unreportedTranscriptEvent(
+	store: TrackerPersistenceService,
+	{ identity, type, byte, awsKeyHash }: TrackerTranscriptExposure
+) {
+	const event =
+		awsKeyHash ??
+		createHash('sha256')
+			.update(identity + ':' + type)
+			.digest('hex');
+	const marker = 'tracker_secret_report:' + event;
+	const reported = store.getMeta(marker);
+	if (awsKeyHash ? reported != null : Number(reported ?? -1) >= byte) return undefined;
+	return { event, marker };
 }
 
 /** A leaked credential is a security alert, not a session ping, so the source stays flagged. */

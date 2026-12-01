@@ -31,10 +31,12 @@ const adapterPolicy = {
 		.optional()
 };
 const transcriptRoots = z.array(absolutePath).min(1).max(12);
+const ownedAwsKeyIds = z.array(z.string().regex(/^(?:AKIA|ASIA)[A-Z0-9]{16}$/u)).optional();
 const watchdogPolicy = {
 	chiefOfStaff: z.literal(true).optional(),
 	idleWorkMinutes: z.int().positive().max(1440).optional(),
-	transcriptRoots: transcriptRoots.optional()
+	transcriptRoots: transcriptRoots.optional(),
+	ownedAwsKeyIds
 };
 const checkpoint = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/);
 
@@ -134,7 +136,7 @@ export const trackerHostEffectsSchema = z.discriminatedUnion('mode', [
 			.union([
 				z.strictObject({ driver, ...watchdogPolicy }),
 				z.strictObject({ tmux: absolutePath, ...watchdogPolicy }),
-				z.strictObject({ transcriptRoots, chiefOfStaff: z.never().optional() })
+				z.strictObject({ transcriptRoots, ownedAwsKeyIds, chiefOfStaff: z.never().optional() })
 			])
 			.optional(),
 		adapter: z
