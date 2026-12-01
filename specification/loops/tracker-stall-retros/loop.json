@@ -2,7 +2,7 @@
 	"name": "tracker-stall-retros",
 	"goal": "Prove the hub creates one actionable retro and alerts Chief of Staff when stalled work is recorded",
 	"createdAt": "2026-12-01T00:26:20.311Z",
-	"updatedAt": "2026-12-01T00:27:03.082Z",
+	"updatedAt": "2026-12-01T01:02:29.769Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-01T01:02:29.769Z",
+			"evidence": "Harness committed Vitest checkpoints: 47601a3464 reproduced missing stall child and alert; c7c9673301 reproduced the production tmux port withholding the private technical-stall prompt during routine cooldown. The same fixture asserts delivery after 22:00 and receipt persistence."
 		},
 		{
 			"id": "implement",
