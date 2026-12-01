@@ -6,4 +6,4 @@ export interface MonitorState {
 	alerted: boolean;
 }
 
-export type Notify = (condition: Exclude<HomeCheck, 'current'>) => Promise<void>;
+export type Notify = (condition: Exclude<HomeCheck, 'current'>, since: number) => Promise<void>;
