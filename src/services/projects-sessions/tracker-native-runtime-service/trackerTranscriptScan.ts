@@ -10,6 +10,7 @@ import { trackerTranscriptCursor } from './trackerTranscriptRecords';
 
 const windowBytes = 128 * 1024;
 const overlapBytes = 1024;
+const awsPrefixBytes = 64;
 const launchHeaderBytes = 512 * 1024;
 const windowsPerTick = 16;
 const marker = 'tracker_secret_scan_started';
@@ -96,6 +97,9 @@ async function scanWindow(
 		await file.read(head, 0, head.length, 0);
 		const itemId = launcherItem(head);
 		for (const hit of trackerTranscriptMatches(buffer.subarray(0, bytesRead), offset)) {
+			// The prior window saw this key ID with its full query-parameter prefix and record.
+			if (hit.type === 'AWS access key ID' && offset && hit.byte - offset < awsPrefixBytes)
+				continue;
 			recordTrackerTranscriptExposure(store, { ...hit, session, identity, itemId }, now);
 		}
 		store.writeMeta({ [key]: String(offset + bytesRead) });
