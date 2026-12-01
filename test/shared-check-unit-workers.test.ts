@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
 import type { IsolatedResult } from '../src/utils/reports-media/run-isolated/runIsolated';
@@ -7,6 +9,7 @@ import {
 	primaryShardBootstrap,
 	runSplitUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
+import { checkEnvironment } from '../scripts/shared-checks/checkScheduling';
 import {
 	unitTestCommand,
 	unitWorkerArguments,
@@ -90,6 +93,39 @@ describe('primary shard results', () => {
 			expect(result.shardLogs).toEqual(['local', 'primary']);
 		}
 	);
+});
+
+describe('shared check toolchain environment', () => {
+	test('appends existing cargo and bun toolchain bin directories when missing from worker PATH', () => {
+		const root = mkdtempSync(join(tmpdir(), 'harness-check-env-'));
+		try {
+			const cargoBin = join(root, '.cargo', 'bin');
+			const customCargoHome = join(root, 'custom-cargo');
+			const customCargoBin = join(customCargoHome, 'bin');
+			mkdirSync(cargoBin, { recursive: true });
+			mkdirSync(customCargoBin, { recursive: true });
+
+			const defaultEnv = checkEnvironment({ HOME: root, PATH: '/usr/bin:/bin' });
+			expect(defaultEnv.PATH?.split(delimiter)).toContain(cargoBin);
+
+			const customEnv = checkEnvironment({
+				HOME: root,
+				CARGO_HOME: customCargoHome,
+				PATH: '/usr/bin:/bin'
+			});
+			expect(customEnv.PATH?.split(delimiter)).toContain(customCargoBin);
+
+			const dedupedEnv = checkEnvironment({
+				HOME: root,
+				PATH: [cargoBin, '/usr/bin'].join(delimiter)
+			});
+			expect(dedupedEnv.PATH?.split(delimiter).filter((entry) => entry === cargoBin)).toHaveLength(
+				1
+			);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
 });
 
 function runResult(exitCode: number, path: string): IsolatedResult {
