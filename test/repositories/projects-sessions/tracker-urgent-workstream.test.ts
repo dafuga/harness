@@ -39,10 +39,7 @@ async function verifyCliWorkstream({
 	const cos = trackerCosRound(
 		store,
 		{ scan: async () => [], nudge: async () => false, send },
-		{
-			now: clock,
-			local: () => []
-		}
+		{ now: clock, local: () => [] }
 	);
 	now(238);
 	await runner(

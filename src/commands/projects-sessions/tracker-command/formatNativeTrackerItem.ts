@@ -98,10 +98,9 @@ const commandPrefixes = new Map([
 ]);
 
 export function nativeItemSuffix(command: string, item: NativeTrackerItem) {
-	const run = item.rejected_run;
 	if (command !== 'reject') return '';
-	return run
-		? `\n  run ${run.id} (${run.rung}) now counts as a failure`
+	return item.rejected_run
+		? `\n  run ${item.rejected_run.id} (${item.rejected_run.rung}) now counts as a failure`
 		: '\n  (no auto-run to charge it to)';
 }
 
