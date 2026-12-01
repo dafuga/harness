@@ -124,18 +124,27 @@ it('rejects a body without the locked literal before running it and repairs with
 	expect(checked.filter((file) => file.includes('case-1'))).toHaveLength(2);
 });
 
-it('leaves an unproven row on the failing placeholder and reports its last diagnostic', async () => {
-	const { result } = await run(
+it('retries a failed row with a proven sibling, then leaves it on the failing placeholder', async () => {
+	const { result, prompts } = await run(
 		{
 			setup: [{ imports: [], setup: "test('x', () => {});" }, setup],
 			'case-1': [sum],
-			'case-2': [negative, negative, negative]
+			'case-2': Array.from({ length: 6 }, () => negative)
 		},
 		(source) => (source.includes('add(-1, 2)') ? 'expected Error to be RangeError' : undefined)
 	);
 	expect(result.failed.map(({ name, diagnostic }) => [name, diagnostic])).toEqual([
 		[names[1], 'expected Error to be RangeError']
 	]);
+	const second = prompts.filter(({ step }) => step === 'case-2');
+	expect(second).toHaveLength(6);
+	expect(second[2].prompt).not.toContain('that PASSED');
+	expect(second[3].prompt).toContain('that PASSED');
+	expect(second[3].prompt).toContain(
+		'--- body of "h12bs4 contract ok #sum"\nexpect(add(one, 2)).toBe(3);'
+	);
+	expect(second[3].prompt).toContain('ATTEMPT 3 WAS RUN BY THE SCRIPT AND DID NOT PASS');
+	expect(result.failed[0].attempts).toBe(6);
 	expect(result.assembly).toBeUndefined();
 	expect(result.source).toContain("throw new Error('Implement this locked assertion.');");
 	expect(result.source).toContain('expect(add(one, 2)).toBe(3);');

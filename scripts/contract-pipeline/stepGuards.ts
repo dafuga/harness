@@ -10,6 +10,12 @@ export function bodyProblem(body: string, test: StepCase): string | undefined {
 		return 'The body has no expect(...) on a real observed value.';
 	if (hxTag.test(body))
 		return 'The body selects an hx-* tag. Rendered output has native tags only (hx-header is <header>, hx-div is <div>, hx-a is <a>, hx-span is <span>). Select the native tag, a class, a role or a data-harness-component attribute.';
+	if (
+		/\.(?:toHaveAttribute|toHaveText|toBeVisible|toHaveValue|toBeChecked|toBeDisabled)\s*\(/.test(
+			body
+		)
+	)
+		return 'expect is Vitest\'s: toHaveAttribute, toHaveText, toBeVisible and toHaveValue do not exist. Read the value first (await locator.getAttribute("href"), .textContent(), .isVisible(), .inputValue()) and assert it with toBe.';
 	if (/\b(?:test|it|describe)\s*\(\s*['"`]/.test(body))
 		return 'Return only the statements inside the test. The script writes the test(...) wrapper itself.';
 	if (!test.browser && /\bbrowserCase\s*\(/.test(body))
@@ -31,9 +37,10 @@ export function printedOutput(output: string): string {
 	const blocks: string[] = [];
 	const lines = output.split('\n');
 	for (let index = 0; index < lines.length; index++) {
-		if (!/^std(?:out|err) \| /.test(lines[index])) continue;
+		if (!/^stdout \| /.test(lines[index])) continue;
 		const block: string[] = [];
-		for (index++; index < lines.length && lines[index].trim(); index++) block.push(lines[index]);
+		for (index++; index < lines.length && lines[index].trim(); index++)
+			if (!/\[vite[\w-]*\]/.test(lines[index])) block.push(lines[index]);
 		blocks.push(block.join('\n'));
 	}
 	const text = blocks.join('\n').trim();

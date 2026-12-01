@@ -26,6 +26,8 @@ const rules = [
 	'Expected values are locked by the contract. Never change, drop, round or reword a locked value. When a run reports a different value, change the fixture, the arguments or the user action so the real module produces the locked value.',
 	'Call the real module. Never compare a value to itself, never assert on a copy of the fixture, never stub the module under test.',
 	'Imports are relative to the test file path given below. Copy import paths and fixture style from the reference test.',
+	'In a Svelte component, `let input = $props()` (no braces) makes `input` the whole props object: pass its fields directly as props ({ base, scope, ... }), never wrapped as { input: {...} }.',
+	'`expect` is Vitest\'s. Locator matchers (toHaveAttribute, toHaveText, toBeVisible, toHaveValue) do not exist: read the value first (await locator.getAttribute("href"), .textContent(), .isVisible(), .inputValue()) and assert it with toBe.',
 	'Svelte hx-* atoms compile to native HTML (hx-p is <p>, hx-li is <li>, hx-span is <span>, hx-button is <button>, hx-nav is <nav>). Select native tags, classes, roles or data-harness-component attributes; never an hx-* tag.'
 ];
 
@@ -96,7 +98,8 @@ export function casePrompt(
 	row: StepRow,
 	test: StepCase,
 	top: string,
-	failure?: StepFailure
+	failure?: StepFailure,
+	examples: { name: string; body: string }[] = []
 ): string {
 	return [
 		'STEP: write the body of ONE test: ' + JSON.stringify(test.name),
@@ -110,8 +113,18 @@ export function casePrompt(
 		...requirementLines(test.evidence, test.browser),
 		'File top already written (use these imports and helpers; do not redeclare them):',
 		top,
+		...exampleLines(examples),
 		...failureLines(failure, 'body')
 	].join('\n');
+}
+
+function exampleLines(examples: { name: string; body: string }[]): string[] {
+	if (!examples.length) return [];
+	return [
+		'',
+		'Rows of this same file that the script ran and that PASSED. Build the fixture, mount and read values the way they do; change only what this row needs:',
+		...examples.map((row) => '--- body of ' + JSON.stringify(row.name) + '\n' + row.body)
+	];
 }
 
 function wrapper(test: StepCase): string {

@@ -18,6 +18,7 @@ import { askStep, type StepAsk } from './stepAsk';
 import { bodyProblem, stripObservations } from './stepGuards';
 import { runLimited } from './stepLimit';
 import { casePrompt, setupPrompt, type StepFailure, type StepRow } from './stepPrompts';
+import { retryWithSiblings, type SiblingRetry } from './stepSiblings';
 
 export const setupReply = z.strictObject({
 	imports: z.array(z.string().min(8).max(400)).max(30),
@@ -27,6 +28,8 @@ export const caseReply = z.strictObject({
 	imports: z.array(z.string().min(8).max(400)).max(12),
 	body: z.string().min(10).max(12_000)
 });
+
+const secondPassAttempts = 3;
 
 export interface StepBuildOptions {
 	cwd: string;
@@ -63,10 +66,17 @@ export interface StepBuildResult {
 /** Build the generated contract test one checked piece at a time and write the assembled file. */
 export async function stepBuild(options: StepBuildOptions): Promise<StepBuildResult> {
 	const setup = options.kept ?? (await buildSetup(options));
-	const outcomes = await runLimited(options.skeleton.cases, options.parallel ?? 3, (test, index) =>
+	const width = options.parallel ?? 3;
+	const first = await runLimited(options.skeleton.cases, width, (test, index) =>
 		options.kept?.bodies.has(test.name)
 			? Promise.resolve(keptOutcome(test.name, options.kept))
 			: buildCase(options, setup, test, index)
+	);
+	const outcomes = await retryWithSiblings(
+		options.skeleton.cases,
+		first,
+		width,
+		(test, index, retry) => buildCase(options, setup, test, index, retry)
 	);
 	const passed = outcomes.filter((outcome) => outcome.ok);
 	const draft: StepDraft = {
@@ -95,7 +105,7 @@ async function buildSetup(options: StepBuildOptions): Promise<StepDraft> {
 	const empty: StepDraft = { imports: [], setup: '', bodies: new Map() };
 	const top = mergeImports(options.skeleton.imports).join('\n');
 	let failure: StepFailure | undefined;
-	for (let attempt = 1; attempt <= (options.attempts ?? 5); attempt++) {
+	for (let attempt = 1; attempt <= (options.attempts ?? 4); attempt++) {
 		const prompt = setupPrompt(options.rows, top, failure);
 		const request = { step: 'setup', attempt, prompt };
 		const reply = await askStep(options.ask, options.signal, request, setupReply);
@@ -125,16 +135,24 @@ async function buildCase(
 	options: StepBuildOptions,
 	setup: StepDraft,
 	test: StepCase,
-	index: number
+	index: number,
+	retry?: SiblingRetry<StepOutcome>
 ): Promise<StepOutcome> {
 	const row = options.rows[index];
 	const top = renderStepFile(options.skeleton, { ...setup, bodies: new Map() }, '\u0000');
-	const last: StepOutcome = { name: test.name, ok: false, attempts: 0, imports: [], body: '' };
-	let failure: StepFailure | undefined;
-	for (let attempt = 1; attempt <= (options.attempts ?? 5); attempt++) {
+	const last: StepOutcome = retry
+		? { ...retry.from }
+		: { name: test.name, ok: false, attempts: 0, imports: [], body: '' };
+	let failure: StepFailure | undefined = retry && {
+		previous: last.body,
+		diagnostic: last.diagnostic ?? '',
+		attempt: last.attempts
+	};
+	const end = last.attempts + (retry ? secondPassAttempts : (options.attempts ?? 4));
+	for (let attempt = last.attempts + 1; attempt <= end; attempt++) {
 		last.attempts = attempt;
 		const step = 'case-' + (index + 1);
-		const prompt = casePrompt(row, test, top, failure);
+		const prompt = casePrompt(row, test, top, failure, retry?.examples);
 		const request = { step, attempt, prompt };
 		const reply = await askStep(options.ask, options.signal, request, caseReply);
 		const problem =

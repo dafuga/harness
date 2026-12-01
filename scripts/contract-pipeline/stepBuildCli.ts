@@ -75,7 +75,7 @@ async function buildUnit(input: TaskInput, out: string) {
 		out,
 		signal: stop.signal,
 		parallel: Number(process.env.HARNESS_STEP_PARALLEL ?? 3),
-		attempts: Number(process.env.HARNESS_STEP_ATTEMPTS ?? 5)
+		attempts: Number(process.env.HARNESS_STEP_ATTEMPTS ?? 4)
 	});
 	const buildMs = Date.now() - started;
 	const check = built.failed.length || built.assembly ? undefined : declaredCheck(input, out);

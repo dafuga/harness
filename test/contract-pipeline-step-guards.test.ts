@@ -28,6 +28,9 @@ it('refuses a row body for exact faults before a run is spent on it', () => {
 	expect(bodyProblem('expect(await page.locator("hx-li").count()).toBe(2);', browser)).toContain(
 		'native tags only'
 	);
+	expect(bodyProblem('await expect(link).toHaveAttribute("href", "/r");', browser)).toContain(
+		'Read the value first'
+	);
 	expect(bodyProblem('test("inner", () => { expect(1).toBe(1); });', node)).toContain(
 		'test(...) wrapper'
 	);

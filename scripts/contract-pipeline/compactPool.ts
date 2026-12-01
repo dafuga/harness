@@ -140,7 +140,10 @@ async function buildWithRetry(
 	throw new Error('Compact build exhausted its retry.');
 }
 
+/** A step build is many short calls with a check after each, so its attempt is bounded as a whole. */
 function attemptDeadline(options: CompactBuildOptions, sonnet: boolean): number {
+	if (!sonnet && process.env.HARNESS_STEP_BUILD === '1')
+		return Number(process.env.HARNESS_STEP_ATTEMPT_MS ?? 300_000);
 	if (options.fastReplay) return sonnet ? 80_000 : 33_000;
 	return options.fallbackSonnet ? (sonnet ? 150_000 : 105_000) : 225_000;
 }
