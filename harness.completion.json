@@ -1,0 +1,8 @@
+{
+  "checks": [],
+  "moduleVerification": [
+    "bun",
+    "scripts/h12bs4-pilot-verify.ts",
+    "{tests}"
+  ]
+}

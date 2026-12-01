@@ -1,0 +1,9 @@
+{
+  "root": "/home/harness/.local/state/tracker/managed/87ce6585319eb612029fa2728f2df0d33c86fab5a0d3c19bc62c1fedcf257cce/pilot-frozen100",
+  "packagesTree": "b44025084b1561739c826e007675d687fa59eca5",
+  "packages": [
+    "reports",
+    "desktop",
+    "hub"
+  ]
+}
