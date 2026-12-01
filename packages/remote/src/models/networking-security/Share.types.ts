@@ -46,6 +46,7 @@ export type ShareErrorCode =
 	| 'CHAIN_FORK'
 	| 'CHAIN_STALE'
 	| 'PEER_PIN_MISMATCH'
+	| 'PEER_CHAIN_UNAVAILABLE'
 	| 'GRANT_INVALID'
 	| 'COMMITMENT_MISMATCH'
 	| 'ENVELOPE_INVALID'
@@ -60,7 +61,7 @@ export type ShareErrorCode =
 	| 'RATE_LIMITED'
 	| 'NOT_FOUND';
 
-/** Fixed-schema integer-only bodies recorded in an append-only share_chain. */
+/** Integer-only share_chain bodies. `nextCommitment` mints epoch+1; invite has it iff account is set. */
 export type ShareChainBody =
 	| { type: 'create'; kind: ShareResourceKind; commitment: string }
 	| {
@@ -69,8 +70,9 @@ export type ShareChainBody =
 			email: string;
 			account: string | null;
 			role: ShareMemberRole;
+			nextCommitment?: string;
 	  }
-	| { type: 'bind'; inviteId: string; account: string }
+	| { type: 'bind'; inviteId: string; account: string; nextCommitment: string }
 	| { type: 'accept'; inviteId: string }
 	| { type: 'decline'; inviteId: string }
 	| { type: 'cancel'; inviteId: string; nextCommitment?: string }
@@ -92,8 +94,7 @@ export interface UnsignedShareChainEntry {
 
 /** Signed append-only entry of a shared resource's membership and epoch chain. */
 export interface ShareChainEntry extends UnsignedShareChainEntry {
-	/** Base64url canonical low-S raw r||s ECDSA P-256 SHA-256 signature (64 bytes). */
-	sig: string;
+	sig: string; // base64url canonical low-S raw r||s ECDSA P-256 SHA-256 (64 bytes)
 }
 
 /** Local client pin preventing share_chain rollback or silent server forks. */
@@ -108,8 +109,9 @@ export interface ShareChainMember {
 	email: string | null;
 	role: ShareRole;
 	status: ShareMemberStatus;
-	joinedAtEpoch: number | null;
+	joinedAtEpoch: number | null; // first epoch minted for this period; null after a late accept
 	revokedAtEpoch: number | null;
+	lastRemovedSeq: number | null; // seq of the latest revoke or leave; kept on re-admission
 }
 
 /** Projected invite state inside a verified ShareChainState. */
@@ -119,6 +121,8 @@ export interface ShareChainInvite {
 	account: string | null;
 	role: ShareMemberRole;
 	status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+	grantEpoch: number | null; // epoch a pre-bound invite minted for its invitee; null if unbound
+	createdAtSeq: number; // seq of its invite entry; dead once older than a member's lastRemovedSeq
 }
 
 /** Verified state projected from a resource's share_chain. */
@@ -129,13 +133,12 @@ export interface ShareChainState {
 	seq: number;
 	head: string;
 	epoch: number;
-	/** Base64url shareCommitment per epoch. */
-	commitments: Record<number, string>;
-	/** Active member role snapshot per epoch (used for historical and live write checks). */
+	commitments: Record<number, string>; // base64url shareCommitment per epoch
+	/** Role per epoch, only for accounts in that membership period (historical and live checks). */
 	roleByEpoch: Record<number, Record<string, ShareRole>>;
 	members: Record<string, ShareChainMember>;
 	invites: Record<string, ShareChainInvite>;
-	/** True after leave/decline/non-atomic cancel/role/revoke or revoked tip device; rotate before writing. */
+	/** True after leave, decline, late accept, non-atomic removal or a revoked device; rotate first. */
 	stale: boolean;
 }
 
@@ -154,10 +157,8 @@ export interface ShareGrant {
 	epoch: number;
 	recipientAccount: string;
 	recipientDevice: string;
-	/** Base64url HPKE encapsulated key (65 bytes). */
-	enc: string;
-	/** Base64url HPKE ciphertext of dataKey(32) || indexKey(32). */
-	ct: string;
+	enc: string; // base64url HPKE encapsulated key (65 bytes)
+	ct: string; // base64url HPKE ciphertext of dataKey(32) || indexKey(32)
 }
 
 /** Parsed JSON payload inside the detached-signature body of a ShareEnvelope. */

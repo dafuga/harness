@@ -4,7 +4,7 @@
 	"uid": "u_rkqk755qw6",
 	"kind": "function",
 	"title": "Wrap and unwrap cross-user HPKE resource key grants",
-	"responsibility": "Wrap resource symmetric keys (dataKey || indexKey) with RFC 9180 HPKE P-256 strictly for admin devices and unwrap them only when the verified share_chain grants that epoch to the recipient and shareCommitment(raw) matches the chain.",
+	"responsibility": "Wrap resource keys (dataKey || indexKey) with RFC 9180 HPKE P-256 for admin devices only, unwrap them only when the verified share_chain role and commitment match, and rewrap the current epoch between one account's own admin devices without exposing raw keys.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -14,7 +14,8 @@
 		"symbols": [
 			"shareGrantInfo",
 			"shareGrant",
-			"openShareGrant"
+			"openShareGrant",
+			"rewrapShareGrant"
 		]
 	},
 	"contract": {
@@ -67,6 +68,30 @@
 				"type": "ShareChainState",
 				"required": true,
 				"description": "Verified share_chain supplying authorized epoch roles and shareCommitment."
+			},
+			{
+				"name": "rewrapShareGrant.grant",
+				"type": "ShareGrant",
+				"required": true,
+				"description": "This device's own grant for the current chain epoch."
+			},
+			{
+				"name": "rewrapShareGrant.self",
+				"type": "SealedDeviceKeys",
+				"required": true,
+				"description": "This device; it must be an active admin device in target.sealed."
+			},
+			{
+				"name": "rewrapShareGrant.chain",
+				"type": "ShareChainState",
+				"required": true,
+				"description": "Verified share_chain; the account must be accepted and in the current epoch snapshot."
+			},
+			{
+				"name": "rewrapShareGrant.target",
+				"type": "{ sealed: SealedChainState; deviceId: string }",
+				"required": true,
+				"description": "The same account's verified and pinned sealed_chain plus the id of the active admin device to enroll. The public key comes only from that chain."
 			}
 		],
 		"outputs": [
@@ -84,13 +109,18 @@
 				"name": "openShareGrant",
 				"type": "Promise<ScopeKeys>",
 				"description": "Imported non-extractable ScopeKeys whose independent shareCommitment matches chain.commitments[epoch]."
+			},
+			{
+				"name": "rewrapShareGrant",
+				"type": "Promise<ShareGrant>",
+				"description": "Same resource, epoch and recipient account, wrapped for target.deviceId. Raw keys are zeroed (best effort in JavaScript) before it settles and are never returned."
 			}
 		],
 		"errors": [
 			{
 				"name": "ShareError",
 				"type": "thrown",
-				"description": "Thrown with INVALID_INPUT (bad key lengths or epoch), FORBIDDEN (non-admin device or unauthorized member), GRANT_INVALID (wrong recipient/device/length/HPKE auth failure), or COMMITMENT_MISMATCH."
+				"description": "Thrown with INVALID_INPUT (bad key lengths or epoch), FORBIDDEN (non-admin or inactive device, other account, or unauthorized member), EPOCH_MISMATCH (rewrap of a non-current epoch), GRANT_INVALID (wrong recipient, device, length or HPKE authentication failure), or COMMITMENT_MISMATCH."
 			}
 		],
 		"errorStatus": "declared",
@@ -193,6 +223,50 @@
 						"name": "ShareError",
 						"type": "thrown",
 						"description": "Thrown with GRANT_INVALID, FORBIDDEN, or COMMITMENT_MISMATCH on recipient/chain/HPKE/commitment failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rewrapShareGrant",
+				"inputs": [
+					{
+						"name": "rewrapShareGrant.grant",
+						"type": "ShareGrant",
+						"required": true,
+						"description": "This device's own grant for the current chain epoch."
+					},
+					{
+						"name": "rewrapShareGrant.self",
+						"type": "SealedDeviceKeys",
+						"required": true,
+						"description": "This device; it must be an active admin device in target.sealed."
+					},
+					{
+						"name": "rewrapShareGrant.chain",
+						"type": "ShareChainState",
+						"required": true,
+						"description": "Verified share_chain; the account must be accepted and in the current epoch snapshot."
+					},
+					{
+						"name": "rewrapShareGrant.target",
+						"type": "{ sealed: SealedChainState; deviceId: string }",
+						"required": true,
+						"description": "The same account's verified and pinned sealed_chain plus the id of the active admin device to enroll. The public key comes only from that chain."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rewrapShareGrant",
+						"type": "Promise<ShareGrant>",
+						"description": "Same resource, epoch and recipient account, wrapped for target.deviceId. Raw keys are zeroed (best effort in JavaScript) before it settles and are never returned."
+					}
+				],
+				"errors": [
+					{
+						"name": "ShareError",
+						"type": "thrown",
+						"description": "Thrown with FORBIDDEN (another account, non-accepted member, no epoch role, or a device that is not an active admin), EPOCH_MISMATCH (not the current epoch), GRANT_INVALID (wrong resource, recipient, payload or HPKE failure) or COMMITMENT_MISMATCH."
 					}
 				],
 				"errorStatus": "declared"

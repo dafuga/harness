@@ -4,7 +4,7 @@
 	"uid": "u_gze7wvcs2s",
 	"kind": "function",
 	"title": "Verify share_chain with peer device chains and pins",
-	"responsibility": "Verify an entire append-only share_chain from genesis against peer sealed_chains (enforcing admin-only roles, historical vs live device revocation rules, canonical low-S signatures, rollback/fork pins, and stale detection for revoked tip or granted devices).",
+	"responsibility": "Verify an append-only share_chain from genesis against peer sealed_chains (admin-only signers, historical vs live revocation, canonical low-S signatures, rollback and fork pins, revoked-device staleness) and project its membership-period epochs and stale flag through shareChainApply.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -28,14 +28,14 @@
 				"name": "shareChain.options",
 				"type": "VerifyShareChainOptions",
 				"required": true,
-				"description": "Target resource id, verified peer sealed_chains, optional rollback/fork pin, and optional granted device ids."
+				"description": "Resource id, verified sealed_chains for at least every entry signer, optional rollback/fork pin, and optional ids of devices known to hold current-epoch grants. A former member who never signed needs no chain here."
 			}
 		],
 		"outputs": [
 			{
 				"name": "shareChain",
 				"type": "Promise<ShareChainState>",
-				"description": "Verified projected state including members, invites, commitments, roleByEpoch, head, and stale flag."
+				"description": "Verified state: members, invites with grantEpoch, per-epoch commitments, roleByEpoch listing only accounts each epoch was minted for, head, and stale (including after a late accept until a later epoch is minted)."
 			}
 		],
 		"errors": [
@@ -60,14 +60,14 @@
 						"name": "shareChain.options",
 						"type": "VerifyShareChainOptions",
 						"required": true,
-						"description": "Resource id, verified peer sealed_chains, optional pin, and optional grantedDevices map."
+						"description": "Resource id, verified sealed_chains for at least every entry signer, optional rollback/fork pin, and optional ids of devices known to hold current-epoch grants. A former member who never signed needs no chain here."
 					}
 				],
 				"outputs": [
 					{
 						"name": "shareChain",
 						"type": "Promise<ShareChainState>",
-						"description": "Verified projected ShareChainState."
+						"description": "Verified state: members, invites with grantEpoch, per-epoch commitments, roleByEpoch listing only accounts each epoch was minted for, head, and stale (including after a late accept until a later epoch is minted)."
 					}
 				],
 				"errors": [

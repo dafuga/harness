@@ -68,7 +68,9 @@ export interface ShareObjectSummary {
 /** Transport port implemented by both ShareHttpTransport (real Hub) and ShareMockHub (mock mode). */
 export interface ShareTransportPort {
 	registerDirectory(): Promise<{ actorId: string; email: string; displayName: string }>;
+	/** A hit lets a resource owner read that actor's sealed_chain for 10 minutes, to invite them. */
 	lookupDirectory(email: string): Promise<ShareDirectoryLookup>;
+	/** Co-members, invite counterparties, recent lookups and any ever-accepted member's chain. */
 	getPeerChain(
 		actorId: string,
 		after?: number
@@ -88,11 +90,16 @@ export interface ShareTransportPort {
 		resource: string,
 		after?: number
 	): Promise<{ entries: ShareChainEntry[]; head: string; more: boolean }>;
+	/** `bind` (with its new epoch's `grants`) or `rotate`; stored atomically. */
 	appendChain(
 		resource: string,
 		entry: ShareChainEntry,
 		grants?: ShareGrant[]
 	): Promise<{ seq: number; hash: string }>;
+	/**
+	 * Pre-bound (`account` set): `entry` carries `nextCommitment` and `grants` holds the new epoch for
+	 * accepted members and this invitee, stored atomically. Unbound: neither is present.
+	 */
 	createInvite(
 		resource: string,
 		input: {
@@ -136,6 +143,7 @@ export interface ShareTransportPort {
 		}
 	): Promise<{ seq: number; hash: string }>;
 	leaveResource(resource: string, entry: ShareChainEntry): Promise<{ seq: number; hash: string }>;
+	/** Self-device enrollment only: the caller's own devices, current epoch. */
 	putGrants(resource: string, grants: ShareGrant[]): Promise<{ stored: number }>;
 	getGrants(resource: string, device: string): Promise<{ grants: ShareGrant[] }>;
 	postOps(

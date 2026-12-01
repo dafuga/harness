@@ -3,6 +3,8 @@ import { Aes256Gcm, CipherSuite, DhkemP256HkdfSha256, HkdfSha256 } from '@hpke/c
 import type {
 	RawScopeKeys,
 	ScopeKeys,
+	SealedChainDevice,
+	SealedChainState,
 	SealedDeviceKeys,
 	SealedDevicePublic
 } from '../../models/networking-security/Sealed.types';
@@ -23,7 +25,7 @@ const suite = (): CipherSuite =>
 
 const buffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer;
 
-const own = <T>(map: Record<number, T>, key: number): T | undefined =>
+const own = <T>(map: Record<string, T>, key: string | number): T | undefined =>
 	Object.hasOwn(map, key) ? map[key] : undefined;
 
 function validateRawKeys(raw: RawScopeKeys): void {
@@ -38,14 +40,11 @@ function validateRawKeys(raw: RawScopeKeys): void {
 function decodeResourceId(resource: string): Uint8Array {
 	try {
 		const scopeId = fromBase64Url(resource);
-		if (scopeId.length !== 16) {
-			throw new ShareError('GRANT_INVALID', 'Grant resource identifier has invalid length.');
-		}
-		return scopeId;
-	} catch (error) {
-		if (error instanceof ShareError) throw error;
-		throw new ShareError('GRANT_INVALID', 'Grant resource identifier is invalid.');
+		if (scopeId.length === 16) return scopeId;
+	} catch {
+		// Falls through to the one typed rejection.
 	}
+	throw new ShareError('GRANT_INVALID', 'Grant resource identifier is invalid.');
 }
 
 function authorizeGrantEpoch(
@@ -77,46 +76,62 @@ async function unwrapGrantPlaintext(
 	self: SealedDeviceKeys
 ): Promise<Uint8Array> {
 	try {
-		const opened = await suite().open(
-			{
-				recipientKey: self.kem,
-				enc: buffer(fromBase64Url(grant.enc)),
-				info: buffer(shareGrantInfo(grant))
-			},
-			buffer(fromBase64Url(grant.ct))
-		);
-		return new Uint8Array(opened);
+		const [enc, info] = [buffer(fromBase64Url(grant.enc)), buffer(shareGrantInfo(grant))];
+		const context = { recipientKey: self.kem, enc, info };
+		return new Uint8Array(await suite().open(context, buffer(fromBase64Url(grant.ct))));
 	} catch {
 		throw new ShareError('GRANT_INVALID', 'Grant failed HPKE authentication.');
 	}
 }
 
-async function importVerifiedScopeKeys(
-	scopeId: Uint8Array,
-	epoch: number,
-	plain: Uint8Array,
-	expectedCommitment: string
-): Promise<ScopeKeys> {
-	if (plain.length !== 64) {
-		throw new ShareError('GRANT_INVALID', 'Grant holds an invalid key payload length.');
-	}
-	const raw: RawScopeKeys = {
-		scopeId,
-		epoch,
-		dataKey: plain.slice(0, 32),
-		indexKey: plain.slice(32)
-	};
+/**
+ * The only holder of unwrapped keys: opens the grant, checks `shareCommitment`, lends the bytes to
+ * `use` and zeroes them however it ends. Stays private; `use` must not return or keep `raw`.
+ */
+async function withVerifiedRawKeys<T>(
+	grant: ShareGrant,
+	self: SealedDeviceKeys,
+	authorized: { scopeId: Uint8Array; expectedCommitment: string },
+	use: (raw: RawScopeKeys, commitment: Uint8Array) => Promise<T>
+): Promise<T> {
+	const plain = await unwrapGrantPlaintext(grant, self);
 	try {
+		if (plain.length !== 64) {
+			throw new ShareError('GRANT_INVALID', 'Grant holds an invalid key payload length.');
+		}
+		const { scopeId, expectedCommitment } = authorized;
+		const [dataKey, indexKey] = [plain.subarray(0, 32), plain.subarray(32)];
+		const raw: RawScopeKeys = { scopeId, epoch: grant.epoch, dataKey, indexKey };
 		const computed = await shareCommitment(raw);
 		if (!safeEqual(toBase64Url(computed), expectedCommitment)) {
 			throw new ShareError('COMMITMENT_MISMATCH', 'Grant keys do not match chain commitment.');
 		}
-		const keys = await sealedScopeKeys(raw);
-		return { ...keys, commitment: computed };
+		return await use(raw, computed);
 	} finally {
-		raw.dataKey.fill(0);
-		raw.indexKey.fill(0);
+		plain.fill(0);
 	}
+}
+
+/** A rewrap stays in the current epoch and inside one accepted account's active admin devices. */
+function authorizeRewrap(
+	grant: ShareGrant,
+	self: SealedDeviceKeys,
+	chain: ShareChainState,
+	target: { sealed: SealedChainState; deviceId: string }
+): SealedChainDevice {
+	const { account, devices } = target.sealed;
+	const status = own(chain.members, account)?.status;
+	if (account !== grant.recipientAccount || status !== 'accepted') {
+		throw new ShareError('FORBIDDEN', 'Rewrap stays inside one accepted member account.');
+	}
+	if (grant.epoch !== chain.epoch) {
+		throw new ShareError('EPOCH_MISMATCH', 'Only the current epoch can be rewrapped.');
+	}
+	const [source, next] = [self.deviceId, target.deviceId].map((id) => own(devices, id));
+	if (![source, next].every((device) => device?.active && device.role === 'admin')) {
+		throw new ShareError('FORBIDDEN', 'Rewrap requires two active admin devices.');
+	}
+	return next as SealedChainDevice;
 }
 
 /** HPKE info bytes: "harness/share/v1/grant\0" || canonical({epoch, recipientAccount, recipientDevice, resource}). */
@@ -135,9 +150,8 @@ export function shareGrantInfo(
 }
 
 /**
- * Wraps raw resource keys (dataKey || indexKey) for one verified `admin` device using
+ * Wraps raw dataKey || indexKey for one verified `admin` device (never `bot` or `recovery`) with
  * RFC 9180 HPKE base mode DHKEM(P-256, HKDF-SHA256) / HKDF-SHA256 / AES-256-GCM.
- * Refuses non-admin (`bot` or `recovery`) devices.
  */
 export async function shareGrant(
 	raw: RawScopeKeys,
@@ -173,22 +187,33 @@ export async function shareGrant(
 	}
 }
 
-/**
- * Unwraps a cross-user HPKE resource key grant for this device, verifies the verified share_chain
- * grants that epoch to `recipientAccount`, and checks `shareCommitment(raw)` against the chain's
- * recorded epoch commitment before returning imported ScopeKeys.
- */
+/** Unwraps this device's grant into non-extractable ScopeKeys once chain role and commitment match. */
 export async function openShareGrant(
 	grant: ShareGrant,
 	self: SealedDeviceKeys,
 	recipientAccount: string,
 	chain: ShareChainState
 ): Promise<ScopeKeys> {
-	const { scopeId, expectedCommitment } = authorizeGrantEpoch(grant, self, recipientAccount, chain);
-	const plain = await unwrapGrantPlaintext(grant, self);
-	try {
-		return await importVerifiedScopeKeys(scopeId, grant.epoch, plain, expectedCommitment);
-	} finally {
-		plain.fill(0);
-	}
+	const authorized = authorizeGrantEpoch(grant, self, recipientAccount, chain);
+	return withVerifiedRawKeys(grant, self, authorized, async (raw, commitment) => ({
+		...(await sealedScopeKeys(raw)),
+		commitment
+	}));
+}
+
+/**
+ * Self-device enrollment: wraps this device's current-epoch keys for another active admin device of
+ * the same account. Never changes which accounts can read an epoch and never returns raw keys.
+ */
+export async function rewrapShareGrant(
+	grant: ShareGrant,
+	self: SealedDeviceKeys,
+	chain: ShareChainState,
+	target: { sealed: SealedChainState; deviceId: string }
+): Promise<ShareGrant> {
+	const { deviceId, kemPublic } = authorizeRewrap(grant, self, chain, target); // copy before await
+	const device = { deviceId, kemPublic, role: 'admin' as const };
+	const account = grant.recipientAccount;
+	const authorized = authorizeGrantEpoch(grant, self, account, chain);
+	return withVerifiedRawKeys(grant, self, authorized, (raw) => shareGrant(raw, account, device));
 }

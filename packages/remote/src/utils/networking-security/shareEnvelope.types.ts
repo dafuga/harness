@@ -35,6 +35,6 @@ export interface OpenShareEnvelopeInput {
 	chain: ShareChainState;
 	peerChains: Record<string, SealedChainState>;
 	envelope: Uint8Array;
-	/** Minimum epoch accepted for newly arriving ops or snapshots after a pinned rotation. */
+	/** Epoch floor for newly arriving ops after a drained read; never passed for snapshots. */
 	minAcceptedEpoch?: number;
 }

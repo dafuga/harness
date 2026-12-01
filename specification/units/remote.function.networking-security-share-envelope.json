@@ -50,14 +50,14 @@
 			{
 				"name": "openShareEnvelope",
 				"type": "Promise<ShareOpenedEnvelope<TPayload>>",
-				"description": "Verified v1 envelope or sanitized unsupported-version notice for future versions."
+				"description": "Verified v1 envelope or sanitized unsupported-version notice for future versions. For a v1 envelope whose senderAccount has no own key in peerChains (inherited names such as 'constructor' count as absent), throw PEER_CHAIN_UNAVAILABLE and never accept it. minAcceptedEpoch applies only when given: callers pass it for ops and omit it for snapshots, which rely on the sender's owner or editor role in roleByEpoch[header.epoch] and the caller's revision check. Omitted means no epoch floor; no default floor comes from chain.epoch."
 			}
 		],
 		"errors": [
 			{
 				"name": "ShareError",
 				"type": "thrown",
-				"description": "Thrown with INVALID_INPUT, UNAUTHORIZED, CHAIN_STALE, FORBIDDEN, EPOCH_MISMATCH, EPOCH_REGRESSION, OBJECT_MISMATCH, REVISION_MISMATCH, NON_CANONICAL_SIGNATURE, INVALID_SIGNATURE, ENVELOPE_INVALID, or UNSUPPORTED_VERSION."
+				"description": "Thrown with INVALID_INPUT, UNAUTHORIZED, CHAIN_STALE, FORBIDDEN, EPOCH_MISMATCH, EPOCH_REGRESSION, PEER_CHAIN_UNAVAILABLE, OBJECT_MISMATCH, REVISION_MISMATCH, NON_CANONICAL_SIGNATURE, INVALID_SIGNATURE, ENVELOPE_INVALID, or UNSUPPORTED_VERSION."
 			}
 		],
 		"errorStatus": "declared",
@@ -102,14 +102,14 @@
 					{
 						"name": "openShareEnvelope",
 						"type": "Promise<ShareOpenedEnvelope<TPayload>>",
-						"description": "Verified envelope body or safe unsupported-version notice."
+						"description": "Verified envelope body or safe unsupported-version notice. For a v1 envelope whose senderAccount has no own key in peerChains (inherited names such as 'constructor' count as absent), throw PEER_CHAIN_UNAVAILABLE and never accept it. minAcceptedEpoch applies only when given: callers pass it for ops and omit it for snapshots, which rely on the sender's owner or editor role in roleByEpoch[header.epoch] and the caller's revision check. Omitted means no epoch floor; no default floor comes from chain.epoch."
 					}
 				],
 				"errors": [
 					{
 						"name": "ShareError",
 						"type": "thrown",
-						"description": "Thrown when outer AEAD fails, record version > 1, header/body bindings mismatch, epoch regresses, signature is invalid or high-S, or sender lacks write permission."
+						"description": "Thrown when outer AEAD fails, record version > 1, header/body bindings mismatch, a given minAcceptedEpoch is not met, the sender has no sealed_chain in peerChains (PEER_CHAIN_UNAVAILABLE), signature is invalid or high-S, or sender lacks write permission."
 					}
 				],
 				"errorStatus": "declared"

@@ -4,7 +4,7 @@
 	"uid": "u_6v76jobjvq",
 	"kind": "function",
 	"title": "Apply share_chain invite lifecycle transitions",
-	"responsibility": "Advance shared resource epochs with roleByEpoch snapshots and apply invite-lifecycle share_chain transitions (invite, bind, accept, decline, cancel) while blocking duplicate pending invites and owner self-mutation.",
+	"responsibility": "Apply invite-lifecycle share_chain transitions (invite, bind, accept, decline, cancel) and advance membership-period epochs, minting an epoch exactly when someone gains or loses key access and blocking duplicate pending invites, owner self-mutation and any invite made before the account's last removal.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -29,7 +29,7 @@
 				"name": "advanceShareEpoch.nextCommitment",
 				"type": "string",
 				"required": true,
-				"description": "Non-empty base64url shareCommitment for epoch + 1."
+				"description": "Non-empty base64url shareCommitment of the fresh dataKey and indexKey for epoch + 1."
 			},
 			{
 				"name": "shareChainInvites.state",
@@ -54,19 +54,19 @@
 			{
 				"name": "advanceShareEpoch",
 				"type": "ShareChainState",
-				"description": "Cloned ShareChainState at epoch + 1 with roleByEpoch[epoch + 1] snapshotted for all accepted members and stale = false."
+				"description": "Cloned state at epoch + 1: records nextCommitment, snapshots roleByEpoch[epoch + 1] for exactly the members with status accepted, sets joinedAtEpoch = epoch + 1 on any of them still null, and clears stale. Earlier snapshots stay unchanged."
 			},
 			{
 				"name": "shareChainInvites",
 				"type": "ShareChainState",
-				"description": "Next immutable ShareChainState reflecting the invite lifecycle transition."
+				"description": "Next immutable state. Pre-bound invite: requires nextCommitment, records grantEpoch = epoch + 1, then advances; the invitee stays out of members and that snapshot until accept. Unbound invite: forbids nextCommitment, grantEpoch null, no advance. bind: requires nextCommitment and a pending unbound invite; marks the member accepted, then advances, so the new snapshot includes them. accept with grantEpoch === epoch: joins this epoch (roleByEpoch[epoch], joinedAtEpoch = epoch). Later accept: member accepted with joinedAtEpoch null, no roleByEpoch key, stale = true. decline: sets stale. cancel: a pre-bound invite advances with nextCommitment, else sets stale; an unbound one forbids nextCommitment and sets nothing. invite, decline and cancel never add or change a members record. accept and bind write a fresh accepted record from the invite. Every invite record stores createdAtSeq = its invite entry's seq. Rejected with CHAIN_INVALID: invite whose account is already accepted; invite with a non-null account that another pending invite already names; bind to an already accepted account or to an account that another pending invite names (the owner cancels that one first, so a pending pre-bound invite never names an accepted member); accept by an already accepted account; and accept or bind where the account's members record has lastRemovedSeq !== null and invite.createdAtSeq < lastRemovedSeq (this also stops invites to email aliases the chain cannot link to the account). The fresh record written by accept and bind keeps the earlier record's lastRemovedSeq, else null. Test cases: a second pre-bound invite for one pending account, a pre-bound invite for an accepted account, a bind to an accepted account and a bind to an account with another pending invite are each rejected; two unbound invites with different emails stay legal. Revoke and leave replays (state after shareChainApply removed B): accept or bind of any invite with createdAtSeq < lastRemovedSeq is rejected, including an unknown email alias, while an invite with createdAtSeq > lastRemovedSeq is accepted and keeps lastRemovedSeq."
 			}
 		],
 		"errors": [
 			{
 				"name": "ShareError",
 				"type": "thrown",
-				"description": "Thrown with CHAIN_INVALID or FORBIDDEN on invalid invite transitions, duplicate inviteIds/pending invites, unauthorized signers, or epoch overflow."
+				"description": "Thrown with CHAIN_INVALID or FORBIDDEN on invalid invite transitions, duplicate inviteIds or pending invites, unauthorized signers, a missing or unexpected nextCommitment, or epoch overflow; also CHAIN_INVALID for an invite, accept or bind naming an already accepted account, a second pending invite for one account, or an accept or bind of an invite made before that account's last removal."
 			}
 		],
 		"errorStatus": "declared",
@@ -84,14 +84,14 @@
 						"name": "advanceShareEpoch.nextCommitment",
 						"type": "string",
 						"required": true,
-						"description": "Non-empty base64url shareCommitment for epoch + 1."
+						"description": "Non-empty base64url shareCommitment of the fresh dataKey and indexKey for epoch + 1."
 					}
 				],
 				"outputs": [
 					{
 						"name": "advanceShareEpoch",
 						"type": "ShareChainState",
-						"description": "Updated ShareChainState at epoch + 1 with stale = false."
+						"description": "Cloned state at epoch + 1: records nextCommitment, snapshots roleByEpoch[epoch + 1] for exactly the members with status accepted, sets joinedAtEpoch = epoch + 1 on any of them still null, and clears stale. Earlier snapshots stay unchanged."
 					}
 				],
 				"errors": [
@@ -129,14 +129,14 @@
 					{
 						"name": "shareChainInvites",
 						"type": "ShareChainState",
-						"description": "Updated projected ShareChainState."
+						"description": "Next immutable state. Pre-bound invite: requires nextCommitment, records grantEpoch = epoch + 1, then advances; the invitee stays out of members and that snapshot until accept. Unbound invite: forbids nextCommitment, grantEpoch null, no advance. bind: requires nextCommitment and a pending unbound invite; marks the member accepted, then advances, so the new snapshot includes them. accept with grantEpoch === epoch: joins this epoch (roleByEpoch[epoch], joinedAtEpoch = epoch). Later accept: member accepted with joinedAtEpoch null, no roleByEpoch key, stale = true. decline: sets stale. cancel: a pre-bound invite advances with nextCommitment, else sets stale; an unbound one forbids nextCommitment and sets nothing. invite, decline and cancel never add or change a members record. accept and bind write a fresh accepted record from the invite. Every invite record stores createdAtSeq = its invite entry's seq. Rejected with CHAIN_INVALID: invite whose account is already accepted; invite with a non-null account that another pending invite already names; bind to an already accepted account or to an account that another pending invite names (the owner cancels that one first, so a pending pre-bound invite never names an accepted member); accept by an already accepted account; and accept or bind where the account's members record has lastRemovedSeq !== null and invite.createdAtSeq < lastRemovedSeq (this also stops invites to email aliases the chain cannot link to the account). The fresh record written by accept and bind keeps the earlier record's lastRemovedSeq, else null. Test cases: a second pre-bound invite for one pending account, a pre-bound invite for an accepted account, a bind to an accepted account and a bind to an account with another pending invite are each rejected; two unbound invites with different emails stay legal. Revoke and leave replays (state after shareChainApply removed B): accept or bind of any invite with createdAtSeq < lastRemovedSeq is rejected, including an unknown email alias, while an invite with createdAtSeq > lastRemovedSeq is accepted and keeps lastRemovedSeq."
 					}
 				],
 				"errors": [
 					{
 						"name": "ShareError",
 						"type": "thrown",
-						"description": "Thrown with CHAIN_INVALID or FORBIDDEN on invalid invite transition or unauthorized caller."
+						"description": "Thrown with CHAIN_INVALID or FORBIDDEN on an invalid invite transition, a missing or unexpected nextCommitment, or an unauthorized caller; also CHAIN_INVALID for an invite, accept or bind naming an already accepted account, a second pending invite for one account, or an accept or bind of an invite made before that account's last removal."
 					}
 				],
 				"errorStatus": "declared"

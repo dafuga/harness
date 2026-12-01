@@ -4,7 +4,7 @@
 	"uid": "u_nnttuwpf66",
 	"kind": "function",
 	"title": "Apply share_chain membership and epoch transitions",
-	"responsibility": "Project genesis create entries and apply all 10 share_chain transition types (invite, bind, accept, decline, cancel, role, revoke, leave, rotate) while enforcing owner authorization, unique inviteIds, atomic revoke/cancel/role rotations, per-epoch roleByEpoch snapshots, and fail-closed unknown types.",
+	"responsibility": "Project the genesis create entry and apply all 10 share_chain transition types, enforcing signer authority, unique inviteIds and fail-closed unknown types, with membership-period epochs: each roleByEpoch snapshot lists only accounts that epoch was minted for. No invite made before a removal can re-admit the removed account.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -54,19 +54,19 @@
 			{
 				"name": "createShareChainState",
 				"type": "ShareChainState",
-				"description": "Initial projected state at seq 0 and epoch 0 with owner accepted and roleByEpoch[0] initialized."
+				"description": "Initial state at seq 0 and epoch 0: owner accepted with joinedAtEpoch 0 and lastRemovedSeq null, roleByEpoch[0] holding only the owner, no invites."
 			},
 			{
 				"name": "shareChainApply",
 				"type": "ShareChainState",
-				"description": "Next immutable ShareChainState reflecting the applied transition, epoch, roleByEpoch, and stale flag."
+				"description": "Next immutable state. invite, bind, accept, decline and cancel follow shareChainInvites. role, revoke, leave and rotate apply the member change first, then advance with advanceShareEpoch when the entry mints an epoch. members gains a record only through create, accept or bind, so status accepted, revoked or left marks an ever-accepted account. role and revoke require an accepted non-owner. rotate requires epoch + 1. demotion or revoke without nextCommitment, and every leave, set stale = true. A role change without nextCommitment never adds a roleByEpoch key: a promotion updates an existing current-epoch key, a demotion leaves it unchanged. A promotion must not carry nextCommitment. revoke and leave also set the removed member's lastRemovedSeq = entry.seq and set status cancelled on every pending invite bound to that account and on every pending unbound invite whose email is one of its known emails (its member email and the email of every invite whose account is that account, any status). This cancel adds no mint or stale flag of its own. Replay cases the tests must cover, once for revoke and once for leave, with B accepted through invite I1: (a) an unbound invite for B's known email made before the removal is cancelled by it, and a later bind of that invite to B is rejected CHAIN_INVALID; (b) an unbound invite for an email never linked to B, made before the removal, stays pending, and binding it to B afterwards is rejected CHAIN_INVALID because createdAtSeq < lastRemovedSeq; (c) accept of an invite cancelled by the removal is rejected CHAIN_INVALID; (d) an invite made after the removal re-admits B, and B's record keeps lastRemovedSeq, so the invite in (b) stays dead through a second removal."
 			}
 		],
 		"errors": [
 			{
 				"name": "ShareError",
 				"type": "thrown",
-				"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION on invalid transitions, unauthorized signers, duplicate inviteIds, owner self-mutation, or unknown entry types."
+				"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION on invalid transitions, unauthorized signers, duplicate inviteIds, a second pending invite for one account, an invite, accept or bind for an already accepted account, an accept or bind of an invite made before that account's last removal, owner self-mutation, a missing or unexpected nextCommitment, or unknown entry types."
 			}
 		],
 		"errorStatus": "declared",
@@ -91,7 +91,7 @@
 					{
 						"name": "createShareChainState",
 						"type": "ShareChainState",
-						"description": "Initial projected ShareChainState."
+						"description": "Initial state at seq 0 and epoch 0: owner accepted with joinedAtEpoch 0 and lastRemovedSeq null, roleByEpoch[0] holding only the owner, no invites."
 					}
 				],
 				"errors": [
@@ -129,14 +129,14 @@
 					{
 						"name": "shareChainApply",
 						"type": "ShareChainState",
-						"description": "Updated projected ShareChainState."
+						"description": "Next immutable state. invite, bind, accept, decline and cancel follow shareChainInvites. role, revoke, leave and rotate apply the member change first, then advance with advanceShareEpoch when the entry mints an epoch. members gains a record only through create, accept or bind, so status accepted, revoked or left marks an ever-accepted account. role and revoke require an accepted non-owner. rotate requires epoch + 1. demotion or revoke without nextCommitment, and every leave, set stale = true. A role change without nextCommitment never adds a roleByEpoch key: a promotion updates an existing current-epoch key, a demotion leaves it unchanged. A promotion must not carry nextCommitment. revoke and leave also set the removed member's lastRemovedSeq = entry.seq and set status cancelled on every pending invite bound to that account and on every pending unbound invite whose email is one of its known emails (its member email and the email of every invite whose account is that account, any status). This cancel adds no mint or stale flag of its own. Replay cases the tests must cover, once for revoke and once for leave, with B accepted through invite I1: (a) an unbound invite for B's known email made before the removal is cancelled by it, and a later bind of that invite to B is rejected CHAIN_INVALID; (b) an unbound invite for an email never linked to B, made before the removal, stays pending, and binding it to B afterwards is rejected CHAIN_INVALID because createdAtSeq < lastRemovedSeq; (c) accept of an invite cancelled by the removal is rejected CHAIN_INVALID; (d) an invite made after the removal re-admits B, and B's record keeps lastRemovedSeq, so the invite in (b) stays dead through a second removal."
 					}
 				],
 				"errors": [
 					{
 						"name": "ShareError",
 						"type": "thrown",
-						"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION if the entry violates chain invariants or caller authorization."
+						"description": "Thrown with CHAIN_INVALID, FORBIDDEN, or UNSUPPORTED_VERSION if the entry violates chain invariants, nextCommitment rules or caller authorization."
 					}
 				],
 				"errorStatus": "declared"
