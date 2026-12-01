@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"title": "Session cards: purchases, weather and maps in the agent chat",
+	"artboards": [
+		{
+			"file": "PurchaseResultsDesktop.html",
+			"title": "Purchases: options the agent found, in the chat (web)"
+		},
+		{
+			"file": "PurchaseResultsPhone.html",
+			"title": "Purchases: options the agent found, in the chat (iPhone)"
+		},
+		{
+			"file": "PurchaseCompareDesktop.html",
+			"title": "Purchases: compare the options side by side (web and Mac)"
+		},
+		{
+			"file": "PurchaseComparePhone.html",
+			"title": "Purchases: compare the options side by side (iPhone)"
+		},
+		{
+			"file": "PurchaseApprovalDesktop.html",
+			"title": "Purchases: the agent asks before it pays (web)"
+		},
+		{
+			"file": "PurchaseApprovalMac.html",
+			"title": "Purchases: the agent asks before it pays (Mac)"
+		},
+		{
+			"file": "PurchaseApprovalPhone.html",
+			"title": "Purchases: the agent asks before it pays (iPhone)"
+		},
+		{
+			"file": "PurchaseApprovalDetailDesktop.html",
+			"title": "Purchases: the full order before you approve (web and Mac)"
+		},
+		{
+			"file": "PurchaseApprovalDetailPhone.html",
+			"title": "Purchases: the full order before you approve (iPhone)"
+		},
+		{
+			"file": "PurchaseWaitingDesktop.html",
+			"title": "Purchases: approved on the computer, waiting for Face ID (web and Mac)"
+		},
+		{
+			"file": "PurchaseFaceIdPhone.html",
+			"title": "Purchases: Face ID confirms the payment (iPhone)"
+		},
+		{
+			"file": "PurchaseReceiptDesktop.html",
+			"title": "Purchases: paid, with the receipt and delivery status (web)"
+		},
+		{
+			"file": "PurchaseReceiptPhone.html",
+			"title": "Purchases: paid, with the receipt and delivery status (iPhone)"
+		},
+		{
+			"file": "PurchaseReceiptDetailDesktop.html",
+			"title": "Purchases: the full receipt (web and Mac)"
+		},
+		{
+			"file": "PurchaseReceiptDetailPhone.html",
+			"title": "Purchases: the full receipt (iPhone)"
+		},
+		{
+			"file": "PurchaseStates.html",
+			"title": "Purchases: loading, empty, failed and every approval and order state"
+		},
+		{
+			"file": "WeatherDesktop.html",
+			"title": "Weather: now and the next hours, in the chat (web)"
+		},
+		{
+			"file": "WeatherMac.html",
+			"title": "Weather: now and the next hours, in the chat (Mac)"
+		},
+		{
+			"file": "WeatherPhone.html",
+			"title": "Weather: now and the next hours, in the chat (iPhone)"
+		},
+		{
+			"file": "WeatherExpandedDesktop.html",
+			"title": "Weather: 24 hours and 7 days (web and Mac)"
+		},
+		{
+			"file": "WeatherExpandedPhone.html",
+			"title": "Weather: 24 hours and 7 days (iPhone)"
+		},
+		{
+			"file": "WeatherStates.html",
+			"title": "Weather: loading, warning, old data, several places and no data"
+		},
+		{
+			"file": "MapPlacesDesktop.html",
+			"title": "Maps: a list of places, in the chat (web)"
+		},
+		{
+			"file": "MapPlacesMac.html",
+			"title": "Maps: a list of places, in the chat (Mac)"
+		},
+		{
+			"file": "MapPlacesPhone.html",
+			"title": "Maps: a list of places, in the chat (iPhone)"
+		},
+		{
+			"file": "MapPlacesExpandedDesktop.html",
+			"title": "Maps: all the places on a larger map (web and Mac)"
+		},
+		{
+			"file": "MapPlacesExpandedPhone.html",
+			"title": "Maps: all the places on a larger map (iPhone)"
+		},
+		{
+			"file": "MapPlaceDesktop.html",
+			"title": "Maps: one place, in the chat (web)"
+		},
+		{
+			"file": "MapPlacePhone.html",
+			"title": "Maps: one place, in the chat (iPhone)"
+		},
+		{
+			"file": "MapPlaceExpandedDesktop.html",
+			"title": "Maps: one place with hours and ways to get there (web and Mac)"
+		},
+		{
+			"file": "MapPlaceExpandedPhone.html",
+			"title": "Maps: one place with hours and ways to get there (iPhone)"
+		},
+		{
+			"file": "MapRouteDesktop.html",
+			"title": "Maps: a route with travel time, in the chat (web)"
+		},
+		{
+			"file": "MapRoutePhone.html",
+			"title": "Maps: a route with travel time, in the chat (iPhone)"
+		},
+		{
+			"file": "MapStates.html",
+			"title": "Maps: loading, route, closed, empty, failed and no map picture"
+		}
+	]
+}
