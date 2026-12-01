@@ -2,7 +2,8 @@ import { resolve } from 'node:path';
 import { clearInterval, setInterval } from 'node:timers';
 import { pathToFileURL } from 'node:url';
 import { createFakes } from './callRowFakes';
-import { judgeCall, type Constructor, type Observed } from './callRowJudge';
+import { judgeCall } from './callRowJudge';
+import type { Constructor, Observed } from './callRowJudge.types';
 import type {
 	CallJob,
 	CallOutcome,
@@ -10,13 +11,11 @@ import type {
 	FakeReply,
 	InvokeSpec,
 	ScriptedError
-} from './callRowSchema';
-import { materialize, readPath, type ValueContext } from './callRowValues';
+} from './callRowSchema.types';
+import { materialize, readPath } from './callRowValues';
+import type { ValueContext } from './callRowValues.types';
 import { builtinErrorClass } from './lockedEvidence';
-
-type Exports = Record<string, unknown>;
-type Loader = (file: string) => Promise<Exports>;
-type Performed = { ok: true; value: unknown } | { ok: false; reason: string };
+import type { Exports, Loader, Performed } from './callRowWorker.types';
 
 function setupFailure(reason: string): CallOutcome {
 	return { verdict: 'not-expressible', stage: 'bind/setup', reason };

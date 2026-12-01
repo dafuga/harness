@@ -1,12 +1,7 @@
 import { parseSelector, selectorMatches } from './htmlSelector';
+import type { HtmlNode } from './htmlQuery.types';
 
 export { UnsupportedSelectorError } from './htmlSelector';
-
-export interface HtmlNode {
-	tag: string;
-	attrs: Record<string, string>;
-	children: Array<HtmlNode | string>;
-}
 
 const VOID_TAGS = new Set([
 	'area',

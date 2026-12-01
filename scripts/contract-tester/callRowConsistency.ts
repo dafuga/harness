@@ -1,12 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { FakeReply, InvokeSpec } from './callRowSchema';
-import { scanMarkers, type MarkerKind } from './callRowValues';
+import type { FakeReply, InvokeSpec } from './callRowSchema.types';
+import { scanMarkers } from './callRowValues';
+import type { MarkerKind } from './callRowValues.types';
 import type { LockedEvidence } from './shadowTypes';
-
-type Marks = { kind: MarkerKind; raw: unknown }[];
-
-/** A row that cannot be read (malformed marker) is a gap; one that contradicts itself is a defect. */
-export type RowFault = { gap: string } | { defect: string };
+import type { Marks, RowFault } from './callRowConsistency.types';
 
 function replyData(reply: FakeReply): unknown[] {
 	if ('returns' in reply) return [reply.returns];

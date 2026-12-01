@@ -3,25 +3,18 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rowFault } from './callRowConsistency';
-import { invokeSchema, type CallJob, type CallOutcome, type InvokeSpec } from './callRowSchema';
+import { invokeSchema } from './callRowSchema';
+import type { CallJob, CallOutcome, InvokeSpec } from './callRowSchema.types';
 import type { LockedRow, RowShadowResult } from './shadowTypes';
 import { runWorkerProcess, WorkerTimeoutError } from './workerProcess';
+import type { Decision, UnitFiles } from './callRow.types';
 
 const entry = fileURLToPath(new URL('../contract-tester.ts', import.meta.url));
 const DEFAULT_TIMEOUT_MS = 10_000;
 const verdicts = ['proven', 'refused', 'contract-defect', 'not-expressible'];
 
-type Decision = CallOutcome | Pick<RowShadowResult, 'verdict' | 'stage' | 'reason'>;
-
 const gap = (reason: string): CallOutcome => ({ verdict: 'not-expressible', reason });
 const defect = (reason: string): CallOutcome => ({ verdict: 'contract-defect', reason });
-
-interface UnitFiles {
-	/** Source files the unit owns, as its registry entry lists them. */
-	owned: string[];
-	/** Source files of the units it declares as dependencies. */
-	reachable: string[];
-}
 
 function readUnitFiles(repoRoot: string, unitId: string): UnitFiles | null {
 	const read = (id: string): Record<string, unknown> | null => {

@@ -1,16 +1,7 @@
 import type { RowShadowResult } from './shadowTypes';
-import { replaceJsonPath, tsReadExpression, type ValueTypeCheck } from './typeCheckSpec';
-
-type Ctx = { unitId: string; caseId: string };
-type Role =
-	| { kind: 'scaffold' }
-	| { kind: 'ok' | 'strict' | 'bad' }
-	| { kind: 'read' | 'mutate'; path: string };
-
-export interface ValueProof {
-	lines: (importPath: string) => string[];
-	roles: Role[];
-}
+import { replaceJsonPath, tsReadExpression } from './typeCheckSpec';
+import type { ValueTypeCheck } from './typeCheckSpec.types';
+import type { Ctx, Role, RoleFacts, ValueProof } from './typeValueProof.types';
 
 const WRONG = '__HARNESS_WRONG_FIELD_7f3a__';
 
@@ -53,24 +44,47 @@ export function buildValueProof(spec: ValueTypeCheck | null): ValueProof {
 	};
 }
 
+function okFailure({ compiles, failed, first, type }: RoleFacts): string | null {
+	if (compiles && failed) return `Type "${type}" rejected the locked value (${first}).`;
+	if (!compiles && !failed) return `Type "${type}" accepted a value the contract rejects.`;
+	return null;
+}
+
+function scaffoldFailure({ failed, first }: RoleFacts): string | null {
+	return failed ? `Proof scaffolding failed: ${first}` : null;
+}
+
+function strictFailure({ failed, type }: RoleFacts): string | null {
+	return failed ? `Type "${type}" is any or unknown, so it accepts every value.` : null;
+}
+
+function badFailure({ failed, type }: RoleFacts): string | null {
+	return failed ? null : `Type "${type}" accepted an unrelated object, so it is too wide.`;
+}
+
+function readFailure({ failed, first, type }: RoleFacts, path: string): string | null {
+	return failed ? `Path ${path} cannot be read from "${type}" (${first}).` : null;
+}
+
+function mutateFailure({ failed, type }: RoleFacts, path: string): string | null {
+	return failed ? null : `Field ${path} of "${type}" accepts any value (any/unknown).`;
+}
+
 function failure(role: Role, type: string, errors: string[], compiles: boolean): string | null {
-	const failed = errors.length > 0;
-	const first = errors[0] ?? '';
+	const facts = { compiles, failed: errors.length > 0, first: errors[0] ?? '', type };
 	switch (role.kind) {
 		case 'scaffold':
-			return failed ? `Proof scaffolding failed: ${first}` : null;
+			return scaffoldFailure(facts);
 		case 'ok':
-			if (compiles && failed) return `Type "${type}" rejected the locked value (${first}).`;
-			if (!compiles && !failed) return `Type "${type}" accepted a value the contract rejects.`;
-			return null;
+			return okFailure(facts);
 		case 'strict':
-			return failed ? `Type "${type}" is any or unknown, so it accepts every value.` : null;
+			return strictFailure(facts);
 		case 'bad':
-			return failed ? null : `Type "${type}" accepted an unrelated object, so it is too wide.`;
+			return badFailure(facts);
 		case 'read':
-			return failed ? `Path ${role.path} cannot be read from "${type}" (${first}).` : null;
+			return readFailure(facts, role.path);
 		case 'mutate':
-			return failed ? null : `Field ${role.path} of "${type}" accepts any value (any/unknown).`;
+			return mutateFailure(facts, role.path);
 	}
 }
 
