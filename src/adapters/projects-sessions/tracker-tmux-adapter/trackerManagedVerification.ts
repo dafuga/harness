@@ -76,9 +76,11 @@ function killProcessGroup(pid: number | undefined) {
 }
 
 function verifyEnvironment(): Record<string, string> {
+	const user = userInfo().username;
 	return {
 		HOME: homedir(),
-		USER: userInfo().username,
+		USER: user,
+		LOGNAME: user,
 		PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
 	};
 }
