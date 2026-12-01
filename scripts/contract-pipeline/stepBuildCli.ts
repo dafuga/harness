@@ -5,6 +5,8 @@ import { dirname, join, resolve } from 'node:path';
 import type { ModuleTask } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { generatedContractTest, pendingContractCase } from './contractAssertionCases';
 import { storeRevisions, unbuilt } from './stepRevisions';
+import { saveFrozen } from './stepFrozen';
+import { implementTask, type Implemented } from './stepImplement';
 import { runStepTask } from './stepTask';
 import { compileProof, reportPath } from './stepTypeOnly';
 import map from '../h12bs4-pilot-test-map.json';
@@ -36,14 +38,29 @@ export async function runStepBuildCommand(argv: string[] = process.argv.slice(2)
 	const lane = async () => {
 		for (let unit = queue.shift(); unit; unit = queue.shift()) {
 			// One module without a contract, or one that throws, is reported and the set goes on.
-			const result = await buildUnit(inputs.get(unit), unit, out).catch((error: unknown) =>
-				unbuilt(unit, error instanceof Error ? error.message : 'unknown failure')
+			const current = unit;
+			const result = await oneAtATime(current, () =>
+				buildUnit(inputs.get(current), current, out).catch((error: unknown) =>
+					unbuilt(current, error instanceof Error ? error.message : 'unknown failure')
+				)
 			);
 			await writeFile(join(out, unit + '.result.json'), JSON.stringify(result, null, 1));
 			console.log(JSON.stringify({ ...result, failed: result.failed.length }));
 		}
 	};
 	await Promise.all(Array.from({ length: Math.max(1, width) }, lane));
+}
+
+let serialTurn: Promise<unknown> = Promise.resolve();
+/**
+ * HARNESS_STEP_SERIAL lists units that must never be in flight together: in implement mode a unit's
+ * code is replaced in place, so a unit that renders another listed unit waits for it.
+ */
+function oneAtATime<T>(unit: string, job: () => Promise<T>): Promise<T> {
+	if (!(process.env.HARNESS_STEP_SERIAL ?? '').split(',').includes(unit)) return job();
+	const turn = serialTurn.then(job);
+	serialTurn = turn.catch(() => undefined);
+	return turn;
 }
 
 async function loadInputs(directory: string): Promise<Map<string, Loaded>> {
@@ -72,7 +89,7 @@ async function buildUnit(loaded: Loaded | undefined, unit: string, out: string) 
 		await writeFile(generated, '// ' + pendingContractCase + '\n');
 	}
 	const stop = new AbortController();
-	const built = await runStepTask({
+	const stepOptions: Parameters<typeof runStepTask>[0] = {
 		task: {
 			module: { id: input.module, files: [...new Set([...rule.sources, generated])] },
 			verificationFiles: input.verificationFiles,
@@ -85,8 +102,38 @@ async function buildUnit(loaded: Loaded | undefined, unit: string, out: string) 
 		parallel: Number(process.env.HARNESS_STEP_PARALLEL ?? 3),
 		attempts: Number(process.env.HARNESS_STEP_ATTEMPTS ?? 4),
 		rowRepair: process.env.HARNESS_STEP_ROW_REPAIR !== '0'
-	});
+	};
+	// HARNESS_STEP_IMPLEMENT=1: the module's code is withheld and the model writes it from the contract.
+	const implemented =
+		process.env.HARNESS_STEP_IMPLEMENT === '1' ? await implementTask(stepOptions) : undefined;
+	try {
+		return await finishUnit(loaded, implemented?.result ?? (await runStepTask(stepOptions)), {
+			started,
+			out,
+			generated,
+			rule,
+			implemented
+		});
+	} finally {
+		implemented?.restore();
+	}
+}
+
+async function finishUnit(
+	loaded: Loaded,
+	built: Awaited<ReturnType<typeof runStepTask>>,
+	run: { started: number; out: string; generated: string; rule: Rule; implemented?: Implemented }
+) {
+	const { input } = loaded;
+	const { started, out, generated, rule } = run;
+	const cwd = process.cwd();
 	const revised = await storeRevisions(loaded, built.outcomes);
+	// A build against the existing code leaves its proven tests behind for a later implement run.
+	if (!run.implemented)
+		saveFrozen(out, input.module, {
+			source: built.source,
+			proven: built.outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.name)
+		});
 	const buildMs = Date.now() - started;
 	const check = built.failed.length || built.assembly ? undefined : declaredCheck(input, out);
 	const proof =
@@ -95,6 +142,15 @@ async function buildUnit(loaded: Loaded | undefined, unit: string, out: string) 
 			: undefined;
 	return {
 		unit: input.module,
+		implementedBy: run.implemented
+			? 'haiku, from the contract, existing code withheld'
+			: 'existing code',
+		implementRounds: run.implemented?.rounds,
+		implementedFiles: run.implemented?.files,
+		hiddenTests: run.implemented?.hidden,
+		testsWrittenBy: run.implemented?.tests ?? 'haiku, reading the existing code',
+		undecided: run.implemented?.undecided,
+		templates: run.implemented?.templates,
 		proof: proof?.ok ? 'compile' : undefined,
 		proofRefused: proof?.ok === false ? proof.reason : undefined,
 		rows: built.outcomes.length,

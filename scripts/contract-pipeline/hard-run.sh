@@ -40,10 +40,13 @@ for path in glob.glob(sys.argv[1] + '/*.json'):
         json.dump(task, open(path, 'w'), indent=1)
 PY
 	clean HARNESS_STEP_MODULES="${HARNESS_STEP_MODULES:-$n}" HARNESS_STEP_PARALLEL="${HARNESS_STEP_PARALLEL:-3}" \
-		HARNESS_STEP_ATTEMPTS="${HARNESS_STEP_ATTEMPTS:-3}" HARNESS_STEP_FRESH=1 \
+		HARNESS_STEP_ATTEMPTS="${HARNESS_STEP_ATTEMPTS:-3}" HARNESS_STEP_FRESH=1 HARNESS_STEP_IMPLEMENT="${HARNESS_STEP_IMPLEMENT:-0}" \
+		HARNESS_IMPLEMENT_ROUNDS="${HARNESS_IMPLEMENT_ROUNDS:-2}" HARNESS_STEP_SERIAL="${HARNESS_STEP_SERIAL:-}" HARNESS_STEP_FROZEN_TESTS="${HARNESS_STEP_FROZEN_TESTS:-}" \
 		HARNESS_STEP_SECOND="${HARNESS_STEP_SECOND:-2}" HARNESS_STEP_REVIEW="${HARNESS_STEP_REVIEW:-0}" HARNESS_STEP_CALLS="${HARNESS_STEP_CALLS:-16}" \
 		bun scripts/contract-pipeline/stepBuildCli.ts "$out/pipeline/tasks" "$out/build" "$@" > "$out/build.log" 2>&1
 	build=$?
+	# Implement mode replaces module code in place; whatever happened, the withheld files go back.
+	[ -f "$out/build/withheld.txt" ] && sort -u "$out/build/withheld.txt" | xargs git checkout --
 fi
 t2=$(date +%s)
 python3 - "$out" "$contracts" "$build" "$t0" "$t1" "$t2" "$@" <<'PY'
@@ -66,7 +69,11 @@ for unit in units:
     r = load(f'{out}/build/{unit}.result.json')
     rows.append({'unit': unit, 'pass': bool(r and r.get('nativePass')), 'rows': r and r.get('rows'),
                  'stepPassed': r and r.get('stepPassed'), 'failed': r and r.get('failed'),
-                 'proof': r and r.get('proof'), 'revised': r and r.get('revised'),
+                 'proof': r and r.get('proof'), 'implementedBy': r and r.get('implementedBy'), 'implementRounds': r and r.get('implementRounds'),
+                 'hiddenTests': r and r.get('hiddenTests') and {k: r['hiddenTests'].get(k) for k in ('ok', 'passed', 'total', 'failed', 'files')},
+                 'testsWrittenBy': r and r.get('testsWrittenBy'), 'undecided': r and r.get('undecided'), 'templates': r and r.get('templates'),
+                 'calls': r and r.get('calls'), 'costUsd': r and r.get('costUsd'), 'buildSeconds': r and r.get('buildSeconds'),
+                 'checkTail': r and (r.get('checkTail') or '')[-600:], 'revised': r and r.get('revised'),
                  'why': r.get('why') if r else 'no build result'})
     cost += (r or {}).get('costUsd', 0)
 review = load(out + '/pipeline/opus-map-review.json')
@@ -75,6 +82,7 @@ fixtures = [json.loads(line) for line in open(out + '/build/events.ndjson')
 summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
            'checksPassed': sum(row['stepPassed'] or 0 for row in rows), 'checksTotal': sum(row['rows'] or 0 for row in rows),
            'fixtures': {'written': len(fixtures), 'passedUnasked': sum(1 for event in fixtures if event.get('ok'))},
+           'implementedBy': 'haiku (existing code withheld)' if os.environ.get('HARNESS_STEP_IMPLEMENT') == '1' else 'existing code',
            'frozenFrom': os.environ.get('HARNESS_HARD_FROZEN') or None,
            'contractChecks': contract_checks(out + '/pipeline/events.ndjson'),
            'minutes': round((int(t2) - int(t0)) / 60, 1), 'contractMinutes': round((int(t1) - int(t0)) / 60, 1),
@@ -82,7 +90,8 @@ summary = {'passed': sum(row['pass'] for row in rows), 'total': len(units),
            'contractsExit': int(contracts), 'buildExit': int(build),
            'mapReview': review and {'changed': [v['id'] for v in review['verdicts'] if v['verdict'] == 'CHANGES']},
            'revisedRows': [{'unit': row['unit'], **item} for row in rows for item in row['revised'] or []],
-           'failed': [row for row in rows if not row['pass']]}
+           'failed': [row for row in rows if not row['pass']],
+           'modules': [{k: v for k, v in row.items() if k not in ('failed', 'revised', 'checkTail')} for row in rows]}
 json.dump(summary, open(out + '/summary.json', 'w'), indent=1)
-print(json.dumps({k: v for k, v in summary.items() if k not in ('failed', 'revisedRows')}))
+print(json.dumps({k: v for k, v in summary.items() if k not in ('failed', 'revisedRows', 'modules')}))
 PY

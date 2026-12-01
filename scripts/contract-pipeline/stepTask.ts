@@ -39,6 +39,8 @@ export interface StepTaskOptions {
 	rowRepair?: boolean;
 	adapters?: Pick<PipelineAdapters, 'model'>;
 	check?: StepCheck;
+	/** The module's existing tests stay hidden from the builder: they are the acceptance set. */
+	hideReferences?: boolean;
 }
 
 export interface StepReceipts {
@@ -112,7 +114,7 @@ function unitCheck(options: StepTaskOptions, testPath: string): StepCheck {
 	return typedStepCheck(check, { cwd, workspace: stepWorkspace(testPath), sources });
 }
 
-function owned(task: StepTaskInput): string[] {
+export function owned(task: StepTaskInput): string[] {
 	const tests = new Set(task.verificationFiles);
 	return task.module.files.filter((name) => !tests.has(name));
 }
@@ -138,7 +140,9 @@ async function writeSystemPrompt(options: StepTaskOptions, testPath: string, det
 		guidance: typeof details.fixtureGuidance === 'string' ? details.fixtureGuidance : undefined,
 		sources,
 		dependencies: dependencySources(cwd, sources),
-		references: await read([...tests].filter((name) => name !== testPath))
+		references: options.hideReferences
+			? []
+			: await read([...tests].filter((name) => name !== testPath))
 	});
 	const directory = join(out, 'step-prompts');
 	await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -163,7 +167,7 @@ async function callSlot<T>(job: () => Promise<T>): Promise<T> {
 	}
 }
 
-function meteredAsk(
+export function meteredAsk(
 	options: StepTaskOptions,
 	sharedPromptFile: string,
 	receipts: StepReceipts,
