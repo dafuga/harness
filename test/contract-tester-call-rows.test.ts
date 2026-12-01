@@ -12,12 +12,11 @@ import {
 	UNIT,
 	writeTasks
 } from './contract-tester-call-rows.cases';
+import type { Case } from './contract-tester-call-rows.types';
 
 const script = fileURLToPath(new URL('../scripts/contract-tester.ts', import.meta.url));
 const root = makeCallFixture();
 afterAll(() => rmSync(root, { recursive: true, force: true }));
-
-type Case = [name: string, verdict: string, invoke: unknown, evidence?: object];
 
 async function expectVerdicts(cases: Case[]): Promise<void> {
 	for (const [name, verdict, invoke, evidence] of cases) {

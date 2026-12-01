@@ -1,14 +1,8 @@
 import { inspect, isDeepStrictEqual } from 'node:util';
+import type { MarkerKind, ValueContext, Comparison } from './callRowValues.types';
 
 /** Single-key objects that stand for a value JSON cannot hold. README "Call rows" lists them. */
-const MARKERS = ['$fake', '$ref', '$undefined', '$bytes', '$date'] as const;
-export type MarkerKind = (typeof MARKERS)[number];
-
-export interface ValueContext {
-	fake(name: string): unknown;
-	/** A prepared value by name, then a dotted property path into it. */
-	ref(path: string): unknown;
-}
+export const MARKERS = ['$fake', '$ref', '$undefined', '$bytes', '$date'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -111,8 +105,6 @@ export function show(value: unknown): string {
 	const printed = inspect(value, { depth: 4, breakLength: Infinity });
 	return printed.length > 300 ? `${printed.slice(0, 300)}...` : printed;
 }
-
-export type Comparison = { equal: true } | { equal: false; unstatable: string | null };
 
 /** Deep strict equality; a mismatch also says whether row data could have stated the actual value. */
 export function compareExact(actual: unknown, expected: unknown): Comparison {

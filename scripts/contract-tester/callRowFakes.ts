@@ -1,20 +1,6 @@
-import type { CallOutcome, FakeReply, FakeSpec, ScriptedError } from './callRowSchema';
+import type { CallOutcome, FakeReply, FakeSpec } from './callRowSchema.types';
 import { compareExact, show } from './callRowValues';
-
-export interface FakeTools {
-	/** Row data to a real value. */
-	value(data: unknown): unknown;
-	/** A fresh instance of a scripted error. */
-	error(spec: ScriptedError): unknown;
-}
-
-export interface FakeBook {
-	fn(name: string): (...args: unknown[]) => unknown;
-	/** What each fake received, for `fakes.<name>.callCount` and `fakes.<name>.calls` paths. */
-	state(): Record<string, { callCount: number; calls: unknown[][] }>;
-	/** The first way the fakes were used that the row does not allow. */
-	problem(): CallOutcome | null;
-}
+import type { FakeTools, FakeBook } from './callRowFakes.types';
 
 function answer(reply: FakeReply, args: unknown[], tools: FakeTools): unknown {
 	if ('returns' in reply) return tools.value(reply.returns);

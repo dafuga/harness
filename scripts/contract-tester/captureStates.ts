@@ -14,33 +14,9 @@ import {
 	type SkippedStateEntry,
 	type ThemeMode
 } from './captureStateSpecs';
+import type { CapturedStateShot, ModuleCaptureSummary, ShotRequest } from './captureStates.types';
 
 export type { ContractStateEntry, SkippedStateEntry, ThemeMode };
-
-export interface CapturedStateShot {
-	state: string;
-	theme: ThemeMode;
-	path: string;
-	bytes: number;
-}
-
-export interface ModuleCaptureSummary {
-	unitId: string;
-	componentFile: string;
-	themes: ThemeMode[];
-	listedStates: string[];
-	captured: CapturedStateShot[];
-	skipped: SkippedStateEntry[];
-	failed: Array<{ state: string; theme: ThemeMode; reason: string }>;
-}
-
-interface ShotRequest {
-	url: string;
-	componentAbs: string;
-	entry: ContractStateEntry;
-	theme: ThemeMode;
-	outFile: string;
-}
 
 async function captureOneShot(page: Page, req: ShotRequest): Promise<CapturedStateShot> {
 	const specLike: BrowserRowSpec = {

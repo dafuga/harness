@@ -1,42 +1,14 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { CheckedErrorShape } from './lockedEvidence';
-import {
-	SSR_RESPONSE_MARKER,
-	type SsrWorkerRequest,
-	type SsrWorkerResponse
-} from './ssrRenderWorker';
-
-export interface SsrRenderRequest {
-	pkgDir: string;
-	/** Component path relative to the package, starting with "/". */
-	componentFile: string;
-	props?: Record<string, unknown>;
-	snippets?: Record<string, string>;
-	throwsName?: string | null;
-}
-
-export type SsrOutcome =
-	| { kind: 'ok'; body: string; head: string }
-	| { kind: 'threw'; error: CheckedErrorShape }
-	| { kind: 'timeout'; phase: 'load' | 'render'; ms: number }
-	| { kind: 'crashed'; reason: string };
-
-export interface SsrHost {
-	/** Loads the component; the deadline also covers the package's dev server start. */
-	load(req: SsrRenderRequest, timeoutMs: number): Promise<SsrOutcome>;
-	render(req: SsrRenderRequest, timeoutMs: number): Promise<SsrOutcome>;
-	close(): Promise<void>;
-}
+import { loadOwnedSources } from './browserRowOwnership';
+import type { OwnedSourcesLookup } from './browserRowLane.types';
+import { SSR_RESPONSE_MARKER } from './ssrRenderWorker';
+import type { SsrWorkerRequest, SsrWorkerResponse } from './ssrRenderWorker.types';
+import type { SsrRenderRequest, SsrOutcome, SsrHost, Pending } from './ssrHost.types';
 
 const WORKER = fileURLToPath(new URL('./ssrRenderWorker.ts', import.meta.url));
-
-interface Pending {
-	resolve: (outcome: SsrOutcome) => void;
-	timer: ReturnType<typeof setTimeout>;
-	proc: ChildProcessWithoutNullStreams;
-}
 
 function spawnWorker(
 	repoRoot: string,
@@ -71,7 +43,8 @@ function toOutcome(res: SsrWorkerResponse): SsrOutcome {
 }
 
 /** Runs every render in a child process that is killed (SIGKILL) when a deadline passes. */
-export function createSsrHost(repoRoot: string): SsrHost {
+export function createSsrHost(repoRoot: string, ownedSources?: OwnedSourcesLookup): SsrHost {
+	const root = resolve(repoRoot);
 	let child: ChildProcessWithoutNullStreams | null = null;
 	const pending = new Map<number, Pending>();
 	let nextId = 1;
@@ -110,6 +83,8 @@ export function createSsrHost(repoRoot: string): SsrHost {
 			proc.stdin.write(`${JSON.stringify(message)}\n`);
 		});
 	return {
+		root,
+		owned: ownedSources ?? ((unitId) => loadOwnedSources(root, unitId)),
 		load: (req, ms) => send('load', req, ms),
 		render: (req, ms) => send('render', req, ms),
 		async close() {

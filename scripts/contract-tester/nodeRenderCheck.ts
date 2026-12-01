@@ -4,71 +4,96 @@ import {
 	parseHtml,
 	queryAll,
 	queryOne,
-	UnsupportedSelectorError,
-	type HtmlNode
+	UnsupportedSelectorError
 } from './htmlQuery';
+import type { HtmlNode } from './htmlQuery.types';
+import { checkComponentFile } from './browserRowOwnership';
 import { expectedThrowName, verifyLockedEvidence } from './lockedEvidence';
 import type { LockedRow, NodeSsrCheck, RowShadowResult } from './shadowTypes';
-import type { SsrHost, SsrOutcome, SsrRenderRequest } from './ssrHost';
+import type { SsrHost, SsrOutcome, SsrRenderRequest } from './ssrHost.types';
+import type { SsrCheckResult } from './nodeRenderCheck.types';
 
-export { createSsrHost, type SsrHost } from './ssrHost';
-
-type SsrCheckResult =
-	| { status: 'pass'; observed: unknown }
-	| { status: 'fail'; error: string }
-	| { status: 'invalid'; error: string };
+export { createSsrHost } from './ssrHost';
+export type { SsrHost } from './ssrHost.types';
 
 const LOAD_TIMEOUT_MS = 60_000;
 const HOST_GRACE_MS = 2_000;
 
-function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
-	if (check.kind === 'count') {
-		const actual = queryAll(root, check.selector).length;
-		return actual === check.equals
-			? { status: 'pass', observed: actual }
-			: {
-					status: 'fail',
-					error: `${check.selector} count was ${actual}, expected ${check.equals}.`
-				};
-	}
-	const el = queryOne(root, check.selector);
-	if (!el)
-		return { status: 'fail', error: `Missing element matching ${check.selector} in SSR output.` };
-	if (check.kind === 'text') {
-		if (check.equals === undefined) {
-			return { status: 'invalid', error: 'SSR text check requires exact equals.' };
-		}
-		const actual = nodeText(el).trim();
-		if (actual !== check.equals) {
-			return {
+function evaluateCount(
+	root: HtmlNode,
+	check: Extract<NodeSsrCheck, { kind: 'count' }>
+): SsrCheckResult {
+	const actual = queryAll(root, check.selector).length;
+	return actual === check.equals
+		? { status: 'pass', observed: actual }
+		: {
 				status: 'fail',
-				error: `text was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
+				error: `${check.selector} count was ${actual}, expected ${check.equals}.`
 			};
-		}
-		return { status: 'pass', observed: actual };
+}
+
+function evaluateText(
+	el: HtmlNode,
+	check: Extract<NodeSsrCheck, { kind: 'text' }>
+): SsrCheckResult {
+	if (check.equals === undefined) {
+		return { status: 'invalid', error: 'SSR text check requires exact equals.' };
 	}
-	if (check.kind === 'attr') {
-		const actual = check.name in el.attrs ? el.attrs[check.name] : null;
-		return actual === check.equals
-			? { status: 'pass', observed: actual }
-			: {
-					status: 'fail',
-					error: `attr ${check.name} was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
-				};
+	const actual = nodeText(el).trim();
+	if (actual !== check.equals) {
+		return {
+			status: 'fail',
+			error: `text was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
+		};
 	}
-	if (check.kind === 'hasAttr') {
-		const actual = check.name in el.attrs;
-		return actual === check.equals
-			? { status: 'pass', observed: actual }
-			: {
-					status: 'fail',
-					error: `hasAttr(${check.name}) was ${actual}, expected ${check.equals}.`
-				};
-	}
+	return { status: 'pass', observed: actual };
+}
+
+function evaluateAttr(
+	el: HtmlNode,
+	check: Extract<NodeSsrCheck, { kind: 'attr' }>
+): SsrCheckResult {
+	const actual = check.name in el.attrs ? el.attrs[check.name] : null;
+	return actual === check.equals
+		? { status: 'pass', observed: actual }
+		: {
+				status: 'fail',
+				error: `attr ${check.name} was ${JSON.stringify(actual)}, expected ${JSON.stringify(check.equals)}.`
+			};
+}
+
+function evaluateHasAttr(
+	el: HtmlNode,
+	check: Extract<NodeSsrCheck, { kind: 'hasAttr' }>
+): SsrCheckResult {
+	const actual = check.name in el.attrs;
+	return actual === check.equals
+		? { status: 'pass', observed: actual }
+		: {
+				status: 'fail',
+				error: `hasAttr(${check.name}) was ${actual}, expected ${check.equals}.`
+			};
+}
+
+function evaluateHasClass(
+	el: HtmlNode,
+	check: Exclude<NodeSsrCheck, { kind: 'count' | 'text' | 'attr' | 'hasAttr' }>
+): SsrCheckResult {
 	const actual = hasClass(el, check.name);
 	return actual === check.equals
 		? { status: 'pass', observed: actual }
 		: { status: 'fail', error: `hasClass(${check.name}) was ${actual}, expected ${check.equals}.` };
+}
+
+function evaluateSsrCheck(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
+	if (check.kind === 'count') return evaluateCount(root, check);
+	const el = queryOne(root, check.selector);
+	if (!el)
+		return { status: 'fail', error: `Missing element matching ${check.selector} in SSR output.` };
+	if (check.kind === 'text') return evaluateText(el, check);
+	if (check.kind === 'attr') return evaluateAttr(el, check);
+	if (check.kind === 'hasAttr') return evaluateHasAttr(el, check);
+	return evaluateHasClass(el, check);
 }
 
 function evaluateChecked(root: HtmlNode, check: NodeSsrCheck): SsrCheckResult {
@@ -171,6 +196,16 @@ export async function checkPlainNodeRenderRow(
 	if ((!Array.isArray(row.ssr.checks) || row.ssr.checks.length === 0) && !expectsThrow) {
 		const reason = 'Structured SSR check has no assertions.';
 		return { ...ctx, lane: 'node', verdict: 'not-expressible', stage: 'assertion', reason };
+	}
+	const file = checkComponentFile(host.root, unitId, row.ssr, host.owned(unitId));
+	if (!('component' in file)) {
+		return {
+			...ctx,
+			lane: 'node',
+			verdict: file.verdict,
+			stage: 'bind/setup',
+			reason: file.reason
+		};
 	}
 	const out = await renderRow(row, host, timeoutMs);
 	return out.kind === 'ok' ? checkRendered(ctx, row, out.body) : outcomeResult(ctx, row, out);

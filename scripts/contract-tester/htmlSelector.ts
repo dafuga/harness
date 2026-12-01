@@ -1,3 +1,5 @@
+import type { SelectorElement, AttrTest, Compound, Step } from './htmlSelector.types';
+
 /**
  * A deliberately small CSS selector subset for static SSR HTML: selector lists, descendant and
  * child combinators, and compounds of `*`, tag, `#id`, `.class` and `[attr]` / `[attr<op>value]`
@@ -9,29 +11,6 @@ export class UnsupportedSelectorError extends Error {
 		super(`Unsupported selector ${JSON.stringify(selector)}: ${detail}.`);
 		this.name = 'UnsupportedSelectorError';
 	}
-}
-
-export interface SelectorElement {
-	tag: string;
-	attrs: Record<string, string>;
-}
-
-interface AttrTest {
-	name: string;
-	op?: string;
-	value?: string;
-}
-
-interface Compound {
-	tag?: string;
-	ids: string[];
-	classes: string[];
-	attrs: AttrTest[];
-}
-
-interface Step {
-	combinator: ' ' | '>';
-	compound: Compound;
 }
 
 const IDENT = '-?[_a-zA-Z][_a-zA-Z0-9-]*';

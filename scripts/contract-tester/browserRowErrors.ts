@@ -1,5 +1,6 @@
 import type { Page } from 'playwright';
-import { expectedThrowName, type CheckedErrorShape } from './lockedEvidence';
+import { expectedThrowName } from './lockedEvidence';
+import type { CheckedErrorShape } from './lockedEvidence.types';
 
 /**
  * Keeps the real error objects inside the page (uncaught errors and unhandled rejections; the

@@ -14,7 +14,7 @@ const read = z
 	.strict()
 	.refine((r) => 'equals' in r, { message: 'read entry needs equals' });
 
-const valueCheck = z
+export const valueCheck = z
 	.object({
 		file,
 		type: z.string().regex(IDENT),
@@ -27,8 +27,6 @@ const valueCheck = z
 const exportsCheck = z.object({ file, valueExports: z.array(z.string().regex(IDENT)) }).strict();
 
 export const typeCheckSchema = z.union([valueCheck, exportsCheck]);
-export type TypeCheckSpec = z.infer<typeof typeCheckSchema>;
-export type ValueTypeCheck = z.infer<typeof valueCheck>;
 
 /**
  * The unit-owned absolute path for a repository-relative file, or null when not owned. Sources are

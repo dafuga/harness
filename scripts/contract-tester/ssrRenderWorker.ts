@@ -4,23 +4,11 @@
 import { createInterface } from 'node:readline';
 import { resolve } from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
-import { builtinErrorClass, type CheckedErrorShape } from './lockedEvidence';
+import { builtinErrorClass } from './lockedEvidence';
+import type { CheckedErrorShape } from './lockedEvidence.types';
+import type { SsrWorkerRequest, SsrWorkerResponse } from './ssrRenderWorker.types';
 
 export const SSR_RESPONSE_MARKER = '\u0001harness-ssr\u0001';
-
-export interface SsrWorkerRequest {
-	id: number;
-	op: 'load' | 'render';
-	pkgDir: string;
-	componentFile: string;
-	props?: Record<string, unknown>;
-	snippets?: Record<string, string>;
-	throwsName?: string | null;
-}
-
-export type SsrWorkerResponse =
-	| { id: number; ok: true; body?: string; head?: string }
-	| { id: number; ok: false; error: CheckedErrorShape };
 
 const servers = new Map<string, ViteDevServer>();
 

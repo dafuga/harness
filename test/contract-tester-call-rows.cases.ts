@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { LockedEvidence, LockedRow } from '../scripts/contract-tester/shadowTypes';
+import type { FakeData } from './contract-tester-call-rows.types';
 
 export const UNIT = 'fixture.calls';
 export const FILE = 'src/calls.ts';
@@ -92,12 +93,6 @@ export const fn = (name: string, args: unknown[], expect: unknown, more: object 
 	expect,
 	...more
 });
-
-interface FakeData {
-	replies?: unknown[];
-	always?: unknown;
-	expectCalls?: unknown[][];
-}
 
 /** `new UserService({ fetchUser, log }).<method>('u1')` with both dependencies faked. */
 export function service(method: string, expect: unknown, fetchCalls?: unknown[][]) {
