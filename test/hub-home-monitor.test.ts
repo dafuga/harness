@@ -8,7 +8,7 @@ test('alerts Chief of Staff for a persistent stale read, once until recovery', a
 	expect(notify).not.toHaveBeenCalled();
 	const confirmed = await observeHome(firstCheck, 'stale', start + 120_000, notify);
 	expect(confirmed.alerted).toBe(true);
-	expect(notify).toHaveBeenCalledExactlyOnceWith('stale');
+	expect(notify).toHaveBeenCalledExactlyOnceWith('stale', start);
 	await observeHome(confirmed, 'stale', start + 240_000, notify);
 	expect(notify).toHaveBeenCalledTimes(1);
 
@@ -16,7 +16,10 @@ test('alerts Chief of Staff for a persistent stale read, once until recovery', a
 	const recurrence = await observeHome(recovered, 'stale', start + 480_000, notify);
 	expect(recurrence.alerted).toBe(false);
 	await observeHome(recurrence, 'stale', start + 600_000, notify);
-	expect(notify.mock.calls).toEqual([['stale'], ['stale']]);
+	expect(notify.mock.calls).toEqual([
+		['stale', start],
+		['stale', start + 480_000]
+	]);
 });
 
 test('labels missing browser or account proof separately and retries undelivered alerts', async () => {
@@ -28,5 +31,8 @@ test('labels missing browser or account proof separately and retries undelivered
 	);
 	expect(firstCheck.alerted).toBe(false);
 	expect((await observeHome(firstCheck, 'unverified', start + 240_000, notify)).alerted).toBe(true);
-	expect(notify.mock.calls).toEqual([['unverified'], ['unverified']]);
+	expect(notify.mock.calls).toEqual([
+		['unverified', start],
+		['unverified', start]
+	]);
 });
