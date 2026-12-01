@@ -480,7 +480,8 @@
 			},
 			{
 				"name": "hasFollowUpRequest",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "A gratitude-only comment is an acknowledgement, including an intensifier followed by a reason. Other substantive sentences and attachments still qualify."
 			},
 			{
 				"name": "addTrackerAdapterSource",
@@ -965,7 +966,8 @@
 				"outputs": [
 					{
 						"name": "hasFollowUpRequest",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "A gratitude-only comment is an acknowledgement, including an intensifier followed by a reason. Other substantive sentences and attachments still qualify."
 					}
 				],
 				"errors": [],

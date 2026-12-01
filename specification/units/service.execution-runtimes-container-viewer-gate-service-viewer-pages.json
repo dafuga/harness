@@ -8,7 +8,9 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts"],
+		"source": [
+			"src/services/execution-runtimes/container-viewer-gate-service/viewerPages.ts"
+		],
 		"symbols": [
 			"retryViewerNavigation",
 			"sendPairingPage",
@@ -88,7 +90,8 @@
 			},
 			{
 				"name": "sendPairingPage",
-				"type": "void"
+				"type": "void",
+				"description": "Writes the pairing code as HTML-escaped text in the pairing page."
 			},
 			{
 				"name": "sendViewerPairing",
@@ -151,7 +154,8 @@
 				"outputs": [
 					{
 						"name": "sendPairingPage",
-						"type": "void"
+						"type": "void",
+						"description": "Writes the pairing code as HTML-escaped text in the pairing page."
 					}
 				],
 				"errors": [],

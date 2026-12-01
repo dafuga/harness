@@ -8,8 +8,14 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/agents-providers/QaThreadService.ts"],
-		"symbols": ["QaThreadService", "QaThreadService.constructor", "QaThreadService.handleLabel"]
+		"source": [
+			"src/services/agents-providers/QaThreadService.ts"
+		],
+		"symbols": [
+			"QaThreadService",
+			"QaThreadService.constructor",
+			"QaThreadService.handleLabel"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -43,7 +49,8 @@
 		"outputs": [
 			{
 				"name": "QaThreadService.handleLabel",
-				"type": "Promise<QaThreadOutcome>"
+				"type": "Promise<QaThreadOutcome>",
+				"description": "Checks the ledger before generating the runbook and recording, then reserves before posting."
 			}
 		],
 		"errors": [],
@@ -61,7 +68,8 @@
 				"outputs": [
 					{
 						"name": "QaThreadService.handleLabel",
-						"type": "Promise<QaThreadOutcome>"
+						"type": "Promise<QaThreadOutcome>",
+						"description": "Checks the ledger before generating the runbook and recording, then reserves before posting."
 					}
 				],
 				"errors": [],

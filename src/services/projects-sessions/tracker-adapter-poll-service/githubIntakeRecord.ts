@@ -190,7 +190,7 @@ export function hasFollowUpRequest(body: string): boolean {
 	return phrases.some(
 		(text) =>
 			!acknowledgements.has(text) &&
-			!/^(?:thanks|thank you) (?:so much|very much|for (?:the |your )?(?:update|fix|help|heads up))$/.test(
+			!/^(?:thanks|thank you)(?: (?:so|very) much)?(?: for (?:the |your )?(?:update|fix|help|heads up))?$/.test(
 				text
 			) &&
 			!/^(?:i ll|i will) (?:check|test|retest|try|take a look)(?: (?:it|this|again|on staging|tomorrow|later))*$/.test(

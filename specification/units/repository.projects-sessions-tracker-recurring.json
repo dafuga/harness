@@ -185,7 +185,8 @@
 			},
 			{
 				"name": "syncRecurringResult",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Settles a pending or missed occurrence even when the imported result has no timestamp."
 			},
 			{
 				"name": "writeOccurrence",
@@ -404,7 +405,8 @@
 				"outputs": [
 					{
 						"name": "syncRecurringResult",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Settles a pending or missed occurrence even when the imported result has no timestamp."
 					}
 				],
 				"errors": [],

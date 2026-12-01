@@ -15,6 +15,7 @@
 		"symbols": [
 			"QaLedgerRepository",
 			"QaLedgerRepository.constructor",
+			"QaLedgerRepository.hasThreadOrReservation",
 			"QaLedgerRepository.reserve",
 			"QaLedgerRepository.recordPost",
 			"QaLedgerRepository.unresolved",
@@ -27,6 +28,16 @@
 			{
 				"name": "QaLedgerRepository.constructor.path",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "QaLedgerRepository.hasThreadOrReservation.eventId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "QaLedgerRepository.hasThreadOrReservation.issue",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -62,6 +73,11 @@
 		],
 		"outputs": [
 			{
+				"name": "QaLedgerRepository.hasThreadOrReservation",
+				"type": "Promise<boolean>",
+				"description": "Returns true when the event already has a reservation or the issue already has a posted QA thread."
+			},
+			{
 				"name": "QaLedgerRepository.reserve",
 				"type": "Promise<'new' | 'duplicate'>"
 			},
@@ -82,6 +98,30 @@
 		],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "QaLedgerRepository.hasThreadOrReservation",
+				"inputs": [
+					{
+						"name": "QaLedgerRepository.hasThreadOrReservation.eventId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "QaLedgerRepository.hasThreadOrReservation.issue",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "QaLedgerRepository.hasThreadOrReservation",
+						"type": "Promise<boolean>",
+						"description": "Returns true when the event already has a reservation or the issue already has a posted QA thread."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "QaLedgerRepository.reserve",
 				"inputs": [

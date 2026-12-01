@@ -20,6 +20,8 @@ export class QaThreadService {
 	async handleLabel(event: QaLabelEvent): Promise<QaThreadOutcome> {
 		const verdict = await this.eligibility.evaluate(event.issue);
 		if (!verdict.eligible) return { status: 'skipped', reason: verdict.reason };
+		if (await this.ledger.hasThreadOrReservation(event.eventId, event.issue))
+			return { status: 'skipped', reason: 'duplicate' };
 		const { task } = verdict;
 		const steps = await this.ports.writeSteps(task);
 		if (steps.length === 0) return { status: 'skipped', reason: 'no-runbook-steps' };
