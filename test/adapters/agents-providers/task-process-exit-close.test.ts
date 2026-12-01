@@ -5,14 +5,14 @@ import { ProviderSessionAdapter } from '../../../src/adapters/agents-providers/P
 import { collectTaskProcess } from '../../../src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess';
 import type { TaskChild } from '../../../src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types';
 
-function fakeChild(): TaskChild {
+function fakeChild(): TaskChild & { stdout: PassThrough } {
 	const emitter = new EventEmitter();
 	return Object.assign(emitter, {
 		pid: undefined,
 		stdin: new PassThrough(),
 		stdout: new PassThrough(),
 		stderr: new PassThrough()
-	}) as unknown as TaskChild;
+	}) as unknown as TaskChild & { stdout: PassThrough };
 }
 
 describe('collectTaskProcess exit-without-close guard and Gemini meter', () => {
@@ -37,35 +37,6 @@ describe('collectTaskProcess exit-without-close guard and Gemini meter', () => {
 		const result = await promise;
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain('turn.completed');
-	});
-
-	it('retains a fast exit and output while a synchronous observer delays delivery', async () => {
-		const child = fakeChild();
-		let observed = 0;
-		const result = collectTaskProcess(
-			child,
-			{
-				provider: 'claude',
-				model: 'claude-sonnet-5-5',
-				intelligence: 'low',
-				cwd: process.cwd(),
-				prompt: 'test',
-				signal: new AbortController().signal,
-				onOutput: () => {
-					Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
-					observed++;
-				}
-			},
-			new ProviderSessionAdapter('claude', undefined),
-			{ closeGraceMs: 25 }
-		);
-		child.stdout.write('{"type":"result","result":"retained"}\\n');
-		child.emit('exit', 0);
-		expect(await result).toMatchObject({
-			code: 0,
-			stdout: '{"type":"result","result":"retained"}\\n'
-		});
-		expect(observed).toBe(1);
 	});
 
 	it('settles cleanly on abort even if close never fires', async () => {
@@ -99,4 +70,32 @@ describe('collectTaskProcess exit-without-close guard and Gemini meter', () => {
 		);
 		expect(meter.sample().peakContextTokens).toBe(15229);
 	});
+});
+it('retains a fast exit and output while a synchronous observer delays delivery', async () => {
+	const child = fakeChild();
+	let observed = 0;
+	const result = collectTaskProcess(
+		child,
+		{
+			provider: 'claude',
+			model: 'claude-sonnet-5-5',
+			intelligence: 'low',
+			cwd: process.cwd(),
+			prompt: 'test',
+			signal: new AbortController().signal,
+			onOutput: () => {
+				Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+				observed++;
+			}
+		},
+		new ProviderSessionAdapter('claude', undefined),
+		{ closeGraceMs: 25 }
+	);
+	child.stdout.write('{"type":"result","result":"retained"}\n');
+	child.emit('exit', 0);
+	expect(await result).toMatchObject({
+		code: 0,
+		stdout: '{"type":"result","result":"retained"}\n'
+	});
+	expect(observed).toBe(1);
 });

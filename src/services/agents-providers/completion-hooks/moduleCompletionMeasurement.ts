@@ -15,7 +15,7 @@ export async function moduleCompletionMeasurement(
 	reportDir: string,
 	record: (reading: ModuleMeasurement) => void
 ) {
-	const { git, source, tests, command, signal, declaredCoverage } = input;
+	const { git, source, tests, command, signal } = input;
 	const reading: ModuleMeasurement = { bytes: await moduleFileBytes(git, commit, source, tests) };
 	record(reading);
 	if (!tests.length || (tests.some((path) => !/\.(test|spec)\.[jt]sx?$/.test(path)) && !command))
@@ -23,17 +23,36 @@ export async function moduleCompletionMeasurement(
 			'Declare runnable verificationFiles or configure moduleVerification.'
 		);
 	signal.throwIfAborted();
-	const proof = declaredCoverage?.proof;
-	if (proof && (await git.run(['rev-parse', commit + '^{tree}'])) === proof.tree) {
+	if (await reuseCoverage(input, commit, reading)) return reading;
+	await measureCoverage(input, reportDir, reading);
+	return reading;
+}
+
+async function reuseCoverage(
+	{ git, source, declaredCoverage }: ModuleCompletionMeasurement,
+	commit: string,
+	reading: ModuleMeasurement
+): Promise<boolean> {
+	if (!declaredCoverage?.proof) return false;
+	const { proof } = declaredCoverage;
+	if ((await git.run(['rev-parse', commit + '^{tree}'])) === proof.tree) {
 		try {
 			reading.coverage = lcovCoverage(await readLcov(declaredCoverage.report), proof.root, source);
 			reading.testExitCode = 0;
 			reading.testDurationMs = proof.durationMs;
-			return reading;
+			return true;
 		} catch (error) {
 			if (!(error instanceof CompletionCheckError)) throw error;
 		}
 	}
+	return false;
+}
+
+async function measureCoverage(
+	{ git, source, tests, command, signal, declaredCoverage }: ModuleCompletionMeasurement,
+	reportDir: string,
+	reading: ModuleMeasurement
+): Promise<void> {
 	const report = join(reportDir, 'lcov.info');
 	const [program, ...args] = command
 		? command.flatMap((arg) => (arg === '{tests}' ? tests.map((path) => './' + path) : [arg]))
@@ -57,7 +76,6 @@ export async function moduleCompletionMeasurement(
 	reading.testDurationMs = Math.round(performance.now() - started);
 	if (result.code !== 0) throw new CompletionCheckError('Module verification tests failed.');
 	reading.coverage = lcovCoverage(await readLcov(report), git.root, source);
-	return reading;
 }
 
 async function moduleFileBytes(git: GitAdapter, commit: string, source: string[], tests: string[]) {

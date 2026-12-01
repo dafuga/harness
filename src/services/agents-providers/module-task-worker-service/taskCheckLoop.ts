@@ -11,6 +11,7 @@ import type {
 import { taskWrites } from './taskClaim';
 import { formatTaskWrites } from './formatTaskWrites';
 import { runTaskCheck } from './taskCheck';
+import type { DeclaredCoverage } from '../completion-hooks/moduleCompletionMeasurement.types';
 
 /** The first check plus at most three repair turns. */
 const maxCheckRounds = 4;
@@ -22,7 +23,7 @@ export async function taskCheckLoop(
 	result: NonNullable<ModuleTask['result']>,
 	options: TaskCheckOptions
 ): Promise<string | undefined> {
-	const { turn, coverage } = options;
+	const { turn } = options;
 	if (!task.check) {
 		await turn(input);
 		return undefined;
@@ -34,22 +35,8 @@ export async function taskCheckLoop(
 	let current = { ...input, session: {} };
 	for (;;) {
 		const execution = await turn(current);
-		const changed = await taskWrites(git, expected);
-		await formatTaskWrites(input.cwd, changed, input.signal);
-		const tree = coverage && (await checkedTree(coverage, git, expected));
-		if (coverage) await rm(coverage.report, { force: true });
-		const { output, receipt } = await runTaskCheck(
-			task.check,
-			input.cwd,
-			input.signal,
-			coverage?.report
-		);
+		const { output, receipt } = await checkTurn(git, expected, input, options.coverage);
 		rounds.push(receipt);
-		if (coverage && receipt.status === 'passed') {
-			const after = await checkedTree(coverage, git, expected);
-			if (tree === after)
-				coverage.proof = { tree: after, root: git.root, durationMs: receipt.durationMs };
-		} else await taskWrites(git, expected);
 		if (receipt.status === 'passed') return undefined;
 		if (receipt.status !== 'failed')
 			return `Declared task check ended with status ${receipt.status}.`;
@@ -60,6 +47,30 @@ export async function taskCheckLoop(
 			return 'Declared task check failed and the provider did not report a resumable session.';
 		current = repairTaskTurn(input, execution, resume, output);
 	}
+}
+
+async function checkTurn(
+	git: GitAdapter,
+	expected: ModuleTask,
+	input: TaskRunInput,
+	coverage?: DeclaredCoverage
+) {
+	const changed = await taskWrites(git, expected);
+	await formatTaskWrites(input.cwd, changed, input.signal);
+	const tree = coverage && (await checkedTree(coverage, git, expected));
+	if (coverage) await rm(coverage.report, { force: true });
+	const { output, receipt } = await runTaskCheck(
+		expected.check!,
+		input.cwd,
+		input.signal,
+		coverage?.report
+	);
+	if (coverage && receipt.status === 'passed') {
+		const after = await checkedTree(coverage, git, expected);
+		if (tree === after)
+			coverage.proof = { tree: after, root: git.root, durationMs: receipt.durationMs };
+	} else await taskWrites(git, expected);
+	return { output, receipt };
 }
 
 function resumableSession(execution: TaskExecution): string | undefined {

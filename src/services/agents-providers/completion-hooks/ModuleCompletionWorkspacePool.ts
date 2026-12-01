@@ -5,17 +5,22 @@ import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { ModuleScratchSlot, ModuleScratchLease } from './moduleCompletion.types';
 
+import { ModuleScratchWorkspaceError } from './ModuleScratchWorkspaceError';
+
 export class ModuleCompletionWorkspacePool {
 	private readonly slots: ModuleScratchSlot[] = [];
 	private closed = false;
 
 	async acquire(owner: GitAdapter, revision: string): Promise<ModuleScratchLease> {
-		if (this.closed) throw new Error('Module completion workspace pool is closed.');
+		if (this.closed)
+			throw new ModuleScratchWorkspaceError('Module completion workspace pool is closed.');
 		const idle = this.slots.find((slot) => !slot.busy && slot.owner.root === owner.root);
 		const slot = idle ?? (await openSlot(owner, revision));
 		if (this.closed) {
 			await removeSlot(slot);
-			throw new Error('Module completion workspace pool closed while opening a slot.');
+			throw new ModuleScratchWorkspaceError(
+				'Module completion workspace pool closed while opening a slot.'
+			);
 		}
 		slot.busy = true;
 		if (!idle) this.slots.push(slot);
@@ -36,7 +41,9 @@ export class ModuleCompletionWorkspacePool {
 
 	async close(): Promise<void> {
 		if (this.slots.some((slot) => slot.busy))
-			throw new Error('Wait for active module completion workspaces before closing the pool.');
+			throw new ModuleScratchWorkspaceError(
+				'Wait for active module completion workspaces before closing the pool.'
+			);
 		this.closed = true;
 		await Promise.all(this.slots.splice(0).map(removeSlot));
 	}
@@ -80,7 +87,7 @@ async function resetSlot(slot: ModuleScratchSlot, revision: string): Promise<voi
 		(await scratch.run(['rev-parse', '--show-toplevel'])) !== scratch.root ||
 		(await scratch.run(['rev-parse', '--absolute-git-dir'])) !== gitDirectory
 	)
-		throw new Error('The isolated module completion workspace was replaced.');
+		throw new ModuleScratchWorkspaceError('The isolated module completion workspace was replaced.');
 	await slot.scratch.run(['-c', 'core.hooksPath=/dev/null', 'reset', '--hard', revision]);
 	await slot.scratch.run(['clean', '-ffdx']);
 }

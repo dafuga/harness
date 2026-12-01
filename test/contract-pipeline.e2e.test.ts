@@ -12,18 +12,13 @@ import { streamBuild } from '../scripts/contract-pipeline/streamBuild';
 import { liveAdapters } from '../scripts/contract-pipeline/liveAdapters';
 import { moduleMapSchema } from '../scripts/contract-pipeline/pipelineSchemas';
 import { moduleTaskFixture } from './support/moduleTaskFixture';
+import { samplePlan, samplePlanUsage } from './support/contractPipelineFixture';
 
 vi.mock('../src/adapters/agents-providers/module-task-runner-adapter/taskProcess', () => ({
 	taskProcess: vi.fn()
 }));
 
-const draft = {
-	modules: [{ id: 'example.unit', responsibility: 'Format an example.', dependencies: [] }]
-};
-const usage = { input_tokens: 43, output_tokens: 19, cache_read_input_tokens: 7 };
-
 it('rejects invalid concurrency at both command entrypoints before any provider call', async () => {
-	vi.mocked(taskProcess).mockClear();
 	await expect(
 		runContractPipelineCommand([
 			'--item',
@@ -47,10 +42,10 @@ function finish(model: string) {
 		{
 			type: 'result',
 			subtype: 'success',
-			structured_output: draft,
+			structured_output: samplePlan,
 			total_cost_usd: 0,
 			modelUsage: { [model]: {} },
-			usage
+			usage: samplePlanUsage
 		}
 	];
 	vi.mocked(taskProcess).mockImplementation(async (argv) => {
@@ -76,10 +71,10 @@ it.each(['claude-sonnet-5-5', 'claude-sonnet-5-5-20261101'])(
 	async (model) => {
 		finish(model);
 		expect(await requestPlan()).toEqual({
-			data: draft,
+			data: samplePlan,
 			model,
 			costUsd: 0,
-			usage,
+			usage: samplePlanUsage,
 			sessionId: undefined
 		});
 		const [argv, input] = vi.mocked(taskProcess).mock.lastCall!;
@@ -194,7 +189,7 @@ it('resumes the targeted Sonnet writer session with the same warmed system prefi
 		code: 0,
 		stdout: [
 			{ type: 'system', subtype: 'init', model, session_id: session },
-			{ type: 'result', total_cost_usd: 0, structured_output: draft, session_id: session }
+			{ type: 'result', total_cost_usd: 0, structured_output: samplePlan, session_id: session }
 		]
 			.map((row) => JSON.stringify(row))
 			.join('\n')

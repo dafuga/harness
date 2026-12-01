@@ -11,6 +11,7 @@
 		"source": [
 			"src/services/agents-providers/completion-hooks/CompletionCheckError.ts",
 			"src/services/agents-providers/completion-hooks/ModuleCompletionWorkspacePool.ts",
+			"src/services/agents-providers/completion-hooks/ModuleScratchWorkspaceError.ts",
 			"src/services/agents-providers/completion-hooks/assessReduction.ts",
 			"src/services/agents-providers/completion-hooks/completionConfig.ts",
 			"src/services/agents-providers/completion-hooks/completionRun.ts",
@@ -29,6 +30,7 @@
 			"ModuleCompletionWorkspacePool.acquire",
 			"ModuleCompletionWorkspacePool.close",
 			"openCompletionCandidate",
+			"ModuleScratchWorkspaceError",
 			"measureBaseline",
 			"assessReduction",
 			"verificationOnlyReduction",
@@ -363,14 +365,16 @@
 		"errors": [
 			{
 				"name": "CompletionCheckError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "A completion check failed, the configured scope was invalid, or an expected coverage receipt could not be read."
 			},
 			{
-				"name": "Error",
-				"type": "thrown"
+				"name": "ModuleScratchWorkspaceError",
+				"type": "thrown",
+				"description": "The completion workspace pool is closed or busy, or a pooled worktree no longer matches its recorded identity."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "ModuleCompletionWorkspacePool.acquire",

@@ -30,7 +30,8 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 	const io: PipelineAdapters = {
 		peer,
 		report: () => undefined,
-		async model({ stage, unit, prompt, sharedPromptFile, resume }) {
+		async model(request) {
+			const { stage, unit, sharedPromptFile } = request;
 			if (sharedPromptFile) sharedPrefixes.push(sharedPromptFile);
 			const label = unit ? stage + ':' + unit : stage;
 			sessions.push('start:' + label);
@@ -41,40 +42,10 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 					stalled = true;
 					throw new SonnetCallTimeout('MOCK bounded model timeout.');
 				}
-				const sessionId = stage === 'write' ? 'mock-' + sessions.length : resume;
-				if (stage === 'write') draftsBySession.set(sessionId!, prompt);
-				if (stage === 'self-review') expect(draftsBySession.has(sessionId!)).toBe(true);
-				const change =
-					stage === 'self-review' && mode === 'repair' && prompt.includes('uses must match');
-				const supplied = stage === 'self-review' ? draftsBySession.get(sessionId!)! : prompt;
-				const data =
-					stage === 'self-review'
-						? {
-								changes: change
-									? [
-											{
-												id: unit,
-												draft: response(
-													'write',
-													mode,
-													supplied + '\nCorrect this exact checker error: ' + shape.returns,
-													map
-												)
-											}
-										]
-									: []
-							}
-						: response(stage, mode, supplied, map);
-				const initial =
-					stage === 'write'
-						? { changes: 'drafts' in data ? data.drafts : [{ id: unit, draft: data }] }
-						: data;
-				return {
-					data: initial,
-					costUsd: 0,
-					sessionId,
-					model: 'claude-sonnet-5-5'
-				};
+				return mockModelResponse(mode, map, request, {
+					sequence: sessions.length,
+					draftsBySession
+				});
 			} finally {
 				sessions.push('end:' + label);
 				active--;
@@ -82,6 +53,37 @@ export function mockPipeline(mode: string, map: ModuleMap) {
 		}
 	};
 	return { io, peer, sessions, sharedPrefixes, peak: () => peak };
+}
+
+function mockModelResponse(
+	mode: string,
+	map: ModuleMap,
+	{ stage, unit, prompt, resume }: Parameters<PipelineAdapters['model']>[0],
+	{ sequence, draftsBySession }: { sequence: number; draftsBySession: Map<string, string> }
+) {
+	const sessionId = stage === 'write' ? 'mock-' + sequence : resume;
+	if (stage === 'write') draftsBySession.set(sessionId!, prompt);
+	const data =
+		stage === 'self-review'
+			? mockReview(mode, map, { unit, prompt }, draftsBySession.get(sessionId!))
+			: response(stage, mode, prompt, map);
+	const initial =
+		stage === 'write'
+			? { changes: 'drafts' in data ? data.drafts : [{ id: unit, draft: data }] }
+			: data;
+	return { data: initial, costUsd: 0, sessionId, model: 'claude-sonnet-5-5' };
+}
+
+function mockReview(
+	mode: string,
+	map: ModuleMap,
+	{ unit, prompt }: { unit?: string; prompt: string },
+	original: string | undefined
+) {
+	expect(original).toBeDefined();
+	if (mode !== 'repair' || !prompt.includes('uses must match')) return { changes: [] };
+	const corrected = original + '\nCorrect this exact checker error: ' + shape.returns;
+	return { changes: [{ id: unit, draft: response('write', mode, corrected, map) }] };
 }
 
 function response(stage: string, mode: string, prompt: string, map: ModuleMap) {
@@ -139,3 +141,8 @@ function draft(work: WriterWork, mode: string, error?: string) {
 			: []
 	};
 }
+
+export const samplePlan = {
+	modules: [{ id: 'example.unit', responsibility: 'Format an example.', dependencies: [] }]
+};
+export const samplePlanUsage = { input_tokens: 43, output_tokens: 19, cache_read_input_tokens: 7 };

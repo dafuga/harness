@@ -5,7 +5,7 @@ import { runTaskCheck } from '../module-task-worker-service/taskCheck';
 import { CompletionCheckError } from './CompletionCheckError';
 import { requireNondecreasingCoverage } from './lcovCoverage';
 import { moduleCompletionMeasurement } from './moduleCompletionMeasurement';
-import type { CompletionCheck, CompletionReceipt } from './completionRun.types';
+import type { CompletionCheck, CompletionReceipt, ModuleMeasurement } from './completionRun.types';
 import type {
 	ModuleCandidate,
 	ModuleCompletionInput,
@@ -43,7 +43,7 @@ export async function assessReduction(
 	candidate: ModuleCandidate,
 	assessment: ModuleReductionAssessment
 ): Promise<boolean> {
-	const { input, scratch } = candidate;
+	const { input } = candidate;
 	const { proposed, paths, receipt, measure } = assessment;
 	input.context.signal.throwIfAborted();
 	if (!paths.length && proposed === candidate.base && receipt.before?.coverage) {
@@ -69,28 +69,41 @@ export async function assessReduction(
 			receipt.disposition = 'unchanged';
 			return true;
 		}
-		if (after!.bytes.source >= before!.bytes.source || after!.bytes.tests >= before!.bytes.tests)
-			throw new CompletionCheckError('The candidate did not reduce both source and test bytes.');
-		if (input.task.check && measure.declaredCoverage && after!.testDurationMs !== undefined) {
-			receipt.candidateCheck = { status: 'passed', exitCode: 0, durationMs: after!.testDurationMs };
-		} else if (input.task.check) {
-			const { receipt: check } = await runTaskCheck(
-				input.task.check,
-				scratch.root,
-				input.context.signal
-			);
-			receipt.candidateCheck = check;
-			if (check.status !== 'passed')
-				throw new CompletionCheckError(
-					`The candidate's declared check ended with status ${check.status}.`
-				);
-		}
+		requireBothByteTotals(before!, after!);
+		await verifyCandidateCheck(candidate, assessment, after!);
 		return true;
 	} catch (error) {
 		if (input.context.signal.aborted || !(error instanceof CompletionCheckError)) throw error;
 		receipt.reason = error.message;
 		return false;
 	}
+}
+
+function requireBothByteTotals(before: ModuleMeasurement, after: ModuleMeasurement): void {
+	if (after.bytes.source >= before.bytes.source || after.bytes.tests >= before.bytes.tests)
+		throw new CompletionCheckError('The candidate did not reduce both source and test bytes.');
+}
+
+async function verifyCandidateCheck(
+	{ input, scratch }: ModuleCandidate,
+	{ measure, receipt }: ModuleReductionAssessment,
+	after: ModuleMeasurement
+): Promise<void> {
+	if (!input.task.check) return;
+	if (measure.declaredCoverage && after.testDurationMs !== undefined) {
+		receipt.candidateCheck = { status: 'passed', exitCode: 0, durationMs: after.testDurationMs };
+		return;
+	}
+	const { receipt: check } = await runTaskCheck(
+		input.task.check,
+		scratch.root,
+		input.context.signal
+	);
+	receipt.candidateCheck = check;
+	if (check.status !== 'passed')
+		throw new CompletionCheckError(
+			`The candidate's declared check ended with status ${check.status}.`
+		);
 }
 
 /** The built-in reduction must shrink both byte totals. A test-only allowlist has zero source bytes. */

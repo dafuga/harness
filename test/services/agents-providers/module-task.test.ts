@@ -23,18 +23,7 @@ test('admission rejects missing contracts, unknown modules and mutable task iden
 		await expect(service.add({ ...input, wantedContract: undefined })).rejects.toThrow(
 			'wantedContract'
 		);
-		const treeOpen = vi.spyOn(CommitTreeAdapter, 'open');
-		const queueUpdate = vi.spyOn(service.repository, 'update');
-		await expect(
-			service.add({
-				...input,
-				wantedContract: { ...input.wantedContract, dependsOn: ['service.prerequisite'] }
-			})
-		).rejects.toThrow(/dependsOn/);
-		expect(treeOpen).not.toHaveBeenCalled();
-		expect(queueUpdate).not.toHaveBeenCalled();
-		treeOpen.mockRestore();
-		queueUpdate.mockRestore();
+		await expectInvalidDependencies(service, input);
 		await expect(service.add({ ...input, module: 'service.missing' })).rejects.toThrow(
 			'active and registered'
 		);
@@ -77,6 +66,24 @@ test('admission rejects missing contracts, unknown modules and mutable task iden
 		await f.dispose();
 	}
 });
+async function expectInvalidDependencies(
+	service: ModuleTaskService,
+	input: { wantedContract: Record<string, unknown> }
+) {
+	const treeOpen = vi.spyOn(CommitTreeAdapter, 'open');
+	const queueUpdate = vi.spyOn(service.repository, 'update');
+	await expect(
+		service.add({
+			...input,
+			wantedContract: { ...input.wantedContract, dependsOn: ['service.prerequisite'] }
+		})
+	).rejects.toThrow(/dependsOn/);
+	expect(treeOpen).not.toHaveBeenCalled();
+	expect(queueUpdate).not.toHaveBeenCalled();
+	treeOpen.mockRestore();
+	queueUpdate.mockRestore();
+}
+
 test('retry preserves abandoned claims and refuses to steal an active owner', async () => {
 	const f = await moduleTaskFixture();
 	try {
@@ -110,12 +117,8 @@ test('auto owns model and intelligence, while exact model choices retain their e
 	const haiku = { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' };
 	expect(taskSelection({ model: 'auto' })).toEqual(luna);
 	expect(taskSelection({ model: 'auto', verificationFiles: ['src/orders.test.ts'] })).toEqual(luna);
-	expect(taskSelection({ model: 'auto', verificationFiles: ['src/orders.spec.ts'] })).toEqual(
-		haiku
-	);
-	expect(taskSelection({ model: 'auto', verificationFiles: ['tests/e2e/orders.ts'] })).toEqual(
-		haiku
-	);
+	for (const file of ['src/orders.spec.ts', 'tests/e2e/orders.ts'])
+		expect(taskSelection({ model: 'auto', verificationFiles: [file] })).toEqual(haiku);
 	expect(taskSelection({ model: 'gpt-6-luna', intelligence: 'max' })).toEqual({
 		provider: 'codex',
 		model: 'gpt-6-luna',

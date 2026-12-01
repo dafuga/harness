@@ -36,36 +36,7 @@ test('matching declared checks seed coverage once and pooled reduction workspace
 					)
 				)
 			);
-			const worker = new ModuleTaskWorkerService(
-				f.root,
-				{
-					async run(input) {
-						const reduce = input.prompt.startsWith('Harness completion check:');
-						if (reduce) {
-							const cache = join(input.cwd, '.cache');
-							const marker = join(cache, 'review-marker');
-							await expect(access(marker)).rejects.toThrow();
-							await mkdir(cache, { recursive: true });
-							await writeFile(marker, id);
-							reductions.push(input.cwd);
-						}
-						return {
-							provider: input.provider,
-							model: input.model,
-							intelligence: input.intelligence,
-							reportedModel: input.model,
-							text: reduce ? '{"status":"passed","summary":"No reduction."}' : 'Implemented.'
-						};
-					}
-				},
-				undefined,
-				{
-					taskId: id,
-					allowTaskChecks: true,
-					completionWorkspaces: pool,
-					reuseDeclaredCoverage: true
-				}
-			);
+			const worker = pooledWorker(f.root, id, reductions, pool);
 			const result = await worker.once('owner');
 			if (result.status !== 'review') throw new Error('Expected native review');
 			const receipt = await completionReceipt(result.result.text);
@@ -83,6 +54,44 @@ test('matching declared checks seed coverage once and pooled reduction workspace
 		await f.dispose();
 	}
 }, 30_000);
+
+function pooledWorker(
+	root: string,
+	id: string,
+	reductions: string[],
+	pool: ModuleCompletionWorkspacePool
+) {
+	return new ModuleTaskWorkerService(
+		root,
+		{
+			async run(input) {
+				const reduce = input.prompt.startsWith('Harness completion check:');
+				if (reduce) {
+					const cache = join(input.cwd, '.cache');
+					const marker = join(cache, 'review-marker');
+					await expect(access(marker)).rejects.toThrow();
+					await mkdir(cache, { recursive: true });
+					await writeFile(marker, id);
+					reductions.push(input.cwd);
+				}
+				return {
+					provider: input.provider,
+					model: input.model,
+					intelligence: input.intelligence,
+					reportedModel: input.model,
+					text: reduce ? '{"status":"passed","summary":"No reduction."}' : 'Implemented.'
+				};
+			}
+		},
+		undefined,
+		{
+			taskId: id,
+			allowTaskChecks: true,
+			completionWorkspaces: pool,
+			reuseDeclaredCoverage: true
+		}
+	);
+}
 
 function measurement(log: string): string {
 	return (

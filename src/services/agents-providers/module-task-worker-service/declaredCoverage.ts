@@ -15,12 +15,12 @@ export async function declaredCoverage(
 	task: ModuleTask,
 	revision: string
 ): Promise<DeclaredCoverage | undefined> {
-	if (!task.check || !task.verificationFiles?.length) return;
+	if (!task.check || !task.verificationFiles?.length) return undefined;
 	const config = await loadCompletionConfig(new GitAdapter(root), revision);
 	const argv = config.moduleVerification?.flatMap((arg) =>
 		arg === '{tests}' ? task.verificationFiles!.map((path) => './' + path) : [arg]
 	);
-	if (!isDeepStrictEqual(argv, task.check.argv)) return;
+	if (!isDeepStrictEqual(argv, task.check.argv)) return undefined;
 	const directory = await mkdtemp(join(tmpdir(), 'harness-declared-coverage-'));
 	return {
 		directory,

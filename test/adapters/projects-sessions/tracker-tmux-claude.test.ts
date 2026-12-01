@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type * as nodeTimers from 'node:timers/promises';
 import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
@@ -9,7 +10,7 @@ import { withTempDir } from '../../support/temporary';
 const clock = vi.hoisted(() => ({ elapsed: 0 }));
 
 vi.mock('node:timers/promises', async (importOriginal) => ({
-	...(await importOriginal<typeof import('node:timers/promises')>()),
+	...(await importOriginal<typeof nodeTimers>()),
 	async setTimeout<T>(milliseconds: number, value?: T, options?: { signal?: AbortSignal }) {
 		options?.signal?.throwIfAborted();
 		clock.elapsed += milliseconds;
