@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { withTempDir } from './temporary';
@@ -13,26 +13,27 @@ import {
 	writeTrackerFixture
 } from './trackerNodeProcess';
 
+const stackBranch = 'codex/parent-studio-mock';
 const githubFixture = `#!/bin/sh
 set -eu
 test "$1" = pr
 case "$2" in
  view)
-   head=$(git rev-parse refs/remotes/origin/feature)
+   head=$(git rev-parse refs/remotes/origin/${stackBranch})
    state=OPEN
    merger=null
    if test -f "$FIXTURE_REPO/merged"; then
      state=MERGED
      merger=$(printf '{"oid":"%s"}' "$(cat "$FIXTURE_REPO/merged")")
    fi
-   printf '{"baseRefName":"main","headRefName":"feature","headRefOid":"%s","isCrossRepository":false,"isDraft":false,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$head" "$state" "$merger"
+   printf '{"baseRefName":"main","headRefName":"${stackBranch}","headRefOid":"%s","isCrossRepository":false,"isDraft":%s,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$head" "$FIXTURE_DRAFT" "$state" "$merger"
    ;;
  merge)
    test "$3" = 7 && test "$4" = --repo && test "$5" = fixture/project && test "$6" = --squash && test "$7" = --match-head-commit
-   head=$(git rev-parse refs/remotes/origin/feature)
+   head=$(git rev-parse refs/remotes/origin/${stackBranch})
    test "$8" = "$head"
    git -C "$FIXTURE_REPO/publisher" fetch origin >/dev/null
-   git -C "$FIXTURE_REPO/publisher" merge --squash origin/feature >/dev/null
+   git -C "$FIXTURE_REPO/publisher" merge --squash origin/${stackBranch} >/dev/null
    git -C "$FIXTURE_REPO/publisher" commit -qm landed
    git -C "$FIXTURE_REPO/publisher" push origin main >/dev/null
    git -C "$FIXTURE_REPO/publisher" rev-parse HEAD > "$FIXTURE_REPO/merged"
@@ -78,11 +79,11 @@ function prepare(root: string) {
 	git(cwd, 'commit', '-qm', 'initial');
 	git(cwd, 'push', '-u', 'origin', 'main');
 	git(publisher, 'pull', 'origin', 'main');
-	git(cwd, 'switch', '-qc', 'feature');
+	git(cwd, 'switch', '-qc', stackBranch);
 	writeFileSync(join(cwd, 'feature.txt'), 'change');
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'feature');
-	git(cwd, 'push', '-u', 'origin', 'feature');
+	git(cwd, 'push', '-u', 'origin', stackBranch);
 	const initial = git(cwd, 'rev-parse', 'HEAD');
 	writeFileSync(join(publisher, 'sibling.txt'), 'newer sibling');
 	git(publisher, 'add', '.');
@@ -118,13 +119,22 @@ export async function proveTrackerLandingCli() {
 				'--later'
 			]);
 			const env = trackerFixtureEnv(hub);
-			const output = execFileSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7'], {
-				cwd: checkout.cwd,
-				env: { ...env, PATH: checkout.bin + ':' + env.PATH, FIXTURE_REPO: root },
-				encoding: 'utf8',
-				timeout: 30000,
-				stdio: ['ignore', 'pipe', 'pipe']
-			});
+			const run = (isDraft: boolean) =>
+				execFileSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7'], {
+					cwd: checkout.cwd,
+					env: {
+						...env,
+						PATH: checkout.bin + ':' + env.PATH,
+						FIXTURE_REPO: root,
+						FIXTURE_DRAFT: String(isDraft)
+					},
+					encoding: 'utf8',
+					timeout: 30000,
+					stdio: ['ignore', 'pipe', 'pipe']
+				});
+			expect(() => run(true)).toThrow('PR is a draft');
+			expect(existsSync(join(root, 'check.json'))).toBe(false);
+			const output = run(false);
 			const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
 			const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
 			expect(output).toContain(merged);
