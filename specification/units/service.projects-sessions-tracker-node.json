@@ -29,6 +29,7 @@
 			"src/services/projects-sessions/tracker-node-service/trackerAdapterRoutes.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAutolaunchCommand.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.types.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDuplicateAdd.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types.ts",
@@ -58,6 +59,8 @@
 			"trackerAdapterRoute",
 			"trackerCommandOrItemResponse",
 			"trackerDigestSession",
+			"DigestSessionItem",
+			"DigestSessionPayload",
 			"reportDuplicateAdd",
 			"reviewIncomingAdds",
 			"loadTrackerNodeConfig",
@@ -205,6 +208,11 @@
 				"name": "trackerDigestSession.node",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "trackerDigestSession.now",
+				"type": "() => number",
+				"required": false
 			},
 			{
 				"name": "reportDuplicateAdd.response",
@@ -780,6 +788,11 @@
 						"name": "trackerDigestSession.node",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "trackerDigestSession.now",
+						"type": "() => number",
+						"required": false
 					}
 				],
 				"outputs": [
