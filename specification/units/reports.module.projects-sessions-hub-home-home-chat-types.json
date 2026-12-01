@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts"],
-		"symbols": ["HomeChatInput", "HomeChatStatus", "HomeChatReceipt"]
+		"symbols": ["HomeChatInput", "HomeAnswerOrigin", "HomeChatStatus", "HomeChatReceipt"]
 	},
 	"contract": {
 		"origin": "derived",

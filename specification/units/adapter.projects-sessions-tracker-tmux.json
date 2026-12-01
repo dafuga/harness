@@ -196,7 +196,7 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.effects",
-				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
+				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 				"required": true
 			},
 			{
@@ -978,7 +978,7 @@
 					},
 					{
 						"name": "submitClaudeTrackerDraft.effects",
-						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
+						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 						"required": true
 					},
 					{
@@ -2119,6 +2119,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-claude-startup-phase",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-claude-trust",
 			"via": "import",
 			"origin": "derived"
 		},

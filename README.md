@@ -1370,7 +1370,7 @@ A task without an exact model uses `auto`: `gpt-6-luna` at medium for headless
 work, or `claude-haiku-5-5` at medium when `verificationFiles` name a `*.spec.*`
 or `e2e/` file. A confirmed quota rejection retries once on the other provider.
 While the local Tracker prefers Claude only (`tracker autolaunch status` shows
-`provider_preference`), `task worker` runs every `auto` task on
+`provider_preference`), `harness task worker` runs every `auto` task on
 `claude-haiku-5-5` at medium, and a Claude quota rejection fails the attempt
 without falling back to Codex. The worker reads the preference before each claim
 and again at a Claude quota rejection. The usual choice returns when the
