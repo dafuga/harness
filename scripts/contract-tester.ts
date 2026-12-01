@@ -16,19 +16,32 @@ export async function runContractTester(args: string[]): Promise<number> {
 			'internal-node-worker': { type: 'boolean' },
 			'node-only': { type: 'boolean' },
 			coverage: { type: 'string' },
+			shadow: { type: 'string' },
+			units: { type: 'string' },
+			format: { type: 'string', default: 'json' },
+			screenshots: { type: 'string' },
 			workers: { type: 'string', default: '2' },
 			repeat: { type: 'string', default: '1' }
 		}
 	});
 	if (!values.experimental)
 		throw new Error(
-			'Usage: bun scripts/contract-tester.ts --experimental <cases.json> [--workers N] [--repeat N] [--node-only] or --experimental --coverage <inventory.tsv>'
+			'Usage: bun scripts/contract-tester.ts --experimental <cases.json> [--workers N] [--repeat N] [--node-only] or --experimental --shadow <tasksDir> [--units <file|csv>] [--format json|table] or --experimental --coverage <inventory.tsv>'
 		);
 	if (values['internal-node-worker']) {
 		await runNodeWorker();
 		return 0;
 	}
 	const root = await realpath(process.cwd());
+	if (values.shadow) {
+		const { formatShadowTable, parseUnitFilter, runShadowRouter } =
+			await import('./contract-tester/shadowRouter');
+		const summaries = await runShadowRouter(root, values.shadow, parseUnitFilter(values.units));
+		console.log(
+			values.format === 'table' ? formatShadowTable(summaries) : JSON.stringify(summaries, null, 2)
+		);
+		return 0;
+	}
 	if (values.coverage) {
 		if (positionals.length) throw new Error('Coverage mode only accepts an inventory TSV.');
 		const { estimateCoverage } = await import('./contract-tester/coverage');
