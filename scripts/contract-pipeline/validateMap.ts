@@ -1,4 +1,6 @@
 // @harness-uid u_h2cj5iwl23
+import { posix } from 'node:path';
+import ts from 'typescript';
 import { uniqueNames } from './checkDraft';
 import type { ModuleMap, PlannedModule, PipelineScope } from './pipeline.types';
 import type { ContractEntry } from '../../src/commands/development-tooling/contracts-command/contracts.types';
@@ -38,10 +40,50 @@ function registeredBinding(
 	owner: PipelineScope['externals'][number],
 	scope: PipelineScope
 ) {
+	const direct = directRuntimeBinding(consumer, owner, scope);
+	if (direct) return direct.slice(0, 100);
 	if (owner.symbols.length === 1) return owner.symbols[0].slice(0, 100);
 	const source = Object.values(scope.sources.get(consumer) ?? {}).join(' ');
 	const identifiers = new Set(source.match(/[A-Za-z_$][\w$]*/g));
 	return (owner.symbols.find((name) => identifiers.has(name)) ?? owner.id).slice(0, 100);
+}
+
+function directRuntimeBinding(
+	consumer: string,
+	owner: PipelineScope['externals'][number],
+	scope: PipelineScope
+) {
+	const normalize = (path: string) => path.replace(/\.[cm]?[jt]sx?$/, '');
+	const owned = new Set(Object.keys(scope.sources.get(owner.id) ?? {}).map(normalize));
+	if (!owned.size) return;
+	const names = new Set<string>();
+	for (const [path, text] of Object.entries(scope.sources.get(consumer) ?? {})) {
+		const contents = path.endsWith('.svelte')
+			? [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+					.map((match) => match[1])
+					.join('\n')
+			: text;
+		const file = ts.createSourceFile(path + '.ts', contents, ts.ScriptTarget.Latest, false);
+		for (const stmt of file.statements) {
+			if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+			const relative = stmt.moduleSpecifier.text;
+			if (!relative.startsWith('.')) continue;
+			const target = normalize(posix.normalize(posix.join(posix.dirname(path), relative)));
+			if (!owned.has(target) && !owned.has(posix.join(target, 'index'))) continue;
+			const clause = stmt.importClause;
+			if (
+				!clause ||
+				clause.isTypeOnly ||
+				!clause.namedBindings ||
+				!ts.isNamedImports(clause.namedBindings)
+			)
+				continue;
+			for (const member of clause.namedBindings.elements) {
+				if (!member.isTypeOnly) names.add((member.propertyName ?? member.name).text);
+			}
+		}
+	}
+	return owner.symbols.find((name) => names.has(name));
 }
 
 function expandBindingLists(dependencies: PlannedModule['dependencies']) {

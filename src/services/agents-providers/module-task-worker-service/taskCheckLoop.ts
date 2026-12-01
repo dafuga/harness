@@ -40,6 +40,8 @@ export async function taskCheckLoop(
 		if (receipt.status === 'passed') return undefined;
 		if (receipt.status !== 'failed')
 			return `Declared task check ended with status ${receipt.status}.`;
+		const contractFailure = options.contractCheckFailure?.(output);
+		if (contractFailure) return contractFailure;
 		if (rounds.length >= maxCheckRounds)
 			return `Declared task check failed after ${rounds.length} rounds.`;
 		const resume = resumableSession(execution);

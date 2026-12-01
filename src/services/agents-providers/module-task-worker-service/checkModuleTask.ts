@@ -19,7 +19,8 @@ export async function checkModuleTask(check: CheckedModuleInput): Promise<void> 
 		const error = await taskCheckLoop(task, input, result, {
 			coverage,
 			turn,
-			freshHaikuCheckRepair: options.freshHaikuCheckRepair
+			freshHaikuCheckRepair: options.freshHaikuCheckRepair,
+			contractCheckFailure: options.contractCheckFailure
 		});
 		if (error) {
 			result.error = error;

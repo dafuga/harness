@@ -19,7 +19,7 @@ export function verifyOwnedCoverage(root: string, base: string, paths: string[],
 		const changed = changedLines(root, base, path);
 		if (!changed.length && !lines.length) continue;
 		const functions = changed.length ? verifyChanged(path, root, changed, hits, lines) : [];
-		evidence.push({ path, changed: changed.length > 0, functions, lines: lines.slice(0, 48) });
+		evidence.push({ path, changed: changed.length > 0, functions, lines });
 	}
 	if (!evidence.length)
 		throw new Error('Unchanged checkpoint has no executed owned source evidence.');

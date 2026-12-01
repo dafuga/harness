@@ -40,12 +40,20 @@ def plan_run(folder, prior, selection, timing):
     durations = read(timing)
     units = before["units"]
     if len(units) != 100 or len(set(units)) != 100 or set(units) != set(roster) or set(units) != set(durations):
-        raise ValueError("Run B must use exactly the 100 Run A units.")
-    verification = {unit: [roster[unit]["test"]] for unit in units}
-    if verification != before["verificationFiles"]:
-        raise ValueError("Run B must use the exact Run A verification map.")
+        raise ValueError("The rerun must use exactly the 100 baseline quality units.")
+    baseline_verification = {unit: [roster[unit]["test"]] for unit in units}
+    if baseline_verification != before["verificationFiles"]:
+        raise ValueError("The rerun must use the exact baseline quality verification map.")
     paths = {path for entry in roster.values() for path in [entry["test"], *entry["source"]]}
     git("--literal-pathspecs", "diff", "--exit-code", before["sourceCommit"], "HEAD", "--", *sorted(paths))
+    verification = {}
+    rules = read(ROOT / "scripts/h12bs4-pilot-test-map.json")
+    for unit in units:
+        entry = roster[unit]
+        extra = rules[entry["test"]]["generated"]
+        git("cat-file", "-e", "HEAD:" + extra)
+        entry["generated"] = extra
+        verification[unit] = [entry["test"], extra]
     folder.mkdir(mode=0o700)
     save(folder / "verification.json", verification)
     save(folder / "verification-timing.json", durations)
@@ -77,12 +85,15 @@ def queue_results(binding):
     queue = json.loads(git("show", "refs/harness/tasks:queue.json"))
     matches = [task for task in queue["tasks"] if task["feature"]["id"] == binding["feature"]]
     indexed = {}
-    for task in matches:
+    for task in sorted(matches, key=lambda value: value["id"].endswith(".contract-fix")):
         unit = task["module"]["id"]
-        if unit not in binding["roster"] or unit in indexed or task["sourceCommit"] != binding["sourceCommit"]:
+        if unit not in binding["roster"] or task["sourceCommit"] != binding["sourceCommit"]:
             raise ValueError("Task receipt has the wrong source or cohort.")
         if (task.get("result") or {}).get("sourceCommit", task["sourceCommit"]) != binding["sourceCommit"]:
             raise ValueError("Task result does not match its pinned source.")
+        prior = indexed.get(unit)
+        if prior and (prior["status"] != "failed" or task["id"] != prior["id"] + ".contract-fix"):
+            raise ValueError("Unexpected duplicate task for a bound unit.")
         indexed[unit] = task
     return indexed
 
@@ -95,7 +106,7 @@ def candidate_patches(binding, tasks):
         result = task["result"]
         expected = binding["roster"][unit]
         paths = set(result["changedFiles"])
-        allowed = {expected["test"], *expected["source"]}
+        allowed = {*binding["verification"][unit], *expected["source"]}
         if not paths <= allowed or touched & paths:
             raise ValueError("Checkpoint changes leave their disjoint scope.")
         if paths:
@@ -104,11 +115,14 @@ def candidate_patches(binding, tasks):
     return b"".join(patches), sorted(touched)
 
 
-def combined_tests(folder, binding):
+def combined_tests(folder, binding, passed_native):
     groups = collections.defaultdict(list)
     for unit in binding["units"]:
         entry = binding["roster"][unit]
-        groups[entry["workspace"]].append(entry["test"])
+        if entry["test"] not in groups[entry["workspace"]]:
+            groups[entry["workspace"]].append(entry["test"])
+        if unit in passed_native:
+            groups[entry["workspace"]].append(entry["generated"])
     suites, status = [], 0
     for workspace, tests in groups.items():
         workspace_root = ROOT / workspace
@@ -139,12 +153,12 @@ def integrate(folder):
         git("-c", "user.name=Harness Pilot", "-c", "user.email=harness-pilot@users.noreply.github.com",
             "commit", "-m", "chore: integrate the bound Run B checkpoints")
     started = time.time()
-    suites, status = combined_tests(folder, binding)
+    reviews = [unit for unit, task in tasks.items() if task["status"] == "review"]
+    suites, status = combined_tests(folder, binding, set(reviews))
     ended = time.time()
     passing = {str(Path(suite["name"]).relative_to(ROOT)) for suite in suites if suite["status"] == "passed"}
-    reviews = [unit for unit, task in tasks.items() if task["status"] == "review"]
     save(folder / "final.json", {
-        "reachedReview": len(reviews), "passing": sum(binding["roster"][unit]["test"] in passing for unit in reviews),
+        "reachedReview": len(reviews), "passing": sum(set(binding["verification"][unit]) <= passing for unit in reviews),
         "checkExitCode": status, "verificationSeconds": ended - started,
         "endToEndSeconds": ended - float((folder / "start").read_text()),
         "exactPilotCommit": head(), "changedFiles": paths,

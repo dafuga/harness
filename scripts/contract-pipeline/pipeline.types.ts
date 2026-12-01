@@ -76,7 +76,7 @@ export interface PipelineAdapters {
 	model(request: ModelRequest): Promise<ModelResult>;
 	peer(item: string, message: string, signal: AbortSignal): Promise<void>;
 	report(line: string): void;
-	locked?: (task: ModuleTaskInput) => void;
+	locked?: (task: ModuleTaskInput, review?: ContractCheckReview) => void;
 }
 
 export type Shape = z.infer<typeof ownerShapesSchema>['shapes'][number];
@@ -96,6 +96,8 @@ export interface OwnerWork {
 	previous: Shape[];
 }
 
+export type ContractCheckReview = (diagnostic: string) => Promise<ModuleTaskInput | undefined>;
+
 export interface PipelineRun {
 	scope: PipelineScope;
 	setSharedPrompt(file: string): void;
@@ -112,11 +114,19 @@ export interface PipelineRun {
 	) => Promise<T>;
 	peer: (from: string, to: string, boundary: string, message: string) => Promise<void>;
 	record: (event: object) => void;
-	lock?: (unit: PlannedModule, draft: Draft) => void;
+	lock?: (
+		unit: PlannedModule,
+		draft: Draft,
+		review?: (diagnostic: string) => Promise<Draft | undefined>
+	) => void;
+	assertionUnits?: Set<string>;
+	reviewSessions?: Map<string, string>;
+	reviewTurns?: Map<string, Promise<unknown>>;
 	schedule: ReturnType<typeof pipelinePool>;
 }
 
 export interface WriterWork {
+	sourceBindings?: NonNullable<Draft['sourceBindings']>;
 	behaviorCues?: Partial<Record<keyof NonNullable<Draft['behavior']>, string>>;
 	effort?: WriterEffort;
 	unit: PlannedModule;
@@ -143,7 +153,7 @@ export interface CompactBuildOptions {
 export type CompactPool = ((task: ModuleTask) => Promise<string>) & { close(): Promise<void> };
 
 export interface StreamingBuild {
-	locked(task: ModuleTaskInput): void;
+	locked(task: ModuleTaskInput, review?: ContractCheckReview): void;
 	finish(): Promise<void>;
 }
 

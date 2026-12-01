@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { checkAssertionTable } from './sourceContractBindings';
 import { isDeepStrictEqual } from 'node:util';
 import type { Draft, Shape, WriterWork } from './pipeline.types';
 
@@ -27,6 +28,7 @@ export function checkDraft(draft: Draft, work: WriterWork): void {
 	if (Buffer.byteLength(JSON.stringify(draft)) > 12_000)
 		throw new Error('Contract draft exceeds 12,000 bytes.');
 	checkBehavior(draft, work);
+	if (work.sourceBindings) checkAssertionTable(draft, work.sourceBindings);
 	checkCopies(draft, work);
 	checkStates(draft);
 	checkItems(draft);

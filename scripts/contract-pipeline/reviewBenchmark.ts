@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import type { ModuleTask } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { auditEvidence } from './auditBenchmarkEvidence';
-import type { BenchmarkAuditReport } from './pipeline.types';
+import type { BenchmarkAuditReport, Draft } from './pipeline.types';
 
 const exec = promisify(execFile);
 const benchmark = z.object({
@@ -66,6 +66,9 @@ async function loadAuditRows(out: string, timedReport: string, pending?: Readonl
 	const byUnit = new Map(
 		(await new ModuleTaskService(process.cwd()).list()).tasks
 			.filter((task) => task.feature.id === feature.id && task.sourceCommit === run.sourceCommit)
+			.sort(
+				(a, b) => Number(a.id.endsWith('.contract-fix')) - Number(b.id.endsWith('.contract-fix'))
+			)
 			.map((task) => [task.module.id, task])
 	);
 	const plan = await readJson(join(out, 'module-map.json')).catch(() => ({ modules: [] }));
@@ -103,7 +106,8 @@ async function loadEvidence(
 	task: ModuleTask | undefined,
 	checks: { paths: string[]; combined: Array<string | undefined> }
 ) {
-	const draft = await readJson(join(unit.out, 'drafts', '2.' + unit.id + '.json')).catch(
+	const round = task?.id.endsWith('.contract-fix') ? '3.' : '2.';
+	const draft = await readJson(join(unit.out, 'drafts', round + unit.id + '.json')).catch(
 		() => null
 	);
 	const result = task?.result;
@@ -125,7 +129,7 @@ async function loadEvidence(
 	const verification = await Promise.all(
 		checks.paths.map(async (path) => {
 			const content = await gitText((checkpoint ?? unit.sourceCommit) + ':' + path);
-			return { path, content: content.slice(0, 12_000), truncated: content.length > 12_000 };
+			return { path, content: content.slice(0, 32_000), truncated: content.length > 32_000 };
 		})
 	);
 	const built =
@@ -143,6 +147,15 @@ async function loadEvidence(
 	return {
 		id: unit.id,
 		contract: draft,
+		assertionTable: (draft as Draft | null)?.exampleTests.map((row, index) => ({
+			state: row.state,
+			kind: row.kind,
+			subject: row.subject,
+			testName: `h12bs4 contract ${row.state} #${row.caseId ?? index + 1}`,
+			call: row.call,
+			fixture: row.arrange,
+			expected: row.assert
+		})),
 		original,
 		actualSourceDelta: built,
 		buildStatus: task?.status ?? 'missing',

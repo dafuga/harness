@@ -210,7 +210,7 @@ it('lets a healthy three-module write finish after thirty silent seconds and sti
 						if (!stalled)
 							setTimeout(
 								() => resolve({ model: 'claude-sonnet-5-5', data: 'healthy', costUsd: 0 }),
-								83_250
+								70_000
 							);
 					});
 				}
@@ -219,13 +219,13 @@ it('lets a healthy three-module write finish after thirty silent seconds and sti
 		const healthy = expect(
 			call('write', z.string(), 'MOCK', undefined, { unitCount: 3 })
 		).resolves.toBe('healthy');
-		await vi.advanceTimersByTimeAsync(83_250);
+		await vi.advanceTimersByTimeAsync(70_000);
 		await healthy;
 		stalled = true;
 		const silent = expect(
 			call('write', z.string(), 'MOCK', undefined, { unitCount: 3 })
-		).rejects.toThrow('no stream output for 100 seconds');
-		await vi.advanceTimersByTimeAsync(100_000);
+		).rejects.toThrow('no stream output for 75 seconds');
+		await vi.advanceTimersByTimeAsync(75_000);
 		await silent;
 	} finally {
 		vi.useRealTimers();

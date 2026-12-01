@@ -16,6 +16,7 @@ import {
 	saveMap,
 	saveShapes
 } from './pipelineArtifacts';
+import { generatedContractTest } from './contractAssertionCases';
 import { normalizeResponsibility, validateMap } from './validateMap';
 import { planContracts } from './planPhase';
 import { publishShapes } from './shapePhase';
@@ -66,11 +67,21 @@ function streamLocks(
 ): NonNullable<PipelineRun['lock']> {
 	const positions = new Map(modules.map(({ id }, index) => [id, index]));
 	const purposes = new Set<string>();
-	return (unit, draft) => {
+	return (unit, draft, review) => {
 		const purpose = normalizeResponsibility(draft.contract.responsibility);
 		if (purposes.has(purpose)) throw new Error('Duplicate contract purpose: ' + purpose);
 		purposes.add(purpose);
-		publish(lockedTask(unit, draft, options, positions.get(unit.id)!));
+		const index = positions.get(unit.id)!;
+		const task = lockedTask(unit, draft, options, index);
+		publish(
+			task,
+			review &&
+				(async (diagnostic) => {
+					const revised = await review(diagnostic);
+					if (!revised) return;
+					return { ...lockedTask(unit, revised, options, index), id: task.id + '.contract-fix' };
+				})
+		);
 		run.record({ event: 'contract-locked', unit: unit.id });
 	};
 }
@@ -149,6 +160,13 @@ function pipelineSession(
 	let prefix: string | undefined;
 	return {
 		scope,
+		assertionUnits: new Set(
+			Object.entries(options.verificationFiles ?? {})
+				.filter(([, files]) => generatedContractTest(files))
+				.map(([id]) => id)
+		),
+		reviewSessions: new Map(),
+		reviewTurns: new Map(),
 		writerPriority: (id) => options.writerPriority?.[id] ?? 0,
 		writerEffort: (index) =>
 			options.compareWriterEffort

@@ -1,4 +1,5 @@
 // @harness-uid u_h2cj5iwl23
+import { sourceContractBindings } from './sourceContractBindings';
 import { behaviorCues, checkDraft } from './checkDraft';
 import { completeJobs } from './checkedCall';
 import { writerBatchPrompt, writerPrompt, writerSelfReviewPrompt } from './modelPrompts';
@@ -6,13 +7,16 @@ import { connectionUses } from './peerHandoffs';
 import { SonnetCallTimeout } from './modelCalls';
 import { saveDraft } from './pipelineArtifacts';
 import { orderBatch, pipelineBatches } from './pipelinePool';
-import { draftChangesSchema } from './pipelineSchemas';
+import { benchmarkDraftChangesSchema, draftChangesSchema } from './pipelineSchemas';
 import type { Draft, DraftPhase, PipelineRun, PlannedModule, WriterWork } from './pipeline.types';
 
 export async function draftContracts(phase: DraftPhase, run: PipelineRun): Promise<Draft[]> {
 	const { modules, shapes, decisions } = phase;
 	const work = modules.map((unit, index) => ({
 		effort: run.writerEffort(index),
+		sourceBindings: run.assertionUnits?.has(unit.id)
+			? sourceContractBindings(run.scope.sources.get(unit.id) ?? {})
+			: undefined,
 		behaviorCues: run.scope.fromScratch
 			? behaviorCues(Object.values(run.scope.sources.get(unit.id) ?? {}).join('\n'))
 			: undefined,
@@ -97,7 +101,10 @@ async function writeAndReview(
 	const unitCount = batch.length;
 	const ids = batch.map(({ unit }) => unit.id);
 	let sessionId: string | undefined;
-	const first = await run.call('write', draftChangesSchema, prompt, unit.id, {
+	const schema = batch.every((work) => work.sourceBindings)
+		? benchmarkDraftChangesSchema
+		: draftChangesSchema;
+	const first = await run.call('write', schema, prompt, unit.id, {
 		unitCount,
 		effort,
 		onSession: (id) => {
@@ -119,7 +126,7 @@ async function writeAndReview(
 		run.record({ event: 'checker-rejected', stage: 'write', effort, ...finding });
 	const { changes } = await run.call(
 		'self-review',
-		draftChangesSchema,
+		schema,
 		writerSelfReviewPrompt(rejected),
 		unit.id,
 		{
@@ -134,7 +141,9 @@ async function writeAndReview(
 		changeCount: changes.length,
 		units: changes.map(({ id }) => id)
 	});
-	return mergeChanges(ids, first.changes, changes).map(({ draft }) => draft);
+	const checked = mergeChanges(ids, first.changes, changes);
+	for (const id of ids) run.reviewSessions?.set(id, sessionId);
+	return checked.map(({ draft }) => draft);
 }
 
 function mergeChanges(
@@ -168,7 +177,13 @@ async function finishDraft(work: WriterWork, draft: Draft, run: PipelineRun) {
 	await saveDraft(run.out, id, round, draft);
 	run.record({ event: 'checker-passed', unit: id, effort: work.effort });
 	await sendHandoffs(id, draft, run);
-	run.lock?.(work.unit, draft);
+	run.lock?.(
+		work.unit,
+		draft,
+		work.sourceBindings
+			? (diagnostic) => reviewAfterFailedAssertion(work, draft, run, diagnostic)
+			: undefined
+	);
 	return draft;
 }
 
@@ -193,6 +208,55 @@ async function validateWriterDraft(
 		checkDraft(revised, work);
 		return revised;
 	}
+}
+
+async function reviewAfterFailedAssertion(
+	work: WriterWork,
+	draft: Draft,
+	run: PipelineRun,
+	diagnostic: string
+) {
+	const session = run.reviewSessions?.get(work.unit.id);
+	if (!session || !run.reviewTurns) return;
+	const prior = run.reviewTurns.get(session);
+	const turn = (prior ?? Promise.resolve())
+		.catch(() => undefined)
+		.then(() =>
+			run.schedule(async () => {
+				const { changes } = await run.call(
+					'self-review',
+					benchmarkDraftChangesSchema,
+					[
+						'An actual generated assertion failed on the unchanged pinned source.',
+						'Inspect the diagnostic and source. Correct the locked contract or assertion table to match source. Preserve responsibility and peer shapes.',
+						'Return only this module and its complete corrected draft, or changes: [] if the test rather than the contract is wrong.',
+						JSON.stringify({
+							unit: work.unit.id,
+							diagnostic,
+							draft,
+							sources: run.scope.sources.get(work.unit.id)
+						})
+					].join('\n'),
+					work.unit.id,
+					{ effort: work.effort, resume: session }
+				);
+				if (changes.length === 0) return;
+				const [entry] = orderBatch([work.unit.id], changes);
+				if (entry.draft.contract.responsibility !== draft.contract.responsibility)
+					throw new Error('Assertion feedback cannot change the published module responsibility.');
+				checkDraft(entry.draft, work);
+				await saveDraft(run.out, work.unit.id, 3, entry.draft);
+				run.record({
+					event: 'self-review-changes',
+					unit: work.unit.id,
+					changeCount: 1,
+					source: 'failed-assertion'
+				});
+				return entry.draft;
+			}, true)
+		);
+	run.reviewTurns.set(session, turn);
+	return turn;
 }
 
 async function sendHandoffs(id: string, draft: Draft, run: PipelineRun) {

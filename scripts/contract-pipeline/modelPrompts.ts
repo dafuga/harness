@@ -115,7 +115,8 @@ const writerInstructions = [
 	'Check every exported entry, early return, default, exception, callback and fallback against the source. State their exact preconditions and results.',
 	'Ground optionality, returned fields, size limits, issue statuses and authentication routes in their actual branches. Distinguish thrown errors from returned failure states.',
 	'Verify hold, retry, resume, cancellation, recovery, empty, missing and no-op branches when present. Distinguish a latest record that is complete from the latest completed record.',
-	'Give each observable state an example that actually exercises it. Bind the test to a real call, fixture, concrete edge and assertion.',
+	'The exampleTests array is the assertion table. Give each observable state a row with the actual call or render and fixture in arrange, and an exact returned value, error, default, or visible property in assert. Include a row for each relevant error or default path. Each row must be independently executable against pinned source. Use observed exported names and distinguish runtime imports from type-only imports.',
+	'If work.sourceBindings is supplied, copy its uses and provides arrays exactly into sourceBindings. These are source-derived runtime bindings and are independent of the locked peer connection shapes. Each exampleTests row then needs caseId, state, kind (state, error or default), subject (declared error/input name or state id), call, arrange (fixture), and assert (exact observable value/error). Include a distinct row for every declared error and input with an explicit default.',
 	'Match every owner-provided type byte for byte. Verify each named state is referenced and every example references a declared state before returning.'
 ];
 
@@ -162,7 +163,7 @@ export function writerSelfReviewPrompt(findings: Array<{ unit: string; reason: s
 		[
 			'Independently recheck your previous draft(s) against the pinned source, shared rules, exact map and owner shapes.',
 			'Walk each exported entry and observable branch. Check behavior errors, default values, normalization order, dedupe key/scope and actual imported dependencies against the pinned source. Resolve omitted paths and checker findings.',
-			'Return only changed or missing drafts in changes, each with its assigned unit ID and full corrected draft. Use changes: [] when every original draft remains valid.'
+			'Check that every assertion table row is independently executable with the real binding, fixture and exact expected value. Fix examples that contradict source, and verify there is a row for each declared error or default path. Return only changed or missing drafts in changes, each with its assigned unit ID and full corrected draft. Use changes: [] when every original draft remains valid.'
 		],
 		{ checkerFindings: findings }
 	);

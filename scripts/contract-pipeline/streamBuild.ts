@@ -4,9 +4,10 @@ import type {
 	ModuleTaskInput,
 	TaskFeature
 } from '../../src/repositories/agents-providers/ModuleTaskRepository.types';
+import { ContractAssertionFailure } from './contractAssertionCases';
 import { compactPool } from './compactPool';
 import { appendEvent } from './pipelineArtifacts';
-import type { CompactBuildOptions, StreamingBuild } from './pipeline.types';
+import type { CompactBuildOptions, ContractCheckReview, StreamingBuild } from './pipeline.types';
 
 export function streamBuild(
 	options: CompactBuildOptions,
@@ -17,6 +18,7 @@ export function streamBuild(
 	const launch = compactPool(options);
 	let admissions = Promise.resolve();
 	const outcomes: Promise<string>[] = [];
+	const reviews = new Map<string, ContractCheckReview>();
 	let batch: ModuleTaskInput[] = [];
 	let scheduled: ReturnType<typeof setTimeout> | undefined;
 	let problem: unknown;
@@ -44,15 +46,45 @@ export function streamBuild(
 				});
 				for (const task of tasks) {
 					outcomes.push(
-						launch(task).catch((error: unknown) => {
-							appendEvent(options.out, {
-								event: 'build-result',
-								unit: task.module.id,
-								status: 'dispatch-error',
-								message: error instanceof Error ? error.message : 'Dispatch failed.'
-							});
-							return 'dispatch-error';
-						})
+						launch(task)
+							.catch(async (error: unknown) => {
+								if (error instanceof ContractAssertionFailure) {
+									appendEvent(options.out, {
+										event: 'contract-assertion-rejected',
+										unit: task.module.id,
+										reason: error.message
+									});
+									const revised = await reviews.get(task.id)?.(error.message);
+									if (!revised) return 'failed';
+									const { tasks: corrections } = await service.addBatch([revised], revision);
+									appendEvent(options.out, {
+										event: 'contract-fix-admitted',
+										unit: task.module.id,
+										task: revised.id
+									});
+									try {
+										return await launch(corrections[0]);
+									} catch (retry) {
+										if (retry instanceof ContractAssertionFailure) return 'failed';
+										throw retry;
+									}
+								}
+								appendEvent(options.out, {
+									event: 'build-result',
+									unit: task.module.id,
+									status: 'dispatch-error',
+									message: error instanceof Error ? error.message : 'Dispatch failed.'
+								});
+								return 'dispatch-error';
+							})
+							.catch((error: unknown) => {
+								appendEvent(options.out, {
+									event: 'contract-fix-error',
+									unit: task.module.id,
+									message: error instanceof Error ? error.message : 'Contract fix failed.'
+								});
+								return 'failed';
+							})
 					);
 				}
 			})
@@ -62,7 +94,8 @@ export function streamBuild(
 	}
 
 	return {
-		locked(task: ModuleTaskInput) {
+		locked(task: ModuleTaskInput, review?: ContractCheckReview) {
+			if (review) reviews.set(task.id, review);
 			batch.push(task);
 			scheduled ??= setTimeout(flush, 200);
 		},

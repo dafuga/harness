@@ -7,6 +7,11 @@ import { ModuleCompletionWorkspacePool } from '../../src/services/agents-provide
 import { ModuleTaskAnalyticsService } from '../../src/services/agents-providers/ModuleTaskAnalyticsService';
 import { ModuleTaskService } from '../../src/services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../src/services/agents-providers/ModuleTaskWorkerService';
+import {
+	ContractAssertionFailure,
+	generatedContractTest,
+	unchangedAssertionFailure
+} from './contractAssertionCases';
 import { appendEvent } from './pipelineArtifacts';
 import { compactTask } from './compactTask';
 import { pipelinePool } from './pipelinePool';
@@ -83,6 +88,14 @@ async function buildWithRetry(
 			atMs: Date.now(),
 			durationMs: Date.now() - started
 		});
+		if (
+			result.status === 'failed' &&
+			'result' in result &&
+			result.result.error?.startsWith(unchangedAssertionFailure)
+		)
+			throw new ContractAssertionFailure(
+				result.result.error.slice(unchangedAssertionFailure.length)
+			);
 		if (result.status !== 'failed' || attempt === 2 || options.signal.aborted) return result.status;
 		if ('result' in result && result.result.error?.includes('provider limit'))
 			await Bun.sleep(12_000 + Math.random() * 12_000);
@@ -124,6 +137,10 @@ async function startClaim(
 			{
 				allowTaskChecks: true,
 				freshHaikuCheckRepair: true,
+				contractCheckFailure: generatedContractTest(task.verificationFiles)
+					? (output) =>
+							output.split('\n').find((line) => line.startsWith(unchangedAssertionFailure))
+					: undefined,
 				taskId: task.id,
 				completionWorkspaces: workspaces,
 				deferAnalytics: true,

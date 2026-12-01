@@ -116,11 +116,10 @@ function callBudget(total: number, units: number) {
 
 export class SonnetCallTimeout extends Error {}
 
-// Run A healthy p99 wall times provide a conservative upper bound on unobserved
-// stream gaps. Add 15 seconds and round up to five seconds.
+// Use the approved 75-second writer window. Self-review windows use measured p99 plus margin.
 function silenceWindow(stage: Stage, unitCount: number): number {
 	if (stage === 'plan') return 75_000;
-	if (stage === 'write') return unitCount === 1 ? 60_000 : 100_000;
+	if (stage === 'write') return 75_000;
 	if (stage === 'self-review') return unitCount === 1 ? 60_000 : 45_000;
 	return 30_000;
 }

@@ -52,10 +52,7 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted' 
 				: Array.from({ length: 4 }, () => ({ status: 'failed', exitCode: 1 }))
 		);
 		expect(shown.result?.executions).toHaveLength(repaired ? 2 : 4);
-		const events = taskEvents([shown], f.root);
-		expect(taskRunRecords(events, events)).toMatchObject([
-			{ attempt: 1, escalations: 0, outcome: repaired ? 'pending_review' : 'failed' }
-		]);
+		assertRepairAnalytics(shown, f.root, repaired);
 		expect(shown.result?.checkpointCommit).toMatch(/^[a-f0-9]{40}$/);
 		assertRepairCalls(calls, {
 			fresh,
@@ -66,6 +63,17 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted' 
 	} finally {
 		await f.dispose();
 	}
+}
+
+function assertRepairAnalytics(
+	task: Awaited<ReturnType<ModuleTaskService['show']>>['task'],
+	root: string,
+	repaired: boolean
+) {
+	const events = taskEvents([task], root);
+	expect(taskRunRecords(events, events)).toMatchObject([
+		{ attempt: 1, escalations: 0, outcome: repaired ? 'pending_review' : 'failed' }
+	]);
 }
 
 function assertRepairCalls(

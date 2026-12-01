@@ -1,752 +1,792 @@
 {
-  "packages/desktop/test/backend-boundaries.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/adapters/agents-providers/claude-cli-adapter/publicCliEvents.ts"
-    ]
-  },
-  "packages/desktop/test/run-context-references.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/models/development-tooling/RunContext.types.ts"
-    ]
-  },
-  "packages/desktop/test/utils/brand-icon.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/scripts/mac-icon/brandIcon.ts",
-      "packages/desktop/scripts/mac-icon/brandIcon.types.ts",
-      "packages/desktop/src/utils/reports-media/brandIcon.ts"
-    ]
-  },
-  "packages/desktop/test/components/deployment-details.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/development-tooling/DeploymentDetails.svelte"
-    ]
-  },
-  "packages/desktop/test/components/runtime-audio.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/reports-media/RuntimeAudio.svelte"
-    ]
-  },
-  "packages/desktop/test/components/runtime-behavior.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/execution-runtimes/RuntimeBehavior.svelte"
-    ]
-  },
-  "packages/desktop/test/function-examples.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/explorer-ui/EntityCard.svelte"
-    ]
-  },
-  "packages/desktop/test/catalog-listing.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/explorer-ui/catalogUnit.ts"
-    ]
-  },
-  "packages/desktop/test/utils/remote-host-status.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/services/RemoteHostRuntimeService.ts",
-      "packages/desktop/src/services/networking-security/remote-host-service/RemoteHostRuntimeService.ts",
-      "packages/desktop/src/services/networking-security/remote-host-service/RemoteHostRuntimeService.types.ts"
-    ]
-  },
-  "packages/desktop/test/components/runtime-screens.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/execution-runtimes/RuntimeScreens.svelte"
-    ]
-  },
-  "packages/desktop/test/components/deployment-progress.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/development-tooling/DeploymentProgress.svelte",
-      "packages/desktop/src/components/development-tooling/DeploymentProgress.types.ts"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.function.game-authoring-game-workspace-section.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/game-authoring/GameViewFields.svelte",
-      "packages/desktop/src/components/game-authoring/GameViewFields.types.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/agent-http.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/adapters/AgentHttpAdapter.ts",
-      "packages/desktop/src/adapters/agents-providers/AgentBranchTipViewRequiredError.ts",
-      "packages/desktop/src/adapters/agents-providers/AgentHttpAdapter.ts",
-      "packages/desktop/src/adapters/agents-providers/AgentHttpAdapter.types.ts",
-      "packages/desktop/src/adapters/agents-providers/UnacknowledgedAgentRequestError.ts"
-    ]
-  },
-  "packages/desktop/test/hosted-copy-listing.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/HostedCacheCommitMismatchError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/HostedCommitMismatchError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/InvalidHostedProjectIdError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/RemoteProjectionService.ts"
-    ]
-  },
-  "packages/desktop/test/components/coverage-panel.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/shared-primitives/CoveragePanel.svelte"
-    ]
-  },
-  "packages/desktop/test/services/recorded-project-isolation.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/lib/development-tooling/desktop-bridge/LocalBranchRequiredError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-bridge/RecordedEvidenceService.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-bridge/RecordedEvidenceService.types.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-bridge/RegisteredProjectIdRequiredError.ts"
-    ]
-  },
-  "packages/reports/test/components/shared-primitives/kit-semantics.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte"
-    ]
-  },
-  "packages/reports/test/components/verification-evidence/video-graph-navigation.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/verification-evidence/VideoGraphNavigation.svelte",
-      "packages/reports/src/components/verification-evidence/VideoGraphNavigation.types.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-usage.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerUsage.svelte"
-    ]
-  },
-  "packages/reports/test/components/audio-comparison-viewer.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/reports-media/AudioComparison.svelte"
-    ]
-  },
-  "packages/reports/test/components/shared-primitives/compare-panes.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/shared-primitives/ComparePanes.svelte"
-    ]
-  },
-  "packages/reports/test/components/browser-errors.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/shared-primitives/browser-errors/BrowserErrors.svelte"
-    ]
-  },
-  "packages/reports/test/components/harness-shell-legacy.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/HarnessTabs.svelte"
-    ]
-  },
-  "packages/reports/test/components/harness-shell-address.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerContent.svelte",
-      "packages/reports/src/components/explorer-ui/ExplorerContent.types.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-history-row.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/entity-history-row/EntityHistoryRow.svelte"
-    ]
-  },
-  "packages/reports/test/components/explorer-frame.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerFrame.svelte",
-      "packages/reports/src/components/explorer-ui/ExplorerFrame.types.ts"
-    ]
-  },
-  "packages/reports/test/components/select.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/Select.svelte",
-      "packages/reports/src/components/shared-primitives/Select.svelte"
-    ]
-  },
-  "packages/reports/test/components/recorded-value.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/shared-primitives/ContractExample.svelte"
-    ]
-  },
-  "packages/remote/test/services/wire-authority.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/wire-session-service/WireSessionService.ts",
-      "packages/remote/src/services/networking-security/wire-session-service/WireSessionService.types.ts"
-    ]
-  },
-  "packages/remote/test/services/device-pairing.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/device-pairing-service/DevicePairingError.ts",
-      "packages/remote/src/services/networking-security/device-pairing-service/DevicePairingService.ts",
-      "packages/remote/src/services/networking-security/device-pairing-service/DevicePairingService.types.ts"
-    ]
-  },
-  "packages/remote/test/services/secure-channel.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/secure-channel-service/SecureChannelService.ts",
-      "packages/remote/src/services/networking-security/secure-channel-service/SecureChannelService.types.ts"
-    ]
-  },
-  "packages/relay/test/utils/host-runtime.test.ts": {
-    "workspace": "packages/relay",
-    "sources": [
-      "packages/relay/src/lib/execution-runtimes/host-runtime/HostObjectController.ts",
-      "packages/relay/src/lib/host-runtime/HostObjectController.ts"
-    ]
-  },
-  "packages/relay/test/services/rate-limit.test.ts": {
-    "workspace": "packages/relay",
-    "sources": [
-      "packages/relay/src/models/networking-security/RelayHost.types.ts"
-    ]
-  },
-  "packages/relay/test/config/relay.test.ts": {
-    "workspace": "packages/relay",
-    "sources": [
-      "packages/relay/src/configs/networking-security/relayConfig.ts"
-    ]
-  },
-  "packages/desktop/test/components/deployment-activity.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/development-tooling/DeploymentActivity.svelte"
-    ]
-  },
-  "packages/reports/test/components/entity-frame.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntityFrame.svelte"
-    ]
-  },
-  "packages/remote/test/services/device-connection.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/DeviceConnectionError.ts",
-      "packages/remote/src/services/networking-security/DeviceConnectionService.ts",
-      "packages/remote/src/services/networking-security/DeviceConnectionService.types.ts"
-    ]
-  },
-  "packages/desktop/test/remote-human-approval.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/services/networking-security/remote-host-service/PairingRequestNotWaitingError.ts",
-      "packages/desktop/src/services/networking-security/remote-host-service/ProjectNotOpenedError.ts",
-      "packages/desktop/src/services/networking-security/remote-host-service/RemotePairingControlService.ts",
-      "packages/desktop/src/services/networking-security/remote-host-service/RemotePairingControlService.types.ts"
-    ]
-  },
-  "packages/reports/test/components/module-system/explorer-modules-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/module-system/ExplorerModulesScreen.svelte"
-    ]
-  },
-  "packages/remote/test/services/wire-framing-streams.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/models/networking-security/RemoteLocal.types.ts",
-      "packages/remote/src/models/networking-security/RemoteLocalValues.ts"
-    ]
-  },
-  "packages/desktop/test/components/project-agent.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/agents-providers/ProjectAgent.svelte",
-      "packages/desktop/src/components/agents-providers/project-agent/projectAgent.css"
-    ]
-  },
-  "packages/reports/test/components/entity-search-results.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntitySearchResults.svelte"
-    ]
-  },
-  "packages/remote/test/utils/seal-packet.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/secure-channel-service/sealPacket.ts",
-      "packages/remote/src/utils/networking-security/sealPacket.ts"
-    ]
-  },
-  "packages/desktop/test/validators/remote-project-response.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/validators/RemoteProjectResponseValidator.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedActorIdentityError.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedActorRequiredError.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedCommentAnchorMismatchError.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedCommentIdentityMismatchError.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedCommentNotAcknowledgedError.ts",
-      "packages/desktop/src/validators/projects-sessions/HostedThreadMismatchError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedEntityError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedHistoryEventError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedHistoryPageError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedMessagesError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedProjectError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedProjectsError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedResponseRecordError.ts",
-      "packages/desktop/src/validators/projects-sessions/InvalidHostedSnapshotError.ts",
-      "packages/desktop/src/validators/projects-sessions/RemoteProjectResponseValidator.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-sections.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntityHeader.svelte",
-      "packages/reports/src/components/explorer-ui/EntityHeader.types.ts"
-    ]
-  },
-  "packages/remote/test/services/host-pairing.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/utils/networking-security/pairingEnvelope.ts",
-      "packages/remote/src/utils/networking-security/pairingEnvelope.types.ts"
-    ]
-  },
-  "packages/desktop/test/nav-bar-search.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/projects-sessions/nav-bar/NavBar.svelte",
-      "packages/desktop/src/components/projects-sessions/nav-bar/nav-bar/navBar.css"
-    ]
-  },
-  "packages/reports/test/console-bridge.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeAdapter.ts",
-      "packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeAdapter.types.ts",
-      "packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeError.ts"
-    ]
-  },
-  "packages/remote/test/services/wire-client.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/WireClientService.ts",
-      "packages/remote/src/services/networking-security/WireClientService.types.ts"
-    ]
-  },
-  "packages/desktop/test/desktop-startup.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/initializers/initializeDesktop.ts",
-      "packages/desktop/src/lib/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-      "packages/desktop/src/lib/desktop-initialization/initializeDesktop.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/guardDesktopNavigation.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.types.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/macSafeStorage.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-ui/config-value-tree.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ConfigValueTree.module.types.ts",
-      "packages/reports/src/components/explorer-ui/ConfigValueTree.svelte"
-    ]
-  },
-  "packages/remote/test/remote-framing-bounds.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/InvalidWirePartError.ts",
-      "packages/remote/src/services/networking-security/WireFramingService.ts",
-      "packages/remote/src/services/networking-security/WireFramingService.types.ts"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.function.comment-entries.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/models/planning-collaboration/DesignVersion.types.ts"
-    ]
-  },
-  "packages/reports/test/entity-usage.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/entity-relations/EntityRelations.svelte"
-    ]
-  },
-  "packages/remote/test/remote-replay-retention.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/wire-session-service/ResponseLedgerService.ts",
-      "packages/remote/src/services/networking-security/wire-session-service/ResponseLedgerService.types.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/remote-registration.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/HubRegistrationError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteRegistrationAdapter.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteRegistrationAdapter.types.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-usage-link.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerUsageLink.svelte"
-    ]
-  },
-  "packages/remote/test/utils/remote-identity.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/wire-session-service/remoteIdentity.ts",
-      "packages/remote/src/utils/networking-security/InvalidRemoteIdentityPublicKeyError.ts",
-      "packages/remote/src/utils/networking-security/remoteIdentity.ts",
-      "packages/remote/src/utils/networking-security/remoteIdentity.types.ts",
-      "packages/remote/src/utils/remoteIdentity.ts"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.function.prepare-project-run.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/services/agents-providers/desktop-run-service/ThreadNotInEntityError.ts",
-      "packages/desktop/src/services/agents-providers/desktop-run-service/prepareRun.ts",
-      "packages/desktop/src/services/agents-providers/desktop-run-service/prepareRun.types.ts",
-      "packages/desktop/src/utils/agents-providers/CodexImageGenerationCapabilityError.ts",
-      "packages/desktop/src/utils/agents-providers/DefaultImageOrchestrationModelMissingError.ts",
-      "packages/desktop/src/utils/agents-providers/prepareRun.ts",
-      "packages/desktop/src/utils/agents-providers/prepareRun.types.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-search.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/entity-search/EntitySearch.svelte",
-      "packages/reports/src/components/explorer-ui/entity-search/entitySearch.css"
-    ]
-  },
-  "packages/remote/test/utils/session-keys.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/models/networking-security/RemoteSecure.types.ts",
-      "packages/remote/src/models/networking-security/RemoteSecureValues.ts"
-    ]
-  },
-  "packages/desktop/test/utils/recorded-answer.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/reports-media/recordedProjection.ts",
-      "packages/desktop/src/utils/reports-media/recordedProjection.types.ts",
-      "packages/desktop/src/utils/verification-evidence/recorded-answer/recordedProjection.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-cases.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/entity-cases/EntityCases.svelte",
-      "packages/reports/src/components/explorer-ui/entity-cases/EntityCases.types.ts",
-      "packages/reports/src/components/explorer-ui/entity-cases/entityCases.css"
-    ]
-  },
-  "packages/remote/test/utils/pairing-envelope.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/utils/networking-security/RemoteKeyError.ts",
-      "packages/remote/src/utils/networking-security/remoteKeys.ts",
-      "packages/remote/src/utils/networking-security/remoteKeys.types.ts",
-      "packages/remote/src/utils/remoteKeys.ts"
-    ]
-  },
-  "packages/desktop/test/design-options-validation.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/execution-runtimes/ipc-payload/InvalidPayloadError.ts",
-      "packages/desktop/src/utils/execution-runtimes/ipc-payload/ipcPayload.ts",
-      "packages/desktop/src/utils/execution-runtimes/ipc-payload/ipcPayload.types.ts",
-      "packages/desktop/src/utils/ipcPayload.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-ui/explorer-platform-details.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerPlatformDetails.svelte",
-      "packages/reports/src/components/explorer-ui/ExplorerPlatformDetails.types.ts"
-    ]
-  },
-  "packages/remote/test/services/wire-framing.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/models/Remote.types.ts",
-      "packages/remote/src/models/networking-security/Remote.types.ts",
-      "packages/remote/src/models/networking-security/RemoteValues.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/capacitor-environment.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/adapters/CapacitorEnvironmentAdapter.ts",
-      "packages/desktop/src/lib/select-environment/CapacitorEnvironmentAdapter.ts",
-      "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-      "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.types.ts",
-      "packages/desktop/src/lib/verification-evidence/select-environment/phoneTrackerTools.ts"
-    ]
-  },
-  "packages/reports/test/components/module-system/explorer-module-resources-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/module-system/ExplorerModuleResourcesScreen.svelte"
-    ]
-  },
-  "packages/remote/test/plaintext-canary.test.ts": {
-    "workspace": "packages/remote",
-    "sources": [
-      "packages/remote/src/services/networking-security/wire-session-service/remoteBytes.ts",
-      "packages/remote/src/utils/networking-security/InvalidBase64Error.ts",
-      "packages/remote/src/utils/networking-security/remoteBytes.ts",
-      "packages/remote/src/utils/networking-security/remoteBytes.types.ts",
-      "packages/remote/src/utils/remoteBytes.ts"
-    ]
-  },
-  "packages/desktop/test/evidence-contract.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/reports-media/binaryAnswer.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-behavior.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntityBehavior.svelte"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.script.ios-acceptance-products.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/scripts/ios-build-options.ts",
-      "packages/desktop/scripts/ios-build-options.types.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-ui/explorer-dependencies-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerDependenciesScreen.svelte",
-      "packages/reports/src/components/explorer-ui/explorer-dependencies-screen/explorerDependenciesScreen.css"
-    ]
-  },
-  "packages/desktop/test/components/runtime-artifact.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/execution-runtimes/RuntimeArtifact.svelte"
-    ]
-  },
-  "packages/reports/test/components/explorer-ui/explorer-translations-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerTranslationsScreen.svelte",
-      "packages/reports/src/lib/styles/translations.css"
-    ]
-  },
-  "packages/desktop/test/ios-build-retirement.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/scripts/ios-products.ts",
-      "packages/desktop/scripts/ios-products.types.ts"
-    ]
-  },
-  "packages/reports/test/components/harness-verdict.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/shared-primitives/status/Status.svelte",
-      "packages/reports/src/components/shared-primitives/status/status.css"
-    ]
-  },
-  "packages/desktop/test/adapters/capacitor-bridge.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/CapacitorBridgeAdapter.ts",
-      "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/CapacitorBridgeAdapter.types.ts",
-      "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/RequestRefusedError.ts"
-    ]
-  },
-  "packages/reports/test/components/verification-evidence/video-evidence.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/verification-evidence/VideoEvidence.svelte",
-      "packages/reports/src/components/verification-evidence/VideoEvidence.types.ts",
-      "packages/reports/src/components/verification-evidence/video-evidence/videoEvidence.css",
-      "packages/reports/src/components/verification-evidence/video-evidence/videoFeedback.ts",
-      "packages/reports/src/components/verification-evidence/video-evidence/videoProvenance.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/hosted-evidence.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/reports-media/artifactMedia.ts",
-      "packages/desktop/src/utils/verification-evidence/artifact-answer/ArtifactMediaError.ts",
-      "packages/desktop/src/utils/verification-evidence/artifact-answer/artifactMedia.ts",
-      "packages/desktop/src/utils/verification-evidence/artifact-answer/artifactMedia.types.ts"
-    ]
-  },
-  "packages/reports/test/examples/reports.module.console.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/HarnessShell.svelte"
-    ]
-  },
-  "packages/desktop/test/adapters/remote-host-store.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/adapters/networking-security/RemoteHostStoreAdapter.ts",
-      "packages/desktop/src/adapters/networking-security/RemoteHostStoreAdapter.types.ts",
-      "packages/desktop/src/adapters/networking-security/RemoteHostStoreError.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-catalog-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerCatalogScreen.svelte"
-    ]
-  },
-  "packages/desktop/test/services/hosted-read-discard.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/services/development-tooling/HostedAuthorityChangedError.ts",
-      "packages/desktop/src/services/development-tooling/HostedCacheIdentityMismatchError.ts",
-      "packages/desktop/src/services/development-tooling/HostedReadService.ts",
-      "packages/desktop/src/services/development-tooling/HostedReadService.types.ts",
-      "packages/desktop/src/services/development-tooling/HostedSessionRequiredError.ts",
-      "packages/desktop/src/services/development-tooling/IncompleteHostedCacheIdentityError.ts",
-      "packages/desktop/src/services/development-tooling/InvalidHostedCacheRevisionError.ts",
-      "packages/desktop/src/services/development-tooling/InvalidHostedCollaborationRevisionError.ts"
-    ]
-  },
-  "packages/reports/test/components/entity-visual-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntityVisualScreen.svelte"
-    ]
-  },
-  "packages/desktop/test/compose-modes-cases.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/components/explorer-ui/thread-panel/composeModes.ts",
-      "packages/desktop/src/utils/explorer-ui/composeModes.ts",
-      "packages/desktop/src/utils/explorer-ui/composeModes.types.ts"
-    ]
-  },
-  "packages/reports/test/console-agent.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentController.ts",
-      "packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentController.types.ts",
-      "packages/reports/src/lib/development-tooling/server-hooks/InvalidRequestError.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/remote-http-project.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/adapters/remote-http-project-adapter/RemoteHttpProjectAdapter.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/InvalidHostedSourceError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/RemoteHttpProjectAdapter.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/UnknownHostedImageAnchorError.ts"
-    ]
-  },
-  "packages/reports/test/components/usage-examples.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/shared-primitives/usage-examples/UsageExamples.svelte",
-      "packages/reports/src/components/shared-primitives/usage-examples/usageExamples.ts",
-      "packages/reports/src/components/shared-primitives/usage-examples/usageExamples.types.ts"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.service.native-account-status.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/validators/development-tooling/HostedFailureValidator.ts"
-    ]
-  },
-  "packages/reports/test/components/harness-navbar.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte"
-    ]
-  },
-  "packages/desktop/test/project-creation-payload.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/validators/development-tooling/IpcRequestValidator.ts",
-      "packages/desktop/src/validators/development-tooling/IpcRequestValidator.types.ts",
-      "packages/desktop/src/validators/development-tooling/UnknownDesktopOperationError.ts"
-    ]
-  },
-  "packages/reports/test/artifact-cases-view.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/EntityArtifact.svelte",
-      "packages/reports/src/components/explorer-ui/EntityArtifact.types.ts"
-    ]
-  },
-  "packages/desktop/test/adapters/phone-evidence-bridge.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/utils/networking-security/InvalidRemoteBinaryError.ts",
-      "packages/desktop/src/utils/networking-security/remoteBinary.ts",
-      "packages/desktop/src/utils/networking-security/remoteBinary.types.ts"
-    ]
-  },
-  "packages/reports/test/components/explorer-ui/explorer-platforms.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/explorer-ui/ExplorerPlatforms.svelte",
-      "packages/reports/src/components/explorer-ui/ExplorerPlatforms.types.ts"
-    ]
-  },
-  "packages/desktop/test/hosted-evidence-dispatch.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/services/projects-sessions/project-session-service/CheckedOutBranchChangedError.ts",
-      "packages/desktop/src/services/projects-sessions/project-session-service/ProjectNotOpenError.ts",
-      "packages/desktop/src/services/projects-sessions/project-session-service/ProjectNotSelectedError.ts",
-      "packages/desktop/src/services/projects-sessions/project-session-service/ProjectRevisionReadOnlyError.ts",
-      "packages/desktop/src/services/projects-sessions/project-session-service/ProjectSessionService.ts",
-      "packages/desktop/src/services/projects-sessions/project-session-service/ProjectSwitchBlockedError.ts"
-    ]
-  },
-  "packages/reports/test/console-api.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/lib/development-tooling/server-hooks/ChatSessionError.ts",
-      "packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentService.ts",
-      "packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentService.types.ts",
-      "packages/reports/src/lib/server-hooks/ConsoleAgentService.ts",
-      "packages/reports/src/services/ConsoleAgentService.ts"
-    ]
-  },
-  "packages/desktop/test/examples/desktop.service.remote-image-cache.test.ts": {
-    "workspace": "packages/desktop",
-    "sources": [
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/CacheWriteRejectedError.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/ProjectionCacheService.ts",
-      "packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/ProjectionCacheService.types.ts"
-    ]
-  },
-  "packages/reports/test/components/networking-security/explorer-permissions-screen.test.ts": {
-    "workspace": "packages/reports",
-    "sources": [
-      "packages/reports/src/components/networking-security/ExplorerPermissionsScreen.css",
-      "packages/reports/src/components/networking-security/ExplorerPermissionsScreen.svelte",
-      "packages/reports/src/components/networking-security/ExplorerPermissionsScreen.types.ts"
-    ]
-  }
+	"packages/desktop/test/backend-boundaries.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/adapters/agents-providers/claude-cli-adapter/publicCliEvents.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.public-cli-events.test.ts"
+	},
+	"packages/desktop/test/run-context-references.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/models/development-tooling/RunContext.types.ts"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.model.run-context-types.test.ts"
+	},
+	"packages/desktop/test/utils/brand-icon.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/scripts/mac-icon/brandIcon.ts",
+			"packages/desktop/scripts/mac-icon/brandIcon.types.ts",
+			"packages/desktop/src/utils/reports-media/brandIcon.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.brand-icon.test.ts"
+	},
+	"packages/desktop/test/components/deployment-details.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/development-tooling/DeploymentDetails.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.deployment-details.test.ts"
+	},
+	"packages/desktop/test/components/runtime-audio.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/reports-media/RuntimeAudio.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.runtime-audio.test.ts"
+	},
+	"packages/desktop/test/components/runtime-behavior.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/execution-runtimes/RuntimeBehavior.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.runtime-behavior.test.ts"
+	},
+	"packages/desktop/test/function-examples.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/explorer-ui/EntityCard.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.entity-card.test.ts"
+	},
+	"packages/desktop/test/catalog-listing.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/utils/explorer-ui/catalogUnit.ts"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.catalog-unit.test.ts"
+	},
+	"packages/desktop/test/utils/remote-host-status.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/services/RemoteHostRuntimeService.ts",
+			"packages/desktop/src/services/networking-security/remote-host-service/RemoteHostRuntimeService.ts",
+			"packages/desktop/src/services/networking-security/remote-host-service/RemoteHostRuntimeService.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.remote-host-runtime.test.ts"
+	},
+	"packages/desktop/test/components/runtime-screens.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/execution-runtimes/RuntimeScreens.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.runtime-screens.test.ts"
+	},
+	"packages/desktop/test/components/deployment-progress.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/components/development-tooling/DeploymentProgress.svelte",
+			"packages/desktop/src/components/development-tooling/DeploymentProgress.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.deployment-progress.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.function.game-authoring-game-workspace-section.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/components/game-authoring/GameViewFields.svelte",
+			"packages/desktop/src/components/game-authoring/GameViewFields.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.game-view-fields.test.ts"
+	},
+	"packages/desktop/test/adapters/agent-http.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/adapters/AgentHttpAdapter.ts",
+			"packages/desktop/src/adapters/agents-providers/AgentBranchTipViewRequiredError.ts",
+			"packages/desktop/src/adapters/agents-providers/AgentHttpAdapter.ts",
+			"packages/desktop/src/adapters/agents-providers/AgentHttpAdapter.types.ts",
+			"packages/desktop/src/adapters/agents-providers/UnacknowledgedAgentRequestError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.agent-http.test.ts"
+	},
+	"packages/desktop/test/hosted-copy-listing.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/HostedCacheCommitMismatchError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/HostedCommitMismatchError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/InvalidHostedProjectIdError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/RemoteProjectionService.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.remote-projection.test.ts"
+	},
+	"packages/desktop/test/components/coverage-panel.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/shared-primitives/CoveragePanel.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.coverage-panel.test.ts"
+	},
+	"packages/desktop/test/services/recorded-project-isolation.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/lib/development-tooling/desktop-bridge/LocalBranchRequiredError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-bridge/RecordedEvidenceService.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-bridge/RecordedEvidenceService.types.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-bridge/RegisteredProjectIdRequiredError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.recorded-evidence.test.ts"
+	},
+	"packages/reports/test/components/shared-primitives/kit-semantics.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-ui-explorer-kit-notice.test.ts"
+	},
+	"packages/reports/test/components/verification-evidence/video-graph-navigation.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/verification-evidence/VideoGraphNavigation.svelte",
+			"packages/reports/src/components/verification-evidence/VideoGraphNavigation.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.verification-evidence-video-graph-navigation.test.ts"
+	},
+	"packages/reports/test/components/explorer-usage.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/ExplorerUsage.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-usage.test.ts"
+	},
+	"packages/reports/test/components/audio-comparison-viewer.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/reports-media/AudioComparison.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.audio-comparison.test.ts"
+	},
+	"packages/reports/test/components/shared-primitives/compare-panes.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/shared-primitives/ComparePanes.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.shared-primitives-compare-panes.test.ts"
+	},
+	"packages/reports/test/components/browser-errors.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/shared-primitives/browser-errors/BrowserErrors.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.browser-errors.test.ts"
+	},
+	"packages/reports/test/components/harness-shell-legacy.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/HarnessTabs.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-tabs.test.ts"
+	},
+	"packages/reports/test/components/harness-shell-address.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerContent.svelte",
+			"packages/reports/src/components/explorer-ui/ExplorerContent.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-explorer-content.test.ts"
+	},
+	"packages/reports/test/components/entity-history-row.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/entity-history-row/EntityHistoryRow.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-history-row.test.ts"
+	},
+	"packages/reports/test/components/explorer-frame.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerFrame.svelte",
+			"packages/reports/src/components/explorer-ui/ExplorerFrame.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-explorer-frame.test.ts"
+	},
+	"packages/reports/test/components/select.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/Select.svelte",
+			"packages/reports/src/components/shared-primitives/Select.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.select.test.ts"
+	},
+	"packages/reports/test/components/recorded-value.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/shared-primitives/ContractExample.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.contract-example.test.ts"
+	},
+	"packages/remote/test/services/wire-authority.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/wire-session-service/WireSessionService.ts",
+			"packages/remote/src/services/networking-security/wire-session-service/WireSessionService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.wire-session.test.ts"
+	},
+	"packages/remote/test/services/device-pairing.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/device-pairing-service/DevicePairingError.ts",
+			"packages/remote/src/services/networking-security/device-pairing-service/DevicePairingService.ts",
+			"packages/remote/src/services/networking-security/device-pairing-service/DevicePairingService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.device-pairing.test.ts"
+	},
+	"packages/remote/test/services/secure-channel.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/secure-channel-service/SecureChannelService.ts",
+			"packages/remote/src/services/networking-security/secure-channel-service/SecureChannelService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.secure-channel.test.ts"
+	},
+	"packages/relay/test/utils/host-runtime.test.ts": {
+		"workspace": "packages/relay",
+		"sources": [
+			"packages/relay/src/lib/execution-runtimes/host-runtime/HostObjectController.ts",
+			"packages/relay/src/lib/host-runtime/HostObjectController.ts"
+		],
+		"generated": "packages/relay/test/h12bs4-contract-evidence/relay.controller.host-object.test.ts"
+	},
+	"packages/relay/test/services/rate-limit.test.ts": {
+		"workspace": "packages/relay",
+		"sources": ["packages/relay/src/models/networking-security/RelayHost.types.ts"],
+		"generated": "packages/relay/test/h12bs4-contract-evidence/relay.model.relay-host-types.test.ts"
+	},
+	"packages/relay/test/config/relay.test.ts": {
+		"workspace": "packages/relay",
+		"sources": ["packages/relay/src/configs/networking-security/relayConfig.ts"],
+		"generated": "packages/relay/test/h12bs4-contract-evidence/relay.config.relay.test.ts"
+	},
+	"packages/desktop/test/components/deployment-activity.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/development-tooling/DeploymentActivity.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.deployment-activity.test.ts"
+	},
+	"packages/reports/test/components/entity-frame.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/EntityFrame.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-frame.test.ts"
+	},
+	"packages/remote/test/services/device-connection.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/DeviceConnectionError.ts",
+			"packages/remote/src/services/networking-security/DeviceConnectionService.ts",
+			"packages/remote/src/services/networking-security/DeviceConnectionService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.device-connection.test.ts"
+	},
+	"packages/desktop/test/remote-human-approval.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/services/networking-security/remote-host-service/PairingRequestNotWaitingError.ts",
+			"packages/desktop/src/services/networking-security/remote-host-service/ProjectNotOpenedError.ts",
+			"packages/desktop/src/services/networking-security/remote-host-service/RemotePairingControlService.ts",
+			"packages/desktop/src/services/networking-security/remote-host-service/RemotePairingControlService.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.remote-pairing-control.test.ts"
+	},
+	"packages/reports/test/components/module-system/explorer-modules-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/module-system/ExplorerModulesScreen.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.module-system-explorer-modules-screen.test.ts"
+	},
+	"packages/remote/test/services/wire-framing-streams.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/models/networking-security/RemoteLocal.types.ts",
+			"packages/remote/src/models/networking-security/RemoteLocalValues.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.model.remote-local-types.test.ts"
+	},
+	"packages/desktop/test/components/project-agent.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/components/agents-providers/ProjectAgent.svelte",
+			"packages/desktop/src/components/agents-providers/project-agent/projectAgent.css"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.project-agent.test.ts"
+	},
+	"packages/reports/test/components/entity-search-results.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/EntitySearchResults.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.entity-search-results.test.ts"
+	},
+	"packages/remote/test/utils/seal-packet.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/secure-channel-service/sealPacket.ts",
+			"packages/remote/src/utils/networking-security/sealPacket.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.function.seal-packet.test.ts"
+	},
+	"packages/desktop/test/validators/remote-project-response.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/validators/RemoteProjectResponseValidator.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedActorIdentityError.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedActorRequiredError.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedCommentAnchorMismatchError.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedCommentIdentityMismatchError.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedCommentNotAcknowledgedError.ts",
+			"packages/desktop/src/validators/projects-sessions/HostedThreadMismatchError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedEntityError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedHistoryEventError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedHistoryPageError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedMessagesError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedProjectError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedProjectsError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedResponseRecordError.ts",
+			"packages/desktop/src/validators/projects-sessions/InvalidHostedSnapshotError.ts",
+			"packages/desktop/src/validators/projects-sessions/RemoteProjectResponseValidator.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.validator.remote-project-response.test.ts"
+	},
+	"packages/reports/test/components/entity-sections.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/EntityHeader.svelte",
+			"packages/reports/src/components/explorer-ui/EntityHeader.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-header.test.ts"
+	},
+	"packages/remote/test/services/host-pairing.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/utils/networking-security/pairingEnvelope.ts",
+			"packages/remote/src/utils/networking-security/pairingEnvelope.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.function.pairing-envelope.test.ts"
+	},
+	"packages/desktop/test/nav-bar-search.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/components/projects-sessions/nav-bar/NavBar.svelte",
+			"packages/desktop/src/components/projects-sessions/nav-bar/nav-bar/navBar.css"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.nav-bar.test.ts"
+	},
+	"packages/reports/test/console-bridge.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeAdapter.ts",
+			"packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeAdapter.types.ts",
+			"packages/reports/src/lib/projects-sessions/console-workspace/ConsoleBridgeError.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.adapter.console-bridge.test.ts"
+	},
+	"packages/remote/test/services/wire-client.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/WireClientService.ts",
+			"packages/remote/src/services/networking-security/WireClientService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.wire-client.test.ts"
+	},
+	"packages/desktop/test/desktop-startup.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/initializers/initializeDesktop.ts",
+			"packages/desktop/src/lib/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+			"packages/desktop/src/lib/desktop-initialization/initializeDesktop.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/guardDesktopNavigation.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.types.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/macSafeStorage.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.initializer.initialize-desktop.test.ts"
+	},
+	"packages/reports/test/components/explorer-ui/config-value-tree.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ConfigValueTree.module.types.ts",
+			"packages/reports/src/components/explorer-ui/ConfigValueTree.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-ui-config-value-tree.test.ts"
+	},
+	"packages/remote/test/remote-framing-bounds.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/InvalidWirePartError.ts",
+			"packages/remote/src/services/networking-security/WireFramingService.ts",
+			"packages/remote/src/services/networking-security/WireFramingService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.wire-framing.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.function.comment-entries.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/models/planning-collaboration/DesignVersion.types.ts"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.model.design-version-types.test.ts"
+	},
+	"packages/reports/test/entity-usage.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/entity-relations/EntityRelations.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-relations.test.ts"
+	},
+	"packages/remote/test/remote-replay-retention.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/wire-session-service/ResponseLedgerService.ts",
+			"packages/remote/src/services/networking-security/wire-session-service/ResponseLedgerService.types.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.service.response-ledger.test.ts"
+	},
+	"packages/desktop/test/adapters/remote-registration.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/HubRegistrationError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteRegistrationAdapter.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteRegistrationAdapter.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.remote-registration.test.ts"
+	},
+	"packages/reports/test/components/explorer-usage-link.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/ExplorerUsageLink.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-usage-link.test.ts"
+	},
+	"packages/remote/test/utils/remote-identity.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/wire-session-service/remoteIdentity.ts",
+			"packages/remote/src/utils/networking-security/InvalidRemoteIdentityPublicKeyError.ts",
+			"packages/remote/src/utils/networking-security/remoteIdentity.ts",
+			"packages/remote/src/utils/networking-security/remoteIdentity.types.ts",
+			"packages/remote/src/utils/remoteIdentity.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.function.remote-identity.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.function.prepare-project-run.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/services/agents-providers/desktop-run-service/ThreadNotInEntityError.ts",
+			"packages/desktop/src/services/agents-providers/desktop-run-service/prepareRun.ts",
+			"packages/desktop/src/services/agents-providers/desktop-run-service/prepareRun.types.ts",
+			"packages/desktop/src/utils/agents-providers/CodexImageGenerationCapabilityError.ts",
+			"packages/desktop/src/utils/agents-providers/DefaultImageOrchestrationModelMissingError.ts",
+			"packages/desktop/src/utils/agents-providers/prepareRun.ts",
+			"packages/desktop/src/utils/agents-providers/prepareRun.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.prepare-run.test.ts"
+	},
+	"packages/reports/test/components/entity-search.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/entity-search/EntitySearch.svelte",
+			"packages/reports/src/components/explorer-ui/entity-search/entitySearch.css"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.entity-search.test.ts"
+	},
+	"packages/remote/test/utils/session-keys.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/models/networking-security/RemoteSecure.types.ts",
+			"packages/remote/src/models/networking-security/RemoteSecureValues.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.model.remote-secure-types.test.ts"
+	},
+	"packages/desktop/test/utils/recorded-answer.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/utils/reports-media/recordedProjection.ts",
+			"packages/desktop/src/utils/reports-media/recordedProjection.types.ts",
+			"packages/desktop/src/utils/verification-evidence/recorded-answer/recordedProjection.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.recorded-projection.test.ts"
+	},
+	"packages/reports/test/components/entity-cases.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/entity-cases/EntityCases.svelte",
+			"packages/reports/src/components/explorer-ui/entity-cases/EntityCases.types.ts",
+			"packages/reports/src/components/explorer-ui/entity-cases/entityCases.css"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.entity-cases.test.ts"
+	},
+	"packages/remote/test/utils/pairing-envelope.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/utils/networking-security/RemoteKeyError.ts",
+			"packages/remote/src/utils/networking-security/remoteKeys.ts",
+			"packages/remote/src/utils/networking-security/remoteKeys.types.ts",
+			"packages/remote/src/utils/remoteKeys.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.function.remote-keys.test.ts"
+	},
+	"packages/desktop/test/design-options-validation.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/utils/execution-runtimes/ipc-payload/InvalidPayloadError.ts",
+			"packages/desktop/src/utils/execution-runtimes/ipc-payload/ipcPayload.ts",
+			"packages/desktop/src/utils/execution-runtimes/ipc-payload/ipcPayload.types.ts",
+			"packages/desktop/src/utils/ipcPayload.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.ipc-payload.test.ts"
+	},
+	"packages/reports/test/components/explorer-ui/explorer-platform-details.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerPlatformDetails.svelte",
+			"packages/reports/src/components/explorer-ui/ExplorerPlatformDetails.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-ui-explorer-platform-details.test.ts"
+	},
+	"packages/remote/test/services/wire-framing.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/models/Remote.types.ts",
+			"packages/remote/src/models/networking-security/Remote.types.ts",
+			"packages/remote/src/models/networking-security/RemoteValues.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.model.remote-types.test.ts"
+	},
+	"packages/desktop/test/adapters/capacitor-environment.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/adapters/CapacitorEnvironmentAdapter.ts",
+			"packages/desktop/src/lib/select-environment/CapacitorEnvironmentAdapter.ts",
+			"packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
+			"packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.types.ts",
+			"packages/desktop/src/lib/verification-evidence/select-environment/phoneTrackerTools.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.capacitor-environment.test.ts"
+	},
+	"packages/reports/test/components/module-system/explorer-module-resources-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/module-system/ExplorerModuleResourcesScreen.svelte"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.module-system-explorer-module-resources-screen.test.ts"
+	},
+	"packages/remote/test/plaintext-canary.test.ts": {
+		"workspace": "packages/remote",
+		"sources": [
+			"packages/remote/src/services/networking-security/wire-session-service/remoteBytes.ts",
+			"packages/remote/src/utils/networking-security/InvalidBase64Error.ts",
+			"packages/remote/src/utils/networking-security/remoteBytes.ts",
+			"packages/remote/src/utils/networking-security/remoteBytes.types.ts",
+			"packages/remote/src/utils/remoteBytes.ts"
+		],
+		"generated": "packages/remote/test/h12bs4-contract-evidence/remote.function.remote-bytes.test.ts"
+	},
+	"packages/desktop/test/evidence-contract.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/utils/reports-media/binaryAnswer.ts"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.binary-answer.test.ts"
+	},
+	"packages/reports/test/components/entity-behavior.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/EntityBehavior.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-behavior.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.script.ios-acceptance-products.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/scripts/ios-build-options.ts",
+			"packages/desktop/scripts/ios-build-options.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.script.ios-build-options.test.ts"
+	},
+	"packages/reports/test/components/explorer-ui/explorer-dependencies-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerDependenciesScreen.svelte",
+			"packages/reports/src/components/explorer-ui/explorer-dependencies-screen/explorerDependenciesScreen.css"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-dependencies-screen.test.ts"
+	},
+	"packages/desktop/test/components/runtime-artifact.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/components/execution-runtimes/RuntimeArtifact.svelte"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.component.runtime-artifact.test.ts"
+	},
+	"packages/reports/test/components/explorer-ui/explorer-translations-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerTranslationsScreen.svelte",
+			"packages/reports/src/lib/styles/translations.css"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-ui-explorer-translations-screen.test.ts"
+	},
+	"packages/desktop/test/ios-build-retirement.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/scripts/ios-products.ts",
+			"packages/desktop/scripts/ios-products.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.script.ios-products.test.ts"
+	},
+	"packages/reports/test/components/harness-verdict.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/shared-primitives/status/Status.svelte",
+			"packages/reports/src/components/shared-primitives/status/status.css"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-verdict.test.ts"
+	},
+	"packages/desktop/test/adapters/capacitor-bridge.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/CapacitorBridgeAdapter.ts",
+			"packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/CapacitorBridgeAdapter.types.ts",
+			"packages/desktop/src/lib/verification-evidence/select-environment/capacitor-bridge-adapter/RequestRefusedError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.capacitor-bridge.test.ts"
+	},
+	"packages/reports/test/components/verification-evidence/video-evidence.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/verification-evidence/VideoEvidence.svelte",
+			"packages/reports/src/components/verification-evidence/VideoEvidence.types.ts",
+			"packages/reports/src/components/verification-evidence/video-evidence/videoEvidence.css",
+			"packages/reports/src/components/verification-evidence/video-evidence/videoFeedback.ts",
+			"packages/reports/src/components/verification-evidence/video-evidence/videoProvenance.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.verification-evidence-video-evidence.test.ts"
+	},
+	"packages/desktop/test/adapters/hosted-evidence.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/utils/reports-media/artifactMedia.ts",
+			"packages/desktop/src/utils/verification-evidence/artifact-answer/ArtifactMediaError.ts",
+			"packages/desktop/src/utils/verification-evidence/artifact-answer/artifactMedia.ts",
+			"packages/desktop/src/utils/verification-evidence/artifact-answer/artifactMedia.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.artifact-media.test.ts"
+	},
+	"packages/reports/test/examples/reports.module.console.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/HarnessShell.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-shell.test.ts"
+	},
+	"packages/desktop/test/adapters/remote-host-store.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/adapters/networking-security/RemoteHostStoreAdapter.ts",
+			"packages/desktop/src/adapters/networking-security/RemoteHostStoreAdapter.types.ts",
+			"packages/desktop/src/adapters/networking-security/RemoteHostStoreError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.remote-host-store.test.ts"
+	},
+	"packages/reports/test/components/explorer-catalog-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/ExplorerCatalogScreen.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-explorer-catalog-screen.test.ts"
+	},
+	"packages/desktop/test/services/hosted-read-discard.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/services/development-tooling/HostedAuthorityChangedError.ts",
+			"packages/desktop/src/services/development-tooling/HostedCacheIdentityMismatchError.ts",
+			"packages/desktop/src/services/development-tooling/HostedReadService.ts",
+			"packages/desktop/src/services/development-tooling/HostedReadService.types.ts",
+			"packages/desktop/src/services/development-tooling/HostedSessionRequiredError.ts",
+			"packages/desktop/src/services/development-tooling/IncompleteHostedCacheIdentityError.ts",
+			"packages/desktop/src/services/development-tooling/InvalidHostedCacheRevisionError.ts",
+			"packages/desktop/src/services/development-tooling/InvalidHostedCollaborationRevisionError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.hosted-read.test.ts"
+	},
+	"packages/reports/test/components/entity-visual-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/EntityVisualScreen.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-visual-screen.test.ts"
+	},
+	"packages/desktop/test/compose-modes-cases.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/components/explorer-ui/thread-panel/composeModes.ts",
+			"packages/desktop/src/utils/explorer-ui/composeModes.ts",
+			"packages/desktop/src/utils/explorer-ui/composeModes.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.compose-modes.test.ts"
+	},
+	"packages/reports/test/console-agent.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentController.ts",
+			"packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentController.types.ts",
+			"packages/reports/src/lib/development-tooling/server-hooks/InvalidRequestError.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.controller.console-agent.test.ts"
+	},
+	"packages/desktop/test/adapters/remote-http-project.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/adapters/remote-http-project-adapter/RemoteHttpProjectAdapter.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/InvalidHostedSourceError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/RemoteHttpProjectAdapter.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/remote-http-project-adapter/UnknownHostedImageAnchorError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.adapter.remote-http-project.test.ts"
+	},
+	"packages/reports/test/components/usage-examples.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/shared-primitives/usage-examples/UsageExamples.svelte",
+			"packages/reports/src/components/shared-primitives/usage-examples/usageExamples.ts",
+			"packages/reports/src/components/shared-primitives/usage-examples/usageExamples.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.usage-examples-usage-examples.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.service.native-account-status.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": ["packages/desktop/src/validators/development-tooling/HostedFailureValidator.ts"],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.validator.hosted-failure.test.ts"
+	},
+	"packages/reports/test/components/harness-navbar.test.ts": {
+		"workspace": "packages/reports",
+		"sources": ["packages/reports/src/components/explorer-ui/harness-navbar/HarnessNavbar.svelte"],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-navbar.test.ts"
+	},
+	"packages/desktop/test/project-creation-payload.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/validators/development-tooling/IpcRequestValidator.ts",
+			"packages/desktop/src/validators/development-tooling/IpcRequestValidator.types.ts",
+			"packages/desktop/src/validators/development-tooling/UnknownDesktopOperationError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.validator.ipc-request.test.ts"
+	},
+	"packages/reports/test/artifact-cases-view.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/EntityArtifact.svelte",
+			"packages/reports/src/components/explorer-ui/EntityArtifact.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-entity-artifact.test.ts"
+	},
+	"packages/desktop/test/adapters/phone-evidence-bridge.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/utils/networking-security/InvalidRemoteBinaryError.ts",
+			"packages/desktop/src/utils/networking-security/remoteBinary.ts",
+			"packages/desktop/src/utils/networking-security/remoteBinary.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.function.remote-binary.test.ts"
+	},
+	"packages/reports/test/components/explorer-ui/explorer-platforms.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/explorer-ui/ExplorerPlatforms.svelte",
+			"packages/reports/src/components/explorer-ui/ExplorerPlatforms.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.explorer-ui-explorer-platforms.test.ts"
+	},
+	"packages/desktop/test/hosted-evidence-dispatch.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/services/projects-sessions/project-session-service/CheckedOutBranchChangedError.ts",
+			"packages/desktop/src/services/projects-sessions/project-session-service/ProjectNotOpenError.ts",
+			"packages/desktop/src/services/projects-sessions/project-session-service/ProjectNotSelectedError.ts",
+			"packages/desktop/src/services/projects-sessions/project-session-service/ProjectRevisionReadOnlyError.ts",
+			"packages/desktop/src/services/projects-sessions/project-session-service/ProjectSessionService.ts",
+			"packages/desktop/src/services/projects-sessions/project-session-service/ProjectSwitchBlockedError.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.project-session.test.ts"
+	},
+	"packages/reports/test/console-api.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/lib/development-tooling/server-hooks/ChatSessionError.ts",
+			"packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentService.ts",
+			"packages/reports/src/lib/development-tooling/server-hooks/ConsoleAgentService.types.ts",
+			"packages/reports/src/lib/server-hooks/ConsoleAgentService.ts",
+			"packages/reports/src/services/ConsoleAgentService.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.service.console-agent.test.ts"
+	},
+	"packages/desktop/test/examples/desktop.service.remote-image-cache.test.ts": {
+		"workspace": "packages/desktop",
+		"sources": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/CacheWriteRejectedError.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/ProjectionCacheService.ts",
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/projection-cache-service/ProjectionCacheService.types.ts"
+		],
+		"generated": "packages/desktop/test/h12bs4-contract-evidence/desktop.service.projection-cache.test.ts"
+	},
+	"packages/reports/test/components/networking-security/explorer-permissions-screen.test.ts": {
+		"workspace": "packages/reports",
+		"sources": [
+			"packages/reports/src/components/networking-security/ExplorerPermissionsScreen.css",
+			"packages/reports/src/components/networking-security/ExplorerPermissionsScreen.svelte",
+			"packages/reports/src/components/networking-security/ExplorerPermissionsScreen.types.ts"
+		],
+		"generated": "packages/reports/test/h12bs4-contract-evidence/reports.component.networking-security-explorer-permissions-screen.test.ts"
+	}
 }

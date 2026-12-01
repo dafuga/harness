@@ -37,8 +37,19 @@ export const ownerBatchSchema = z.strictObject({
 });
 export const changeRequestSchema = z.strictObject({ owner: id, shape, reason: text });
 
+const assertionRow = z.strictObject({
+	title: text,
+	state: id,
+	arrange: text,
+	assert: text,
+	caseId: id.optional(),
+	call: text.optional(),
+	kind: z.enum(['state', 'error', 'default']).optional(),
+	subject: text.optional()
+});
 export const contractDraftSchema = z.strictObject({
 	contract: wantedContractSchema,
+	sourceBindings: z.strictObject({ uses: z.array(text), provides: z.array(text) }).optional(),
 	behavior: z
 		.strictObject({
 			errors: text,
@@ -55,10 +66,7 @@ export const contractDraftSchema = z.strictObject({
 		.min(1)
 		.max(20),
 	rules: z.array(text).min(1).max(20),
-	exampleTests: z
-		.array(z.strictObject({ title: text, state: id, arrange: text, assert: text }))
-		.min(1)
-		.max(30),
+	exampleTests: z.array(assertionRow).min(1).max(30),
 	requests: z.array(changeRequestSchema)
 });
 
@@ -76,6 +84,16 @@ export const arbitrationSchema = z.strictObject({
 
 export const draftChangesSchema = z.strictObject({
 	changes: z.array(z.strictObject({ id, draft: contractDraftSchema })).max(13)
+});
+
+const completeAssertionRow = assertionRow.required();
+const benchmarkDraft = contractDraftSchema.extend({
+	behavior: contractDraftSchema.shape.behavior.unwrap(),
+	sourceBindings: contractDraftSchema.shape.sourceBindings.unwrap(),
+	exampleTests: z.array(completeAssertionRow).min(1).max(30)
+});
+export const benchmarkDraftChangesSchema = z.strictObject({
+	changes: z.array(z.strictObject({ id, draft: benchmarkDraft })).max(13)
 });
 
 export const compactPlanSchema = z.strictObject({
