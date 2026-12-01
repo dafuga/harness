@@ -17,7 +17,13 @@ scripted check to run after it is deployed:
 - For each surface (Hub web, Mac app, iPhone) it raises its own test ask, labelled as a release
   canary, on a new item that never launches a session. The ask names one randomly chosen option.
 - Hub web is answered by the script in its own tab of the automation Chrome, on production, by
-  pressing that option on the "Blocked - needs you" row. A row without option buttons fails.
+  opening Tasks, opening the ask's card under "Needs you" and pressing that option in its panel.
+  An ask that opens without option buttons fails. Personal scope hides that board; the script does
+  not change the scope.
+- Chief of Staff holds a new ask as a draft that no surface shows. The script then alerts Chief of
+  Staff once for that test item and waits up to ten minutes for the release before the surface's
+  own wait starts. No release, or an ask held until 08:00 Lisbon, is not seen. The script never
+  releases an ask.
 - A surface named in `--tap` is answered by Daniel by hand. This is the only way for the Mac app
   and the iPhone.
 - A surface passes only when the Tracker then reads back its own app's `answered_by`, with
@@ -42,6 +48,7 @@ scripted check to run after it is deployed:
 
 ## Running it
 
+Run it while Chief of Staff is running and outside 22:00-08:00 Lisbon, when released asks are held.
 Run it on the computer with the automation Chrome (primary Mac) after every Hub, Mac or iPhone
 release, before the release item is marked done. Exit code 0 means all three surfaces passed; 10
 means the release item is now held; 1 means the check could not run, so nothing is proven. With

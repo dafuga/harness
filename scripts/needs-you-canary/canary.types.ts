@@ -14,12 +14,17 @@ export interface CanaryItem {
 	answered_by?: string | null;
 	answered_at?: string | null;
 	answer_option?: number | string | null;
+	/** Set while the ask is a draft that Daniel cannot see yet. */
+	review_status?: string | null;
 }
 
 /** The script's own tab on production Hub. */
 export interface CanaryWeb {
 	signedIn(): Promise<boolean>;
-	/** The labels on the needs-you row holding `marker`, or null while there is no such row. */
+	/**
+	 * Steps towards the options of the ask holding `marker` on the Tasks board. Its labels, an
+	 * empty list while its panel shows none, or null while there is no such card.
+	 */
 	row(marker: string): Promise<string[] | null>;
 	press(marker: string, label: string): Promise<boolean>;
 	reload(): Promise<void>;
