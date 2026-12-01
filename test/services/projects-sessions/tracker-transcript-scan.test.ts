@@ -99,8 +99,7 @@ async function proveAwsRotations(
 	expect
 		.soft(rotations().length, 'the replay is ignored and a different key gets its own rotation')
 		.toBe(2);
-	const ownedConfig = transcriptOnlyConfig(dirname(log), [awsOwnedId]);
-	const owningRuntime = create(ownedConfig);
+	const owningRuntime = create(transcriptOnlyConfig(dirname(log), [awsOwnedId]));
 	appendFileSync(
 		log,
 		awsExclusions
