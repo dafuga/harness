@@ -74,7 +74,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			const fixture = await hubHomeFixture(page, 'default');
 			fixture.snapshot.reminders = reminders;
-			await page.goto('/');
+			await page.goto('/?page=tasks');
 			const section = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
 			await expect(section.locator('.hh-section-count')).toHaveText('10 in the next 14 days');
 			const mine = section.getByRole('region', { name: 'Personal' });
@@ -179,7 +179,7 @@ for (const size of ['desktop', 'phone'] as const) {
 		const fixture = await hubHomeFixture(page, 'default');
 		const title = 'Plan the sample weekend away and book every sample ticket. '.repeat(7).trim();
 		fixture.snapshot.reminders = [{ ...personal[1], title }];
-		await page.goto('/');
+		await page.goto('/?page=tasks');
 		const section = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
 		const short = 'Plan the sample weekend away and book every sample ticket';
 		const row = section.getByRole('listitem');

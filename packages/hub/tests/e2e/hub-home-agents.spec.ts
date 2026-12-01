@@ -5,7 +5,7 @@ import { homeClock } from './hub-home-fixture-data';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
- * The Agents section on Home: one labelled card per agent, above Upcoming reminders, each with its
+ * The Agents section on Tasks: one labelled card per agent, above Upcoming reminders, each with its
  * status and an Open chat button. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60_000);
@@ -90,7 +90,7 @@ for (const size of ['desktop', 'phone'] as const) {
 				}
 			];
 			fixture.snapshot.reminders = [reminder];
-			await page.goto('/');
+			await page.goto('/?page=tasks');
 			const section = page.getByRole('region', { name: 'Agents', exact: true });
 			await expect(section.getByRole('heading', { name: 'Agents', level: 2 })).toBeVisible();
 			await expect(section.locator('.hh-section-count')).toHaveText('5 · 1 needs you · 2 working');

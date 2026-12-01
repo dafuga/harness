@@ -5,6 +5,7 @@ import type {
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import { captureNeedsYou } from './hub-home-capture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { openTasks } from './hub-workspace-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 const id = '77ecc6dd-7d69-4c9c-9981-2804ecc6f93c';
@@ -57,6 +58,7 @@ async function outgoingFixture(page: Page) {
 
 async function openChat(page: Page) {
 	await page.goto('/');
+	await openTasks(page);
 	await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
 	return page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
 }
