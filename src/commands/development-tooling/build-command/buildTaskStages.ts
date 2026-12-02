@@ -28,7 +28,8 @@ export async function runTaskBuild(
 		return row.result === 'pass';
 	};
 	if (!done('contracts') && !(await contracts(receipt, plan, ports, record))) return receipt;
-	if (!done('code') && !(await code(receipt, ports, record))) return receipt;
+	// The tester belongs to the worker turn, so a failed tester reruns the code stage.
+	if (!done('tester') && !(await code(receipt, ports, record))) return receipt;
 	receipt.status = 'built';
 	await save(receipt);
 	return receipt;
