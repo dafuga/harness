@@ -1,5 +1,14 @@
 // @harness-uid u_kw7hf3onif
-import type { renderedCropBoxes } from './designCropCandidates';
-
 export type CropRect = { x: number; y: number; width: number; height: number };
-export type Elements = Awaited<ReturnType<typeof renderedCropBoxes>>;
+/** One selectable row of the rendered design: a visible element, or with tag text a loose run of text inside its parent. */
+export type RenderedItem = {
+	id: string;
+	parent: string;
+	tag: string;
+	role: string;
+	label: string;
+	text: string;
+	size: string;
+	rect: CropRect;
+};
+export type Elements = RenderedItem[];

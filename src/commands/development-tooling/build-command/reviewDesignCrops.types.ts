@@ -18,7 +18,7 @@ export type Row = Label & {
 	reason: string;
 	model: string;
 	ok: boolean;
-	problem: CropProblem;
+	problem: CropProblem | 'unchecked';
 	priorFailures: string[];
 	crowded: CropRect[];
 };
