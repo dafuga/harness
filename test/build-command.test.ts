@@ -195,6 +195,8 @@ async function checkCropBoundaries(file: (name: string) => string) {
 	const review: string = (await read('step-vision-check-0-0-1.json')).inputs.prompt;
 	expect.soft(review).toContain('"contains":["h1: Inbox","button: Send"]');
 	expect.soft(review).toContain('"contains":["span: 7"]');
+	expect.soft(review).toContain('"i: m10"');
+	expect.soft(review).not.toMatch(/\d+ more/);
 }
 
 async function checkRejectedCrop(

@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px">Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div></main>'
+		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px">Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -94,6 +94,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  // The pretend reviewer sees neighbouring content only when the command lists what each crop holds.
  const judge=r=>{
   const inside=r.contains??[],beside=(...tags)=>inside.some(c=>tags.includes(c.split(':')[0]));
+  if(inside.some(c=>/ more/.test(c)))return['clipped','Reads a note about more items as content past the crop edge'];
   if(r.name==='Send button'&&wrong)return['unrelated','Wrong pictured control'];
   if(r.name==='Page title'&&(crowded||beside('button')))return['extra','Also shows the Send button'];
   if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
