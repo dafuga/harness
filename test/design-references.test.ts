@@ -9,10 +9,10 @@ const page = 'ExamplePage';
 const tried = (result: { attempts: { stage: string; model: string; outcome: string }[] }) =>
 	result.attempts.map((a) => [a.stage, a.model.split('-')[1], a.outcome].join(' '));
 
-async function draw(root: string, extra: string[] = []) {
+async function draw(root: string, extra: string[] = [], name = page) {
 	const env = await referenceProviders(root);
 	const refs = await seedReferences(root, ['ExampleDesktop.png', 'ExamplePhone.png']);
-	const args = ['design', 'page', page, '--budget-usd', '1', '--json', ...extra];
+	const args = ['design', 'page', name, '--budget-usd', '1', '--json', ...extra];
 	const run = await runHarness(
 		[...args, ...refs.flatMap((ref) => ['--reference', ref])],
 		root,
@@ -80,6 +80,27 @@ test(
 			);
 			expect((await step('step-phone-1.png')).subarray(1, 4).toString()).toBe('PNG');
 			await checkCanvas(root, result);
+		}),
+	90000
+);
+
+test(
+	'harness design page climbs when a region of the drawing differs from its reference',
+	() =>
+		withTempRepo(async ({ root }) => {
+			const { result } = await draw(root, ['--model', 'haiku'], 'RegionsPage');
+			expect(tried(result)).toEqual([
+				'desktop haiku check failed',
+				'desktop sonnet check failed',
+				'desktop opus passed',
+				'phone haiku check failed',
+				'phone sonnet passed'
+			]);
+			const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
+			// A card filled another colour than the reference's card, where the card is.
+			expect(reasons[0]).toContain("lacks the reference's fill rgb(200,220,250)");
+			expect(reasons[1]).toContain('3 empty boxes stand where icons belong');
+			expect(reasons[3]).toContain('"Needs you" touches "Delta"');
 		}),
 	90000
 );

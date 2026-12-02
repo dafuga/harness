@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-02T23:40:31.210Z","name":"ex5yh1-design-regions","goal":"harness design page fails a drawing whose regions differ from its reference: a card filled another colour, empty boxes where icons belong, a chip touching its label","template":"bug-fix","templateLineage":["bug-fix"]}

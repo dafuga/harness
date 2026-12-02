@@ -19,7 +19,10 @@ function chunk(type: string, data: Buffer) {
 	return out;
 }
 
-/** A plain PNG of a real size, standing in for a reference picture a person approved. */
+/**
+ * A PNG of a real size, standing in for a reference picture a person approved: a light grey page
+ * with one blue card from 10% to 60% of its width and 20% to 50% of its height.
+ */
 export function referencePng(width: number, height: number) {
 	const header = Buffer.alloc(13);
 	header.writeUInt32BE(width, 0);
@@ -27,7 +30,13 @@ export function referencePng(width: number, height: number) {
 	header.set([8, 2, 0, 0, 0], 8);
 	// Each row is a filter byte of zero and then its light grey pixels.
 	const rows = Buffer.alloc((width * 3 + 1) * height, 0xee);
-	for (let row = 0; row < height; row++) rows[row * (width * 3 + 1)] = 0;
+	for (let row = 0; row < height; row++) {
+		const at = row * (width * 3 + 1);
+		rows[at] = 0;
+		if (row < Math.floor(height * 0.2) || row >= Math.floor(height * 0.5)) continue;
+		for (let x = Math.floor(width * 0.1); x < Math.floor(width * 0.6); x++)
+			rows.set([200, 220, 250], at + 1 + x * 3);
+	}
 	return Buffer.concat([
 		Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
 		chunk('IHDR', header),
@@ -52,7 +61,9 @@ export async function seedReferences(root: string, names: string[]) {
  * way real calls do: Haiku breaks a canvas rule on desktop (a script) and draws the phone wider
  * than its artboard; Sonnet draws the light desktop dark and its phone call ends without a result. It also logs whether the command
  * still has its browser open, because a provider request made after the browser closed in the
- * same process never reaches the provider. A long answer only reaches the context meter as
+ * same process never reaches the provider. For RegionsPage it instead draws what a whole-picture
+ * comparison lets through: Haiku fills the desktop card white and puts a phone chip against its
+ * label, and Sonnet draws empty boxes where the desktop icons belong. A long answer only reaches the context meter as
  * partial stream events, so it reports them only when asked for them.
  */
 export async function referenceProviders(root: string) {
@@ -71,13 +82,17 @@ const browser=/chrom|headless/i.test(spawnSync('pgrep',['-lP',String(process.ppi
 appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout,size,partial,browser,images:images.map(i=>i.source.media_type),page:prompt.includes('ExamplePage'),tokens:prompt.includes('--fixture-token'),feedback:prompt.includes('Correct the measured validation failure')})+'\\n');
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
-if(layout==='phone'&&model.includes('sonnet'))process.exit(1);
+const regions=prompt.includes('RegionsPage'),on=(l,m)=>layout===l&&model.includes(m);
+if(!regions&&on('phone','sonnet'))process.exit(1);
 const label=layout==='desktop'?'Desktop':'Phone';
 let body='<h1 style="color:var(--ink)">'+label+'</h1><p>An example page drawn from its approved reference picture.</p>';
-if(layout==='desktop'&&model.includes('haiku'))body+='<script>1</script>';
-if(layout==='phone'&&model.includes('haiku'))body+='<div style="width:900px">A row that is far too wide</div>';
-const paper=layout==='desktop'&&model.includes('sonnet')?'#0b1220':'#eeeeee';
-const html='<!doctype html><html><head><meta name="artboard-size" content="'+size+'"><style>:root{--ink:#111;--paper:'+paper+'}:root[data-theme="dark"]{--ink:#eee}body{background:var(--paper)}</style></head><body>'+body+'</body></html>';
+if(!regions&&on('desktop','haiku'))body+='<script>1</script>';
+if(!regions&&on('phone','haiku'))body+='<div style="width:900px">A row that is far too wide</div>';
+body+='<div style="position:absolute;left:10%;top:20%;width:50%;height:30%;background:'+(regions&&on('desktop','haiku')?'#ffffff':'rgb(200,220,250)')+'"></div>';
+if(regions&&on('desktop','sonnet'))body+='<i class="box"></i><i class="box"></i><i class="box"></i>';
+if(regions&&on('phone','haiku'))body+='<p><span style="background:#fdd;padding:2px 6px">Needs you</span><span>Delta</span></p>';
+const paper=!regions&&on('desktop','sonnet')?'#0b1220':'#eeeeee';
+const html='<!doctype html><html><head><meta name="artboard-size" content="'+size+'"><style>:root{--ink:#111;--paper:'+paper+'}:root[data-theme="dark"]{--ink:#eee}body{background:var(--paper)}.box{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}</style></head><body>'+body+'</body></html>';
 const cost=model.includes('haiku')?0.01:model.includes('sonnet')?0.05:0.2;
 console.log(JSON.stringify({type:'result',structured_output:{title:'Example: '+layout,html},total_cost_usd:cost,modelUsage:{[model]:{}}}));`,
 		{ mode: 0o755 }
