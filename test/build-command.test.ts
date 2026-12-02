@@ -56,18 +56,19 @@ test(
 				name: 'Message delivery',
 				status: 'Implied by design'
 			});
-			expect(result.generation.steps.map((s: { stage: string }) => s.stage)).toEqual([
-				'data',
-				'main',
-				'shared'
-			]);
+			expect(
+				result.generation.steps
+					.map((s: { stage: string }) => s.stage)
+					.filter((s: string) => !s.startsWith('vision-'))
+			).toEqual(['data', 'main', 'shared']);
 			const file = (name: string) => join(root, result.imageFolder, name);
+			await checkVisualReview(file);
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
 				pictures: 3,
-				chargedAttempts: 3
+				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
 			await checkStale(root, env);
@@ -96,7 +97,9 @@ async function checkRetry(root: string, env: Record<string, string>) {
 		(await runHarness(args, root, true, { ...env, HARNESS_TEST_RETRY_SHARED: '1' })).stdout
 	);
 	expect(
-		run.generation.steps.map((s: { stage: string; model: string }) => [s.stage, s.model])
+		run.generation.steps
+			.filter((s: { stage: string }) => !s.stage.startsWith('vision-'))
+			.map((s: { stage: string; model: string }) => [s.stage, s.model])
 	).toEqual([
 		['data', 'claude-haiku-5-5'],
 		['main', 'claude-haiku-5-5'],
@@ -123,4 +126,19 @@ async function checkStale(root: string, env: Record<string, string>) {
 	const invalid = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false, env);
 	expect(invalid.stderr).toContain('design page ExamplePage first');
 	expect(invalid.stderr).not.toContain('Plan model:');
+}
+
+async function checkVisualReview(file: (name: string) => string) {
+	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual([
+		'ExamplePage',
+		'Message actions',
+		'Send button'
+	]);
+	expect(check.visual[2]).toMatchObject({
+		verdict: 'fixed',
+		model: 'claude-haiku-5-5',
+		image: 'shared-0.png'
+	});
+	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);
 }

@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main><button data-unit="SOURCE_CANARY">Send</button></main>'
+		'<meta name="artboard-size" content="400x200"><main style="width:200px;height:100px;border:2px solid black"><button style="margin:8px" data-unit="SOURCE_CANARY">Send</button></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -81,7 +81,7 @@ if(prompt.startsWith('Step 1.')&&images.length===1){
 }else if(prompt.startsWith('Step 2.')&&prompt.includes('Message delivery')&&images.length===1){
  output={sections:[{name:'Message actions',description:'Actions for this message.',box}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')&&images.length===3){
- output={components:[{name:'Send button',description:'Send the message.',cropOf:'Message actions',usedBy:['Message actions'],decision:'reuse',library:'Action button',box}]};
+ output={components:[{name:'Send button',description:'Send the message.',cropOf:'Message actions',usedBy:['Message actions'],decision:'reuse',library:'Action button',box:{left:700,top:700,right:900,bottom:900}}]};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
