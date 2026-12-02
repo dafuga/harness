@@ -3,9 +3,14 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
-const page = 'reports.component.example-page';
-const row = 'reports.component.example-row';
-const caller = 'reports.component.example-list';
+import {
+	artboard,
+	page,
+	row,
+	caller,
+	seedPage,
+	writeComposition
+} from './support/build-plan-fixture';
 
 test(
 	'plan reads a pinned page component and its callers without changing the checkout',
@@ -33,9 +38,8 @@ test(
 			git('commit', '-qm', 'request');
 			const before = git('show-ref');
 			const plan = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root);
-			expect(plan.stdout).toContain('Will build');
-			expect(plan.stdout).toMatch(/Example page\s*\| page part/);
-			expect(plan.stdout).toContain('Reused unchanged');
+			expect(plan.stdout).toContain('A visual plan needs a target artboard');
+			expect(plan.stdout.split('Non-visual modules')[0]).not.toContain('|');
 			expect(plan.stdout).not.toMatch(/reports\.component|specification\//);
 			const full = JSON.parse(
 				(await runHarness(['build', 'page', 'ExamplePage', '--plan', '--json'], root)).stdout
@@ -50,54 +54,24 @@ test(
 				})
 			);
 			const fresh = await runHarness(['build', 'component', 'NewCard', '--plan'], root);
-			expect(fresh.stdout).toContain('Create the requested part.');
+			expect(fresh.stdout).toContain('New card. A visual plan needs a target artboard');
 			expect(git('show-ref')).toEqual(before);
 			expect(git('status', '--porcelain')).toBe('');
 		}),
 	30000
 );
 
-async function cardManifest() {
-	return JSON.parse(
-		await readFile(
-			new URL(
-				'../specification/units/reports.component.explorer-ui-explorer-kit-card.json',
-				import.meta.url
-			),
-			'utf8'
-		)
-	);
-}
-
-async function seedPage(root: string) {
-	const registry = join(root, 'specification/units');
-	await mkdir(registry, { recursive: true });
-	const template = await cardManifest();
-	for (const [id, name, edges] of [
-		[page, 'ExamplePage', [row]],
-		[row, 'Row', []],
-		[caller, 'List', [page]]
-	] as const) {
-		const manifest = {
-			...template,
-			id,
-			title: name,
-			owns: { source: ['src/components/' + name + '.svelte'], symbols: [name] },
-			dependencies: edges.map((unit) => ({ unit, via: 'import', origin: 'derived' }))
-		};
-		await writeFile(join(registry, id + '.json'), JSON.stringify(manifest));
-	}
-}
-
 test(
 	'page plans place sections beneath the page and list nested shared components',
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			await seedPage(root);
+			await mkdir(join(root, 'designs/example'), { recursive: true });
+			await writeFile(join(root, artboard), '<main>Page</main>');
 			git('add', '.');
 			git('commit', '-qm', 'catalog');
 			const revision = git('rev-parse', 'HEAD');
-			await writeComposition(root, revision);
+			await writeComposition(root, revision, git);
 			git('add', '.');
 			git('commit', '-qm', 'page plan');
 			const run = (...args: string[]) =>
@@ -123,74 +97,61 @@ test(
 					})
 				])
 			);
-			const output = (await run()).stdout;
-			const shared = output.split('\nShared components\n')[1].split('\nCost\n')[0];
 			expect(
-				shared
-					.split('\n')
-					.filter((line) => line.includes('[View]'))
-					.map((line) =>
-						line
-							.split('|')
-							.slice(0, 3)
-							.map((cell) => cell.trim())
-							.join(' / ')
-					)
-			).toMatchInlineSnapshot(`
-				[
-				  "Agent chip / new / Settings section",
-				  "Row / existing / reuse / Example page, Agent chip",
-				]
-			`);
-			expect(shared).not.toMatch(/^Settings section\s*\|/m);
+				result.modules.find((part: { id: string }) => part.id === caller)?.image
+			).toBeUndefined();
+			const output = (await run()).stdout;
+			assertReviewTables(output);
+			await verifyCropRejections(root, git);
 		}),
 	30000
 );
 
-async function writeComposition(root: string, sourceRevision: string) {
-	const folder = 'specification/evidence/build-plans/example';
-	const spec = join(root, 'specification/features/planned');
-	await mkdir(spec, { recursive: true });
-	await mkdir(join(root, folder), { recursive: true });
+function assertReviewTables(output: string) {
+	const [visual, nonVisual] = output.split('\nNon-visual modules\n');
+	expect(visual).not.toContain('Example data');
+	expect(nonVisual).toMatch(/Example data\s*\|.*\| Row\s*\| reuse/);
+	expect(nonVisual).not.toContain('Image');
+	const shared = visual.split('\nShared components\n')[1];
+	expect(
+		shared
+			.split('\n')
+			.filter((line) => line.includes('[View]'))
+			.map((line) =>
+				line
+					.split('|')
+					.slice(0, 3)
+					.map((cell) => cell.trim())
+					.join(' / ')
+			)
+	).toMatchInlineSnapshot(`
+				[
+				  "Agent chip / new / Settings section",
+				  "Row / existing / reuse / Agent chip",
+				]
+			`);
+	expect(shared).not.toMatch(/^Settings section\s*\|/m);
+}
+
+async function verifyCropRejections(root: string, git: (...args: string[]) => string) {
+	const input = join(root, 'specification/features/planned/example.md');
+	const original = await readFile(input, 'utf8');
 	await writeFile(
-		join(root, folder, 'example.png'),
-		Buffer.from(
-			'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+cL9sAAAAASUVORK5CYII=',
-			'base64'
+		input,
+		original.replace('buildKind: page', 'buildKind: page\nbuildUnits: ["another.page"]')
+	);
+	git('commit', '-qam', 'off-page change');
+	const offPage = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
+	expect(offPage.stderr).toContain('Missing target-page crop for proposed change: another.page');
+	await writeFile(input, original);
+	await writeFile(
+		input,
+		(await readFile(input, 'utf8')).replace(
+			'reviewArtboard: ' + artboard,
+			'reviewArtboard: designs/example/Elsewhere.html'
 		)
 	);
-	await writeFile(
-		join(spec, 'example.md'),
-		[
-			'---',
-			'buildKind: page',
-			'buildTarget: ExamplePage',
-			'buildTargetUnit: ' + page,
-			'sourceRevision: ' + sourceRevision,
-			'---'
-		].join('\n')
-	);
-	const image = 'example.png';
-	const parts = {
-		[page]: { image, uses: ['example.section'] },
-		'example.section': {
-			image,
-			name: 'Settings section',
-			pattern: 'section',
-			change: 'Show page settings.',
-			uses: ['example.chip']
-		},
-		'example.chip': {
-			image,
-			name: 'Agent chip',
-			pattern: 'chip',
-			change: 'Show the chosen agent.',
-			uses: [row]
-		},
-		[row]: { image, pattern: 'row' }
-	};
-	await writeFile(
-		join(spec, 'example.plan.json'),
-		JSON.stringify({ folder, sourceRevision, designRevision: sourceRevision, parts })
-	);
+	git('commit', '-qam', 'different target board');
+	const refused = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
+	expect(refused.stderr).toContain('does not match the target artboard');
 }

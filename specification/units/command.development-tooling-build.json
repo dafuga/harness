@@ -11,6 +11,7 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
@@ -27,16 +28,19 @@
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/planBuild.ts",
-			"src/commands/development-tooling/build-command/previewBuild.ts"
+			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
 			"BuildCommand",
 			"BuildCommand.register",
 			"approvedBuildDesign",
+			"buildDataModules",
 			"routeBuildDesign",
 			"buildInventory",
 			"formatBuildPlan",
 			"buildPlanDetails",
+			"validatePictures",
 			"buildPlanInput",
 			"stagePlan",
 			"buildRequest",
@@ -65,7 +69,8 @@
 			"mockStageAdapter",
 			"pageComposition",
 			"planBuild",
-			"previewBuild"
+			"previewBuild",
+			"visibleBuildPictures"
 		]
 	},
 	"contract": {
@@ -95,6 +100,30 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "buildDataModules.entries",
+				"type": "ContractEntry[]",
+				"required": true,
+				"description": "Registered active units at the pinned source revision."
+			},
+			{
+				"name": "buildDataModules.roots",
+				"type": "{ id: string; title: string }[]",
+				"required": true,
+				"description": "Components on this page whose dependencies populate the review table."
+			},
+			{
+				"name": "buildDataModules.bindings",
+				"type": "Record<string, DataBinding>",
+				"required": true,
+				"description": "Reviewed plain names and runtime data consumers from the committed page request."
+			},
+			{
+				"name": "buildDataModules.changes",
+				"type": "string[]",
+				"required": true,
+				"description": "Units explicitly proposed for implementation or adaptation in this request."
 			},
 			{
 				"name": "routeBuildDesign.receipt",
@@ -144,8 +173,8 @@
 				"name": "formatBuildPlan.design",
 				"type": "Approved",
 				"required": false,
-				"description": "Verified committed artboards and the decision that approved their source.",
-				"default": "undefined"
+				"default": "undefined",
+				"description": "Verified committed artboards and the decision that approved their source."
 			},
 			{
 				"name": "buildPlanDetails.base",
@@ -163,15 +192,27 @@
 				"name": "buildPlanDetails.input",
 				"type": "string",
 				"required": false,
-				"description": "Optional path of the committed feature request whose companion describes the review.",
-				"default": "undefined"
+				"default": "undefined",
+				"description": "Optional path of the committed feature request whose companion describes the review."
 			},
 			{
 				"name": "buildPlanDetails.root",
-				"type": "unknown",
+				"type": "string",
 				"required": false,
-				"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory.",
-				"default": "process.cwd()"
+				"default": "process.cwd()",
+				"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory."
+			},
+			{
+				"name": "validatePictures.details",
+				"type": "Awaited<ReturnType<typeof buildPlanDetails>>",
+				"required": true,
+				"description": "Reviewed artboard, page data bindings and verified image filenames for the target."
+			},
+			{
+				"name": "validatePictures.declared",
+				"type": "string[]",
+				"required": true,
+				"description": "Unit identifiers proposed for implementation by the committed page request."
 			},
 			{
 				"name": "buildPlanInput.tree",
@@ -442,6 +483,30 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "visibleBuildPictures.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed build tree containing the request, image manifest and crops."
+			},
+			{
+				"name": "visibleBuildPictures.input",
+				"type": "string",
+				"required": true,
+				"description": "Path to the committed feature request naming the review artboard."
+			},
+			{
+				"name": "visibleBuildPictures.review",
+				"type": "{ folder: string; designRevision: string; artboard?: string }",
+				"required": true,
+				"description": "Evidence folder, target artboard and immutable design revision declared in the plan."
+			},
+			{
+				"name": "visibleBuildPictures.root",
+				"type": "string",
+				"required": true,
+				"description": "Git checkout containing the review revision and target design."
 			}
 		],
 		"outputs": [
@@ -602,9 +667,53 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "Design approval resolution failed",
 						"type": "thrown",
 						"description": "Invalid tracker decision, missing Git object, or mismatch in approved canvas or artboard bytes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildDataModules",
+				"inputs": [
+					{
+						"name": "buildDataModules.entries",
+						"type": "ContractEntry[]",
+						"required": true,
+						"description": "Registered active units at the pinned source revision."
+					},
+					{
+						"name": "buildDataModules.roots",
+						"type": "{ id: string; title: string }[]",
+						"required": true,
+						"description": "Components on this page whose dependencies populate the review table."
+					},
+					{
+						"name": "buildDataModules.bindings",
+						"type": "Record<string, DataBinding>",
+						"required": true,
+						"description": "Reviewed plain names and runtime data consumers from the committed page request."
+					},
+					{
+						"name": "buildDataModules.changes",
+						"type": "string[]",
+						"required": true,
+						"description": "Units explicitly proposed for implementation or adaptation in this request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDataModules",
+						"type": "Page data module rows",
+						"description": "Plain name, responsibility, page callers and build, adapt or reuse status for each data dependency."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A reviewed data binding has an unknown module, a visual unit kind, or no known page consumer."
 					}
 				],
 				"errorStatus": "declared"
@@ -700,8 +809,8 @@
 						"name": "formatBuildPlan.design",
 						"type": "Approved",
 						"required": false,
-						"description": "Verified committed artboards and the decision that approved their source.",
-						"default": "undefined"
+						"default": "undefined",
+						"description": "Verified committed artboards and the decision that approved their source."
 					}
 				],
 				"outputs": [
@@ -733,15 +842,15 @@
 						"name": "buildPlanDetails.input",
 						"type": "string",
 						"required": false,
-						"description": "Optional path of the committed feature request whose companion describes the review.",
-						"default": "undefined"
+						"default": "undefined",
+						"description": "Optional path of the committed feature request whose companion describes the review."
 					},
 					{
 						"name": "buildPlanDetails.root",
-						"type": "unknown",
+						"type": "string",
 						"required": false,
-						"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory.",
-						"default": "process.cwd()"
+						"default": "process.cwd()",
+						"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory."
 					}
 				],
 				"outputs": [
@@ -756,6 +865,38 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "The source revision differs or a declared picture or caller cannot be resolved."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "validatePictures",
+				"inputs": [
+					{
+						"name": "validatePictures.details",
+						"type": "Awaited<ReturnType<typeof buildPlanDetails>>",
+						"required": true,
+						"description": "Reviewed artboard, page data bindings and verified image filenames for the target."
+					},
+					{
+						"name": "validatePictures.declared",
+						"type": "string[]",
+						"required": true,
+						"description": "Unit identifiers proposed for implementation by the committed page request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "validatePictures",
+						"type": "void",
+						"description": "Validation completes when every proposed visual change has a target-page crop."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A proposed visual change has no verified picture of the target artboard."
 					}
 				],
 				"errorStatus": "declared"
@@ -1414,6 +1555,50 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "The inventory reports invalid revisions, malformed registries or ambiguous names."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "visibleBuildPictures",
+				"inputs": [
+					{
+						"name": "visibleBuildPictures.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed build tree containing the request, image manifest and crops."
+					},
+					{
+						"name": "visibleBuildPictures.input",
+						"type": "string",
+						"required": true,
+						"description": "Path to the committed feature request naming the review artboard."
+					},
+					{
+						"name": "visibleBuildPictures.review",
+						"type": "{ folder: string; designRevision: string; artboard?: string }",
+						"required": true,
+						"description": "Evidence folder, target artboard and immutable design revision declared in the plan."
+					},
+					{
+						"name": "visibleBuildPictures.root",
+						"type": "string",
+						"required": true,
+						"description": "Git checkout containing the review revision and target design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleBuildPictures",
+						"type": "Promise<Set<string>>",
+						"description": "Filenames of verified crops from the selected artboard, or an empty set when none is selected."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects a mismatched artboard, design revision, image hash or evidence filename."
 					}
 				],
 				"errorStatus": "declared"

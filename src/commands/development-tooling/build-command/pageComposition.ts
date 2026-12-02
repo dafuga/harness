@@ -17,7 +17,6 @@ export function pageComposition(target: string, entries: ContractEntry[], bindin
 	const uses = new Map<string, Set<string>>();
 	const scope = new Set<string>();
 	const visited = new Set<string>();
-	const incomingImage = new Map<string, string>();
 	const queue = [target];
 	for (const id of queue) {
 		if (visited.has(id)) continue;
@@ -27,19 +26,18 @@ export function pageComposition(target: string, entries: ContractEntry[], bindin
 			const callers = uses.get(next) ?? new Set<string>();
 			callers.add(id);
 			uses.set(next, callers);
-			const image = bindings[id]?.image ?? incomingImage.get(id);
-			if (image && !incomingImage.has(next)) incomingImage.set(next, image);
 			queue.push(next);
 		}
 	}
-	return { scope, uses, incomingImage, placement: placements(target, byId, bindings) };
+	return { scope, uses, placement: placements(target, byId, bindings) };
 }
 
 function componentUses(id: string, byId: Map<string, ContractEntry>, bindings: Bindings) {
 	const explicit = bindings[id]?.uses ?? [];
-	for (const dependency of explicit) {
-		if (!byId.has(dependency) && !bindings[dependency]?.change)
-			throw new ExpectedCliError('Unknown component in the proposed composition: ' + dependency);
+	for (const id of explicit) {
+		const declared = bindings[id];
+		if (!byId.has(id) && !(declared && (declared.change || declared.fromPlan)))
+			throw new ExpectedCliError('Unknown component in the proposed composition: ' + id);
 	}
 	const catalog = byId.get(id)?.manifest.dependencies ?? [];
 	return new Set([

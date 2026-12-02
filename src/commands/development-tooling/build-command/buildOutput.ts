@@ -40,13 +40,13 @@ function users(parts: Part[], plan: Plan) {
 	const names = new Set<string>();
 	for (const part of parts) {
 		for (const caller of part.callers) {
+			if (part.visualCallers.length && !part.visualCallers.includes(caller.id)) continue;
 			const row = plan.modules.find((candidate) => candidate.id === caller.id);
-			names.add(row ? partName(row) : display(caller.title, caller.kind));
+			if (row) names.add(partName(row));
 		}
-		if (part.externalCaller) names.add(part.externalCaller.title);
 	}
 	const first = [...names].slice(0, 5).join(', ');
-	return names.size > 5 ? first + ', +' + (names.size - 5) + ' more' : first || 'Entry point';
+	return names.size > 5 ? first + ', +' + (names.size - 5) + ' more' : first || 'Target page';
 }
 
 function wrap(cell: string, width: number) {
@@ -80,42 +80,24 @@ function table(headers: string[], rows: string[][], limits: number[]) {
 	].join('\n');
 }
 
-function costs(plan: Plan, count: number) {
-	const money = (perModule: number) => '~$' + (perModule * count).toFixed(2);
-	const rows = [
-		['Planning', 'Script', '$0 (actual)'],
-		[
-			'Design',
-			plan.approvedInput ? 'Approved artboards' : 'Design router',
-			plan.approvedInput ? '$0' : 'Depends on design tier'
-		],
-		['Contracts', 'Sonnet + Opus review', money(0.122)],
-		['Examples', 'Haiku + row-level Sonnet', money(0.032)],
-		['Implementation', 'Haiku', money(0.0045)],
-		['Contract tests', 'Shared tester', '$0 in model calls']
-	];
-	return table(['Stage', 'Model', 'Estimate'], rows, [17, 27, 25]);
-}
-
 export function formatBuildPlan(plan: Plan, design?: Approved) {
-	const build = plan.modules.filter((part) => part.builder);
-	const reuse = plan.modules.filter((part) => !part.builder);
-	const atoms = reuse.filter((part) => /\/atoms\/(?:Html|Svg)/i.test(part.source ?? ''));
-	const { built, kept, shared, images } = planRows(plan, build, reuse, atoms);
-	const cost =
-		plan.approvedInput && plan.kind === 'page'
-			? 'about $' +
-				(build.length * (0.122 + 0.032 + 0.0045)).toFixed(2) +
-				' before overhead and retries'
-			: estimate(plan.estimatedUsd);
-	const summary = `${partName(plan.modules[0])}: Haiku would implement ${build.length} parts and reuse ${reuse.length} unchanged. Estimated build: ${cost}.`;
-	const designSummary = design
-		? [
-				'Design review: ' +
-					design.design.artboards.length +
-					' approved artboards reused. Design spend $0.'
-			]
-		: [];
+	const visible = plan.modules.filter(
+		(part) => part.visible && ['component', 'page'].includes(part.kind)
+	);
+	const data = nonVisualTable(plan);
+	if (!visible.length)
+		return (
+			partName(plan.modules[0]) +
+			'. A visual plan needs a target artboard and verified component crops. Use --json to inspect the module map.\n\n' +
+			data
+		);
+	const view = { ...plan, modules: visible };
+	const build = visible
+		.filter((part) => part.builder)
+		.sort((a, b) => Number(a.ownership === 'shared') - Number(b.ownership === 'shared'));
+	const reuse = visible.filter((part) => !part.builder);
+	const { built, kept, shared, images } = planRows(view, build, reuse);
+	const { summary, designSummary, planned } = planSummary(plan, build, reuse, design);
 	return [
 		summary,
 		plan.responsibility ?? '',
@@ -124,7 +106,7 @@ export function formatBuildPlan(plan: Plan, design?: Approved) {
 		'Will build',
 		table(['Part', 'Kind', 'What changes', 'Used by', 'Image'], built, [20, 13, 37, 28, 12]),
 		'',
-		'Reused unchanged',
+		planned ? 'Reused components' : 'Reused unchanged',
 		table(['Part', 'Kind', 'Used by', 'Image'], kept, [27, 16, 54, 12]),
 		'',
 		'Shared components',
@@ -132,58 +114,84 @@ export function formatBuildPlan(plan: Plan, design?: Approved) {
 			? [table(['Part', 'Status', 'Used by', 'Image'], shared, [25, 20, 47, 12])]
 			: ['None identified in the available contracts.']),
 		'',
-		...(atoms.length
-			? [
-					'Shared HTML/SVG elements: ' +
-						atoms.map((part) => part.title.replace(/^(Html|Svg)/, '')).join(', '),
-					''
-				]
+		...(plan.openedFrom ? ['Opened from: ' + plan.openedFrom + '.'] : []),
+		...(reuse.some((p) => p.fromPlan)
+			? ['The shared parts marked “planned reuse” depend on the detail plan being implemented.']
 			: []),
-		'Cost',
-		costs(plan, build.length),
 		...images,
 		'',
-		'Daniel, approve this scope or name a change. After approval, Sonnet prepares the contracts and Haiku implements the agreed changes.'
+		'Daniel, approve this scope or name a change. After approval, Sonnet prepares the contracts and Haiku implements the agreed changes.',
+		'',
+		data
 	].join('\n');
 }
 
-function planRows(plan: Plan, build: Part[], reuse: Part[], atoms: Part[]) {
+function planRows(plan: Plan, build: Part[], reuse: Part[]) {
 	const files = [...new Set(plan.modules.flatMap((p) => (p.image ? [p.image] : [])))];
 	const picture = (p: Part) =>
 		p.image ? '[View][P' + (1 + files.indexOf(p.image)) + ']' : 'Pending';
 	const built = build.map((p) => [partName(p), role(p), p.change, users([p], plan), picture(p)]);
-	const kept = reuse
-		.filter((p) => !atoms.includes(p))
-		.map((p) => [partName(p), role(p), users([p], plan), picture(p)]);
-	if (atoms.length)
-		kept.push([
-			atoms.length + ' HTML/SVG elements',
-			'building blocks',
-			users(atoms, plan),
-			picture(atoms[0])
-		]);
+	const kept = reuse.map((p) => [
+		partName(p),
+		p.fromPlan ? 'shared / planned' : role(p),
+		users([p], plan),
+		picture(p)
+	]);
 	const images = plan.imageFolder
 		? [
 				'',
 				'Pictures: ' + plan.imageFolder,
-				'Images for data, helpers, styles and HTML/SVG elements show their visible use.',
+				'Every picture is a crop of ' + plan.artboard?.split('/').at(-1) + '.',
 				...files.map((file, i) => '[P' + (i + 1) + ']: ' + plan.imageBase + '/' + file)
 			]
 		: [];
 	const shared = plan.modules
-		.filter((part) => part.ownership === 'shared' && !atoms.includes(part))
+		.filter((part) => part.ownership === 'shared')
 		.map((part) => [partName(part), sharedStatus(part), users([part], plan), picture(part)]);
-	if (atoms.length)
-		shared.push([
-			atoms.length + ' HTML/SVG elements',
-			'existing / reuse',
-			users(atoms, plan),
-			picture(atoms[0])
-		]);
 	return { built, kept, shared, images };
 }
 
 function sharedStatus(part: Part) {
+	if (part.fromPlan) return 'planned reuse';
 	if (part.status === 'new') return 'new';
 	return part.builder ? 'existing / adapt' : 'existing / reuse';
+}
+
+function nonVisualTable(plan: Plan) {
+	const rows = plan.dataModules.map((m) => [
+		m.name.includes(' ') ? m.name : display(m.name),
+		m.description,
+		m.usedBy.map((name) => (name.includes(' ') ? name : display(name))).join(', '),
+		m.status
+	]);
+	return (
+		'Non-visual modules\n' +
+		(rows.length
+			? table(['Module', 'What it does', 'Used by', 'Status'], rows, [24, 45, 43, 8])
+			: 'No page data dependencies found in the available contracts.')
+	);
+}
+
+function planSummary(plan: Plan, build: Part[], reuse: Part[], design: Approved | undefined) {
+	const cost =
+		plan.approvedInput && plan.kind === 'page'
+			? 'about $' +
+				(build.length * (0.122 + 0.032 + 0.0045)).toFixed(2) +
+				' before overhead and retries'
+			: estimate(plan.estimatedUsd);
+
+	const planned = reuse.filter((part) => part.fromPlan).length;
+	const reuseSummary = planned
+		? `reuse ${reuse.length - planned} existing parts and ${planned} parts proposed in the detail plan`
+		: `reuse ${reuse.length} unchanged`;
+	const summary = `${partName(plan.modules[0])}: Haiku would implement ${build.length} visible parts and ${reuseSummary}. Estimated build: ${cost}.`;
+	const designSummary = design
+		? [
+				'Design review: ' +
+					design.design.artboards.length +
+					(design.design.artboards.length === 1 ? ' approved artboard' : ' approved artboards') +
+					' reused. Design spend $0.'
+			]
+		: [];
+	return { summary, designSummary, planned };
 }

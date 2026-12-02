@@ -8,10 +8,11 @@ import { toKebabCase } from '../../../helpers/strings/case';
 import { UnitRegistryRepository } from '../../../repositories/verification-evidence/UnitRegistryRepository';
 import { mapContracts } from '../contracts-command/mapContracts';
 import type { ContractEntry } from '../contracts-command/contracts.types';
+import { buildDataModules } from './buildDataModules';
 import { buildEstimate } from './buildStages';
 import { buildInventory } from './buildInventory';
 import { pageComposition } from './pageComposition';
-import { buildPlanDetails } from './buildPlanDetails';
+import { buildPlanDetails, validatePictures } from './buildPlanDetails';
 import { buildPlanInput } from './buildPlanInput';
 import type { BuildKind } from './buildStages.types';
 
@@ -77,21 +78,31 @@ function renderPlan(plan: PlanScope) {
 		const unit = byId.get(id);
 		const binding = bindings[id];
 		const callers = moduleCallers(id, plan, composition);
-		const picture =
-			binding?.image ??
-			composition.incomingImage.get(id) ??
-			callers.map((c) => bindings[c.id]?.image).find(Boolean);
+		const visible = Boolean(binding && plan.details?.visiblePictures.has(binding.image));
 		return {
 			...moduleRecord(id, unit, plan),
 			...composition.placement(id),
 			callers,
-			image: picture,
+			visualCallers: Object.entries(bindings)
+				.filter(([, part]) => part.uses.includes(id))
+				.map(([key]) => key),
+			image: visible ? binding.image : undefined,
+			visible,
+			fromPlan: binding?.fromPlan,
 			externalCaller: binding?.caller,
 			change: binding?.change ?? unit?.responsibility ?? 'Create the requested part.'
 		};
 	});
 	return {
 		mode: 'plan' as const,
+		dataModules: buildDataModules(
+			plan.entries,
+			modules.filter(
+				(p) => p.id === plan.target || (plan.details?.artboard ? p.visible : p.kind === 'component')
+			),
+			plan.details?.data ?? {},
+			plan.declared
+		),
 		kind: plan.kind,
 		name: plan.name,
 		target: plan.target,
@@ -101,6 +112,8 @@ function renderPlan(plan: PlanScope) {
 		input: plan.input,
 		imageBase: plan.details?.imageBase,
 		imageFolder: plan.details?.folder,
+		artboard: plan.details?.artboard,
+		openedFrom: plan.details?.openedFrom,
 		approvedInput: plan.approvedInput,
 		estimatedUsd: buildEstimate(plan.kind),
 		costUsd: 0,
@@ -185,6 +198,7 @@ function planScope(
 		.filter(([, part]) => part.change)
 		.map(([id]) => id);
 	const declared = [...new Set([target, ...(input?.buildUnits ?? []), ...changes])];
+	validatePictures(details, declared);
 	const reuse = input?.reuseUnits ?? [];
 	validateReuse(reuse, declared, entries);
 	const map = mapContracts(
