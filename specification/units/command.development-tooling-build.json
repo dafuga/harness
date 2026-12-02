@@ -78,8 +78,8 @@
 				"name": "buildInventory.root",
 				"type": "string",
 				"required": false,
-				"description": "Project directory from which Git resolves the revision. Defaults to the current directory.",
-				"default": "process.cwd()"
+				"default": "process.cwd()",
+				"description": "Project directory from which Git resolves the revision. Defaults to the current directory."
 			},
 			{
 				"name": "buildInventory.revision",
@@ -153,8 +153,8 @@
 				"name": "resolveBuildItem.from",
 				"type": "string",
 				"required": false,
-				"description": "Existing tracker item ID. If omitted, match an open build request or create one.",
-				"default": null
+				"default": null,
+				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
 				"name": "startLiveBuild.kind",
@@ -208,8 +208,8 @@
 				"name": "writeLiveReceipt.previous",
 				"type": "string",
 				"required": false,
-				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt.",
-				"default": null
+				"default": null,
+				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
 			},
 			{
 				"name": "startBuild.kind",
@@ -443,8 +443,8 @@
 						"name": "buildInventory.root",
 						"type": "string",
 						"required": false,
-						"description": "Project directory from which Git resolves the revision. Defaults to the current directory.",
-						"default": "process.cwd()"
+						"default": "process.cwd()",
+						"description": "Project directory from which Git resolves the revision. Defaults to the current directory."
 					},
 					{
 						"name": "buildInventory.revision",
@@ -612,8 +612,8 @@
 						"name": "resolveBuildItem.from",
 						"type": "string",
 						"required": false,
-						"description": "Existing tracker item ID. If omitted, match an open build request or create one.",
-						"default": null
+						"default": null,
+						"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 					}
 				],
 				"outputs": [
@@ -767,8 +767,8 @@
 						"name": "writeLiveReceipt.previous",
 						"type": "string",
 						"required": false,
-						"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt.",
-						"default": null
+						"default": null,
+						"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
 					}
 				],
 				"outputs": [
