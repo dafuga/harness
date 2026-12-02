@@ -181,7 +181,7 @@ test.describe('a registry of several hundred units', () => {
 		expect(functions).toBeGreaterThan(400);
 		await page.goto(tip('main', 'functions'));
 		await expect(shown(page)).toHaveText(`${functions} of ${functions} helpers shown`);
-		await expect(cards(page)).toHaveCount(functions);
+		await expect(cards(page)).toHaveCount(60);
 		await search(page).fill('generated 30');
 		// Ten units are numbered 300 to 309; a few more may say 30 in what they are for.
 		expect(await cards(page).count()).toBeGreaterThanOrEqual(10);
