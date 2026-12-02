@@ -10,10 +10,10 @@ import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { isContextCheckpoint, trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import type { TrackerHandoffTarget, TrackerHardStopHost } from './trackerWatchdogContext.types';
 
-export function pastHardContextLimit({ cli, contextLimit, pane }: TrackerHandoffTarget) {
-	const { hard } = trackerContextLimits(contextLimit);
-	const tokens = pane.contextTokens ?? 0;
-	return contextLimit == null ? cli === 'gemini' && tokens > hard : tokens >= hard;
+/** Check the sampled reading against the current hard cap. */
+export function atHardContextLimit(target: TrackerHandoffTarget): boolean {
+	const { hard } = trackerContextLimits(target.contextLimit);
+	return (target.pane.contextTokens ?? 0) >= hard;
 }
 
 /** Stop an owned unattended run at its hard cap so Tracker can relaunch it fresh. */
@@ -25,7 +25,7 @@ export async function hardStopContextHandoff(
 	const { store, driver, items, now } = host;
 	const { pane, id, runId, cli, contextLimit } = target;
 	const tokens = pane.contextTokens ?? 0;
-	if (!pastHardContextLimit(target)) {
+	if (!atHardContextLimit(target)) {
 		const { hard } = trackerContextLimits(contextLimit);
 		contextAlert(
 			store,
@@ -108,7 +108,7 @@ async function closeContextPane(
 			force: true,
 			stillComplete: () => {
 				const item = items.getStored(id);
-				if (!pastHardContextLimit({ ...target, contextLimit: item.context_limit })) return false;
+				if (!atHardContextLimit({ ...target, contextLimit: item.context_limit })) return false;
 				const current = hardStopOwnership(host, target, item);
 				if (
 					!current ||

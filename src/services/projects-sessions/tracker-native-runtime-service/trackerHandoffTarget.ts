@@ -12,11 +12,12 @@ import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 
-export const trackerContextLimit = 80_000;
-export const trackerHardContextLimit = 120_000;
+export const trackerContextLimit = 150_000;
+export const trackerHardContextLimit = 170_000;
 const panes = new WatchdogPaneService();
 
-export function trackerContextLimits(limit?: number | null) {
+/** Resolve the default policy or one item's soft limit and 20,000-token grace. */
+export function trackerContextLimits(limit: number | null = null): { soft: number; hard: number } {
 	return {
 		soft: limit ?? trackerContextLimit,
 		hard: limit == null ? trackerHardContextLimit : limit + 20_000
@@ -37,7 +38,7 @@ export function handoffTarget(
 		checkpointStart(row, pane, run, scan.host) || Number(store.getMeta(handoffKey(pane)));
 	const cli = run?.cli ?? paneProvider(pane);
 	const { contextLimit } = row;
-	const overLimit = contextAtLimit(pane.contextTokens, contextLimit);
+	const overLimit = (pane.contextTokens ?? 0) >= trackerContextLimits(contextLimit).soft;
 	const reason = handoffReason(store, { cli, requested, overLimit, now: scan.now });
 	if (!reason) return undefined;
 	return { pane, id: row.id, requested, runId: run?.id, cli, reason, contextLimit };
@@ -57,15 +58,11 @@ function handoffReason(
 	return undefined;
 }
 
-function contextAtLimit(tokens = 0, limit?: number | null) {
-	return limit == null ? tokens > trackerContextLimit : tokens >= limit;
-}
-
 /** An absent reading is unknown: most scans do not sample the transcript. */
 export function belowContextLimit(scan: WatchdogScan, pane: WatchdogPane) {
 	if (pane.contextTokens === undefined) return false;
 	const limit = paneItem(scan, pane, paneRun(scan, pane))?.contextLimit;
-	return !contextAtLimit(pane.contextTokens, limit);
+	return pane.contextTokens < trackerContextLimits(limit).soft;
 }
 
 function paneRun(scan: WatchdogScan, pane: WatchdogPane) {

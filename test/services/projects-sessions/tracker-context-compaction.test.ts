@@ -37,7 +37,7 @@ const idle: WatchdogPane = {
 	currentCommand: 'claude',
 	screen: idleScreen,
 	model: 'claude-opus-5-5',
-	contextTokens: 180_000
+	contextTokens: 160_000
 };
 
 function watch(sent = true) {
@@ -88,7 +88,9 @@ function watch(sent = true) {
 
 test('types /compact into an idle Claude pane and raises no alert', async () => {
 	const session = watch();
-	await session.scan(5);
+	await session.scan(5, { contextTokens: 149_999 });
+	expect(session.nudge).not.toHaveBeenCalled();
+	await session.scan(5, { contextTokens: 150_000 });
 	expect(session.nudge).toHaveBeenCalledOnce();
 	expect(session.nudge.mock.calls[0][0]).toMatchObject({ cli: 'claude', message: '/compact' });
 	expect(session.notes().join('\n')).toContain('watchdog typed /compact');
@@ -171,7 +173,22 @@ test('clearing the override restores the default on the next scan', async () => 
 	session.setLimit(null);
 	await session.scan(12);
 	expect(session.nudge.mock.calls[0][0]).toMatchObject({ cli: 'claude', message: '/compact' });
+	await session.scan(13, { contextTokens: 169_999 });
 	expect(session.close).not.toHaveBeenCalled();
+	await session.scan(14, { contextTokens: 170_000 });
+	expect(session.close).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ cli: 'claude', force: true }),
+		signal
+	);
+});
+
+test('leaves the Chief of Staff pane alone even above the hard cap', async () => {
+	const session = watch();
+	session.setLimit(200_000);
+	await session.scan(11, { name: 'cos', contextTokens: 250_000 });
+	expect(session.nudge).not.toHaveBeenCalled();
+	expect(session.close).not.toHaveBeenCalled();
+	expect(session.alert()).toBeUndefined();
 });
 
 test('a compaction is read as the new context size before Claude replies again', () =>

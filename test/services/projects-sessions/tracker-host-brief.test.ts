@@ -55,9 +55,9 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 });
 
 test.each([
-	[undefined, '80,000', '120,000 hard stop for non-interactive Gemini'],
+	[undefined, '150,000', '170,000 hard stop'],
 	[200_000, '200,000', '220,000 hard stop'],
-	[null, '80,000', '120,000 hard stop for non-interactive Gemini']
+	[null, '150,000', '170,000 hard stop']
 ])('uses the stored context limit %s in the initial and recovery brief', (limit, soft, hard) => {
 	for (const recovery of [false, true]) {
 		const brief = formatTrackerHostBrief({ ...item, context_limit: limit }, '', { recovery });
