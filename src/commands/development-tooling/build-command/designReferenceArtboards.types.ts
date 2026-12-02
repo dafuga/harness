@@ -7,3 +7,6 @@ export interface ReferencePicture {
 	width: number;
 	height: number;
 }
+
+/** Each layout is drawn by its own model call, so one long answer never holds both. */
+export type ReferenceLayout = 'desktop' | 'phone';

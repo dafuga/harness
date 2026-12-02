@@ -2,7 +2,6 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
-import type { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
@@ -10,14 +9,14 @@ import { proposeDesignPlan, stageSession } from './designPlanProposal';
 import { modelPictures } from './designPlanPictures';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import {
-	checkArtboards,
+	checkArtboard,
 	readReferences,
-	referenceArtboards,
+	referenceArtboard,
 	referencePrompt,
 	referenceSizes
 } from './designReferenceArtboards';
 import type { BuildKind, BuildOptions } from './buildStages.types';
-import type { DrawnDesign } from './designFromReferences.types';
+import type { Drawn, DrawnDesign } from './designFromReferences.types';
 import type { ReferencePicture } from './designReferenceArtboards.types';
 
 const canvasName = (name: string) =>
@@ -39,13 +38,13 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-design-model-'));
 	try {
 		const session = stageSession({ name, cwd, budget }, run);
-		const prompt = await referencePrompt(root, 'the ' + kind + ' ' + name, pictures);
 		const images = await shrunkPictures(root, pictures, run);
-		const drawn = await proposeDesignPlan(
-			session,
-			{ stage: 'artboards', schema: referenceArtboards, prompt, images },
-			checkArtboards
-		);
+		const drawn: Drawn = {};
+		for (const layout of ['desktop', 'phone'] as const) {
+			const prompt = await referencePrompt(root, 'the ' + kind + ' ' + name, pictures, layout);
+			const step = { stage: layout, schema: referenceArtboard, prompt, images };
+			drawn[layout] = await proposeDesignPlan(session, step, checkArtboard(layout));
+		}
 		const canvas = canvasName(name);
 		const saved = await saveArtboards(root, canvas, name, drawn);
 		const receipt: DrawnDesign = {
@@ -90,22 +89,18 @@ async function shrunkPictures(root: string, pictures: ReferencePicture[], run: s
 	}
 }
 
-async function saveArtboards(
-	root: string,
-	canvas: string,
-	name: string,
-	drawn: z.output<typeof referenceArtboards>
-) {
+async function saveArtboards(root: string, canvas: string, name: string, drawn: Drawn) {
 	const service = new DesignCanvasService(root);
 	if (!service.names().includes(canvas)) service.create(canvas, name + ': drawn from references');
 	const existing = service.manifest(canvas).artboards.map((a) => a.file);
 	const artboards = (['desktop', 'phone'] as const).map((key) => {
 		const board = key === 'desktop' ? 'Desktop' : 'Phone';
-		const change = { ...drawn[key], size: referenceSizes[key] };
+		const artboard = drawn[key]!;
+		const change = { ...artboard, size: referenceSizes[key] };
 		const file = existing.includes(board + '.html')
 			? service.update(canvas, board, change)
 			: service.add(canvas, board, change);
-		return { name: board, title: drawn[key].title, path: relative(root, file) };
+		return { name: board, title: artboard.title, path: relative(root, file) };
 	});
 	const pictures: string[] = [];
 	for (const { name: artboard } of artboards)

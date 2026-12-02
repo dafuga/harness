@@ -14,8 +14,8 @@ export async function seedReferences(root: string, names: string[]) {
 }
 
 /**
- * A fake `claude` that draws both artboards. Haiku breaks an artboard rule (a script), so the
- * command must climb to Sonnet on that measured failure; the calls are logged for the test.
+ * A fake `claude` that draws one artboard per call. Haiku breaks a desktop rule (a script), so
+ * the command must climb to Sonnet for that layout only; the calls are logged for the test.
  * A long answer only reaches the context meter as partial stream events, so it reports them only
  * when asked for them.
  */
@@ -31,8 +31,9 @@ const prompt=msg[0].text,images=msg.slice(1),model=process.argv[process.argv.ind
 const partial=process.argv.includes('--include-partial-messages');
 appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,partial,images:images.map(i=>i.source.media_type),page:prompt.includes('ExamplePage'),tokens:prompt.includes('--fixture-token')})+'\\n');
 const board=(size,label)=>'<!doctype html><html><head><meta name="artboard-size" content="'+size+'"><style>:root{--ink:#111}:root[data-theme="dark"]{--ink:#eee}</style></head><body><h1 style="color:var(--ink)">'+label+'</h1></body></html>';
-const output={desktop:{title:'Example: desktop',html:board('1440x900','Desktop')},phone:{title:'Example: phone',html:board('390x844','Phone')}};
-if(model.includes('haiku'))output.desktop.html=output.desktop.html.replace('</body>','<script>1</script></body>');
+const desktop=prompt.includes('1440x900');
+const output=desktop?{title:'Example: desktop',html:board('1440x900','Desktop')}:{title:'Example: phone',html:board('390x844','Phone')};
+if(desktop&&model.includes('haiku'))output.html=output.html.replace('</body>','<script>1</script></body>');
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 console.log(JSON.stringify({type:'result',structured_output:output,total_cost_usd:model.includes('haiku')?0.01:0.05,modelUsage:{[model]:{}}}));`,

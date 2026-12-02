@@ -1,5 +1,11 @@
 // @harness-uid u_kw7hf3onif
+import type { z } from 'zod';
 import type { stageSession } from './designPlanProposal';
+import type { referenceArtboard } from './designReferenceArtboards';
+import type { ReferenceLayout } from './designReferenceArtboards.types';
+
+/** The artboards drawn so far, one per layout. */
+export type Drawn = Partial<Record<ReferenceLayout, z.output<typeof referenceArtboard>>>;
 
 /** What a reference drawing produced, what it cost and where to review it. */
 export interface DrawnDesign {

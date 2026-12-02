@@ -24,13 +24,19 @@ test(
 			expect(result).toMatchObject({ mode: 'design', status: 'review', canvas: 'example-page' });
 			expect(result.attempts.map((a: { model: string }) => a.model)).toEqual([
 				'claude-haiku-5-5',
-				'claude-sonnet-5-5'
+				'claude-sonnet-5-5',
+				'claude-haiku-5-5'
 			]);
-			expect(result.costUsd).toBeCloseTo(0.06);
+			expect(result.attempts.map((a: { stage: string }) => a.stage)).toEqual([
+				'desktop',
+				'desktop',
+				'phone'
+			]);
+			expect(result.costUsd).toBeCloseTo(0.07);
 			await checkCalls(root);
 			await checkCanvas(root, result);
 			const failed = JSON.parse(
-				await readFile(join(root, result.run, 'step-artboards-1.json'), 'utf8')
+				await readFile(join(root, result.run, 'step-desktop-1.json'), 'utf8')
 			);
 			expect(failed.validation).toContain('script');
 			expect(failed.inputs.images).toHaveLength(2);
@@ -71,7 +77,7 @@ async function checkCalls(root: string) {
 		.trim()
 		.split('\n')
 		.map((line) => JSON.parse(line));
-	expect(calls).toHaveLength(2);
+	expect(calls).toHaveLength(3);
 	for (const call of calls)
 		expect(call).toMatchObject({
 			images: ['image/jpeg', 'image/jpeg'],
