@@ -150,6 +150,23 @@ function framed(e: CropRect, board: CropRect): CropRect {
 	const y = Math.max(0, Math.min(board.height - height, Math.floor(e.y + (e.height - height) / 2)));
 	return { x, y, width, height };
 }
+function readableFrame(e: ElementBox, board: CropRect, ink: CropRect[]) {
+	const padded = framed(e, board);
+	const xs = [padded.x, e.x, e.x + e.width - padded.width];
+	const ys = [padded.y, e.y, e.y + e.height - padded.height];
+	for (const x of xs)
+		for (const y of ys) {
+			const box = {
+				...padded,
+				x: Math.max(0, Math.min(x, board.width - padded.width)),
+				y: Math.max(0, Math.min(y, board.height - padded.height))
+			};
+			if (!cutsText(box, ink)) return box;
+		}
+	const exact = { x: e.x, y: e.y, width: e.width, height: e.height };
+	if (e.width >= 24 && e.height >= 12 && !cutsText(exact, ink)) return exact;
+	return undefined;
+}
 export function cropAlternatives(
 	layout: Awaited<ReturnType<typeof renderedCropBoxes>>,
 	part: { name: string; description: string; picture: DesignPicture },
@@ -165,18 +182,11 @@ export function cropAlternatives(
 		groups = new Map<string, number>(),
 		result: CropRect[] = [];
 	for (const { e } of ranked) {
-		const padded = framed(e, board);
-		const rect = cutsText(padded, layout.ink)
-				? { x: e.x, y: e.y, width: e.width, height: e.height }
-				: padded,
-			key = JSON.stringify(rect);
+		const rect = readableFrame(e, board, layout.ink);
+		if (!rect) continue;
+		const key = JSON.stringify(rect);
 		const count = groups.get(e.hint) ?? 0;
-		if (
-			cutsText(rect, layout.ink) ||
-			used.has(key) ||
-			count >= 3 ||
-			rect.width * rect.height > board.width * board.height * 0.9
-		)
+		if (used.has(key) || count >= 3 || rect.width * rect.height > board.width * board.height * 0.9)
 			continue;
 		used.add(key);
 		groups.set(e.hint, count + 1);
