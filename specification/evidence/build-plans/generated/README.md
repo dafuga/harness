@@ -27,3 +27,5 @@ Test host `dcnuc3`. Each run started at verification commit `b11b3c18a56bb2d91e3
 Each run records the design blob, model, token usage, source revision, component graph, original CSS selectors and crop hashes in its `run.json`. The linked Markdown plans render the same rows as `plan.txt` with portable picture links. Absolute paths in the verbatim output identify files in the original verification checkout.
 
 The two acceptance calls cost $0.106026 together. Eight live model calls, including two rejected duplicate-component proposals and four intermediate successful plans, cost $0.435890. Model IDs, costs and elapsed time for every command are recorded in the CMD notes on bwstjg. Only the design-planning model ran.
+
+A separate Chromium render located all 32 recorded selectors on their original artboards and reproduced the SHA-256 of every saved PNG (22 detail and 10 index).

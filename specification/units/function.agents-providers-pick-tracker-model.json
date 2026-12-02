@@ -20,7 +20,8 @@
 			"src/utils/agents-providers/trackerEscalation.ts",
 			"src/utils/agents-providers/trackerEscalation.types.ts",
 			"src/utils/agents-providers/trackerExplicitModel.ts",
-			"src/utils/agents-providers/trackerModelRoute.ts"
+			"src/utils/agents-providers/trackerModelRoute.ts",
+			"src/utils/agents-providers/designTaskRoute.ts"
 		],
 		"symbols": [
 			"fixedTaskRoute",
@@ -63,7 +64,11 @@
 			"hasExplicitModel",
 			"trackerExplicitModel",
 			"geminiTaskHold",
-			"trackerModelRoute"
+			"trackerModelRoute",
+			"DesignTier",
+			"DesignRouteChoice",
+			"classifyDesignTier",
+			"designRouteChoice"
 		]
 	},
 	"contract": {
@@ -487,6 +492,25 @@
 				"type": "SelectionContext",
 				"required": true,
 				"description": "Current provider preference, restrictions, quota placement, and task table."
+			},
+			{
+				"name": "classifyDesignTier.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker task with the design request and routing hints."
+			},
+			{
+				"name": "designRouteChoice.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Design request with routing hints."
+			},
+			{
+				"name": "designRouteChoice.table",
+				"type": "TrackerTaskTable",
+				"required": false,
+				"default": {},
+				"description": "Tracker routing table with optional tier overrides."
 			}
 		],
 		"outputs": [
@@ -1270,6 +1294,53 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "classifyDesignTier",
+				"inputs": [
+					{
+						"name": "classifyDesignTier.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker task with the design request and routing hints."
+					}
+				],
+				"outputs": [
+					{
+						"name": "classifyDesignTier",
+						"type": "DesignTier",
+						"description": "Design tier used by the tracker model ladder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designRouteChoice",
+				"inputs": [
+					{
+						"name": "designRouteChoice.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Design request with routing hints."
+					},
+					{
+						"name": "designRouteChoice.table",
+						"type": "TrackerTaskTable",
+						"required": false,
+						"default": {},
+						"description": "Tracker routing table with optional tier overrides."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designRouteChoice",
+						"type": "DesignRouteChoice",
+						"description": "Chosen design tier, model specification and retry order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

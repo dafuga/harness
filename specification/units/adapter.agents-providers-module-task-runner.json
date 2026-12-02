@@ -38,7 +38,8 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcessMonitor.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.ts",
-			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.types.ts"
+			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts"
 		],
 		"symbols": [
 			"ModuleTaskRunnerAdapter",
@@ -94,7 +95,9 @@
 			"trackerHandoff",
 			"recordTrackerNote",
 			"validateTrackerId",
-			"TrackerHandoff"
+			"TrackerHandoff",
+			"matchesModel",
+			"structuredDesignCall"
 		]
 	},
 	"contract": {
@@ -416,6 +419,30 @@
 				"name": "validateTrackerId.id",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "matchesModel.reported",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Model identifier reported by the provider."
+			},
+			{
+				"name": "matchesModel.expected",
+				"type": "string",
+				"required": true,
+				"description": "Model identifier requested by the caller."
+			},
+			{
+				"name": "structuredDesignCall.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working directory for the isolated provider process."
+			},
+			{
+				"name": "structuredDesignCall.request",
+				"type": "DesignCall",
+				"required": true,
+				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
 			}
 		],
 		"outputs": [
@@ -1360,6 +1387,64 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchesModel",
+				"inputs": [
+					{
+						"name": "matchesModel.reported",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Model identifier reported by the provider."
+					},
+					{
+						"name": "matchesModel.expected",
+						"type": "string",
+						"required": true,
+						"description": "Model identifier requested by the caller."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesModel",
+						"type": "boolean",
+						"description": "Whether the reported model matches the requested model or its dated version."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "structuredDesignCall",
+				"inputs": [
+					{
+						"name": "structuredDesignCall.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working directory for the isolated provider process."
+					},
+					{
+						"name": "structuredDesignCall.request",
+						"type": "DesignCall",
+						"required": true,
+						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "structuredDesignCall",
+						"type": "unknown",
+						"description": "Validated provider response, reported model, cost and usage."
+					}
+				],
+				"errors": [
+					{
+						"name": "Claude session failed validation",
+						"type": "thrown",
+						"description": "Provider session failure, missing cost or unconfirmed model."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -1481,7 +1566,9 @@
 			}
 		]
 	},
-	"scenarios": ["module-tasks"],
+	"scenarios": [
+		"module-tasks"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

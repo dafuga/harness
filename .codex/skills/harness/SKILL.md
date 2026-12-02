@@ -446,4 +446,4 @@ When changing a shared Game renderer, include the root `test/game-runtime.test.t
 
 ## Build requests
 
-Use `harness info build` for supported build modes. Run `harness build <kind> <name> --goal <text> --dry-run` in the project checkout to see which registered unit, component contracts and design canvases are available at the selected commit. Offline qualification uses `--mock`. A fixture review and fixture tester result provide evidence about command orchestration only.
+Use `harness info build` for supported build modes. Run `harness build page <name> --plan` to generate the visual and non-visual tables from committed designs and application source. Inspect the pictures, model usage and cost in the printed run directory. Run `harness build <kind> <name> --goal <text> --dry-run` in the project checkout to see which registered unit, component contracts and design canvases are available at the selected commit. Offline qualification uses `--mock`. A fixture review and fixture tester result provide evidence about command orchestration only.

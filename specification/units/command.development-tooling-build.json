@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Map proposed modules from committed contracts, verify approved designs, select design models through Tracker, and retain resumable build receipts.",
+	"responsibility": "Generate page plans from committed artboards and source dependencies, capture visible controls, verify design approvals, and retain build receipts.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -20,6 +20,12 @@
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
+			"src/commands/development-tooling/build-command/designPlanBindings.ts",
+			"src/commands/development-tooling/build-command/designPlanCatalog.ts",
+			"src/commands/development-tooling/build-command/designPlanImports.ts",
+			"src/commands/development-tooling/build-command/designPlanProposal.ts",
+			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
@@ -55,6 +61,17 @@
 			"BuildStageAdapter",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"findPlanArtboard",
+			"inspectPlanBoard",
+			"PlanNode",
+			"bindParts",
+			"bindData",
+			"designPlanCatalog",
+			"tracePlanImports",
+			"planProposal",
+			"ProposalInput",
+			"proposeDesignPlan",
+			"generateDesignPlan",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -69,6 +86,8 @@
 			"mockStageAdapter",
 			"pageComposition",
 			"planBuild",
+			"renderPlan",
+			"activeEntries",
 			"previewBuild",
 			"visibleBuildPictures"
 		]
@@ -307,6 +326,144 @@
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
+				"name": "findPlanArtboard.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Git tree containing design canvases."
+			},
+			{
+				"name": "findPlanArtboard.name",
+				"type": "string",
+				"required": true,
+				"description": "Page name supplied to the build command."
+			},
+			{
+				"name": "inspectPlanBoard.root",
+				"type": "string",
+				"required": true,
+				"description": "Project root used to locate the browser."
+			},
+			{
+				"name": "inspectPlanBoard.html",
+				"type": "string",
+				"required": true,
+				"description": "Committed HTML for the selected artboard."
+			},
+			{
+				"name": "inspectPlanBoard.run",
+				"type": "(page: Page, nodes: Awaited<ReturnType<typeof visibleNodes>>) => Promise<T>",
+				"required": true,
+				"description": "Callback receiving the page and its visible nodes."
+			},
+			{
+				"name": "bindParts.proposal",
+				"type": "Proposal",
+				"required": true,
+				"description": "Model proposal containing visible parts and their relationships."
+			},
+			{
+				"name": "bindParts.catalog",
+				"type": "Catalog",
+				"required": true,
+				"description": "Catalog of existing units for the page."
+			},
+			{
+				"name": "bindParts.count",
+				"type": "number",
+				"required": true,
+				"description": "Number of visible DOM nodes available for selection."
+			},
+			{
+				"name": "bindData.proposal",
+				"type": "Proposal",
+				"required": true,
+				"description": "Model proposal containing data module labels."
+			},
+			{
+				"name": "bindData.catalog",
+				"type": "Catalog",
+				"required": true,
+				"description": "Catalog of data units and actual import edges."
+			},
+			{
+				"name": "designPlanCatalog.root",
+				"type": "string",
+				"required": true,
+				"description": "Project Git checkout."
+			},
+			{
+				"name": "designPlanCatalog.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested page name."
+			},
+			{
+				"name": "designPlanCatalog.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Initial revision used to resolve the page."
+			},
+			{
+				"name": "designPlanCatalog.boardTitle",
+				"type": "string",
+				"required": true,
+				"description": "Artboard title used to identify web scope."
+			},
+			{
+				"name": "tracePlanImports.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed application source tree."
+			},
+			{
+				"name": "tracePlanImports.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout for Git history queries."
+			},
+			{
+				"name": "tracePlanImports.target",
+				"type": "ContractEntry | undefined",
+				"required": true,
+				"description": "Registered page entry, when available."
+			},
+			{
+				"name": "tracePlanImports.scope",
+				"type": "Scope",
+				"required": true,
+				"description": "Domain, host type and reachable component paths."
+			},
+			{
+				"name": "proposeDesignPlan.input",
+				"type": "ProposalInput",
+				"required": true,
+				"description": "Page name, visible nodes, unit catalog, model working directory and budget."
+			},
+			{
+				"name": "generateDesignPlan.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested page name."
+			},
+			{
+				"name": "generateDesignPlan.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout containing the design and local output directory."
+			},
+			{
+				"name": "generateDesignPlan.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed tree containing the designs."
+			},
+			{
+				"name": "generateDesignPlan.budget",
+				"type": "number",
+				"required": true,
+				"description": "Maximum model spend in US dollars."
+			},
+			{
 				"name": "startLiveBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -465,6 +622,31 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "planBuild.budget",
+				"type": "number",
+				"required": false,
+				"default": 5,
+				"description": "Maximum page planning spend in US dollars."
+			},
+			{
+				"name": "renderPlan.plan",
+				"type": "PlanScope",
+				"required": true,
+				"description": "Resolved target, scope, source entries, visual bindings and data modules."
+			},
+			{
+				"name": "activeEntries.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout containing the registry."
+			},
+			{
+				"name": "activeEntries.source",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Git tree from which to read the registry."
 			},
 			{
 				"name": "previewBuild.kind",
@@ -1122,6 +1304,300 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "findPlanArtboard",
+				"inputs": [
+					{
+						"name": "findPlanArtboard.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Git tree containing design canvases."
+					},
+					{
+						"name": "findPlanArtboard.name",
+						"type": "string",
+						"required": true,
+						"description": "Page name supplied to the build command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findPlanArtboard",
+						"type": "unknown",
+						"description": "Matching committed artboard with its HTML and blob, or undefined when no design matches."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "inspectPlanBoard",
+				"inputs": [
+					{
+						"name": "inspectPlanBoard.root",
+						"type": "string",
+						"required": true,
+						"description": "Project root used to locate the browser."
+					},
+					{
+						"name": "inspectPlanBoard.html",
+						"type": "string",
+						"required": true,
+						"description": "Committed HTML for the selected artboard."
+					},
+					{
+						"name": "inspectPlanBoard.run",
+						"type": "(page: Page, nodes: Awaited<ReturnType<typeof visibleNodes>>) => Promise<T>",
+						"required": true,
+						"description": "Callback receiving the page and its visible nodes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectPlanBoard",
+						"type": "unknown",
+						"description": "Result returned by the callback after inspecting the artboard."
+					}
+				],
+				"errors": [
+					{
+						"name": "Artboard inspection failed",
+						"type": "thrown",
+						"description": "Browser startup, navigation or inspection error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "bindParts",
+				"inputs": [
+					{
+						"name": "bindParts.proposal",
+						"type": "Proposal",
+						"required": true,
+						"description": "Model proposal containing visible parts and their relationships."
+					},
+					{
+						"name": "bindParts.catalog",
+						"type": "Catalog",
+						"required": true,
+						"description": "Catalog of existing units for the page."
+					},
+					{
+						"name": "bindParts.count",
+						"type": "number",
+						"required": true,
+						"description": "Number of visible DOM nodes available for selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "bindParts",
+						"type": "unknown",
+						"description": "Ordered component identities and visual bindings for the proposal."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "bindData",
+				"inputs": [
+					{
+						"name": "bindData.proposal",
+						"type": "Proposal",
+						"required": true,
+						"description": "Model proposal containing data module labels."
+					},
+					{
+						"name": "bindData.catalog",
+						"type": "Catalog",
+						"required": true,
+						"description": "Catalog of data units and actual import edges."
+					}
+				],
+				"outputs": [
+					{
+						"name": "bindData",
+						"type": "unknown",
+						"description": "Source-backed data modules, descriptions and their direct consumers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designPlanCatalog",
+				"inputs": [
+					{
+						"name": "designPlanCatalog.root",
+						"type": "string",
+						"required": true,
+						"description": "Project Git checkout."
+					},
+					{
+						"name": "designPlanCatalog.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested page name."
+					},
+					{
+						"name": "designPlanCatalog.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Initial revision used to resolve the page."
+					},
+					{
+						"name": "designPlanCatalog.boardTitle",
+						"type": "string",
+						"required": true,
+						"description": "Artboard title used to identify web scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designPlanCatalog",
+						"type": "unknown",
+						"description": "Selected source tree, page unit, candidate components, data units and dependencies."
+					}
+				],
+				"errors": [
+					{
+						"name": "Application catalog unavailable",
+						"type": "thrown",
+						"description": "Git lookup or registry error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "tracePlanImports",
+				"inputs": [
+					{
+						"name": "tracePlanImports.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed application source tree."
+					},
+					{
+						"name": "tracePlanImports.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout for Git history queries."
+					},
+					{
+						"name": "tracePlanImports.target",
+						"type": "ContractEntry | undefined",
+						"required": true,
+						"description": "Registered page entry, when available."
+					},
+					{
+						"name": "tracePlanImports.scope",
+						"type": "Scope",
+						"required": true,
+						"description": "Domain, host type and reachable component paths."
+					}
+				],
+				"outputs": [
+					{
+						"name": "tracePlanImports",
+						"type": "unknown",
+						"description": "Map from each imported source path to its direct consumers."
+					}
+				],
+				"errors": [
+					{
+						"name": "Application import lookup failed",
+						"type": "thrown",
+						"description": "Git source lookup error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "proposeDesignPlan",
+				"inputs": [
+					{
+						"name": "proposeDesignPlan.input",
+						"type": "ProposalInput",
+						"required": true,
+						"description": "Page name, visible nodes, unit catalog, model working directory and budget."
+					}
+				],
+				"outputs": [
+					{
+						"name": "proposeDesignPlan",
+						"type": "unknown",
+						"description": "Validated visual proposal with provider model, timing and cost."
+					}
+				],
+				"errors": [
+					{
+						"name": "Model proposal unavailable",
+						"type": "thrown",
+						"description": "Provider request, routing or structured response error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "generateDesignPlan",
+				"inputs": [
+					{
+						"name": "generateDesignPlan.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested page name."
+					},
+					{
+						"name": "generateDesignPlan.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout containing the design and local output directory."
+					},
+					{
+						"name": "generateDesignPlan.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed tree containing the designs."
+					},
+					{
+						"name": "generateDesignPlan.budget",
+						"type": "number",
+						"required": true,
+						"description": "Maximum model spend in US dollars."
+					}
+				],
+				"outputs": [
+					{
+						"name": "generateDesignPlan",
+						"type": "unknown",
+						"description": "Page plan, captured picture directory, design and source revisions, and measured model cost."
+					}
+				],
+				"errors": [
+					{
+						"name": "Plan generation failed",
+						"type": "thrown",
+						"description": "Artboard resolution, model validation, browser or output error."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "startLiveBuild",
 				"inputs": [
 					{
@@ -1503,6 +1979,13 @@
 						"required": false,
 						"default": "process.cwd()",
 						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+					},
+					{
+						"name": "planBuild.budget",
+						"type": "number",
+						"required": false,
+						"default": 5,
+						"description": "Maximum page planning spend in US dollars."
 					}
 				],
 				"outputs": [
@@ -1517,6 +2000,57 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Invalid registry, missing source revision or target, or an unresolved recorded dependency."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "renderPlan",
+				"inputs": [
+					{
+						"name": "renderPlan.plan",
+						"type": "PlanScope",
+						"required": true,
+						"description": "Resolved target, scope, source entries, visual bindings and data modules."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderPlan",
+						"type": "unknown",
+						"description": "Visual tables, non-visual modules, build estimates and source identities."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "activeEntries",
+				"inputs": [
+					{
+						"name": "activeEntries.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout containing the registry."
+					},
+					{
+						"name": "activeEntries.source",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Git tree from which to read the registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "activeEntries",
+						"type": "unknown",
+						"description": "Active unit contracts loaded from the selected tree."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
 					}
 				],
 				"errorStatus": "declared"
@@ -1608,6 +2142,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.agents-providers-module-task-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.commit-tree",
 			"via": "import",
 			"origin": "derived"
@@ -1643,6 +2182,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.case",
 			"via": "import",
 			"origin": "derived"
@@ -1664,6 +2213,11 @@
 		},
 		{
 			"unit": "repository.unit-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
 			"via": "import",
 			"origin": "derived"
 		}

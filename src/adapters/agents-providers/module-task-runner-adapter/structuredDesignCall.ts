@@ -1,3 +1,4 @@
+// @harness-uid u_rw64iex44n
 // Structured call and measured usage parsing from cej0t1, commit 1deeff9a1. The caller supplies the design route.
 import { z } from 'zod';
 import { taskProcess } from './taskProcess';
