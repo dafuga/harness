@@ -1,0 +1,113 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/074ce3441598020e8cafd6626937453bec382ba0c4f6c89c641bda7f557e488c/tmp/harness-snapshot-VNDIpT/source
+
+ ❯ test/commands/build-command/build-task-input.test.ts (4 tests | 2 failed) 17ms
+   × build task input > a planned page becomes a task the queue accepts 10ms
+     → Cannot read properties of undefined (reading 'at')
+   × build task input > a shared component brief carries its crop, children and contract, not the page 1ms
+     → Cannot read properties of undefined (reading '1')
+   ✓ build task input > a workspace test runs through its own test entrypoint, a root test under Vitest 2ms
+   ✓ MOCK build runner > is off unless asked for and refused in production 1ms
+ ❯ test/commands/build-command/build-task-order.test.ts (4 tests | 4 failed) 17ms
+   × bottom-up build order > shared components come first, leaves before their users, then sections, then the page 12ms
+     → expected [] to deeply equal [ 'component Pill <- ', …(4) ]
+   × bottom-up build order > each part has its own file, test and task beside the page package 1ms
+     → undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+   × bottom-up build order > a component file that already exists is reused and gets no task 1ms
+     → Cannot read properties of undefined (reading 'filter')
+   × bottom-up build order > a plan without its own page entry still ends with the page 1ms
+     → Cannot read properties of undefined (reading 'at')
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build task input > a planned page becomes a task the queue accepts
+TypeError: Cannot read properties of undefined (reading 'at')
+ ❯ test/commands/build-command/build-task-input.test.ts:26:28
+     24|   const plan = buildPlanFixture();
+     25|   const built = build();
+     26|   const page = built.parts.at(-1)!;
+       |                            ^
+     27|   expect(built).toMatchObject({ feature: 'build-zv81my49pj', worker: '…
+     28|   const input = taskInputSchema.parse(buildTaskInput(plan, built, page…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build task input > a shared component brief carries its crop, children and contract, not the page
+TypeError: Cannot read properties of undefined (reading '1')
+ ❯ test/commands/build-command/build-task-input.test.ts:68:21
+     66|   const plan = buildPlanFixture();
+     67|   const built = build();
+     68|   const row = built.parts[1];
+       |                     ^
+     69|   const input = taskInputSchema.parse(buildTaskInput(plan, built, row,…
+     70|   expect(input.title).toBe('Build component ListRow');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order > shared components come first, leaves before their users, then sections, then the page
+AssertionError: expected [] to deeply equal [ 'component Pill <- ', …(4) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "component Pill <- ",[39m
+[32m-   "component ListRow <- Pill",[39m
+[32m-   "section HubListsHeader <- ",[39m
+[32m-   "section HubListsListsTable <- List row",[39m
+[32m-   "page HubListsPage <- Header,Lists table",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/build-task-order.test.ts:13:5
+     11|   expect(
+     12|    (build.parts ?? []).map((part) => `${part.kind} ${part.component} <…
+     13|   ).toEqual([
+       |     ^
+     14|    'component Pill <- ',
+     15|    'component ListRow <- Pill',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order > each part has its own file, test and task beside the page package
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/commands/build-command/build-task-order.test.ts:24:36
+     22|  test('each part has its own file, test and task beside the page packa…
+     23|   const build = newTaskBuild('zv81my49pj', buildPlanFixture(), target,…
+     24|   const [pill, , header, , page] = build.parts;
+       |                                    ^
+     25|   expect(pill).toMatchObject({
+     26|    target: 'packages/hub/src/components/shared-primitives/Pill.svelte',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order > a component file that already exists is reused and gets no task
+TypeError: Cannot read properties of undefined (reading 'filter')
+ ❯ test/commands/build-command/build-task-order.test.ts:53:22
+     51|    (path) => path === existing
+     52|   );
+     53|   expect(build.parts.filter((part) => part.reused).map((part) => part.…
+       |                      ^
+     54|  });
+     55| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order > a plan without its own page entry still ends with the page
+TypeError: Cannot read properties of undefined (reading 'at')
+ ❯ test/commands/build-command/build-task-order.test.ts:60:22
+     58|   plan.main = plan.main.slice(1);
+     59|   const build = newTaskBuild('zv81my49pj', plan, target, coder, () => …
+     60|   expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Hea…
+       |                      ^
+     61|  });
+     62| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 2 passed (8)
+   Start at  22:45:32
+   Duration  8.21s (transform 252ms, setup 446ms, collect 70ms, tests 34ms, environment 1ms, prepare 153ms)
+
