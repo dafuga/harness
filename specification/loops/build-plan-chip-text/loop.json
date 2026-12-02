@@ -2,7 +2,7 @@
 	"name": "build-plan-chip-text",
 	"goal": "A chip picked as its text alone is cut as the whole chip, with its icon and pill",
 	"createdAt": "2026-12-02T22:35:30.671Z",
-	"updatedAt": "2026-12-02T22:48:19.344Z",
+	"updatedAt": "2026-12-02T23:13:36.404Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T23:13:36.404Z",
+			"evidence": "siblings-d9c9c443-a62f-4355-aefa-dd609348c3cd.json"
 		},
 		{
 			"id": "verify",

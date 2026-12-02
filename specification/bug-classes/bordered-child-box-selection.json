@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"revision": "8cfe905969278cadb2aa0452e9afdc4bda898ff0",
+	"bugClass": {
+		"id": "bordered-child-box-selection",
+		"title": "Bordered card bounds use the inner child box",
+		"cause": "The element inventory treats a link or content element that fills a bordered parent as the card’s selectable box. When the parent is no more than two pixels larger on each side, selecting the child’s bounds clips the parent’s border.",
+		"criteria": "A site exhibits this cause when its runtime element inventory records a child link or content element as a selectable box, while the parent draws a border and its bounds are at most two pixels larger on each side. Either a link child or another content child can trigger the failure independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "borderWidth",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "clientWidth",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "offsetWidth",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<a",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "bind:this",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$effect",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"getBoundingClientRect",
+			"border",
+			"borderWidth",
+			"clientWidth",
+			"offsetWidth",
+			"href",
+			"content",
+			"element"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			}
+		]
+	}
+}
