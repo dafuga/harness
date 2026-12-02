@@ -248,7 +248,7 @@
 			"clearContextCompaction",
 			"contextCloseKey",
 			"trackerContextHandoffs",
-			"pastHardContextLimit",
+			"atHardContextLimit",
 			"hardStopContextHandoff",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
@@ -1074,22 +1074,10 @@
 				"required": true
 			},
 			{
-				"name": "pastHardContextLimit.cli",
-				"type": "unknown",
+				"name": "atHardContextLimit.target",
+				"type": "TrackerHandoffTarget",
 				"required": true,
-				"description": "Provider of the pane whose context usage is checked."
-			},
-			{
-				"name": "pastHardContextLimit.contextLimit",
-				"type": "unknown",
-				"required": true,
-				"description": "Optional item override in active context tokens."
-			},
-			{
-				"name": "pastHardContextLimit.pane",
-				"type": "unknown",
-				"required": true,
-				"description": "Current pane snapshot and its sampled context usage."
+				"description": "Current pane snapshot and the context limit of its Tracker item."
 			},
 			{
 				"name": "hardStopContextHandoff.host",
@@ -1431,6 +1419,7 @@
 				"name": "trackerContextLimits.limit",
 				"type": "number | null",
 				"required": false,
+				"default": null,
 				"description": "Stored soft context limit in tokens, or absent for the default policy."
 			},
 			{
@@ -4746,36 +4735,24 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "pastHardContextLimit",
+				"name": "atHardContextLimit",
 				"inputs": [
 					{
-						"name": "pastHardContextLimit.cli",
-						"type": "unknown",
+						"name": "atHardContextLimit.target",
+						"type": "TrackerHandoffTarget",
 						"required": true,
-						"description": "Provider of the pane whose context usage is checked."
-					},
-					{
-						"name": "pastHardContextLimit.contextLimit",
-						"type": "unknown",
-						"required": true,
-						"description": "Optional item override in active context tokens."
-					},
-					{
-						"name": "pastHardContextLimit.pane",
-						"type": "unknown",
-						"required": true,
-						"description": "Current pane snapshot and its sampled context usage."
+						"description": "Current pane snapshot and the context limit of its Tracker item."
 					}
 				],
 				"outputs": [
 					{
-						"name": "pastHardContextLimit",
-						"type": "unknown",
-						"description": "Whether the current reading reaches the override hard cap or exceeds the default Gemini hard cap."
+						"name": "atHardContextLimit",
+						"type": "boolean",
+						"description": "Whether the sampled reading has reached the effective hard cap."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hardStopContextHandoff",
@@ -4802,11 +4779,28 @@
 				"outputs": [
 					{
 						"name": "hardStopContextHandoff",
-						"type": "Promise<void>"
+						"type": "Promise<void>",
+						"description": "Resolves after recording the outcome of the close attempt or alert."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerItemReadError",
+						"type": "thrown",
+						"description": "The owning item disappeared during the scan."
+					},
+					{
+						"name": "TrackerHostProcessError",
+						"type": "thrown",
+						"description": "The host could not inspect or close the pane."
+					},
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "Tracker could not read or journal the handoff."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerAlertAcknowledged",
@@ -5497,18 +5491,19 @@
 						"name": "trackerContextLimits.limit",
 						"type": "number | null",
 						"required": false,
+						"default": null,
 						"description": "Stored soft context limit in tokens, or absent for the default policy."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerContextLimits",
-						"type": "unknown",
+						"type": "{ soft: number; hard: number }",
 						"description": "The soft handoff threshold and hard threshold, in active context tokens."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "handoffTarget",
@@ -5557,11 +5552,12 @@
 				"outputs": [
 					{
 						"name": "belowContextLimit",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "True when the pane has a reading below its effective soft threshold."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "handoffKey",

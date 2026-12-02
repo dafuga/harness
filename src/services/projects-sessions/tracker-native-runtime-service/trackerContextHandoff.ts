@@ -8,7 +8,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { contextAlert } from './trackerHostWatchdogAlerts';
 import { clearContextCompaction, compactClaudeContext } from './trackerContextCompaction';
-import { hardStopContextHandoff, pastHardContextLimit } from './trackerContextHardStop';
+import { hardStopContextHandoff, atHardContextLimit } from './trackerContextHardStop';
 import { sessionHealthInterval } from './trackerSessionHealth';
 import { isContextCheckpoint, trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import { belowContextLimit, handoffKey, handoffTarget } from './trackerHandoffTarget';
@@ -33,7 +33,7 @@ export async function trackerContextHandoffs(
 		if (!target) continue;
 		handled.add(pane.key);
 		const host = { store, driver, items, now: scan.now, canRelaunch: scan.canRelaunch };
-		if (target.cli === 'gemini' || pastHardContextLimit(target))
+		if (target.cli === 'gemini' || atHardContextLimit(target))
 			await hardStopContextHandoff(host, target, signal);
 		else if (!target.requested && target.cli === 'claude' && target.contextLimit == null)
 			await compactClaudeContext(host, target, signal);

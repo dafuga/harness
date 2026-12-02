@@ -21,8 +21,7 @@ import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
-function trackerLaunchRules(soft: string, contextLimit?: number | null) {
-	const hard = trackerContextLimits(contextLimit).hard.toLocaleString('en-US');
+function trackerLaunchRules(soft: number, hard: number) {
 	return [
 		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
 		'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
@@ -35,7 +34,7 @@ function trackerLaunchRules(soft: string, contextLimit?: number | null) {
 		'If the task asks for a video, deliver a screen recording of the real app, extract/inspect key frames, and list the timestamp of each extracted frame with what it shows.',
 		'',
 		'## Keep context small',
-		`Target <=${soft} active context tokens (${hard} hard stop${contextLimit != null ? '' : ' for non-interactive Gemini'}). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
+		`Target <=${soft.toLocaleString('en-US')} active context tokens (${hard.toLocaleString('en-US')} hard stop). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
 		'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
 		'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
 	].join('\n');
@@ -52,7 +51,7 @@ export function formatTrackerHostBrief(
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
-	const softLimit = trackerContextLimits(item.context_limit).soft.toLocaleString('en-US');
+	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		trackerSecretSafetyRule,
 		'',
@@ -63,7 +62,7 @@ export function formatTrackerHostBrief(
 		'## Work on another computer',
 		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
 		'',
-		trackerLaunchRules(softLimit, item.context_limit),
+		trackerLaunchRules(soft, hard),
 		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
 			`\n${buildFlexityIssueHandling}\n`,
 		'',
@@ -87,7 +86,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At ${softLimit} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',

@@ -94,7 +94,7 @@ async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string)
 	);
 	expect(await response.json()).toMatchObject({
 		available: true,
-		context: { soft: 80_000, hard: 120_000 },
+		context: { soft: 150_000, hard: 170_000 },
 		sessions: [{ id: itemId, action: 'nudge' }]
 	});
 	expect(existsSync(trace)).toBe(false);
