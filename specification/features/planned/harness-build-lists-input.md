@@ -4,6 +4,9 @@ shippedIn: null
 unitIds: []
 owner: p8ad25hax8
 reviewedAt: null
+approvalItem: rkvbena0rh
+designRevision: 509ba4b81c548300bbe6e6f18ada0dc5884e3c2d
+designCanvas: lists
 ---
 
 # Build request for the Hub single-list view

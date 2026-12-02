@@ -88,3 +88,14 @@ Paths are relative to the task input checkout. The `pr703` directory contains th
 - 12:08:32 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
 - 12:08:33 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
 - 12:08:34 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
+
+## Approved-design reader and live inventory
+
+On CLI milestone 1, `03f3994b12e647077621efbb400ff17e020075e6`, the Lists dry run used checkout `9882fec6083663ecabe6892f4b813a171eeae24b` with the existing #703 detail component. Inventory returned `operation: create` and `target: null`. The page request needs to resolve the existing component before generating implementation. This was a dry run, with no model call or tester result. The final command below ran from that checkout.
+
+- 12:26:46 UTC · `harness info scaffolds` — Inspect available code scaffolds for command-owned modules. Exit 0, 0.0110 min.
+- 12:26:46 UTC · `harness info naming` — Find naming and scaffolding guidance for a private CLI operation. Exit 0, 0.0109 min.
+- 12:26:46 UTC · `harness contracts map src/commands/development-tooling/build-design-input` — Check ownership of the new private design reader. Exit 1, 0.0219 min.
+- 12:26:46 UTC · `harness contracts show service.planning-collaboration-design-canvas-service-committed-canvas` — Inspect Git-backed design source contract for reuse. Exit 0, 0.0345 min.
+- 12:26:46 UTC · `harness loop search feature` — Find the reusable workflow for this new CLI input capability. Exit 0, 0.6150 min.
+- 12:31:41 UTC · `bun ../cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
