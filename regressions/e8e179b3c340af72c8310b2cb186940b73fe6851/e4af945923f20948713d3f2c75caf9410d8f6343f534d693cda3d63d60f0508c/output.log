@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/4f1ccd0f93370acd5c3ea4bb5500daedb8e79256188b6a57b0ebbe1e56501a88/tmp/harness-snapshot-yXCtsW/source
+
+ ✓ test/commands/build-command/build-task-waves.test.ts (6 tests) 27ms
+ ✓ test/commands/build-command/build-task-stages.test.ts (7 tests) 17ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  23:22:00
+   Duration  6.30s (transform 197ms, setup 344ms, collect 58ms, tests 43ms, environment 0ms, prepare 104ms)
+
