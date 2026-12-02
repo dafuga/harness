@@ -108,7 +108,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 8,
+				pictures: 9,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -145,17 +145,13 @@ function checkSharedBookkeeping(
 		['Unread count', 'new', null],
 		['Message actions component', 'new', null],
 		['Draft list', 'new', null],
-		['Send progress bar', 'new', null]
+		['Send progress bar', 'new', null],
+		['Draft card', 'new', null]
 	]);
 	// A user that names no listed part falls back to the page itself.
-	expect(shared.map((s) => s.usedBy.join())).toEqual([
-		'Message actions',
-		'Message actions',
-		'ExamplePage',
-		'Message actions',
-		'ExamplePage',
-		'ExamplePage'
-	]);
+	const page = 'ExamplePage';
+	const users = ['Message actions', 'Message actions', page, 'Message actions', page, page, page];
+	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 
 async function checkModelReceipts(file: (name: string) => string) {
@@ -220,7 +216,8 @@ async function checkVisualReview(file: (name: string) => string) {
 		'Unread count',
 		'Message actions component',
 		'Draft list',
-		'Send progress bar'
+		'Send progress bar',
+		'Draft card'
 	]);
 	expect(check.visual[2]).toMatchObject({
 		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.

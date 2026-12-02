@@ -44,6 +44,13 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	expect.soft(review).toContain('"contains":["span: 7"]');
 	expect.soft(review).toContain('"i: m09"');
 	expect.soft(review).not.toMatch(/\d+ more/);
+	// A link filling a bordered card is cut with that border: the crop is the 62 by 12 card, not its 60 by 10 inside.
+	const card = (await read('check.json')).visual.find(
+		(v: { name: string }) => v.name === 'Draft card'
+	);
+	expect.soft(card).toMatchObject({ verdict: 'OK', elementIds: [id('Open draft card')] });
+	const png = await readFile(file(card.image));
+	expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([62, 12]);
 }
 
 export async function checkRejectedCrop(
