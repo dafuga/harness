@@ -33,11 +33,10 @@ describe('build task input', () => {
 			check: {
 				argv: [
 					'bun',
-					'x',
-					'vitest',
 					'run',
-					'--root',
+					'--cwd',
 					'packages/hub',
+					'test:unit',
 					'test/routes/hub-lists-page.test.ts'
 				]
 			}
@@ -49,7 +48,7 @@ describe('build task input', () => {
 		expect(input.instructions).toContain('- Pill: Status chip');
 	});
 
-	test('a root test runs under the root Vitest config', () => {
+	test('a workspace test runs through its own test entrypoint, a root test under Vitest', () => {
 		expect(checkArgv('test/routes/a.test.ts')).toEqual([
 			'bun',
 			'x',
