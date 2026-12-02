@@ -1,0 +1,107 @@
+{
+ "id": "hard-1796141708.9",
+ "title": "Implement reports.component.select",
+ "feature": "hard-1796141708",
+ "module": "reports.component.select",
+ "moduleGoal": "Select.svelte forwards its props and a bindable value to shared-primitives/Select.svelte, which renders a labeled native select. It accepts label, id, name, required, disabled, compact, expanded, display, title and a children snippet, defaults value to an empty string, and sizes the list from the measured listRows when expanded. The bound value and the expanded sizing are shown in a browser.",
+ "verificationFiles": [
+  "packages/reports/test/components/select.test.ts",
+  "packages/reports/test/h12bs4-contract-evidence/reports.component.select.test.ts"
+ ],
+ "instructions": "Implement the locked wanted contract within the files owned by this module.\n{\n  \"behavior\": {\n    \"errors\": \"none: no throw or error branch exists in either component.\",\n    \"defaults\": \"value defaults to '' via $bindable(''); disabled, compact and expanded default to false when omitted; title falls back to display with ??; listRows starts at 2.\",\n    \"normalization\": \"display longer than 16 characters becomes first 6 chars + '…' + last 6; otherwise unchanged. listRows = max(2, min(8, options + optgroups)).\",\n    \"deduplication\": \"none: no collection is deduplicated.\",\n    \"dependencies\": \"Runtime import CategoryImplementation from './shared-primitives/Select.svelte' renders the select; the svelte import is type-only.\"\n  },\n  \"dependencies\": [],\n  \"provides\": [],\n  \"uses\": [],\n  \"states\": [\n    {\n      \"id\": \"bound-value\",\n      \"description\": \"Choosing an option updates the bound value.\"\n    },\n    {\n      \"id\": \"expanded-size\",\n      \"description\": \"Expanded select gets size from measured listRows, clamped 2 to 8.\"\n    },\n    {\n      \"id\": \"long-display\",\n      \"description\": \"Long display text is truncated in the overlay.\"\n    },\n    {\n      \"id\": \"defaults\",\n      \"description\": \"Omitted value, disabled, compact and expanded use their defaults.\"\n    }\n  ],\n  \"rules\": [\n    \"value defaults to ''.\",\n    \"size is set only when expanded.\",\n    \"Overlay shows only when display is defined and not expanded.\",\n    \"title falls back to display.\"\n  ],\n  \"exampleTests\": [\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          \"b\"\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\",\\\"value\\\":\\\"a\\\"}\",\n        \"answers\": [],\n        \"bindings\": [\n          \"value\"\n        ],\n        \"children\": \"<option value=\\\"a\\\">a</option><option value=\\\"b\\\">b</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"select\",\n            \"role\": \"combobox\",\n            \"name\": \"Pick\",\n            \"selector\": null,\n            \"value\": \"b\"\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"bound\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": null,\n            \"of\": \"value\",\n            \"expect\": \"b\"\n          }\n        ]\n      },\n      \"title\": \"Selecting updates value\",\n      \"state\": \"bound-value\",\n      \"arrange\": \"Select with label 'Pick', value bound, options a and b\",\n      \"assert\": \"bound value equals b\",\n      \"caseId\": \"bound-value-select\",\n      \"call\": \"select option 'b' on combobox named 'Pick'\",\n      \"kind\": \"state\",\n      \"subject\": \"value\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          \"3\"\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\",\\\"expanded\\\":true}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option><option>b</option><option>c</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"attribute\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"of\": \"size\",\n            \"expect\": \"3\"\n          }\n        ]\n      },\n      \"title\": \"Expanded sizes list\",\n      \"state\": \"expanded-size\",\n      \"arrange\": \"label 'Pick', expanded true, three options\",\n      \"assert\": \"select size attribute is 3\",\n      \"caseId\": \"expanded-size-three\",\n      \"call\": \"mount expanded and read size attribute\",\n      \"kind\": \"state\",\n      \"subject\": \"expanded\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          \"abcdef…uvwxyz\"\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\",\\\"display\\\":\\\"abcdefghijklmnopqrstuvwxyz\\\"}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"text\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \".report-select-value\",\n            \"of\": null,\n            \"expect\": \"abcdef…uvwxyz\"\n          }\n        ]\n      },\n      \"title\": \"Long display truncated\",\n      \"state\": \"long-display\",\n      \"arrange\": \"label 'Pick', display 26 chars, not expanded\",\n      \"assert\": \".report-select-value text is 'abcdef…uvwxyz'\",\n      \"caseId\": \"long-display-truncated\",\n      \"call\": \"mount with display 'abcdefghijklmnopqrstuvwxyz'\",\n      \"kind\": \"state\",\n      \"subject\": \"display\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          \"Short\"\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\",\\\"display\\\":\\\"Short\\\"}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"attribute\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"of\": \"title\",\n            \"expect\": \"Short\"\n          }\n        ]\n      },\n      \"title\": \"Title falls back to display\",\n      \"state\": \"long-display\",\n      \"arrange\": \"label 'Pick', display 'Short'\",\n      \"assert\": \"select title attribute is 'Short'\",\n      \"caseId\": \"title-default-display\",\n      \"call\": \"mount with display 'Short' and no title\",\n      \"kind\": \"default\",\n      \"subject\": \"title\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          \"\"\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\",\\\"value\\\":\\\"\\\"}\",\n        \"answers\": [],\n        \"bindings\": [\n          \"value\"\n        ],\n        \"children\": \"<option value=\\\"\\\">none</option><option value=\\\"a\\\">a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"bound\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": null,\n            \"of\": \"value\",\n            \"expect\": \"\"\n          }\n        ]\n      },\n      \"title\": \"value defaults to empty string\",\n      \"state\": \"defaults\",\n      \"arrange\": \"props {label:'Pick'}, value bound, no value prop\",\n      \"assert\": \"bound value equals ''\",\n      \"caseId\": \"default-value-empty\",\n      \"call\": \"mount without value, click select, read bound value\",\n      \"kind\": \"default\",\n      \"subject\": \"value\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          0\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\"}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"count\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select:disabled\",\n            \"of\": null,\n            \"expect\": 0\n          }\n        ]\n      },\n      \"title\": \"disabled defaults to false\",\n      \"state\": \"defaults\",\n      \"arrange\": \"props {label:'Pick'}\",\n      \"assert\": \"count of select:disabled is 0\",\n      \"caseId\": \"default-disabled-false\",\n      \"call\": \"mount without disabled, count select:disabled\",\n      \"kind\": \"default\",\n      \"subject\": \"disabled\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          0\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\"}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"count\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \".compact\",\n            \"of\": null,\n            \"expect\": 0\n          }\n        ]\n      },\n      \"title\": \"compact defaults to false\",\n      \"state\": \"defaults\",\n      \"arrange\": \"props {label:'Pick'}\",\n      \"assert\": \"count of .compact is 0\",\n      \"caseId\": \"default-compact-false\",\n      \"call\": \"mount without compact, count .compact\",\n      \"kind\": \"default\",\n      \"subject\": \"compact\"\n    },\n    {\n      \"evidence\": {\n        \"lane\": \"browser\",\n        \"values\": [\n          0\n        ],\n        \"throws\": null\n      },\n      \"fixture\": {\n        \"file\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": \"{\\\"label\\\":\\\"Pick\\\"}\",\n        \"answers\": [],\n        \"bindings\": [],\n        \"children\": \"<option>a</option>\",\n        \"path\": null,\n        \"actions\": [\n          {\n            \"do\": \"click\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select\",\n            \"value\": null\n          }\n        ],\n        \"checks\": [\n          {\n            \"read\": \"count\",\n            \"role\": null,\n            \"name\": null,\n            \"selector\": \"select[size]\",\n            \"of\": null,\n            \"expect\": 0\n          }\n        ]\n      },\n      \"title\": \"expanded defaults to false\",\n      \"state\": \"defaults\",\n      \"arrange\": \"props {label:'Pick'}\",\n      \"assert\": \"count of select[size] is 0\",\n      \"caseId\": \"default-expanded-false\",\n      \"call\": \"mount without expanded, count select[size]\",\n      \"kind\": \"default\",\n      \"subject\": \"expanded\"\n    },\n    {\n      \"caseId\": \"disabled-wrapper-class\",\n      \"title\": \"Disabled select sets disabled attribute and adds disabled class to .report-select wrapper\",\n      \"arrange\": \"Render Select with disabled: true.\",\n      \"call\": \"render(Select, { label: \\\"Viewport\\\", disabled: true })\",\n      \"assert\": \"select[disabled] count is 1 and .report-select.disabled count is 1.\",\n      \"evidence\": {\n        \"lane\": \"node\",\n        \"values\": [\n          1,\n          1\n        ],\n        \"throws\": null\n      },\n      \"ssr\": {\n        \"pkgDir\": \"packages/reports\",\n        \"componentFile\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": {\n          \"label\": \"Viewport\",\n          \"disabled\": true\n        },\n        \"snippets\": {\n          \"children\": \"<option value=\\\"tablet\\\">920px tablet</option>\"\n        },\n        \"checks\": [\n          {\n            \"kind\": \"count\",\n            \"selector\": \"select[disabled]\",\n            \"equals\": 1\n          },\n          {\n            \"kind\": \"count\",\n            \"selector\": \".report-select.disabled\",\n            \"equals\": 1\n          }\n        ]\n      }\n    },\n    {\n      \"caseId\": \"required-and-id-attrs\",\n      \"title\": \"Required select with id exposes both attributes and uses phrasing content only\",\n      \"arrange\": \"Render Select with id=\\\"upload-viewport\\\" and required: true.\",\n      \"call\": \"render(Select, { label: \\\"Viewport\\\", id: \\\"upload-viewport\\\", required: true })\",\n      \"assert\": \"select#upload-viewport[required] count is 1; div, p, section count is 0.\",\n      \"evidence\": {\n        \"lane\": \"node\",\n        \"values\": [\n          1,\n          0\n        ],\n        \"throws\": null\n      },\n      \"ssr\": {\n        \"pkgDir\": \"packages/reports\",\n        \"componentFile\": \"packages/reports/src/components/Select.svelte\",\n        \"props\": {\n          \"label\": \"Viewport\",\n          \"id\": \"upload-viewport\",\n          \"required\": true\n        },\n        \"snippets\": {\n          \"children\": \"<option value=\\\"tablet\\\">920px tablet</option>\"\n        },\n        \"checks\": [\n          {\n            \"kind\": \"count\",\n            \"selector\": \"select#upload-viewport[required]\",\n            \"equals\": 1\n          },\n          {\n            \"kind\": \"count\",\n            \"selector\": \"div, p, section\",\n            \"equals\": 0\n          }\n        ]\n      }\n    }\n  ]\n}",
+ "wantedContract": {
+  "responsibility": "Select.svelte forwards its props and a bindable value (default '') to shared-primitives/Select.svelte, which renders a labeled native select with an aria-label, optional chevron and optional truncated display text. When expanded, the list size is the measured listRows.",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "string",
+    "required": false,
+    "default": "",
+    "description": "Bindable selected option value; defaults to an empty string when omitted."
+   },
+   {
+    "name": "label",
+    "type": "string",
+    "required": true,
+    "description": "Accessible name applied as aria-label on the native select."
+   },
+   {
+    "name": "id",
+    "type": "string",
+    "required": false,
+    "description": "Optional id attribute passed to the native select; omitted when undefined."
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "required": false,
+    "description": "Optional form field name for the native select."
+   },
+   {
+    "name": "required",
+    "type": "boolean",
+    "required": false,
+    "description": "Optional required flag on the native select."
+   },
+   {
+    "name": "disabled",
+    "type": "boolean",
+    "required": false,
+    "default": false,
+    "description": "Disables the select and adds the disabled class."
+   },
+   {
+    "name": "compact",
+    "type": "boolean",
+    "required": false,
+    "default": false,
+    "description": "Adds the compact class for a smaller select."
+   },
+   {
+    "name": "expanded",
+    "type": "boolean",
+    "required": false,
+    "default": false,
+    "description": "Shows the select as a list sized by listRows, without chevron or display text."
+   },
+   {
+    "name": "display",
+    "type": "string",
+    "required": false,
+    "description": "Text shown over the select when not expanded; values over 16 characters show first 6, an ellipsis and last 6."
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "required": false,
+    "description": "Title attribute; falls back to display when omitted."
+   },
+   {
+    "name": "children",
+    "type": "Snippet",
+    "required": true,
+    "description": "Option and optgroup content rendered inside the select."
+   }
+  ],
+  "outputs": [
+   {
+    "name": "select",
+    "type": "HTMLSelectElement",
+    "required": true,
+    "description": "Native select labeled by aria-label inside a span with data-harness-component=\"select\"."
+   }
+  ],
+  "errors": []
+ },
+ "model": "claude-haiku-5-5",
+ "provider": "claude",
+ "intelligence": "low",
+ "check": {
+  "argv": [
+   "bun",
+   "scripts/h12bs4-pilot-verify.ts",
+   "./packages/reports/test/components/select.test.ts",
+   "./packages/reports/test/h12bs4-contract-evidence/reports.component.select.test.ts"
+  ]
+ }
+}
