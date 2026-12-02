@@ -2,7 +2,7 @@
 	"name": "hpxbt1-vault-phone-delivery",
 	"goal": "Deliver closed-app Vault approval alerts and preserve signed queue and Face ID checks",
 	"createdAt": "2026-12-02T10:22:06.466Z",
-	"updatedAt": "2026-12-02T10:23:33.448Z",
+	"updatedAt": "2026-12-02T10:35:11.613Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:04.495Z",
+			"evidence": "Recorded at 195d4b0b37: missing device APNs flag and zero stale-poll alerts."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:08.172Z",
+			"evidence": "Harness 92d8a7cdd5 installs the startup notification delegate, forwards callbacks and routes taps; CoS tick scans signed poll records and retries stale alerts."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:11.613Z",
+			"evidence": "Harness loop replay passed unchanged ios-revision-stamp and cos-tick tests at 92d8a7cdd5."
 		},
 		{
 			"id": "siblings",
