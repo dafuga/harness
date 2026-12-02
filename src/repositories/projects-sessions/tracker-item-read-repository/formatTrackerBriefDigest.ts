@@ -44,6 +44,7 @@ export function buildTrackerBriefDigest(
 		needs_options: digest.needs_options,
 		pings: digest.pings,
 		to_unblock: digest.to_unblock,
+		blocked_on_cos: digest.blocked_on_cos,
 		counts: digest.counts
 	};
 }
@@ -56,6 +57,7 @@ export function formatTrackerBriefDigest(brief: TrackerBriefDigest): string {
 		...(brief.projects.length ? brief.projects.map(projectLine) : ['  (none)']),
 		...inProgressSection(brief.in_progress),
 		...unblockSection(brief.to_unblock),
+		...(brief.blocked_on_cos.length ? blockedOnCosSection(brief.blocked_on_cos) : []),
 		...(brief.needs_options.length ? needsOptionsSection(brief.needs_options) : []),
 		...(brief.pings.length ? pingSection(brief.pings) : [])
 	].join('\n');
@@ -120,6 +122,13 @@ function unblockAction(item: TrackerDigestItem): string {
 	if (item.next_step) return `Next step: ${item.next_step}`;
 	if (item.question) return `Q: ${item.question}`;
 	return item.blocked_reason ? `blocked: ${item.blocked_reason}` : 'open flag';
+}
+
+function blockedOnCosSection(items: readonly TrackerDigestItem[]): string[] {
+	return [
+		`BLOCKED ON CoS (${items.length}; review, CoS blockers, and done-blocker waiters)`,
+		...items.map(unblockLine)
+	];
 }
 
 function needsOptionsSection(items: readonly TrackerDigestItem[]): string[] {

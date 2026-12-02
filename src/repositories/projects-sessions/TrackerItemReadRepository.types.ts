@@ -152,7 +152,7 @@ export type TrackerDigestItem = Pick<
 	| 'updated_at'
 > &
 	TrackerChase &
-	Partial<Pick<TrackerItem, 'options' | 'confirm'>> &
+	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status'>> &
 	TrackerNextStep & {
 		project?: string;
 		remind_at?: string;
@@ -206,6 +206,8 @@ export type TrackerDigest = TrackerDigestGroups & {
 	projects: TrackerProjectStatus[];
 	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
 	to_unblock: TrackerDigestItem[];
+	/** Items awaiting Chief of Staff review, blocked on CoS, or blocked on an already-done item. */
+	blocked_on_cos: TrackerDigestItem[];
 	generated_at: string;
 	local_time: string;
 	today: string;
@@ -214,5 +216,6 @@ export type TrackerDigest = TrackerDigestGroups & {
 		stale_decisions: number;
 		projects: number;
 		to_unblock: number;
+		blocked_on_cos: number;
 	};
 };

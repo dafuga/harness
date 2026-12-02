@@ -6,4 +6,5 @@ export type StoredRecurringResult = { occurrence: string; status: string; note?:
 export type TrackerDigestSources = {
 	runs: TrackerRunReadRepository;
 	projects: TrackerProjectStatus[];
+	doneIds?: readonly string[];
 };

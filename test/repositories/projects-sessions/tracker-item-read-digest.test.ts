@@ -112,6 +112,7 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 		pings: [],
 		projects: [fixtureProject],
 		to_unblock: [blocked],
+		blocked_on_cos: [],
 		recurring_missed: [problem],
 		queued: [],
 		launch_holds: [],
@@ -130,7 +131,8 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 			launch_holds: 0,
 			chased_7d: 0,
 			projects: 1,
-			to_unblock: 1
+			to_unblock: 1,
+			blocked_on_cos: 0
 		}
 	});
 	const utc = fixture.repository.digest(NOW, 'UTC');
