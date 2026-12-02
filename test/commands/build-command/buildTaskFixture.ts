@@ -30,8 +30,34 @@ export function buildPlanFixture(): PublishedPlan {
 	};
 }
 
-export function receiptFixture(): LiveReceipt {
-	const plan = buildPlanFixture();
+/** Shared leaves, each used by one section, and sections used by the page: three wide waves. */
+export function wideBuildPlanFixture(shared = 26, sections = 9): PublishedPlan {
+	const page = 'HubListDetailPage';
+	const section = (index: number) => `Section ${(index % sections) + 1}`;
+	return {
+		...buildPlanFixture(),
+		name: page,
+		main: [
+			{ name: page, description: 'The detail page', usedBy: [] },
+			...Array.from({ length: sections }, (_, index) => ({
+				name: section(index),
+				description: `Section ${index + 1}`,
+				usedBy: [page]
+			}))
+		],
+		shared: Array.from({ length: shared }, (_, index) => ({
+			name: `Part ${index + 1}`,
+			description: `Shared part ${index + 1}`,
+			usedBy: [section(index)]
+		})),
+		data: []
+	};
+}
+
+export function receiptFixture(
+	plan = buildPlanFixture(),
+	limits: { concurrency?: number; reserveUsd?: number } = {}
+): LiveReceipt {
 	return {
 		kind: 'page',
 		name: plan.name,
@@ -48,31 +74,49 @@ export function receiptFixture(): LiveReceipt {
 		taskBuild: newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
 			codeModel: 'claude-haiku-5-5',
 			intelligence: 'medium',
+			...limits,
 			exists: () => false
 		})
 	};
 }
 
-/** Fake task-queue effects that record every call; each clock read advances one minute. */
+const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+/**
+ * Fake task-queue effects that record every call; each clock read advances one minute.
+ * A worker turn stays in flight for `ticks(index)` event-loop turns, so parallel turns overlap.
+ */
 export function fakePorts(
 	outcome: Partial<WorkerOutcome> | ((module: string) => Partial<WorkerOutcome>) = {},
-	fail: { add?: string } = {}
+	fail: { add?: string } = {},
+	ticks: (index: number) => number = () => 1
 ) {
 	const calls: string[] = [];
+	const notes: string[] = [];
 	let clock = 0;
-	const ports: TaskBuildPorts = {
-		registerTarget: async (target, title) => {
-			calls.push(`register ${target}`);
-			return { module: `hub.${title}`, commit: 'c0ffee' };
-		},
-		retry: async (task) => void calls.push(`retry ${task}`),
-		feature: async (input) => void calls.push(`feature ${input.id}`),
-		add: async (input) => {
+	let started = 0;
+	let flying = 0;
+	let peak = 0;
+	const registerTargets = async (targets: { target: string; title: string }[]) => {
+		calls.push(`register ${targets.map((row) => row.title).join(',')}`);
+		return targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' }));
+	};
+	const effects = {
+		registerTargets,
+		// The serial build registered one target at a time; kept so it still runs against this fake.
+		registerTarget: async (target: string, title: string) =>
+			(await registerTargets([{ target, title }]))[0],
+		retry: async (task: string) => void calls.push(`retry ${task}`),
+		feature: async (input: { id: string }) => void calls.push(`feature ${input.id}`),
+		add: async (input: Record<string, unknown>) => {
 			calls.push(`add ${String(input.id)}`);
 			if (fail.add) throw new Error(fail.add);
 		},
-		work: async (worker, module, files) => {
+		work: async (worker: string, module: string, files: string[]) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
+			peak = Math.max(peak, ++flying);
+			for (let left = ticks(started++); left > 0; left--) await turn();
+			flying--;
 			return {
 				status: 'review',
 				checkpoint: 'beef',
@@ -82,7 +126,13 @@ export function fakePorts(
 				...(typeof outcome === 'function' ? outcome(module) : outcome)
 			};
 		},
+		land: async (parts: { component: string }[]) => {
+			calls.push(`land ${parts.map((row) => row.component).join(',')}`);
+			return 'f00d';
+		},
+		note: async (text: string) => void notes.push(text),
 		now: () => (clock += 60_000)
 	};
-	return { ports, calls };
+	const ports: TaskBuildPorts = effects;
+	return { ports, calls, notes, peak: () => peak };
 }

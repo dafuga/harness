@@ -21,17 +21,18 @@ describe('bottom-up task build', () => {
 	test('every part gets its own contract, Haiku code turn and tester, leaves first', async () => {
 		const fake = fakePorts();
 		const { result, saved, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.slice(0, 5)).toEqual([
+		expect(fake.calls.slice(0, 3)).toEqual([
 			'feature build-zv81my49pj',
-			'register packages/hub/src/components/shared-primitives/Pill.svelte',
-			'add build-zv81my49pj-pill',
-			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
-			'register packages/hub/src/components/shared-primitives/ListRow.svelte'
+			'register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPage',
+			'add build-zv81my49pj-pill'
 		]);
+		expect(fake.calls).toContain(
+			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts'
+		);
 		expect(works(fake.calls)).toEqual([
 			'hub.Pill',
-			'hub.ListRow',
 			'hub.HubListsHeader',
+			'hub.ListRow',
 			'hub.HubListsListsTable',
 			'hub.HubListsPage'
 		]);
@@ -59,11 +60,12 @@ describe('bottom-up task build', () => {
 });
 
 describe('bottom-up task build retry', () => {
-	test('a failed tester gets one automatic Haiku retry before the next part', async () => {
+	test('a failed tester gets one automatic Haiku retry before the parts that use it', async () => {
 		let pillTurns = 0;
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' || ++pillTurns > 1 }));
 		const { result, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.slice(3, 6)).toEqual([
+		expect(fake.calls.filter((call) => call.includes('pill'))).toEqual([
+			'add build-zv81my49pj-pill',
 			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
 			'retry build-zv81my49pj-pill',
 			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts'
@@ -83,15 +85,18 @@ describe('bottom-up task build stops', () => {
 		const fake = fakePorts({}, { add: 'Module hub.Pill is not active at HEAD.' });
 		const { result, stages } = await run(receiptFixture(), fake);
 		expect(works(fake.calls)).toEqual([]);
-		expect(stages).toEqual(['Pill: contracts fail harness task add']);
+		expect(stages).toEqual([
+			'Pill: contracts fail harness task add',
+			'HubListsHeader: contracts fail harness task add'
+		]);
 		expect(result.status).toBe('build-blocked');
 		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
 	});
 
-	test('a second tester failure stops the build and names the contract or test as the cause', async () => {
+	test('a second tester failure blocks the build and names the contract or test as the cause', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result } = await run(receiptFixture(), fake);
-		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.Pill']);
+		expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub.Pill', 'hub.Pill']);
 		expect(result.status).toBe('build-blocked');
 		expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
 			stage: 'tester',
@@ -100,14 +105,14 @@ describe('bottom-up task build stops', () => {
 		});
 	});
 
-	test('the budget stops the build before the next part starts', async () => {
+	test('the budget stops the build before the next wave starts', async () => {
 		const receipt = receiptFixture();
 		receipt.budgetUsd = 1;
 		const fake = fakePorts();
 		const { result } = await run(receipt, fake);
-		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.ListRow']);
+		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.HubListsHeader']);
 		expect(result).toMatchObject({ status: 'build-blocked', costUsd: 1 });
-		expect(result.taskBuild!.parts[2].stages[0]).toMatchObject({
+		expect(result.taskBuild!.parts[1].stages[0]).toMatchObject({
 			actor: 'budget',
 			cause: 'budget'
 		});
@@ -127,7 +132,16 @@ describe('task build continue', () => {
 			'retry build-zv81my49pj-list-row',
 			'work build-zv81my49pj hub.ListRow packages/hub/test/components/shared-primitives/list-row.test.ts'
 		]);
-		expect(works(again.calls)).toHaveLength(4);
+		expect(works(again.calls)).toEqual([
+			'hub.ListRow',
+			'hub.HubListsListsTable',
+			'hub.HubListsPage'
+		]);
+		expect(again.calls.filter((call) => call.startsWith('land'))).toEqual([
+			'land ListRow',
+			'land HubListsListsTable',
+			'land HubListsPage'
+		]);
 		expect(result.status).toBe('built');
 	});
 });
