@@ -33,7 +33,8 @@ export function buildTaskInput(plan: PublishedPlan, build: TaskBuild, module: st
 		`Data the page shows:\n${list(plan.data)}`,
 		`Write ${build.test}: render the page with svelte/server and assert the visible text of each section.`,
 		'Use the shared --hx-* tokens and existing Hub components; no literal colours.',
-		'Change only the page, its private components beside it and the test.'
+		`Write only ${build.target} and ${build.test}; the task refuses any other file.`,
+		'Keep page-only markup and styles inside the page file; import existing components instead of adding new ones.'
 	].join('\n\n');
 	return {
 		id: build.task,
