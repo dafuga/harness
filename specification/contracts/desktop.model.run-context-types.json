@@ -1,0 +1,51 @@
+{
+ "id": "hard-1796141708.10",
+ "title": "Implement desktop.model.run-context-types",
+ "feature": "hard-1796141708",
+ "module": "desktop.model.run-context-types",
+ "moduleGoal": "RunContext.types.ts defines the desktop run data model and has no runtime behavior. It holds RunContext, which carries the request, session, revision, entity, planning, runner, signal and emit. It also defines CreatedEntity, the RunPhase union and the public progress RunEvent.",
+ "verificationFiles": [
+  "packages/desktop/test/run-context-references.test.ts",
+  "packages/desktop/test/h12bs4-contract-evidence/desktop.model.run-context-types.test.ts"
+ ],
+ "instructions": "Implement the locked wanted contract within the files owned by this module.\n{\"behavior\":{\"errors\":\"none: type-only module; no throw, return or runtime branch exists in the source.\",\"defaults\":\"none: no runtime defaults; optional fields mockupRunner, failureRecorded and created are simply absent when omitted.\",\"normalization\":\"none: no values are processed.\",\"deduplication\":\"none: no collections are keyed or merged.\",\"dependencies\":\"All imports are import type (AgentRunner, Category, DesignImage, SourceChange, EntityDetail, Revision, RunRequest, ProjectSessionService, PlanningPort, RenderMockups); erased at compile, so no runtime bindings are loaded.\"},\"dependencies\":[[\"desktop.function.planning-collaboration-mockup-source\",\"mockupSource\"],[\"desktop.model.agent-runner-types\",\"AgentRunner\"],[\"desktop.model.desktop-bridge-types\",\"RunRequest\"],[\"desktop.model.desktop-types\",\"Category\"],[\"desktop.model.planning-port-types\",\"PlanningPort\"],[\"desktop.service.project-session\",\"ProjectSessionService\"]],\"provides\":[],\"uses\":[],\"states\":[{\"id\":\"finished-event\",\"description\":\"A finished RunEvent carries summary and verified fixed to false.\"},{\"id\":\"failed-event\",\"description\":\"A failed RunEvent carries message and optionally the CreatedEntity draft.\"},{\"id\":\"created-entity\",\"description\":\"CreatedEntity has a nullable threadId and a requestSaved flag.\"}],\"rules\":[\"Module has no runtime exports; only types.\",\"RunEvent.finished.verified is the literal false; host checks never grant verification.\",\"failed, cancelled and finished may name created draft via optional created.\",\"RunEvent kinds are status, text, replay, design, changes, failed, cancelled, finished.\",\"CreatedEntity.threadId is null while the draft has no thread.\"],\"exampleTests\":[{\"evidence\":{\"lane\":\"node\",\"values\":[false],\"throws\":null},\"fixture\":null,\"title\":\"Finished event verified is false\",\"state\":\"finished-event\",\"arrange\":\"Compile a TypeScript file importing type RunEvent from RunContext.types\",\"assert\":\"Compiles; e.verified equals false\",\"caseId\":\"finished-verified-false\",\"call\":\"Type-check const e: RunEvent = { runId: 'r1', kind: 'finished', summary: 'done', verified: false }\",\"kind\":\"state\",\"subject\":\"finished-event\",\"typeCheck\":{\"file\":\"packages/desktop/src/models/development-tooling/RunContext.types.ts\",\"type\":\"RunEvent\",\"value\":{\"runId\":\"r1\",\"kind\":\"finished\",\"summary\":\"done\",\"verified\":false},\"compiles\":true,\"read\":[{\"path\":\"verified\",\"equals\":false}]}},{\"evidence\":{\"lane\":\"node\",\"values\":[\"boom\"],\"throws\":null},\"fixture\":null,\"title\":\"Failed event accepts missing created\",\"state\":\"failed-event\",\"arrange\":\"Compile a TypeScript file importing type RunEvent\",\"assert\":\"Compiles; e.message equals 'boom'\",\"caseId\":\"failed-event-created-optional\",\"call\":\"Type-check const e: RunEvent = { runId: 'r1', kind: 'failed', message: 'boom' }\",\"kind\":\"state\",\"subject\":\"failed-event\",\"typeCheck\":{\"file\":\"packages/desktop/src/models/development-tooling/RunContext.types.ts\",\"type\":\"RunEvent\",\"value\":{\"runId\":\"r1\",\"kind\":\"failed\",\"message\":\"boom\"},\"compiles\":true,\"read\":[{\"path\":\"message\",\"equals\":\"boom\"}]}},{\"evidence\":{\"lane\":\"node\",\"values\":[null,false],\"throws\":null},\"fixture\":null,\"title\":\"CreatedEntity allows null thread\",\"state\":\"created-entity\",\"arrange\":\"Compile a TypeScript file importing type CreatedEntity and type Category from Desktop.types\",\"assert\":\"Compiles; c.threadId is null and c.requestSaved equals false\",\"caseId\":\"created-entity-null-thread\",\"call\":\"Type-check declare const category: Category; const c: CreatedEntity = { category, entityId: 'e1', threadId: null, requestSaved: false }\",\"kind\":\"state\",\"subject\":\"created-entity\",\"typeCheck\":{\"file\":\"packages/desktop/src/models/development-tooling/RunContext.types.ts\",\"type\":\"CreatedEntity\",\"value\":{\"category\":\"pages\",\"entityId\":\"e1\",\"threadId\":null,\"requestSaved\":false},\"compiles\":true,\"read\":[{\"path\":\"threadId\",\"equals\":null},{\"path\":\"requestSaved\",\"equals\":false}]}}]}",
+ "wantedContract": {
+  "responsibility": "RunContext.types.ts is a type-only module with no runtime behavior and no runtime imports (all imports use import type). It exports interface RunContext (id, request, session, root, revision, entity, planning, runner, optional mockupRunner, renderMockups, signal, emit, optional failureRecorded), interface CreatedEntity, type RunPhase and the public progress type RunEvent.",
+  "inputs": [
+   {
+    "name": "RunContext",
+    "type": "interface",
+    "description": "Fields: id string; request RunRequest; session ProjectSessionService; root string; revision Revision; entity EntityDetail; planning PlanningPort; runner AgentRunner; mockupRunner? AgentRunner; renderMockups RenderMockups; signal AbortSignal; emit (event: RunEvent) => void; failureRecorded? boolean."
+   },
+   {
+    "name": "CreatedEntity",
+    "type": "interface",
+    "description": "category Category; entityId string; threadId string|null (null while the draft has no thread); requestSaved boolean (true once the original request is written in the thread)."
+   }
+  ],
+  "outputs": [
+   {
+    "name": "RunPhase",
+    "type": "'queued'|'prompting'|'generating'|'saving'|'changing'|'recording'",
+    "description": "Union of run phase words."
+   },
+   {
+    "name": "RunEvent",
+    "type": "{ runId: string } & union",
+    "description": "Variants by kind: status {phase: RunPhase, detail}; text {text}; replay {text, detail}; design {version, images: DesignImage[]}; changes {files: SourceChange[]}; failed {message, created?}; cancelled {created?}; finished {summary, verified: false, created?}."
+   }
+  ],
+  "errors": []
+ },
+ "model": "claude-haiku-5-5",
+ "provider": "claude",
+ "intelligence": "low",
+ "check": {
+  "argv": [
+   "bun",
+   "scripts/h12bs4-pilot-verify.ts",
+   "./packages/desktop/test/run-context-references.test.ts",
+   "./packages/desktop/test/h12bs4-contract-evidence/desktop.model.run-context-types.test.ts"
+  ]
+ }
+}
