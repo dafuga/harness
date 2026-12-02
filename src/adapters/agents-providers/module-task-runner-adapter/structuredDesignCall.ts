@@ -131,6 +131,8 @@ function designCommand(request: DesignCall) {
 		...(request.images?.length ? ['--input-format', 'stream-json'] : []),
 		'--output-format',
 		'stream-json',
+		// The context meter reads usage from message_start; without it a long answer looks unmetered.
+		'--include-partial-messages',
 		'--model',
 		request.model,
 		'--effort',
