@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-03THFe/source
+
+ ❯ test/commands/build-command/build-task-input.test.ts (3 tests | 1 failed) 21ms
+   × build task input > a planned page becomes a task the queue accepts 18ms
+     → expected { …(13) } to match object { module: 'hub.page.lists', …(5) }
+(12 matching properties omitted from actual)
+   ✓ build task input > a workspace test runs through its own test entrypoint, a root test under Vitest 1ms
+   ✓ MOCK build runner > is off unless asked for and refused in production 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build task input > a planned page becomes a task the queue accepts
+AssertionError: expected { …(13) } to match object { module: 'hub.page.lists', …(5) }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,14 +1,15 @@[39m
+[2m  {[22m
+[2m    "assignee": "build-zv81my49pj",[22m
+[2m    "check": {[22m
+[2m      "argv": [[22m
+[2m        "bun",[22m
+[31m+       "x",[39m
+[31m+       "vitest",[39m
+[2m        "run",[22m
+[32m-       "--cwd",[39m
+[31m+       "--root",[39m
+[2m        "packages/hub",[22m
+[32m-       "test:unit",[39m
+[2m        "test/routes/hub-lists-page.test.ts",[22m
+[2m      ],[22m
+[2m    },[22m
+[2m    "intelligence": "high",[22m
+[2m    "model": "claude-opus-5-5",[22m
+
+ ❯ test/commands/build-command/build-task-input.test.ts:27:17
+     25|   });
+     26|   const input = taskInputSchema.parse(buildTaskInput(plan, build, 'hub…
+     27|   expect(input).toMatchObject({
+       |                 ^
+     28|    module: 'hub.page.lists',
+     29|    model: 'claude-opus-5-5',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:16:58
+   Duration  5.90s (transform 203ms, setup 270ms, collect 46ms, tests 21ms, environment 0ms, prepare 52ms)
+
