@@ -108,18 +108,18 @@ Paths are relative to the task input checkout. The `pr703` directory contains th
 - 11:57:31 UTC · `harness contracts search EmptyState -i --limit 3` — Look up benchmark component with stable public identity. Exit 0, 0.0443 min.
 - 11:58:04 UTC · `harness build --help` — Check installed Lists build entry and support for approved design input. Exit 0, 0.0098 min.
 - 11:58:33 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — Probe installed real Lists build with the approved-design requirement. Exit 1, 0.0122 min.
-- 12:07:52 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --from p8ad25-m0-1 --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5 --mock` — EmptyState fixture start. Exit 0, 0.0058 min.
-- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-1 --mock --mock-review p8ad25-m0-1` — EmptyState fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --from p8ad25-m0-2 --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5 --mock` — BenchmarkReadingQueue fixture start. Exit 0, 0.0057 min.
-- 12:07:54 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-2 --mock --mock-review p8ad25-m0-2` — BenchmarkReadingQueue fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:55 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --from p8ad25-m0-3 --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12 --mock` — BenchmarkSavedReading fixture start. Exit 0, 0.0058 min.
-- 12:07:56 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-3 --mock --mock-review p8ad25-m0-3` — BenchmarkSavedReading fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:57 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25-m0-4 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --mock` — HubListDetailPage fixture start. Exit 0, 0.0060 min.
-- 12:07:58 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-4 --mock --mock-review p8ad25-m0-4` — HubListDetailPage fixture review and completion. Exit 0, 0.0057 min.
-- 12:08:31 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — EmptyState real model dispatch. Exit 1, 0.0060 min.
-- 12:08:32 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
-- 12:08:33 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
-- 12:08:34 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
+- 12:07:52 UTC · `harness build component EmptyState --from p8ad25-m0-1 --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5 --mock` — EmptyState fixture start. Exit 0, 0.0058 min.
+- 12:07:53 UTC · `harness build continue p8ad25-m0-1 --mock --mock-review p8ad25-m0-1` — EmptyState fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:53 UTC · `harness build page BenchmarkReadingQueue --from p8ad25-m0-2 --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5 --mock` — BenchmarkReadingQueue fixture start. Exit 0, 0.0057 min.
+- 12:07:54 UTC · `harness build continue p8ad25-m0-2 --mock --mock-review p8ad25-m0-2` — BenchmarkReadingQueue fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:55 UTC · `harness build feature BenchmarkSavedReading --from p8ad25-m0-3 --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12 --mock` — BenchmarkSavedReading fixture start. Exit 0, 0.0058 min.
+- 12:07:56 UTC · `harness build continue p8ad25-m0-3 --mock --mock-review p8ad25-m0-3` — BenchmarkSavedReading fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:57 UTC · `harness build page HubListDetailPage --from p8ad25-m0-4 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --mock` — HubListDetailPage fixture start. Exit 0, 0.0060 min.
+- 12:07:58 UTC · `harness build continue p8ad25-m0-4 --mock --mock-review p8ad25-m0-4` — HubListDetailPage fixture review and completion. Exit 0, 0.0057 min.
+- 12:08:31 UTC · `harness build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — EmptyState real model dispatch. Exit 1, 0.0060 min.
+- 12:08:32 UTC · `harness build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
+- 12:08:33 UTC · `harness build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
+- 12:08:34 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
 
 ## Approved-design reader and live inventory
 
@@ -130,7 +130,7 @@ On CLI milestone 1, `03f3994b12e647077621efbb400ff17e020075e6`, the Lists dry ru
 - 12:26:46 UTC · `harness contracts map src/commands/development-tooling/build-design-input` — Check ownership of the new private design reader. Exit 1, 0.0219 min.
 - 12:26:46 UTC · `harness contracts show service.planning-collaboration-design-canvas-service-committed-canvas` — Inspect Git-backed design source contract for reuse. Exit 0, 0.0345 min.
 - 12:26:46 UTC · `harness loop search feature` — Find the reusable workflow for this new CLI input capability. Exit 0, 0.6150 min.
-- 12:31:41 UTC · `bun ../cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
+- 12:31:41 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
 
 ## Resumable live inventory on merged main
 
@@ -144,10 +144,10 @@ On dcnuc3 the merged CLI at `a886eeeaff79372c89a5acf2fe5794c71d191169` started a
 
 The component continuation stopped with “Inventory is complete. This revision requires the design runner before it can advance.” The existing Lists checkout now includes the merged CLI and approved input at `207d1bcee`. Its page lookup remains open as recorded above.
 
-- 12:42:53 UTC · `bun ../cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — M1 real EmptyState inventory and resumable receipt. Exit 0, 0.0775 min.
-- 12:43:19 UTC · `bun ../cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
-- 12:43:23 UTC · `bun ../cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
-- 12:43:27 UTC · `bun ../cli/src/cli/index.ts build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
+- 12:42:53 UTC · `harness build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — M1 real EmptyState inventory and resumable receipt. Exit 0, 0.0775 min.
+- 12:43:19 UTC · `harness build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
+- 12:43:23 UTC · `harness build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
+- 12:43:27 UTC · `harness build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
 
 ## Generated Lists plans, 2 December
 
