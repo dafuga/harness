@@ -1,0 +1,121 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { readDesignRun, validateDesign } from '../scripts/score-build-plan/designInputs';
+import { compareDesign } from '../scripts/score-build-plan/designComparison';
+
+const board = { path: 'designs/Lists.html', blob: 'board-one' };
+const rect = { x: 2, y: 3, width: 20, height: 5 };
+const fields = [
+	{ name: 'List title', description: 'Visible card title' },
+	{ name: 'List area', description: 'Personal or work' }
+];
+const raw = {
+	page: 'Lists',
+	root: 'List overview',
+	board,
+	parts: [
+		{
+			name: 'List overview',
+			description: 'List overview',
+			scope: 'main',
+			uses: ['List card'],
+			rect
+		},
+		{
+			name: 'List card',
+			description: 'Opens one list',
+			scope: 'shared',
+			action: 'reuse',
+			library: 'List card',
+			uses: [],
+			rect
+		}
+	],
+	needs: fields
+};
+const links = {
+	parts: [
+		{ reference: 'List card', generated: 'Checklist tile', reason: 'Both open the selected list.' }
+	],
+	needs: fields.map((n) => ({
+		reference: n.name,
+		generated: 'List metadata',
+		reason: 'Includes the title and area.'
+	}))
+};
+function sample() {
+	const ref = validateDesign(raw);
+	const generated = validateDesign({
+		...raw,
+		parts: [
+			{ ...raw.parts[0], uses: ['Checklist tile'] },
+			{
+				...raw.parts[1],
+				name: 'Checklist tile',
+				scope: 'main',
+				action: 'build',
+				rect: { ...rect, width: 10 }
+			}
+		],
+		needs: [{ name: 'List metadata', description: 'Title and area' }]
+	});
+	return { ref, generated };
+}
+
+it('resolves reviewed design meaning, compares direct uses, and keeps placement, reuse and overlap independent', () => {
+	const { ref, generated } = sample();
+	const result = compareDesign(ref, generated, links);
+	expect(result.parts.found).toBe(2);
+	expect(result.visual[0]).toMatchObject({
+		ref: { scope: 'shared' },
+		gen: { scope: 'main' },
+		iou: 0.5,
+		decision: false
+	});
+	expect(result.needs).toMatchObject({ found: 2, missed: [], extra: [] });
+	expect(result.edges).toEqual({ found: 1, missed: [], extra: [] });
+});
+
+it('requires evidence for differently named concepts, even with identical crop geometry or a shared code ID', () => {
+	const { ref, generated } = sample();
+	const result = compareDesign(ref, generated, { parts: [], needs: [] });
+	expect(result.parts.found).toBe(1);
+	expect(result.needs.found).toBe(0);
+	expect(result.edges).toMatchObject({ found: 0, missed: ['List overview → List card'] });
+	expect(() => readDesignRun({ result: { modules: [{ id: 'shared-code-id' }] } })).toThrow();
+});
+
+it('rejects duplicate or stale correspondence names and withholds IoU for different boards', () => {
+	const { ref, generated } = sample();
+	expect(() =>
+		compareDesign(ref, generated, { ...links, parts: [...links.parts, ...links.parts] })
+	).toThrow('Conflicting');
+	expect(() =>
+		compareDesign(ref, generated, {
+			...links,
+			parts: [{ ...links.parts[0], generated: 'Unknown' }]
+		})
+	).toThrow('unknown');
+	expect(
+		compareDesign(ref, { ...generated, board: { ...board, blob: 'other' } }, links).visual[0].iou
+	).toBeUndefined();
+});
+
+const directory = 'specification/evidence/build-plans/scores';
+it.each(['detail', 'index'])('reproduces the reviewed %s report through the normal CLI', (page) => {
+	const cmd = [
+		'scripts/score-design-plan.ts',
+		'--reference',
+		directory + '/design-reference/' + page + '.json',
+		'--generated',
+		directory + '/design-runs/' + page + '.json',
+		'--review',
+		directory + '/design-review/' + page + '.json'
+	];
+	const output = execFileSync('bun', cmd, { encoding: 'utf8' });
+	expect(output).toBe(readFileSync(directory + '/design-' + page + '.md', 'utf8'));
+	expect(output).toContain(
+		page === 'detail' ? '| All visual parts | 13 | 3 | 23 |' : '| All visual parts | 5 | 5 | 4 |'
+	);
+});

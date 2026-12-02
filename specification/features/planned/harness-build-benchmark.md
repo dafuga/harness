@@ -10,6 +10,27 @@ reviewedAt: null
 
 Tracker `p8ad25hax8`. Compare the same three requests under the offline adapters and real model routing. Also measure the approved [Hub single-list build](harness-build-lists-input.md) as a fourth workload. The inputs below are fixed before the first measured invocation. [Command design and estimates](https://github.com/dafuga/harness/pull/775)
 
+## Design-only plan scores
+
+The planner received a page name, located the approved artboards and design-library sheets, and generated plain-language data needs, main sections and shared components. The evaluator used the handwritten reference and a separately frozen design rubric. The references were committed at `e8a27f515` before reviewing the generated descriptions. The two full reports retain every match, its reason, direct uses, component placement, library decision, crop overlap and model receipt.
+
+| Page | Visual concepts found / expected | Extra parts | Data needs found / expected | Main sections found / expected | Shared parts found / expected | Named library reuse found / expected | Mean matched crop IoU | Model spend |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [List detail](../../evidence/build-plans/scores/design-detail.md) | 13/16 | 23 | 7/7 | 3/4 | 9/11 | 0/1 | 0.497 | $0.159272 |
+| [Lists index](../../evidence/build-plans/scores/design-index.md) | 5/10 | 4 | 6/6 | 2/2 | 2/7 | 1/1 | 0.911 | $0.049878 |
+
+The detail plan located the item row and omitted its match to the **List items** library sheet. The index plan reused **List card** and described its internal progress, status and area without declaring them as separate parts. The desktop reference covers the main content. Each generation also saw Mac and phone artboards, so an extra denotes a difference from that reference. Mean crop IoU includes only matched parts.
+
+Run this offline in the scorer checkout. Set `page` to `detail` or `index`. The correspondence file records reviewed synonyms and data facets and pins both inputs by SHA-256. Exact design labels match automatically. Multiple fields can satisfy one data need and one field can serve multiple needs.
+
+```sh
+page=detail
+dir=specification/evidence/build-plans/scores
+bun scripts/score-design-plan.ts --reference "$dir/design-reference/$page.json" --generated "$dir/design-runs/$page.json" --review "$dir/design-review/$page.json"
+```
+
+The older code-inventory experiments below use a different rubric and are retained as historical measurements.
+
 ## Fixed requests
 
 | Kind and name                   | Exact goal text                                                                                                                                              | Acceptance observable                                                                                                                                            | Real cap |
