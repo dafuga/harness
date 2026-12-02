@@ -73,7 +73,12 @@ async function checkCalls(root: string) {
 		.map((line) => JSON.parse(line));
 	expect(calls).toHaveLength(2);
 	for (const call of calls)
-		expect(call).toMatchObject({ images: ['image/jpeg', 'image/jpeg'], page: true, tokens: true });
+		expect(call).toMatchObject({
+			images: ['image/jpeg', 'image/jpeg'],
+			page: true,
+			tokens: true,
+			partial: true
+		});
 }
 
 async function checkCanvas(root: string, result: { pictures: string[]; artboards: unknown[] }) {
