@@ -97,6 +97,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.development-tooling-contracts",
 			"via": "import",
 			"origin": "derived"

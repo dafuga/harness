@@ -1,0 +1,69 @@
+// @harness-uid u_kw7hf3onif
+import { ExpectedCliError } from '../../../core/errors';
+import { buildInventory } from './buildInventory';
+import { buildRequest } from './buildStages';
+import { resolveBuildItem, trackerBuildCall } from './buildTracker';
+import { buildBranch, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
+import type { BuildKind, BuildOptions } from './buildStages.types';
+import type { LiveReceipt } from './liveReceipt.types';
+
+export async function startLiveBuild(kind: BuildKind, name: string, options: BuildOptions) {
+	const start = performance.now();
+	const request = buildRequest(kind, name, options, options.from ?? '(pending)');
+	const inventory = await buildInventory(kind, name);
+	const item = await resolveBuildItem(kind, name, options.from);
+	const existing = await readLiveReceipt(item.id);
+	if (existing)
+		throw new ExpectedCliError(`Build ${item.id} already exists. Use status or continue.`);
+	const receipt: LiveReceipt = {
+		...request,
+		item: item.id,
+		goal: options.goal?.trim() ? request.goal : item.title,
+		inventory,
+		schemaVersion: 1,
+		mode: 'live',
+		status: 'recording-inventory',
+		costUsd: 0,
+		inventoryMinutes: (performance.now() - start) / 60_000
+	};
+	const commit = await writeLiveReceipt(receipt);
+	return recordInventory(receipt, commit);
+}
+
+async function recordInventory(receipt: LiveReceipt, commit: string) {
+	const marker = `[build:${commit}] inventory`;
+	const tracked = await resolveBuildItem(receipt.kind, receipt.name, receipt.item);
+	const paths = receipt.inventory.target
+		? [receipt.inventory.target.source, receipt.inventory.target.contract]
+		: [];
+	if (paths.length) await trackerBuildCall(['claim', receipt.item, ...paths]);
+	if (!tracked.notes_log?.some((row) => (row.text ?? row.note)?.startsWith(marker))) {
+		await trackerBuildCall([
+			'note',
+			receipt.item,
+			`${marker} | ${receipt.kind} ${receipt.name} | ${receipt.inventory.operation} at ${receipt.inventory.baseCommit} | script | ${receipt.inventoryMinutes.toFixed(4)} minutes | USD 0 | budget USD ${receipt.budgetUsd} | receipt ${buildBranch(receipt.item)}:build.json`
+		]);
+	}
+	receipt.status = 'awaiting-design';
+	await writeLiveReceipt(receipt, commit);
+	return receipt;
+}
+
+export async function manageLiveBuild(action: string, item: string) {
+	const current = await readLiveReceipt(item);
+	if (!current)
+		throw new ExpectedCliError(
+			'Unknown build item. Use its full ID and fetch its build branch on a new checkout.'
+		);
+	const { receipt, commit } = current;
+	if (action === 'status' || receipt.status === 'cancelled') return receipt;
+	if (action === 'cancel') {
+		receipt.status = 'cancelled';
+		await writeLiveReceipt(receipt, commit);
+		return receipt;
+	}
+	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit);
+	throw new ExpectedCliError(
+		'Inventory is complete. This revision requires the design runner before it can advance.'
+	);
+}

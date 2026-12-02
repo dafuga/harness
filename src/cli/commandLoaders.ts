@@ -20,6 +20,10 @@ export const commandLoaders = {
 			await import('../commands/projects-sessions/HarborInspectionCommand');
 		new HarborInspectionCommand().register(program);
 	},
+	build: async (program: Command) => {
+		const { BuildCommand } = await import('../commands/development-tooling/BuildCommand');
+		new BuildCommand().register(program);
+	},
 	benchmark: async (program: Command) => {
 		const m = await import('./program/BenchmarkCommand');
 		m.registerBenchmarkCommand(program);
