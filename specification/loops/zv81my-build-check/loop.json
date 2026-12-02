@@ -1,0 +1,67 @@
+{
+	"name": "zv81my-build-check",
+	"goal": "harness build task check runs the workspace test entrypoint",
+	"createdAt": "2026-12-02T21:15:58.616Z",
+	"updatedAt": "2026-12-02T21:31:25.883Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:21:40.738Z",
+			"evidence": "MOCK harness build page HubListsPage: worker check 'bun x vitest run --root packages/hub ...' exited 1 (no .svelte-kit tsconfig in fresh task worktree); expected the Hub test entrypoint to pass."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:22:48.336Z",
+			"evidence": "build-task-input.test.ts asserted the raw vitest argv itself, never that it ran in a fresh workspace; now asserts the Hub test:unit entrypoint."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:30:19.255Z",
+			"evidence": "red at 36de82e07: expected to match object { module: 'hub.page.lists' ... } (argv mismatch)"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:30:51.719Z",
+			"evidence": "15732aba3 checkArgv uses bun run --cwd <pkg> test:unit <file>; MOCK check passed via that entrypoint"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:31:25.883Z",
+			"evidence": "green at 15732aba3, same command"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

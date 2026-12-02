@@ -3,25 +3,19 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
-import type { DesignPicture } from './designPlanPictures';
-type CheckInput = {
-	pictures: Omit<DesignPicture, 'bytes'>[];
-	main: { image: string }[];
-	shared: { image: string; decision: string; designMatch: string | null }[];
-	data: unknown[];
-	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
-};
-export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
-	const order = [...new Set(plan.generation.steps.map((s) => s.stage))];
+import type { CheckInput, Visual } from './checkDesignPlan.types';
+function stepOrder(plan: CheckInput) {
+	const order = [
+		...new Set(
+			plan.generation.steps
+				.map((s) => s.stage)
+				.filter((s) => ['data', 'main', 'shared'].includes(s))
+		)
+	];
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
-	const primary = plan.pictures[0];
-	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
-	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
-		throw new ExpectedCliError('A visual row lacks a unique picture.');
-	await verifyPictures(run, plan.pictures, rows);
-	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
-		throw new ExpectedCliError('Invalid design library decision.');
+}
+async function readBack(run: string, tableText: string, rows: string[]) {
 	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
 	if (
 		saved !== tableText + '\n' ||
@@ -29,11 +23,30 @@ export async function checkDesignPlan(run: string, plan: CheckInput, tableText: 
 		rows.some((file) => !saved.includes('/' + file + ')'))
 	)
 		throw new ExpectedCliError('Final table failed readback.');
+}
+export async function checkDesignPlan(
+	run: string,
+	plan: CheckInput,
+	tableText: string,
+	visual: Visual[]
+) {
+	stepOrder(plan);
+	const primary = plan.pictures[0];
+	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
+	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
+		throw new ExpectedCliError('A visual row lacks a unique picture.');
+	await verifyPictures(run, plan.pictures, rows);
+	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
+		throw new ExpectedCliError('Missing or rejected crop content verdict.');
+	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
+		throw new ExpectedCliError('Invalid design library decision.');
+	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)
 		throw new ExpectedCliError('Provider cost accounting mismatch.');
 	return {
 		passed: true,
+		visual,
 		pictures: rows.length,
 		main: plan.main.length,
 		shared: plan.shared.length,
@@ -65,5 +78,15 @@ function validPicture(
 		bytes.readUInt32BE(16) !== p.width ||
 		bytes.readUInt32BE(20) !== p.height ||
 		createHash('sha256').update(bytes).digest('hex') !== p.sha256
+	);
+}
+
+function verifiedCrop(v: Visual, p: CheckInput['pictures'][number]) {
+	return (
+		v.image === p.file &&
+		v.name === p.name &&
+		v.sha256 === p.sha256 &&
+		['OK', 'fixed'].includes(v.verdict) &&
+		Boolean(v.model && v.reason)
 	);
 }

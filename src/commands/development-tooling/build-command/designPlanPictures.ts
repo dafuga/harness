@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { ExpectedCliError } from '../../../core/errors';
 export type Box = { left: number; top: number; right: number; bottom: number };
 export type DesignPicture = {
 	name: string;
@@ -15,11 +14,6 @@ export type DesignPicture = {
 	x: number;
 	y: number;
 };
-export const fullBox = { left: 0, top: 0, right: 1000, bottom: 1000 };
-export function assertBox(box: Box) {
-	if (box.left >= box.right || box.top >= box.bottom)
-		throw new ExpectedCliError('A picture selection has zero or negative size.');
-}
 export async function savePicture(dir: string, file: string, name: string, bytes: Buffer) {
 	await writeFile(join(dir, file), bytes);
 	return {
@@ -33,20 +27,22 @@ export async function savePicture(dir: string, file: string, name: string, bytes
 		y: 0
 	};
 }
-export async function designCrop(
+export async function replaceCrop(
 	page: Page,
-	parent: DesignPicture,
-	request: { box: Box; name: string; file: string },
+	board: DesignPicture,
+	part: {
+		rect: { x: number; y: number; width: number; height: number };
+		name: string;
+		file: string;
+	},
 	run: string
 ) {
-	const { box, name, file } = request;
-	assertBox(box);
-	const x = Math.min(parent.width - 1, Math.floor((box.left * parent.width) / 1000)),
-		y = Math.min(parent.height - 1, Math.floor((box.top * parent.height) / 1000));
-	const width = Math.ceil((box.right * parent.width) / 1000) - x,
-		height = Math.ceil((box.bottom * parent.height) / 1000) - y;
-	const bytes = await imageTransform(page, parent.bytes, { x, y, width, height }, 0);
-	return { ...(await savePicture(run, file, name, bytes)), x: parent.x + x, y: parent.y + y };
+	const bytes = await imageTransform(page, board.bytes, part.rect, 0);
+	return {
+		...(await savePicture(run, part.file, part.name, bytes)),
+		x: part.rect.x,
+		y: part.rect.y
+	};
 }
 export async function modelPictures(
 	page: Page,
