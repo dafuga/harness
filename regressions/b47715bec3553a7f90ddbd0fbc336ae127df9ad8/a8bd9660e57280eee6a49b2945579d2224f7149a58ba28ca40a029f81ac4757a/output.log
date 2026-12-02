@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-LPqike/source
+
+ ✓ test/build-command.test.ts (2 tests) 71728ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  6153ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  65573ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:11:31
+   Duration  77.87s (transform 202ms, setup 260ms, collect 52ms, tests 71.73s, environment 0ms, prepare 55ms)
+
