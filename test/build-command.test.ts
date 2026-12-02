@@ -1,4 +1,4 @@
-import { readFile, rm, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, rm, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
@@ -71,6 +71,7 @@ test(
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
+			await checkRejectedCrop(root, env);
 			await checkStale(root, env);
 		}),
 	45000
@@ -141,4 +142,18 @@ async function checkVisualReview(file: (name: string) => string) {
 		image: 'shared-0.png'
 	});
 	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);
+}
+
+async function checkRejectedCrop(root: string, env: Record<string, string>) {
+	const dir = join(root, 'output/build-plans/ExamplePage');
+	const previous = await readdir(dir);
+	await writeFile(join(root, 'fixture-bin', 'reject-visual'), '1');
+	const result = await runHarness(['plan', 'page', 'ExamplePage'], root, false, env);
+	expect(result.stderr).toContain('Visual verification failed: Send button');
+	const [failed] = (await readdir(dir)).filter((name) => !previous.includes(name));
+	const files = await readdir(join(dir, failed));
+	expect(files).not.toContain('run.json');
+	expect(files).not.toContain('plan.txt');
+	const table = await readFile(join(dir, failed, 'crop-review.md'), 'utf8');
+	expect(table).toContain('| Send button | rejected | Wrong pictured control |');
 }

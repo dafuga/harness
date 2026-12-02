@@ -85,7 +85,10 @@ if(prompt.startsWith('Step 1.')&&images.length===1){
 }else if(prompt.startsWith('Inspect each crop') || prompt.startsWith('Select the picture')){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
  if(prompt.startsWith('Select'))output={items:rows.map(r=>({row:r.row,choice:1,reason:'Visible Send button'}))};
- else output={items:rows.map(r=>({row:r.row,ok:true,reason:'Visible requested design content'}))};
+ else {
+  const reject=await Bun.file(import.meta.dir+'/reject-visual').exists();
+  output={items:rows.map(r=>({row:r.row,ok:!(reject && r.name==='Send button'),reason:reject?'Wrong pictured control':'Visible requested design content'}))};
+ }
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
