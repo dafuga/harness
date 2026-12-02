@@ -42,6 +42,18 @@ function clipped(b: Edges, width: number, height: number): CropRect | undefined 
 	return rect.width > 0 && rect.height > 0 ? rect : undefined;
 }
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
+/** A box filling its parent to within a border's width takes the parent's box, so the border is cut with it. */
+function framed(items: { parent: number; shown: boolean; box: Edges }[], index: number): Edges {
+	let box = items[index].box;
+	for (let up = items[index].parent; up >= 0 && items[up].shown; up = items[up].parent) {
+		const outer = items[up].box;
+		const gaps = [box.left - outer.left, box.top - outer.top];
+		gaps.push(outer.right - box.right, outer.bottom - box.bottom);
+		if (gaps.some((gap) => gap < 0 || gap > 2)) break;
+		box = outer;
+	}
+	return box;
+}
 export async function renderedCropBoxes(page: Page) {
 	const { width, height, items } = await page.evaluate(measureRendered);
 	const rows: Elements = [];
@@ -52,7 +64,7 @@ export async function renderedCropBoxes(page: Page) {
 		rows.push({ ...row, size: size.join('x'), rect });
 	};
 	for (const [i, { shown, tag, role, label, loose, ...item }] of items.entries()) {
-		const rect = clip(item.box);
+		const rect = clip(framed(items, i));
 		if (!shown || !rect) continue;
 		const id = 'e' + (i + 1);
 		ids.set(i, id);
