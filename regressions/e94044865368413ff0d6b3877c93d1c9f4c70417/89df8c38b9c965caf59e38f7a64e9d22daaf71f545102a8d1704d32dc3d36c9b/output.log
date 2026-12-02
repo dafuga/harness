@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/02d6ed1a89e130135990b2ed060f92515ac0f149115ff93213619c5b1931ada5/tmp/harness-snapshot-sM01Ew/source
+
+ ✓ test/design-references.test.ts (2 tests) 11392ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest model first  4712ms
+   ✓ harness design page refuses a reference that is not a picture before any model call  6678ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  22:00:23
+   Duration  18.02s (transform 203ms, setup 281ms, collect 36ms, tests 11.39s, environment 0ms, prepare 56ms)
+
