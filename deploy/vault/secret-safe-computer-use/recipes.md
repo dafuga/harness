@@ -58,7 +58,7 @@ Preflight checks the account resources and empty destination without creation.
 Each lane writes a mode-0600 record once. On a confirmed creation followed by
 failure before storage, the runner attempts to revoke its own credential and
 remove its own Access application. If a provider response or write is interrupted,
-check both provider and store state before another attempt.
+reconcile both provider and store state before clearing the pending marker and retrying.
 [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
 · [Cloudflare Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/)
 

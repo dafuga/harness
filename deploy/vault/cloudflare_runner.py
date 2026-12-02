@@ -165,6 +165,13 @@ def issue_access(call, store):
         raise
 
 
+def issue_once(fd, record, lane, operation):
+    marker = record + '.pending'
+    write_record(fd, marker, {'account': ACCOUNT, 'lane': lane})
+    operation()
+    os.unlink(marker, dir_fd=fd)
+
+
 def main(args):
     require(len(args) == 3 and args[0] in ('r2', 'access') and args[1] in ('preflight', 'issue'))
     lane, mode, directory = args
@@ -176,15 +183,16 @@ def main(args):
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         require_new_record(fd, record)
+        require_new_record(fd, record + '.pending')
         policy = r2_preflight(call, listed) if lane == 'r2' else access_preflight(listed)
         if mode == 'issue':
             def store(value):
                 write_record(fd, record, value)
 
             if lane == 'r2':
-                issue_r2(call, policy, store, datetime.now(timezone.utc))
+                issue_once(fd, record, lane, lambda: issue_r2(call, policy, store, datetime.now(timezone.utc)))
             else:
-                issue_access(call, store)
+                issue_once(fd, record, lane, lambda: issue_access(call, store))
     finally:
         os.close(fd)
 

@@ -148,6 +148,27 @@ class CloudflareWorkflowTest(unittest.TestCase):
             finally:
                 os.close(fd)
 
+    def test_interrupted_issuance_blocks_retry_until_reconciled(self):
+        def interrupted():
+            raise TimeoutError()
+
+        with tempfile.TemporaryDirectory() as work:
+            directory = os.path.realpath(work)
+            fd = open_store(directory)
+            record = runner.R2_RECORD
+            try:
+                with self.assertRaises(TimeoutError):
+                    runner.issue_once(fd, record, 'r2', interrupted)
+                marker = Path(directory) / (record + '.pending')
+                self.assertEqual(json.loads(marker.read_text()), {'account': runner.ACCOUNT, 'lane': 'r2'})
+                with self.assertRaises(ValueError):
+                    runner.issue_once(fd, record, 'r2', self.fail)
+                marker.unlink()
+                runner.issue_once(fd, record, 'r2', lambda: write_record(fd, record, {'fixture': True}))
+                self.assertFalse(marker.exists())
+            finally:
+                os.close(fd)
+
 
 if __name__ == '__main__':
     unittest.main()

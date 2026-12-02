@@ -2,11 +2,9 @@
 	"name": "d59zqv-provider-runners",
 	"goal": "Prove Cloudflare login and account-scoped issuance and Nudge read-only inventory keep credentials and writes inside the reviewed paths, then verify the authorized broker release",
 	"createdAt": "2026-12-02T21:54:43.577Z",
-	"updatedAt": "2026-12-02T22:05:22.268Z",
+	"updatedAt": "2026-12-02T22:16:32.306Z",
 	"template": "feature",
-	"templateLineage": [
-		"feature"
-	],
+	"templateLineage": ["feature"],
 	"enforceOrder": false,
 	"steps": [
 		{
@@ -26,7 +24,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T22:16:32.306Z",
+			"evidence": "Primary Mac: Python Vault suite 33 passed, 5.71 s wall, 50.6 MB peak RSS for the test process. harbor-mbp-2: broker e1975b9c8a network-disabled headless Chromium and Node one-worker checks, 46 pass and 3 platform skips, including five Cloudflare cases. Public broker preflight exit 0 in disposable Chrome, no credentials submitted. Shared affected checks require a combined release."
 		},
 		{
 			"id": "verify",
