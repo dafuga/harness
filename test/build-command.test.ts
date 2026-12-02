@@ -7,7 +7,8 @@ import { artboard, seedArtboard, seedApproval } from './support/build-plan-fixtu
 import {
 	checkAutomaticRetry,
 	checkCropBoundaries,
-	checkRejectedCrop
+	checkRejectedCrop,
+	checkSeparatePieces
 } from './support/build-plan-crop-checks';
 
 test(
@@ -76,12 +77,13 @@ test(
 			);
 			await checkVisualReview(file);
 			await checkCropBoundaries(file);
+			await checkSeparatePieces(file);
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 6,
+				pictures: 8,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -116,14 +118,18 @@ function checkSharedBookkeeping(
 		['Send button', 'reuse', 'Action button'],
 		['Page title', 'new', null],
 		['Unread count', 'new', null],
-		['Message actions component', 'new', null]
+		['Message actions component', 'new', null],
+		['Draft list', 'new', null],
+		['Send progress bar', 'new', null]
 	]);
 	// A user that names no listed part falls back to the page itself.
 	expect(shared.map((s) => s.usedBy.join())).toEqual([
 		'Message actions',
 		'Message actions',
 		'ExamplePage',
-		'Message actions'
+		'Message actions',
+		'ExamplePage',
+		'ExamplePage'
 	]);
 }
 
@@ -187,7 +193,9 @@ async function checkVisualReview(file: (name: string) => string) {
 		'Send button',
 		'Page title',
 		'Unread count',
-		'Message actions component'
+		'Message actions component',
+		'Draft list',
+		'Send progress bar'
 	]);
 	expect(check.visual[2]).toMatchObject({
 		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.

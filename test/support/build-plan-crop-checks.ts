@@ -32,7 +32,7 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	const kinds = first.failures.map(
 		(f: { name: string; problem: string }) => f.name + ': ' + f.problem
 	);
-	expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra']);
+	expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra', 'Draft list: extra']);
 	// A retry that grows beyond a crop rejected for extra content is refused before any picture check.
 	expect
 		.soft((await read('step-elements-2-1.json')).validation)
@@ -107,4 +107,34 @@ export async function checkAutomaticRetry(root: string, env: Record<string, stri
 		'| Send button | first try | rejected | Wrong pictured control | claude-opus-5-5 |'
 	);
 	expect(table).toContain('| Send button | retry 1 | passed |');
+}
+
+/** A part whose pieces lie apart is cut as separate boxes, and a meter passes as its track alone. */
+export async function checkSeparatePieces(file: (name: string) => string) {
+	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
+	const inventory: string[] = (await read('step-elements-0-1.json')).inputs.prompt.split('\n');
+	const id = (text: string) => inventory.find((line) => line.includes(text))!.split('|')[0];
+	const { visual } = await read('check.json');
+	const row = (name: string) => visual.find((v: { name: string }) => v.name === name);
+	// The add field between the heading and the rows is left out instead of rejecting the list forever.
+	expect.soft(row('Draft list')).toMatchObject({
+		verdict: 'fixed',
+		elementIds: [id('|h2|'), id('|ol|')],
+		priorFailures: ['extra: Also shows the Add a draft field'],
+		retries: []
+	});
+	const checks = await readdir(file('.'));
+	const prompts = await Promise.all(
+		checks
+			.filter((name) => name.startsWith('step-vision-check-'))
+			.map(async (name) => (await read(name)).inputs.prompt as string)
+	);
+	const last = prompts.find((p) => p.includes('"contains":["h2: Drafts","ol: Draft one"]'));
+	expect.soft(last).toBeDefined();
+	// The track and fill alone are the whole meter: no caption is added on a later try.
+	expect.soft(row('Send progress bar')).toMatchObject({
+		verdict: 'OK',
+		elementIds: [id('|Send progress|')],
+		priorFailures: []
+	});
 }

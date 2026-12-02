@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px"><a>Mail /</a> Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav></main>'
+		'<meta name="artboard-size" content="400x240"><main style="width:240px;height:180px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px"><a>Mail /</a> Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav><section style="margin:4px 8px;font-size:8px"><h2 style="margin:0;font-size:8px">Drafts</h2><input placeholder="Add a draft" style="width:80px;height:10px;font-size:6px"><ol style="margin:0">Draft one</ol><div aria-label="Send progress" style="width:60px;height:8px;background:#ddd"><div style="width:20px;height:8px;background:green"></div></div><small>1 of 3 sent</small></section></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -73,7 +73,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={sections:[{name:'Message actions',description:'Actions for this message.'}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')){
   // Bookkeeping slips that code settles without another model: letter case, a self reference, a missing sheet, a section's name.
- output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'action button'},{name:'Page title',description:'The page heading.',usedBy:['message actions','Page title'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Missing part'],decision:'adapt',library:''},{name:'Message actions',description:'The strip of actions as a reusable part.',usedBy:['Message actions'],decision:'new',library:''}]};
+ output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'action button'},{name:'Page title',description:'The page heading.',usedBy:['message actions','Page title'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Missing part'],decision:'adapt',library:''},{name:'Message actions',description:'The strip of actions as a reusable part.',usedBy:['Message actions'],decision:'new',library:''},{name:'Draft list',description:'The Drafts heading and its rows.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Send progress bar',description:'How many drafts are sent: 1 of 3 sent.',usedBy:['ExamplePage'],decision:'new',library:''}]};
 }else if(prompt.startsWith('Select rendered elements')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
  // Without a row for the title text alone, the pretend model can only pick the whole heading again.
@@ -81,7 +81,13 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  const has=name=>Bun.file(import.meta.dir+'/'+name).exists(),grow=await has('grow-retry');
  const title=r=>grow||model.includes('sonnet')?'main':r.failed.some(f=>f.includes('breadcrumb'))?'text':'h1';
  const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
- output={items:rows.map(r=>({name:r.name,ids:[pick[r.name]?.(r)??'main'].flat().map(id)}))};
+ const meter=lines.find(s=>s.includes('|Send progress|')).split('|')[0];
+ // A list whose add field lies between its heading and rows needs its pieces cut apart, when the command allows it.
+ pick['Draft list']=r=>r.failed.some(f=>f.includes('Add a draft'))&&prompt.includes('set separate to true')?{tags:['h2','ol'],separate:true}:['h2','ol'];
+ // A meter rejected for lacking its caption is picked again with the caption.
+ pick['Send progress bar']=r=>r.failed.some(f=>f.includes('caption'))?{ids:[meter,id('small')]}:{ids:[meter]};
+ const item=(r,p)=>({name:r.name,ids:p.ids??[p.tags??p].flat().map(id),...(p.separate?{separate:true}:{})});
+ output={items:rows.map(r=>item(r,pick[r.name]?.(r)??'main'))};
  if(await has('omit-selection')&&rows.some(r=>r.failed.length>1))output={items:[]};
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
@@ -97,6 +103,9 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
   if(r.name==='Send button'&&(wrong||forced))return['unrelated','Wrong pictured control'];
   if(r.name==='Page title'&&(crowded||beside('button')))return['extra','Also shows the Send button'];
   if(r.name==='Page title'&&beside('a'))return['extra','Also shows the Mail breadcrumb'];
+  if(r.name==='Draft list'&&beside('input'))return['extra','Also shows the Add a draft field'];
+  if(r.name==='Send progress bar'&&!/complete without the count or caption/.test(prompt)&&!beside('small')&&model.includes('haiku'))return['clipped','Missing its 1 of 3 sent caption'];
+  if(r.name==='Send progress bar'&&beside('small')&&/complete without/.test(prompt))return['extra','Also shows the 1 of 3 sent caption'];
   if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
   if(r.name==='Unread count'&&!/bare number/.test(prompt)&&model.includes('haiku'))return['unrelated','No styled chip or heading'];
   return['none',wrong?'Wrong pictured control':'Visible requested design content'];
