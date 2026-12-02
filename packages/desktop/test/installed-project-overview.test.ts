@@ -35,18 +35,16 @@ const project = (agent: string) => ({
 	milestone: null,
 	updatedAt: '2026-11-20T09:00:00.000Z'
 });
-const local: OverviewSnapshot = {
-	status: 'ready',
-	projects: [project('local-project')],
-	machines: [{ name: 'local-computer', status: 'ok' }],
-	liveSessions: 0
-};
-const hubOverview: OverviewSnapshot = {
-	status: 'ready',
-	projects: [project('hub-project')],
-	machines: [{ name: 'hub-computer', status: 'ok' }],
-	liveSessions: 0
-};
+function overview(projectName: string, computer: string): OverviewSnapshot {
+	return {
+		status: 'ready',
+		projects: [project(projectName)],
+		machines: [{ name: computer, status: 'ok' }],
+		liveSessions: 0
+	};
+}
+const local = overview('local-project', 'local-computer');
+const hubOverview = overview('hub-project', 'hub-computer');
 
 const origin = 'https://hub.example.invalid';
 const credential = { origin, principalId: 'google:owner', token: 'synthetic-owner-token' };
@@ -100,6 +98,18 @@ function connection(answer: {
 		open: vi.fn(async () => {})
 	});
 	return { service, overviewRequests };
+}
+
+function connectHubWindow(f: Awaited<ReturnType<typeof localFixture>>, auth: NativeAuthService) {
+	const shared = {
+		registry: f.registry,
+		arbiter: f.arbiter,
+		providers: f.providers,
+		renderMockups: f.renderMockups,
+		outbox: new CommentOutboxService(),
+		auth
+	};
+	return f.connect(f.window({ shared }));
 }
 
 test('a signed-in owner reads the Hub overview with one exact GET and no query or body', async () => {
@@ -173,15 +183,7 @@ test('a window of a Desktop with a Hub reads the owner overview through its nati
 	reader.read.mockResolvedValue(local);
 	const hub = connection({});
 	const f = await localFixture();
-	const shared = {
-		registry: f.registry,
-		arbiter: f.arbiter,
-		providers: f.providers,
-		renderMockups: f.renderMockups,
-		outbox: new CommentOutboxService(),
-		auth: hub.service
-	};
-	const client = f.connect(f.window({ shared }));
+	const client = connectHubWindow(f, hub.service);
 	expect(await client.request('projectOverview')).toEqual(hubOverview);
 	expect(reader.read).not.toHaveBeenCalled();
 	expect(hub.overviewRequests).toHaveLength(1);
@@ -193,15 +195,7 @@ test('a signed-in Mac approves an exact draft revision through its local window'
 	const hub = connection({ body: result });
 	await hub.service.status();
 	const f = await localFixture();
-	const shared = {
-		registry: f.registry,
-		arbiter: f.arbiter,
-		providers: f.providers,
-		renderMockups: f.renderMockups,
-		outbox: new CommentOutboxService(),
-		auth: hub.service
-	};
-	const client = f.connect(f.window({ shared }));
+	const client = connectHubWindow(f, hub.service);
 	const approval = { ...version, action: 'send' };
 	expect(await client.request('outgoingDrafts', approval)).toEqual(result);
 	expect(hub.overviewRequests).toEqual([
