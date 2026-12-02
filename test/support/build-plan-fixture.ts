@@ -20,9 +20,37 @@ export async function seedArtboard(root: string) {
 			title: 'Example canvas',
 			artboards: [
 				{ file: 'Example.html', title: 'Example screen' },
-				{ file: 'ButtonStates.html', title: 'Action button: available states' }
+				{ file: 'ButtonStates.html', title: 'Action button: available states' },
+				...noteScreens.map((file) => ({ file, title: file.replace('.html', ' screen') }))
 			]
 		})
+	);
+	for (const file of noteScreens)
+		await writeFile(join(dir, file), '<meta name="artboard-size" content="100x80"><p>Note</p>');
+}
+/** One screen drawn per platform, with the platform word inside the file name. */
+export const noteScreens = [
+	'ExampleDesktopNote.html',
+	'ExamplePhoneNote.html',
+	'ExampleMacroNote.html'
+];
+/** A second approved page of the same canvas and review, pinned to its web screen. */
+export async function seedNoteApproval(root: string, revision: string, blob: string) {
+	await writeFile(
+		join(root, 'specification/features/planned/example-note.md'),
+		[
+			'---',
+			'buildTarget: ExampleNotePage',
+			'buildKind: page',
+			'designCanvas: example',
+			'approvalItem: fixture',
+			'designRevision: ' + revision,
+			'---',
+			'| File | Description | Git blob |',
+			'| --- | --- | --- |',
+			'| ' + noteScreens[0] + ' | Page | ' + blob + ' |',
+			''
+		].join('\n')
 	);
 }
 export async function seedApproval(root: string, revision: string, blob: string) {

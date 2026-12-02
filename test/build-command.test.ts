@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
-import { artboard, seedArtboard, seedApproval } from './support/build-plan-fixture';
+import {
+	artboard,
+	noteScreens,
+	seedArtboard,
+	seedApproval,
+	seedNoteApproval
+} from './support/build-plan-fixture';
 import {
 	checkAutomaticRetry,
 	checkCropBoundaries,
@@ -25,6 +31,31 @@ test(
 			const component = await runHarness(['plan', 'component', 'NewCard'], root, false);
 			expect(component.stderr).toContain('Run harness design component NewCard first');
 			expect(git('show-ref')).toBe(refs);
+		}),
+	30000
+);
+
+test(
+	'design gathers the same screen of every platform when the platform word sits inside the file name',
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			await seedArtboard(root);
+			git('add', '.');
+			git('commit', '-qm', 'design canvas');
+			const revision = git('rev-parse', 'HEAD');
+			const env = await seedApproval(root, revision, git('rev-parse', 'HEAD:' + artboard));
+			const web = 'designs/example/' + noteScreens[0];
+			await seedNoteApproval(root, revision, git('rev-parse', 'HEAD:' + web));
+			git('add', 'specification');
+			git('commit', '-qm', 'approved design requests');
+			await runHarness(['design', 'page', 'ExampleNotePage'], root, true, env);
+			const saved = JSON.parse(
+				await readFile(join(root, 'designs/pages/ExampleNotePage.json'), 'utf8')
+			);
+			expect(saved.artboards.map((a: { path: string }) => a.path)).toEqual([
+				web,
+				'designs/example/' + noteScreens[1]
+			]);
 		}),
 	30000
 );
