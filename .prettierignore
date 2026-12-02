@@ -59,4 +59,5 @@ packages/reports/output
 
 # Scorer receipts and reviews pin input bytes by SHA-256. Reports preserve scorer stdout.
 /test/support/build-plan-scores/**/*.json
+/specification/evidence/build-plans/design-only/*/run.json
 /specification/evidence/build-plans/scores/**/*.md
