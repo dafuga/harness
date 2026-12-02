@@ -24,7 +24,7 @@ const findings = z.strictObject({
 const box = ({ x, y, width, height }: CropRect) => ({ x, y, width, height });
 /** What code alone can tell is wrong with a crop, before any model opinion counts. */
 async function codeFinding(c: Context, row: Row) {
-	const cuts = cropCuts(c.elements, box(row.picture));
+	const cuts = cropCuts(c.elements, row.boxes);
 	const blank = !(await hasVisibleDetail(c.page, row.picture));
 	const reason = blank
 		? 'Crop blank, near-uniform or too small to identify.'
@@ -40,10 +40,10 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
 	const images = await modelPictures(c.page, pictures, c.session.run, stage);
-	const labels = rows.map(({ name, description, picture }) => ({
+	const labels = rows.map(({ name, description, boxes }) => ({
 		name,
 		description,
-		contains: cropContents(c.elements, box(picture))
+		contains: cropContents(c.elements, boxes)
 	}));
 	const response = await proposeDesignPlan(
 		c.session,
@@ -84,6 +84,7 @@ function receipt(r: Row) {
 		name: r.name,
 		image: r.picture.file,
 		elementIds: r.ids,
+		separate: r.separate,
 		verdict: r.ok ? verdict : 'rejected',
 		problem: r.problem,
 		reason: r.reason,
@@ -134,6 +135,8 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 	const rows: Row[] = labels.map((l) => ({
 		...l,
 		ids: [],
+		separate: false,
+		boxes: [box(c.board)],
 		picture: { ...c.board, name: l.name },
 		reason: '',
 		model: '',
@@ -147,7 +150,7 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 	for (let attempt = 0; attempt <= retries; attempt++) {
 		for (const row of rows.filter((r) => attempt && !r.ok)) {
 			row.retries.push({ attempt, reason: row.reason, model: row.model });
-			Object.assign(row, { ids: [], crowded: [] });
+			Object.assign(row, { ids: [], separate: false, crowded: [] });
 		}
 		for (const rung of ladder) {
 			const pending = rows.filter((r) => !r.ok);

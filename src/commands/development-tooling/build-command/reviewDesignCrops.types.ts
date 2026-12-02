@@ -16,6 +16,9 @@ export type Pass = { index: number; rung: number };
 export type Label = { name: string; description: string; file: string };
 export type Row = Label & {
 	ids: string[];
+	/** True when the crop is cut from each element on its own instead of one rectangle around them. */
+	separate: boolean;
+	boxes: CropRect[];
 	/** Each automatic retry: which one, and the rejection and model that ended the attempt before it. */
 	retries: { attempt: number; reason: string; model: string }[];
 	picture: DesignPicture;

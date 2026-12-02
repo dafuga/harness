@@ -3,11 +3,17 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
 import { replaceCrop } from './designPlanPictures';
-import { elementText, elementUnion } from './designCropCandidates';
+import { elementBoxes, elementText } from './designCropCandidates';
 import { selectionFault, selectionPrompt } from './designCropFacts';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 const selection = z.strictObject({
-	items: z.array(z.strictObject({ name: z.string(), ids: z.array(z.string()).min(1) }))
+	items: z.array(
+		z.strictObject({
+			name: z.string(),
+			ids: z.array(z.string()).min(1),
+			separate: z.boolean().optional()
+		})
+	)
 });
 export function allNames(items: { name: string }[], rows: Row[]) {
 	if (items.length !== rows.length || items.some((x, i) => x.name !== rows[i].name))
@@ -16,7 +22,7 @@ export function allNames(items: { name: string }[], rows: Row[]) {
 /** Pairs each row with the answer given under its name, if any. */
 export const named = <T extends { name: string }>(items: T[], rows: Row[]) =>
 	rows.map((row) => items.find((x) => x.name === row.name));
-/** Asks a text model which rendered elements make up each part, then cuts their exact union. */
+/** Asks a text model which rendered elements make up each part, then cuts exactly those boxes. */
 export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 	if (!rows.length) return;
 	const held = new Set<number>();
@@ -41,7 +47,7 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 			if (!last) allNames(r.items, rows);
 			held.clear();
 			const faults = named(r.items, rows).map((item, i) => {
-				const fault = selectionFault(c.elements, rows[i], item?.ids, last);
+				const fault = selectionFault(c.elements, rows[i], item, last);
 				if (fault?.hold) held.add(i);
 				return fault?.text;
 			});
@@ -54,7 +60,9 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 		if (held.has(i) || !item) continue;
 		const row = rows[i];
 		row.ids = item.ids;
-		const part = { name: row.name, file: row.file, rect: elementUnion(c.elements, item.ids) };
+		row.separate = Boolean(item.separate) && item.ids.length > 1;
+		row.boxes = elementBoxes(c.elements, item.ids, row.separate);
+		const part = { name: row.name, file: row.file, boxes: row.boxes };
 		row.picture = await replaceCrop(c.page, c.board, part, c.session.run);
 	}
 }

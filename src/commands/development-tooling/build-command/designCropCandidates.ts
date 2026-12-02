@@ -82,11 +82,8 @@ export function elementText(elements: Elements) {
 		)
 	].join('\n');
 }
-export function elementUnion(elements: Elements, ids: string[]) {
-	const boxes = ids.map((id) => elements.find((e) => e.id === id)?.rect);
-	if (!ids.length || new Set(ids).size !== ids.length || boxes.some((b) => !b))
-		throw new ExpectedCliError('Select distinct IDs from the primary design element inventory.');
-	const known = boxes.filter((b): b is CropRect => Boolean(b));
+/** The smallest rectangle holding every given one. */
+export function rectUnion(known: CropRect[]): CropRect {
 	const x = Math.min(...known.map((r) => r.x)),
 		y = Math.min(...known.map((r) => r.y));
 	return {
@@ -95,4 +92,12 @@ export function elementUnion(elements: Elements, ids: string[]) {
 		width: Math.max(...known.map((r) => r.x + r.width)) - x,
 		height: Math.max(...known.map((r) => r.y + r.height)) - y
 	};
+}
+/** The rectangles a selection is cut from: one around all its elements, or one each when they lie apart. */
+export function elementBoxes(elements: Elements, ids: string[], separate = false): CropRect[] {
+	const boxes = ids.map((id) => elements.find((e) => e.id === id)?.rect);
+	if (!ids.length || new Set(ids).size !== ids.length || boxes.some((b) => !b))
+		throw new ExpectedCliError('Select distinct IDs from the primary design element inventory.');
+	const known = boxes.filter((b): b is CropRect => Boolean(b));
+	return separate ? known : [rectUnion(known)];
 }
