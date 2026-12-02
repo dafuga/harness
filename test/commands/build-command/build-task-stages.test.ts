@@ -56,7 +56,9 @@ describe('bottom-up task build', () => {
 		await run(receipt, fake);
 		expect(works(fake.calls)[0]).toBe('hub.ListRow');
 	});
+});
 
+describe('bottom-up task build retry', () => {
 	test('a failed tester gets one automatic Haiku retry before the next part', async () => {
 		let pillTurns = 0;
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' || ++pillTurns > 1 }));
@@ -74,6 +76,17 @@ describe('bottom-up task build', () => {
 		expect(result.taskBuild!.parts[0].stages[2]).toMatchObject({ cause: 'code' });
 		expect(result.status).toBe('built');
 	});
+});
+
+describe('bottom-up task build stops', () => {
+	test('a refused task stops before any model is called', async () => {
+		const fake = fakePorts({}, { add: 'Module hub.Pill is not active at HEAD.' });
+		const { result, stages } = await run(receiptFixture(), fake);
+		expect(works(fake.calls)).toEqual([]);
+		expect(stages).toEqual(['Pill: contracts fail harness task add']);
+		expect(result.status).toBe('build-blocked');
+		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
+	});
 
 	test('a second tester failure stops the build and names the contract or test as the cause', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
@@ -85,15 +98,6 @@ describe('bottom-up task build', () => {
 			result: 'fail',
 			cause: 'contract'
 		});
-	});
-
-	test('a refused task stops before any model is called', async () => {
-		const fake = fakePorts({}, { add: 'Module hub.Pill is not active at HEAD.' });
-		const { result, stages } = await run(receiptFixture(), fake);
-		expect(works(fake.calls)).toEqual([]);
-		expect(stages).toEqual(['Pill: contracts fail harness task add']);
-		expect(result.status).toBe('build-blocked');
-		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
 	});
 
 	test('the budget stops the build before the next part starts', async () => {

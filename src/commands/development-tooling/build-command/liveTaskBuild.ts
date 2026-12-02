@@ -27,13 +27,11 @@ export async function startTaskBuild(receipt: LiveReceipt, commit: string, optio
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
 	const model = options.model ?? 'claude-haiku-5-5';
 	const exists = (path: string) => existsSync(join(root, path));
-	receipt.taskBuild = newTaskBuild(
-		receipt.item,
-		plan,
-		target,
-		{ codeModel: model, intelligence },
+	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, {
+		codeModel: model,
+		intelligence,
 		exists
-	);
+	});
 	return continueTaskBuild(receipt, commit);
 }
 

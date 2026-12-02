@@ -8,18 +8,16 @@ import { newTaskBuild } from '../../../src/commands/development-tooling/build-co
 import { mockTaskRunner } from '../../../src/commands/development-tooling/build-command/mockTaskRunner';
 import { buildPlanFixture } from './buildTaskFixture';
 
+const target = 'packages/hub/src/routes/lists/+page.svelte';
+
+const build = () =>
+	newTaskBuild('zv81my49pj', buildPlanFixture(), target, {
+		codeModel: 'claude-haiku-5-5',
+		intelligence: 'medium',
+		exists: () => false
+	});
+
 describe('build task input', () => {
-	const target = 'packages/hub/src/routes/lists/+page.svelte';
-
-	const build = () =>
-		newTaskBuild(
-			'zv81my49pj',
-			buildPlanFixture(),
-			target,
-			{ codeModel: 'claude-haiku-5-5', intelligence: 'medium' },
-			() => false
-		);
-
 	test('a planned page becomes a task the queue accepts', () => {
 		const plan = buildPlanFixture();
 		const built = build();
@@ -61,7 +59,9 @@ describe('build task input', () => {
 		);
 		expect(input.instructions).toContain('Build from this contract and the design crop only');
 	});
+});
 
+describe('build part briefs', () => {
 	test('a shared component brief carries its crop, children and contract, not the page', () => {
 		const plan = buildPlanFixture();
 		const built = build();

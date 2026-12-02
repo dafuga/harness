@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type {
+	BuildCoder,
 	BuildPart,
 	BuildPartKind,
 	PlanPart,
@@ -15,18 +16,21 @@ const pascal = (name: string) =>
 		.join('');
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
+interface Place {
+	item: string;
+	plan: PublishedPlan;
+	target: string;
+	exists: (path: string) => boolean;
+}
+
 /** Pure: every planned part, leaves first: shared components, then page sections, then the page. */
 export function newTaskBuild(
 	item: string,
 	plan: PublishedPlan,
 	target: string,
-	coder: Pick<TaskBuild, 'codeModel' | 'intelligence'>,
-	exists: (path: string) => boolean
+	coder: BuildCoder
 ): TaskBuild {
-	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
-	const root = pkg ? pkg + '/' : '';
-	const prefix = plan.name.replace(/Page$/, '');
-	const id = (name: string) => `build-${item.toLowerCase()}-${kebab(name)}`;
+	const { exists, ...model } = coder;
 	const own = plan.main.find((part) => part.name === plan.name);
 	const page: PlanPart = own ?? {
 		name: plan.name,
@@ -44,45 +48,51 @@ export function newTaskBuild(
 		const named = all.filter((child) => child !== part && child.usedBy.includes(part.name));
 		return part === page && !named.length ? sections : named;
 	};
-	const make = (part: PlanPart): BuildPart => {
-		const kind = kinds.get(part)!;
-		const component =
-			kind === 'page'
-				? plan.name
-				: kind === 'section'
-					? prefix + pascal(part.name)
-					: pascal(part.name);
-		const folder = kind === 'component' ? 'shared-primitives' : 'planning-collaboration';
-		const file =
-			kind === 'page'
-				? { target, test: `${root}test/routes/${kebab(plan.name)}.test.ts` }
-				: {
-						target: `${root}src/components/${folder}/${component}.svelte`,
-						test: `${root}test/components/${folder}/${kebab(component)}.test.ts`
-					};
-		return {
-			name: part.name,
-			kind,
-			component,
-			description: part.description,
-			image: part.image,
-			decision: part.decision,
-			...file,
-			task: id(component),
-			uses: children(part).map((child) => child.name),
-			reused: kind === 'component' && exists(file.target),
-			stages: []
-		};
-	};
+	const place = { item, plan, target, exists };
 	return {
 		plan: plan.folder,
 		target,
-		...coder,
+		...model,
 		feature: `build-${item.toLowerCase()}`,
 		worker: `build-${item.toLowerCase()}`,
 		parts: leavesFirst(all, children)
-			.map(make)
+			.map((part) => buildPart(place, part, kinds.get(part)!, children(part)))
 			.sort((a, b) => rank[a.kind] - rank[b.kind])
+	};
+}
+
+function componentName(plan: PublishedPlan, part: PlanPart, kind: BuildPartKind) {
+	if (kind === 'page') return plan.name;
+	if (kind === 'component') return pascal(part.name);
+	return plan.name.replace(/Page$/, '') + pascal(part.name);
+}
+
+/** Shared components go to shared-primitives, sections beside the feature, the page to its route. */
+function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: PlanPart[]): BuildPart {
+	const { item, plan, target } = place;
+	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
+	const root = pkg ? pkg + '/' : '';
+	const component = componentName(plan, part, kind);
+	const folder = kind === 'component' ? 'shared-primitives' : 'planning-collaboration';
+	const file =
+		kind === 'page'
+			? { target, test: `${root}test/routes/${kebab(plan.name)}.test.ts` }
+			: {
+					target: `${root}src/components/${folder}/${component}.svelte`,
+					test: `${root}test/components/${folder}/${kebab(component)}.test.ts`
+				};
+	return {
+		name: part.name,
+		kind,
+		component,
+		description: part.description,
+		image: part.image,
+		decision: part.decision,
+		...file,
+		task: `build-${item.toLowerCase()}-${kebab(component)}`,
+		uses: uses.map((child) => child.name),
+		reused: kind === 'component' && place.exists(file.target),
+		stages: []
 	};
 }
 

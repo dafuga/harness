@@ -70,6 +70,11 @@ export interface TaskBuild {
 	parts: BuildPart[];
 }
 
+/** The code model for every part, and whether a component file already exists. */
+export type BuildCoder = Pick<TaskBuild, 'codeModel' | 'intelligence'> & {
+	exists: (path: string) => boolean;
+};
+
 export interface WorkerOutcome {
 	status: string;
 	error?: string;

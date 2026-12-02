@@ -45,13 +45,11 @@ export function receiptFixture(): LiveReceipt {
 		status: 'awaiting-design',
 		costUsd: 0,
 		inventoryMinutes: 0,
-		taskBuild: newTaskBuild(
-			'zv81my49pj',
-			plan,
-			'packages/hub/src/routes/lists/+page.svelte',
-			{ codeModel: 'claude-haiku-5-5', intelligence: 'medium' },
-			() => false
-		)
+		taskBuild: newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
+			codeModel: 'claude-haiku-5-5',
+			intelligence: 'medium',
+			exists: () => false
+		})
 	};
 }
 
