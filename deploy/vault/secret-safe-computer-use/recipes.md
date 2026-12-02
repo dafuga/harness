@@ -37,6 +37,13 @@ receipt. [Google OAuth setup](https://developers.google.com/identity/oauth2/web/
 
 ## Cloudflare
 
+For a personal dashboard identity check, use the broker's `cloudflare`
+command with the `google-personal` Vault entry. The script preflights Google's
+callback to Cloudflare and verifies the exact personal account and profile
+before signing out in the disposable browser. A missing Google option or
+unmatched account stops the run and alerts Chief of Staff. The dashboard check
+and the account-owned API issuer are separate approvals.
+
 Bind `cloudflare_issuer.py` in the owner-only broker policy as one fixed command
 per lane. Use absolute paths to the reviewed Harness and credential-broker
 releases. The command arguments are `<r2|access> <private-directory>
