@@ -1,6 +1,6 @@
 // @harness-uid u_qw7hofbasq
 import type { Snippet } from 'svelte';
-import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
 import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 import type { HubPageId } from './hubPagesShell.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';

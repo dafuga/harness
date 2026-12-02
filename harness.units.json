@@ -4838,6 +4838,18 @@
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
 			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",

@@ -12,6 +12,8 @@ import type {
 } from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
+export type { HomeBoardWork } from './homeBoard.types';
+
 /** Upper bound accepted by the linked Home payload. Counts include every eligible item. */
 const homeBoardCardLimit = 8000;
 const pullLink = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g;

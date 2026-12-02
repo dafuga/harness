@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts"],
-		"symbols": ["homeBoardColumn", "compareHomeBoardCards", "buildHomeBoard"]
+		"symbols": ["HomeBoardWork", "homeBoardColumn", "compareHomeBoardCards", "buildHomeBoard"]
 	},
 	"contract": {
 		"origin": "derived",
