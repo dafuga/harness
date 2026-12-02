@@ -14,6 +14,9 @@ const field = (part: PlanPart) => ({
 const list = (parts: PlanPart[]) =>
 	parts.map((part) => `- ${part.name}: ${part.description}`).join('\n') || '- none';
 
+/** The shared app token source; the brief may name it because it is read-only design data. */
+const tokenSource = 'packages/reports/src/lib/styles/app-tokens.css';
+
 /** A workspace test runs through its package's test entrypoint, which prepares SvelteKit first. */
 export function checkArgv(test: string) {
 	const workspace = /^(packages\/[^/]+)\/(.+)$/.exec(test);
@@ -40,7 +43,8 @@ export function buildTaskInput(
 		`Data it shows:\n${list(data)}`,
 		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.',
 		`Write ${part.test}: render it with svelte/server and assert its visible text.`,
-		'Use the shared --hx-* tokens; no literal colours.',
+		'Take every value it shows as a typed prop, so the part that composes it can pass real data; use the design values only in the test.',
+		`Use only --hx-* tokens defined in ${tokenSource} (you may read it); no literal colours.`,
 		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
 	].join('\n\n');
 	return {

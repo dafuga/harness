@@ -26,6 +26,7 @@ const part = z.object({
 	module: z.string().optional(),
 	registered: z.string().optional(),
 	checkpoint: z.string().optional(),
+	landed: z.boolean().optional(),
 	stages: z.array(stage)
 });
 

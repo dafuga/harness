@@ -17,6 +17,7 @@ type Save = (receipt: LiveReceipt) => Promise<void>;
 type Row = Omit<TaskBuildStage, 'minutes'>;
 type RecordRow = (part: BuildPart, row: Row, started: number) => Promise<boolean>;
 interface Run {
+	save: Save;
 	receipt: LiveReceipt;
 	plan: PublishedPlan;
 	ports: TaskBuildPorts;
@@ -37,12 +38,23 @@ export async function runTaskBuild(
 		await save(receipt);
 		return row.result === 'pass';
 	};
-	const run = { receipt, plan, ports, record };
-	for (const part of receipt.taskBuild!.parts)
-		if (!part.reused && !passed(part, 'tester') && !(await buildPart(run, part))) return receipt;
+	const run = { receipt, plan, ports, record, save };
+	for (const part of receipt.taskBuild!.parts) {
+		if (part.reused) continue;
+		if (!passed(part, 'tester') && !(await buildPart(run, part))) return receipt;
+		await land(run, part);
+	}
 	receipt.status = 'built';
 	await save(receipt);
 	return receipt;
+}
+
+/** A passed part's checkpoint joins the build branch before any part that composes it is built. */
+async function land(run: Run, part: BuildPart) {
+	if (part.landed || !part.checkpoint) return;
+	await run.ports.land(part.checkpoint);
+	part.landed = true;
+	await run.save(run.receipt);
 }
 
 const passed = (part: BuildPart, stage: TaskBuildStageName) =>

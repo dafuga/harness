@@ -55,6 +55,8 @@ export interface BuildPart {
 	module?: string;
 	registered?: string;
 	checkpoint?: string;
+	/** The checkpoint is on the build branch, so parts that compose this one can import it. */
+	landed?: boolean;
 	stages: TaskBuildStage[];
 }
 
@@ -91,5 +93,6 @@ export interface TaskBuildPorts {
 	add(input: Record<string, unknown>): Promise<void>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
+	land(commit: string): Promise<void>;
 	now(): number;
 }

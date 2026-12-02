@@ -17,6 +17,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),
 		retry: async (task) => void (await service.retry(task)),
+		land: (commit) => landCheckpoint(root, commit),
 		work: async (worker, module, files) => {
 			const runner = mockTaskRunner(files);
 			const workers = runner
@@ -38,6 +39,14 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		},
 		now: () => performance.now()
 	};
+}
+
+/** Fast-forward to a worker checkpoint, or replay it when the branch moved on. */
+async function landCheckpoint(root: string, commit: string) {
+	const git = new GitAdapter(root);
+	if ((await git.attempt(['merge-base', '--is-ancestor', commit, 'HEAD'])) !== undefined) return;
+	if ((await git.attempt(['merge', '--ff-only', commit])) !== undefined) return;
+	await git.run(['cherry-pick', commit]);
 }
 
 function problems(outcome: { problems?: unknown }) {
