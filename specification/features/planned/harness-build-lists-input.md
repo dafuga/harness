@@ -7,6 +7,16 @@ reviewedAt: null
 approvalItem: rkvbena0rh
 designRevision: 509ba4b81c548300bbe6e6f18ada0dc5884e3c2d
 designCanvas: lists
+buildTarget: HubListDetailPage
+buildKind: page
+sourceRevision: fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03
+buildTargetUnit: reports.component.projects-sessions-hub-home-hub-list-detail-page
+buildUnits:
+  - reports.component.projects-sessions-hub-home-hub-lists-section
+  - reports.component.projects-sessions-hub-home-hub-lists-page
+  - reports.component.projects-sessions-hub-home-hub-list-card
+  - reports.component.projects-sessions-hub-home-hub-list-item-row
+  - reports.component.projects-sessions-hub-home-hub-list-detail-sidebar
 ---
 
 # Build request for the Hub single-list view

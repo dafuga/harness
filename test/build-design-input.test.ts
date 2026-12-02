@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { resolveTrackerBuildDesignDecision } from '../src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -109,4 +111,87 @@ it('accepts only full revision IDs and correctly pinned declared artboards', asy
 		commit();
 		await expect(readApprovedBuildDesign(root, inputPath, () => decision)).rejects.toThrow(message);
 	}
+});
+
+const reviewedItem = 'rkvbena0rh';
+const reviewedCommit = 'b465618725422f5828e2f18d71eadddf819ce6b6';
+const approvedUrl = `https://github.com/dafuga/harness/tree/${reviewedCommit}/designs/lists`;
+function trackerReview() {
+	const artifact = { links: [{ label: 'committed canvas', url: approvedUrl }] };
+	return {
+		id: reviewedItem,
+		resolved: true,
+		needs_daniel: false,
+		answered_by: 'Daniel',
+		question:
+			'Live lists are designed (28 new screens): an agent session can keep a list, such as the block producer approvals, up to date on web, Mac and iPhone. Approve the designs, and which kind of refresh should be built first?',
+		answer:
+			"Daniel 1 Dec 14:4x Lisbon after seeing 7 of the screens: 'Design. Okay. They look okay.' -> designs APPROVED. He did not pick the refresh kind; CoS applies the recommended default: build script refresh first (no AI tokens); agent refresh later, with its own decision then. Daniel can still change this.",
+		attachments: [{ kind: 'design', url: approvedUrl }],
+		planning: { artifacts: { design: artifact } }
+	};
+}
+
+it('recovers the recorded Lists decision from its answered item and immutable canvas attachment', async () => {
+	const record = trackerReview();
+	await expect(
+		resolveTrackerBuildDesignDecision(reviewedItem, async () => record)
+	).resolves.toEqual({
+		item: reviewedItem,
+		decision: 'approved',
+		revision: reviewedCommit,
+		canvas: 'lists'
+	});
+	for (const changes of [
+		{ answered_by: 'Chief of Staff' },
+		{ resolved: false },
+		{ needs_daniel: true },
+		{ answer: 'The design would be approved after revisions.' },
+		{ question: 'Approve a different feature?' },
+		{ attachments: [] },
+		{ attachments: [...record.attachments, ...record.attachments] },
+		{
+			attachments: [{ kind: 'design', url: approvedUrl.replace('dafuga/harness', 'another/repo') }]
+		},
+		{ attachments: [{ kind: 'design', url: approvedUrl.replace(reviewedCommit, 'main') }] },
+		{ attachments: [{ kind: 'design', url: approvedUrl.replace(reviewedCommit, '0'.repeat(40)) }] },
+		{ planning: { artifacts: {} } }
+	])
+		await expect(
+			resolveTrackerBuildDesignDecision(reviewedItem, () => ({ ...record, ...changes }))
+		).resolves.toBeNull();
+});
+
+it('binds a standard Approve answer to the versioned design artifact', async () => {
+	const record = trackerReview();
+	const id = 'newdesign1';
+	const version = createHash('sha256')
+		.update(JSON.stringify(record.planning.artifacts.design))
+		.digest('hex')
+		.slice(0, 12);
+	const ready = {
+		...record,
+		id,
+		question: `Review the design (${version})?`,
+		answer: 'Approve',
+		answered_by: 'Daniel via Hub'
+	};
+	await expect(resolveTrackerBuildDesignDecision(id, () => ready)).resolves.toMatchObject({
+		item: id,
+		revision: reviewedCommit
+	});
+	for (const changes of [
+		{ answer: 'Request changes' },
+		{ id: 'other' },
+		{ question: 'Review the plan (' + version + ')?' },
+		{
+			planning: {
+				artifacts: { design: { ...record.planning.artifacts.design, summary: 'different version' } }
+			}
+		},
+		{ attachments: [...record.attachments, { kind: 'spec', repo: 'another/repo' }] }
+	])
+		await expect(
+			resolveTrackerBuildDesignDecision(id, () => ({ ...ready, ...changes }))
+		).resolves.toBeNull();
 });
