@@ -1,0 +1,124 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-retries",
+	"uid": "u_rykulxb5b3",
+	"kind": "script",
+	"title": "retries",
+	"responsibility": "Owns the retries build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/score-build-plan/retries.ts"],
+		"symbols": ["withRetry"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "withRetry.step",
+				"type": "ModelStep",
+				"required": true
+			},
+			{
+				"name": "withRetry.raw",
+				"type": "unknown",
+				"required": true,
+				"description": "A rejected attempt may contain malformed selections, which must be validated independently of the final receipt.",
+				"unknownReason": "A rejected attempt may contain malformed selections, which must be validated independently of the final receipt."
+			},
+			{
+				"name": "withRetry.run",
+				"type": "unknown",
+				"required": true,
+				"description": "The archived run is validated for its final proposal before binding retry selections.",
+				"unknownReason": "The archived run is validated for its final proposal before binding retry selections."
+			},
+			{
+				"name": "withRetry.page",
+				"type": "Page",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "withRetry",
+				"type": "ModelStep"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "withRetry",
+				"inputs": [
+					{
+						"name": "withRetry.step",
+						"type": "ModelStep",
+						"required": true
+					},
+					{
+						"name": "withRetry.raw",
+						"type": "unknown",
+						"required": true,
+						"description": "A rejected attempt may contain malformed selections, which must be validated independently of the final receipt.",
+						"unknownReason": "A rejected attempt may contain malformed selections, which must be validated independently of the final receipt."
+					},
+					{
+						"name": "withRetry.run",
+						"type": "unknown",
+						"required": true,
+						"description": "The archived run is validated for its final proposal before binding retry selections.",
+						"unknownReason": "The archived run is validated for its final proposal before binding retry selections."
+					},
+					{
+						"name": "withRetry.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withRetry",
+						"type": "ModelStep"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-call-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-inputs",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/retries.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/retries.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

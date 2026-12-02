@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/commands/planning-collaboration/DesignCommand.ts"
-		],
-		"symbols": [
-			"DesignCommand",
-			"DesignCommand.register"
-		]
+		"source": ["src/commands/planning-collaboration/DesignCommand.ts"],
+		"symbols": ["DesignCommand", "DesignCommand.register"]
 	},
 	"contract": {
 		"origin": "declared",
