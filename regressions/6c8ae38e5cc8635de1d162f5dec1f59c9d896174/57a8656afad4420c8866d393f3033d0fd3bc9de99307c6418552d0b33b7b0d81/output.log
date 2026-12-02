@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-3luN0F/source
+
+ ✓ test/commands/build-command/build-task-stages.test.ts (5 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:10:06
+   Duration  5.84s (transform 172ms, setup 246ms, collect 20ms, tests 9ms, environment 0ms, prepare 55ms)
+
