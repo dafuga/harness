@@ -1,3 +1,4 @@
+import { scoreBuildPlan } from '../scripts/score-build-plan';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -211,4 +212,8 @@ it('attributes the accepted proposal by step and keeps every retry cost', () => 
 		'| shared | 1 | test-model low | 0.500 | 0.030000 | accepted | 1 | 0 | 0 | 0/1 |'
 	);
 	expect(text).toContain('| data #2 | missed | store |');
+});
+
+it('requires the scorer input paths', async () => {
+	await expect(scoreBuildPlan([])).rejects.toThrow('--reference');
 });

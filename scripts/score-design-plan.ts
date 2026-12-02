@@ -11,8 +11,9 @@ async function artifact(path: string) {
 		value: JSON.parse(bytes.toString('utf8')) as unknown
 	};
 }
-async function main() {
+export async function scoreDesignPlan(args: string[]) {
 	const { values } = parseArgs({
+		args,
 		options: {
 			reference: { type: 'string' },
 			generated: { type: 'string' },
@@ -63,7 +64,8 @@ async function main() {
 			(matching?.hash ?? 'exact design labels only')
 	);
 }
-main().catch((e: Error) => {
-	console.error(e.message);
-	process.exitCode = 1;
-});
+if (import.meta.main)
+	scoreDesignPlan(process.argv.slice(2)).catch((e: Error) => {
+		console.error(e.message);
+		process.exitCode = 1;
+	});

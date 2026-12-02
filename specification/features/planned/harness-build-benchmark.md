@@ -25,9 +25,20 @@ Run this offline in the scorer checkout. Set `page` to `detail` or `index`. The 
 
 ```sh
 page=detail
-dir=specification/evidence/build-plans/scores
+dir=test/fixtures/build-plan-scores
 bun scripts/score-design-plan.ts --reference "$dir/design-reference/$page.json" --generated "$dir/design-runs/$page.json" --review "$dir/design-review/$page.json"
 ```
+
+### Independent canonical-command rerun
+
+Two independent `dcnuc3` checkouts at `a9bfca5956baba47f24862be6654f37684fab862` contained the saved page-design manifests, approved artboards and library. Neither contained a unit catalog, handwritten plan, reference fixture or previous generator output. Each command received only the page name. The evaluator used the same frozen design rubric after both commands exited.
+
+| Command | Visual parts found / missed / extra | Main and shared parts found | Data needs found | Named library reuse | Direct uses found | Mean matched crop IoU | Model spend |
+| --- | --- | --- | --- | --- | --- | ---: | ---: |
+| [`harness plan page HubListDetailPage`](../../evidence/build-plans/scores/canonical-detail.md) | 13 / 3 / 21 | 3/4 main, 9/11 shared | 7/7 | 1/1 | 6/21 | 0.540 | $0.168446 |
+| [`harness plan page HubListsPage`](../../evidence/build-plans/scores/canonical-index.md) | 6 / 4 / 9 | 2/2 main, 3/7 shared | 6/6 | 1/1 | 4/9 | 0.597 | $0.103802 |
+
+Both runs matched the named library sheet. The detail plan separated the item row variants and omitted the sidebar as a distinct parent. The index plan declared the progress bar and status badge. Its footer combined the area tag and activity text. For replay, use the command above with `canonical-runs` and `canonical-review` in place of `design-runs` and `design-review`.
 
 The older code-inventory experiments below use a different rubric and are retained as historical measurements.
 
@@ -176,7 +187,7 @@ harness build page HubListsPage --plan --json > /tmp/handwritten-lists-index.jso
 In the scorer checkout, set `REFERENCE_ROOT` to the absolute path of that historical checkout and run the following commands. The saved generator receipts carry their model, cost, revision and per-image geometry. Each report includes a SHA-256 digest of all three inputs.
 
 ```sh
-scores=specification/evidence/build-plans/scores
+scores=test/fixtures/build-plan-scores
 crops="$REFERENCE_ROOT/specification/evidence/build-plans"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-list-detail.json --reference-crops "$crops/list-detail/crops.json" --generated "$scores/baseline/hub-list-detail-page.run.json"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-lists-index.json --reference-crops "$crops/lists-index/crops.json" --generated "$scores/baseline/hub-lists-page.run.json"

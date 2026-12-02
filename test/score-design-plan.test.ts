@@ -1,3 +1,4 @@
+import { scoreDesignPlan } from '../scripts/score-design-plan';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -103,19 +104,28 @@ it('rejects duplicate or stale correspondence names and withholds IoU for differ
 });
 
 const directory = 'specification/evidence/build-plans/scores';
-it.each(['detail', 'index'])('reproduces the reviewed %s report through the normal CLI', (page) => {
+const fixtures = 'test/fixtures/build-plan-scores';
+const cases = [
+	['design', 'detail', '13 | 3 | 23'],
+	['design', 'index', '5 | 5 | 4'],
+	['canonical', 'detail', '13 | 3 | 21'],
+	['canonical', 'index', '6 | 4 | 9']
+];
+it.each(cases)('replays the %s %s report through the CLI', (run, page, expected) => {
 	const cmd = [
 		'scripts/score-design-plan.ts',
 		'--reference',
-		directory + '/design-reference/' + page + '.json',
+		fixtures + '/design-reference/' + page + '.json',
 		'--generated',
-		directory + '/design-runs/' + page + '.json',
+		fixtures + '/' + run + '-runs/' + page + '.json',
 		'--review',
-		directory + '/design-review/' + page + '.json'
+		fixtures + '/' + run + '-review/' + page + '.json'
 	];
 	const output = execFileSync('bun', cmd, { encoding: 'utf8' });
-	expect(output).toBe(readFileSync(directory + '/design-' + page + '.md', 'utf8'));
-	expect(output).toContain(
-		page === 'detail' ? '| All visual parts | 13 | 3 | 23 |' : '| All visual parts | 5 | 5 | 4 |'
-	);
+	expect(output).toBe(readFileSync(directory + '/' + run + '-' + page + '.md', 'utf8'));
+	expect(output).toContain('| All visual parts | ' + expected + ' |');
+});
+
+it('requires the scorer input paths', async () => {
+	await expect(scoreDesignPlan([])).rejects.toThrow('--reference');
 });

@@ -33,8 +33,9 @@ async function retryInputs(path: string, value: unknown, page: ReturnType<typeof
 	return hashes;
 }
 
-async function main() {
+export async function scoreBuildPlan(args: string[]) {
 	const { values } = parseArgs({
+		args,
 		options: {
 			reference: { type: 'string' },
 			'reference-crops': { type: 'string' },
@@ -68,7 +69,8 @@ async function main() {
 				.join('\n')
 	);
 }
-main().catch((error: Error) => {
-	console.error(error.message);
-	process.exitCode = 1;
-});
+if (import.meta.main)
+	scoreBuildPlan(process.argv.slice(2)).catch((error: Error) => {
+		console.error(error.message);
+		process.exitCode = 1;
+	});
