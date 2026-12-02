@@ -98,11 +98,11 @@ export async function readPageDesign(root: string, name: string, kind: BuildKind
 		' first.';
 	try {
 		const saved = manifest.parse(JSON.parse(await readFile(join(root, path), 'utf8')));
-		if (saved.page !== name) throw new Error('Page name mismatch');
+		if (saved.page !== name) throw new ExpectedCliError('Page name mismatch');
 		const tree = await CommitTreeAdapter.open(root, saved.revision);
 		const files = new Map((await tree.list()).map((e) => [e.path, e.hash]));
 		for (const p of [...saved.artboards, ...saved.library])
-			if (files.get(p.path) !== p.blob) throw new Error('Design blob mismatch');
+			if (files.get(p.path) !== p.blob) throw new ExpectedCliError('Design blob mismatch');
 		return { ...saved, tree, manifest: path };
 	} catch (cause) {
 		throw new ExpectedCliError(message + ' ' + (cause instanceof Error ? cause.message : ''));
