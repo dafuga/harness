@@ -1,0 +1,67 @@
+{
+	"name": "build-plan-separate-parts",
+	"goal": "A plan part whose pieces lie apart is cut piece by piece, and a meter passes as its track and fill without its caption",
+	"createdAt": "2026-12-02T21:09:24.539Z",
+	"updatedAt": "2026-12-02T21:24:34.948Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:16:38.500Z",
+			"evidence": "harness plan page HubListDetailPage exits 1 on 'To do list' (an Add an item field lies between heading and rows, so no one rectangle fits) and Haiku rejects the correct track-only Progress bar crop for lacking its caption. Expected: both parts pass."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:17:26.869Z",
+			"evidence": "test/build-command.test.ts planned a fixture page where every part was one rectangle and no meter had a caption, so a list split by a field and a track-only meter were never cut or reviewed. 0773b877d adds a Drafts section, a Send progress meter and checkSeparatePieces to the shared fixture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:22:02.751Z",
+			"evidence": "0773b877d: bun x vitest run test/build-command.test.ts fails with 'Visual verification failed: Draft list - Also shows the Add a draft field (after 2 automatic retries)'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:23:47.679Z",
+			"evidence": "b47715bec: selection may set separate, crops are cut per box, review prompt accepts a bare meter"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:24:34.948Z",
+			"evidence": "b47715bec: same command and files pass 2/2"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
