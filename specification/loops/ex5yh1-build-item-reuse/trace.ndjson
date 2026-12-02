@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-02T21:32:59.619Z","name":"ex5yh1-build-item-reuse","goal":"A re-run of harness design/build page <Name> reuses its open build item instead of failing on tracker check exit 5","template":"bug-fix","templateLineage":["bug-fix"]}
