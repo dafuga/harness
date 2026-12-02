@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/074ce3441598020e8cafd6626937453bec382ba0c4f6c89c641bda7f557e488c/tmp/harness-snapshot-SyxVKm/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (4 tests) 37ms
+ ✓ test/commands/build-command/build-task-stages.test.ts (8 tests) 36ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  23:03:05
+   Duration  15.60s (transform 647ms, setup 1.12s, collect 173ms, tests 72ms, environment 1ms, prepare 264ms)
+
