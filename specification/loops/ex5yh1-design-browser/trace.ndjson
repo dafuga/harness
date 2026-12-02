@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-02T22:52:19.666Z","name":"ex5yh1-design-browser","goal":"harness design page --reference finishes its model calls: a provider request made after the command closed its browser never reached the provider, so every call hit the 6 minute limit","template":"bug-fix","templateLineage":["bug-fix"]}
