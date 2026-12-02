@@ -3058,7 +3058,7 @@
 				],
 				"errors": [
 					{
-						"name": "Crop review failure",
+						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "A crop failed visual verification or the review could not complete."
 					}
