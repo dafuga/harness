@@ -5,7 +5,13 @@
 	"parts": {
 		"reports.component.projects-sessions-hub-home-hub-list-detail-page": {
 			"image": "list-detail.png",
-			"change": "Show progress and grouped items. Restore saved changes on reopen."
+			"change": "Show progress and grouped items. Restore saved changes on reopen.",
+			"uses": [
+				"reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+				"reports.component.projects-sessions-hub-home-hub-list-item-row",
+				"reports.component.shared-primitives-add-item-input",
+				"reports.component.shared-primitives-section-heading"
+			]
 		},
 		"reports.component.projects-sessions-hub-home-hub-area-tag": {
 			"image": "area-tag.png"
@@ -15,14 +21,22 @@
 		},
 		"reports.component.projects-sessions-hub-home-hub-list-detail-sidebar": {
 			"image": "sidebar.png",
-			"change": "Show progress, tracking and permitted agents."
+			"change": "Compose three page-specific sections in the detail sidebar.",
+			"uses": [
+				"reports.component.projects-sessions-hub-home-list-detail-page-progress-section",
+				"reports.component.projects-sessions-hub-home-list-detail-page-tracking-section",
+				"reports.component.projects-sessions-hub-home-list-detail-page-agent-access-section"
+			]
 		},
 		"reports.component.projects-sessions-hub-home-hub-list-due-dialog": {
 			"image": "due-dialog.png"
 		},
 		"reports.component.projects-sessions-hub-home-hub-list-item-row": {
 			"image": "item-row.png",
-			"change": "Edit, reorder and tick items with undo."
+			"change": "Share the existing row for To do and Done. Keep editing, attribution and undo.",
+			"name": "List item row",
+			"pattern": "row",
+			"uses": []
 		},
 		"reports.component.projects-sessions-hub-home-hub-lists-page": {
 			"image": "lists-page.png"
@@ -119,6 +133,125 @@
 		},
 		"reports.style.hub-home-personal-lists-page": {
 			"image": "lists-page.png"
+		},
+		"reports.component.projects-sessions-hub-home-list-detail-page-progress-section": {
+			"name": "Progress section",
+			"pattern": "section",
+			"image": "progress-section.png",
+			"uses": [
+				"reports.component.explorer-ui-explorer-kit-card",
+				"reports.component.shared-primitives-section-heading",
+				"reports.component.shared-primitives-progress-bar"
+			],
+			"change": "Show completed and remaining counts, the last change and progress."
+		},
+		"reports.component.projects-sessions-hub-home-list-detail-page-tracking-section": {
+			"name": "Tracking section",
+			"pattern": "section",
+			"image": "tracking-section.png",
+			"uses": [
+				"reports.component.shared-primitives-settings-list",
+				"reports.component.shared-primitives-settings-row",
+				"reports.component.shared-primitives-setting-toggle"
+			],
+			"change": "Bind Show on Home, Due and Reminder to the selected list."
+		},
+		"reports.component.projects-sessions-hub-home-list-detail-page-agent-access-section": {
+			"name": "Agents that can add",
+			"pattern": "section",
+			"image": "agents-section.png",
+			"uses": [
+				"reports.component.explorer-ui-explorer-kit-card",
+				"reports.component.shared-primitives-section-heading",
+				"reports.component.shared-primitives-agent-chip",
+				"reports.component.shared-primitives-add-agent-button"
+			],
+			"change": "Bind the allowed agents, remove action and add picker to this list."
+		},
+		"reports.component.shared-primitives-settings-list": {
+			"name": "Settings list",
+			"pattern": "table",
+			"image": "tracking-section.png",
+			"uses": [
+				"reports.component.explorer-ui-explorer-kit-card",
+				"reports.component.shared-primitives-section-heading",
+				"reports.component.shared-primitives-settings-row"
+			],
+			"change": "Frame settings rows with a labelled card header and optional action."
+		},
+		"reports.component.shared-primitives-settings-row": {
+			"name": "Settings row",
+			"pattern": "row",
+			"image": "settings-row.png",
+			"uses": [
+				"reports.component.shared-primitives-detail-list"
+			],
+			"change": "Render a title and optional subtitle beside a value or control."
+		},
+		"reports.component.shared-primitives-agent-chip": {
+			"name": "Agent chip",
+			"pattern": "chip",
+			"image": "agent-chip.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-button",
+				"reports.component.shared-primitives-atoms-html-span"
+			],
+			"change": "Show initials, agent name and an accessible remove button."
+		},
+		"reports.component.shared-primitives-add-agent-button": {
+			"name": "Add agent button",
+			"pattern": "button",
+			"image": "add-agent.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-button"
+			],
+			"change": "Open the agent picker from the dashed add control."
+		},
+		"reports.component.shared-primitives-setting-toggle": {
+			"name": "Setting toggle",
+			"pattern": "toggle",
+			"image": "tracking-toggle.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-button"
+			],
+			"change": "Expose an accessible on/off switch and disabled state."
+		},
+		"reports.component.shared-primitives-progress-bar": {
+			"name": "Progress bar",
+			"pattern": "meter",
+			"image": "progress-bar.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-div"
+			],
+			"change": "Expose completion and render the measured fraction."
+		},
+		"reports.component.shared-primitives-add-item-input": {
+			"name": "Add item input",
+			"pattern": "input",
+			"image": "add-item.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-textarea",
+				"reports.component.shared-primitives-atoms-html-button"
+			],
+			"change": "Add one or several items by keyboard or button."
+		},
+		"reports.component.shared-primitives-section-heading": {
+			"name": "Section heading",
+			"pattern": "heading",
+			"image": "section-heading.png",
+			"uses": [
+				"reports.component.shared-primitives-atoms-html-h2",
+				"reports.component.shared-primitives-atoms-html-span"
+			],
+			"change": "Render a label, optional count and trailing action."
+		},
+		"reports.component.explorer-ui-explorer-kit-card": {
+			"name": "Card",
+			"image": "progress-section.png"
+		},
+		"reports.component.shared-primitives-detail-list": {
+			"name": "Detail list",
+			"image": "settings-row.png"
 		}
 	}
 }

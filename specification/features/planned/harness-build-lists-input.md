@@ -38,6 +38,10 @@ Daniel approved the designs on 1 December in Tracker item `rkvben` and assigned 
 
 [Draft PR #703](https://github.com/dafuga/harness/pull/703) already contains the v1 list store, entry card, detail component and browser flow. Reference snapshot `fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03`. Those units are absent from benchmark main `a9ffdafaba672fd75ee9776a1e99e1e427a36a49`. Resolve the owning units at the actual build base before generating code. Preserve their identities and original authorship. Coordinate integration with `683q5a` when the candidate still depends on that branch.
 
+## Component ownership
+
+Keep Progress, Tracking and Agents that can add under the list detail page. They own the list-specific values, permissions and callbacks. The sidebar composes them. Use shared components for the settings list, settings row, agent chip, add-agent button, toggle and progress bar. On the left, share the existing item row across To do and Done, the add-item input and the section heading. Reuse Card and DetailList for the frame and label/value layout. The companion plan records the proposed callers, images and contracts for review.
+
 ## Contract input
 
 | Owner in #703                       | Input and expected result                                                                                                                                                                                                                         |
