@@ -3,8 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { report } from '../scripts/score-build-plan/report';
 import { closestCrops, comparePlans, cropOverlap } from '../scripts/score-build-plan/compare';
-import { stageRows } from '../scripts/score-build-plan/stages';
+import { scoreSelections, stageRows } from '../scripts/score-build-plan/stages';
 import { readGenerated, readReference } from '../scripts/score-build-plan/inputs';
 
 const box = { x: 10.5, y: 0, width: 20, height: 10 };
@@ -112,6 +113,7 @@ it('rejects wrong targets, mismatched manifests and duplicate identities', () =>
 	expect(() => readReference(page, { ...manifests, artboard: 'other' })).toThrow('artboard');
 	expect(() => readGenerated({ ...run, crops: [...run.crops, run.crops[0]] })).toThrow('Duplicate');
 	expect(() => readGenerated(page)).toThrow();
+	expect(() => readReference(run.result, manifests)).toThrow();
 });
 
 it('prints a readable comparison from the normal CLI with provenance and changed classifications', async () => {
@@ -164,4 +166,39 @@ it('scores each step separately and counts an ownership error in both affected s
 		['2. Main', '1', '0', '1', '1/1'],
 		['3. Shared', '0', '1', '0', '—']
 	]);
+});
+
+it('scores model selections before the renderer fills in dependencies', () => {
+	const score = comparePlans(readReference(page, manifests), readGenerated(run));
+	expect(scoreSelections(score, 'data', [{ id: 'wrong', status: 'reuse' }])).toEqual({
+		found: 0,
+		missed: ['store'],
+		extra: ['wrong'],
+		agree: 0
+	});
+	expect(scoreSelections(score, 'shared', [{ id: 'frame', status: 'reuse' }])).toEqual({
+		found: 1,
+		missed: [],
+		extra: [],
+		agree: 0
+	});
+});
+
+it('attributes only explicitly recorded selections to a model call', () => {
+	const ref = readReference(page, manifests);
+	expect(report(ref, readGenerated(run))).not.toContain('Model selections by call');
+	const steps = [
+		{
+			stage: 'data',
+			model: 'test-model',
+			effort: 'low',
+			minutes: 0.5,
+			costUsd: 0.03,
+			units: [{ id: 'wrong', status: 'reuse' }]
+		}
+	];
+	const result = { ...run.result, generation: { ...board, steps } };
+	const text = report(ref, readGenerated({ ...run, result }));
+	expect(text).toContain('| data | test-model low | 0.500 | 0.030000 | 0 | 1 | 1 | — |');
+	expect(text).toContain('| data | missed | store |');
 });

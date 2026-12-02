@@ -123,10 +123,25 @@ The two 14:29 UTC single-call runs used Claude Sonnet 5.5 at medium effort. The 
 
 | Page | Found / reference visual parts | Extra visual parts | Found / reference uses | Extra uses | Found / reference data modules | Extra data modules |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [List detail comparison](../../evidence/build-plans/scores/hub-list-detail-page.md) | 4 / 16 | 14 | 1 / 21 | 21 | 17 / 17 | 4 |
-| [Lists index comparison](../../evidence/build-plans/scores/hub-lists-page.md) | 3 / 10 | 7 | 1 / 9 | 8 | 15 / 15 | 6 |
+| [List detail comparison](../../evidence/build-plans/scores/baseline/hub-list-detail-page.md) | 4 / 16 | 14 | 1 / 21 | 21 | 17 / 17 | 4 |
+| [Lists index comparison](../../evidence/build-plans/scores/baseline/hub-lists-page.md) | 3 / 10 | 7 | 1 / 9 | 8 | 15 / 15 | 6 |
 
 The detail plan found the progress bar's exact rectangle under the new identity “Progress meter”. The index plan located the existing area tag within 0.994 crop IoU, called it “Scope label” and proposed building it. Both spatial correspondences appear alongside the strict unit matches.
+
+### Single-call runs after the catalog change
+
+The rerun found one extra data module per page, the mock fixture source. Both pages still missed direct visual uses, including seven of nine on the index. A generated identity can differ even when a human recognizes the same design element. For example, the model proposed a new progress meter at the reference bar's exact coordinates. [Peer review and source receipts](https://github.com/dafuga/harness/tree/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated)
+
+| Page | Scope | Found | Missed | Extra | Reuse agreement |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [List detail](../../evidence/build-plans/scores/hub-list-detail-page.md) | Data | 17 | 0 | 1 | 17/17 |
+| List detail | Main | 2 | 3 | 7 | 2/2 |
+| List detail | Shared | 4 | 7 | 9 | 2/4 |
+| [Lists index](../../evidence/build-plans/scores/hub-lists-page.md) | Data | 15 | 0 | 1 | 15/15 |
+| Lists index | Main | 1 | 2 | 2 | 1/1 |
+| Lists index | Shared | 3 | 4 | 4 | 2/3 |
+
+The detail run cost $0.056350 and the index run cost $0.049676. Both used Claude Sonnet 5.5 at medium effort. Each had one model call.
 
 ### Reproduce the comparisons
 
@@ -145,3 +160,5 @@ crops="$REFERENCE_ROOT/specification/evidence/build-plans"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-list-detail.json --reference-crops "$crops/list-detail/crops.json" --generated "$scores/baseline/hub-list-detail-page.run.json"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-lists-index.json --reference-crops "$crops/lists-index/crops.json" --generated "$scores/baseline/hub-lists-page.run.json"
 ```
+
+To repeat the later pair, supply the corresponding frozen generator receipt as `--generated`. [Detail receipt](https://github.com/dafuga/harness/blob/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated/detail/run.json) · [Index receipt](https://github.com/dafuga/harness/blob/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated/index/run.json)

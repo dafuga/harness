@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { modelStep, type ModelStep } from './callReport';
 
 const text = z.string().min(1);
 const rect = z.object({
@@ -43,7 +44,13 @@ const referenceCrops = z.object({
 	crops: z.record(text, z.object({ rect }))
 });
 const receipt = z.object({
-	result: plan.extend({ generation: z.object({ artboard: text, artboardBlob: text }) }),
+	result: plan.extend({
+		generation: z.object({
+			artboard: text,
+			artboardBlob: text,
+			steps: z.array(modelStep).optional()
+		})
+	}),
 	crops: z.array(z.object({ id: text, image: text, element: rect }))
 });
 export interface Row {
@@ -61,6 +68,7 @@ export interface Page {
 	buildRevision: string;
 	artboard: string;
 	artboardBlob: string;
+	steps?: ModelStep[];
 	parts: Row[];
 	data: Row[];
 }
@@ -112,7 +120,7 @@ function normalize(
 
 /** Use the archived --plan --json rendering of the handwritten bindings and its paired crop manifest. */
 export function readReference(output: unknown, pictures: unknown) {
-	const input = plan.parse(output);
+	const input = plan.extend({ generation: z.never().optional() }).parse(output);
 	const manifest = referenceCrops.parse(pictures);
 	if (manifest.artboard !== input.artboard)
 		throw new Error('Reference crop manifest belongs to another artboard');
@@ -132,8 +140,9 @@ export function readGenerated(output: unknown) {
 		'generated crop'
 	);
 	const crops = new Map(run.crops.map((c) => [c.id, c]));
-	return normalize(run.result, generation.artboardBlob, (id, image) => {
+	const page = normalize(run.result, generation.artboardBlob, (id, image) => {
 		const crop = crops.get(id);
 		return crop && crop.image === image ? crop.element : undefined;
 	});
+	return { ...page, steps: generation.steps };
 }

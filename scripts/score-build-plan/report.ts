@@ -1,10 +1,9 @@
 import { closestCrops, comparePlans } from './compare';
+import { callReport } from './callReport';
 import { stageRows } from './stages';
 import type { Page, Row } from './inputs';
-
 type Pair = { reference?: Row; generated?: Row };
 type Score = ReturnType<typeof comparePlans>;
-
 function table(headers: string[], rows: string[][]) {
 	const cell = (v: string) =>
 		v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
@@ -121,8 +120,35 @@ function cropLeads(score: Score, generated: Page) {
 	];
 }
 
-export function report(reference: Page, generated: Page) {
-	const score = comparePlans(reference, generated);
+function modelCalls(score: Score, page: Page) {
+	if (!page.steps?.length) return [];
+	const { rows, differences } = callReport(score, page.steps);
+	return [
+		'## Model selections by call',
+		'',
+		table(['Step', 'Model', 'Minutes', 'USD', 'Found', 'Missed', 'Extra', 'Reuse agreement'], rows),
+		'',
+		'Counts use the unit IDs and reuse decisions selected in each call before the renderer expands the plan.',
+		'',
+		...(differences.length ? [table(['Step', 'Result', 'Unit'], differences), ''] : [])
+	];
+}
+
+function inputsTable(reference: Page, generated: Page) {
+	const row = (label: string, page: Page) => [
+		label,
+		page.buildRevision,
+		page.sourceRevision,
+		page.artboard,
+		page.artboardBlob
+	];
+	return table(
+		['Input', 'Build revision', 'Source revision', 'Artboard', 'Artboard blob'],
+		[row('Handwritten reference', reference), row('Generated plan', generated)]
+	);
+}
+
+function visualTable(score: Score) {
 	const details = score.parts.map((p) => [
 		outcome(p),
 		rowName(p.reference),
@@ -131,6 +157,21 @@ export function report(reference: Page, generated: Page) {
 		field(p.reference?.status, p.generated?.status),
 		cropResult(p, score.sameBoard)
 	]);
+	return table(
+		[
+			'Result',
+			'Reference part',
+			'Generated part',
+			'Ownership (ref → gen)',
+			'Status (ref → gen)',
+			'Crop IoU'
+		],
+		details
+	);
+}
+
+export function report(reference: Page, generated: Page) {
+	const score = comparePlans(reference, generated);
 	const data = score.data.map((p) => [
 		outcome(p),
 		rowName(p.reference),
@@ -141,26 +182,9 @@ export function report(reference: Page, generated: Page) {
 	return [
 		'# ' + reference.name + ' plan comparison',
 		'',
-		table(
-			['Input', 'Build revision', 'Source revision', 'Artboard', 'Artboard blob'],
-			[
-				[
-					'Handwritten reference',
-					reference.buildRevision,
-					reference.sourceRevision,
-					reference.artboard,
-					reference.artboardBlob
-				],
-				[
-					'Generated plan',
-					generated.buildRevision,
-					generated.sourceRevision,
-					generated.artboard,
-					generated.artboardBlob
-				]
-			]
-		),
+		inputsTable(reference, generated),
 		'',
+		...modelCalls(score, generated),
 		summary(score),
 		'',
 		'## Data, main and shared components',
@@ -176,17 +200,7 @@ export function report(reference: Page, generated: Page) {
 		'',
 		'## Visual parts',
 		'',
-		table(
-			[
-				'Result',
-				'Reference part',
-				'Generated part',
-				'Ownership (ref → gen)',
-				'Status (ref → gen)',
-				'Crop IoU'
-			],
-			details
-		),
+		visualTable(score),
 		'',
 		'Crop IoU measures the intersection area divided by the union area in artboard CSS pixels. Identical rectangles score 1 and disjoint rectangles score 0. The mean includes comparable pairs only.',
 		'',
