@@ -1,4 +1,6 @@
-import type { TrackerStage } from '../../../utils/projects-sessions/trackerPlanning';
+import type { trackerStage } from '../../../utils/projects-sessions/trackerPlanning';
+
+export type DesignDeliverStage = ReturnType<typeof trackerStage>;
 
 export interface DesignFlagPayload {
 	question: string;
@@ -11,7 +13,7 @@ export interface DeliverDesignOptions {
 	root: string;
 	canvas: string;
 	item: string;
-	stage: TrackerStage;
+	stage: DesignDeliverStage;
 	message?: string;
 	prTitle?: string;
 	flagFile?: string;

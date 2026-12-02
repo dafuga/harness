@@ -35,12 +35,23 @@ const pagePatterns = [
 	/\bnew card family\b/i
 ];
 
+const tierAliases: Record<string, DesignTier> = {
+	variant: 'variant',
+	simple: 'variant',
+	sonnet: 'variant',
+	page: 'page',
+	flow: 'page',
+	medium: 'page',
+	opus: 'page',
+	core: 'core',
+	novel: 'core',
+	new: 'core',
+	fable: 'core'
+};
+
 function parseExplicitTier(text: string): DesignTier | undefined {
 	const match = text.match(explicitTier)?.[1]?.toLowerCase();
-	if (!match) return undefined;
-	if (match === 'variant' || match === 'simple' || match === 'sonnet') return 'variant';
-	if (match === 'page' || match === 'flow' || match === 'medium' || match === 'opus') return 'page';
-	return 'core';
+	return match ? tierAliases[match] : undefined;
 }
 
 /**

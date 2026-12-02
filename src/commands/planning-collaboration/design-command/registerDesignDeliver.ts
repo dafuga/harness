@@ -40,13 +40,15 @@ export function registerDesignDeliver(design: Command): void {
 				},
 				{
 					renderCanvas: (name) => renderDesign(service, name, { theme: 'both' }),
-					attach: (name, opts) =>
-						attachCanvas(service.read(name), {
+					attach: (name, opts) => {
+						const artifact = attachCanvas(service.read(name), {
 							root: opts.root,
 							item: opts.item,
 							stage: opts.stage,
 							viewer: opts.viewer
-						})
+						});
+						return { url: artifact.links?.[0]?.url };
+					}
 				}
 			);
 			console.log(

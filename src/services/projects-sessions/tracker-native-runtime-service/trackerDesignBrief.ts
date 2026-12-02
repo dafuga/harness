@@ -37,6 +37,6 @@ export function formatTrackerDesignBrief(
 		'',
 		completion
 	]
-		.filter((line) => line !== null && line !== undefined && line !== false)
+		.filter((line): line is string => Boolean(line))
 		.join('\n');
 }

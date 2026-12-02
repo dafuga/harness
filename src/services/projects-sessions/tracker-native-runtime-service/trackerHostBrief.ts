@@ -43,15 +43,23 @@ const launchRules = [
 export function formatTrackerHostBrief(
 	item: TrackerItem,
 	completion: string,
+	options: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+): string {
+	if (trackerTaskType(item) === 'design') {
+		return formatTrackerDesignBrief(item, completion, options);
+	}
+	return formatStandardHostBrief(item, completion, options);
+}
+
+function formatStandardHostBrief(
+	item: TrackerItem,
+	completion: string,
 	{
 		recovery = false,
 		cpuBudget,
 		launch
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string }
 ): string {
-	if (trackerTaskType(item) === 'design') {
-		return formatTrackerDesignBrief(item, completion, { recovery, launch });
-	}
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
 	return [
