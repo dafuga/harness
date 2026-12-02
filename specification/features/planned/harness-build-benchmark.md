@@ -1,0 +1,90 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: p8ad25hax8
+reviewedAt: null
+---
+
+# Harness build benchmark
+
+Tracker `p8ad25hax8`. Compare the same three requests under the offline adapters and real model routing. Also measure the approved [Hub single-list build](harness-build-lists-input.md) as a fourth workload. The inputs below are fixed before the first measured invocation. [Command design and estimates](https://github.com/dafuga/harness/pull/775)
+
+## Fixed requests
+
+| Kind and name                   | Exact goal text                                                                                                                                              | Acceptance observable                                                                                                                                            | Real cap |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| component `EmptyState`          | Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.                                   | Default and blank preserve existing markup. A supplied hint appears once after the children.                                                                     | $5       |
+| page `BenchmarkReadingQueue`    | Build a read-only reading queue with title and author rows. Show an empty state when there are no books.                                                     | Two fixture books appear in supplied order, including a wrapping title. Zero books shows the shared empty state. Desktop, tablet and phone show the same data.   | $5       |
+| feature `BenchmarkSavedReading` | Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.                                                              | Save the same book twice, reload, remove it, reload and observe the empty state. Verify each step of the approved E2E plan and inspect timestamped video frames. | $12      |
+| page `HubListDetailPage`        | Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation. | Existing design reference, real mapped contracts and writer, shared tester results, revision-bound screenshots on MB2.                                           | $5       |
+
+Run benchmark-only changes in isolated disposable checkouts. Preserve receipts and evidence before cleanup. Only the Hub single-list view is intended for product delivery. Use the same input baseline for both modes in each pair. Record the checkout commit, CLI commit or release, input document revision, host, item/fixture ID, receipt and timestamps so a later reader can repeat each run. Keep retries as separate attempts. If a dependency changes, start a new pair or disclose both revisions.
+
+## Execution and accounting
+
+1. Run mock mode first. Use deterministic successful fixtures and a fresh receipt for each request. The fake review only advances mock runs. Verify zero paid calls from the mock receipt and retain its stage records. Allow the real workflow to stop at design review for the three new benchmark changes. For Lists, bind the prior approval to the four exact artboards.
+2. Start each real run with an explicit dollar cap. Use the router's actual model and effort, including retries and fallbacks. PR #775 estimates $2–3 for a component, about $5 for a page and $9–13 for a feature. Its small-run estimate is 30–60 minutes excluding review. These figures are planning estimates. Record measured spend separately, including cost on failed attempts.
+3. Record command wall time in minutes. Retain stage start/end times and separate model execution, review wait and queue wait when reported. Report a missing effort, duration or cost as unreported. A skipped stage gets its reason. Identify the implementation author from the writer session and resulting diff. Attribute any reused code to its input revision.
+4. Keep one row per stage attempt, including design, contracts/map, check data, code, shared tester, feature E2E and video. Record fixture actor, model/effort or deterministic runner, duration, USD, verdict and evidence for each. Use the shared tester's actual row counts and unresolved rows for the real verdict. Store feature video and inspected frame timestamps with the run. The command owner's own test results belong to its qualification record.
+5. After each Harness invocation, append the exact command and outcome here and post a Tracker note beginning `CMD:`. Keep estimates, fixture verdicts and real verdicts identifiable even when a run stops early.
+
+| Run             | Mode          | Stage and attempt  | Actor / model / effort |         Minutes | USD | Result / writer / evidence                                        |
+| --------------- | ------------- | ------------------ | ---------------------- | --------------: | --: | ----------------------------------------------------------------- |
+| Lists preflight | installed CLI | command dispatch 1 | CLI, no model started  | see command log |   0 | Exit 1, unknown command 'build'. No implementation or tester run. |
+
+## Results on dcnuc3, 2 December
+
+CLI candidate `52434c6d23dc8db7ab0019be23a48c5bf825bd45` has the same source tree as [PR #778 at 5753378](https://github.com/dafuga/harness/commit/5753378c9222c05b052841b5e1afe20476d6d723). The four inputs were frozen on local commit `4f9a151edf3c49105564081dbb1259f3e6fd25fe` (published input tree on [c156bda](https://github.com/dafuga/harness/commit/c156bda16ac73ae172262c041caeca76c59e96e5)). Commands used the candidate source CLI on the path shown below, with the input checkout as the working directory. All four mock receipts reached review in one process and completion in a second.
+
+| Request               | Fixture receipt | Start + continue wall min | Fixture tester | Real dispatch min | Real result              |
+| --------------------- | --------------- | ------------------------: | -------------- | ----------------: | ------------------------ |
+| EmptyState            | `p8ad25-m0-1`   |                    0.0114 | pass           |            0.0060 | stopped before inventory |
+| BenchmarkReadingQueue | `p8ad25-m0-2`   |                    0.0114 | pass           |            0.0058 | stopped before inventory |
+| BenchmarkSavedReading | `p8ad25-m0-3`   |                    0.0115 | pass           |            0.0056 | stopped before inventory |
+| HubListDetailPage     | `p8ad25-m0-4`   |                    0.0117 | pass           |            0.0059 | stopped before inventory |
+
+Every real dispatch returned exit 1 with `Live pipeline adapters are unavailable. Use --mock for an offline build.` Each stopped before any stage, with no writer, tester verdict, video or model charge. On the Lists mock run, the command ran fixture design and required a simulated approval despite the goal asking to use the existing designs. This run exposes the missing approval binding.
+
+### Fixture stage observations
+
+All 30 observations below had one attempt, a fixture actor, no model or effort, $0 cost and a fixture pass. The only implementation writer in each receipt was `MOCK implementation fixture`. The feature recorded simulated E2E and video marker checks. No source changes, actual journey video or UI screenshots were produced. Durations are minutes per stage, rounded to ten decimal places. Each column is one run.
+
+| Stage      | Actor                       |               EmptyState |             ReadingQueue | SavedReading |        HubListDetailPage |
+| ---------- | --------------------------- | -----------------------: | -----------------------: | -----------: | -----------------------: |
+| inventory  | MOCK inventory script       |             0.0000000676 |             0.0000000563 | 0.0000000554 |             0.0000000911 |
+| design     | MOCK design fixture         |             0.0000000394 |             0.0000000401 | 0.0000000532 |             0.0000000609 |
+| review     | MOCK tracker fixture        |             0.0000000496 |             0.0000000570 | 0.0000000540 |             0.0000000531 |
+| contracts  | MOCK contract fixture       |             0.0000000432 |             0.0000000472 | 0.0000000443 |             0.0000000431 |
+| check-data | MOCK example fixture        |             0.0000000184 |             0.0000000235 | 0.0000000206 |             0.0000000209 |
+| code       | MOCK implementation fixture |             0.0000000150 |             0.0000000165 | 0.0000000175 |             0.0000000165 |
+| tester     | MOCK shared tester fixture  |             0.0000000153 |             0.0000000163 | 0.0000000157 |             0.0000000137 |
+| e2e        | MOCK journey fixture        | outside requested stages | outside requested stages | 0.0000000138 | outside requested stages |
+| video      | MOCK video fixture          | outside requested stages | outside requested stages | 0.0000000137 | outside requested stages |
+
+## Command log
+
+Paths are relative to the task input checkout. The `pr703` directory contains the registry from the exact revision in the Lists input. Exit codes and wall minutes come from the invoking process on dcnuc3.
+
+- 11:56:16 UTC · `harness contracts map specification/features/planned/harness-build-benchmark.md` — Look up benchmark input ownership. Exit 1, 0.0180 min.
+- 11:56:29 UTC · `harness info activity` — Inspect activity registration and liveness rules. Exit 0, 0.0081 min.
+- 11:56:29 UTC · `harness contracts map specification/features/planned/hub-lists.md` — Find owner of the existing Lists specification. Exit 1, 0.0172 min.
+- 11:56:44 UTC · `harness activity register --label 'Codex p8ad25' --model gpt-6.2-astra --task 'Benchmark build and run approved Hub list detail' --units reports.component.projects-sessions-hub-home-hub-list-detail-page` — Register benchmark and Lists intake activity. Exit 0, 0.0120 min.
+- 11:57:12 UTC · `harness contracts map packages/reports/src/components/projects-sessions/hub-home/HubListDetailPage.svelte --root ../p8ad25-evidence/pr703` — Locate single-list owner and recorded callers in PR 703. Exit 0, 0.0251 min.
+- 11:57:31 UTC · `harness contracts show reports.component.projects-sessions-hub-home-hub-list-item-row --root ../p8ad25-evidence/pr703` — Read the item-row interactions and attribution inputs. Exit 0, 0.0347 min.
+- 11:57:31 UTC · `harness contracts show reports.component.projects-sessions-hub-home-hub-list-detail-page --root ../p8ad25-evidence/pr703` — Read registered PR 703 detail contract and state declarations. Exit 0, 0.0355 min.
+- 11:57:31 UTC · `harness contracts search EmptyState -i --limit 3` — Look up benchmark component with stable public identity. Exit 0, 0.0443 min.
+- 11:58:04 UTC · `harness build --help` — Check installed Lists build entry and support for approved design input. Exit 0, 0.0098 min.
+- 11:58:33 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — Probe installed real Lists build with the approved-design requirement. Exit 1, 0.0122 min.
+- 12:07:52 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --from p8ad25-m0-1 --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5 --mock` — EmptyState fixture start. Exit 0, 0.0058 min.
+- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-1 --mock --mock-review p8ad25-m0-1` — EmptyState fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --from p8ad25-m0-2 --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5 --mock` — BenchmarkReadingQueue fixture start. Exit 0, 0.0057 min.
+- 12:07:54 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-2 --mock --mock-review p8ad25-m0-2` — BenchmarkReadingQueue fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:55 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --from p8ad25-m0-3 --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12 --mock` — BenchmarkSavedReading fixture start. Exit 0, 0.0058 min.
+- 12:07:56 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-3 --mock --mock-review p8ad25-m0-3` — BenchmarkSavedReading fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:57 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25-m0-4 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --mock` — HubListDetailPage fixture start. Exit 0, 0.0060 min.
+- 12:07:58 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-4 --mock --mock-review p8ad25-m0-4` — HubListDetailPage fixture review and completion. Exit 0, 0.0057 min.
+- 12:08:31 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — EmptyState real model dispatch. Exit 1, 0.0060 min.
+- 12:08:32 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
+- 12:08:33 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
+- 12:08:34 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
