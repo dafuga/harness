@@ -7,6 +7,23 @@ import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
 const leaseMs = 180_000;
 const renewalMs = 45_000;
 
+export interface HeldCheckLease {
+	oid: string;
+	expires: number;
+}
+
+export interface LeaseRenewalHooks {
+	write: (prior: string) => HeldCheckLease;
+	read: () => string | undefined;
+	now?: () => number;
+	log?: (message: string) => void;
+}
+
+export interface LeaseRenewalOutcome {
+	held: HeldCheckLease;
+	lostReason?: string;
+}
+
 export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,
 	remote: string | undefined,
@@ -19,12 +36,14 @@ export async function withSharedCheckLease<T>(
 	const lost = new AbortController();
 	const target = { repo, remote, ref, owner: randomUUID() };
 	let held = await claimCheckLease(target, signal);
+	const hooks: LeaseRenewalHooks = {
+		write: (prior) => writeLease(target, prior),
+		read: () => readLease(target)
+	};
 	const timer = setInterval(() => {
-		try {
-			held = writeLease(target, held);
-		} catch {
-			lost.abort(new ExpectedCliError('The shared check lease could not be renewed.'));
-		}
+		const outcome = attemptLeaseRenewal(held, hooks);
+		held = outcome.held;
+		if (outcome.lostReason) lost.abort(new ExpectedCliError(outcome.lostReason));
 	}, renewalMs);
 	try {
 		const result = await check(AbortSignal.any([signal, lost.signal]));
@@ -33,14 +52,51 @@ export async function withSharedCheckLease<T>(
 	} finally {
 		clearInterval(timer);
 		try {
-			pushLease(target, held);
+			pushLease(target, held.oid);
 		} catch {
 			// The exact ownership check prevents deleting another worker's lease.
 		}
 	}
 }
 
-async function claimCheckLease(target: CheckLeaseTarget, signal: AbortSignal): Promise<string> {
+export function attemptLeaseRenewal(
+	held: HeldCheckLease,
+	hooks: LeaseRenewalHooks
+): LeaseRenewalOutcome {
+	try {
+		return { held: hooks.write(held.oid) };
+	} catch (error) {
+		const detail = formatLeaseError(error);
+		(hooks.log ?? console.error)(`shared-check lease renewal failed: ${detail}`);
+		if (isLeaseLost(held.oid, hooks.read))
+			return { held, lostReason: `The shared check lease was lost: ${detail}` };
+		const now = (hooks.now ?? Date.now)();
+		if (now >= held.expires) {
+			return {
+				held,
+				lostReason: `The shared check lease expired before it could be renewed: ${detail}`
+			};
+		}
+		return { held };
+	}
+}
+
+function isLeaseLost(oid: string, read: () => string | undefined): boolean {
+	try {
+		return read() !== oid;
+	} catch {
+		return false;
+	}
+}
+
+function formatLeaseError(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+async function claimCheckLease(
+	target: CheckLeaseTarget,
+	signal: AbortSignal
+): Promise<HeldCheckLease> {
 	while (true) {
 		signal.throwIfAborted();
 		const prior = readLease(target);
@@ -79,7 +135,7 @@ function leaseExpiry(repo: string, oid: string): number {
 	return expires;
 }
 
-function writeLease(target: CheckLeaseTarget, prior: string | undefined): string {
+function writeLease(target: CheckLeaseTarget, prior: string | undefined): HeldCheckLease {
 	const expires = Date.now() + leaseMs;
 	const oid = emptyCheckCommit(
 		target.repo,
@@ -87,7 +143,7 @@ function writeLease(target: CheckLeaseTarget, prior: string | undefined): string
 		true
 	);
 	pushLease(target, prior, oid);
-	return oid;
+	return { oid, expires };
 }
 
 function pushLease({ repo, remote, ref }: CheckLeaseTarget, prior: string | undefined, oid = '') {
