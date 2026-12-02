@@ -2,17 +2,17 @@
 
 import fcntl
 import hashlib
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
 
+from cloudflare_api import ACCOUNT, ACCESS_ID, BASE as BASE, HEX_ID, PAGE_SIZE as PAGE_SIZE, cloudflare, resource_id, revoke
 from provider_runner_io import (
-    FAILURES, bearer, matches, open_store, private_packet, request, require,
+    FAILURES, matches, open_store, private_packet, request, require,
     require_new_record, write_record,
 )
 
-ACCOUNT = '4fb6407a1de37e7bc90c5b1254f95dfe'
-BASE = f'https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}'
 BUCKET = 'buildflexity-dev-assets'
 R2_RECORD = 'buildflexity-dev-r2.json'
 R2_POLICY = 'Workers R2 Storage Bucket Item Write'
@@ -20,48 +20,10 @@ R2_NAME = 'buildflexity-dev-assets-object-write'
 ROUTE = 'tracker-hub-mac.novaylo.com/sync/owner/outgoing-drafts'
 ACCESS_NAME = 'harness-hub-outgoing-drafts'
 ACCESS_RECORD = 'harness-outgoing-drafts-access.json'
-HEX_ID = r'[0-9a-f]{32}'
-ACCESS_ID = r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
-PAGE_SIZE = 50
 
 
-def cloudflare(authorization, transport):
-    headers = bearer(authorization)
-
-    def call(method, path, payload=None):
-        return reply(method, path, payload)['result']
-
-    def reply(method, path, payload=None):
-        response = transport(method, BASE + path, headers, payload)
-        require(response['success'] is True)
-        return response
-
-    def listed(path):
-        total = None
-        seen = 0
-        for page in range(1, 21):
-            envelope = reply('GET', f'{path}?page={page}&per_page={PAGE_SIZE}')
-            result = envelope['result']
-            info = envelope['result_info']
-            require(isinstance(result, list) and len(result) <= PAGE_SIZE and info['page'] == page)
-            require(info['count'] == len(result) and info['per_page'] == PAGE_SIZE)
-            if total is None:
-                total = info['total_count']
-            require(type(total) is int and info['total_count'] == total and total >= seen + len(result))
-            seen += len(result)
-            yield from result
-            if seen == total:
-                return
-            require(len(result) == PAGE_SIZE)
-        raise ValueError('Cloudflare inventory exceeds the reviewed limit.')
-
-    return call, listed
-
-
-def resource_id(resource, pattern=HEX_ID):
-    value = resource['id']
-    require(matches(pattern, value))
-    return value
+class RolledBack(ValueError):
+    """The provider confirmed deletion of every resource created by this attempt."""
 
 
 def r2_policy(call):
@@ -92,9 +54,10 @@ def r2_scope(result, expected):
 
 def issue_r2(call, policy, store, now):
     expires = (now + timedelta(days=90)).strftime('%Y-%m-%dT%H:%M:%SZ')
-    result = call('POST', '/tokens', {'name': R2_NAME, 'policies': [policy], 'expires_on': expires})
-    key_id = resource_id(result)
+    key_id = None
     try:
+        result = call('POST', '/tokens', {'name': R2_NAME, 'policies': [policy], 'expires_on': expires})
+        key_id = resource_id(result)
         require(result['name'] == R2_NAME and result['status'] == 'active' and r2_scope(result, policy))
         require(result['expires_on'] == expires)
         token = result['value']
@@ -105,8 +68,10 @@ def issue_r2(call, policy, store, now):
             'expiresOn': expires,
         })
     except FAILURES:
-        call('DELETE', f'/tokens/{key_id}')
-        raise
+        if key_id is None:
+            raise
+        revoke(call, '/tokens', key_id)
+        raise RolledBack() from None
 
 
 def access_preflight(listed):
@@ -141,43 +106,64 @@ def access_scope(app, token_id):
 
 def access_record(token):
     require(token['name'] == ACCESS_NAME and token['enabled'] is True)
+    expires = datetime.fromisoformat(token['expires_at'].replace('Z', '+00:00'))
+    require(expires.utcoffset() is not None)
+    remaining = expires - datetime.now(timezone.utc)
+    require(timedelta(0) < remaining <= timedelta(days=90, minutes=1))
     require(matches(r'[A-Za-z0-9.-]{1,253}', token['client_id']))
     require(matches(r'[A-Za-z0-9_-]{16,256}', token['client_secret']))
     return {'id': token['client_id'], 'secret': token['client_secret']}
 
 
 def issue_access(call, store):
-    token = call('POST', '/access/service_tokens', {'name': ACCESS_NAME, 'duration': '2160h'})
-    token_id = resource_id(token, ACCESS_ID)
-    app_id = None
+    token_id = app_id = None
+    attempted_app = False
     try:
+        token = call('POST', '/access/service_tokens', {'name': ACCESS_NAME, 'duration': '2160h'})
+        token_id = resource_id(token, ACCESS_ID)
         access = access_record(token)
+        attempted_app = True
         app_id = resource_id(call('POST', '/access/apps', access_payload(token_id)), ACCESS_ID)
         require(access_scope(call('GET', f'/access/apps/{app_id}'), token_id))
         store({'account': ACCOUNT, 'route': ROUTE, 'tokenId': token_id, 'appId': app_id, 'access': access})
     except FAILURES:
         # Revoke the grant first even if app rollback subsequently fails.
         try:
-            call('DELETE', f'/access/service_tokens/{token_id}')
+            if token_id is None:
+                raise
+            revoke(call, '/access/service_tokens', token_id)
         finally:
             if app_id:
-                call('DELETE', f'/access/apps/{app_id}')
-        raise
+                revoke(call, '/access/apps', app_id)
+        if attempted_app and app_id is None:
+            raise
+        raise RolledBack() from None
 
 
 def issue_once(fd, record, lane, operation):
     marker = record + '.pending'
     write_record(fd, marker, {'account': ACCOUNT, 'lane': lane})
-    operation()
+    try:
+        operation()
+    except RolledBack:
+        require_new_record(fd, record)
+        os.unlink(marker, dir_fd=fd)
+        raise
     os.unlink(marker, dir_fd=fd)
 
 
-def main(args):
-    require(len(args) == 3 and args[0] in ('r2', 'access') and args[1] in ('preflight', 'issue'))
-    lane, mode, directory = args
-    packet = private_packet()
-    require(set(packet) == {'authorization'})
-    call, listed = cloudflare(packet['authorization'], request)
+def reconcile(lane, listed):
+    def ids(path, name, pattern):
+        return [resource_id(item, pattern) for item in listed(path) if item['name'] == name]
+
+    if lane == 'r2':
+        return {'tokenIds': ids('/tokens', R2_NAME, HEX_ID)}
+    return {'tokenIds': ids('/access/service_tokens', ACCESS_NAME, ACCESS_ID),
+            'appIds': ids('/access/apps', ACCESS_NAME, ACCESS_ID)}
+
+
+def run_lane(lane, mode, directory, provider):
+    call, listed = provider
     record = R2_RECORD if lane == 'r2' else ACCESS_RECORD
     fd = open_store(directory)
     try:
@@ -197,8 +183,22 @@ def main(args):
         os.close(fd)
 
 
-if __name__ == '__main__':
+def cli(args, transport=request):
     try:
-        main(sys.argv[1:])
-    except FAILURES:
-        sys.exit('Cloudflare workflow stopped. Verify provider and store state before any retry.')
+        require(len(args) == 3 and args[0] in ('r2', 'access') and args[1] in ('preflight', 'issue', 'reconcile'))
+        lane, mode, directory = args
+        packet = private_packet()
+        require(set(packet) == {'authorization'})
+        provider = cloudflare(packet['authorization'], transport)
+        if mode == 'reconcile':
+            print(json.dumps(reconcile(lane, provider[1])))
+        else:
+            run_lane(lane, mode, directory, provider)
+        return 0
+    except Exception:
+        # Provider and sink errors may include credentials. Exit status is the receipt.
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(cli(sys.argv[1:]))
