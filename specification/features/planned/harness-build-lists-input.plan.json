@@ -1,0 +1,127 @@
+{
+	"folder": "specification/evidence/build-plans/lists",
+	"sourceRevision": "fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03",
+	"designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+	"parts": {
+		"reports.component.projects-sessions-hub-home-hub-list-detail-page": {
+			"image": "list-detail.png",
+			"change": "Show progress and grouped items. Restore saved changes on reopen."
+		},
+		"reports.component.projects-sessions-hub-home-hub-area-tag": {
+			"image": "area-tag.png"
+		},
+		"reports.component.projects-sessions-hub-home-hub-list-card": {
+			"image": "list-card.png",
+			"change": "Open the selected list by mouse or keyboard."
+		},
+		"reports.component.projects-sessions-hub-home-hub-list-detail-sidebar": {
+			"image": "sidebar.png",
+			"change": "Show progress, tracking and permitted agents."
+		},
+		"reports.component.projects-sessions-hub-home-hub-list-due-dialog": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.projects-sessions-hub-home-hub-list-item-row": {
+			"image": "item-row.png",
+			"change": "Edit, reorder and tick items with undo."
+		},
+		"reports.component.projects-sessions-hub-home-hub-lists-page": {
+			"image": "lists-page.png",
+			"change": "Open the chosen list and retain its context on return."
+		},
+		"reports.component.projects-sessions-hub-home-hub-lists-section": {
+			"image": "lists-section.png",
+			"change": "Keep the selected list when navigating from the workspace.",
+			"caller": {
+				"title": "Personal workspace",
+				"path": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
+			}
+		},
+		"reports.component.projects-sessions-hub-home-hub-new-list-dialog": {
+			"image": "new-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-a": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-aside": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-button": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-div": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-h1": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-h2": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-input": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-li": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-p": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-section": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-small": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-span": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-textarea": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-html-ul": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-svg-path": {
+			"image": "due-dialog.png"
+		},
+		"reports.component.shared-primitives-atoms-svg-svg": {
+			"image": "due-dialog.png"
+		},
+		"reports.function.projects-sessions-hub-home-hub-list-detail-helpers": {
+			"image": "list-detail.png"
+		},
+		"reports.function.projects-sessions-hub-home-hub-list-item-row": {
+			"image": "item-row.png"
+		},
+		"reports.function.projects-sessions-hub-home-hub-personal-workspace": {
+			"image": "lists-section.png"
+		},
+		"reports.module.projects-sessions-hub-home-hub-calendar-model": {
+			"image": "due-dialog.png"
+		},
+		"reports.module.projects-sessions-hub-home-hub-lists": {
+			"image": "agent-row.png",
+			"change": "Store per-field overrides, differing values and held removals for agent edits.",
+			"name": "Lists data"
+		},
+		"reports.module.projects-sessions-hub-home-hub-scope-types": {
+			"image": "area-tag.png"
+		},
+		"reports.style.hub-home-personal-lists-card": {
+			"image": "list-card.png"
+		},
+		"reports.style.hub-home-personal-lists-detail": {
+			"image": "list-detail.png"
+		},
+		"reports.style.hub-home-personal-lists-dialogs": {
+			"image": "due-dialog.png"
+		},
+		"reports.style.hub-home-personal-lists-items": {
+			"image": "item-row.png"
+		},
+		"reports.style.hub-home-personal-lists-page": {
+			"image": "lists-page.png"
+		}
+	}
+}
