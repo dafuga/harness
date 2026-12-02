@@ -16,10 +16,10 @@ export async function verifyCancelledClaim(
 	itemId: string
 ) {
 	const tick = () => runtime.scheduler!.tick(new AbortController().signal);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'done')).ok).toBe(true);
-	await tick();
-	for (const action of ['reopen', 'unlaunch', 'launch'])
+	for (const action of ['done', 'reopen', 'unlaunch', 'launch']) {
 		expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
+		if (action === 'done') await tick();
+	}
 	const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
 	const directory = join(
 		attempts,
@@ -34,7 +34,7 @@ export async function verifyCancelledClaim(
 	const held = [{ id: 4, state: 'queued', outcome: null, started_at: null }];
 	expect(runs()).toEqual(held);
 	expect((await managedTrackerItemRequest(runtime, itemId, 'unlaunch')).ok).toBe(true);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	expect(database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto).not.toBe(token);
 	await tick();
 	expect(runs()).toEqual(held);
@@ -120,7 +120,7 @@ export async function verifyLegacyQueuedClaim(
 		VALUES (8,?,'legacy-claim','sol','codex','gpt-6.2-sol','queued',?)`
 		)
 		.run(itemId, Date.now() - 6 * 60_000);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	const runs = () =>
 		database.prepare('SELECT id,state,outcome FROM runs WHERE id >= 8 ORDER BY id').all();
 	await tick();

@@ -113,7 +113,10 @@ function run(root: string, cwd: string) {
 	const report = join(root, `report-${Math.random().toString(36).slice(2)}.json`);
 	const env = Object.fromEntries(
 		Object.entries(process.env).filter(
-			([name]) => !name.startsWith('VITEST') && name !== 'HARNESS_AGENT_ID'
+			([name]) =>
+				!name.startsWith('VITEST') &&
+				name !== 'HARNESS_AGENT_ID' &&
+				name !== 'HARNESS_RESOURCE_UNIT_WORKERS'
 		)
 	);
 	const ran = spawnSync(

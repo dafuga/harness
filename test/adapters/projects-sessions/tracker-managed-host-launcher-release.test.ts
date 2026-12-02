@@ -47,7 +47,9 @@ test(
 				.trim()
 				.split('\n')
 				.map((line) => JSON.parse(line).harnessExecutable);
-			expect(handedOut).toEqual([previous, next]);
+			const activeTool = join(realpathSync(tools), 'harness');
+			expect(handedOut).toEqual([activeTool, activeTool]);
+			expect(realpathSync(activeTool)).toBe(next);
 		})
 );
 
