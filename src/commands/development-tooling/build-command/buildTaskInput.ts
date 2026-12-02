@@ -14,11 +14,11 @@ const field = (part: PlanPart) => ({
 const list = (parts: PlanPart[]) =>
 	parts.map((part) => `- ${part.name}: ${part.description}`).join('\n') || '- none';
 
-/** A workspace test runs under its own package's Vitest config. */
+/** A workspace test runs through its package's test entrypoint, which prepares SvelteKit first. */
 export function checkArgv(test: string) {
 	const workspace = /^(packages\/[^/]+)\/(.+)$/.exec(test);
 	return workspace
-		? ['bun', 'x', 'vitest', 'run', '--root', workspace[1], workspace[2]]
+		? ['bun', 'run', '--cwd', workspace[1], 'test:unit', workspace[2]]
 		: ['bun', 'x', 'vitest', 'run', test];
 }
 
