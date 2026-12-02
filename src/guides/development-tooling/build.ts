@@ -3,8 +3,10 @@ import type { Guide } from './guide.types';
 
 export const buildGuide: Guide = {
 	topic: 'build',
-	summary: 'Record a build inventory on its tracker item or exercise the workflow offline.',
+	summary: 'Review a module plan, check an approved design, or start a tracked build.',
 	steps: [
+		'Use --plan for a read-only module map, callers, pictures and estimated costs. Use --verbose or --json for exact unit IDs, source revisions and contract paths.',
+		'Use --design to review a committed design and its Tracker approval before implementation.',
 		'Run a dry run in a Git checkout to resolve a component, page or feature at HEAD. Choose a registered ID if the name is ambiguous.',
 		'A live request records the inventory at build/<item>:build.json. Fetch that branch to read the same receipt from another checkout. Use the full tracker ID returned by the command.',
 		'Start an offline run with --mock. Save the item ID printed in the JSON receipt.',
@@ -17,6 +19,8 @@ export const buildGuide: Guide = {
 	],
 	antiPatterns: ['Treating fixture tester or video results as evidence from a real build.'],
 	exampleCommands: [
+		'harness build page HubListDetailPage --plan',
+		'harness build page HubListDetailPage --design',
 		'harness build page Lists --goal "Review the single list view" --dry-run',
 		'harness build component Picker --goal "Add a disabled state" --from picker-demo --mock',
 		'harness build continue picker-demo --mock --mock-review picker-demo',

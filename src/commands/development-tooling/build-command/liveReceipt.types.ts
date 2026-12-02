@@ -8,7 +8,13 @@ export interface LiveReceipt extends BuildRequest {
 	schemaVersion: 1;
 	mode: 'live';
 	inventory: BuildInventory;
-	status: 'recording-inventory' | 'awaiting-design' | 'cancelled';
+	status:
+		| 'recording-inventory'
+		| 'awaiting-design'
+		| 'routing-design'
+		| 'design-routed'
+		| 'cancelled';
+	designRoute?: { item: string; model: string; cli: string; effort: string };
 	costUsd: number;
 	inventoryMinutes: number;
 }

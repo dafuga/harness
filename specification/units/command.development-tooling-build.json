@@ -4,13 +4,18 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Resolve build requests at a Git revision, track their inventory and review progress, and run isolated workflow fixtures.",
+	"responsibility": "Map proposed modules from committed contracts, verify approved designs, select design models through Tracker, and retain resumable build receipts.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
+			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
+			"src/commands/development-tooling/build-command/buildOutput.ts",
+			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
+			"src/commands/development-tooling/build-command/buildPlanInput.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
@@ -20,15 +25,23 @@
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/pageComposition.ts",
+			"src/commands/development-tooling/build-command/planBuild.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts"
 		],
 		"symbols": [
 			"BuildCommand",
 			"BuildCommand.register",
+			"approvedBuildDesign",
+			"routeBuildDesign",
 			"buildInventory",
+			"formatBuildPlan",
+			"buildPlanDetails",
+			"buildPlanInput",
 			"stagePlan",
 			"buildRequest",
 			"assertOfflineEnvironment",
+			"buildEstimate",
 			"BuildKind",
 			"BuildStage",
 			"BuildOptions",
@@ -50,6 +63,8 @@
 			"saveReceipt",
 			"currentReceipt",
 			"mockStageAdapter",
+			"pageComposition",
+			"planBuild",
 			"previewBuild"
 		]
 	},
@@ -61,6 +76,37 @@
 				"type": "Command",
 				"required": true,
 				"description": "Commander root that receives the build subcommands."
+			},
+			{
+				"name": "approvedBuildDesign.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "approvedBuildDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
+			},
+			{
+				"name": "approvedBuildDesign.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "routeBuildDesign.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Current Git-backed build inventory awaiting its design routing decision."
+			},
+			{
+				"name": "routeBuildDesign.commit",
+				"type": "string",
+				"required": true,
+				"description": "Expected current receipt commit for the compare-and-swap transition."
 			},
 			{
 				"name": "buildInventory.kind",
@@ -87,6 +133,63 @@
 				"required": false,
 				"default": "HEAD",
 				"description": "Committed Git snapshot that supplies both registry entries and design files."
+			},
+			{
+				"name": "formatBuildPlan.plan",
+				"type": "Plan",
+				"required": true,
+				"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
+			},
+			{
+				"name": "formatBuildPlan.design",
+				"type": "Approved",
+				"required": false,
+				"description": "Verified committed artboards and the decision that approved their source.",
+				"default": "undefined"
+			},
+			{
+				"name": "buildPlanDetails.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed request revision containing the plan details and picture files."
+			},
+			{
+				"name": "buildPlanDetails.source",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Pinned implementation revision containing the caller sources."
+			},
+			{
+				"name": "buildPlanDetails.input",
+				"type": "string",
+				"required": false,
+				"description": "Optional path of the committed feature request whose companion describes the review.",
+				"default": "undefined"
+			},
+			{
+				"name": "buildPlanDetails.root",
+				"type": "unknown",
+				"required": false,
+				"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory.",
+				"default": "process.cwd()"
+			},
+			{
+				"name": "buildPlanInput.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Immutable build revision containing the requested feature specification."
+			},
+			{
+				"name": "buildPlanInput.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "buildPlanInput.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
 			},
 			{
 				"name": "stagePlan.kind",
@@ -130,6 +233,12 @@
 				"type": "Record<string, string | undefined>",
 				"required": true,
 				"description": "Process environment checked for production mode or live service destinations."
+			},
+			{
+				"name": "buildEstimate.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested build category that selects the planning estimate."
 			},
 			{
 				"name": "trackerBuildCall.args",
@@ -280,6 +389,43 @@
 				"description": "Named success, escalation or failure response sequence for the offline adapters."
 			},
 			{
+				"name": "pageComposition.target",
+				"type": "string",
+				"required": true,
+				"description": "Registered or proposed root of the component traversal."
+			},
+			{
+				"name": "pageComposition.entries",
+				"type": "ContractEntry[]",
+				"required": true,
+				"description": "Active unit contracts and their recorded dependency edges at the source revision."
+			},
+			{
+				"name": "pageComposition.bindings",
+				"type": "Bindings",
+				"required": true,
+				"description": "Reviewed section and control patterns, caller relationships and pictures from the request."
+			},
+			{
+				"name": "planBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "planBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
+			},
+			{
+				"name": "planBuild.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -425,6 +571,77 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "approvedBuildDesign",
+				"inputs": [
+					{
+						"name": "approvedBuildDesign.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "approvedBuildDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					},
+					{
+						"name": "approvedBuildDesign.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedBuildDesign",
+						"type": "unknown",
+						"description": "Verified tracker decision and artboard pins, or undefined when no approved input exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Invalid tracker decision, missing Git object, or mismatch in approved canvas or artboard bytes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "routeBuildDesign",
+				"inputs": [
+					{
+						"name": "routeBuildDesign.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Current Git-backed build inventory awaiting its design routing decision."
+					},
+					{
+						"name": "routeBuildDesign.commit",
+						"type": "string",
+						"required": true,
+						"description": "Expected current receipt commit for the compare-and-swap transition."
+					}
+				],
+				"outputs": [
+					{
+						"name": "routeBuildDesign",
+						"type": "unknown",
+						"description": "Persisted design child identity, launcher-selected CLI, model and effort."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Unresolved, ambiguous or mismatched tracker child, invalid launcher response, or conflicting receipt revision."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "buildInventory",
 				"inputs": [
 					{
@@ -466,6 +683,117 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Unknown revisions, malformed registries and ambiguous names stop inventory."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "formatBuildPlan",
+				"inputs": [
+					{
+						"name": "formatBuildPlan.plan",
+						"type": "Plan",
+						"required": true,
+						"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
+					},
+					{
+						"name": "formatBuildPlan.design",
+						"type": "Approved",
+						"required": false,
+						"description": "Verified committed artboards and the decision that approved their source.",
+						"default": "undefined"
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatBuildPlan",
+						"type": "unknown",
+						"description": "Readable build, unchanged reuse, shared component and cost tables with links to pictures."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildPlanDetails",
+				"inputs": [
+					{
+						"name": "buildPlanDetails.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed request revision containing the plan details and picture files."
+					},
+					{
+						"name": "buildPlanDetails.source",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Pinned implementation revision containing the caller sources."
+					},
+					{
+						"name": "buildPlanDetails.input",
+						"type": "string",
+						"required": false,
+						"description": "Optional path of the committed feature request whose companion describes the review.",
+						"default": "undefined"
+					},
+					{
+						"name": "buildPlanDetails.root",
+						"type": "unknown",
+						"required": false,
+						"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory.",
+						"default": "process.cwd()"
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlanDetails",
+						"type": "unknown",
+						"description": "Validated review bindings and their committed image location when a companion exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The source revision differs or a declared picture or caller cannot be resolved."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildPlanInput",
+				"inputs": [
+					{
+						"name": "buildPlanInput.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Immutable build revision containing the requested feature specification."
+					},
+					{
+						"name": "buildPlanInput.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "buildPlanInput.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlanInput",
+						"type": "unknown",
+						"description": "Unique matching committed build specification with source and unit bindings, when present."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid or ambiguous committed build input."
 					}
 				],
 				"errorStatus": "declared"
@@ -565,6 +893,26 @@
 						"description": "Rejects production and configured tracker, Hub or evidence destinations."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildEstimate",
+				"inputs": [
+					{
+						"name": "buildEstimate.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested build category that selects the planning estimate."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildEstimate",
+						"type": "unknown",
+						"description": "Low and high full-build estimates in US dollars for the requested category."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -956,6 +1304,83 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "pageComposition",
+				"inputs": [
+					{
+						"name": "pageComposition.target",
+						"type": "string",
+						"required": true,
+						"description": "Registered or proposed root of the component traversal."
+					},
+					{
+						"name": "pageComposition.entries",
+						"type": "ContractEntry[]",
+						"required": true,
+						"description": "Active unit contracts and their recorded dependency edges at the source revision."
+					},
+					{
+						"name": "pageComposition.bindings",
+						"type": "Bindings",
+						"required": true,
+						"description": "Reviewed section and control patterns, caller relationships and pictures from the request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageComposition",
+						"type": "unknown",
+						"description": "Reachable component identities, caller sets, proposed ownership and inherited usage pictures."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A referenced component has neither a registered contract nor a proposed change."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planBuild",
+				"inputs": [
+					{
+						"name": "planBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "planBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					},
+					{
+						"name": "planBuild.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planBuild",
+						"type": "unknown",
+						"description": "Text mapping requested units, direct dependencies, placement, caller edges, contracts, tester and implementation role."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid registry, missing source revision or target, or an unresolved recorded dependency."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -1009,6 +1434,31 @@
 		},
 		{
 			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build-design-input-read-approved-build-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-map-contracts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.case",
 			"via": "import",
 			"origin": "derived"
 		},

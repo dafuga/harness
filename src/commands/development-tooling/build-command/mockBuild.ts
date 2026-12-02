@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { randomUUID } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
-import { assertOfflineEnvironment, buildRequest } from './buildStages';
+import { assertOfflineEnvironment, buildEstimate, buildRequest } from './buildStages';
 import { currentReceipt, saveReceipt } from './mockReceipts';
 import { mockStageAdapter } from './mockStageAdapter';
 import type { BuildKind, BuildOptions, MockReceipt } from './buildStages.types';
@@ -22,7 +22,7 @@ export function startBuild(kind: BuildKind, name: string, options: BuildOptions)
 		return {
 			...request,
 			mode: 'dry-run',
-			estimatedUsd: { feature: [9, 13], page: [5, 5], component: [2, 3] }[kind]
+			estimatedUsd: buildEstimate(kind)
 		};
 	requireMock(options.mock);
 	const receipt: MockReceipt = { ...request, mode: 'MOCK', status: 'running', observations: [] };

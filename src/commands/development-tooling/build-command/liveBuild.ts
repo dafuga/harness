@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { ExpectedCliError } from '../../../core/errors';
+import { routeBuildDesign } from './buildDesignRoute';
 import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
 import { resolveBuildItem, trackerBuildCall } from './buildTracker';
@@ -45,8 +46,8 @@ async function recordInventory(receipt: LiveReceipt, commit: string) {
 		]);
 	}
 	receipt.status = 'awaiting-design';
-	await writeLiveReceipt(receipt, commit);
-	return receipt;
+	const inventoryCommit = await writeLiveReceipt(receipt, commit);
+	return routeBuildDesign(receipt, inventoryCommit);
 }
 
 export async function manageLiveBuild(action: string, item: string) {
@@ -63,7 +64,9 @@ export async function manageLiveBuild(action: string, item: string) {
 		return receipt;
 	}
 	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit);
+	if (receipt.status === 'awaiting-design' || receipt.status === 'routing-design')
+		return routeBuildDesign(receipt, commit);
 	throw new ExpectedCliError(
-		'Inventory is complete. This revision requires the design runner before it can advance.'
+		'The design route is recorded. The selected model requires the pipeline runner.'
 	);
 }
