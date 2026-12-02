@@ -1,0 +1,532 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-build",
+	"uid": "u_kw7hf3onif",
+	"kind": "command",
+	"title": "BuildCommand",
+	"responsibility": "Register build workflows for components, pages and features, and persist offline review decisions and simulated stage results.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/development-tooling/BuildCommand.ts",
+			"src/commands/development-tooling/build-command/buildStages.ts",
+			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/mockBuild.ts",
+			"src/commands/development-tooling/build-command/mockReceipts.ts",
+			"src/commands/development-tooling/build-command/mockStageAdapter.ts"
+		],
+		"symbols": [
+			"BuildCommand",
+			"BuildCommand.register",
+			"stagePlan",
+			"buildRequest",
+			"assertOfflineEnvironment",
+			"BuildKind",
+			"BuildStage",
+			"BuildOptions",
+			"BuildRequest",
+			"BuildObservation",
+			"MockReceipt",
+			"BuildStageAdapter",
+			"startBuild",
+			"manageBuild",
+			"saveReceipt",
+			"currentReceipt",
+			"mockStageAdapter"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "BuildCommand.register.program",
+				"type": "Command",
+				"required": true,
+				"description": "Commander root that receives the build subcommands."
+			},
+			{
+				"name": "stagePlan.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "stagePlan.video",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Include a walkthrough after the tester even for a component or page."
+			},
+			{
+				"name": "buildRequest.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "buildRequest.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the unit or feature being built."
+			},
+			{
+				"name": "buildRequest.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+			},
+			{
+				"name": "buildRequest.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "assertOfflineEnvironment.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Process environment checked for production mode or live service destinations."
+			},
+			{
+				"name": "startBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "startBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the unit or feature being built."
+			},
+			{
+				"name": "startBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+			},
+			{
+				"name": "manageBuild.action",
+				"type": "string",
+				"required": true,
+				"description": "Read status, advance eligible stages or cancel the local build."
+			},
+			{
+				"name": "manageBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "manageBuild.mock",
+				"type": "boolean",
+				"required": false,
+				"description": "Select the offline fixture adapters for this invocation.",
+				"default": null
+			},
+			{
+				"name": "manageBuild.approval",
+				"type": "string",
+				"required": false,
+				"description": "Fixture item identifier whose pending mock review is being accepted.",
+				"default": null
+			},
+			{
+				"name": "saveReceipt.receipt",
+				"type": "MockReceipt",
+				"required": true,
+				"description": "Snapshot containing the request, status and ordered observations."
+			},
+			{
+				"name": "saveReceipt.version",
+				"type": "number",
+				"required": true,
+				"description": "Next consecutive snapshot number, published only if absent."
+			},
+			{
+				"name": "currentReceipt.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "mockStageAdapter.scenario",
+				"type": "string",
+				"required": true,
+				"description": "Named success, escalation or failure response sequence for the offline adapters."
+			}
+		],
+		"outputs": [
+			{
+				"name": "BuildCommand.register",
+				"type": "void",
+				"description": "Mounts build subcommands on the supplied program. Each action prints JSON and a blocked receipt sets a failing exit code."
+			},
+			{
+				"name": "stagePlan",
+				"type": "BuildStage[]",
+				"description": "Lists stages in execution order. A feature includes E2E and video, and other kinds include video when requested."
+			},
+			{
+				"name": "buildRequest",
+				"type": "BuildRequest",
+				"description": "Normalizes the request and applies a default budget of five dollars or twelve for a feature."
+			},
+			{
+				"name": "assertOfflineEnvironment",
+				"type": "void",
+				"description": "Returns after confirming the fixture environment is isolated."
+			},
+			{
+				"name": "startBuild",
+				"type": "MockReceipt | object",
+				"description": "Returns a write-free stage estimate for dry runs or the first durable offline receipt after inventory and design."
+			},
+			{
+				"name": "manageBuild",
+				"type": "MockReceipt",
+				"description": "Reads the latest receipt or advances its snapshots through cancellation, fixture review or the remaining stages."
+			},
+			{
+				"name": "saveReceipt",
+				"type": "void",
+				"description": "Publishes one immutable receipt snapshot atomically."
+			},
+			{
+				"name": "currentReceipt",
+				"type": "{receipt: MockReceipt, version: number}",
+				"description": "Reads the latest complete snapshot for the supplied mock tracker item."
+			},
+			{
+				"name": "mockStageAdapter",
+				"type": "BuildStageAdapter",
+				"description": "Produces the deterministic stage runner for the selected fixture, reporting fixture actor, zero spend, duration and result."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Invalid requests, live destinations in mock mode, unavailable adapters and conflicting receipt snapshots prevent the command from proceeding."
+			},
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "An unknown fixture scenario, a file read or link failure, or an unreadable JSON snapshot interrupts execution."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "BuildCommand.register",
+				"inputs": [
+					{
+						"name": "BuildCommand.register.program",
+						"type": "Command",
+						"required": true,
+						"description": "Commander root that receives the build subcommands."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.register",
+						"type": "void",
+						"description": "Mounts build subcommands on the supplied program. Each action prints JSON and a blocked receipt sets a failing exit code."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stagePlan",
+				"inputs": [
+					{
+						"name": "stagePlan.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "stagePlan.video",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Include a walkthrough after the tester even for a component or page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stagePlan",
+						"type": "BuildStage[]",
+						"description": "Lists stages in execution order. A feature includes E2E and video, and other kinds include video when requested."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildRequest",
+				"inputs": [
+					{
+						"name": "buildRequest.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "buildRequest.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name of the unit or feature being built."
+					},
+					{
+						"name": "buildRequest.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+					},
+					{
+						"name": "buildRequest.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildRequest",
+						"type": "BuildRequest",
+						"description": "Normalizes the request and applies a default budget of five dollars or twelve for a feature."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses empty names, a missing request and nonpositive or nonfinite budgets."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertOfflineEnvironment",
+				"inputs": [
+					{
+						"name": "assertOfflineEnvironment.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Process environment checked for production mode or live service destinations."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertOfflineEnvironment",
+						"type": "void",
+						"description": "Returns after confirming the fixture environment is isolated."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects production and configured tracker, Hub or evidence destinations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "startBuild",
+				"inputs": [
+					{
+						"name": "startBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "startBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name of the unit or feature being built."
+					},
+					{
+						"name": "startBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startBuild",
+						"type": "MockReceipt | object",
+						"description": "Returns a write-free stage estimate for dry runs or the first durable offline receipt after inventory and design."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects unavailable live adapters, invalid requests, receipt collisions and storage failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "manageBuild",
+				"inputs": [
+					{
+						"name": "manageBuild.action",
+						"type": "string",
+						"required": true,
+						"description": "Read status, advance eligible stages or cancel the local build."
+					},
+					{
+						"name": "manageBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					},
+					{
+						"name": "manageBuild.mock",
+						"type": "boolean",
+						"required": false,
+						"description": "Select the offline fixture adapters for this invocation.",
+						"default": null
+					},
+					{
+						"name": "manageBuild.approval",
+						"type": "string",
+						"required": false,
+						"description": "Fixture item identifier whose pending mock review is being accepted.",
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "manageBuild",
+						"type": "MockReceipt",
+						"description": "Reads the latest receipt or advances its snapshots through cancellation, fixture review or the remaining stages."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses unknown items, invalid mock environments and concurrent publication conflicts."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "saveReceipt",
+				"inputs": [
+					{
+						"name": "saveReceipt.receipt",
+						"type": "MockReceipt",
+						"required": true,
+						"description": "Snapshot containing the request, status and ordered observations."
+					},
+					{
+						"name": "saveReceipt.version",
+						"type": "number",
+						"required": true,
+						"description": "Next consecutive snapshot number, published only if absent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveReceipt",
+						"type": "void",
+						"description": "Publishes one immutable receipt snapshot atomically."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses invalid identifiers or occupied versions and propagates filesystem failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "currentReceipt",
+				"inputs": [
+					{
+						"name": "currentReceipt.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "currentReceipt",
+						"type": "{receipt: MockReceipt, version: number}",
+						"description": "Reads the latest complete snapshot for the supplied mock tracker item."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses invalid identifiers, missing or inconsistent receipts and propagates read and JSON failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mockStageAdapter",
+				"inputs": [
+					{
+						"name": "mockStageAdapter.scenario",
+						"type": "string",
+						"required": true,
+						"description": "Named success, escalation or failure response sequence for the offline adapters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockStageAdapter",
+						"type": "BuildStageAdapter",
+						"description": "Produces the deterministic stage runner for the selected fixture, reporting fixture actor, zero spend, duration and result."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Rejects an unknown fixture scenario."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/BuildCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/BuildCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -6,6 +6,7 @@ import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
 import { XDigestCommand } from '../commands/agents-providers/XDigestCommand';
 import { ContainerBrowserCommand } from '../commands/execution-runtimes/ContainerBrowserCommand';
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
+import { BuildCommand } from '../commands/development-tooling/BuildCommand';
 import { ContractsCommand } from '../commands/development-tooling/ContractsCommand';
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
 import { registerTaskCommand } from './program/TaskCommand';
@@ -51,6 +52,7 @@ export function buildProgram(): Command {
 	registerCodexCommand(program);
 	new ProviderSignInCommand().register(program);
 	new HarborInspectionCommand().register(program);
+	new BuildCommand().register(program);
 	registerBenchmarkCommand(program);
 	registerResourcesCommand(program);
 	new JobsCommand().register(program);
