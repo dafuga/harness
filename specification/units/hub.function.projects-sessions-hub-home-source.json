@@ -91,7 +91,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.function.projects-sessions-hub-home-client",
+			"unit": "hub.function.projects-sessions-hub-home-reading",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -107,11 +107,6 @@
 		},
 		{
 			"unit": "hub.module.realtime-hub-live-updates",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.page.tracker-overview",
 			"via": "import",
 			"origin": "derived"
 		},

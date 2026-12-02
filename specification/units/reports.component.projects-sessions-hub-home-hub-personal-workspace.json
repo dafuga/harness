@@ -18,14 +18,11 @@
 			"reports.component.projects-sessions-hub-home-hub-personal-agents-view",
 			"reports.component.projects-sessions-hub-home-hub-personal-board-view",
 			"reports.component.projects-sessions-hub-home-hub-personal-chat-overlay",
+			"reports.component.projects-sessions-hub-home-hub-personal-needs-you",
 			"reports.component.projects-sessions-hub-home-hub-reply-detail",
-			"reports.component.projects-sessions-hub-home-hub-reply-list-card",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-ul"
+			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
@@ -179,11 +176,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-page",
 			"via": "import",
 			"origin": "derived"
@@ -219,12 +211,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-needs-you",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -239,22 +231,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-p",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -265,11 +242,6 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		},

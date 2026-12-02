@@ -1,10 +1,15 @@
 // @harness-uid u_ycw5bcrd23
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
-import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
 import { automatedNote } from './homeWorkNow';
 import type * as Board from './homeBoard.types';
-import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
+import type {
+	HomeBoard,
+	HomeBoardCard,
+	HomeBoardColumn,
+	HomeBoardCount,
+	HomeBoardWork
+} from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
 /** Upper bound accepted by the linked Home payload. Counts include every eligible item. */
@@ -41,11 +46,6 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 }
 
 /** One listed item with its first (most pressing) row. */
-export interface HomeBoardWork {
-	item: IncludedTrackerItem;
-	row: HomeWorkRow;
-}
-
 function latestNotes(notes: { at: string; text: string }[]) {
 	return notes
 		.filter((note) => !automatedNote.test(note.text.trim()))

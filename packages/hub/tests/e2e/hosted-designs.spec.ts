@@ -5,7 +5,6 @@ import { expect, test } from '../../../../test/support/browserTest';
 import { DesignCanvasService } from '../../../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { atlas, hostedFixture, tip } from './hosted-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-
 /** The canvas committed in this repository, read the way the CLI reads it. */
 const committed = new DesignCanvasService(resolve(import.meta.dirname, '../../../..')).read(
 	'needs-you'
@@ -22,7 +21,6 @@ const hostile = `<meta name="artboard-size" content="600x400">
 <iframe src="https://leak.test/frame"></iframe><object data="https://leak.test/object"></object>
 <form action="https://leak.test/form"><button>Send</button></form>
 <a href="https://leak.test/click" target="_top">A link</a><p id="seen">Hostile artboard</p>`;
-
 const unset = (directive: string, fallback: string) =>
 	`Note that '${directive}' was not explicitly set, so '${fallback}' is used as a fallback.`;
 const blocked = (what: string, rule: string) =>

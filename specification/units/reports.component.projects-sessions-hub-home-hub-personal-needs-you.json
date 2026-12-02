@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-personal-needs-you",
+	"uid": "u_j6x62wz6ol",
+	"kind": "component",
+	"title": "HubPersonalNeedsYou",
+	"responsibility": "Shows reply tasks in the active Work or Personal scope and the count of linked computers shared across both scopes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalNeedsYou.svelte",
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalNeedsYou.types.ts"
+		],
+		"symbols": ["HubPersonalNeedsYou", "HubPersonalNeedsYouProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPersonalNeedsYou.linkedComputers",
+				"type": "number",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Number of linked computers. Zero or an omitted count shows the general sharing note."
+			},
+			{
+				"name": "HubPersonalNeedsYou.scopedReplies",
+				"type": "ReturnType<typeof buildReplyPairs>",
+				"required": true,
+				"description": "Reply tasks paired with editable drafts already filtered to the selected scope."
+			},
+			{
+				"name": "HubPersonalNeedsYou.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "The selected Work, Personal, or Both scope used for each reply card."
+			},
+			{
+				"name": "HubPersonalNeedsYou.openTasks",
+				"type": "() => void",
+				"required": true,
+				"description": "Navigates to the Tasks page when the section’s Open Tasks control is pressed."
+			},
+			{
+				"name": "HubPersonalNeedsYou.openReply",
+				"type": "ComponentProps<typeof HubReplyListCard>['open']",
+				"required": true,
+				"description": "Opens the selected reply task in the parent workspace."
+			},
+			{
+				"name": "HubPersonalNeedsYou.sendReply",
+				"type": "ComponentProps<typeof HubReplyListCard>['send']",
+				"required": true,
+				"description": "Sends the draft revision identified by the reply card."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalNeedsYou",
+				"type": "markup",
+				"description": "Renders the shared-computers note and a reply list when there are reply tasks."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalNeedsYou.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalNeedsYou.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

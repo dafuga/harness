@@ -4766,27 +4766,27 @@
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-calendar-model.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-calendar-model.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-calendar-model.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-calendar-model.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.ts",
-			"specifier": "$reports/utils/shared-primitives/appTheme",
-			"to": "packages/reports/src/utils/shared-primitives/appTheme.ts",
+			"specifier": "$reports/utils/shared-primitives/readAppTheme",
+			"to": "packages/reports/src/utils/shared-primitives/readAppTheme.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-			"specifier": "$reports/utils/shared-primitives/appTheme",
-			"to": "packages/reports/src/utils/shared-primitives/appTheme.ts",
+			"specifier": "$reports/utils/shared-primitives/readAppTheme",
+			"to": "packages/reports/src/utils/shared-primitives/readAppTheme.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{

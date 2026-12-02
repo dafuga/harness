@@ -31,7 +31,8 @@
 			"PersonalChatMessage",
 			"PersonalWorkspaceSnapshot",
 			"PersonalWorkspaceActions",
-			"PairedReplyItem"
+			"PairedReplyItem",
+			"PersonalWorkspaceProps"
 		]
 	},
 	"contract": {

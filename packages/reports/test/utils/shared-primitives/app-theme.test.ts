@@ -4,7 +4,7 @@ import {
 	applyAppTheme,
 	readAppTheme,
 	saveAppTheme
-} from '../../../src/utils/shared-primitives/appTheme';
+} from '../../../src/utils/shared-primitives/readAppTheme';
 
 const stored = (value: string | null) => ({ getItem: () => value });
 const refuses = () => {

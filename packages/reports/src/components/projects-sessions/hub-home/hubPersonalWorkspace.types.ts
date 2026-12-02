@@ -1,4 +1,8 @@
 // @harness-uid u_qw7hofbasq
+import type { Snippet } from 'svelte';
+import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
+import type { HubPageId } from './hubPagesShell.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 import type { HubScope, HubArea } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type {
@@ -112,4 +116,18 @@ export interface PairedReplyItem {
 	area: HubArea;
 	agentName: string;
 	task: PersonalWorkspaceReplyTask;
+}
+
+export interface PersonalWorkspaceProps {
+	view: HomeView;
+	personal?: PersonalWorkspaceSnapshot | null;
+	actions: PersonalWorkspaceActions;
+	open: OpenHomeSection;
+	send: SendHomeChat;
+	receipt: (id: string) => Promise<HomeChatReceipt>;
+	initialPage?: HubPageId;
+	accountPanel?: Snippet;
+	onOpenVault?: () => void;
+	vaultPending?: number;
+	vaultError?: string;
 }

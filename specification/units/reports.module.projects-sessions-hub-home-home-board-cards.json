@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts"],
-		"symbols": ["homeBoardColumn", "HomeBoardWork", "compareHomeBoardCards", "buildHomeBoard"]
+		"symbols": ["homeBoardColumn", "compareHomeBoardCards", "buildHomeBoard"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -147,11 +147,6 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
 			"via": "import",
 			"origin": "derived"
 		}

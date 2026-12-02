@@ -3,15 +3,12 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import {
 		filterByScope,
 		readStoredScope,
 		writeStoredScope
 	} from '$reports/lib/projects-sessions/hub-home/hubScope';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
-	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import type { HubPageId } from './hubPagesShell.types';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
@@ -22,7 +19,7 @@
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
-	import HubReplyListCard from './HubReplyListCard.svelte';
+	import HubPersonalNeedsYou from './HubPersonalNeedsYou.svelte';
 	import {
 		buildAgentDetail,
 		buildDashboardTiles,
@@ -32,11 +29,7 @@
 		mergedCalendarEntries,
 		toOutgoingDraft
 	} from './hubPersonalWorkspace';
-	import type {
-		PersonalWorkspaceActions,
-		PersonalWorkspaceSnapshot
-	} from './hubPersonalWorkspace.types';
-
+	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	let {
 		view,
 		personal = null,
@@ -49,19 +42,7 @@
 		onOpenVault,
 		vaultPending = 0,
 		vaultError = ''
-	}: {
-		view: HomeView;
-		personal?: PersonalWorkspaceSnapshot | null;
-		actions: PersonalWorkspaceActions;
-		open: OpenHomeSection;
-		send: SendHomeChat;
-		receipt: (id: string) => Promise<HomeChatReceipt>;
-		initialPage?: HubPageId;
-		accountPanel?: Snippet;
-		onOpenVault?: () => void;
-		vaultPending?: number;
-		vaultError?: string;
-	} = $props();
+	}: PersonalWorkspaceProps = $props();
 
 	let chosenPage = $state<HubPageId | null>(null);
 	const activePage = $derived(chosenPage ?? initialPage);
@@ -70,11 +51,9 @@
 	let chatAgentId = $state<string | null>(null);
 	let detailAgentId = $state<string | null>(null);
 	let homeReplyId = $state<string | null>(null);
-
 	$effect(() => {
 		if (personal?.scope) scope = personal.scope;
 	});
-
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
 	const agents = $derived(mergedAgentSummaries(view, personal));
@@ -132,32 +111,14 @@
 	{vaultError}
 >
 	{#snippet computers()}
-		{#if scopedReplies.length}
-			<hx-section class="hp-section" aria-label="Needs you">
-				<hx-div class="hp-section-head">
-					<hx-h2 class="hp-section-title">Needs you</hx-h2>
-					<hx-button type="button" class="hp-secondary-btn" onclick={() => navigate('tasks')}
-						>Open Tasks</hx-button
-					>
-				</hx-div>
-				<hx-ul class="hp-reply-list" aria-label="Needs you items">
-					{#each scopedReplies as pair (pair.task.id)}
-						<HubReplyListCard
-							task={pair.task}
-							draft={pair.draft}
-							{scope}
-							open={(task) => (homeReplyId = task.id)}
-							send={(version) => actions.sendDraft(version.id, version.revision)}
-						/>
-					{/each}
-				</hx-ul>
-			</hx-section>
-		{/if}
-		<hx-p class="hp-section-meta">
-			{view.linkedComputers
-				? `${view.linkedComputers} linked computer${view.linkedComputers === 1 ? '' : 's'} shared across Work and Personal.`
-				: 'Computers are shared across Work and Personal.'}
-		</hx-p>
+		<HubPersonalNeedsYou
+			linkedComputers={view.linkedComputers}
+			{scopedReplies}
+			{scope}
+			openTasks={() => navigate('tasks')}
+			openReply={(task) => (homeReplyId = task.id)}
+			sendReply={(version) => actions.sendDraft(version.id, version.revision)}
+		/>
 	{/snippet}
 
 	{#snippet quota()}

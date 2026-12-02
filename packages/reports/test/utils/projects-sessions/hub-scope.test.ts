@@ -9,11 +9,11 @@ import {
 	showAreaTag,
 	splitAreaCounts,
 	writeStoredScope
-} from '../../src/lib/projects-sessions/hub-home/hubScope';
+} from '../../../src/lib/projects-sessions/hub-home/hubScope';
 import type {
 	HubArea,
 	HubScopeStore
-} from '../../src/lib/projects-sessions/hub-home/hubScope.types';
+} from '../../../src/lib/projects-sessions/hub-home/hubScope.types';
 
 const items: { id: string; area: HubArea }[] = [
 	{ id: 'w1', area: 'work' },
