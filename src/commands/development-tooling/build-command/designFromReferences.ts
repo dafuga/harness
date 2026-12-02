@@ -13,6 +13,7 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import {
 	checkArtboard,
 	layoutPictures,
+	layoutReference,
 	layoutSize,
 	readReferences,
 	referenceLayouts,
@@ -85,9 +86,11 @@ async function drawLayouts(
 		const shown = layoutPictures(pictures, layout);
 		const prompt = await referencePrompt(root, target, shown, { layout, size });
 		const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
+		const reference = layoutReference(pictures, layout)?.bytes;
 		const artboard = await drawArtboard(session, { layout, prompt, images }, async (made, n) => {
 			checkArtboard(layout, size)(made);
-			await renderedCheck(browser, made, { size, run, file: 'step-' + layout + '-' + n + '.png' });
+			const file = 'step-' + layout + '-' + n + '.png';
+			await renderedCheck(browser, made, { size, run, file, reference });
 		});
 		drawn[layout] = { ...artboard, size };
 	}

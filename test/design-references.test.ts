@@ -32,21 +32,23 @@ test(
 		withTempRepo(async ({ root }) => {
 			const { result, calls } = await draw(root);
 			// A provider request made after the browser closed in this process never arrives.
-			expect(calls.map((call) => call.browser)).toEqual([true, true, true]);
+			expect(calls.map((call) => call.browser)).toEqual([true, true, true, true]);
 			for (const call of calls)
 				expect(call).toMatchObject({ page: true, tokens: true, partial: true });
 			// Each layout is drawn from its own picture, at that picture's size.
 			expect(calls[0]).toMatchObject({ size: '1440x960', images: ['image/jpeg'] });
-			expect(calls[1]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
+			expect(calls[2]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
 			expect(result).toMatchObject({ mode: 'design', status: 'review', canvas: 'example-page' });
-			// A call that ends without a result climbs a rung instead of ending the command.
+			// A light reference drawn dark, or a call that ends without a result, climbs a rung.
 			expect(tried(result)).toEqual([
-				'desktop sonnet passed',
+				'desktop sonnet check failed',
+				'desktop opus passed',
 				'phone sonnet call failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[1].reason).toContain('did not produce a structured result');
-			expect(result.costUsd).toBeCloseTo(0.25);
+			expect(result.attempts[0].reason).toContain('not in the colours of the reference');
+			expect(result.attempts[2].reason).toContain('did not produce a structured result');
+			expect(result.costUsd).toBeCloseTo(0.45);
 			await checkCanvas(root, result);
 			const sent = await readFile(join(root, result.run, 'reference-desktop-0.jpg'));
 			expect([...sent.subarray(0, 2)]).toEqual([0xff, 0xd8]);
@@ -61,15 +63,16 @@ test(
 			const { result, calls } = await draw(root, ['--model', 'haiku']);
 			expect(tried(result)).toEqual([
 				'desktop haiku check failed',
-				'desktop sonnet passed',
+				'desktop sonnet check failed',
+				'desktop opus passed',
 				'phone haiku check failed',
 				'phone sonnet call failed',
 				'phone opus passed'
 			]);
 			expect(result.attempts[0].reason).toContain('script');
-			expect(result.attempts[2].reason).toContain('wider than the 390px artboard');
-			expect(calls.map((call) => call.feedback)).toEqual([false, true, false, true, true]);
-			expect(result.costUsd).toBeCloseTo(0.27);
+			expect(result.attempts[3].reason).toContain('wider than the 390px artboard');
+			expect(calls.map((call) => call.feedback)).toEqual([false, true, true, false, true, true]);
+			expect(result.costUsd).toBeCloseTo(0.47);
 			const step = (file: string) => readFile(join(root, result.run, file));
 			expect(JSON.parse((await step('step-desktop-1.json')).toString()).inputs.images).toHaveLength(
 				1

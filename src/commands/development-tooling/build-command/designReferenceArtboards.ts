@@ -61,9 +61,13 @@ export function layoutPictures(pictures: ReferencePicture[], layout: ReferenceLa
 	return own.length ? own : pictures;
 }
 
+/** The first picture that shows a layout, if any does. */
+export const layoutReference = (pictures: ReferencePicture[], layout: ReferenceLayout) =>
+	pictures.find((picture) => shows(picture, layout));
+
 /** A layout is drawn at the size of its first picture, else at the preset size. */
 export function layoutSize(pictures: ReferencePicture[], layout: ReferenceLayout): ArtboardSize {
-	const own = pictures.find((picture) => shows(picture, layout));
+	const own = layoutReference(pictures, layout);
 	const size = own && parseArtboardSize(own.width + 'x' + own.height);
 	return size ?? presetSizes[layout];
 }
