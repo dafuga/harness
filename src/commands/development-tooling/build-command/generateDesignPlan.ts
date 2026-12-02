@@ -76,37 +76,58 @@ export async function generateDesignPlan(
 					...stages.shared.components
 				]
 			);
-			stages.crops = review.pictures;
-			const result = designResult(name, design, stages, relative(root, run));
-			const tableText = formatDesignOnlyPlan(result);
-			await writeFile(join(run, 'plan.txt'), tableText + '\n');
-			const check = { ...(await checkDesignPlan(run, result, tableText)), visual: review.visual };
-			await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
-			const inputs = {
-				manifest: design.manifest,
-				artboards: design.artboards,
-				library: design.library
-			};
-			await writeFile(
-				join(run, 'run.json'),
-				JSON.stringify(
-					{
-						result,
-						check,
-						inputs,
-						proposal: { data: stages.data, main: stages.main, shared: stages.shared },
-						crops: result.pictures
-					},
-					null,
-					2
-				) + '\n'
-			);
-			return result;
+			return savePlan({ name, root, run }, design, stages, review);
 		});
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
 }
+async function savePlan(
+	{ name, root, run }: { name: string; root: string; run: string },
+	design: Design,
+	stages: Awaited<ReturnType<typeof runDesignStages>>,
+	review: Awaited<ReturnType<typeof reviewDesignCrops>>
+) {
+	stages.crops = review.pictures;
+	const result = designResult(name, design, stages, relative(root, run));
+	const tableText = formatDesignOnlyPlan(result);
+	await writeFile(join(run, 'plan.txt'), tableText + '\n');
+	const check = { ...(await checkDesignPlan(run, result, tableText)), visual: review.visual };
+	await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
+	const inputs = {
+		manifest: design.manifest,
+		artboards: design.artboards,
+		library: design.library
+	};
+	await writeFile(
+		join(run, 'run.json'),
+		JSON.stringify(
+			{
+				result,
+				check,
+				inputs,
+				proposal: { data: stages.data, main: stages.main, shared: stages.shared },
+				crops: result.pictures
+			},
+			null,
+			2
+		) + '\n'
+	);
+	return result;
+}
+const workflow = [
+	{ step: 0, operation: 'Load approved design', executor: 'code' },
+	{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
+	{ step: 2, operation: 'Identify page sections', executor: 'model' },
+	{ step: 3, operation: 'Compare shared designs', executor: 'model' },
+	{ step: 4, operation: 'Capture pictured parts', executor: 'code' },
+	{ step: 5, operation: 'Render tables', executor: 'code' },
+	{
+		step: 6,
+		operation: 'Check picture content and final tables',
+		executor: 'code and vision model'
+	}
+];
 export function designResult(
 	name: string,
 	design: Design,
@@ -125,19 +146,7 @@ export function designResult(
 	};
 	return {
 		mode: 'plan',
-		workflow: [
-			{ step: 0, operation: 'Load approved design', executor: 'code' },
-			{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
-			{ step: 2, operation: 'Identify page sections', executor: 'model' },
-			{ step: 3, operation: 'Compare shared designs', executor: 'model' },
-			{ step: 4, operation: 'Capture pictured parts', executor: 'code' },
-			{ step: 5, operation: 'Render tables', executor: 'code' },
-			{
-				step: 6,
-				operation: 'Check picture content and final tables',
-				executor: 'code and vision model'
-			}
-		],
+		workflow,
 		basis: 'approved design',
 		name,
 		designRevision: design.revision,

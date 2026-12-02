@@ -21,6 +21,8 @@
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
+			"src/commands/development-tooling/build-command/designCropCandidates.ts",
+			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
@@ -38,6 +40,7 @@
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/planBuild.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -68,6 +71,12 @@
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"checkDesignPlan",
+			"CropRect",
+			"renderedCropBoxes",
+			"cropAlternatives",
+			"cutsText",
+			"alternativeSheet",
+			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"planTarget",
@@ -78,6 +87,7 @@
 			"assertBox",
 			"savePicture",
 			"designCrop",
+			"replaceCrop",
 			"modelPictures",
 			"dataStage",
 			"mainStage",
@@ -107,6 +117,7 @@
 			"renderPlan",
 			"activeEntries",
 			"previewBuild",
+			"reviewDesignCrops",
 			"visibleBuildPictures"
 		]
 	},
@@ -395,6 +406,78 @@
 				"required": true
 			},
 			{
+				"name": "renderedCropBoxes.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "cropAlternatives.layout",
+				"type": "Awaited<ReturnType<typeof renderedCropBoxes>>",
+				"required": true,
+				"description": "Visible element and text rectangles measured on the primary artboard."
+			},
+			{
+				"name": "cropAlternatives.part",
+				"type": "{ name: string; description: string; picture: DesignPicture }",
+				"required": true,
+				"description": "Named design part and its proposed rectangle."
+			},
+			{
+				"name": "cropAlternatives.board",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Original primary artboard image and dimensions."
+			},
+			{
+				"name": "cutsText.crop",
+				"type": "CropRect",
+				"required": true,
+				"description": "Candidate rectangle in primary artboard coordinates."
+			},
+			{
+				"name": "cutsText.ink",
+				"type": "CropRect[]",
+				"required": true,
+				"description": "Rendered text rectangles on the approved artboard."
+			},
+			{
+				"name": "alternativeSheet.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "alternativeSheet.board",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Original primary artboard image and dimensions."
+			},
+			{
+				"name": "alternativeSheet.rects",
+				"type": "CropRect[]",
+				"required": true,
+				"description": "Candidate rectangles in numbered display order."
+			},
+			{
+				"name": "alternativeSheet.dest",
+				"type": "{ run: string; file: string }",
+				"required": true,
+				"description": "Run directory and filename for the generated contact sheet."
+			},
+			{
+				"name": "hasVisibleDetail.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "hasVisibleDetail.picture",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Encoded PNG with its original pixel dimensions."
+			},
+			{
 				"name": "formatDesignOnlyPlan.plan",
 				"type": "ReturnType<typeof designResult>",
 				"required": true,
@@ -507,6 +590,30 @@
 				"type": "string",
 				"required": true,
 				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "replaceCrop.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "replaceCrop.board",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Original primary artboard image and dimensions."
+			},
+			{
+				"name": "replaceCrop.part",
+				"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+				"required": true,
+				"description": "Named design part and its proposed rectangle."
+			},
+			{
+				"name": "replaceCrop.run",
+				"type": "string",
+				"required": true,
+				"description": "Directory for this planning run."
 			},
 			{
 				"name": "modelPictures.page",
@@ -870,6 +977,24 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "reviewDesignCrops.ctx",
+				"type": "Context",
+				"required": true,
+				"description": "Approved artboard, page geometry, provider session and run directory."
+			},
+			{
+				"name": "reviewDesignCrops.pictures",
+				"type": "DesignPicture[]",
+				"required": true,
+				"description": "Proposed images in plan row order."
+			},
+			{
+				"name": "reviewDesignCrops.labels",
+				"type": "{ name: string; description: string }[]",
+				"required": true,
+				"description": "Component names and visual descriptions in matching row order."
 			},
 			{
 				"name": "visibleBuildPictures.base",
@@ -1622,6 +1747,166 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "renderedCropBoxes",
+				"inputs": [
+					{
+						"name": "renderedCropBoxes.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderedCropBoxes",
+						"type": "unknown",
+						"description": "Rendered visible design element bounds, names and text geometry."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "Design page geometry could not be read."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "cropAlternatives",
+				"inputs": [
+					{
+						"name": "cropAlternatives.layout",
+						"type": "Awaited<ReturnType<typeof renderedCropBoxes>>",
+						"required": true,
+						"description": "Visible element and text rectangles measured on the primary artboard."
+					},
+					{
+						"name": "cropAlternatives.part",
+						"type": "{ name: string; description: string; picture: DesignPicture }",
+						"required": true,
+						"description": "Named design part and its proposed rectangle."
+					},
+					{
+						"name": "cropAlternatives.board",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Original primary artboard image and dimensions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropAlternatives",
+						"type": "unknown",
+						"description": "Ranked candidate rectangles within the primary artboard that preserve visible text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "cutsText",
+				"inputs": [
+					{
+						"name": "cutsText.crop",
+						"type": "CropRect",
+						"required": true,
+						"description": "Candidate rectangle in primary artboard coordinates."
+					},
+					{
+						"name": "cutsText.ink",
+						"type": "CropRect[]",
+						"required": true,
+						"description": "Rendered text rectangles on the approved artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "cutsText",
+						"type": "unknown",
+						"description": "Whether a crop edge intersects a rendered line of text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "alternativeSheet",
+				"inputs": [
+					{
+						"name": "alternativeSheet.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					},
+					{
+						"name": "alternativeSheet.board",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Original primary artboard image and dimensions."
+					},
+					{
+						"name": "alternativeSheet.rects",
+						"type": "CropRect[]",
+						"required": true,
+						"description": "Candidate rectangles in numbered display order."
+					},
+					{
+						"name": "alternativeSheet.dest",
+						"type": "{ run: string; file: string }",
+						"required": true,
+						"description": "Run directory and filename for the generated contact sheet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "alternativeSheet",
+						"type": "unknown",
+						"description": "Numbered contact sheet for comparing candidate rectangles by their pixels."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "Could not render or save the candidate sheet."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hasVisibleDetail",
+				"inputs": [
+					{
+						"name": "hasVisibleDetail.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					},
+					{
+						"name": "hasVisibleDetail.picture",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Encoded PNG with its original pixel dimensions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasVisibleDetail",
+						"type": "unknown",
+						"description": "Whether the picture has enough size and foreground detail to inspect."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "The picture could not be decoded in the isolated browser."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "formatDesignOnlyPlan",
 				"inputs": [
 					{
@@ -1875,6 +2160,50 @@
 						"name": "Crop rendering failed",
 						"type": "thrown",
 						"description": "Crop the parent picture and record its position on the primary artboard."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "replaceCrop",
+				"inputs": [
+					{
+						"name": "replaceCrop.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					},
+					{
+						"name": "replaceCrop.board",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Original primary artboard image and dimensions."
+					},
+					{
+						"name": "replaceCrop.part",
+						"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+						"required": true,
+						"description": "Named design part and its proposed rectangle."
+					},
+					{
+						"name": "replaceCrop.run",
+						"type": "string",
+						"required": true,
+						"description": "Directory for this planning run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replaceCrop",
+						"type": "unknown",
+						"description": "Final PNG cut from the primary artboard with bounds and checksum."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "Crop rendering or persistence failed."
 					}
 				],
 				"errorStatus": "declared"
@@ -2694,6 +3023,44 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "The inventory reports invalid revisions, malformed registries or ambiguous names."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reviewDesignCrops",
+				"inputs": [
+					{
+						"name": "reviewDesignCrops.ctx",
+						"type": "Context",
+						"required": true,
+						"description": "Approved artboard, page geometry, provider session and run directory."
+					},
+					{
+						"name": "reviewDesignCrops.pictures",
+						"type": "DesignPicture[]",
+						"required": true,
+						"description": "Proposed images in plan row order."
+					},
+					{
+						"name": "reviewDesignCrops.labels",
+						"type": "{ name: string; description: string }[]",
+						"required": true,
+						"description": "Component names and visual descriptions in matching row order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewDesignCrops",
+						"type": "unknown",
+						"description": "Accepted pictures and per-crop visual decisions after bounded repairs."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "A crop failed visual verification or the review could not complete."
 					}
 				],
 				"errorStatus": "declared"

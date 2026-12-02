@@ -16,7 +16,7 @@ type Main = z.infer<typeof mainStage>;
 type Data = z.infer<typeof dataStage>;
 type Inputs = Awaited<ReturnType<typeof modelPictures>>;
 const guidance =
-	'Use plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.';
+	'Use plain names from the design. Describe only what the pictures support. Name contiguous visible components individually. Do not combine distant elements into one named component. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.';
 const rectangle =
 	'Give a tight rectangle around the complete visible part, using left, top, right and bottom from 0 to 1000 within its indicated image.';
 function unique(names: string[]) {
@@ -84,7 +84,7 @@ function sharedComponents(
 					' followed by the component-library pictures ' +
 					JSON.stringify(library) +
 					'.',
-				'For each component use one representative section crop. Set cropOf to that section name and measure the box relative to its crop. List visible owners in usedBy. Include distinct visible actions, rows, frames, labels and groups where appropriate.',
+				'For each component use one representative section crop. Set cropOf to that section name and measure the box relative to its crop. List visible owners in usedBy. Inspect the full primary picture as well as the section crops. Inventory distinct repeated and standalone controls, including small icon-only navigation or action affordances, labels, badges, progress indicators, rows and frames when visible.',
 				'Design-implied behavior: ' + JSON.stringify(data.data),
 				'Page sections: ' +
 					JSON.stringify(main.sections.map((s) => ({ name: s.name, description: s.description })))

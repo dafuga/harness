@@ -131,6 +131,11 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 		} catch (error) {
 			if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
 			feedback = '\nCorrect the measured validation failure: ' + error.message;
+			if (stage === 'shared')
+				feedback +=
+					'\nPrior shared proposal: ' +
+					JSON.stringify(result.data) +
+					'\nRetain all visually supported parts. Repair the invalid ownership or library fields; do not shorten the inventory to avoid validation.';
 			await writeFile(
 				file,
 				JSON.stringify(

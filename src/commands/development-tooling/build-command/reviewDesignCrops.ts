@@ -7,7 +7,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan, type stageSession } from './designPlanProposal';
 import { modelPictures, replaceCrop, type DesignPicture } from './designPlanPictures';
 import { hasVisibleDetail, alternativeSheet } from './designCropSheet';
-import { cropAlternatives, renderedCropBoxes } from './designCropCandidates';
+import { cropAlternatives, cutsText, type renderedCropBoxes } from './designCropCandidates';
 
 type Session = ReturnType<typeof stageSession>;
 type Row = {
@@ -60,7 +60,7 @@ async function verifyBatch(ctx: Context, rows: Row[], stage: string) {
 			images,
 			prompt: [
 				'Inspect each crop independently. The first image is the approved primary page for orientation; the following images are the actual crops in numbered row order.',
-				'Judge the pixels in each crop. Accept only when the named component is recognizable and its distinguishing content is substantially visible. For a meter look for the meter itself, for a chip its contents, for an action the visible control. Reject blank areas, unrelated text, chopped controls, unidentifiable fragments, or a broad section used to stand for a small part. A representative instance suffices. Do not require evidence of interaction or every variant. Give a specific visual observation, independent of the proposed description. Never use the overview to excuse a wrong crop.',
+				'Judge the pixels in each crop. Accept only when the entire named component is identifiable, including its text, icon and edges. A singular card must show one complete card with title, content and boundaries. A recognizable fragment is a failure. Reject any truncated word or clipped defining icon. Reject a single-card crop that spans adjacent partial cards. For a meter look for the meter itself, for a chip its contents, for an action the visible control. Reject blank areas, unrelated text, chopped controls, unidentifiable fragments, or a broad section used to stand for a small part. Check the identity of the named component. An intact representative instance suffices. Rows or cards can vary in content. Use the description for context and judge only the visible instance. Do not require evidence of interaction or every variant. Give a specific visual observation, independent of the proposed description. Never use the overview to excuse a wrong crop.',
 				'Rows: ' + summary(rows)
 			].join('\n')
 		},
@@ -69,8 +69,10 @@ async function verifyBatch(ctx: Context, rows: Row[], stage: string) {
 	for (const [i, item] of answer.items.entries()) {
 		const r = rows[i],
 			detail = await hasVisibleDetail(ctx.page, r.picture);
-		r.ok = detail && item.ok;
+		const clipped = r.picture.file !== ctx.board.file && cutsText(r.picture, ctx.boxes.ink);
+		r.ok = detail && !clipped && item.ok;
 		r.reason = detail ? item.reason : 'Crop blank, near-uniform or too small to identify.';
+		if (clipped) r.reason = 'Crop edge crosses text on the approved artboard.';
 		r.model = ctx.session.attempts.at(-1)!.model;
 		if (!r.ok) r.rejected.push(r.reason);
 	}
@@ -155,7 +157,7 @@ export async function reviewDesignCrops(
 	const visual = rows.map((r) => ({
 		name: r.name,
 		image: r.picture.file,
-		verdict: r.ok ? (r.original.sha256 === r.picture.sha256 ? 'OK' : 'fixed') : 'rejected',
+		verdict: visualVerdict(r),
 		reason: r.reason,
 		model: r.model,
 		sha256: r.picture.sha256,
@@ -165,6 +167,7 @@ export async function reviewDesignCrops(
 		join(ctx.session.run, 'visual-review.json'),
 		JSON.stringify(visual, null, 2) + '\n'
 	);
+	await writeReviewTable(ctx.session.run, visual);
 	const failures = visual.filter((r) => r.verdict === 'rejected');
 	if (failures.length) {
 		await rm(join(ctx.session.run, 'plan.txt'), { force: true });
@@ -173,4 +176,35 @@ export async function reviewDesignCrops(
 		);
 	}
 	return { pictures: rows.map((r) => r.picture), visual };
+}
+
+function visualVerdict(r: Row) {
+	if (!r.ok) return 'rejected';
+	return r.original.sha256 === r.picture.sha256 ? 'OK' : 'fixed';
+}
+
+async function writeReviewTable(
+	run: string,
+	visual: { name: string; image: string; reason: string; verdict: string }[]
+) {
+	const cell = (value: string) => value.replaceAll('|', '&#124;').replace(/\s+/g, ' ').trim();
+	const table = [
+		'| Component | Verdict | Visual finding | Image |',
+		'| --- | --- | --- | --- |',
+		...visual.map(
+			(v) =>
+				'| ' +
+				cell(v.name) +
+				' | ' +
+				v.verdict +
+				' | ' +
+				cell(v.reason) +
+				' | [' +
+				v.image +
+				'](' +
+				v.image +
+				') |'
+		)
+	];
+	await writeFile(join(run, 'crop-review.md'), table.join('\n') + '\n');
 }

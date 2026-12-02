@@ -4,28 +4,33 @@ import type { DesignPicture } from './designPlanPictures';
 export type CropRect = { x: number; y: number; width: number; height: number };
 type ElementBox = CropRect & { text: string; hint: string };
 export async function renderedCropBoxes(page: Page) {
-	return page.evaluate(() => {
+	const boxes = await page.evaluate(() => {
 		const boxes = [];
+		const inView = (r: DOMRect) =>
+			[
+				r.width >= 3,
+				r.height >= 2,
+				r.bottom > 0,
+				r.right > 0,
+				r.y < globalThis.innerHeight,
+				r.x < globalThis.innerWidth
+			].every(Boolean);
+		const visible = (s: CSSStyleDeclaration) => s.visibility !== 'hidden' && s.opacity !== '0';
+		const meter = (el: Element, r: DOMRect) =>
+			el.matches('progress,meter,[role=progressbar]') ||
+			(r.width > 4 * r.height && r.height <= 16 && el.firstElementChild?.hasAttribute('style'))
+				? 'progress meter'
+				: '';
+
 		for (const el of globalThis.document.body.querySelectorAll('*')) {
 			if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
-			const r = el.getBoundingClientRect(),
-				style = globalThis.getComputedStyle(el);
-			if (
-				r.width < 3 ||
-				r.height < 2 ||
-				r.bottom <= 0 ||
-				r.right <= 0 ||
-				r.y >= globalThis.innerHeight ||
-				r.x >= globalThis.innerWidth ||
-				style.visibility === 'hidden' ||
-				style.opacity === '0'
-			)
-				continue;
+			const r = el.getBoundingClientRect();
+			if (!inView(r) || !visible(globalThis.getComputedStyle(el))) continue;
 			const x = Math.max(0, Math.floor(r.x)),
 				y = Math.max(0, Math.floor(r.y));
 			const width = Math.min(globalThis.innerWidth, Math.ceil(r.right)) - x,
 				height = Math.min(globalThis.innerHeight, Math.ceil(r.bottom)) - y;
-			const text = (el.getAttribute('aria-label') || el.textContent || '')
+			const text = (el.getAttribute('aria-label') ?? el.textContent ?? '')
 				.replace(/\s+/g, ' ')
 				.trim()
 				.slice(0, 150);
@@ -36,10 +41,7 @@ export async function renderedCropBoxes(page: Page) {
 				el.getAttribute('type'),
 				el.getAttribute('placeholder'),
 				el.querySelector('[aria-label^="Remove"]') ? 'removable chip' : '',
-				el.matches('progress,meter,[role=progressbar]') ||
-				(r.width > 4 * r.height && r.height <= 16 && el.firstElementChild?.hasAttribute('style'))
-					? 'progress meter'
-					: ''
+				meter(el, r)
 			]
 				.filter(Boolean)
 				.join(' ')
@@ -48,6 +50,33 @@ export async function renderedCropBoxes(page: Page) {
 		}
 		return boxes;
 	});
+	return { boxes, ink: await page.evaluate(renderedText) };
+}
+function renderedText() {
+	const ink: CropRect[] = [];
+	const walker = globalThis.document.createTreeWalker(globalThis.document.body, 4);
+	for (let child = walker.nextNode(); child; child = walker.nextNode()) {
+		const el = child.parentElement;
+		if (
+			!el ||
+			globalThis.getComputedStyle(el).visibility === 'hidden' ||
+			!el.getBoundingClientRect().width
+		)
+			continue;
+		if (!child.textContent?.trim()) continue;
+		const range = globalThis.document.createRange();
+		range.selectNodeContents(child);
+		for (const rect of range.getClientRects())
+			if (rect.width && rect.height) {
+				ink.push({
+					x: rect.x + 1,
+					y: rect.y + 2,
+					width: Math.max(1, rect.width - 2),
+					height: Math.max(1, rect.height - 4)
+				});
+			}
+	}
+	return ink;
 }
 const ignore = new Set([
 	'the',
@@ -86,17 +115,18 @@ const equivalents: Record<string, string[]> = {
 	metadata: ['meta'],
 	heading: ['title', 'h1', 'h2', 'h3']
 };
-function lexical(e: ElementBox, name: string, description: string) {
-	const tokens = words(name),
-		hint = words(e.hint),
-		text = words(e.text);
+function tokenScore(word: string, hint: string[], text: string[]) {
 	let score = 0;
-	for (const word of tokens) {
-		if (hint.includes(word)) score += 4;
-		else if (hint.some((h) => h.endsWith(word) && word.length >= 4)) score += 2;
-		for (const alias of equivalents[word] ?? []) if (hint.includes(alias)) score += 2;
-		if (!ignore.has(word) && text.includes(word)) score += text.length <= 10 ? 2.2 : 0.7;
-	}
+	if (hint.includes(word)) score += 4;
+	else if (hint.some((h) => h.endsWith(word) && word.length >= 4)) score += 2;
+	for (const alias of equivalents[word] ?? []) if (hint.includes(alias)) score += 2;
+	if (!ignore.has(word) && text.includes(word)) score += text.length <= 10 ? 2.2 : 0.7;
+	return score;
+}
+function lexical(e: ElementBox, name: string, description: string) {
+	const hint = words(e.hint),
+		text = words(e.text);
+	let score = words(name).reduce((s, word) => s + tokenScore(word, hint, text), 0);
 	if (
 		e.text.length >= 2 &&
 		e.text.length < 64 &&
@@ -121,11 +151,11 @@ function framed(e: CropRect, board: CropRect): CropRect {
 	return { x, y, width, height };
 }
 export function cropAlternatives(
-	boxes: ElementBox[],
+	layout: Awaited<ReturnType<typeof renderedCropBoxes>>,
 	part: { name: string; description: string; picture: DesignPicture },
 	board: DesignPicture
 ) {
-	const ranked = boxes
+	const ranked = layout.boxes
 		.map((e) => ({
 			e,
 			score: lexical(e, part.name, part.description) + proximity(e, part.picture)
@@ -135,10 +165,18 @@ export function cropAlternatives(
 		groups = new Map<string, number>(),
 		result: CropRect[] = [];
 	for (const { e } of ranked) {
-		const rect = framed(e, board),
+		const padded = framed(e, board);
+		const rect = cutsText(padded, layout.ink)
+				? { x: e.x, y: e.y, width: e.width, height: e.height }
+				: padded,
 			key = JSON.stringify(rect);
 		const count = groups.get(e.hint) ?? 0;
-		if (used.has(key) || count >= 3 || rect.width * rect.height > board.width * board.height * 0.9)
+		if (
+			cutsText(rect, layout.ink) ||
+			used.has(key) ||
+			count >= 3 ||
+			rect.width * rect.height > board.width * board.height * 0.9
+		)
 			continue;
 		used.add(key);
 		groups.set(e.hint, count + 1);
@@ -146,4 +184,13 @@ export function cropAlternatives(
 		if (result.length === 30) break;
 	}
 	return result;
+}
+
+export function cutsText(crop: CropRect, ink: CropRect[]) {
+	return ink.some((t) => {
+		const w = Math.min(crop.x + crop.width, t.x + t.width) - Math.max(crop.x, t.x);
+		const h = Math.min(crop.y + crop.height, t.y + t.height) - Math.max(crop.y, t.y);
+		if (w < 1.5 || h < 1.5) return false;
+		return w < t.width - 1.7 || h < t.height - 1.7;
+	});
 }
