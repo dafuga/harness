@@ -7,21 +7,36 @@ const stage = z.object({
 	result: z.enum(['pass', 'fail']),
 	detail: z.string(),
 	minutes: z.number().nonnegative(),
-	costUsd: z.number().nonnegative()
+	costUsd: z.number().nonnegative(),
+	cause: z.enum(['code', 'contract', 'budget']).optional()
 });
 
-/** The receipt's record of a page handed to the Harness task queue. */
-export const taskBuildSchema = z.object({
-	plan: z.string(),
+const part = z.object({
+	name: z.string(),
+	kind: z.enum(['component', 'section', 'page']),
+	component: z.string(),
+	description: z.string(),
+	image: z.string().nullable().optional(),
+	decision: z.string().optional(),
 	target: z.string(),
 	test: z.string(),
-	codeModel: z.string(),
-	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max']),
-	feature: z.string(),
 	task: z.string(),
-	worker: z.string(),
+	uses: z.array(z.string()),
+	reused: z.boolean(),
 	module: z.string().optional(),
 	registered: z.string().optional(),
 	checkpoint: z.string().optional(),
 	stages: z.array(stage)
+});
+
+/** The receipt's record of a page built bottom-up through the Harness task queue. */
+export const taskBuildSchema = z.object({
+	plan: z.string(),
+	target: z.string(),
+	codeModel: z.string(),
+	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max']),
+	feature: z.string(),
+	worker: z.string(),
+	featureAdded: z.boolean().optional(),
+	parts: z.array(part)
 });

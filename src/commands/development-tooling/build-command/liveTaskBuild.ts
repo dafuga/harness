@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { publishedBuildPlan } from './publishedBuildPlan';
 import { taskBuildPorts } from './buildTaskPorts';
@@ -24,7 +26,14 @@ export async function startTaskBuild(receipt: LiveReceipt, commit: string, optio
 	if (!intelligences.includes(intelligence))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
 	const model = options.model ?? 'claude-haiku-5-5';
-	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, { codeModel: model, intelligence });
+	const exists = (path: string) => existsSync(join(root, path));
+	receipt.taskBuild = newTaskBuild(
+		receipt.item,
+		plan,
+		target,
+		{ codeModel: model, intelligence },
+		exists
+	);
 	return continueTaskBuild(receipt, commit);
 }
 

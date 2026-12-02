@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
+import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
 const field = (part: PlanPart) => ({
 	name: part.name
@@ -22,40 +22,69 @@ export function checkArgv(test: string) {
 		: ['bun', 'x', 'vitest', 'run', test];
 }
 
-/** Pure: the module task that asks the code worker to build one planned page. */
-export function buildTaskInput(plan: PublishedPlan, build: TaskBuild, module: string) {
+/** Pure: the module task that asks the code worker to build one planned part from its contract. */
+export function buildTaskInput(
+	plan: PublishedPlan,
+	build: TaskBuild,
+	part: BuildPart,
+	module: string
+) {
+	const data = plan.data.filter((row) => part.kind === 'page' || row.usedBy.includes(part.name));
 	const instructions = [
-		`Build the ${plan.name} page in ${build.target} from its approved design and published plan.`,
-		`Plan: ${plan.folder}/plan.md and ${plan.folder}/run.json. Crops are the PNG files in ${plan.folder}.`,
-		`Approved artboards (HTML, design revision ${plan.designRevision}): ${plan.artboards.join(', ')}.`,
-		`Page sections:\n${list(plan.main)}`,
-		`Shared parts (reuse an existing Hub component when one matches):\n${list(plan.shared)}`,
-		`Data the page shows:\n${list(plan.data)}`,
-		`Write ${build.test}: render the page with svelte/server and assert the visible text of each section.`,
-		'Use the shared --hx-* tokens and existing Hub components; no literal colours.',
-		`Write only ${build.target} and ${build.test}; the task refuses any other file.`,
-		'Keep page-only markup and styles inside the page file; import existing components instead of adding new ones.'
+		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
+		`What it shows: ${part.description}`,
+		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
+		...(part.image ? [`Design crop: ${plan.folder}/${part.image}`] : []),
+		...layoutTargets(plan, part),
+		`Composes: ${composes(build, part)}`,
+		`Data it shows:\n${list(data)}`,
+		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.',
+		`Write ${part.test}: render it with svelte/server and assert its visible text.`,
+		'Use the shared --hx-* tokens; no literal colours.',
+		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
 	].join('\n\n');
 	return {
-		id: build.task,
-		title: `Build ${plan.name}`,
+		id: part.task,
+		title: `Build ${part.kind} ${part.component}`,
 		feature: build.feature,
 		module,
-		moduleGoal: `Render the approved ${plan.name} design.`,
-		verificationFiles: [build.test],
+		moduleGoal: `Render the ${part.name} of the approved ${plan.name} design.`,
+		verificationFiles: [part.test],
 		instructions,
-		check: { argv: checkArgv(build.test), timeoutMs: 300000 },
+		check: { argv: checkArgv(part.test), timeoutMs: 300000 },
 		wantedContract: {
-			responsibility: `Render the approved ${plan.name} design: ${plan.main.map((part) => part.name).join(', ')}.`,
-			inputs: plan.data.map(field),
+			responsibility: `${part.name}: ${part.description}`,
+			inputs: data.map(field),
 			outputs: [
-				{ name: 'page', type: 'Svelte page', description: `The ${plan.name} route markup.` }
+				{ name: 'markup', type: 'Svelte component', description: `The ${part.name} markup.` }
 			],
 			errors: []
 		},
 		model: build.codeModel,
 		intelligence: build.intelligence,
 		assignee: build.worker,
-		estimatedDifficulty: 'medium'
+		estimatedDifficulty: part.kind === 'component' ? 'small' : 'medium'
 	};
+}
+
+function composes(build: TaskBuild, part: BuildPart) {
+	const used = build.parts.filter((child) => part.uses.includes(child.name));
+	return used.length
+		? '\n' + used.map((child) => `- ${child.component}: ${child.target}`).join('\n')
+		: 'none';
+}
+
+/** Sections and the page match the desktop artboard and, separately, the phone one. */
+function layoutTargets(plan: PublishedPlan, part: BuildPart) {
+	if (part.kind === 'component') return [];
+	const [desktop, ...rest] = plan.artboards;
+	const phone = rest.at(-1);
+	return [
+		`Desktop target: ${desktop} (${plan.folder}/artboard-0.png).`,
+		...(phone
+			? [
+					`Phone target: ${phone} is its own layout (${plan.folder}/artboard-${plan.artboards.length - 1}.png); at widths up to 600px follow it instead of stacking the desktop layout.`
+				]
+			: [])
+	];
 }

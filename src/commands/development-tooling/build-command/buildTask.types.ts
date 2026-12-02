@@ -22,6 +22,8 @@ export interface PublishedPlan {
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';
 
+export type BuildCause = 'code' | 'contract' | 'budget';
+
 export interface TaskBuildStage {
 	stage: TaskBuildStageName;
 	actor: string;
@@ -29,22 +31,43 @@ export interface TaskBuildStage {
 	detail: string;
 	minutes: number;
 	costUsd: number;
+	/** Why a failed row failed: Haiku's code (retry it), the contract or test, or the budget. */
+	cause?: BuildCause;
 }
 
-/** Progress of one page handed to the Harness task queue, kept in the live receipt. */
-export interface TaskBuild {
-	plan: string;
+export type BuildPartKind = 'component' | 'section' | 'page';
+
+/** One planned part, built as its own module task from its own contract. */
+export interface BuildPart {
+	name: string;
+	kind: BuildPartKind;
+	component: string;
+	description: string;
+	image?: string | null;
+	decision?: string;
 	target: string;
 	test: string;
-	codeModel: string;
-	intelligence: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-	feature: string;
 	task: string;
-	worker: string;
+	/** Plan names of the already-built parts this one composes. */
+	uses: string[];
+	/** The file existed before the build, so no task writes it. */
+	reused: boolean;
 	module?: string;
 	registered?: string;
 	checkpoint?: string;
 	stages: TaskBuildStage[];
+}
+
+/** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
+export interface TaskBuild {
+	plan: string;
+	target: string;
+	codeModel: string;
+	intelligence: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+	feature: string;
+	worker: string;
+	featureAdded?: boolean;
+	parts: BuildPart[];
 }
 
 export interface WorkerOutcome {
@@ -62,5 +85,6 @@ export interface TaskBuildPorts {
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;
 	add(input: Record<string, unknown>): Promise<void>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
+	retry(task: string): Promise<void>;
 	now(): number;
 }

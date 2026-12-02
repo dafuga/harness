@@ -16,6 +16,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		registerTarget: (target, title) => registerTarget(root, target, title),
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),
+		retry: async (task) => void (await service.retry(task)),
 		work: async (worker, module, files) => {
 			const runner = mockTaskRunner(files);
 			const workers = runner
