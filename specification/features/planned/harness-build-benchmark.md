@@ -116,3 +116,32 @@ The component continuation stopped with “Inventory is complete. This revision 
 - 12:43:19 UTC · `bun ../cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
 - 12:43:23 UTC · `bun ../cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
 - 12:43:27 UTC · `bun ../cli/src/cli/index.ts build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
+
+## Generated Lists plans, 2 December
+
+The two 14:29 UTC single-call runs used Claude Sonnet 5.5 at medium effort. The detail run cost $0.056970 and the index run cost $0.103396. The generator ran from the page name and matching design in a clean checkout at `ac6a666118b486f3afd1b7a450f1fcefe2316b1c`. Scoring used the final CLI output, including registry-derived data dependencies. The tables break down the earlier single call by scope. They provide a baseline for the three-step generator.
+
+| Page | Found / reference visual parts | Extra visual parts | Found / reference uses | Extra uses | Found / reference data modules | Extra data modules |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [List detail comparison](../../evidence/build-plans/scores/hub-list-detail-page.md) | 4 / 16 | 14 | 1 / 21 | 21 | 17 / 17 | 4 |
+| [Lists index comparison](../../evidence/build-plans/scores/hub-lists-page.md) | 3 / 10 | 7 | 1 / 9 | 8 | 15 / 15 | 6 |
+
+The detail plan found the progress bar's exact rectangle under the new identity “Progress meter”. The index plan located the existing area tag within 0.994 crop IoU, called it “Scope label” and proposed building it. Both spatial correspondences appear alongside the strict unit matches.
+
+### Reproduce the comparisons
+
+Use a **separate evaluation checkout** at `0e876f9f5509ea84dda6e123c82c801bebf4474b` with dependencies available. Its historical Harness CLI renders the two handwritten plans without a model. Both plan JSON files and crop manifests at that revision match the frozen handwritten reference bytes. Run these two commands inside that checkout with its CLI on PATH.
+
+```sh
+harness build page HubListDetailPage --plan --json > /tmp/handwritten-list-detail.json
+harness build page HubListsPage --plan --json > /tmp/handwritten-lists-index.json
+```
+
+In the scorer checkout, set `REFERENCE_ROOT` to the absolute path of that historical checkout and run the following commands. The saved generator receipts carry their model, cost, revision and per-image geometry. Each report includes a SHA-256 digest of all three inputs.
+
+```sh
+scores=specification/evidence/build-plans/scores
+crops="$REFERENCE_ROOT/specification/evidence/build-plans"
+bun scripts/score-build-plan.ts --reference /tmp/handwritten-list-detail.json --reference-crops "$crops/list-detail/crops.json" --generated "$scores/baseline/hub-list-detail-page.run.json"
+bun scripts/score-build-plan.ts --reference /tmp/handwritten-lists-index.json --reference-crops "$crops/lists-index/crops.json" --generated "$scores/baseline/hub-lists-page.run.json"
+```

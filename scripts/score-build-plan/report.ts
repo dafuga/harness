@@ -1,4 +1,5 @@
 import { closestCrops, comparePlans } from './compare';
+import { stageRows } from './stages';
 import type { Page, Row } from './inputs';
 
 type Pair = { reference?: Row; generated?: Row };
@@ -161,6 +162,15 @@ export function report(reference: Page, generated: Page) {
 		),
 		'',
 		summary(score),
+		'',
+		'## Data, main and shared components',
+		'',
+		table(
+			['Step scope in the rendered plan', 'Found', 'Missed', 'Extra', 'Reuse agreement'],
+			stageRows(score)
+		),
+		'',
+		'Reuse agreement compares unchanged or planned reuse against work (build or adapt) among identities found in the same scope. A misplaced identity is missed in its reference scope and extra in its generated scope. These counts describe the assembled plan, including data added by registry traversal.',
 		'',
 		'Visual parts match by unit ID first. Distinct proposed IDs can match by a unique, equal name (ignoring case and whitespace). Non-visual modules match by unit ID. Each uses edge runs from caller to dependency.',
 		'',

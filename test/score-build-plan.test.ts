@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { closestCrops, comparePlans, cropOverlap } from '../scripts/score-build-plan/compare';
+import { stageRows } from '../scripts/score-build-plan/stages';
 import { readGenerated, readReference } from '../scripts/score-build-plan/inputs';
 
 const box = { x: 10.5, y: 0, width: 20, height: 10 };
@@ -151,4 +152,16 @@ it('keeps tied spatial candidates out of identity counts', () => {
 	gen.parts = gen.parts.map((p, i) => ({ ...p, id: 'unmatched-' + i, name: 'Other ' + i }));
 	expect(closestCrops(ref.parts[0], gen.parts).map((p) => p.iou)).toEqual([1, 1]);
 	expect(comparePlans(ref, gen).parts.filter((p) => p.generated && p.reference)).toHaveLength(0);
+});
+
+it('scores each step separately and counts an ownership error in both affected scopes', () => {
+	const reference = readReference(page, manifests);
+	const generated = readGenerated(run);
+	generated.data[0].status = 'adapt';
+	generated.parts[1].ownership = 'page-specific';
+	expect(stageRows(comparePlans(reference, generated))).toEqual([
+		['1. Data', '1', '0', '0', '0/1'],
+		['2. Main', '1', '0', '1', '1/1'],
+		['3. Shared', '0', '1', '0', '—']
+	]);
 });
