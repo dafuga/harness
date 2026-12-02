@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-02T21:59:16.765Z","name":"zv81my-build-scope","goal":"harness build task brief names only the files the worker may write","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-02T22:02:18.512Z","loop":"zv81my-build-scope","step":"spec","evidence":"Opus workers wrote ListCard.svelte and listDetail.css; worker refused writes outside module because the brief allowed private components beside the page."}
+{"event":"step.completed","timestamp":"2026-12-02T22:02:47.748Z","loop":"zv81my-build-scope","step":"coverage","evidence":"build-task-input.test.ts checked plan facts in the brief but not the writable file scope; now asserts the brief names only target and test."}
+{"event":"step.completed","timestamp":"2026-12-02T22:03:17.704Z","loop":"zv81my-build-scope","step":"red","evidence":"red at a511d28c6: expected brief to contain 'Write only packages/hub/src/routes/li...'"}
+{"event":"step.completed","timestamp":"2026-12-02T22:03:48.139Z","loop":"zv81my-build-scope","step":"implement","evidence":"12e5209bd brief names only target and test, keeps page markup in the page"}
+{"event":"step.completed","timestamp":"2026-12-02T22:04:22.907Z","loop":"zv81my-build-scope","step":"green","evidence":"green at 12e5209bd, same command"}
