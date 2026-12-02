@@ -1,9 +1,12 @@
 import hashlib
 import json
 import os
+import socket
+import subprocess
+import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -25,6 +28,7 @@ class Fixture:
         self.calls = []
         self.wrong_scope = False
         self.existing = False
+        self.expiry = (datetime.now(timezone.utc) + timedelta(days=89)).isoformat()
 
     def __call__(self, method, url, headers, payload):
         assert url.startswith(runner.BASE)
@@ -43,7 +47,7 @@ class Fixture:
 
     def response(self, method, path, payload):
         if method == 'DELETE':
-            return {}
+            return {'id': path.rsplit('/', 1)[-1]}
         if path == f'/r2/buckets/{runner.BUCKET}':
             return {'name': runner.BUCKET, 'jurisdiction': 'default'}
         if path == '/tokens/permission_groups':
@@ -53,7 +57,9 @@ class Fixture:
         if path == '/access/service_tokens':
             return self.access_token(method)
         if path == '/access/apps':
-            return [] if method == 'GET' else {'id': ACCESS_APP_ID}
+            if method == 'GET':
+                return [{'id': ACCESS_APP_ID, 'name': runner.ACCESS_NAME}] if self.existing else []
+            return {'id': ACCESS_APP_ID}
         assert path == f'/access/apps/{ACCESS_APP_ID}'
         result = runner.access_payload(ACCESS_TOKEN_ID)
         if self.wrong_scope:
@@ -62,16 +68,17 @@ class Fixture:
 
     def tokens(self, method, payload):
         if method == 'GET':
-            return [{'name': runner.R2_NAME}] if self.existing else []
+            return [{'id': TOKEN_ID, 'name': runner.R2_NAME, 'value': R2_VALUE}] if self.existing else []
         if self.wrong_scope:
             payload = {**payload, 'policies': [{**payload['policies'][0], 'resources': {'*': '*'}}]}
         return {**payload, 'id': TOKEN_ID, 'status': 'active', 'value': R2_VALUE}
 
     def access_token(self, method):
         if method == 'GET':
-            return [{'name': runner.ACCESS_NAME}] if self.existing else []
+            return [{'id': ACCESS_TOKEN_ID, 'name': runner.ACCESS_NAME}] if self.existing else []
         return {'id': ACCESS_TOKEN_ID, 'name': runner.ACCESS_NAME, 'enabled': True,
-                'client_id': 'fixture.access', 'client_secret': ACCESS_VALUE}
+                'client_id': 'fixture.access', 'client_secret': ACCESS_VALUE,
+                'expires_at': self.expiry}
 
 
 class CloudflareWorkflowTest(unittest.TestCase):
@@ -130,6 +137,10 @@ class CloudflareWorkflowTest(unittest.TestCase):
                     ('DELETE', f'/access/service_tokens/{ACCESS_TOKEN_ID}', None),
                     ('DELETE', f'/access/apps/{ACCESS_APP_ID}', None),
                 ])
+        self.fixture.expiry = (datetime.now(timezone.utc) + timedelta(days=91)).isoformat()
+        with self.assertRaises(ValueError):
+            runner.issue_access(self.call, self.fail)
+        self.assertEqual(self.fixture.calls[-1], ('DELETE', f'/access/service_tokens/{ACCESS_TOKEN_ID}', None))
 
     def test_private_record_is_write_once_and_does_not_follow_links(self):
         with tempfile.TemporaryDirectory() as work:
@@ -164,10 +175,34 @@ class CloudflareWorkflowTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     runner.issue_once(fd, record, 'r2', self.fail)
                 marker.unlink()
+                self.fixture.wrong_scope = True
+                scope = runner.r2_preflight(self.call, self.listed)
+                with self.assertRaises(ValueError):
+                    runner.issue_once(fd, record, 'r2', lambda: runner.issue_r2(self.call, scope, self.fail, NOW))
+                self.assertFalse(marker.exists())
                 runner.issue_once(fd, record, 'r2', lambda: write_record(fd, record, {'fixture': True}))
                 self.assertFalse(marker.exists())
             finally:
                 os.close(fd)
+
+    def test_cli_uses_private_socket_for_issuance_and_reconciliation(self):
+        command = ('import sys; from cloudflare_runner import cli; '
+                   'from cloudflare_runner_test import Fixture; fixture = Fixture(); '
+                   'fixture.existing = sys.argv[2] == "reconcile"; sys.exit(cli(sys.argv[1:], fixture))')
+        with tempfile.TemporaryDirectory() as work:
+            directory = os.path.realpath(work)
+            cases = [('r2', 'issue', None), ('r2', 'reconcile', {'tokenIds': [TOKEN_ID]}),
+                     ('access', 'reconcile', {'tokenIds': [ACCESS_TOKEN_ID], 'appIds': [ACCESS_APP_ID]})]
+            for lane, mode, ids in cases:
+                caller, executor = socket.socketpair()
+                with caller, executor:
+                    caller.sendall(b'{"password":"{\\"authorization\\":\\"mock-issuer\\"}","otp":null}')
+                    caller.shutdown(socket.SHUT_WR)
+                    result = subprocess.run([sys.executable, '-B', '-c', command, lane, mode, directory],
+                                            cwd=Path(__file__).parent, stdin=executor, capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stderr, b'')
+                self.assertEqual(result.stdout if ids is None else json.loads(result.stdout), b'' if ids is None else ids)
 
 
 if __name__ == '__main__':
