@@ -1,0 +1,64 @@
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect } from 'vitest';
+import { runHarness } from './cli';
+
+export async function checkCropBoundaries(file: (name: string) => string) {
+	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
+	const selection = await read('step-elements-0-1.json');
+	expect(selection.inputs.images).toEqual([]);
+	// A union that slices through neighbouring text is refused before any picture check.
+	expect.soft(selection.validation).toMatch(/Unread count slices through: .*Unread\./);
+	const ids = selection.output.items.flatMap((r: { ids: string[] }) => r.ids);
+	expect(ids.every((id: string) => /^e\d+$/.test(id))).toBe(true);
+	const inventory: string[] = selection.inputs.prompt.split('\n');
+	const id = (tag: string) =>
+		inventory.find((line) => line.includes('|' + tag + '|'))!.split('|')[0];
+	const [, , , title, count] = (await read('check.json')).visual;
+	// A title sharing its heading element with a breadcrumb is listed as loose text of that heading.
+	expect
+		.soft(inventory.find((line) => line.includes('|text|')))
+		.toMatch(new RegExp('^t\\d+\\|' + id('h1') + '\\|text\\|\\|\\|Inbox\\|'));
+	// The header strip is rejected for its button, the heading for its breadcrumb, then the title text is cut alone.
+	expect.soft(title).toMatchObject({ verdict: 'fixed', elementIds: [id('text')] });
+	expect
+		.soft(title.priorFailures)
+		.toEqual(['extra: Also shows the Send button', 'extra: Also shows the Mail breadcrumb']);
+	const last: string = (await read('step-vision-check-2-0-1.json')).inputs.prompt;
+	expect.soft(last).toContain('"contains":["text: Inbox"]');
+	// A count the design draws as a bare number passes alone, without its label.
+	expect.soft(count).toMatchObject({ verdict: 'OK', elementIds: [id('span')], priorFailures: [] });
+	const first = await read('content-check-0.json');
+	const kinds = first.failures.map(
+		(f: { name: string; problem: string }) => f.name + ': ' + f.problem
+	);
+	expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra']);
+	// A retry that grows beyond a crop rejected for extra content is refused before any picture check.
+	expect
+		.soft((await read('step-elements-1-1.json')).validation)
+		.toContain('inside the rejected crop');
+	const review: string = (await read('step-vision-check-0-0-1.json')).inputs.prompt;
+	expect.soft(review).toContain('"contains":["h1: Inbox","a: Mail /","button: Send"]');
+	expect.soft(review).toContain('"contains":["span: 7"]');
+	expect.soft(review).toContain('"i: m09"');
+	expect.soft(review).not.toMatch(/\d+ more/);
+}
+
+export async function checkRejectedCrop(
+	root: string,
+	env: Record<string, string>,
+	{ flag, part, reason }: { flag: string; part: string; reason: string }
+) {
+	const dir = join(root, 'output/build-plans/ExamplePage');
+	const previous = await readdir(dir);
+	await writeFile(join(root, 'fixture-bin', flag), '1');
+	const result = await runHarness(['plan', 'page', 'ExamplePage'], root, false, env);
+	await rm(join(root, 'fixture-bin', flag));
+	expect(result.stderr).toContain('Visual verification failed: ' + part);
+	const [failed] = (await readdir(dir)).filter((name) => !previous.includes(name));
+	const files = await readdir(join(dir, failed));
+	expect(files).not.toContain('run.json');
+	expect(files).not.toContain('plan.txt');
+	const table = await readFile(join(dir, failed, 'crop-review.md'), 'utf8');
+	expect(table).toContain('| ' + part + ' | rejected | ' + reason + ' |');
+}
