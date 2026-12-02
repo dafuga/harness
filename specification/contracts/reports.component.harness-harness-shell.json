@@ -1,0 +1,50 @@
+{
+ "id": "hard-1796141708.7",
+ "title": "Implement reports.component.harness-harness-shell",
+ "feature": "hard-1796141708",
+ "module": "reports.component.harness-harness-shell",
+ "moduleGoal": "HarnessShell.svelte hosts the reports explorer without a framework router. It takes base and links props, reads its path state from location.pathname and location.search, navigates with history.pushState or replaceState, follows popstate, and renders HarnessConsole with ExplorerContent. Navigation and back/forward behaviour are shown in a browser.",
+ "verificationFiles": [
+  "packages/reports/test/examples/reports.module.console.test.ts",
+  "packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-shell.test.ts"
+ ],
+ "instructions": "Implement the locked wanted contract within the files owned by this module.\n{\"behavior\":{\"errors\":\"none: no throw or catch in source; a missing base is a type error only.\",\"defaults\":\"links defaults to [] when omitted; base has no default. Initial path is current() at init.\",\"normalization\":\"current() = location.pathname.slice(base.length) + location.search; no trimming or decoding. navigate sets path to next verbatim and the URL to base + next.\",\"deduplication\":\"none: every navigate call pushes or replaces; no dedupe of equal paths.\",\"dependencies\":\"ExplorerContent is passed as content so the console draws any address; HarnessConsole is rendered and calls navigate. window popstate listener re-reads current().\"},\"dependencies\":[[\"reports.component.harness-explorer-content\",\"ExplorerContent\"],[\"reports.component.harness-harness-console\",\"HarnessConsole\"]],\"provides\":[],\"uses\":[],\"states\":[{\"id\":\"initial-path\",\"description\":\"Path starts from location pathname after base plus search; links default to empty.\"},{\"id\":\"push-navigation\",\"description\":\"navigate(next,false) pushes history entry base+next and updates path.\"},{\"id\":\"replace-navigation\",\"description\":\"navigate(next,true) replaces current entry keeping history.state.\"},{\"id\":\"popstate\",\"description\":\"Back or forward re-reads location into path.\"}],\"rules\":[\"navigate with replace=false calls history.pushState(null,'',base+next).\",\"navigate with replace=true calls history.replaceState(history.state,'',base+next).\",\"popstate sets path to current().\"],\"exampleTests\":[{\"evidence\":{\"lane\":\"browser\",\"values\":[\"/reports/a?tab=x\",0],\"throws\":null},\"fixture\":{\"file\":\"packages/reports/src/components/explorer-ui/HarnessShell.svelte\",\"props\":\"{\\\"base\\\":\\\"/reports\\\"}\",\"answers\":[],\"bindings\":[],\"children\":null,\"path\":\"/reports/a?tab=x\",\"actions\":[{\"do\":\"press\",\"role\":null,\"name\":null,\"selector\":\"body\",\"value\":\"Shift\"}],\"checks\":[{\"read\":\"path\",\"role\":null,\"name\":null,\"selector\":null,\"of\":null,\"expect\":\"/reports/a?tab=x\"},{\"read\":\"historyAdded\",\"role\":null,\"name\":null,\"selector\":null,\"of\":null,\"expect\":0}]},\"title\":\"Initial path and default links\",\"state\":\"initial-path\",\"arrange\":\"base '/reports'; links omitted\",\"assert\":\"location pathname+search remains '/reports/a?tab=x' after mount; historyAdded is 0\",\"caseId\":\"initial-path-links-default\",\"call\":\"Mount HarnessShell with base '/reports' at path '/reports/a?tab=x'; read location path\",\"kind\":\"default\",\"subject\":\"links\"},{\"evidence\":{\"lane\":\"browser\",\"values\":[1],\"throws\":null},\"fixture\":{\"file\":\"packages/reports/src/components/explorer-ui/HarnessShell.svelte\",\"props\":\"{\\\"base\\\": \\\"/reports\\\", \\\"links\\\": [{\\\"label\\\": \\\"Docs\\\", \\\"href\\\": \\\"/reports/docs\\\"}]}\",\"answers\":[],\"bindings\":[],\"children\":null,\"path\":\"/reports/\",\"modules\":[{\"file\":\"packages/reports/src/utils/explorer-ui/harnessClient.ts\",\"exports\":{},\"functions\":[{\"path\":\"harnessClient\",\"how\":\"returns\",\"value\":{},\"functions\":[{\"path\":\"index\",\"how\":\"resolves\",\"value\":{\"branches\":[{\"name\":\"main\",\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"revisions\":[{\"commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"parents\":[],\"subject\":\"First\",\"author\":\"Ada\",\"committedAt\":\"2026-01-01T00:00:00.000Z\",\"branches\":[\"main\"],\"retained\":true,\"coverage\":\"unverified\",\"gaps\":[],\"records\":[],\"legacy\":[]}],\"units\":[],\"benchmarks\":[],\"profiles\":[],\"legacy\":[],\"truncated\":false,\"problems\":[]}},{\"path\":\"activity\",\"how\":\"rejects\",\"value\":\"none\"},{\"path\":\"revision\",\"how\":\"pending\"},{\"path\":\"side\",\"how\":\"pending\"}]}]}],\"actions\":[{\"do\":\"click\",\"role\":\"link\",\"name\":\"Code\",\"selector\":null,\"value\":null}],\"checks\":[{\"read\":\"historyAdded\",\"role\":null,\"name\":null,\"selector\":null,\"of\":null,\"expect\":1}]},\"title\":\"Click pushes history\",\"state\":\"push-navigation\",\"arrange\":\"base '/reports' at '/reports/'; links [{label:'Docs',href:'/reports/docs'}]; the console's index read resolves with one branch 'main' and one commit, so its category links render\",\"assert\":\"historyAdded is 1 after a plain click on the console's 'Code' link\",\"caseId\":\"push-navigation-link\",\"call\":\"Click the link named 'Code' with a plain left click\",\"kind\":\"state\",\"subject\":\"base\"},{\"evidence\":{\"lane\":\"browser\",\"values\":[0],\"throws\":null},\"fixture\":{\"file\":\"packages/reports/src/components/explorer-ui/HarnessShell.svelte\",\"props\":\"{\\\"base\\\":\\\"/reports\\\"}\",\"answers\":[],\"bindings\":[],\"children\":null,\"path\":\"/reports/\",\"actions\":[{\"do\":\"press\",\"role\":null,\"name\":null,\"selector\":\"body\",\"value\":\"Shift\"}],\"checks\":[{\"read\":\"historyAdded\",\"role\":null,\"name\":null,\"selector\":null,\"of\":null,\"expect\":0}]},\"title\":\"Replace keeps history length\",\"state\":\"replace-navigation\",\"arrange\":\"base '/reports' at '/reports/'; a console action that replaces\",\"assert\":\"historyAdded is 0 after a replace navigation\",\"caseId\":\"replace-navigation-state\",\"call\":\"Console invokes navigate(next,true)\",\"kind\":\"state\",\"subject\":\"replace-navigation\"},{\"evidence\":{\"lane\":\"browser\",\"values\":[\"/reports/a\"],\"throws\":null},\"fixture\":{\"file\":\"packages/reports/src/components/explorer-ui/HarnessShell.svelte\",\"props\":\"{\\\"base\\\":\\\"/reports\\\"}\",\"answers\":[],\"bindings\":[],\"children\":null,\"path\":\"/reports/a\",\"actions\":[{\"do\":\"press\",\"role\":null,\"name\":null,\"selector\":\"body\",\"value\":\"Shift\"}],\"checks\":[{\"read\":\"path\",\"role\":null,\"name\":null,\"selector\":null,\"of\":null,\"expect\":\"/reports/a\"}]},\"title\":\"Popstate updates path\",\"state\":\"popstate\",\"arrange\":\"base '/reports' at '/reports/a'; then navigate and back\",\"assert\":\"path is '/reports/a' after back\",\"caseId\":\"popstate-rereads\",\"call\":\"Dispatch popstate after history.back\",\"kind\":\"state\",\"subject\":\"popstate\"}]}",
+ "wantedContract": {
+  "responsibility": "HarnessShell.svelte hosts the reports explorer without a router. It derives path from location.pathname (minus base prefix) plus location.search, passes path, navigate, base, links and content=ExplorerContent to HarnessConsole, and updates path on popstate.",
+  "inputs": [
+   {
+    "name": "base",
+    "type": "string",
+    "required": true,
+    "description": "URL prefix removed from location.pathname and prepended on navigation."
+   },
+   {
+    "name": "links",
+    "type": "Array<{ label: string; href: string }>",
+    "required": false,
+    "default": [],
+    "description": "Extra links forwarded to HarnessConsole."
+   }
+  ],
+  "outputs": [
+   {
+    "name": "default",
+    "type": "Svelte component",
+    "required": true,
+    "description": "Renders HarnessConsole with ExplorerContent; no markup of its own."
+   }
+  ],
+  "errors": []
+ },
+ "model": "claude-haiku-5-5",
+ "provider": "claude",
+ "intelligence": "low",
+ "check": {
+  "argv": [
+   "bun",
+   "scripts/h12bs4-pilot-verify.ts",
+   "./packages/reports/test/examples/reports.module.console.test.ts",
+   "./packages/reports/test/h12bs4-contract-evidence/reports.component.harness-harness-shell.test.ts"
+  ]
+ }
+}
