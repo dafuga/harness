@@ -1,0 +1,47 @@
+{
+	"name": "tracker-item-context-limit",
+	"goal": "Persist a Tracker item context limit and use it in live watchdog scans and launch briefs",
+	"createdAt": "2026-12-02T21:21:46.123Z",
+	"updatedAt": "2026-12-02T21:39:07.136Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:35:38.214Z",
+			"evidence": "Tracker brief 8vnqcq4g5f. Verify launch and update persistence, default and cap, live scan pickup, and launch brief text."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:38:39.092Z",
+			"evidence": "CLI, journal, live watchdog, dry-run, and generated brief use the persisted setting."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:39:07.136Z",
+			"evidence": "48 focused tests passed. Signed hub/spoke E2E passed for launch, queued override changes, clearing, and replication."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
