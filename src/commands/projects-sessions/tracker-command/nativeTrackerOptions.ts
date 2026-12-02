@@ -25,6 +25,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 			([key]) =>
 				!Object.hasOwn(nativeTrackerCommonOptions, key) &&
 				![
+					'context-limit',
 					'callback-url',
 					'callback-cmd',
 					'option',
@@ -43,6 +44,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	);
 	return {
 		...fields,
+		context_limit: input['context-limit'],
 		callback_url: input['callback-url'],
 		callback_cmd: input['callback-cmd'],
 		needs_daniel: input['needs-daniel'],
@@ -86,7 +88,14 @@ export const nativeTrackerCommandOptions = new Map<
 	['goal', itemOptions],
 	[
 		'update',
-		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
+		{
+			...itemOptions,
+			note: text,
+			'remind-at': text,
+			workstream: text,
+			'workstream-evidence': text,
+			'context-limit': text
+		}
 	],
 	['note', {}],
 	['alert', { peer: flag }],
@@ -106,7 +115,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['answer', { done: flag, option: text, confirmed: flag, 'keep-blocked': flag }],
 	['resolve', { done: flag }],
 	['done', { note: text, failed: flag, occurrence: text, 'next-step': text, force: flag }],
-	['launch', { ...launchOptions, force: flag }],
+	['launch', { ...launchOptions, force: flag, 'context-limit': text }],
 	['unlaunch', { never: flag }],
 	['show', { 'notes-page': text }],
 	['stage', {}],
@@ -184,6 +193,8 @@ export function launchAction(
 ): NativeTrackerRequest {
 	if (target !== 'on' && target !== 'off')
 		return { method: 'POST', path: path + '/launch?outcome=run', body: itemFields(values) };
+	if (values['context-limit'] !== undefined)
+		throw new TypeError('--context-limit requires tracker launch <id> or tracker update <id>');
 	if (rest.length !== 1) throw new TypeError(`usage: tracker launch ${target} <id>`);
 	const verb = target === 'off' ? 'unlaunch' : 'schedule-on';
 	return { method: 'POST', path: `/items/${encodeURIComponent(rest[0])}/${verb}` };

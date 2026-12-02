@@ -94,6 +94,7 @@ async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string)
 	);
 	expect(await response.json()).toMatchObject({
 		available: true,
+		context: { soft: 80_000, hard: 120_000 },
 		sessions: [{ id: itemId, action: 'nudge' }]
 	});
 	expect(existsSync(trace)).toBe(false);
@@ -101,9 +102,11 @@ async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string)
 		itemId: missingId,
 		fields: { title: 'Task without a session', status: 'in_progress', kind: 'task', computer: node }
 	});
+	runtime.store.appendLocal({ itemId: missingId, fields: { context_limit: 200_000 } });
 	await expect(
 		runtime.watchdog!.inspect(missingId, new AbortController().signal)
 	).resolves.toMatchObject({
+		context: { soft: 200_000, hard: 220_000 },
 		recovery: [{ item_id: missingId, host: node, kind: 'missing', session: null }]
 	});
 	runtime.store.appendLocal({ itemId: missingId, fields: { status: 'ignored' } });

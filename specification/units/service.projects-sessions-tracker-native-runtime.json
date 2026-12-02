@@ -60,6 +60,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
@@ -228,6 +229,8 @@
 			"clearContextCompaction",
 			"contextCloseKey",
 			"trackerContextHandoffs",
+			"pastHardContextLimit",
+			"hardStopContextHandoff",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
@@ -259,6 +262,7 @@
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
+			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -953,6 +957,42 @@
 				"required": true
 			},
 			{
+				"name": "pastHardContextLimit.cli",
+				"type": "unknown",
+				"required": true,
+				"description": "Provider of the pane whose context usage is checked."
+			},
+			{
+				"name": "pastHardContextLimit.contextLimit",
+				"type": "unknown",
+				"required": true,
+				"description": "Optional item override in active context tokens."
+			},
+			{
+				"name": "pastHardContextLimit.pane",
+				"type": "unknown",
+				"required": true,
+				"description": "Current pane snapshot and its sampled context usage."
+			},
+			{
+				"name": "hardStopContextHandoff.host",
+				"type": "TrackerHardStopHost",
+				"required": true,
+				"description": "Local item store, pane driver, scan time and relaunch availability."
+			},
+			{
+				"name": "hardStopContextHandoff.target",
+				"type": "TrackerHandoffTarget",
+				"required": true,
+				"description": "The item and identified run being considered for a hard stop."
+			},
+			{
+				"name": "hardStopContextHandoff.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancellation signal passed to the pane driver."
+			},
+			{
 				"name": "trackerAlertAcknowledged.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1221,6 +1261,12 @@
 				"required": true
 			},
 			{
+				"name": "trackerContextLimits.limit",
+				"type": "number | null",
+				"required": false,
+				"description": "Stored soft context limit in tokens, or absent for the default policy."
+			},
+			{
 				"name": "handoffTarget.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1236,10 +1282,16 @@
 				"required": true
 			},
 			{
-				"name": "belowContextLimit.contextTokens",
-				"type": "number | undefined",
+				"name": "belowContextLimit.scan",
+				"type": "WatchdogScan",
 				"required": true,
-				"description": "Most recent active-context count, when the pane scan has a reading."
+				"description": "Snapshot used to resolve the pane to its current Tracker item."
+			},
+			{
+				"name": "belowContextLimit.pane",
+				"type": "WatchdogPane",
+				"required": true,
+				"description": "Pane being checked, including its most recent active-context reading."
 			},
 			{
 				"name": "handoffKey.pane",
@@ -4344,6 +4396,69 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "pastHardContextLimit",
+				"inputs": [
+					{
+						"name": "pastHardContextLimit.cli",
+						"type": "unknown",
+						"required": true,
+						"description": "Provider of the pane whose context usage is checked."
+					},
+					{
+						"name": "pastHardContextLimit.contextLimit",
+						"type": "unknown",
+						"required": true,
+						"description": "Optional item override in active context tokens."
+					},
+					{
+						"name": "pastHardContextLimit.pane",
+						"type": "unknown",
+						"required": true,
+						"description": "Current pane snapshot and its sampled context usage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pastHardContextLimit",
+						"type": "unknown",
+						"description": "Whether the current reading reaches the override hard cap or exceeds the default Gemini hard cap."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hardStopContextHandoff",
+				"inputs": [
+					{
+						"name": "hardStopContextHandoff.host",
+						"type": "TrackerHardStopHost",
+						"required": true,
+						"description": "Local item store, pane driver, scan time and relaunch availability."
+					},
+					{
+						"name": "hardStopContextHandoff.target",
+						"type": "TrackerHandoffTarget",
+						"required": true,
+						"description": "The item and identified run being considered for a hard stop."
+					},
+					{
+						"name": "hardStopContextHandoff.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancellation signal passed to the pane driver."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hardStopContextHandoff",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerAlertAcknowledged",
 				"inputs": [
 					{
@@ -4898,6 +5013,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerContextLimits",
+				"inputs": [
+					{
+						"name": "trackerContextLimits.limit",
+						"type": "number | null",
+						"required": false,
+						"description": "Stored soft context limit in tokens, or absent for the default policy."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerContextLimits",
+						"type": "unknown",
+						"description": "The soft handoff threshold and hard threshold, in active context tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "handoffTarget",
 				"inputs": [
 					{
@@ -4929,10 +5064,16 @@
 				"name": "belowContextLimit",
 				"inputs": [
 					{
-						"name": "belowContextLimit.contextTokens",
-						"type": "number | undefined",
+						"name": "belowContextLimit.scan",
+						"type": "WatchdogScan",
 						"required": true,
-						"description": "Most recent active-context count, when the pane scan has a reading."
+						"description": "Snapshot used to resolve the pane to its current Tracker item."
+					},
+					{
+						"name": "belowContextLimit.pane",
+						"type": "WatchdogPane",
+						"required": true,
+						"description": "Pane being checked, including its most recent active-context reading."
 					}
 				],
 				"outputs": [
@@ -4942,7 +5083,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "handoffKey",

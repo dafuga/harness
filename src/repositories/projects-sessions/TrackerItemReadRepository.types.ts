@@ -14,15 +14,15 @@ import type {
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
 
-type OptionalSchedule = 'schedule_hold_reason' | 'schedule_never';
+type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 
 export type TrackerItemRow = Omit<
 	Record<(typeof trackerItemFields)[number], string | null>,
-	ItemFlags | OptionalSchedule
+	ItemFlags | OptionalFields
 > &
-	Partial<Record<OptionalSchedule, string | null>> &
+	Partial<Record<OptionalFields, string | null>> &
 	Record<ItemFlags, number> & {
 		legacy_adapter_manual?: number | null;
 		id: string;
@@ -100,6 +100,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		schedule_hold?: { reason: string; until: string | null };
 		schedule_status: string | null;
 		model: string | null;
+		context_limit?: number | null;
 		/** The model last named with --model; while it equals `model` it always wins. */
 		explicit_model?: string;
 		/** Set with --kind or inferred from the title and brief; only work items have one. */
