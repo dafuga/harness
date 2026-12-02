@@ -10,6 +10,7 @@ export const commandHelp = [
 	},
 	plainHelp('provider', 'Open the installed provider sign-in tools.'),
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
+	plainHelp('plan', 'Plan a page, component or feature from its approved designs.'),
 	plainHelp('build', 'Design, review and build a page, component or feature.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),

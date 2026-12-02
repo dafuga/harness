@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
-import type { generateDesignPlan } from './generateDesignPlan';
+import type { designResult } from './generateDesignPlan';
 import { table } from './buildOutput';
-export function formatDesignOnlyPlan(plan: Awaited<ReturnType<typeof generateDesignPlan>>) {
+export function formatDesignOnlyPlan(plan: ReturnType<typeof designResult>) {
 	const base = plan.imageFolder;
 	const image = (file: string) => '[View](' + base + '/' + file + ')';
 	const { steps, costUsd } = plan.generation;
@@ -10,14 +10,15 @@ export function formatDesignOnlyPlan(plan: Awaited<ReturnType<typeof generateDes
 		base,
 		'',
 		table(
-			['Step', 'Model', 'Minutes', 'USD'],
+			['Step', 'Model', 'Routing row', 'Minutes', 'USD'],
 			steps.map((s) => [
 				s.stage,
 				s.model + ' (' + s.effort + ')',
+				s.routingRow,
 				s.minutes.toFixed(2),
 				s.costUsd.toFixed(6)
 			]),
-			[16, 37, 8, 10]
+			[16, 37, 65, 8, 10]
 		),
 		'Planning cost $' + costUsd.toFixed(6),
 		'',
@@ -30,15 +31,16 @@ export function formatDesignOnlyPlan(plan: Awaited<ReturnType<typeof generateDes
 		'',
 		'Shared components',
 		table(
-			['Part', 'What it does', 'Used by', 'Design library match', 'Image'],
+			['Part', 'What it does', 'Used by', 'Decision', 'Design library match', 'Image'],
 			plan.shared.map((p) => [
 				p.name,
 				p.description,
 				p.usedBy.join(', '),
-				p.designMatch ?? 'Proposed design',
+				p.decision,
+				p.designMatch ?? '—',
 				image(p.image)
 			]),
-			[30, 48, 34, 28, 140]
+			[30, 48, 34, 10, 28, 140]
 		),
 		'',
 		'Non-visual modules',

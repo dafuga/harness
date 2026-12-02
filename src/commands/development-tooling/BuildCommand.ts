@@ -1,13 +1,9 @@
 // @harness-uid u_kw7hf3onif
+import { planTarget, designTarget } from './build-command/designPlanModes';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
-import { savePageDesign } from './build-command/pageDesignManifest';
-import { generateDesignPlan } from './build-command/generateDesignPlan';
-import { formatDesignOnlyPlan } from './build-command/designOnlyPlan';
-import { approvedBuildDesign } from './build-command/approvedBuildDesign';
-import { formatBuildPlan } from './build-command/buildOutput';
-import { planBuild } from './build-command/planBuild';
+
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
@@ -67,47 +63,37 @@ export class BuildCommand {
 		return options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
 	}
 
-	private async start(kind: BuildKind, name: string, options: BuildOptions) {
-		const detailed = options.json === true || options.verbose === true;
-		if (options.plan) {
-			if (kind === 'page' && this.offline(options))
-				throw new ExpectedCliError(
-					'Page plan generation needs a live model. Mock mode made no model call.'
-				);
-			const budget = Number(options.budgetUsd ?? 5);
-			if (!Number.isFinite(budget) || budget <= 0)
-				throw new ExpectedCliError('Plan budget must be positive.');
-			if (kind === 'page') {
-				const plan = await generateDesignPlan(name, process.cwd(), budget);
-				return detailed ? plan : formatDesignOnlyPlan(plan);
-			}
-			const plan = await planBuild(kind, name, process.cwd());
-			return detailed ? plan : formatBuildPlan(plan);
+	registerPlan(program: Command) {
+		this.registerMode(
+			program
+				.command('plan')
+				.description('Plan a page, component or feature from its approved designs.'),
+			'plan'
+		);
+	}
+
+	registerMode(command: Command, mode: 'design' | 'plan') {
+		for (const kind of ['page', 'component', 'feature'] as const) {
+			const target = command
+				.command(kind + ' <name>')
+				.option('--json', 'Print the complete receipt.')
+				.option('--budget-usd <amount>', 'Maximum model spend.');
+			if (mode === 'design')
+				target
+					.option('--goal <text>', 'Design request.')
+					.option('--from <item>', 'Use an existing design request.');
+			target.action(async (name: string, options: BuildOptions) =>
+				this.print(await this.start(kind, name, { ...options, [mode]: true }))
+			);
 		}
+	}
+
+	private async start(kind: BuildKind, name: string, options: BuildOptions) {
+		if (options.plan) return planTarget(kind, name, options);
 		if (this.offline(options)) return startBuild(kind, name, options);
 		if (options.design) {
-			const approved = await approvedBuildDesign(kind, name);
-			if (approved && kind === 'page') {
-				const saved = await savePageDesign(process.cwd(), name, approved.design);
-				if (detailed)
-					return {
-						mode: 'design',
-						status: 'approved',
-						generation: 'skipped',
-						costUsd: 0,
-						...saved
-					};
-				return [
-					name + ' — approved design',
-					'Artboard | Picture',
-					'--- | ---',
-					...saved.artboards.map((a) => a.name + ' | ' + a.path),
-					'Saved manifest ' + saved.manifest
-				].join('\n');
-			}
-			if (approved && !detailed) return formatBuildPlan(await planBuild(kind, name), approved);
-			if (approved)
-				return { mode: 'design', status: 'review', generation: 'skipped', costUsd: 0, ...approved };
+			const result = await designTarget(kind, name, options);
+			if (result) return result;
 		}
 		if (options.dryRun) return previewBuild(kind, name, options);
 		return startLiveBuild(kind, name, options);

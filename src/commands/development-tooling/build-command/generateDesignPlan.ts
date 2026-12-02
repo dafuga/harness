@@ -6,18 +6,15 @@ import type { Page } from '@playwright/test';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { savePicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
+import type { BuildKind } from './buildStages.types';
+import { checkDesignPlan } from './checkDesignPlan';
+import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { readPageDesign } from './pageDesignManifest';
 
 type Design = Awaited<ReturnType<typeof readPageDesign>>;
-async function capture(
-	page: Page,
-	design: Design,
-	items: Design['artboards'],
-	prefix: string,
-	run: string
-) {
+async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
-	for (const [i, item] of items.entries()) {
+	for (const [i, item] of design[kind].entries()) {
 		await page.setContent(await design.tree.read(item.path), { waitUntil: 'load' });
 		const size = await page
 			.locator('meta[name="artboard-size"]')
@@ -31,22 +28,38 @@ async function capture(
 				: { width: 1440, height: 900 }
 		);
 		const image = await page.screenshot({ animations: 'disabled' });
-		pictures.push(await savePicture(run, prefix + '-' + i + '.png', item.name, image));
+		pictures.push(
+			await savePicture(
+				run,
+				(kind === 'artboards' ? 'artboard' : 'library') + '-' + i + '.png',
+				item.name,
+				image
+			)
+		);
 	}
 	return pictures;
 }
-export async function generateDesignPlan(name: string, root: string, budget: number) {
-	const design = await readPageDesign(root, name);
+export async function generateDesignPlan(
+	name: string,
+	root: string,
+	budget: number,
+	kind: BuildKind = 'page'
+) {
+	const design = await readPageDesign(root, name, kind);
 	const folder = join(root, 'output/build-plans', encodeURIComponent(name));
 	await mkdir(folder, { recursive: true });
 	const run = await mkdtemp(join(folder, 'run-'));
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-plan-model-'));
 	try {
 		return await inspectPlanBoard(root, '<html></html>', async (page) => {
-			const boards = await capture(page, design, design.artboards, 'artboard', run);
-			const library = await capture(page, design, design.library, 'library', run);
+			const boards = await capture(page, design, 'artboards', run);
+			const library = await capture(page, design, 'library', run);
 			const stages = await runDesignStages({ name, cwd, budget }, page, run, { boards, library });
 			const result = designResult(name, design, stages, relative(root, run));
+			const tableText = formatDesignOnlyPlan(result);
+			await writeFile(join(run, 'plan.txt'), tableText + '\n');
+			const check = await checkDesignPlan(run, result, tableText);
+			await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
 			const inputs = {
 				manifest: design.manifest,
 				artboards: design.artboards,
@@ -57,6 +70,7 @@ export async function generateDesignPlan(name: string, root: string, budget: num
 				JSON.stringify(
 					{
 						result,
+						check,
 						inputs,
 						proposal: { data: stages.data, main: stages.main, shared: stages.shared },
 						crops: result.pictures
@@ -71,7 +85,7 @@ export async function generateDesignPlan(name: string, root: string, budget: num
 		await rm(cwd, { recursive: true, force: true });
 	}
 }
-function designResult(
+export function designResult(
 	name: string,
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
@@ -89,6 +103,15 @@ function designResult(
 	};
 	return {
 		mode: 'plan',
+		workflow: [
+			{ step: 0, operation: 'Load approved design', executor: 'code' },
+			{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
+			{ step: 2, operation: 'Identify page sections', executor: 'model' },
+			{ step: 3, operation: 'Compare shared designs', executor: 'model' },
+			{ step: 4, operation: 'Capture pictured parts', executor: 'code' },
+			{ step: 5, operation: 'Render tables', executor: 'code' },
+			{ step: 6, operation: 'Check final plan', executor: 'code' }
+		],
 		basis: 'approved design',
 		name,
 		designRevision: design.revision,
@@ -109,6 +132,7 @@ function designResult(
 			name: p.name,
 			description: p.description,
 			usedBy: p.usedBy,
+			decision: p.decision,
 			designMatch: p.library || null,
 			image: picture.get(p.name)!
 		})),

@@ -78,7 +78,7 @@ function sharedComponents(
 					'.',
 				guidance,
 				rectangle,
-				'First compare the supplied component-library designs by name AND picture. Use the exact library name for a visual and behavioral match, or leave library empty. A library match describes design reuse.',
+				'First compare the supplied component-library designs by name AND picture. Use the exact library name for a visual and behavioral match, or leave library empty. Set decision to reuse for the same design, adapt for a changed library design (describe the change), or new for a distinct component with empty library. Shared component names must be distinct from the main section names.',
 				'Images in order: page and section crops ' +
 					JSON.stringify(owners) +
 					' followed by the component-library pictures ' +
@@ -98,6 +98,7 @@ function sharedComponents(
 				if (
 					!owners.includes(p.cropOf) ||
 					(p.library && !library.includes(p.library)) ||
+					(p.decision === 'new') !== !p.library ||
 					p.usedBy.some((n) => !names.has(n) || n === p.name)
 				)
 					throw new ExpectedCliError(

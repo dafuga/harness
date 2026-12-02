@@ -5,12 +5,10 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
-import { designRouteChoice } from '../../../utils/agents-providers/designTaskRoute';
 import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
-import { parseTrackerModelStatus } from '../../../utils/agents-providers/parseTrackerModelStatus';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 const word = z.string().trim().min(1);
 const box = z.object({
@@ -26,7 +24,12 @@ export const dataStage = z.object({
 export const mainStage = z.object({ sections: z.array(section) });
 export const sharedStage = z.object({
 	components: z.array(
-		section.extend({ cropOf: word, usedBy: z.array(word).min(1), library: z.string() })
+		section.extend({
+			cropOf: word,
+			usedBy: z.array(word).min(1),
+			decision: z.enum(['reuse', 'adapt', 'new']),
+			library: z.string()
+		})
 	)
 });
 export interface ProposalInput {
@@ -37,6 +40,7 @@ export interface ProposalInput {
 type Receipt = {
 	stage: string;
 	attempt: number;
+	routingRow: string;
 	model: string;
 	effort: string;
 	minutes: number;
@@ -50,18 +54,20 @@ export function stageSession(input: ProposalInput, run: string) {
 type Session = ReturnType<typeof stageSession>;
 
 type Step<T extends z.ZodType> = { stage: string; schema: T; prompt: string; images: Buffer[] };
-async function routeFor(name: string) {
-	const status = await readFile(join(homedir(), 'coding/model-status.md'), 'utf8').catch(
-		(error: unknown) => {
-			if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return '';
-			throw error;
-		}
-	);
-	return designRouteChoice(
-		{ title: name, notes: 'design-tier: variant' },
-		parseTrackerModelStatus(status)
-	);
+async function planningRungs() {
+	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
+	const status = await readFile(path, 'utf8').catch(() => {
+		throw new ExpectedCliError('Missing planning model table: ' + path);
+	});
+	const row = /^#{1,4}[ \t]+PLAN STEPS[^\n]*\r?\n([^\n]+)/im.exec(status)?.[1];
+	const specs = row?.match(/claude-(?:haiku|sonnet|opus)-[0-9-]+/g) ?? [];
+	if (specs.map((s) => s.split('-')[1]).join(',') !== 'haiku,sonnet,opus')
+		throw new ExpectedCliError(
+			'Invalid PLAN STEPS row in ' + path + '; expected Haiku, Sonnet, Opus.'
+		);
+	return specs;
 }
+
 async function measuredCall(
 	session: Session,
 	step: Step<z.ZodType>,
@@ -87,6 +93,7 @@ async function measuredCall(
 	const receipt = {
 		stage,
 		attempt,
+		routingRow: 'model-status.md PLAN STEPS / ' + spec,
 		model: result.model,
 		effort: selected.effort,
 		costUsd: result.costUsd,
@@ -102,10 +109,10 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 	step: Step<T>,
 	score: (result: z.output<T>) => void
 ) {
-	const route = await routeFor(session.input.name);
+	const rungs = await planningRungs();
 	const { stage, schema } = step;
 	let feedback = '';
-	for (const [i, spec] of [route.spec, ...route.retry].entries()) {
+	for (const [i, spec] of rungs.entries()) {
 		const { result, receipt } = await measuredCall(
 			session,
 			{ ...step, prompt: step.prompt + feedback },
@@ -132,7 +139,7 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 					2
 				) + '\n'
 			);
-			if (i === route.retry.length) throw error;
+			if (i === rungs.length - 1) throw error;
 			continue;
 		}
 		await writeFile(

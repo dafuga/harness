@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Generate page plans from committed artboards and source dependencies, capture visible controls, verify design approvals, and retain build receipts.",
+	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -20,11 +20,13 @@
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
+			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
-			"src/commands/development-tooling/build-command/designPlanBindings.ts",
-			"src/commands/development-tooling/build-command/designPlanCatalog.ts",
-			"src/commands/development-tooling/build-command/designPlanImports.ts",
+			"src/commands/development-tooling/build-command/designPlanModes.ts",
+			"src/commands/development-tooling/build-command/designPlanPictures.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.ts",
+			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
@@ -33,6 +35,7 @@
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
+			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/planBuild.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -40,10 +43,13 @@
 		"symbols": [
 			"BuildCommand",
 			"BuildCommand.register",
+			"BuildCommand.registerPlan",
+			"BuildCommand.registerMode",
 			"approvedBuildDesign",
 			"buildDataModules",
 			"routeBuildDesign",
 			"buildInventory",
+			"table",
 			"formatBuildPlan",
 			"buildPlanDetails",
 			"validatePictures",
@@ -61,17 +67,27 @@
 			"BuildStageAdapter",
 			"trackerBuildCall",
 			"resolveBuildItem",
-			"findPlanArtboard",
+			"checkDesignPlan",
+			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
-			"PlanNode",
-			"bindParts",
-			"bindData",
-			"designPlanCatalog",
-			"tracePlanImports",
-			"planProposal",
+			"planTarget",
+			"designTarget",
+			"Box",
+			"DesignPicture",
+			"fullBox",
+			"assertBox",
+			"savePicture",
+			"designCrop",
+			"modelPictures",
+			"dataStage",
+			"mainStage",
+			"sharedStage",
 			"ProposalInput",
+			"stageSession",
 			"proposeDesignPlan",
+			"runDesignStages",
 			"generateDesignPlan",
+			"designResult",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -85,6 +101,8 @@
 			"currentReceipt",
 			"mockStageAdapter",
 			"pageComposition",
+			"savePageDesign",
+			"readPageDesign",
 			"planBuild",
 			"renderPlan",
 			"activeEntries",
@@ -100,6 +118,24 @@
 				"type": "Command",
 				"required": true,
 				"description": "Commander root that receives the build subcommands."
+			},
+			{
+				"name": "BuildCommand.registerPlan.program",
+				"type": "Command",
+				"required": true,
+				"description": "CLI program receiving the plan command."
+			},
+			{
+				"name": "BuildCommand.registerMode.command",
+				"type": "Command",
+				"required": true,
+				"description": "Commander group receiving each named target."
+			},
+			{
+				"name": "BuildCommand.registerMode.mode",
+				"type": "'design' | 'plan'",
+				"required": true,
+				"description": "Design or plan command family."
 			},
 			{
 				"name": "approvedBuildDesign.kind",
@@ -181,6 +217,24 @@
 				"required": false,
 				"default": "HEAD",
 				"description": "Committed Git snapshot that supplies both registry entries and design files."
+			},
+			{
+				"name": "table.headers",
+				"type": "string[]",
+				"required": true,
+				"description": "Displayed column titles."
+			},
+			{
+				"name": "table.rows",
+				"type": "string[][]",
+				"required": true,
+				"description": "Ordered string cells for the table."
+			},
+			{
+				"name": "table.limits",
+				"type": "number[]",
+				"required": true,
+				"description": "Maximum widths in characters for each column."
 			},
 			{
 				"name": "formatBuildPlan.plan",
@@ -326,142 +380,256 @@
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
-				"name": "findPlanArtboard.tree",
-				"type": "CommitTreeAdapter",
-				"required": true,
-				"description": "Git tree containing design canvases."
+				"name": "checkDesignPlan.run",
+				"type": "string",
+				"required": true
 			},
 			{
-				"name": "findPlanArtboard.name",
+				"name": "checkDesignPlan.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "checkDesignPlan.tableText",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatDesignOnlyPlan.plan",
+				"type": "ReturnType<typeof designResult>",
 				"required": true,
-				"description": "Page name supplied to the build command."
+				"description": "Plan generated from approved visual artifacts."
 			},
 			{
 				"name": "inspectPlanBoard.root",
 				"type": "string",
 				"required": true,
-				"description": "Project root used to locate the browser."
+				"description": "Project checkout containing the saved designs."
 			},
 			{
 				"name": "inspectPlanBoard.html",
 				"type": "string",
 				"required": true,
-				"description": "Committed HTML for the selected artboard."
+				"description": "Committed artboard HTML to render locally."
 			},
 			{
 				"name": "inspectPlanBoard.run",
-				"type": "(page: Page, nodes: Awaited<ReturnType<typeof visibleNodes>>) => Promise<T>",
+				"type": "(page: Page) => Promise<T>",
 				"required": true,
-				"description": "Callback receiving the page and its visible nodes."
+				"description": "Callback receiving the isolated browser page."
 			},
 			{
-				"name": "bindParts.proposal",
-				"type": "Proposal",
+				"name": "planTarget.kind",
+				"type": "BuildKind",
 				"required": true,
-				"description": "Model proposal containing visible parts and their relationships."
+				"description": "Named target type."
 			},
 			{
-				"name": "bindParts.catalog",
-				"type": "Catalog",
-				"required": true,
-				"description": "Catalog of existing units for the page."
-			},
-			{
-				"name": "bindParts.count",
-				"type": "number",
-				"required": true,
-				"description": "Number of visible DOM nodes available for selection."
-			},
-			{
-				"name": "bindData.proposal",
-				"type": "Proposal",
-				"required": true,
-				"description": "Model proposal containing data module labels."
-			},
-			{
-				"name": "bindData.catalog",
-				"type": "Catalog",
-				"required": true,
-				"description": "Catalog of data units and actual import edges."
-			},
-			{
-				"name": "designPlanCatalog.root",
+				"name": "planTarget.name",
 				"type": "string",
 				"required": true,
-				"description": "Project Git checkout."
+				"description": "Target name or descriptive picture label."
 			},
 			{
-				"name": "designPlanCatalog.name",
+				"name": "planTarget.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Requested command options and spending limit."
+			},
+			{
+				"name": "designTarget.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Named target type."
+			},
+			{
+				"name": "designTarget.name",
 				"type": "string",
 				"required": true,
-				"description": "Requested page name."
+				"description": "Target name or descriptive picture label."
 			},
 			{
-				"name": "designPlanCatalog.base",
-				"type": "CommitTreeAdapter",
+				"name": "designTarget.options",
+				"type": "BuildOptions",
 				"required": true,
-				"description": "Initial revision used to resolve the page."
+				"description": "Requested command options and spending limit."
 			},
 			{
-				"name": "designPlanCatalog.boardTitle",
+				"name": "assertBox.box",
+				"type": "Box",
+				"required": true,
+				"description": "Normalized bounds within the supplied picture."
+			},
+			{
+				"name": "savePicture.dir",
 				"type": "string",
 				"required": true,
-				"description": "Artboard title used to identify web scope."
+				"description": "Run directory for picture storage."
 			},
 			{
-				"name": "tracePlanImports.tree",
-				"type": "CommitTreeAdapter",
-				"required": true,
-				"description": "Committed application source tree."
-			},
-			{
-				"name": "tracePlanImports.root",
+				"name": "savePicture.file",
 				"type": "string",
 				"required": true,
-				"description": "Project checkout for Git history queries."
+				"description": "Destination picture name."
 			},
 			{
-				"name": "tracePlanImports.target",
-				"type": "ContractEntry | undefined",
+				"name": "savePicture.name",
+				"type": "string",
 				"required": true,
-				"description": "Registered page entry, when available."
+				"description": "Target name or descriptive picture label."
 			},
 			{
-				"name": "tracePlanImports.scope",
-				"type": "Scope",
+				"name": "savePicture.bytes",
+				"type": "Buffer",
 				"required": true,
-				"description": "Domain, host type and reachable component paths."
+				"description": "Original encoded PNG."
 			},
 			{
-				"name": "proposeDesignPlan.input",
+				"name": "designCrop.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "designCrop.parent",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Original design or section picture."
+			},
+			{
+				"name": "designCrop.request",
+				"type": "{ box: Box; name: string; file: string }",
+				"required": true,
+				"description": "Crop bounds, plain name and destination filename."
+			},
+			{
+				"name": "designCrop.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "modelPictures.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "modelPictures.pictures",
+				"type": "DesignPicture[]",
+				"required": true,
+				"description": "Ordered design pictures for this model step."
+			},
+			{
+				"name": "modelPictures.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "modelPictures.prefix",
+				"type": "string",
+				"required": true,
+				"description": "Filename prefix for model attachments."
+			},
+			{
+				"name": "stageSession.input",
 				"type": "ProposalInput",
 				"required": true,
-				"description": "Page name, visible nodes, unit catalog, model working directory and budget."
+				"description": "Target name, isolated model directory and spending limit."
+			},
+			{
+				"name": "stageSession.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "proposeDesignPlan.session",
+				"type": "Session",
+				"required": true,
+				"description": "Current planning session with its measured attempts."
+			},
+			{
+				"name": "proposeDesignPlan.step",
+				"type": "Step<T>",
+				"required": true,
+				"description": "Structured task, prompt and pictures for this model call."
+			},
+			{
+				"name": "proposeDesignPlan.score",
+				"type": "(result: z.output<T>) => void",
+				"required": true,
+				"description": "Validate the parsed result before allowing the next step."
+			},
+			{
+				"name": "runDesignStages.input",
+				"type": "ProposalInput",
+				"required": true,
+				"description": "Target name, isolated model directory and spending limit."
+			},
+			{
+				"name": "runDesignStages.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "runDesignStages.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "runDesignStages.designs",
+				"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
+				"required": true,
+				"description": "Rendered page artboards and design-library pictures."
 			},
 			{
 				"name": "generateDesignPlan.name",
 				"type": "string",
 				"required": true,
-				"description": "Requested page name."
+				"description": "Target name or descriptive picture label."
 			},
 			{
 				"name": "generateDesignPlan.root",
 				"type": "string",
 				"required": true,
-				"description": "Checkout containing the design and local output directory."
-			},
-			{
-				"name": "generateDesignPlan.base",
-				"type": "CommitTreeAdapter",
-				"required": true,
-				"description": "Committed tree containing the designs."
+				"description": "Project checkout containing the saved designs."
 			},
 			{
 				"name": "generateDesignPlan.budget",
 				"type": "number",
 				"required": true,
 				"description": "Maximum model spend in US dollars."
+			},
+			{
+				"name": "generateDesignPlan.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "designResult.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "designResult.design",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "designResult.stages",
+				"type": "Awaited<ReturnType<typeof runDesignStages>>",
+				"required": true
+			},
+			{
+				"name": "designResult.imageFolder",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "startLiveBuild.kind",
@@ -605,6 +773,50 @@
 				"description": "Reviewed section and control patterns, caller relationships and pictures from the request."
 			},
 			{
+				"name": "savePageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "savePageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "savePageDesign.design",
+				"type": "Approved",
+				"required": true,
+				"description": "Independently approved design decision and immutable artboard pins."
+			},
+			{
+				"name": "savePageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "readPageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "readPageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "readPageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
 				"name": "planBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -622,13 +834,6 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-			},
-			{
-				"name": "planBuild.budget",
-				"type": "number",
-				"required": false,
-				"default": 5,
-				"description": "Maximum page planning spend in US dollars."
 			},
 			{
 				"name": "renderPlan.plan",
@@ -818,6 +1023,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "BuildCommand.registerPlan",
+				"inputs": [
+					{
+						"name": "BuildCommand.registerPlan.program",
+						"type": "Command",
+						"required": true,
+						"description": "CLI program receiving the plan command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.registerPlan",
+						"type": "unknown",
+						"description": "Register the standalone planning command."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "BuildCommand.registerMode",
+				"inputs": [
+					{
+						"name": "BuildCommand.registerMode.command",
+						"type": "Command",
+						"required": true,
+						"description": "Commander group receiving each named target."
+					},
+					{
+						"name": "BuildCommand.registerMode.mode",
+						"type": "'design' | 'plan'",
+						"required": true,
+						"description": "Design or plan command family."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.registerMode",
+						"type": "unknown",
+						"description": "Register each named target under the design or plan command."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "approvedBuildDesign",
 				"inputs": [
 					{
@@ -976,6 +1227,38 @@
 						"description": "Unknown revisions, malformed registries and ambiguous names stop inventory."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "table",
+				"inputs": [
+					{
+						"name": "table.headers",
+						"type": "string[]",
+						"required": true,
+						"description": "Displayed column titles."
+					},
+					{
+						"name": "table.rows",
+						"type": "string[][]",
+						"required": true,
+						"description": "Ordered string cells for the table."
+					},
+					{
+						"name": "table.limits",
+						"type": "number[]",
+						"required": true,
+						"description": "Maximum widths in characters for each column."
+					}
+				],
+				"outputs": [
+					{
+						"name": "table",
+						"type": "unknown",
+						"description": "Render the supplied rows into a width-limited plain text table."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -1304,34 +1587,58 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "findPlanArtboard",
+				"name": "checkDesignPlan",
 				"inputs": [
 					{
-						"name": "findPlanArtboard.tree",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Git tree containing design canvases."
+						"name": "checkDesignPlan.run",
+						"type": "string",
+						"required": true
 					},
 					{
-						"name": "findPlanArtboard.name",
+						"name": "checkDesignPlan.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "checkDesignPlan.tableText",
 						"type": "string",
-						"required": true,
-						"description": "Page name supplied to the build command."
+						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "findPlanArtboard",
+						"name": "checkDesignPlan",
 						"type": "unknown",
-						"description": "Matching committed artboard with its HTML and blob, or undefined when no design matches."
+						"description": "Validated picture and table counts."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "A final picture, table, decision or cost failed readback."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "formatDesignOnlyPlan",
+				"inputs": [
+					{
+						"name": "formatDesignOnlyPlan.plan",
+						"type": "ReturnType<typeof designResult>",
+						"required": true,
+						"description": "Plan generated from approved visual artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDesignOnlyPlan",
+						"type": "unknown",
+						"description": "Render picture links, model charges, visual design reuse and inferred behavior."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -1341,210 +1648,390 @@
 						"name": "inspectPlanBoard.root",
 						"type": "string",
 						"required": true,
-						"description": "Project root used to locate the browser."
+						"description": "Project checkout containing the saved designs."
 					},
 					{
 						"name": "inspectPlanBoard.html",
 						"type": "string",
 						"required": true,
-						"description": "Committed HTML for the selected artboard."
+						"description": "Committed artboard HTML to render locally."
 					},
 					{
 						"name": "inspectPlanBoard.run",
-						"type": "(page: Page, nodes: Awaited<ReturnType<typeof visibleNodes>>) => Promise<T>",
+						"type": "(page: Page) => Promise<T>",
 						"required": true,
-						"description": "Callback receiving the page and its visible nodes."
+						"description": "Callback receiving the isolated browser page."
 					}
 				],
 				"outputs": [
 					{
 						"name": "inspectPlanBoard",
 						"type": "unknown",
-						"description": "Result returned by the callback after inspecting the artboard."
+						"description": "Inspect a design in an isolated browser and close it on completion."
 					}
 				],
 				"errors": [
 					{
-						"name": "Artboard inspection failed",
+						"name": "Browser inspection failed",
 						"type": "thrown",
-						"description": "Browser startup, navigation or inspection error."
+						"description": "Inspect a design in an isolated browser and close it on completion."
 					}
 				],
 				"errorStatus": "declared"
 			},
 			{
-				"name": "bindParts",
+				"name": "planTarget",
 				"inputs": [
 					{
-						"name": "bindParts.proposal",
-						"type": "Proposal",
+						"name": "planTarget.kind",
+						"type": "BuildKind",
 						"required": true,
-						"description": "Model proposal containing visible parts and their relationships."
+						"description": "Named target type."
 					},
 					{
-						"name": "bindParts.catalog",
-						"type": "Catalog",
+						"name": "planTarget.name",
+						"type": "string",
 						"required": true,
-						"description": "Catalog of existing units for the page."
+						"description": "Target name or descriptive picture label."
 					},
 					{
-						"name": "bindParts.count",
-						"type": "number",
+						"name": "planTarget.options",
+						"type": "BuildOptions",
 						"required": true,
-						"description": "Number of visible DOM nodes available for selection."
+						"description": "Requested command options and spending limit."
 					}
 				],
 				"outputs": [
 					{
-						"name": "bindParts",
+						"name": "planTarget",
 						"type": "unknown",
-						"description": "Ordered component identities and visual bindings for the proposal."
+						"description": "Validate command options and return the design-only plan or its formatted tables."
 					}
 				],
 				"errors": [
+					{
+						"name": "Plan options or generation failed",
+						"type": "thrown",
+						"description": "Validate command options and return the design-only plan or its formatted tables."
+					},
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
 					}
 				],
 				"errorStatus": "declared"
 			},
 			{
-				"name": "bindData",
+				"name": "designTarget",
 				"inputs": [
 					{
-						"name": "bindData.proposal",
-						"type": "Proposal",
+						"name": "designTarget.kind",
+						"type": "BuildKind",
 						"required": true,
-						"description": "Model proposal containing data module labels."
+						"description": "Named target type."
 					},
 					{
-						"name": "bindData.catalog",
-						"type": "Catalog",
+						"name": "designTarget.name",
+						"type": "string",
 						"required": true,
-						"description": "Catalog of data units and actual import edges."
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "designTarget.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Requested command options and spending limit."
 					}
 				],
 				"outputs": [
 					{
-						"name": "bindData",
+						"name": "designTarget",
 						"type": "unknown",
-						"description": "Source-backed data modules, descriptions and their direct consumers."
+						"description": "Return an approved design and its saved manifest when available."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design approval could not be verified",
+						"type": "thrown",
+						"description": "Return an approved design and its saved manifest when available."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertBox",
+				"inputs": [
+					{
+						"name": "assertBox.box",
+						"type": "Box",
+						"required": true,
+						"description": "Normalized bounds within the supplied picture."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertBox",
+						"type": "unknown",
+						"description": "Validate the order of the four picture coordinates."
+					}
+				],
+				"errors": [
+					{
+						"name": "Invalid picture bounds",
+						"type": "thrown",
+						"description": "Validate the order of the four picture coordinates."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "savePicture",
+				"inputs": [
+					{
+						"name": "savePicture.dir",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for picture storage."
+					},
+					{
+						"name": "savePicture.file",
+						"type": "string",
+						"required": true,
+						"description": "Destination picture name."
+					},
+					{
+						"name": "savePicture.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "savePicture.bytes",
+						"type": "Buffer",
+						"required": true,
+						"description": "Original encoded PNG."
+					}
+				],
+				"outputs": [
+					{
+						"name": "savePicture",
+						"type": "unknown",
+						"description": "Store original PNG bytes with dimensions and SHA-256."
+					}
+				],
+				"errors": [
+					{
+						"name": "Picture write failed",
+						"type": "thrown",
+						"description": "Store original PNG bytes with dimensions and SHA-256."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designCrop",
+				"inputs": [
+					{
+						"name": "designCrop.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "designCrop.parent",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Original design or section picture."
+					},
+					{
+						"name": "designCrop.request",
+						"type": "{ box: Box; name: string; file: string }",
+						"required": true,
+						"description": "Crop bounds, plain name and destination filename."
+					},
+					{
+						"name": "designCrop.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designCrop",
+						"type": "unknown",
+						"description": "Crop the parent picture and record its position on the primary artboard."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop rendering failed",
+						"type": "thrown",
+						"description": "Crop the parent picture and record its position on the primary artboard."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "modelPictures",
+				"inputs": [
+					{
+						"name": "modelPictures.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "modelPictures.pictures",
+						"type": "DesignPicture[]",
+						"required": true,
+						"description": "Ordered design pictures for this model step."
+					},
+					{
+						"name": "modelPictures.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					},
+					{
+						"name": "modelPictures.prefix",
+						"type": "string",
+						"required": true,
+						"description": "Filename prefix for model attachments."
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelPictures",
+						"type": "unknown",
+						"description": "Save size-bounded JPEGs for the model and retain their names and bytes."
+					}
+				],
+				"errors": [
+					{
+						"name": "Model attachment rendering failed",
+						"type": "thrown",
+						"description": "Save size-bounded JPEGs for the model and retain their names and bytes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stageSession",
+				"inputs": [
+					{
+						"name": "stageSession.input",
+						"type": "ProposalInput",
+						"required": true,
+						"description": "Target name, isolated model directory and spending limit."
+					},
+					{
+						"name": "stageSession.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stageSession",
+						"type": "unknown",
+						"description": "Initialize an empty sequence of model call receipts."
 					}
 				],
 				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
-				"name": "designPlanCatalog",
-				"inputs": [
-					{
-						"name": "designPlanCatalog.root",
-						"type": "string",
-						"required": true,
-						"description": "Project Git checkout."
-					},
-					{
-						"name": "designPlanCatalog.name",
-						"type": "string",
-						"required": true,
-						"description": "Requested page name."
-					},
-					{
-						"name": "designPlanCatalog.base",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Initial revision used to resolve the page."
-					},
-					{
-						"name": "designPlanCatalog.boardTitle",
-						"type": "string",
-						"required": true,
-						"description": "Artboard title used to identify web scope."
-					}
-				],
-				"outputs": [
-					{
-						"name": "designPlanCatalog",
-						"type": "unknown",
-						"description": "Selected source tree, page unit, candidate components, data units and dependencies."
-					}
-				],
-				"errors": [
-					{
-						"name": "Application catalog unavailable",
-						"type": "thrown",
-						"description": "Git lookup or registry error."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "tracePlanImports",
-				"inputs": [
-					{
-						"name": "tracePlanImports.tree",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Committed application source tree."
-					},
-					{
-						"name": "tracePlanImports.root",
-						"type": "string",
-						"required": true,
-						"description": "Project checkout for Git history queries."
-					},
-					{
-						"name": "tracePlanImports.target",
-						"type": "ContractEntry | undefined",
-						"required": true,
-						"description": "Registered page entry, when available."
-					},
-					{
-						"name": "tracePlanImports.scope",
-						"type": "Scope",
-						"required": true,
-						"description": "Domain, host type and reachable component paths."
-					}
-				],
-				"outputs": [
-					{
-						"name": "tracePlanImports",
-						"type": "unknown",
-						"description": "Map from each imported source path to its direct consumers."
-					}
-				],
-				"errors": [
-					{
-						"name": "Application import lookup failed",
-						"type": "thrown",
-						"description": "Git source lookup error."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "proposeDesignPlan",
 				"inputs": [
 					{
-						"name": "proposeDesignPlan.input",
-						"type": "ProposalInput",
+						"name": "proposeDesignPlan.session",
+						"type": "Session",
 						"required": true,
-						"description": "Page name, visible nodes, unit catalog, model working directory and budget."
+						"description": "Current planning session with its measured attempts."
+					},
+					{
+						"name": "proposeDesignPlan.step",
+						"type": "Step<T>",
+						"required": true,
+						"description": "Structured task, prompt and pictures for this model call."
+					},
+					{
+						"name": "proposeDesignPlan.score",
+						"type": "(result: z.output<T>) => void",
+						"required": true,
+						"description": "Validate the parsed result before allowing the next step."
 					}
 				],
 				"outputs": [
 					{
 						"name": "proposeDesignPlan",
 						"type": "unknown",
-						"description": "Validated visual proposal with provider model, timing and cost."
+						"description": "Record measured model attempts and their exact inputs and validate each structured result."
 					}
 				],
 				"errors": [
 					{
-						"name": "Model proposal unavailable",
+						"name": "Provider or structured validation failure",
 						"type": "thrown",
-						"description": "Provider request, routing or structured response error."
+						"description": "Record measured model attempts and their exact inputs and validate each structured result."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runDesignStages",
+				"inputs": [
+					{
+						"name": "runDesignStages.input",
+						"type": "ProposalInput",
+						"required": true,
+						"description": "Target name, isolated model directory and spending limit."
+					},
+					{
+						"name": "runDesignStages.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "runDesignStages.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					},
+					{
+						"name": "runDesignStages.designs",
+						"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
+						"required": true,
+						"description": "Rendered page artboards and design-library pictures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runDesignStages",
+						"type": "unknown",
+						"description": "Infer behavior, page sections and shared components sequentially from design pictures."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design step failed validation",
+						"type": "thrown",
+						"description": "Infer behavior, page sections and shared components sequentially from design pictures."
 					}
 				],
 				"errorStatus": "declared"
@@ -1556,45 +2043,76 @@
 						"name": "generateDesignPlan.name",
 						"type": "string",
 						"required": true,
-						"description": "Requested page name."
+						"description": "Target name or descriptive picture label."
 					},
 					{
 						"name": "generateDesignPlan.root",
 						"type": "string",
 						"required": true,
-						"description": "Checkout containing the design and local output directory."
-					},
-					{
-						"name": "generateDesignPlan.base",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Committed tree containing the designs."
+						"description": "Project checkout containing the saved designs."
 					},
 					{
 						"name": "generateDesignPlan.budget",
 						"type": "number",
 						"required": true,
 						"description": "Maximum model spend in US dollars."
+					},
+					{
+						"name": "generateDesignPlan.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
 					}
 				],
 				"outputs": [
 					{
 						"name": "generateDesignPlan",
 						"type": "unknown",
-						"description": "Page plan, captured picture directory, design and source revisions, and measured model cost."
+						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
 					}
 				],
 				"errors": [
 					{
-						"name": "Plan generation failed",
+						"name": "Design plan could not be generated",
 						"type": "thrown",
-						"description": "Artboard resolution, model validation, browser or output error."
-					},
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
+						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designResult",
+				"inputs": [
+					{
+						"name": "designResult.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "designResult.design",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "designResult.stages",
+						"type": "Awaited<ReturnType<typeof runDesignStages>>",
+						"required": true
+					},
+					{
+						"name": "designResult.imageFolder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designResult",
+						"type": "unknown",
+						"description": "Design plan with step measurements and crop references."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -1959,6 +2477,100 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "savePageDesign",
+				"inputs": [
+					{
+						"name": "savePageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "savePageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "savePageDesign.design",
+						"type": "Approved",
+						"required": true,
+						"description": "Independently approved design decision and immutable artboard pins."
+					},
+					{
+						"name": "savePageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "savePageDesign",
+						"type": "unknown",
+						"description": "Save the approved immutable artboards and library sheets under the exact target name."
+					}
+				],
+				"errors": [
+					{
+						"name": "Approved artboard or manifest could not be saved",
+						"type": "thrown",
+						"description": "Save the approved immutable artboards and library sheets under the exact target name."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPageDesign",
+				"inputs": [
+					{
+						"name": "readPageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "readPageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "readPageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPageDesign",
+						"type": "unknown",
+						"description": "Verify the named design manifest and pinned picture sources."
+					}
+				],
+				"errors": [
+					{
+						"name": "Approved design missing or invalid",
+						"type": "thrown",
+						"description": "Verify the named design manifest and pinned picture sources."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "planBuild",
 				"inputs": [
 					{
@@ -1979,13 +2591,6 @@
 						"required": false,
 						"default": "process.cwd()",
 						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-					},
-					{
-						"name": "planBuild.budget",
-						"type": "number",
-						"required": false,
-						"default": 5,
-						"description": "Maximum page planning spend in US dollars."
 					}
 				],
 				"outputs": [
@@ -2187,11 +2792,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "function.agents-providers-pick-tracker-model",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "function.case",
 			"via": "import",
 			"origin": "derived"
@@ -2208,6 +2808,11 @@
 		},
 		{
 			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
 			"origin": "derived"
 		},

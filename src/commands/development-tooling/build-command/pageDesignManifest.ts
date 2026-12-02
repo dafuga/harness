@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { canvasManifest } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
+import type { BuildKind } from './buildStages.types';
 import type { approvedBuildDesign } from './approvedBuildDesign';
 
 const oid = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
@@ -23,14 +24,25 @@ const manifest = z.object({
 	library: z.array(board)
 });
 type Approved = NonNullable<Awaited<ReturnType<typeof approvedBuildDesign>>>['design'];
-function location(name: string) {
+function location(name: string, kind: BuildKind) {
 	if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,119}$/u.test(name))
 		throw new ExpectedCliError('Invalid design page name.');
-	return 'designs/pages/' + encodeURIComponent(name) + '.json';
+	return (
+		'designs/' +
+		(kind === 'page' ? 'pages' : kind + '-designs') +
+		'/' +
+		encodeURIComponent(name) +
+		'.json'
+	);
 }
 const stem = (path: string) =>
 	basename(path, '.html').replace(/(?:Desktop|Web|Phone|Mobile|Tablet|Mac)$/, '');
-export async function savePageDesign(root: string, name: string, design: Approved) {
+export async function savePageDesign(
+	root: string,
+	name: string,
+	design: Approved,
+	kind: BuildKind = 'page'
+) {
 	const tree = await CommitTreeAdapter.open(root, design.reviewedRevision);
 	const entries = await tree.list();
 	const prefix = 'designs/' + design.canvas + '/';
@@ -62,7 +74,7 @@ export async function savePageDesign(root: string, name: string, design: Approve
 		artboards,
 		library: componentSheets
 	});
-	const path = location(name),
+	const path = location(name, kind),
 		dir = dirname(join(root, path));
 	await mkdir(dir, { recursive: true });
 	const temp = await mkdtemp(join(dir, '.design-'));
@@ -74,14 +86,16 @@ export async function savePageDesign(root: string, name: string, design: Approve
 	}
 	return { manifest: path, ...record };
 }
-export async function readPageDesign(root: string, name: string) {
-	const path = location(name);
+export async function readPageDesign(root: string, name: string, kind: BuildKind = 'page') {
+	const path = location(name, kind);
 	const message =
 		'No approved design is available for ' +
 		name +
-		'. Run harness build page ' +
+		'. Run harness design ' +
+		kind +
+		' ' +
 		name +
-		' --design first.';
+		' first.';
 	try {
 		const saved = manifest.parse(JSON.parse(await readFile(join(root, path), 'utf8')));
 		if (saved.page !== name) throw new Error('Page name mismatch');

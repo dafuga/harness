@@ -1,97 +1,126 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
-import {
-	artboard,
-	page,
-	row,
-	seedPage,
-	seedArtboard,
-	writeModelFixture
-} from './support/build-plan-fixture';
+import { artboard, seedArtboard, seedApproval } from './support/build-plan-fixture';
 
 test(
-	'a page plan requires a matching design; component inventory remains read-only',
+	'page planning requires its exact approved design even when a similarly named canvas exists',
 	() =>
 		withTempRepo(async ({ root, git }) => {
-			await seedPage(root);
+			await seedArtboard(root);
 			git('add', '.');
-			git('commit', '-qm', 'catalog');
+			git('commit', '-qm', 'artboard without approval');
 			const refs = git('show-ref');
 			const failed = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
-			expect(failed.stderr).toContain('No matching committed design artboard');
+			expect(failed.stderr).toContain('Run harness design page ExamplePage first');
 			expect(failed.stderr).not.toContain('Plan model:');
-			const component = await runHarness(['build', 'component', 'NewCard', '--plan'], root);
-			expect(component.stdout).toContain('New card');
+			const component = await runHarness(['plan', 'component', 'NewCard'], root, false);
+			expect(component.stderr).toContain('Run harness design component NewCard first');
 			expect(git('show-ref')).toBe(refs);
-			expect(git('status', '--porcelain')).toBe('');
 		}),
 	30000
 );
 
 test(
-	'page-only input produces a source-mapped plan, pictured controls and data rows without reference files',
+	'design saves the approved pictures and page-name-only planning uses three isolated visual inputs',
 	() =>
 		withTempRepo(async ({ root, git }) => {
-			await seedPage(root);
-			await seedArtboard(root, 'First action');
-			const env = await writeModelFixture(root);
+			await seedArtboard(root);
 			git('add', '.');
-			git('commit', '-qm', 'design and inventory');
-			const run = async () =>
-				JSON.parse(
-					(await runHarness(['build', 'page', 'ExamplePage', '--plan', '--json'], root, true, env))
-						.stdout
-				);
-			const result = await run();
-			expect(result.target).toBe(page);
-			expect(result.sourceRevision).toBe(git('rev-parse', 'HEAD'));
-			expect(result.generation.artboardBlob).toBe(git('rev-parse', 'HEAD:' + artboard));
-			expect(result.modules).toContainEqual(
-				expect.objectContaining({ title: 'First action', visible: true, ownership: 'shared' })
-			);
-			expect(result.modules).toContainEqual(
-				expect.objectContaining({ id: row, status: 'existing' })
-			);
-			const saved = JSON.parse(await readFile(join(root, result.imageFolder, 'run.json'), 'utf8'));
-			await checkReceipts(root, result.imageFolder, saved.result.generation.steps);
-			const picture = saved.crops.find(
-				(c: { element: { label: string }; id: string }) =>
-					c.element.label === 'First action' && c.id === 'component.first-action'
-			);
-			expect(picture.selector).toMatch(/button$/);
-			expect(
-				(await readFile(join(root, result.imageFolder, picture.image))).subarray(1, 4).toString()
-			).toBe('PNG');
+			git('commit', '-qm', 'design canvas');
+			const revision = git('rev-parse', 'HEAD'),
+				blob = git('rev-parse', 'HEAD:' + artboard);
+			const env = await seedApproval(root, revision, blob);
+			git('add', 'specification');
+			git('commit', '-qm', 'approved design request');
+			const save = await runHarness(['design', 'page', 'ExamplePage'], root, true, env);
+			expect(save.stdout).toContain('designs/pages/ExamplePage.json');
+			expect(save.stderr).not.toContain('Plan model:');
+			await rm(join(root, 'specification'), { recursive: true });
 			await mkdir(join(root, 'specification/features/planned'), { recursive: true });
 			await writeFile(
 				join(root, 'specification/features/planned/example.plan.json'),
-				'HAND_AUTHORED_CANARY'
+				'SOURCE_CANARY'
 			);
-			await seedArtboard(root, 'Second action');
 			git('add', 'designs', 'specification');
-			git('commit', '-qm', 'change design and install invalid decoy');
-			const changed = await run();
-			expect(changed.generation.artboardBlob).not.toBe(result.generation.artboardBlob);
-			expect(changed.modules).toContainEqual(
-				expect.objectContaining({ title: 'Second action', visible: true })
+			git('commit', '-qm', 'only saved manifest and pictures');
+			const result = JSON.parse(
+				(await runHarness(['plan', 'page', 'ExamplePage', '--json'], root, true, env)).stdout
 			);
-			expect(changed.modules.some((p: { title: string }) => p.title === 'First action')).toBe(
-				false
-			);
+			expect(result.generation.artboardBlob).toBe(blob);
+			expect(result.sourceRevision).toBeUndefined();
+			expect(result.shared[0]).toMatchObject({ name: 'Send button', designMatch: 'Action button' });
+			expect(result.data[0]).toMatchObject({
+				name: 'Message delivery',
+				status: 'Implied by design'
+			});
+			expect(result.generation.steps.map((s: { stage: string }) => s.stage)).toEqual([
+				'data',
+				'main',
+				'shared'
+			]);
+			const file = (name: string) => join(root, result.imageFolder, name);
+			await checkModelReceipts(file);
+			await checkRetry(root, env);
+			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
+				passed: true,
+				pictures: 3,
+				chargedAttempts: 3
+			});
+			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
+			await checkStale(root, env);
 		}),
 	45000
 );
 
-async function checkReceipts(root: string, folder: string, steps: { stage: string }[]) {
-	expect(steps.map((s: { stage: string }) => s.stage)).toEqual(['data', 'main', 'shared']);
+async function checkModelReceipts(file: (name: string) => string) {
 	for (const stage of ['data', 'main', 'shared']) {
-		const receipt = JSON.parse(
-			await readFile(join(root, folder, 'step-' + stage + '-1.json'), 'utf8')
-		);
+		const receipt = JSON.parse(await readFile(file('step-' + stage + '-1.json'), 'utf8'));
 		expect(receipt.validation).toBe('passed');
-		expect(receipt.measurement).toMatchObject({ stage, attempt: 1, costUsd: 0 });
+		expect(receipt.inputs.images.length).toBe(stage === 'shared' ? 3 : 1);
+		expect(receipt.measurement).toMatchObject({
+			stage,
+			model: 'claude-haiku-5-5',
+			attempt: 1,
+			costUsd: 0
+		});
 	}
+}
+
+async function checkRetry(root: string, env: Record<string, string>) {
+	await writeFile(join(root, 'fixture-bin', 'retry-shared'), '1');
+	const args = ['plan', 'page', 'ExamplePage', '--json'];
+	const run = JSON.parse(
+		(await runHarness(args, root, true, { ...env, HARNESS_TEST_RETRY_SHARED: '1' })).stdout
+	);
+	expect(
+		run.generation.steps.map((s: { stage: string; model: string }) => [s.stage, s.model])
+	).toEqual([
+		['data', 'claude-haiku-5-5'],
+		['main', 'claude-haiku-5-5'],
+		['shared', 'claude-haiku-5-5'],
+		['shared', 'claude-sonnet-5-5']
+	]);
+	const failed = JSON.parse(
+		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
+	);
+	expect(failed.validation).toContain('validation failure');
+	const missing = await runHarness(args, root, false, {
+		...env,
+		HARNESS_MODEL_STATUS_FILE: join(root, 'missing-table')
+	});
+	expect(missing.stderr).toContain('Missing planning model table');
+	expect(missing.stderr).not.toContain('Plan model:');
+}
+
+async function checkStale(root: string, env: Record<string, string>) {
+	const m = join(root, 'designs/pages/ExamplePage.json'),
+		record = JSON.parse(await readFile(m, 'utf8'));
+	record.artboards[0].blob = '1'.repeat(40);
+	await writeFile(m, JSON.stringify(record));
+	const invalid = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false, env);
+	expect(invalid.stderr).toContain('design page ExamplePage first');
+	expect(invalid.stderr).not.toContain('Plan model:');
 }
