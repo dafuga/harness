@@ -22,6 +22,7 @@ const part = z.object({
 			'meter',
 			'input',
 			'heading',
+			'control',
 			'card',
 			'tag'
 		])

@@ -67,7 +67,14 @@ export class BuildCommand {
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {
 		const detailed = options.json === true || options.verbose === true;
 		if (options.plan) {
-			const plan = await planBuild(kind, name);
+			if (kind === 'page' && this.offline(options))
+				throw new ExpectedCliError(
+					'Page plan generation needs a live model. Mock mode made no model call.'
+				);
+			const budget = Number(options.budgetUsd ?? 5);
+			if (!Number.isFinite(budget) || budget <= 0)
+				throw new ExpectedCliError('Plan budget must be positive.');
+			const plan = await planBuild(kind, name, process.cwd(), budget);
 			return detailed ? plan : formatBuildPlan(plan);
 		}
 		if (this.offline(options)) return startBuild(kind, name, options);

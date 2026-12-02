@@ -30,8 +30,12 @@ function entry(manifest: ComponentManifest): ContractEntry {
 }
 
 /** Map the declared source revision for a reviewed request, or use the current commit. */
-export async function planBuild(kind: BuildKind, name: string, root = process.cwd()) {
+export async function planBuild(kind: BuildKind, name: string, root = process.cwd(), budget = 5) {
 	const base = await CommitTreeAdapter.open(root, 'HEAD');
+	if (kind === 'page') {
+		const { generateDesignPlan } = await import('./generateDesignPlan');
+		return generateDesignPlan(name, root, base, budget);
+	}
 	const input = await buildPlanInput(base, kind, name);
 	const selection = { kind, name: input?.buildTargetUnit ?? name, root };
 	const { source, target } = await planSource(selection, base, input?.sourceRevision);
@@ -68,7 +72,7 @@ interface PlanScope {
 	entries: ContractEntry[];
 }
 
-function renderPlan(plan: PlanScope) {
+export function renderPlan(plan: PlanScope) {
 	const byId = new Map(plan.entries.map((unit) => [unit.id, unit]));
 	const bindings = plan.details?.parts ?? {};
 	const composition = pageComposition(plan.target, plan.entries, bindings);
@@ -182,7 +186,7 @@ async function planSource(
 	return { source, target: inventory.target?.id };
 }
 
-async function activeEntries(root: string, source: CommitTreeAdapter) {
+export async function activeEntries(root: string, source: CommitTreeAdapter) {
 	const registry = await new UnitRegistryRepository(root).read(source);
 	if (registry.errors.length) throw new ExpectedCliError(registry.errors[0]);
 	return registry.manifests.filter((unit) => unit.status === 'active').map(entry);
