@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px">Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav></main>'
+		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px"><a>Mail /</a> Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -84,10 +84,13 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'Action button'},{name:'Page title',description:'The page heading.',usedBy:['Message actions'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Message actions'],decision:'new',library:''}]};
 }else if(prompt.startsWith('Select rendered elements')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
- const id=tag=>lines.find(s=>s.includes('|'+tag+'|')).split('|')[0],again=r=>r.failed.length>0;
- const grow=await Bun.file(import.meta.dir+'/grow-retry').exists();
- const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?(grow||model.includes('sonnet')?'main':'h1'):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
+ // Without a row for the title text alone, the pretend model can only pick the whole heading again.
+ const id=tag=>(lines.find(s=>s.includes('|'+tag+'|'))??lines.find(s=>s.includes('|h1|'))).split('|')[0],again=r=>r.failed.length>0;
+ const has=name=>Bun.file(import.meta.dir+'/'+name).exists(),grow=await has('grow-retry');
+ const title=r=>grow||model.includes('sonnet')?'main':r.failed.some(f=>f.includes('breadcrumb'))?'text':'h1';
+ const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
  output={items:rows.map(r=>({name:r.name,ids:[pick[r.name]?.(r)??'main'].flat().map(id)}))};
+ if(await has('omit-selection')&&rows.some(r=>r.failed.length>1))output={items:[]};
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
  const flag=name=>Bun.file(import.meta.dir+'/'+name).exists(),wrong=await flag('reject-visual'),crowded=await flag('reject-extra');
@@ -97,11 +100,13 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
   if(inside.some(c=>/ more/.test(c)))return['clipped','Reads a note about more items as content past the crop edge'];
   if(r.name==='Send button'&&wrong)return['unrelated','Wrong pictured control'];
   if(r.name==='Page title'&&(crowded||beside('button')))return['extra','Also shows the Send button'];
+  if(r.name==='Page title'&&beside('a'))return['extra','Also shows the Mail breadcrumb'];
   if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
   if(r.name==='Unread count'&&!/bare number/.test(prompt)&&model.includes('haiku'))return['unrelated','No styled chip or heading'];
   return['none',wrong?'Wrong pictured control':'Visible requested design content'];
  };
  output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
+ if(await flag('omit-verdict')&&model.includes('opus'))output={items:[]};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
