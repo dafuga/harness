@@ -99,3 +99,20 @@ On CLI milestone 1, `03f3994b12e647077621efbb400ff17e020075e6`, the Lists dry ru
 - 12:26:46 UTC · `harness contracts show service.planning-collaboration-design-canvas-service-committed-canvas` — Inspect Git-backed design source contract for reuse. Exit 0, 0.0345 min.
 - 12:26:46 UTC · `harness loop search feature` — Find the reusable workflow for this new CLI input capability. Exit 0, 0.6150 min.
 - 12:31:41 UTC · `bun ../cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
+
+## Resumable live inventory on merged main
+
+On dcnuc3 the merged CLI at `a886eeeaff79372c89a5acf2fe5794c71d191169` started all three fixed requests from their original input tree, `4f9a151edf3c49105564081dbb1259f3e6fd25fe`. Each command created a real Tracker item and committed its inventory receipt. Resume these items with the next CLI that supports design. Inventory used the script, with no model or effort and $0 charged. Design, contract mapping, check data, code and tester have not run. The feature's E2E and video stages are pending. There is no implementation writer or tester verdict yet.
+
+| Workload              | Tracker item | Inventory operation | Stage minutes | Receipt commit on dcnuc3                   |
+| --------------------- | ------------ | ------------------- | ------------: | ------------------------------------------ |
+| EmptyState            | `vzabsw75vs` | change              |      0.038117 | `2b38113ed943ee5d004a95871c315e55394fff46` |
+| BenchmarkReadingQueue | `famw5frwn7` | create              |      0.037841 | `eeac8ce6a3309b27c3939354db2a7e1ec21c893a` |
+| BenchmarkSavedReading | `ayvdbpx8d0` | create              |      0.037769 | `bf4f8da695b13ac34a62f54e63a9125cf598b2ed` |
+
+The component continuation stopped with “Inventory is complete. This revision requires the design runner before it can advance.” The existing Lists checkout now includes the merged CLI and approved input at `207d1bcee`. Its page lookup remains open as recorded above.
+
+- 12:42:53 UTC · `bun ../cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — M1 real EmptyState inventory and resumable receipt. Exit 0, 0.0775 min.
+- 12:43:19 UTC · `bun ../cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
+- 12:43:23 UTC · `bun ../cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
+- 12:43:27 UTC · `bun ../cli/src/cli/index.ts build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
