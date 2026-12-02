@@ -1,7 +1,7 @@
 {
-	"folder": "specification/evidence/build-plans/lists",
+	"folder": "specification/evidence/build-plans/list-detail",
 	"sourceRevision": "fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03",
-	"designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+	"designRevision": "509ba4b81c548300bbe6e6f18ada0dc5884e3c2d",
 	"parts": {
 		"reports.component.projects-sessions-hub-home-hub-list-detail-page": {
 			"image": "list-detail.png",
@@ -13,12 +13,6 @@
 				"reports.component.shared-primitives-section-heading"
 			]
 		},
-		"reports.component.projects-sessions-hub-home-hub-area-tag": {
-			"image": "area-tag.png"
-		},
-		"reports.component.projects-sessions-hub-home-hub-list-card": {
-			"image": "list-card.png"
-		},
 		"reports.component.projects-sessions-hub-home-hub-list-detail-sidebar": {
 			"image": "sidebar.png",
 			"change": "Compose three page-specific sections in the detail sidebar.",
@@ -28,111 +22,12 @@
 				"reports.component.projects-sessions-hub-home-list-detail-page-agent-access-section"
 			]
 		},
-		"reports.component.projects-sessions-hub-home-hub-list-due-dialog": {
-			"image": "due-dialog.png"
-		},
 		"reports.component.projects-sessions-hub-home-hub-list-item-row": {
 			"image": "item-row.png",
-			"change": "Share the existing row for To do and Done. Keep editing, attribution and undo.",
+			"change": "Share To do and Done rows. Show the New badge and Family added time alongside editing and undo.",
 			"name": "List item row",
 			"pattern": "row",
 			"uses": []
-		},
-		"reports.component.projects-sessions-hub-home-hub-lists-page": {
-			"image": "lists-page.png"
-		},
-		"reports.component.projects-sessions-hub-home-hub-lists-section": {
-			"image": "lists-section.png",
-			"caller": {
-				"title": "Personal workspace",
-				"path": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
-			}
-		},
-		"reports.component.projects-sessions-hub-home-hub-new-list-dialog": {
-			"image": "new-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-a": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-aside": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-button": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-div": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-h1": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-h2": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-input": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-li": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-p": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-section": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-small": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-span": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-textarea": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-html-ul": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-svg-path": {
-			"image": "due-dialog.png"
-		},
-		"reports.component.shared-primitives-atoms-svg-svg": {
-			"image": "due-dialog.png"
-		},
-		"reports.function.projects-sessions-hub-home-hub-list-detail-helpers": {
-			"image": "list-detail.png"
-		},
-		"reports.function.projects-sessions-hub-home-hub-list-item-row": {
-			"image": "item-row.png"
-		},
-		"reports.function.projects-sessions-hub-home-hub-personal-workspace": {
-			"image": "lists-section.png"
-		},
-		"reports.module.projects-sessions-hub-home-hub-calendar-model": {
-			"image": "due-dialog.png"
-		},
-		"reports.module.projects-sessions-hub-home-hub-lists": {
-			"image": "agent-row.png",
-			"change": "Keep the owner’s value, conflicting agent value and pending removal so detail rows can show “Differs” or await a decision.",
-			"name": "Lists data"
-		},
-		"reports.module.projects-sessions-hub-home-hub-scope-types": {
-			"image": "area-tag.png"
-		},
-		"reports.style.hub-home-personal-lists-card": {
-			"image": "list-card.png"
-		},
-		"reports.style.hub-home-personal-lists-detail": {
-			"image": "list-detail.png"
-		},
-		"reports.style.hub-home-personal-lists-dialogs": {
-			"image": "due-dialog.png"
-		},
-		"reports.style.hub-home-personal-lists-items": {
-			"image": "item-row.png"
-		},
-		"reports.style.hub-home-personal-lists-page": {
-			"image": "lists-page.png"
 		},
 		"reports.component.projects-sessions-hub-home-list-detail-page-progress-section": {
 			"name": "Progress section",
@@ -171,7 +66,7 @@
 		"reports.component.shared-primitives-settings-list": {
 			"name": "Settings list",
 			"pattern": "table",
-			"image": "tracking-section.png",
+			"image": "settings-list.png",
 			"uses": [
 				"reports.component.explorer-ui-explorer-kit-card",
 				"reports.component.shared-primitives-section-heading",
@@ -246,12 +141,14 @@
 			"change": "Render a label, optional count and trailing action."
 		},
 		"reports.component.explorer-ui-explorer-kit-card": {
-			"name": "Card",
-			"image": "progress-section.png"
+			"name": "Card frame",
+			"image": "card-frame.png"
 		},
 		"reports.component.shared-primitives-detail-list": {
-			"name": "Detail list",
-			"image": "settings-row.png"
+			"name": "Label and value pair",
+			"image": "detail-list.png"
 		}
-	}
+	},
+	"openedFrom": "Lists section",
+	"artboard": "designs/lists/ListDesktop.html"
 }
