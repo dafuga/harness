@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-ys6klB/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 70263ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5596ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  2898ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 61767ms
+     → expected [ 60, 10 ] to deeply equal [ 62, 12 ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 60, 10 ] to deeply equal [ 62, 12 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   62,[39m
+[32m-   12,[39m
+[31m+   60,[39m
+[31m+   10,[39m
+[2m  ][22m
+
+ ❯ checkCropBoundaries test/support/build-plan-crop-checks.ts:53:60
+     51|  expect.soft(card).toMatchObject({ verdict: 'OK', elementIds: [id('Ope…
+     52|  const png = await readFile(file(card.image));
+     53|  expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([62…
+       |                                                            ^
+     54| }
+     55| 
+ ❯ test/build-command.test.ts:104:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  22:05:57
+   Duration  76.00s (transform 187ms, setup 250ms, collect 44ms, tests 70.26s, environment 0ms, prepare 50ms)
+
