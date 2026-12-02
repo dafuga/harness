@@ -37,6 +37,9 @@ export class BuildCommand {
 				)
 				.option('--dry-run', 'Show the stages and estimate.')
 				.option('--mock', 'Use the offline fixture adapters.')
+				.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+				.option('--intelligence <level>', 'Code model effort: low, medium, high, xhigh or max.')
+				.option('--target <path>', 'Route file to create when the page has none yet.')
 				.action(async (name: string, options: BuildOptions) =>
 					this.print(await this.start(kind, name, options))
 				);
