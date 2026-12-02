@@ -1,0 +1,57 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/83b9f3a4ebe4f1151c3efda3b206513cd09c58903c02000f627d3857d8207abf/tmp/harness-snapshot-2cLB2R/source
+
+ ❯ test/commands/build-command/build-task-input.test.ts (3 tests | 1 failed) 30ms
+   × build task input > a planned page becomes a task the queue accepts 26ms
+     → expected 'Build the HubListsPage page in packag…' to contain 'Write only packages/hub/src/routes/li…'
+   ✓ build task input > a workspace test runs through its own test entrypoint, a root test under Vitest 0ms
+   ✓ MOCK build runner > is off unless asked for and refused in production 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build task input > a planned page becomes a task the queue accepts
+AssertionError: expected 'Build the HubListsPage page in packag…' to contain 'Write only packages/hub/src/routes/li…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mWrite only[27m packages/hub/src/routes/lists/+page.svelte [7mand packages/hub/test/routes/hub-lists-page.test.ts; the task refuses any other file[27m.[39m
+[31m+ [7mBuild the HubListsPage page in[27m packages/hub/src/routes/lists/+page.svelte [7mfrom its approved design and published plan.[27m[39m
+[31m+[39m
+[31m+ Plan: output/build-plans/HubListsPage/run-test/plan.md and output/build-plans/HubListsPage/run-test/run.json. Crops are the PNG files in output/build-plans/HubListsPage/run-test.[39m
+[31m+[39m
+[31m+ Approved artboards (HTML, design revision abc123): designs/pages/HubListsPage/desktop.html.[39m
+[31m+[39m
+[31m+ Page sections:[39m
+[31m+ - Header: Title and New list button[39m
+[31m+ - Lists table: One row per list[39m
+[31m+[39m
+[31m+ Shared parts (reuse an existing Hub component when one matches):[39m
+[31m+ - Pill: Status chip[39m
+[31m+[39m
+[31m+ Data the page shows:[39m
+[31m+ - Open lists: Lists the user can open[39m
+[31m+ - Item count: Items in each list[39m
+[31m+[39m
+[31m+ Write packages/hub/test/routes/hub-lists-page.test.ts: render the page with svelte/server and assert the visible text of each section.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens and existing Hub components; no literal colours.[39m
+[31m+[39m
+[31m+ [7mChange only the page, its private components beside it and the test[27m.[39m
+
+ ❯ test/commands/build-command/build-task-input.test.ts:50:30
+     48|   expect(input.instructions).toContain('- Pill: Status chip');
+     49|   // The worker refuses any write outside the module and its test, so …
+     50|   expect(input.instructions).toContain(
+       |                              ^
+     51|    `Write only ${target} and ${build.test}; the task refuses any other…
+     52|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  22:00:08
+   Duration  6.85s (transform 235ms, setup 330ms, collect 54ms, tests 30ms, environment 0ms, prepare 53ms)
+
