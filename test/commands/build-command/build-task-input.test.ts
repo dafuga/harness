@@ -46,6 +46,11 @@ describe('build task input', () => {
 		expect(input.instructions).toContain(`${plan.folder}/plan.md`);
 		expect(input.instructions).toContain('designs/pages/HubListsPage/desktop.html');
 		expect(input.instructions).toContain('- Pill: Status chip');
+		// The worker refuses any write outside the module and its test, so the brief names exactly those.
+		expect(input.instructions).toContain(
+			`Write only ${target} and ${build.test}; the task refuses any other file.`
+		);
+		expect(input.instructions).not.toMatch(/private components|beside it/);
 	});
 
 	test('a workspace test runs through its own test entrypoint, a root test under Vitest', () => {
