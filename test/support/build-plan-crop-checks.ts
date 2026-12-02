@@ -23,7 +23,9 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	const inventory: string[] = selection.inputs.prompt.split('\n');
 	const id = (tag: string) =>
 		inventory.find((line) => line.includes('|' + tag + '|'))!.split('|')[0];
-	const [, , , title, count] = (await read('check.json')).visual;
+	const { visual } = await read('check.json');
+	const part = (name: string) => visual.find((v: Row) => v.name === name);
+	const [title, count] = [part('Page title'), part('Unread count')];
 	// A title sharing its heading element with a breadcrumb is listed as loose text of that heading.
 	expect
 		.soft(inventory.find((line) => line.includes('|text|')))
@@ -48,17 +50,22 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 		.toContain('inside the rejected crop');
 	// The sixth crop is checked by a second call running beside the first.
 	expect.soft((await read('step-vision-check-0-5-1.json')).validation).toBe('passed');
-	const review: string = (await read('step-vision-check-0-0-1.json')).inputs.prompt;
+	const calls = ['0-0', '0-5'].map((call) => read('step-vision-check-' + call + '-1.json'));
+	const review = (await Promise.all(calls)).map((step) => step.inputs.prompt).join('\n');
 	expect.soft(review).toContain('"contains":["h1: Inbox","a: Mail /","button: Send"]');
 	expect.soft(review).toContain('"contains":["span: 7"]');
 	expect.soft(review).toContain('"i: m09"');
 	expect.soft(review).not.toMatch(/\d+ more/);
 	// A link filling a bordered card is cut with that border: the crop is the 62 by 12 card, not its 60 by 10 inside.
-	const { visual } = await read('check.json');
 	expect.soft(await cropSize(file, visual, 'Draft card')).toEqual([62, 12]);
 	// A label picked without its icon is cut as the whole pill it lies in, loose text and element alike.
 	expect.soft(await cropSize(file, visual, 'Draft tag')).toEqual([58, 14]);
 	expect.soft(await cropSize(file, visual, 'Draft chip')).toEqual([60, 16]);
+	// A frame picked as the bare wrapper around two page sections is refused: the frame is one panel.
+	expect
+		.soft(selection.validation)
+		.toContain('Panel frame holds whole sections: First panel, Second panel');
+	expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60, 12]);
 }
 
 export async function checkRejectedCrop(
@@ -94,7 +101,7 @@ export async function checkAutomaticRetry(root: string, env: Record<string, stri
 	await rm(join(bin, 'send-checks'));
 	const read = (name: string) => readFile(join(root, run.imageFolder, name), 'utf8');
 	const { visual } = JSON.parse(await read('check.json'));
-	expect(visual[2]).toMatchObject({
+	expect(visual.find((v: { name: string }) => v.name === 'Send button')).toMatchObject({
 		name: 'Send button',
 		verdict: 'fixed',
 		model: 'claude-haiku-5-5',
