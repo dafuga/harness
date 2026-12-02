@@ -13,6 +13,12 @@ function measureRendered() {
 		range.selectNodeContents(node);
 		return { text: node.textContent ?? '', box: box(range.getBoundingClientRect()) };
 	};
+	const clear = (colour: string) => colour === 'transparent' || /,\s*0\)$/.test(colour);
+	const painted = (el: Element) => {
+		const style = globalThis.getComputedStyle(el);
+		const edged = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
+		return edged || !clear(style.backgroundColor) || style.backgroundImage !== 'none';
+	};
 	const items = all.map((el) => ({
 		shown:
 			!el.parentElement?.closest('svg') &&
@@ -26,6 +32,8 @@ function measureRendered() {
 			.join(' ')
 			.slice(0, 160),
 		mixed: el.children.length > 0,
+		painted: painted(el),
+		wordless: !(el.textContent ?? '').trim(),
 		box: box(el.getBoundingClientRect()),
 		loose: Array.from(el.childNodes)
 			.filter((n) => n.nodeType === 3)
@@ -42,8 +50,17 @@ function clipped(b: Edges, width: number, height: number): CropRect | undefined 
 	return rect.width > 0 && rect.height > 0 ? rect : undefined;
 }
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
+type Measured = ReturnType<typeof measureRendered>['items'];
+/** Whether a box up to a button's height is painted and holds one label with nothing but icons beside it. */
+function pill(items: Measured, index: number) {
+	const { shown, painted, box, loose } = items[index];
+	const inside = items.filter((item) => item.parent === index && !item.wordless);
+	const runs = loose.filter((run) => run.text.trim()).length;
+	const single = inside.length + runs === 1 && inside.every((item) => !item.mixed && !item.painted);
+	return shown && painted && single && box.bottom - box.top <= 64;
+}
 /** A box filling its parent to within a border's width takes the parent's box, so the border is cut with it. */
-function framed(items: { parent: number; shown: boolean; box: Edges }[], index: number): Edges {
+function framed(items: Measured, index: number): Edges {
 	let box = items[index].box;
 	for (let up = items[index].parent; up >= 0 && items[up].shown; up = items[up].parent) {
 		const outer = items[up].box;
@@ -53,6 +70,12 @@ function framed(items: { parent: number; shown: boolean; box: Edges }[], index: 
 		box = outer;
 	}
 	return box;
+}
+/** The box an element is cut as: the pill it is the label of, then any frame that box fills. */
+function cutBox(items: Measured, index: number): Edges {
+	const up = items[index].parent;
+	const label = up >= 0 && !items[index].wordless && pill(items, up);
+	return framed(items, label ? up : index);
 }
 export async function renderedCropBoxes(page: Page) {
 	const { width, height, items } = await page.evaluate(measureRendered);
@@ -64,7 +87,7 @@ export async function renderedCropBoxes(page: Page) {
 		rows.push({ ...row, size: size.join('x'), rect });
 	};
 	for (const [i, { shown, tag, role, label, loose, ...item }] of items.entries()) {
-		const rect = clip(framed(items, i));
+		const rect = clip(cutBox(items, i));
 		if (!shown || !rect) continue;
 		const id = 'e' + (i + 1);
 		ids.set(i, id);
@@ -74,7 +97,7 @@ export async function renderedCropBoxes(page: Page) {
 		add({ id, parent: ids.get(up) ?? '-', tag, role, label, text }, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose
-			.map((l) => ({ text: clean(l.text), box: clip(l.box) }))
+			.map((l) => ({ text: clean(l.text), box: clip(pill(items, i) ? item.box : l.box) }))
 			.filter((l) => item.mixed && l.text && l.box);
 		for (const l of runs)
 			add(
