@@ -2,7 +2,7 @@
 	"name": "build-crop-boundaries",
 	"goal": "Reject design crops that show other parts, retry with a tighter selection, and accept counts the design draws as bare numbers.",
 	"createdAt": "2026-12-02T19:21:18.897Z",
-	"updatedAt": "2026-12-02T19:24:26.194Z",
+	"updatedAt": "2026-12-02T19:27:25.318Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T19:26:46.458Z",
+			"evidence": "The picture check now receives each crop's visible text, icons and fields and answers a typed problem (none, empty, clipped, unrelated, extra). A retry after an extra-content rejection must stay inside the rejected crop; when every model strays, that part keeps its crop and stays rejected. The prompts accept a count drawn as a bare number."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T19:27:25.318Z",
+			"evidence": "The same unchanged bun x vitest run test/build-command.test.ts passed 2/2 at the fix commit, recorded with loop record --phase green."
 		},
 		{
 			"id": "siblings",
