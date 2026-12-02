@@ -37,60 +37,26 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 	);
 }
 
-export async function structuredDesignCall(
-	cwd: string,
-	request: {
-		model: string;
-		effort: string;
-		budget: number;
-		prompt: string;
-		schema: z.ZodType;
-		signal: AbortSignal;
-	}
-) {
+type DesignCall = {
+	model: string;
+	effort: string;
+	budget: number;
+	prompt: string;
+	schema: z.ZodType;
+	signal: AbortSignal;
+};
+
+export async function structuredDesignCall(cwd: string, request: DesignCall) {
 	const model = request.model;
 	const intelligence = request.effort;
-	const response = await taskProcess(
-		[
-			'claude',
-			'-p',
-			'--verbose',
-			'--output-format',
-			'stream-json',
-			'--model',
-			model,
-			'--effort',
-			intelligence,
-			'--no-session-persistence',
-			'--strict-mcp-config',
-			'--tools',
-			'',
-			'--setting-sources',
-			'',
-			'--settings',
-			JSON.stringify({
-				disableAllHooks: true,
-				autoMemoryEnabled: false,
-				env: { DISABLE_PROMPT_CACHING: '1' }
-			}),
-			'--system-prompt',
-			'You review UI designs. Return only the requested structured result.',
-			'--max-turns',
-			'3',
-			'--max-budget-usd',
-			String(request.budget),
-			'--json-schema',
-			JSON.stringify(z.toJSONSchema(request.schema, { io: 'input', target: 'draft-07' }))
-		],
-		{
-			provider: 'claude',
-			model,
-			intelligence,
-			cwd,
-			prompt: request.prompt,
-			signal: request.signal
-		}
-	);
+	const response = await taskProcess(designCommand(request), {
+		provider: 'claude',
+		model,
+		intelligence,
+		cwd,
+		prompt: request.prompt,
+		signal: request.signal
+	});
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
 	const result = readClaudeResult(response.stdout, model, response.code);
 	return result;
@@ -104,19 +70,13 @@ function readClaudeResult(stdout: string, model: string, code: number) {
 		throw new Error(
 			'Claude did not produce a structured result (' + failureReason(code, result) + ').'
 		);
-	const reported = init?.model;
-	if (
-		!reported ||
-		!matchesModel(reported, model) ||
-		Object.keys(result.modelUsage ?? {}).some((used) => !matchesModel(used, model))
-	)
-		throw new Error('Claude ran a different model.');
+	const reported = confirmedModel(init?.model, result.modelUsage, model);
 	if (result.total_cost_usd === undefined) throw new Error('Claude did not report session cost.');
 	return {
 		model: reported,
 		costUsd: result.total_cost_usd,
 		data: result.structured_output,
-		sessionId: result.session_id ?? init.session_id,
+		sessionId: result.session_id ?? init?.session_id,
 		usage: result.usage
 	};
 }
@@ -141,4 +101,52 @@ function failureReason(code: number, event?: z.infer<typeof claudeEvent>): strin
 	const category = known.find(([pattern]) => pattern.test(message))?.[1];
 	const subtype = event?.subtype;
 	return category ?? (subtype && /^error_[a-z_]{1,40}$/.test(subtype) ? subtype : 'exit ' + code);
+}
+
+function designCommand(request: DesignCall) {
+	return [
+		'claude',
+		'-p',
+		'--verbose',
+		'--output-format',
+		'stream-json',
+		'--model',
+		request.model,
+		'--effort',
+		request.effort,
+		'--no-session-persistence',
+		'--strict-mcp-config',
+		'--tools',
+		'',
+		'--setting-sources',
+		'',
+		'--settings',
+		JSON.stringify({
+			disableAllHooks: true,
+			autoMemoryEnabled: false,
+			env: { DISABLE_PROMPT_CACHING: '1' }
+		}),
+		'--system-prompt',
+		'You review UI designs. Return only the requested structured result.',
+		'--max-turns',
+		'3',
+		'--max-budget-usd',
+		String(request.budget),
+		'--json-schema',
+		JSON.stringify(z.toJSONSchema(request.schema, { io: 'input', target: 'draft-07' }))
+	];
+}
+
+function confirmedModel(
+	reported: string | undefined,
+	usage: Record<string, unknown> | undefined,
+	model: string
+) {
+	if (
+		!reported ||
+		!matchesModel(reported, model) ||
+		Object.keys(usage ?? {}).some((used) => !matchesModel(used, model))
+	)
+		throw new Error('Claude ran a different model.');
+	return reported;
 }

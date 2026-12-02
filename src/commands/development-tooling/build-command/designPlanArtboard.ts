@@ -75,16 +75,18 @@ export async function inspectPlanBoard<T>(
 
 async function visibleNodes(page: Page) {
 	return page.evaluate(() => {
-		const main = document.querySelector('main') ?? document.body;
+		const main = globalThis.document.querySelector('main') ?? globalThis.document.body;
 		const nodes = [main, ...main.querySelectorAll('*')].filter((el) => {
 			const r = el.getBoundingClientRect();
 			return (
 				!el.closest('svg,style,script') &&
 				r.width > 1 &&
 				r.height > 1 &&
-				r.y < innerHeight &&
+				r.y < globalThis.innerHeight &&
 				r.bottom > 0 &&
-				getComputedStyle(el).visibility !== 'hidden'
+				r.right > 0 &&
+				r.left < globalThis.innerWidth &&
+				globalThis.getComputedStyle(el).visibility !== 'hidden'
 			);
 		});
 		return nodes.map((el, i) => {
@@ -94,9 +96,17 @@ async function visibleNodes(page: Page) {
 				.trim()
 				.replace(/\s+/g, ' ')
 				.slice(0, 92);
-			el.setAttribute('data-harness-plan-node', String(i));
+			const path = [];
+			for (let anc: Element | null = el; anc; anc = anc.parentElement) {
+				const siblings = anc.parentElement
+					? [...anc.parentElement.children].filter((s) => s.tagName === anc.tagName)
+					: [];
+				const pos = siblings.length > 1 ? ':nth-of-type(' + (siblings.indexOf(anc) + 1) + ')' : '';
+				path.unshift(anc.tagName.toLowerCase() + pos);
+			}
 			return {
 				i,
+				selector: path.join(' > '),
 				parent: nodes.indexOf(el.parentElement!),
 				tag,
 				classes: el.getAttribute('class') ?? '',
@@ -109,3 +119,5 @@ async function visibleNodes(page: Page) {
 		});
 	});
 }
+
+export type PlanNode = Awaited<ReturnType<typeof visibleNodes>>[number];

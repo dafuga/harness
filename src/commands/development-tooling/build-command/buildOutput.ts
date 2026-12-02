@@ -2,7 +2,9 @@
 import type { planBuild } from './planBuild';
 import type { approvedBuildDesign } from './approvedBuildDesign';
 
-type Plan = Awaited<ReturnType<typeof planBuild>>;
+type Plan = Awaited<ReturnType<typeof planBuild>> & {
+	generation?: { model: string; effort: string; minutes: number; costUsd: number };
+};
 type Part = Plan['modules'][number];
 type Approved = NonNullable<Awaited<ReturnType<typeof approvedBuildDesign>>>;
 

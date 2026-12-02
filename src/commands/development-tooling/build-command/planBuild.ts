@@ -36,6 +36,10 @@ export async function planBuild(kind: BuildKind, name: string, root = process.cw
 		const { generateDesignPlan } = await import('./generateDesignPlan');
 		return generateDesignPlan(name, root, base, budget);
 	}
+	return inventoryPlan(kind, name, root, base);
+}
+
+async function inventoryPlan(kind: BuildKind, name: string, root: string, base: CommitTreeAdapter) {
 	const input = await buildPlanInput(base, kind, name);
 	const selection = { kind, name: input?.buildTargetUnit ?? name, root };
 	const { source, target } = await planSource(selection, base, input?.sourceRevision);

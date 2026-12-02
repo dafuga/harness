@@ -39,72 +39,36 @@ export async function seedPage(root: string) {
 		await writeFile(join(registry, id + '.json'), JSON.stringify(manifest));
 	}
 }
-export async function writeComposition(
-	root: string,
-	sourceRevision: string,
-	git: (...args: string[]) => string
-) {
-	const folder = 'specification/evidence/build-plans/example';
-	const spec = join(root, 'specification/features/planned');
-	await mkdir(spec, { recursive: true });
-	await mkdir(join(root, folder), { recursive: true });
+
+/** Tool-free provider transcript for the CLI test; the visible name comes from the actual artboard. */
+export async function writeModelFixture(root: string) {
+	const bin = join(root, 'fixture-bin');
+	await mkdir(bin, { recursive: true });
 	await writeFile(
-		join(root, folder, 'example.png'),
-		Buffer.from(
-			'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+cL9sAAAAASUVORK5CYII=',
-			'base64'
-		)
+		join(bin, 'claude'),
+		`#!/usr/bin/env bun
+const prompt=await Bun.stdin.text();
+const line=prefix=>JSON.parse(prompt.split('\\n').find(l=>l.startsWith(prefix)).split(': ').slice(1).join(': '));
+const list=line('Component catalog:');
+const elements=line('Design nodes');
+const label=elements.find(n=>n.tag==='button')?.label;
+if(!label || prompt.includes('HAND_AUTHORED_CANARY')) process.exit(3);
+const model=process.argv[process.argv.indexOf('--model')+1];
+console.log(JSON.stringify({type:'system',subtype:'init',model}));
+const parts=[{name:'Example page',node:0,existing:String(list.find(a=>a[1]==='ExamplePage')[0]),role:'page',status:'adapt',change:'Show available action.',uses:[label]},
+{name:label,node:1,existing:'',role:'shared',status:'build',change:'Activate the displayed action.',uses:[]}];
+console.log(JSON.stringify({type:'result',structured_output:{parts,data:[]},total_cost_usd:0,modelUsage:{[model]:{}}}));
+`,
+		{ mode: 0o755 }
 	);
-	await writeFile(
-		join(spec, 'example.md'),
-		[
-			'---',
-			'buildKind: page',
-			'buildTarget: ExamplePage',
-			'buildTargetUnit: ' + page,
-			'sourceRevision: ' + sourceRevision,
-			'reviewArtboard: ' + artboard,
-			'designRevision: ' + sourceRevision,
-			'designCanvas: example',
-			'---'
-		].join('\n')
-	);
-	const image = 'example.png';
-	const blob = git('hash-object', join(root, folder, image));
-	const crop = { selector: 'main', rect: { x: 0, y: 0, width: 1, height: 1 }, blob };
-	await writeFile(
-		join(root, folder, 'crops.json'),
-		JSON.stringify({
-			artboard,
-			revision: sourceRevision,
-			artboardBlob: git('rev-parse', sourceRevision + ':' + artboard),
-			crops: { [image]: crop }
-		})
-	);
-	const parts = sampleParts(image);
-	await writeFile(
-		join(spec, 'example.plan.json'),
-		JSON.stringify({ artboard, folder, sourceRevision, designRevision: sourceRevision, parts })
-	);
+	return { PATH: bin + ':' + process.env.PATH };
 }
 
-function sampleParts(image: string) {
-	return {
-		[page]: { image, uses: ['example.section'] },
-		'example.section': {
-			image,
-			name: 'Settings section',
-			pattern: 'section',
-			change: 'Show page settings.',
-			uses: ['example.chip']
-		},
-		'example.chip': {
-			image,
-			name: 'Agent chip',
-			pattern: 'chip',
-			change: 'Show the chosen agent.',
-			uses: [row]
-		},
-		[row]: { image, pattern: 'row' }
-	};
+export async function seedArtboard(root: string, label: string) {
+	await mkdir(join(root, 'designs/example'), { recursive: true });
+	await writeFile(
+		join(root, 'designs/example/canvas.json'),
+		JSON.stringify({ artboards: [{ file: 'Example.html', title: 'Example (web)' }] })
+	);
+	await writeFile(join(root, artboard), '<main><button>' + label + '</button></main>');
 }

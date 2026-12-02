@@ -7,151 +7,79 @@ import {
 	artboard,
 	page,
 	row,
-	caller,
 	seedPage,
-	writeComposition
+	seedArtboard,
+	writeModelFixture
 } from './support/build-plan-fixture';
 
 test(
-	'plan reads a pinned page component and its callers without changing the checkout',
+	'a page plan requires a matching design; component inventory remains read-only',
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			await seedPage(root);
-			git('add', 'specification');
-			git('commit', '-qm', 'existing screen');
-			const source = git('rev-parse', 'HEAD');
-			git('rm', '-qr', 'specification/units');
-			const folder = join(root, 'specification/features/planned');
-			await mkdir(folder, { recursive: true });
-			await writeFile(
-				join(folder, 'example.md'),
-				[
-					'---',
-					'buildKind: page',
-					'buildTarget: ExamplePage',
-					'buildTargetUnit: ' + page,
-					'sourceRevision: ' + source,
-					'---'
-				].join('\n')
-			);
-			git('add', 'specification');
-			git('commit', '-qm', 'request');
-			const before = git('show-ref');
-			const plan = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root);
-			expect(plan.stdout).toContain('A visual plan needs a target artboard');
-			expect(plan.stdout.split('Non-visual modules')[0]).not.toContain('|');
-			expect(plan.stdout).not.toMatch(/reports\.component|specification\//);
-			const full = JSON.parse(
-				(await runHarness(['build', 'page', 'ExamplePage', '--plan', '--json'], root)).stdout
-			);
-			expect(full.sourceRevision).toBe(source);
-			expect(full.modules).toContainEqual(
-				expect.objectContaining({
-					id: row,
-					status: 'existing',
-					builder: null,
-					callers: [expect.objectContaining({ id: page })]
-				})
-			);
-			const fresh = await runHarness(['build', 'component', 'NewCard', '--plan'], root);
-			expect(fresh.stdout).toContain('New card. A visual plan needs a target artboard');
-			expect(git('show-ref')).toEqual(before);
+			git('add', '.');
+			git('commit', '-qm', 'catalog');
+			const refs = git('show-ref');
+			const failed = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
+			expect(failed.stderr).toContain('No matching committed design artboard');
+			expect(failed.stderr).not.toContain('Plan model:');
+			const component = await runHarness(['build', 'component', 'NewCard', '--plan'], root);
+			expect(component.stdout).toContain('New card');
+			expect(git('show-ref')).toBe(refs);
 			expect(git('status', '--porcelain')).toBe('');
 		}),
 	30000
 );
 
 test(
-	'page plans place sections beneath the page and list nested shared components',
+	'page-only input produces a source-mapped plan, pictured controls and data rows without reference files',
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			await seedPage(root);
-			await mkdir(join(root, 'designs/example'), { recursive: true });
-			await writeFile(join(root, artboard), '<main>Page</main>');
+			await seedArtboard(root, 'First action');
+			const env = await writeModelFixture(root);
 			git('add', '.');
-			git('commit', '-qm', 'catalog');
-			const revision = git('rev-parse', 'HEAD');
-			await writeComposition(root, revision, git);
-			git('add', '.');
-			git('commit', '-qm', 'page plan');
-			const run = (...args: string[]) =>
-				runHarness(['build', 'page', 'ExamplePage', '--plan', ...args], root);
-			const result = JSON.parse((await run('--json')).stdout);
-			expect(result.modules).toEqual(
-				expect.arrayContaining([
-					expect.objectContaining({
-						id: 'example.section',
-						ownership: 'page-specific',
-						plannedParent: 'src/components/example-page'
-					}),
-					expect.objectContaining({
-						id: 'example.chip',
-						ownership: 'shared',
-						plannedParent: 'src/components/shared-primitives'
-					}),
-					expect.objectContaining({
-						id: row,
-						status: 'existing',
-						builder: null,
-						ownership: 'shared'
-					})
-				])
+			git('commit', '-qm', 'design and inventory');
+			const run = async () =>
+				JSON.parse(
+					(await runHarness(['build', 'page', 'ExamplePage', '--plan', '--json'], root, true, env))
+						.stdout
+				);
+			const result = await run();
+			expect(result.target).toBe(page);
+			expect(result.sourceRevision).toBe(git('rev-parse', 'HEAD'));
+			expect(result.generation.artboardBlob).toBe(git('rev-parse', 'HEAD:' + artboard));
+			expect(result.modules).toContainEqual(
+				expect.objectContaining({ title: 'First action', visible: true, ownership: 'shared' })
 			);
+			expect(result.modules).toContainEqual(
+				expect.objectContaining({ id: row, status: 'existing' })
+			);
+			const saved = JSON.parse(await readFile(join(root, result.imageFolder, 'run.json'), 'utf8'));
+			const picture = saved.crops.find(
+				(c: { element: { label: string }; id: string }) =>
+					c.element.label === 'First action' && c.id !== page
+			);
+			expect(picture.selector).toMatch(/button$/);
 			expect(
-				result.modules.find((part: { id: string }) => part.id === caller)?.image
-			).toBeUndefined();
-			const output = (await run()).stdout;
-			assertReviewTables(output);
-			await verifyCropRejections(root, git);
+				(await readFile(join(root, result.imageFolder, picture.image))).subarray(1, 4).toString()
+			).toBe('PNG');
+			await mkdir(join(root, 'specification/features/planned'), { recursive: true });
+			await writeFile(
+				join(root, 'specification/features/planned/example.plan.json'),
+				'HAND_AUTHORED_CANARY'
+			);
+			await seedArtboard(root, 'Second action');
+			git('add', 'designs', 'specification');
+			git('commit', '-qm', 'change design and install invalid decoy');
+			const changed = await run();
+			expect(changed.generation.artboardBlob).not.toBe(result.generation.artboardBlob);
+			expect(changed.modules).toContainEqual(
+				expect.objectContaining({ title: 'Second action', visible: true })
+			);
+			expect(changed.modules.some((p: { title: string }) => p.title === 'First action')).toBe(
+				false
+			);
 		}),
-	30000
+	45000
 );
-
-function assertReviewTables(output: string) {
-	const [visual, nonVisual] = output.split('\nNon-visual modules\n');
-	expect(visual).not.toContain('Example data');
-	expect(nonVisual).toMatch(/Example data\s*\|.*\| Row\s*\| reuse/);
-	expect(nonVisual).not.toContain('Image');
-	const shared = visual.split('\nShared components\n')[1];
-	expect(
-		shared
-			.split('\n')
-			.filter((line) => line.includes('[View]'))
-			.map((line) =>
-				line
-					.split('|')
-					.slice(0, 3)
-					.map((cell) => cell.trim())
-					.join(' / ')
-			)
-	).toMatchInlineSnapshot(`
-				[
-				  "Agent chip / new / Settings section",
-				  "Row / existing / reuse / Agent chip",
-				]
-			`);
-	expect(shared).not.toMatch(/^Settings section\s*\|/m);
-}
-
-async function verifyCropRejections(root: string, git: (...args: string[]) => string) {
-	const input = join(root, 'specification/features/planned/example.md');
-	const original = await readFile(input, 'utf8');
-	await writeFile(
-		input,
-		original.replace('buildKind: page', 'buildKind: page\nbuildUnits: ["another.page"]')
-	);
-	git('commit', '-qam', 'off-page change');
-	const offPage = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
-	expect(offPage.stderr).toContain('Missing target-page crop for proposed change: another.page');
-	await writeFile(input, original);
-	await writeFile(
-		input,
-		(await readFile(input, 'utf8')).replace(
-			'reviewArtboard: ' + artboard,
-			'reviewArtboard: designs/example/Elsewhere.html'
-		)
-	);
-	git('commit', '-qam', 'different target board');
-	const refused = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false);
-	expect(refused.stderr).toContain('does not match the target artboard');
-}
