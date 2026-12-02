@@ -66,7 +66,7 @@ describe('build task input', () => {
 		const plan = buildPlanFixture();
 		const built = build();
 		const row = built.parts[1];
-		const input = taskInputSchema.parse(buildTaskInput(plan, built, row, 'hub.ListRow'));
+		const input = taskInputSchema.parse(buildTaskInput(plan, built, row, 'hub.list-row'));
 		expect(input.title).toBe('Build component ListRow');
 		expect(input.wantedContract?.responsibility).toBe('List row: One list');
 		expect(input.instructions).toContain(
@@ -74,7 +74,7 @@ describe('build task input', () => {
 		);
 		expect(input.instructions).toContain('Plan decision: adapt');
 		expect(input.instructions).not.toContain('Phone target');
-		const pill = taskInputSchema.parse(buildTaskInput(plan, built, built.parts[0], 'hub.Pill'));
+		const pill = taskInputSchema.parse(buildTaskInput(plan, built, built.parts[0], 'hub.pill'));
 		expect(pill.instructions).toContain(`Design crop: ${plan.folder}/shared-1.png`);
 		expect(pill.instructions).toContain('Composes: none');
 	});
