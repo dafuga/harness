@@ -4,7 +4,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
 import { replaceCrop } from './designPlanPictures';
 import { elementBoxes, elementText } from './designCropCandidates';
-import { selectionFault, selectionPrompt } from './designCropFacts';
+import { selectionFault, selectionPrompt, wrapperFault } from './designCropFacts';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 const selection = z.strictObject({
 	items: z.array(
@@ -22,6 +22,21 @@ export function allNames(items: { name: string }[], rows: Row[]) {
 /** Pairs each row with the answer given under its name, if any. */
 export const named = <T extends { name: string }>(items: T[], rows: Row[]) =>
 	rows.map((row) => items.find((x) => x.name === row.name));
+type Pick = { ids: string[]; separate?: boolean } | undefined;
+/** The boxes of the page's own sections: as picked in this answer, else as kept from an earlier one. */
+function sectionBoxes(c: Context, rows: Row[], picks: Pick[]) {
+	const sections = (c.parts ?? rows).filter((part) => part.file.startsWith('main-'));
+	return sections.flatMap((part) => {
+		const pick = picks[rows.indexOf(part)];
+		try {
+			const kept = part.ids.length ? part.boxes : [];
+			const boxes = pick ? elementBoxes(c.elements, pick.ids, pick.separate) : kept;
+			return boxes.length ? [{ name: part.name, boxes }] : [];
+		} catch {
+			return [];
+		}
+	});
+}
 /** Asks a text model which rendered elements make up each part, then cuts exactly those boxes. */
 export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 	if (!rows.length) return;
@@ -46,10 +61,13 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 			// The last model's answer is used row by row: an incomplete one must not discard the review.
 			if (!last) allNames(r.items, rows);
 			held.clear();
-			const faults = named(r.items, rows).map((item, i) => {
+			const picks = named(r.items, rows);
+			const sections = sectionBoxes(c, rows, picks);
+			const faults = picks.map((item, i) => {
 				const fault = selectionFault(c.elements, rows[i], item, last);
-				if (fault?.hold) held.add(i);
-				return fault?.text;
+				const wrapper = wrapperFault(c.elements, rows[i], item?.ids, sections);
+				if (fault?.hold || wrapper) held.add(i);
+				return [fault?.text, wrapper].filter(Boolean).join(' ') || undefined;
 			});
 			if (faults.some(Boolean) && !last)
 				throw new ExpectedCliError(faults.filter(Boolean).join(' '));

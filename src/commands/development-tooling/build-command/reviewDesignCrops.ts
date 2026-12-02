@@ -154,7 +154,7 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 		}
 		for (const rung of ladder) {
 			const pending = rows.filter((r) => !r.ok);
-			if (pending.length) await runPass(c, pending, { index: index++, rung });
+			if (pending.length) await runPass({ ...c, parts: rows }, pending, { index: index++, rung });
 		}
 	}
 	const visual = await saveReview(c.session.run, rows);

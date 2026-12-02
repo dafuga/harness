@@ -45,6 +45,22 @@ export function cropCuts(elements: Elements, boxes: CropRect[]): string[] {
 	);
 	return [...new Set(cut.map((e) => e.text.slice(0, 48) || e.tag))];
 }
+/** Why a shared part cut from one bare box is refused: holding several page sections whole, it is layout. */
+export function wrapperFault(
+	elements: Elements,
+	row: Row,
+	ids: string[] = [],
+	sections: { name: string; boxes: CropRect[] }[]
+) {
+	const pick = ids.length === 1 ? elements.find((e) => e.id === ids[0]) : undefined;
+	if (!pick || pick.painted || !row.file.startsWith('shared-')) return undefined;
+	const held = sections.filter((s) => s.boxes.every((b) => cropInside(b, pick.rect)));
+	if (held.length < 2) return undefined;
+	const names = held.map((s) => s.name).join(', ');
+	return (
+		row.name + ' holds whole sections: ' + names + '. Select one component, not their wrapper.'
+	);
+}
 /** Why code refuses a selection before any picture is cut. A held row keeps its prior crop. */
 export function selectionFault(
 	elements: Elements,

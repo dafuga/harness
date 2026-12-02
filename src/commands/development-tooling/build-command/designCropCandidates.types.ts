@@ -11,5 +11,7 @@ export type RenderedItem = {
 	text: string;
 	size: string;
 	rect: CropRect;
+	/** True when the element draws a background or border of its own. */
+	painted: boolean;
 };
 export type Elements = RenderedItem[];

@@ -94,16 +94,14 @@ export async function renderedCropBoxes(page: Page) {
 		let up = item.parent;
 		while (up >= 0 && !ids.has(up)) up = items[up].parent;
 		const text = clean(loose.map((l) => l.text).join(' '));
-		add({ id, parent: ids.get(up) ?? '-', tag, role, label, text }, rect);
+		const row = { id, parent: ids.get(up) ?? '-', tag, role, label, text, painted: item.painted };
+		add(row, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose
 			.map((l) => ({ text: clean(l.text), box: clip(pill(items, i) ? item.box : l.box) }))
 			.filter((l) => item.mixed && l.text && l.box);
-		for (const l of runs)
-			add(
-				{ id: 't' + rows.length, parent: id, tag: 'text', role: '', label: '', text: l.text },
-				l.box!
-			);
+		const run = { parent: id, tag: 'text', role: '', label: '', painted: false };
+		for (const l of runs) add({ ...run, id: 't' + rows.length, text: l.text }, l.box!);
 	}
 	return rows;
 }

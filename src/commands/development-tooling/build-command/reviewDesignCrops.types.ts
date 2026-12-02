@@ -10,6 +10,8 @@ export type Context = {
 	board: DesignPicture;
 	elements: Elements;
 	session: ReturnType<typeof stageSession>;
+	/** Every part of the review, for checks that weigh one pick against the others. */
+	parts?: Row[];
 };
 /** One select-and-check round: its running number and the first model it may use. */
 export type Pass = { index: number; rung: number };
