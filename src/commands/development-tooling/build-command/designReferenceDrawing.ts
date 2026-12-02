@@ -21,10 +21,13 @@ import type {
 } from './designReferenceDrawing.types';
 
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet', 'opus'];
-/** The first model per layout. Haiku starts a layout only once its drawings pass the same checks. */
+/**
+ * The first model per layout. Haiku starts a layout once its drawings pass the same checks as
+ * Sonnet's on every measured page: on 2 Dec 2026 it did for phone (5 of 5), not desktop (4 of 5).
+ */
 export const referenceStartRung: Record<ReferenceLayout, ReferenceRung> = {
 	desktop: 'sonnet',
-	phone: 'sonnet'
+	phone: 'haiku'
 };
 const callMs = 480_000;
 

@@ -27,12 +27,12 @@ async function draw(root: string, extra: string[] = []) {
 }
 
 test(
-	'harness design page draws desktop and phone artboards from reference pictures, Sonnet first',
+	'harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first',
 	() =>
 		withTempRepo(async ({ root }) => {
 			const { result, calls } = await draw(root);
 			// A provider request made after the browser closed in this process never arrives.
-			expect(calls.map((call) => call.browser)).toEqual([true, true, true, true]);
+			expect(calls.map((call) => call.browser)).toEqual([true, true, true, true, true]);
 			for (const call of calls)
 				expect(call).toMatchObject({ page: true, tokens: true, partial: true });
 			// Each layout is drawn from its own picture, at that picture's size.
@@ -43,12 +43,13 @@ test(
 			expect(tried(result)).toEqual([
 				'desktop sonnet check failed',
 				'desktop opus passed',
+				'phone haiku check failed',
 				'phone sonnet call failed',
 				'phone opus passed'
 			]);
 			expect(result.attempts[0].reason).toContain('not in the colours of the reference');
-			expect(result.attempts[2].reason).toContain('did not produce a structured result');
-			expect(result.costUsd).toBeCloseTo(0.45);
+			expect(result.attempts[3].reason).toContain('did not produce a structured result');
+			expect(result.costUsd).toBeCloseTo(0.46);
 			await checkCanvas(root, result);
 			const sent = await readFile(join(root, result.run, 'reference-desktop-0.jpg'));
 			expect([...sent.subarray(0, 2)]).toEqual([0xff, 0xd8]);
