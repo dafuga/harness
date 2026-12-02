@@ -2,17 +2,17 @@
 
 Both acceptance runs used the worktree CLI and one page name. The checkouts contained no reference folder, per-page plan JSON, crop manifest, screenshots, per-page Markdown build request or output from an earlier run. The provider ran from a separate temporary directory with no filesystem tools. Model output is preserved in each proposal receipt. Chromium captured the selected nodes from the committed artboard with scripts and network access disabled.
 
-| Page | Exact command | Routed model | Wall minutes | Provider USD | Review |
-| --- | --- | --- | ---: | ---: | --- |
-| Detail | `harness build page HubListDetailPage --plan` | claude-sonnet-5-5, medium | 0.38 | 0.056350 | [Plan and images](detail/plan.md) · [Table-by-table comparison](detail/comparison.md) |
-| Index | `harness build page HubListsPage --plan` | claude-sonnet-5-5, medium | 0.34 | 0.049676 | [Plan and images](index/plan.md) · [Table-by-table comparison](index/comparison.md) |
+| Page   | Exact command                                 | Routed model              | Wall minutes | Provider USD | Review                                                                                |
+| ------ | --------------------------------------------- | ------------------------- | -----------: | -----------: | ------------------------------------------------------------------------------------- |
+| Detail | `harness build page HubListDetailPage --plan` | claude-sonnet-5-5, medium |         0.38 |     0.056350 | [Plan and images](detail/plan.md) · [Table-by-table comparison](detail/comparison.md) |
+| Index  | `harness build page HubListsPage --plan`      | claude-sonnet-5-5, medium |         0.34 |     0.049676 | [Plan and images](index/plan.md) · [Table-by-table comparison](index/comparison.md)   |
 
 ## Comparison
 
-| Page | Visual parts in reference → generated | Shared parts in reference → generated | Data modules in reference → generated |
-| --- | --- | --- | --- |
-| Detail | 16 → 22 | 11 → 13 | 17 → 18 |
-| Index | 10 → 10 | 7 → 7 | 15 → 16 |
+| Page   | Visual parts in reference → generated | Shared parts in reference → generated | Data modules in reference → generated |
+| ------ | ------------------------------------- | ------------------------------------- | ------------------------------------- |
+| Detail | 16 → 22                               | 11 → 13                               | 17 → 18                               |
+| Index  | 10 → 10                               | 7 → 7                                 | 15 → 16                               |
 
 The detail plan found the three sidebar sections, item row, progress meter and agent chip. It split out the item checkbox, delete button, text input and Done subheader. It did not identify the distinct add-agent action or the settings-list wrapper. It bound the section heading to the registered Card and the “show more” link to ActivityList. Those two matches need review.
 

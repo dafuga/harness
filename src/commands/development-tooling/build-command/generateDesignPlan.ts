@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Design } from './generateDesignPlan.types';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -11,7 +12,6 @@ import { checkDesignPlan } from './checkDesignPlan';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { readPageDesign } from './pageDesignManifest';
 
-type Design = Awaited<ReturnType<typeof readPageDesign>>;
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {
