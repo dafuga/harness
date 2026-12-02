@@ -21,7 +21,12 @@ function codeOptions(command: Command) {
 				'max'
 			])
 		)
-		.option('--target <path>', 'Route file to create when the page has none yet.');
+		.option('--target <path>', 'Route file to create when the page has none yet.')
+		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
+		.option(
+			'--reserve-usd <amount>',
+			'Spend set aside for each code attempt before it starts (default 0.25).'
+		);
 }
 
 export class BuildCommand {

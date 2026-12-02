@@ -1,74 +1,70 @@
 // @harness-uid u_kw7hf3onif
-import { buildTaskInput } from './buildTaskInput';
-import type {
-	BuildCause,
-	BuildPart,
-	PublishedPlan,
-	TaskBuildPorts,
-	TaskBuildStage,
-	TaskBuildStageName,
-	WorkerOutcome
-} from './buildTask.types';
+import { codePart, contracts, failure, refuse } from './buildTaskPart';
+import { buildBudget, pooled } from './buildTaskPool';
+import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
+import type { BuildPart, PublishedPlan, TaskBuildPorts } from './buildTask.types';
+import type { SaveReceipt, TaskRun } from './buildTaskRun.types';
 import type { LiveReceipt } from './liveReceipt.types';
 
 export { newTaskBuild } from './buildTaskOrder';
 
-type Save = (receipt: LiveReceipt) => Promise<void>;
-type Row = Omit<TaskBuildStage, 'minutes'>;
-type RecordRow = (part: BuildPart, row: Row, started: number) => Promise<boolean>;
-interface Run {
-	receipt: LiveReceipt;
-	plan: PublishedPlan;
-	ports: TaskBuildPorts;
-	record: RecordRow;
-}
-
-/** Bottom-up build: each planned part gets contracts → code → tester as its own module task. */
+/**
+ * Bottom-up build in dependency waves: every part whose parts below are built runs at the same
+ * time, each as its own module task (contracts → code → tester), and a wave lands on the build
+ * branch before the parts that compose it start.
+ */
 export async function runTaskBuild(
 	receipt: LiveReceipt,
 	plan: PublishedPlan,
 	ports: TaskBuildPorts,
-	save: Save
+	save: SaveReceipt
 ) {
-	const record: RecordRow = async (part, row, started) => {
-		part.stages.push({ ...row, minutes: (ports.now() - started) / 60_000 });
-		receipt.costUsd += row.costUsd;
-		if (row.result === 'fail') receipt.status = 'build-blocked';
-		await save(receipt);
-		return row.result === 'pass';
-	};
-	const run = { receipt, plan, ports, record };
-	for (const part of receipt.taskBuild!.parts)
-		if (!part.reused && !passed(part, 'tester') && !(await buildPart(run, part))) return receipt;
-	receipt.status = 'built';
-	await save(receipt);
+	const run = newRun(receipt, plan, ports, save);
+	const waves = taskWaves(run.build.parts);
+	if (await prepare(run))
+		for (const [index, wave] of waves.entries()) {
+			const ready = readyParts(wave, waves.slice(0, index).flat());
+			const label = `wave ${index + 1} of ${waves.length}`;
+			if (ready.length && !(await buildWave(run, ready, label))) break;
+		}
+	receipt.status = run.build.parts.every(built) ? 'built' : 'build-blocked';
+	await run.save();
 	return receipt;
 }
 
-const passed = (part: BuildPart, stage: TaskBuildStageName) =>
-	part.stages.some((row) => row.stage === stage && row.result === 'pass');
-
-async function buildPart(run: Run, part: BuildPart) {
-	const { receipt, ports } = run;
-	if (receipt.costUsd >= receipt.budgetUsd) {
-		const detail = `USD ${receipt.costUsd.toFixed(3)} of ${receipt.budgetUsd} spent; stopped before ${part.component}`;
-		const row = { stage: 'code' as const, actor: 'budget', result: 'fail' as const, detail };
-		return run.record(part, { ...row, costUsd: 0, cause: 'budget' }, ports.now());
-	}
-	if (!passed(part, 'contracts') && !(await contracts(run, part))) return false;
-	// Haiku gets one automatic retry per run; a second failed tester points at the contract or test.
-	for (let attempt = 1; attempt <= 2; attempt++) {
-		if (part.stages.some((row) => row.result === 'fail' && row.stage !== 'contracts'))
-			await ports.retry(part.task);
-		const result = await code(run, part, attempt === 2 ? 'contract' : 'code');
-		if (result !== 'retry') return result;
-	}
-	return false;
+function newRun(
+	receipt: LiveReceipt,
+	plan: PublishedPlan,
+	ports: TaskBuildPorts,
+	save: SaveReceipt
+) {
+	const build = receipt.taskBuild!;
+	build.concurrency ??= 12;
+	build.reserveUsd ??= 0.25;
+	// Parts finish in any order; receipts are written one at a time, each on the one before.
+	let written = Promise.resolve();
+	const run: TaskRun = {
+		receipt,
+		build,
+		plan,
+		ports,
+		budget: buildBudget(() => receipt.costUsd, receipt.budgetUsd, build.reserveUsd),
+		stopped: false,
+		save: () => (written = written.then(() => save(receipt))),
+		record: async (part, row, started) => {
+			part.stages.push({ ...row, minutes: (ports.now() - started) / 60_000 });
+			receipt.costUsd += row.costUsd;
+			await run.save();
+			return row.result === 'pass';
+		}
+	};
+	return run;
 }
 
-async function contracts(run: Run, part: BuildPart) {
-	const { receipt, plan, ports } = run;
-	const build = receipt.taskBuild!;
+/** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
+async function prepare(run: TaskRun) {
+	const { receipt, build, plan, ports } = run;
+	const pending = build.parts.filter((part) => !part.reused && !part.module);
 	const started = ports.now();
 	receipt.status = 'registering-target';
 	try {
@@ -77,53 +73,67 @@ async function contracts(run: Run, part: BuildPart) {
 			await ports.feature({ id: build.feature, goal: receipt.goal, tldr });
 			build.featureAdded = true;
 		}
-		const target = await ports.registerTarget(part.target, part.component);
-		part.module = target.module;
-		part.registered = target.commit;
-		await ports.add(buildTaskInput(plan, build, part, target.module));
+		if (pending.length) await register(run, pending, started);
+		await land(run, build.parts.filter(built));
 	} catch (error) {
-		return run.record(part, failure('contracts', 'harness task add', error), started);
+		const first = pending[0] ?? build.parts.find((part) => !built(part)) ?? build.parts[0];
+		return run.record(first, failure('contracts', 'harness build prepare', error), started);
 	}
 	receipt.status = 'queued-task';
-	const detail = `task ${part.task} for ${part.module} at ${part.registered}`;
-	const row = { stage: 'contracts' as const, actor: 'harness task add', detail, costUsd: 0 };
-	return run.record(part, { ...row, result: 'pass' }, started);
+	return true;
 }
 
-/** One worker turn: true when the tester passed, 'retry' when only the tester failed. */
-async function code(run: Run, part: BuildPart, cause: BuildCause) {
+async function register(run: TaskRun, pending: BuildPart[], started: number) {
 	const { receipt, ports } = run;
+	const targets = pending.map((part) => ({ target: part.target, title: part.component }));
+	const registered = await ports.registerTargets(targets);
+	pending.forEach((part, index) => {
+		part.module = registered[index].module;
+		part.registered = registered[index].commit;
+	});
+	await run.save();
+	const minutes = ((ports.now() - started) / 60_000).toFixed(2);
+	const count = `${pending.length} target${pending.length === 1 ? '' : 's'}`;
+	await note(
+		run,
+		`[build:${receipt.item}] registered ${count} in one commit ${registered[0].commit} | ${minutes} min | USD 0`
+	);
+}
+
+/** Queue the wave, run its parts at once up to the limit, land what passed. False stops the build. */
+async function buildWave(run: TaskRun, ready: BuildPart[], label: string) {
+	const { receipt, build, ports } = run;
+	if (!run.budget.affordable()) return refuse(run, ready[0]);
 	const started = ports.now();
-	let outcome;
-	try {
-		outcome = await ports.work(receipt.taskBuild!.worker, part.module!, [part.test]);
-	} catch (error) {
-		return run.record(part, failure('code', receipt.taskBuild!.codeModel, error), started);
-	}
-	part.checkpoint = outcome.checkpoint;
-	if (!(await run.record(part, codeRow(receipt.taskBuild!.codeModel, outcome), started)))
-		return false;
-	const ok = outcome.checkPassed;
-	const detail = `${part.test} ${ok ? 'passed' : 'did not pass'}`;
-	const row = { stage: 'tester' as const, actor: 'harness task check', detail, costUsd: 0 };
-	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
-	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
-	return cause === 'code' ? ('retry' as const) : false;
+	const before = new Map(ready.map((part) => [part, part.stages.length]));
+	const queued: BuildPart[] = [];
+	for (const part of ready)
+		if (passed(part, 'contracts') || (await contracts(run, part))) queued.push(part);
+	await pooled(queued, build.concurrency!, (part) => codePart(run, part));
+	await land(run, ready.filter(built));
+	const parts = ready.map((part) => ({ part, rows: part.stages.slice(before.get(part)) }));
+	const minutes = (ports.now() - started) / 60_000;
+	await note(
+		run,
+		waveNote({ item: receipt.item, label, limit: build.concurrency!, minutes, parts })
+	);
+	return !run.stopped;
 }
 
-function codeRow(model: string, outcome: WorkerOutcome): Row {
-	const wrote = outcome.status === 'review' && !outcome.error;
-	const detail = wrote
-		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
-		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
-	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail };
-	return wrote
-		? { ...row, result: 'pass', costUsd: outcome.costUsd }
-		: { ...row, result: 'fail', costUsd: outcome.costUsd, cause: 'code' };
+/** Put passed parts on the build branch, so the next wave's tasks start from their real code. */
+async function land(run: TaskRun, parts: BuildPart[]) {
+	const fresh = parts.filter((part) => part.checkpoint && !part.landed);
+	if (!fresh.length) return;
+	const commit = await run.ports.land(
+		fresh.map((part) => ({
+			component: part.component,
+			checkpoint: part.checkpoint!,
+			files: [part.target, part.test]
+		}))
+	);
+	for (const part of fresh) part.landed = commit;
+	await run.save();
 }
 
-function failure(stage: TaskBuildStageName, actor: string, error: unknown): Row {
-	const detail = error instanceof Error ? error.message : String(error);
-	const cause = stage === 'contracts' ? 'contract' : 'code';
-	return { stage, actor, result: 'fail', detail, costUsd: 0, cause };
-}
+/** A tracker note is a report: failing to post one never stops a paid build. */
+const note = (run: TaskRun, text: string) => run.ports.note(text).catch(() => undefined);

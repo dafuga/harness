@@ -26,6 +26,8 @@ export interface BuildOptions {
 	model?: string;
 	intelligence?: string;
 	target?: string;
+	concurrency?: string;
+	reserveUsd?: string;
 }
 
 export interface BuildRequest {

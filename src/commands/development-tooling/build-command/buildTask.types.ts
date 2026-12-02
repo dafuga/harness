@@ -55,6 +55,8 @@ export interface BuildPart {
 	module?: string;
 	registered?: string;
 	checkpoint?: string;
+	/** The build-branch commit that carries this part's passed code, so its parents compose it. */
+	landed?: string;
 	stages: TaskBuildStage[];
 }
 
@@ -67,11 +69,18 @@ export interface TaskBuild {
 	feature: string;
 	worker: string;
 	featureAdded?: boolean;
+	/** Part tasks that may run at once inside one wave; 12 unless set. */
+	concurrency?: number;
+	/** Spend set aside for each code attempt before it is dispatched; USD 0.25 unless set. */
+	reserveUsd?: number;
 	parts: BuildPart[];
 }
 
-/** The code model for every part, and whether a component file already exists. */
-export type BuildCoder = Pick<TaskBuild, 'codeModel' | 'intelligence'> & {
+/** The code model and limits for every part, and whether a component file already exists. */
+export type BuildCoder = Pick<
+	TaskBuild,
+	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd'
+> & {
 	exists: (path: string) => boolean;
 };
 
@@ -84,12 +93,28 @@ export interface WorkerOutcome {
 	checkPassed: boolean;
 }
 
+export interface BuildTargetInput {
+	target: string;
+	title: string;
+}
+
+/** A passed part's checkpoint and the only files it may bring onto the build branch. */
+export interface BuiltPartInput {
+	component: string;
+	checkpoint: string;
+	files: string[];
+}
+
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
 export interface TaskBuildPorts {
-	registerTarget(target: string, title: string): Promise<{ module: string; commit: string }>;
+	/** Register every target in one index pass and one commit, in the order given. */
+	registerTargets(targets: BuildTargetInput[]): Promise<{ module: string; commit: string }[]>;
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;
 	add(input: Record<string, unknown>): Promise<void>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
+	/** Commit the passed parts' files on the build branch; returns that commit. */
+	land(parts: BuiltPartInput[]): Promise<string>;
+	note(text: string): Promise<void>;
 	now(): number;
 }

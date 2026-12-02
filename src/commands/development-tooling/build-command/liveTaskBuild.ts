@@ -26,13 +26,25 @@ export async function startTaskBuild(receipt: LiveReceipt, commit: string, optio
 	if (!intelligences.includes(intelligence))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
 	const model = options.model ?? 'claude-haiku-5-5';
+	const concurrency = positive(options.concurrency, '--concurrency', true);
+	const reserveUsd = positive(options.reserveUsd, '--reserve-usd', false);
 	const exists = (path: string) => existsSync(join(root, path));
 	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, {
 		codeModel: model,
 		intelligence,
+		...(concurrency ? { concurrency } : {}),
+		...(reserveUsd ? { reserveUsd } : {}),
 		exists
 	});
 	return continueTaskBuild(receipt, commit);
+}
+
+function positive(value: string | undefined, flag: string, whole: boolean) {
+	if (value === undefined) return undefined;
+	const amount = Number(value);
+	if (!(amount > 0) || !Number.isFinite(amount) || (whole && !Number.isInteger(amount)))
+		throw new ExpectedCliError(`${flag} must be a positive ${whole ? 'whole ' : ''}number.`);
+	return amount;
 }
 
 export async function continueTaskBuild(receipt: LiveReceipt, commit: string) {
