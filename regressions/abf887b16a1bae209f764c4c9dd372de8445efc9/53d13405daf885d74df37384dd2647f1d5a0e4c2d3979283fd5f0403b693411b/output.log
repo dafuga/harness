@@ -1,0 +1,80 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-Cu9C6a/source
+
+ ❯ test/build-command.test.ts (2 tests | 1 failed) 13632ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5548ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 8082ms
+     → bun /tmp/harness-snapshot-Cu9C6a/source/src/index.ts plan page ExamplePage --json failed with 1
+
+Plan model: data claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"data","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.006804990750000002}
+Plan model: main claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"main","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0013952974333333334}
+Plan model: shared claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"shared","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.001557440516666664}
+Plan model: elements-0 claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"elements-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0012874295500000016}
+Plan model: elements-0 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"elements-0","attempt":2,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0015347461333333362}
+Plan model: vision-check-0-0 claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"vision-check-0-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0017088367833333299}
+Plan model: elements-1 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"elements-1","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0016029812666666658}
+Plan model: elements-1 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"elements-1","attempt":2,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.0013347309166666644}
+Plan model: vision-check-1-0 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"vision-check-1-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0013257907333333301}
+Plan model: elements-2 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"elements-2","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.001537312083333336}
+Plan model: vision-check-2-0 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"vision-check-2-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.006595239000000007}
+Error: Visual verification failed: ExamplePage — Reads a note about more items as content past the crop edge; Message actions — Reads a note about more items as content past the crop edge
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+Error: bun /tmp/harness-snapshot-Cu9C6a/source/src/index.ts plan page ExamplePage --json failed with 1
+
+Plan model: data claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"data","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.006804990750000002}
+Plan model: main claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"main","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0013952974333333334}
+Plan model: shared claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"shared","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.001557440516666664}
+Plan model: elements-0 claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"elements-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0012874295500000016}
+Plan model: elements-0 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"elements-0","attempt":2,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0015347461333333362}
+Plan model: vision-check-0-0 claude-haiku-5-5 (high)
+Plan model receipt: {"stage":"vision-check-0-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-haiku-5-5","model":"claude-haiku-5-5","effort":"high","costUsd":0,"minutes":0.0017088367833333299}
+Plan model: elements-1 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"elements-1","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0016029812666666658}
+Plan model: elements-1 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"elements-1","attempt":2,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.0013347309166666644}
+Plan model: vision-check-1-0 claude-sonnet-5-5 (medium)
+Plan model receipt: {"stage":"vision-check-1-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-sonnet-5-5","model":"claude-sonnet-5-5","effort":"medium","costUsd":0,"minutes":0.0013257907333333301}
+Plan model: elements-2 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"elements-2","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.001537312083333336}
+Plan model: vision-check-2-0 claude-opus-5-5 (high)
+Plan model receipt: {"stage":"vision-check-2-0","attempt":1,"routingRow":"model-status.md PLAN STEPS / claude-opus-5-5","model":"claude-opus-5-5","effort":"high","costUsd":0,"minutes":0.006595239000000007}
+Error: Visual verification failed: ExamplePage — Reads a note about more items as content past the crop edge; Message actions — Reads a note about more items as content past the crop edge
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ test/build-command.test.ts:52:6
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  19:50:18
+   Duration  19.20s (transform 199ms, setup 255ms, collect 45ms, tests 13.63s, environment 0ms, prepare 50ms)
+
