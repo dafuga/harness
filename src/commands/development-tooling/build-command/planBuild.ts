@@ -30,12 +30,8 @@ function entry(manifest: ComponentManifest): ContractEntry {
 }
 
 /** Map the declared source revision for a reviewed request, or use the current commit. */
-export async function planBuild(kind: BuildKind, name: string, root = process.cwd(), budget = 5) {
+export async function planBuild(kind: BuildKind, name: string, root = process.cwd()) {
 	const base = await CommitTreeAdapter.open(root, 'HEAD');
-	if (kind === 'page') {
-		const { generateDesignPlan } = await import('./generateDesignPlan');
-		return generateDesignPlan(name, root, base, budget);
-	}
 	return inventoryPlan(kind, name, root, base);
 }
 

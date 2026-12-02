@@ -2,6 +2,9 @@
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
+import { savePageDesign } from './build-command/pageDesignManifest';
+import { generateDesignPlan } from './build-command/generateDesignPlan';
+import { formatDesignOnlyPlan } from './build-command/designOnlyPlan';
 import { approvedBuildDesign } from './build-command/approvedBuildDesign';
 import { formatBuildPlan } from './build-command/buildOutput';
 import { planBuild } from './build-command/planBuild';
@@ -74,12 +77,34 @@ export class BuildCommand {
 			const budget = Number(options.budgetUsd ?? 5);
 			if (!Number.isFinite(budget) || budget <= 0)
 				throw new ExpectedCliError('Plan budget must be positive.');
-			const plan = await planBuild(kind, name, process.cwd(), budget);
+			if (kind === 'page') {
+				const plan = await generateDesignPlan(name, process.cwd(), budget);
+				return detailed ? plan : formatDesignOnlyPlan(plan);
+			}
+			const plan = await planBuild(kind, name, process.cwd());
 			return detailed ? plan : formatBuildPlan(plan);
 		}
 		if (this.offline(options)) return startBuild(kind, name, options);
 		if (options.design) {
 			const approved = await approvedBuildDesign(kind, name);
+			if (approved && kind === 'page') {
+				const saved = await savePageDesign(process.cwd(), name, approved.design);
+				if (detailed)
+					return {
+						mode: 'design',
+						status: 'approved',
+						generation: 'skipped',
+						costUsd: 0,
+						...saved
+					};
+				return [
+					name + ' — approved design',
+					'Artboard | Picture',
+					'--- | ---',
+					...saved.artboards.map((a) => a.name + ' | ' + a.path),
+					'Saved manifest ' + saved.manifest
+				].join('\n');
+			}
 			if (approved && !detailed) return formatBuildPlan(await planBuild(kind, name), approved);
 			if (approved)
 				return { mode: 'design', status: 'review', generation: 'skipped', costUsd: 0, ...approved };

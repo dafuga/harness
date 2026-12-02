@@ -2,57 +2,65 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createHash } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import type { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
-import { ExpectedCliError } from '../../../core/errors';
-import { toKebabCase } from '../../../helpers/strings/case';
-import { designPlanCatalog } from './designPlanCatalog';
-import { findPlanArtboard, inspectPlanBoard, type PlanNode } from './designPlanArtboard';
-import { proposeDesignPlan, type ProposalInput } from './designPlanProposal';
-import { bindParts, bindData } from './designPlanBindings';
-import { renderPlan } from './planBuild';
+import { inspectPlanBoard } from './designPlanArtboard';
+import { savePicture } from './designPlanPictures';
+import { runDesignStages } from './designPlanStages';
+import { readPageDesign } from './pageDesignManifest';
 
-type Board = NonNullable<Awaited<ReturnType<typeof findPlanArtboard>>>;
-type Frame = {
-	name: string;
-	root: string;
-	revision: string;
-	board: Board;
-	catalog: ProposalInput['catalog'];
-};
-type Measured = Awaited<ReturnType<typeof proposeDesignPlan>>;
-
-export async function generateDesignPlan(
-	name: string,
-	root: string,
-	base: CommitTreeAdapter,
-	budget: number
+type Design = Awaited<ReturnType<typeof readPageDesign>>;
+async function capture(
+	page: Page,
+	design: Design,
+	items: Design['artboards'],
+	prefix: string,
+	run: string
 ) {
-	const board = await findPlanArtboard(base, name);
-	if (!board) throw new ExpectedCliError('No matching committed design artboard for ' + name);
-	const catalog = await designPlanCatalog(root, name, base, board.title);
-	const frame = { name, root, revision: base.revision, board, catalog };
+	const pictures = [];
+	for (const [i, item] of items.entries()) {
+		await page.setContent(await design.tree.read(item.path), { waitUntil: 'load' });
+		const size = await page
+			.locator('meta[name="artboard-size"]')
+			.first()
+			.getAttribute('content', { timeout: 1000 })
+			.catch(() => null);
+		const bounds = /^(\d{2,4})x(\d{2,4})$/i.exec(size ?? '');
+		await page.setViewportSize(
+			bounds
+				? { width: Number(bounds[1]), height: Number(bounds[2]) }
+				: { width: 1440, height: 900 }
+		);
+		const image = await page.screenshot({ animations: 'disabled' });
+		pictures.push(await savePicture(run, prefix + '-' + i + '.png', item.name, image));
+	}
+	return pictures;
+}
+export async function generateDesignPlan(name: string, root: string, budget: number) {
+	const design = await readPageDesign(root, name);
+	const folder = join(root, 'output/build-plans', encodeURIComponent(name));
+	await mkdir(folder, { recursive: true });
+	const run = await mkdtemp(join(folder, 'run-'));
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-plan-model-'));
 	try {
-		return await inspectPlanBoard(root, board.html, async (page, nodes) => {
-			const folder = join(root, 'output/build-plans', toKebabCase(name));
-			await mkdir(folder, { recursive: true });
-			const run = await mkdtemp(join(folder, 'run-'));
-			const input = {
-				name,
-				nodes: nodes.map(({ selector: _selector, ...node }) => node),
-				catalog,
-				cwd,
-				budget
+		return await inspectPlanBoard(root, '<html></html>', async (page) => {
+			const boards = await capture(page, design, design.artboards, 'artboard', run);
+			const library = await capture(page, design, design.library, 'library', run);
+			const stages = await runDesignStages({ name, cwd, budget }, page, run, { boards, library });
+			const result = designResult(name, design, stages, relative(root, run));
+			const inputs = {
+				manifest: design.manifest,
+				artboards: design.artboards,
+				library: design.library
 			};
-			const measured = await proposeAndValidate(input, nodes.length, run);
-			const crops = await captureParts(page, nodes, measured, run);
-			const result = renderGenerated(frame, measured, run);
 			await writeFile(
 				join(run, 'run.json'),
 				JSON.stringify(
-					{ result, proposal: measured.proposal, crops, attempts: measured.attempts },
+					{
+						result,
+						inputs,
+						proposal: { data: stages.data, main: stages.main, shared: stages.shared },
+						crops: result.pictures
+					},
 					null,
 					2
 				) + '\n'
@@ -63,98 +71,47 @@ export async function generateDesignPlan(
 		await rm(cwd, { recursive: true, force: true });
 	}
 }
-
-async function proposeAndValidate(input: ProposalInput, count: number, run: string) {
-	const attempts: Measured['measurement'][] = [];
-	let feedback = '',
-		cost = 0;
-	for (let i = 0; i < 2; i++) {
-		const next = await proposeDesignPlan({ ...input, budget: input.budget - cost, feedback });
-		attempts.push(next.measurement);
-		cost += next.measurement.costUsd;
-		await writeFile(
-			join(run, 'proposal-' + (i + 1) + '.json'),
-			JSON.stringify(next, null, 2) + '\n'
-		);
-		try {
-			const bindings = bindParts(next.proposal, input.catalog, count);
-			return {
-				...next,
-				bindings,
-				attempts,
-				measurement: {
-					...next.measurement,
-					costUsd: cost,
-					minutes: attempts.reduce((sum, a) => sum + a.minutes, 0)
-				}
-			};
-		} catch (err) {
-			if (!(err instanceof ExpectedCliError) || i === 1 || cost >= input.budget) throw err;
-			feedback = err.message;
-			console.error('Retrying the same model after validation failed: ' + feedback);
-		}
-	}
-	throw new ExpectedCliError('No validated plan within budget.');
-}
-
-type Validated = Awaited<ReturnType<typeof proposeAndValidate>>;
-async function captureParts(
-	page: Page,
-	nodes: PlanNode[],
-	{ proposal, bindings }: Validated,
-	run: string
+function designResult(
+	name: string,
+	design: Design,
+	stages: Awaited<ReturnType<typeof runDesignStages>>,
+	imageFolder: string
 ) {
-	const crops = [];
-	for (const [i, p] of proposal.parts.entries()) {
-		const id = bindings.ids[i],
-			image = bindings.parts[id].image,
-			element = nodes[p.node];
-		const { selector } = element;
-		const bytes = await page.locator(selector).screenshot({ path: join(run, image) });
-		crops.push({
-			id,
-			image,
-			selector,
-			element,
-			sha256: createHash('sha256').update(bytes).digest('hex')
-		});
-	}
-	return crops;
-}
-
-function renderGenerated(
-	{ name, root, revision, board, catalog }: Frame,
-	{ proposal, measurement, bindings }: Validated,
-	run: string
-) {
-	const data = bindData(proposal, catalog);
-	const info = {
-		folder: relative(root, run),
-		artboard: board.path,
-		sourceRevision: catalog.tree.revision,
-		designRevision: revision,
-		parts: bindings.parts,
-		data,
-		visiblePictures: new Set(Object.values(bindings.parts).map((p) => p.image)),
-		imageBase: run
+	const { data, main, shared, crops, steps } = stages;
+	const pictures = crops.map(({ bytes: _, ...p }) => p);
+	const picture = new Map(pictures.map((p) => [p.name, p.file]));
+	const generation = {
+		steps,
+		minutes: steps.reduce((sum, s) => sum + s.minutes, 0),
+		costUsd: steps.reduce((sum, s) => sum + s.costUsd, 0),
+		artboard: design.artboards[0].path,
+		artboardBlob: design.artboards[0].blob
 	};
-	const plan = renderPlan({
-		kind: 'page',
+	return {
+		mode: 'plan',
+		basis: 'approved design',
 		name,
-		base: revision,
-		source: catalog.tree.revision,
-		target: catalog.target,
-		entries: catalog.entries,
-		scope: new Set(bindings.ids),
-		declared: bindings.ids.filter((_, i) => proposal.parts[i].status !== 'reuse'),
-		approvedInput: false,
-		details: info
-	});
-	const result = {
-		...plan,
-		costUsd: measurement.costUsd,
-		generation: { ...measurement, artboard: board.path, artboardBlob: board.blob },
-		imageBase: run
+		designRevision: design.revision,
+		approvalItem: design.approvalItem,
+		imageFolder,
+		pictures,
+		generation,
+		main: [
+			{ name, description: 'The complete approved page.', usedBy: [], image: crops[0].file },
+			...main.sections.map((p) => ({
+				name: p.name,
+				description: p.description,
+				usedBy: [name],
+				image: picture.get(p.name)!
+			}))
+		],
+		shared: shared.components.map((p) => ({
+			name: p.name,
+			description: p.description,
+			usedBy: p.usedBy,
+			designMatch: p.library || null,
+			image: picture.get(p.name)!
+		})),
+		data: data.data.map((d) => ({ ...d, status: 'Implied by design' }))
 	};
-	return result;
 }

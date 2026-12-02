@@ -43,6 +43,7 @@ type DesignCall = {
 	effort: string;
 	budget: number;
 	prompt: string;
+	images?: Buffer[];
 	schema: z.ZodType;
 	signal: AbortSignal;
 };
@@ -55,7 +56,25 @@ export async function structuredDesignCall(cwd: string, request: DesignCall) {
 		model,
 		intelligence,
 		cwd,
-		prompt: request.prompt,
+		prompt: request.images?.length
+			? JSON.stringify({
+					type: 'user',
+					message: {
+						role: 'user',
+						content: [
+							{ type: 'text', text: request.prompt },
+							...request.images.map((bytes) => ({
+								type: 'image',
+								source: {
+									type: 'base64',
+									media_type: bytes[0] === 0xff ? 'image/jpeg' : 'image/png',
+									data: bytes.toString('base64')
+								}
+							}))
+						]
+					}
+				}) + '\n'
+			: request.prompt,
 		signal: request.signal
 	});
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
@@ -109,6 +128,7 @@ function designCommand(request: DesignCall) {
 		'claude',
 		'-p',
 		'--verbose',
+		...(request.images?.length ? ['--input-format', 'stream-json'] : []),
 		'--output-format',
 		'stream-json',
 		'--model',

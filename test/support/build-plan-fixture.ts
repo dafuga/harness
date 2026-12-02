@@ -47,17 +47,32 @@ export async function writeModelFixture(root: string) {
 	await writeFile(
 		join(bin, 'claude'),
 		`#!/usr/bin/env bun
-const prompt=await Bun.stdin.text();
+const raw=await Bun.stdin.text();
+const blocks=raw.startsWith('{')?JSON.parse(raw).message.content:[];
+const prompt=blocks[0]?.text??raw;
 const line=prefix=>JSON.parse(prompt.split('\\n').find(l=>l.startsWith(prefix)).split(': ').slice(1).join(': '));
-const list=line('Component catalog:');
-const elements=line('Design nodes');
-const label=elements.find(n=>n.tag==='button')?.label;
-if(!label || prompt.includes('HAND_AUTHORED_CANARY')) process.exit(3);
 const model=process.argv[process.argv.indexOf('--model')+1];
+if(prompt.includes('HAND_AUTHORED_CANARY'))process.exit(3);
+let output;
+if(prompt.startsWith('Step 1.')){
+ if(blocks.length)process.exit(4);
+ output={data:line('Data catalog:').map(([i,name])=>({unit:String(i),name,description:'Data used by the example page.',status:'reuse',usedBy:['Example page']}))};
+}else{
+ const elements=line('Design nodes');
+ const list=line('Component catalog:');
+ const label=elements.find(n=>n.tag==='button')?.label;
+ if(!label || !line('Step 1 result:').data.length || blocks.slice(1).some(b=>!['image/png','image/jpeg'].includes(b.source.media_type)||!Buffer.from(b.source.data,'base64').length))process.exit(5);
+ if(prompt.startsWith('Step 2.')){
+  if(blocks.length!==2)process.exit(6);
+  output={parts:[{name:'Example page',node:0,existing:String(list.find(a=>a[1]==='ExamplePage')[0]),role:'page',status:'adapt',change:'Show available action.',uses:['Actions section']},
+  {name:'Actions section',node:1,existing:'',role:'section',status:'build',change:'Group available actions.',uses:[]}]};
+ }else{
+  if(line('Step 2 result:').parts.length!==2 || blocks.length!==3 || line('Crop order:').length!==2)process.exit(7);
+  output={parts:[{name:label,node:elements.find(n=>n.tag==='button').i,existing:'',role:'shared',status:'build',change:'Activate the displayed action.',parents:['Actions section']}]};
+ }
+}
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
-const parts=[{name:'Example page',node:0,existing:String(list.find(a=>a[1]==='ExamplePage')[0]),role:'page',status:'adapt',change:'Show available action.',uses:[label]},
-{name:label,node:1,existing:'',role:'shared',status:'build',change:'Activate the displayed action.',uses:[]}];
-console.log(JSON.stringify({type:'result',structured_output:{parts,data:[]},total_cost_usd:0,modelUsage:{[model]:{}}}));
+console.log(JSON.stringify({type:'result',structured_output:output,total_cost_usd:0,modelUsage:{[model]:{}}}));
 `,
 		{ mode: 0o755 }
 	);
@@ -70,5 +85,8 @@ export async function seedArtboard(root: string, label: string) {
 		join(root, 'designs/example/canvas.json'),
 		JSON.stringify({ artboards: [{ file: 'Example.html', title: 'Example (web)' }] })
 	);
-	await writeFile(join(root, artboard), '<main><button>' + label + '</button></main>');
+	await writeFile(
+		join(root, artboard),
+		'<main><section><button>' + label + '</button></section></main>'
+	);
 }

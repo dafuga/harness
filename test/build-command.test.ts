@@ -56,9 +56,10 @@ test(
 				expect.objectContaining({ id: row, status: 'existing' })
 			);
 			const saved = JSON.parse(await readFile(join(root, result.imageFolder, 'run.json'), 'utf8'));
+			await checkReceipts(root, result.imageFolder, saved.result.generation.steps);
 			const picture = saved.crops.find(
 				(c: { element: { label: string }; id: string }) =>
-					c.element.label === 'First action' && c.id !== page
+					c.element.label === 'First action' && c.id === 'component.first-action'
 			);
 			expect(picture.selector).toMatch(/button$/);
 			expect(
@@ -83,3 +84,14 @@ test(
 		}),
 	45000
 );
+
+async function checkReceipts(root: string, folder: string, steps: { stage: string }[]) {
+	expect(steps.map((s: { stage: string }) => s.stage)).toEqual(['data', 'main', 'shared']);
+	for (const stage of ['data', 'main', 'shared']) {
+		const receipt = JSON.parse(
+			await readFile(join(root, folder, 'step-' + stage + '-1.json'), 'utf8')
+		);
+		expect(receipt.validation).toBe('passed');
+		expect(receipt.measurement).toMatchObject({ stage, attempt: 1, costUsd: 0 });
+	}
+}
