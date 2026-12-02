@@ -1,0 +1,1265 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Capture pictured parts",
+        "executor": "code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check final plan",
+        "executor": "code"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubListDetailPage",
+    "designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+    "approvalItem": "rkvbena0rh",
+    "imageFolder": "output/build-plans/HubListDetailPage/run-pf4YtO",
+    "pictures": [
+      {
+        "name": "HubListDetailPage",
+        "file": "artboard-0.png",
+        "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "main-0.png",
+        "sha256": "5fef7449fe2f7f8f8a04076ba0aa335fe86baf63fd0b2be999a5879590ce1784",
+        "width": 1172,
+        "height": 123,
+        "x": 250,
+        "y": 12
+      },
+      {
+        "name": "To do",
+        "file": "main-1.png",
+        "sha256": "d58ae911c67ec409bfc3b44619744f34e6cab3090a33c55372bdae688f9efdf1",
+        "width": 743,
+        "height": 483,
+        "x": 250,
+        "y": 158
+      },
+      {
+        "name": "Done",
+        "file": "main-2.png",
+        "sha256": "e3e02f73f1828bd604859e04f8803f8ae15e3c7bcefa8b5307f0b48e04fcd897",
+        "width": 743,
+        "height": 183,
+        "x": 250,
+        "y": 647
+      },
+      {
+        "name": "Progress",
+        "file": "main-3.png",
+        "sha256": "0e94626697e8d2e1ad2e8023683be8bf9f0df9dfa82e9beef1ba753dd6617d92",
+        "width": 416,
+        "height": 145,
+        "x": 1006,
+        "y": 158
+      },
+      {
+        "name": "List settings panel",
+        "file": "main-4.png",
+        "sha256": "a3d99e66271010e27e63d8a21d4a4412d5d413b628254c1f304fb2d45c9cff87",
+        "width": 416,
+        "height": 169,
+        "x": 1006,
+        "y": 314
+      },
+      {
+        "name": "Agents that can add",
+        "file": "main-5.png",
+        "sha256": "4510670a31a5b9cbe888fd9cc608e718aeba07b36eaf1bc49e29d259707ef079",
+        "width": 416,
+        "height": 178,
+        "x": 1006,
+        "y": 506
+      },
+      {
+        "name": "Breadcrumb",
+        "file": "shared-0.png",
+        "sha256": "7450adfdf0b7bcdbd3407b6843d62ea2804962ef8067fc41c6a328a16c447ec0",
+        "width": 422,
+        "height": 19,
+        "x": 250,
+        "y": 18
+      },
+      {
+        "name": "List meta line",
+        "file": "shared-1.png",
+        "sha256": "9a0e5aba79180637af8f3eae678f7a9754c4ba33013fd521bea603c167db931c",
+        "width": 422,
+        "height": 17,
+        "x": 250,
+        "y": 98
+      },
+      {
+        "name": "Header action buttons",
+        "file": "shared-2.png",
+        "sha256": "567a38779f1decbafc9c57207caaeb5cb0a2914fc0f09e03b8365823ab6ffe41",
+        "width": 237,
+        "height": 34,
+        "x": 1181,
+        "y": 87
+      },
+      {
+        "name": "Add item row",
+        "file": "shared-3.png",
+        "sha256": "caf2616a68adce2be594c9df4c8f6298804894b6af611609143132e2e15dbebb",
+        "width": 715,
+        "height": 74,
+        "x": 264,
+        "y": 278
+      },
+      {
+        "name": "List item row",
+        "file": "shared-4.png",
+        "sha256": "f0a01cf29c9099427e110bd26c4518332835887ac3326a276aa8c355a39a5515",
+        "width": 715,
+        "height": 79,
+        "x": 264,
+        "y": 360
+      },
+      {
+        "name": "Clear done link",
+        "file": "shared-5.png",
+        "sha256": "7dc531a37323446a63815f27d550e9a5743b1be7924f57a7583ce2228632591f",
+        "width": 105,
+        "height": 30,
+        "x": 888,
+        "y": 654
+      },
+      {
+        "name": "Show more link",
+        "file": "shared-6.png",
+        "sha256": "9f4e24351b1f3ac21d84e6fd5e2aff9df6b5b013a1f93aacd25c90597a624b64",
+        "width": 105,
+        "height": 22,
+        "x": 272,
+        "y": 808
+      },
+      {
+        "name": "Progress bar",
+        "file": "shared-7.png",
+        "sha256": "dd43e1b748610e7c5f96d6492da26ba9fc99f500c76cfed3bbf74b42c4239641",
+        "width": 384,
+        "height": 15,
+        "x": 1022,
+        "y": 236
+      },
+      {
+        "name": "Change link",
+        "file": "shared-8.png",
+        "sha256": "0d2288fa5d74c63cdd974e1f90d2e8f85aeab6731b2f0314a959dfc8e2023e62",
+        "width": 113,
+        "height": 25,
+        "x": 1301,
+        "y": 322
+      },
+      {
+        "name": "Toggle setting row",
+        "file": "shared-9.png",
+        "sha256": "dc38754cc72775d6fb1a1466644667adbcc58b617cef0972de9a8b7b7864e3e1",
+        "width": 416,
+        "height": 53,
+        "x": 1006,
+        "y": 356
+      },
+      {
+        "name": "Agent chip",
+        "file": "shared-10.png",
+        "sha256": "baf4c3022948ef8bbfb37b7cc013caa67d028c04592ce104b62d41820d0db447",
+        "width": 117,
+        "height": 49,
+        "x": 1018,
+        "y": 543
+      },
+      {
+        "name": "Add an agent button",
+        "file": "shared-11.png",
+        "sha256": "6aab5f9525eb4f96f4e8745a2c0077f33a8c9c4a590128ac65d17dd2df102fab",
+        "width": 134,
+        "height": 49,
+        "x": 1280,
+        "y": 543
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028155000000000003,
+          "minutes": 0.43817533275,
+          "usage": {
+            "input_tokens": 1910,
+            "output_tokens": 5249,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027579,
+          "minutes": 0.3907858821,
+          "usage": {
+            "input_tokens": 3889,
+            "output_tokens": 4738,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0095049,
+          "minutes": 1.3097355235166666,
+          "usage": {
+            "input_tokens": 4624,
+            "output_tokens": 18085,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.03413,
+          "minutes": 0.32145667535000005,
+          "usage": {
+            "input_tokens": 4665,
+            "output_tokens": 2480,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.4601534137166663,
+      "costUsd": 0.0492083,
+      "artboard": "designs/lists/ListDesktop.html",
+      "artboardBlob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+    },
+    "main": [
+      {
+        "name": "HubListDetailPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page header",
+        "description": "Top band with the breadcrumb 'Lists / Groceries', the list meta line ('Personal list · 12 items · 7 left'), and the Edit list and Delete list buttons at the right.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "To do",
+        "description": "Main open-items card with the 'To do' heading and open count, the 'Add an item' text field with its Add button above the list, and the numbered open rows (checkbox, item name, meta line, New badge, drag handle, hover trash icon).",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Done",
+        "description": "Completed-items section below To do with the 'Done' heading and count, a Clear done action, checked rows with strikethrough text, and a 'Show 3 more' link at the bottom.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Progress",
+        "description": "Right-side card titled 'Progress' showing the summary '5 of 12 done', a progress bar, and the remaining count line ('7 left · last change ...').",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "List settings panel",
+        "description": "Right-side panel with stacked rows: Tracking (with a 'Change the rule' action), Show on Home (toggle with a short explanation), Due (date and time with a note about reminders and calendar), and Reminder (value with a note about when it is sent).",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Agents that can add",
+        "description": "Right-side card listing the agents allowed to add items as chips (Family, Chores), an 'Add an agent' action, and a short explanation of what agents can do with the list.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Breadcrumb",
+        "description": "Lists / Groceries path at the top left of the page header, showing the parent and current list name.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "List meta line",
+        "description": "Small secondary line reading Personal list · 12 items · 7 left.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Header action buttons",
+        "description": "Edit list outlined button with pencil icon and Delete list outlined button with red text, side by side at the right of the header.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Add item row",
+        "description": "Text field with the placeholder Add an item and a yellow Add button at its right.",
+        "usedBy": [
+          "To do"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "List item row",
+        "description": "Open item row with checkbox, item name, secondary meta line, optional New badge and a trailing handle or hover icon. In Done the same row shows a checked green box with struck-through text.",
+        "usedBy": [
+          "To do",
+          "Done"
+        ],
+        "decision": "adapt",
+        "designMatch": "List items",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Clear done link",
+        "description": "Underlined text action Clear done at the right of the Done heading.",
+        "usedBy": [
+          "Done"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Show more link",
+        "description": "Underlined text link Show 3 more at the bottom of the Done list.",
+        "usedBy": [
+          "Done"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Progress bar",
+        "description": "Thin rounded track with a green fill showing done versus total.",
+        "usedBy": [
+          "Progress"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Change link",
+        "description": "Small underlined text action at the right of a settings row header, such as Change the date.",
+        "usedBy": [
+          "List settings panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Toggle setting row",
+        "description": "Row with a bold label, a short explanation below and a green on switch at the right (Show on Home).",
+        "usedBy": [
+          "List settings panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Agent chip",
+        "description": "Rounded chip with a two-letter avatar, agent name and a remove x, for example Family and Chores.",
+        "usedBy": [
+          "Agents that can add"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Add an agent button",
+        "description": "Outlined pill button labelled Add an agent next to the agent chips.",
+        "usedBy": [
+          "Agents that can add"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-11.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "List identity and location",
+        "description": "Each list has a name (e.g., Groceries, Atlas release checklist) and sits under a Lists parent, shown as a breadcrumb. The list's scope is shown as a Personal list. The page needs the name and parent to show where the user is.",
+        "usedBy": [
+          "Desktop page header breadcrumb (Lists / Groceries)",
+          "Desktop page title",
+          "Mobile top bar title"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Item counts and progress",
+        "description": "The list tracks total items and how many are done, and shows the remainder (e.g., 5 of 12 done, 7 of 9 done, 7 left). The progress bar is a visual of done versus total. Without this data the progress summary cannot be shown.",
+        "usedBy": [
+          "Desktop Progress card (count and bar)",
+          "Mobile progress bar under the top bar"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Open items (To do)",
+        "description": "Each open item has text and a checkbox that marks it done. Open items are ordered and numbered, and the To do heading shows how many are open. The list needs an ordered set of unfinished items.",
+        "usedBy": [
+          "Desktop To do section",
+          "Mobile open-item list"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Item provenance",
+        "description": "Each item records who added it (a family member or an agent such as Family, Chores, or Atlas) and when (e.g., 18:36, Mon 30 Nov). This is shown as a secondary line under the item name.",
+        "usedBy": [
+          "Desktop item rows (meta line under item name)",
+          "Mobile item rows (meta line under item name)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Recently added marker",
+        "description": "Some items carry a New badge, which distinguishes recently added items from older ones. The data needs a flag or timestamp that drives this badge.",
+        "usedBy": [
+          "Desktop item rows (New badge on Oat milk and Candles for Saturday)",
+          "Mobile item rows (New badge)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Item reordering",
+        "description": "Open items can be placed in an order. The visible drag handles and row numbers show that position is stored and can be changed by the user.",
+        "usedBy": [
+          "Desktop To do rows (row numbers)",
+          "Mobile open-item rows (drag handles)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Item removal from a row",
+        "description": "A single item can be removed from the list. A trash icon appears on the hovered row (Olive oil) on desktop.",
+        "usedBy": [
+          "Desktop To do row hover action"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Completed items (Done)",
+        "description": "Checked items are kept in a separate Done section with a count, shown with strikethrough. The section has a limited visible set with a Show N more control (e.g., Show 3 more), so the page needs both the full done set and a way to expand it.",
+        "usedBy": [
+          "Desktop Done section (count, checked rows, Show 3 more)",
+          "Mobile Done section (count and checked rows)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Clear done action",
+        "description": "Completed items can be cleared in one action, so the page needs a bulk action that acts on the Done set.",
+        "usedBy": [
+          "Desktop Done section header (Clear done)",
+          "Mobile Done section header (Clear done)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Add an item",
+        "description": "A text field with the placeholder Add an item, and an Add button, let the user create a new open item. On mobile this sits as a fixed bar at the bottom of the screen.",
+        "usedBy": [
+          "Desktop add row above To do items",
+          "Mobile sticky bottom add bar"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Due date and time",
+        "description": "The list has a due date and time (e.g., Sat 5 Dec, 10:00). The Due card says the due time is applied to reminders and the calendar, so the due value feeds those.",
+        "usedBy": [
+          "Desktop Due card",
+          "Mobile due chip under the progress bar"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Reminder timing",
+        "description": "The list has a reminder value that is separate from the due time (e.g., Fri 4 Dec, 10:00, or At the due time). The Reminder row shows when the user is reminded.",
+        "usedBy": [
+          "Desktop Reminder row in the side panel"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Home placement and progress visibility",
+        "description": "The list can be shown or hidden on the Home screen, controlled by a Show on Home toggle. When shown, its progress appears on the Home card. The mobile view shows the On Home status as a chip.",
+        "usedBy": [
+          "Desktop Show on Home toggle card",
+          "Mobile On Home chip"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Tracking rule",
+        "description": "The list is linked to a tracking rule, shown in the Tracking card with a Change the rule action. The design does not show the rule's contents, only that a rule exists and can be changed.",
+        "usedBy": [
+          "Desktop Tracking card (Change the rule)",
+          "Mobile Tracking link"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Agents allowed to add items",
+        "description": "Agents (e.g., Family, Chores, Atlas) can be granted permission to add items to the list. The panel lists the current agents, offers an Add an agent action, and includes a short explanation of what those agents can do with the list.",
+        "usedBy": [
+          "Desktop Agents that can add card"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "List-level actions",
+        "description": "The list can be edited or deleted as a whole.",
+        "usedBy": [
+          "Desktop page header Edit list button",
+          "Desktop page header Delete list button",
+          "Mobile top bar overflow menu (contents not visible in the picture)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Back navigation (mobile)",
+        "description": "On mobile, a back control returns the user from the list to the Lists area, so the page needs a parent route.",
+        "usedBy": [
+          "Mobile top bar back arrow"
+        ],
+        "status": "Implied by design"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "pictures": 19,
+    "main": 7,
+    "shared": 12,
+    "behaviors": 17,
+    "chargedAttempts": 4
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubListDetailPage.json",
+    "artboards": [
+      {
+        "name": "A list: add, tick, reorder and delete items (web)",
+        "path": "designs/lists/ListDesktop.html",
+        "blob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+      },
+      {
+        "name": "A work list an agent keeps up to date (Mac)",
+        "path": "designs/lists/ListMac.html",
+        "blob": "684c9de658103e5552f242342426016e5c8475f7"
+      },
+      {
+        "name": "A list on iPhone: add at the bottom, tick with one tap",
+        "path": "designs/lists/ListPhone.html",
+        "blob": "c85dd121248020ffd5118d049821e6fbcac5f19f"
+      }
+    ],
+    "library": [
+      {
+        "name": "List card",
+        "path": "designs/lists/ListCardStates.html",
+        "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+      },
+      {
+        "name": "List items",
+        "path": "designs/lists/ListItemStates.html",
+        "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+      },
+      {
+        "name": "Agent-kept rows",
+        "path": "designs/lists/AgentRowStates.html",
+        "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+      },
+      {
+        "name": "Refresh states and the live card on the Lists page",
+        "path": "designs/lists/RefreshStates.html",
+        "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+      },
+      {
+        "name": "Live list on Home, on Scheduled and as a session card",
+        "path": "designs/lists/LiveCardStates.html",
+        "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "List identity and location",
+          "description": "Each list has a name (e.g., Groceries, Atlas release checklist) and sits under a Lists parent, shown as a breadcrumb. The list's scope is shown as a Personal list. The page needs the name and parent to show where the user is.",
+          "usedBy": [
+            "Desktop page header breadcrumb (Lists / Groceries)",
+            "Desktop page title",
+            "Mobile top bar title"
+          ]
+        },
+        {
+          "name": "Item counts and progress",
+          "description": "The list tracks total items and how many are done, and shows the remainder (e.g., 5 of 12 done, 7 of 9 done, 7 left). The progress bar is a visual of done versus total. Without this data the progress summary cannot be shown.",
+          "usedBy": [
+            "Desktop Progress card (count and bar)",
+            "Mobile progress bar under the top bar"
+          ]
+        },
+        {
+          "name": "Open items (To do)",
+          "description": "Each open item has text and a checkbox that marks it done. Open items are ordered and numbered, and the To do heading shows how many are open. The list needs an ordered set of unfinished items.",
+          "usedBy": [
+            "Desktop To do section",
+            "Mobile open-item list"
+          ]
+        },
+        {
+          "name": "Item provenance",
+          "description": "Each item records who added it (a family member or an agent such as Family, Chores, or Atlas) and when (e.g., 18:36, Mon 30 Nov). This is shown as a secondary line under the item name.",
+          "usedBy": [
+            "Desktop item rows (meta line under item name)",
+            "Mobile item rows (meta line under item name)"
+          ]
+        },
+        {
+          "name": "Recently added marker",
+          "description": "Some items carry a New badge, which distinguishes recently added items from older ones. The data needs a flag or timestamp that drives this badge.",
+          "usedBy": [
+            "Desktop item rows (New badge on Oat milk and Candles for Saturday)",
+            "Mobile item rows (New badge)"
+          ]
+        },
+        {
+          "name": "Item reordering",
+          "description": "Open items can be placed in an order. The visible drag handles and row numbers show that position is stored and can be changed by the user.",
+          "usedBy": [
+            "Desktop To do rows (row numbers)",
+            "Mobile open-item rows (drag handles)"
+          ]
+        },
+        {
+          "name": "Item removal from a row",
+          "description": "A single item can be removed from the list. A trash icon appears on the hovered row (Olive oil) on desktop.",
+          "usedBy": [
+            "Desktop To do row hover action"
+          ]
+        },
+        {
+          "name": "Completed items (Done)",
+          "description": "Checked items are kept in a separate Done section with a count, shown with strikethrough. The section has a limited visible set with a Show N more control (e.g., Show 3 more), so the page needs both the full done set and a way to expand it.",
+          "usedBy": [
+            "Desktop Done section (count, checked rows, Show 3 more)",
+            "Mobile Done section (count and checked rows)"
+          ]
+        },
+        {
+          "name": "Clear done action",
+          "description": "Completed items can be cleared in one action, so the page needs a bulk action that acts on the Done set.",
+          "usedBy": [
+            "Desktop Done section header (Clear done)",
+            "Mobile Done section header (Clear done)"
+          ]
+        },
+        {
+          "name": "Add an item",
+          "description": "A text field with the placeholder Add an item, and an Add button, let the user create a new open item. On mobile this sits as a fixed bar at the bottom of the screen.",
+          "usedBy": [
+            "Desktop add row above To do items",
+            "Mobile sticky bottom add bar"
+          ]
+        },
+        {
+          "name": "Due date and time",
+          "description": "The list has a due date and time (e.g., Sat 5 Dec, 10:00). The Due card says the due time is applied to reminders and the calendar, so the due value feeds those.",
+          "usedBy": [
+            "Desktop Due card",
+            "Mobile due chip under the progress bar"
+          ]
+        },
+        {
+          "name": "Reminder timing",
+          "description": "The list has a reminder value that is separate from the due time (e.g., Fri 4 Dec, 10:00, or At the due time). The Reminder row shows when the user is reminded.",
+          "usedBy": [
+            "Desktop Reminder row in the side panel"
+          ]
+        },
+        {
+          "name": "Home placement and progress visibility",
+          "description": "The list can be shown or hidden on the Home screen, controlled by a Show on Home toggle. When shown, its progress appears on the Home card. The mobile view shows the On Home status as a chip.",
+          "usedBy": [
+            "Desktop Show on Home toggle card",
+            "Mobile On Home chip"
+          ]
+        },
+        {
+          "name": "Tracking rule",
+          "description": "The list is linked to a tracking rule, shown in the Tracking card with a Change the rule action. The design does not show the rule's contents, only that a rule exists and can be changed.",
+          "usedBy": [
+            "Desktop Tracking card (Change the rule)",
+            "Mobile Tracking link"
+          ]
+        },
+        {
+          "name": "Agents allowed to add items",
+          "description": "Agents (e.g., Family, Chores, Atlas) can be granted permission to add items to the list. The panel lists the current agents, offers an Add an agent action, and includes a short explanation of what those agents can do with the list.",
+          "usedBy": [
+            "Desktop Agents that can add card"
+          ]
+        },
+        {
+          "name": "List-level actions",
+          "description": "The list can be edited or deleted as a whole.",
+          "usedBy": [
+            "Desktop page header Edit list button",
+            "Desktop page header Delete list button",
+            "Mobile top bar overflow menu (contents not visible in the picture)"
+          ]
+        },
+        {
+          "name": "Back navigation (mobile)",
+          "description": "On mobile, a back control returns the user from the list to the Lists area, so the page needs a parent route.",
+          "usedBy": [
+            "Mobile top bar back arrow"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page header",
+          "description": "Top band with the breadcrumb 'Lists / Groceries', the list meta line ('Personal list · 12 items · 7 left'), and the Edit list and Delete list buttons at the right.",
+          "box": {
+            "left": 174,
+            "top": 14,
+            "right": 987,
+            "bottom": 149
+          }
+        },
+        {
+          "name": "To do",
+          "description": "Main open-items card with the 'To do' heading and open count, the 'Add an item' text field with its Add button above the list, and the numbered open rows (checkbox, item name, meta line, New badge, drag handle, hover trash icon).",
+          "box": {
+            "left": 174,
+            "top": 176,
+            "right": 689,
+            "bottom": 712
+          }
+        },
+        {
+          "name": "Done",
+          "description": "Completed-items section below To do with the 'Done' heading and count, a Clear done action, checked rows with strikethrough text, and a 'Show 3 more' link at the bottom.",
+          "box": {
+            "left": 174,
+            "top": 719,
+            "right": 689,
+            "bottom": 922
+          }
+        },
+        {
+          "name": "Progress",
+          "description": "Right-side card titled 'Progress' showing the summary '5 of 12 done', a progress bar, and the remaining count line ('7 left · last change ...').",
+          "box": {
+            "left": 699,
+            "top": 176,
+            "right": 987,
+            "bottom": 336
+          }
+        },
+        {
+          "name": "List settings panel",
+          "description": "Right-side panel with stacked rows: Tracking (with a 'Change the rule' action), Show on Home (toggle with a short explanation), Due (date and time with a note about reminders and calendar), and Reminder (value with a note about when it is sent).",
+          "box": {
+            "left": 699,
+            "top": 349,
+            "right": 987,
+            "bottom": 536
+          }
+        },
+        {
+          "name": "Agents that can add",
+          "description": "Right-side card listing the agents allowed to add items as chips (Family, Chores), an 'Add an agent' action, and a short explanation of what agents can do with the list.",
+          "box": {
+            "left": 699,
+            "top": 563,
+            "right": 987,
+            "bottom": 759
+          }
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Breadcrumb",
+          "description": "Lists / Groceries path at the top left of the page header, showing the parent and current list name.",
+          "box": {
+            "left": 0,
+            "top": 50,
+            "right": 360,
+            "bottom": 200
+          },
+          "cropOf": "Page header",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "List meta line",
+          "description": "Small secondary line reading Personal list · 12 items · 7 left.",
+          "box": {
+            "left": 0,
+            "top": 700,
+            "right": 360,
+            "bottom": 830
+          },
+          "cropOf": "Page header",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Header action buttons",
+          "description": "Edit list outlined button with pencil icon and Delete list outlined button with red text, side by side at the right of the header.",
+          "box": {
+            "left": 795,
+            "top": 610,
+            "right": 996,
+            "bottom": 880
+          },
+          "cropOf": "Page header",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add item row",
+          "description": "Text field with the placeholder Add an item and a yellow Add button at its right.",
+          "box": {
+            "left": 20,
+            "top": 250,
+            "right": 980,
+            "bottom": 400
+          },
+          "cropOf": "To do",
+          "usedBy": [
+            "To do"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "List item row",
+          "description": "Open item row with checkbox, item name, secondary meta line, optional New badge and a trailing handle or hover icon. In Done the same row shows a checked green box with struck-through text.",
+          "box": {
+            "left": 20,
+            "top": 420,
+            "right": 980,
+            "bottom": 580
+          },
+          "cropOf": "To do",
+          "usedBy": [
+            "To do",
+            "Done"
+          ],
+          "decision": "adapt",
+          "library": "List items"
+        },
+        {
+          "name": "Clear done link",
+          "description": "Underlined text action Clear done at the right of the Done heading.",
+          "box": {
+            "left": 860,
+            "top": 40,
+            "right": 1000,
+            "bottom": 200
+          },
+          "cropOf": "Done",
+          "usedBy": [
+            "Done"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Show more link",
+          "description": "Underlined text link Show 3 more at the bottom of the Done list.",
+          "box": {
+            "left": 30,
+            "top": 880,
+            "right": 170,
+            "bottom": 1000
+          },
+          "cropOf": "Done",
+          "usedBy": [
+            "Done"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Progress bar",
+          "description": "Thin rounded track with a green fill showing done versus total.",
+          "box": {
+            "left": 40,
+            "top": 540,
+            "right": 960,
+            "bottom": 640
+          },
+          "cropOf": "Progress",
+          "usedBy": [
+            "Progress"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Change link",
+          "description": "Small underlined text action at the right of a settings row header, such as Change the date.",
+          "box": {
+            "left": 710,
+            "top": 50,
+            "right": 980,
+            "bottom": 190
+          },
+          "cropOf": "List settings panel",
+          "usedBy": [
+            "List settings panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Toggle setting row",
+          "description": "Row with a bold label, a short explanation below and a green on switch at the right (Show on Home).",
+          "box": {
+            "left": 0,
+            "top": 250,
+            "right": 1000,
+            "bottom": 560
+          },
+          "cropOf": "List settings panel",
+          "usedBy": [
+            "List settings panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent chip",
+          "description": "Rounded chip with a two-letter avatar, agent name and a remove x, for example Family and Chores.",
+          "box": {
+            "left": 30,
+            "top": 210,
+            "right": 310,
+            "bottom": 480
+          },
+          "cropOf": "Agents that can add",
+          "usedBy": [
+            "Agents that can add"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add an agent button",
+          "description": "Outlined pill button labelled Add an agent next to the agent chips.",
+          "box": {
+            "left": 660,
+            "top": 210,
+            "right": 980,
+            "bottom": 480
+          },
+          "cropOf": "Agents that can add",
+          "usedBy": [
+            "Agents that can add"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubListDetailPage",
+      "file": "artboard-0.png",
+      "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "main-0.png",
+      "sha256": "5fef7449fe2f7f8f8a04076ba0aa335fe86baf63fd0b2be999a5879590ce1784",
+      "width": 1172,
+      "height": 123,
+      "x": 250,
+      "y": 12
+    },
+    {
+      "name": "To do",
+      "file": "main-1.png",
+      "sha256": "d58ae911c67ec409bfc3b44619744f34e6cab3090a33c55372bdae688f9efdf1",
+      "width": 743,
+      "height": 483,
+      "x": 250,
+      "y": 158
+    },
+    {
+      "name": "Done",
+      "file": "main-2.png",
+      "sha256": "e3e02f73f1828bd604859e04f8803f8ae15e3c7bcefa8b5307f0b48e04fcd897",
+      "width": 743,
+      "height": 183,
+      "x": 250,
+      "y": 647
+    },
+    {
+      "name": "Progress",
+      "file": "main-3.png",
+      "sha256": "0e94626697e8d2e1ad2e8023683be8bf9f0df9dfa82e9beef1ba753dd6617d92",
+      "width": 416,
+      "height": 145,
+      "x": 1006,
+      "y": 158
+    },
+    {
+      "name": "List settings panel",
+      "file": "main-4.png",
+      "sha256": "a3d99e66271010e27e63d8a21d4a4412d5d413b628254c1f304fb2d45c9cff87",
+      "width": 416,
+      "height": 169,
+      "x": 1006,
+      "y": 314
+    },
+    {
+      "name": "Agents that can add",
+      "file": "main-5.png",
+      "sha256": "4510670a31a5b9cbe888fd9cc608e718aeba07b36eaf1bc49e29d259707ef079",
+      "width": 416,
+      "height": 178,
+      "x": 1006,
+      "y": 506
+    },
+    {
+      "name": "Breadcrumb",
+      "file": "shared-0.png",
+      "sha256": "7450adfdf0b7bcdbd3407b6843d62ea2804962ef8067fc41c6a328a16c447ec0",
+      "width": 422,
+      "height": 19,
+      "x": 250,
+      "y": 18
+    },
+    {
+      "name": "List meta line",
+      "file": "shared-1.png",
+      "sha256": "9a0e5aba79180637af8f3eae678f7a9754c4ba33013fd521bea603c167db931c",
+      "width": 422,
+      "height": 17,
+      "x": 250,
+      "y": 98
+    },
+    {
+      "name": "Header action buttons",
+      "file": "shared-2.png",
+      "sha256": "567a38779f1decbafc9c57207caaeb5cb0a2914fc0f09e03b8365823ab6ffe41",
+      "width": 237,
+      "height": 34,
+      "x": 1181,
+      "y": 87
+    },
+    {
+      "name": "Add item row",
+      "file": "shared-3.png",
+      "sha256": "caf2616a68adce2be594c9df4c8f6298804894b6af611609143132e2e15dbebb",
+      "width": 715,
+      "height": 74,
+      "x": 264,
+      "y": 278
+    },
+    {
+      "name": "List item row",
+      "file": "shared-4.png",
+      "sha256": "f0a01cf29c9099427e110bd26c4518332835887ac3326a276aa8c355a39a5515",
+      "width": 715,
+      "height": 79,
+      "x": 264,
+      "y": 360
+    },
+    {
+      "name": "Clear done link",
+      "file": "shared-5.png",
+      "sha256": "7dc531a37323446a63815f27d550e9a5743b1be7924f57a7583ce2228632591f",
+      "width": 105,
+      "height": 30,
+      "x": 888,
+      "y": 654
+    },
+    {
+      "name": "Show more link",
+      "file": "shared-6.png",
+      "sha256": "9f4e24351b1f3ac21d84e6fd5e2aff9df6b5b013a1f93aacd25c90597a624b64",
+      "width": 105,
+      "height": 22,
+      "x": 272,
+      "y": 808
+    },
+    {
+      "name": "Progress bar",
+      "file": "shared-7.png",
+      "sha256": "dd43e1b748610e7c5f96d6492da26ba9fc99f500c76cfed3bbf74b42c4239641",
+      "width": 384,
+      "height": 15,
+      "x": 1022,
+      "y": 236
+    },
+    {
+      "name": "Change link",
+      "file": "shared-8.png",
+      "sha256": "0d2288fa5d74c63cdd974e1f90d2e8f85aeab6731b2f0314a959dfc8e2023e62",
+      "width": 113,
+      "height": 25,
+      "x": 1301,
+      "y": 322
+    },
+    {
+      "name": "Toggle setting row",
+      "file": "shared-9.png",
+      "sha256": "dc38754cc72775d6fb1a1466644667adbcc58b617cef0972de9a8b7b7864e3e1",
+      "width": 416,
+      "height": 53,
+      "x": 1006,
+      "y": 356
+    },
+    {
+      "name": "Agent chip",
+      "file": "shared-10.png",
+      "sha256": "baf4c3022948ef8bbfb37b7cc013caa67d028c04592ce104b62d41820d0db447",
+      "width": 117,
+      "height": 49,
+      "x": 1018,
+      "y": 543
+    },
+    {
+      "name": "Add an agent button",
+      "file": "shared-11.png",
+      "sha256": "6aab5f9525eb4f96f4e8745a2c0077f33a8c9c4a590128ac65d17dd2df102fab",
+      "width": 134,
+      "height": 49,
+      "x": 1280,
+      "y": 543
+    }
+  ]
+}
